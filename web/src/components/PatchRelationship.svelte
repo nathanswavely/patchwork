@@ -110,8 +110,17 @@
    * — no role mark, nothing to exit — and gone the moment either is
    * pressed. Hidden on a moved patch for the reason the rungs are: accept
    * is a join, and the server declines those there.
+   *
+   * A follower can hold one, beside the follow
+   * (docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md), so it is
+   * withheld only from a member or admin, who has nothing to be asked into.
+   * A follower sees Following and the two answers side by side; Decline
+   * leaves them following. Somebody invited without following sees the
+   * answers where Follow would be, as before.
    */
-  let invitedHere = $derived(invited && !standing && !isBanned && !hasMoved);
+  let invitedHere = $derived(
+    invited && membershipRole !== 'member' && membershipRole !== 'admin' && !isBanned && !hasMoved
+  );
 
   // Who made the invitation, from the invitee's own list
   // (users/me/invitations). Blank for an invitation older than the record
@@ -277,9 +286,14 @@
           <button class="lt-menu-item" onclick={handleLeave} disabled={joining}>{standing.exit}</button>
         </div>
       </div>
-    {:else if invitedHere}
+    {:else if !invitedHere && !hasMoved}
+      <button class="lt-btn lt-btn-primary {btnSize}" onclick={handleFollow} disabled={joining}>Follow</button>
+    {/if}
+
+    {#if invitedHere}
       <!-- Waiting on this person, not on an admin: both answers in the
-           open, where Follow would otherwise be. -->
+           open, where Follow would otherwise be, or beside Following for a
+           follower, whose follow the answer does not touch. -->
       <div class="invited-row">
         <!-- Says who asked (F-044): "invited" with nobody behind it left
              the person guessing which admin, or whether anyone had. -->
@@ -287,8 +301,6 @@
         <button class="lt-btn lt-btn-primary {btnSize}" onclick={handleAccept} disabled={joining}>Accept</button>
         <button class="lt-btn lt-btn-secondary {btnSize}" onclick={handleDecline} disabled={joining}>Decline</button>
       </div>
-    {:else if !hasMoved}
-      <button class="lt-btn lt-btn-primary {btnSize}" onclick={handleFollow} disabled={joining}>Follow</button>
     {/if}
 
     {#if awaiting}
