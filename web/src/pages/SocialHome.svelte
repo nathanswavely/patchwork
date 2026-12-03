@@ -1071,10 +1071,9 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 4px 10px;
     border: 1px solid var(--color-border);
     border-radius: 999px;
-    background: none;
+    background-color: transparent;
     font-family: inherit;
     font-size: 0.75rem;
     font-weight: 600;
@@ -1084,21 +1083,46 @@
     transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
   }
 
+  .list-control {
+    padding: 4px 10px;
+  }
+
+  /* The select takes its padding through Liquid Textile's tokens, which
+     also place its chevron; padding here would put the text under it.
+     The min-width fits "Recently added": Chromium's styled select is as
+     wide as the choice showing, so without it the chip went from 64px to
+     131px between orders and moved "In view" each time. */
+  .list-order {
+    --lt-field-pad-y: 4px;
+    --lt-field-pad-x: 10px;
+    min-width: 11em;
+  }
+
   .list-control:hover,
   .list-order:hover {
     color: var(--color-text);
     border-color: var(--color-primary);
   }
 
-  /* The option list is drawn by the browser, and it does not inherit this
-     control's transparent background — the popup lands on the UA's own
+  /* Where the browser draws the option list itself, it does not inherit
+     this control's transparent background: the popup lands on the UA's own
      surface while the options keep our muted text, which in dark mode is
      pale-on-pale. Every other select in the app sits on --color-surface and
      never had the problem; this one absorbs into the toolbar, so its popup
-     has to be given the colours the control gave up. */
-  .list-order option {
-    background: var(--color-surface);
-    color: var(--color-text);
+     has to be given the colours the control gave up. Where Liquid Textile
+     draws the list (base-select, fine pointer), it sets these already, and
+     this rule would paint over its hover rows. */
+  @supports not (appearance: base-select) {
+    .list-order option {
+      background: var(--color-surface);
+      color: var(--color-text);
+    }
+  }
+  @media (pointer: coarse) {
+    .list-order option {
+      background: var(--color-surface);
+      color: var(--color-text);
+    }
   }
 
   .list-control.active {
