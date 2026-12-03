@@ -265,9 +265,13 @@ func GovernanceOverview(db *database.DB) http.HandlerFunc {
 		recordReadable := canReadGovernanceRecord(db, r, nodeID)
 		var openProposals, passedProposals, rejectedProposals int
 		if recordReadable {
-			db.QueryRow("SELECT COUNT(*) FROM proposals WHERE node_id = ? AND status = 'open'", nodeID).Scan(&openProposals)
-			db.QueryRow("SELECT COUNT(*) FROM proposals WHERE node_id = ? AND status = 'approved'", nodeID).Scan(&passedProposals)
-			db.QueryRow("SELECT COUNT(*) FROM proposals WHERE node_id = ? AND status = 'rejected'", nodeID).Scan(&rejectedProposals)
+			// Removals count only for the room, which is the only place
+			// they are listed (canReadProposal).
+			roomOnly := " AND (removal IS NULL OR ?)"
+			inRoom := viewerIsInPatchRoom(db, r, nodeID)
+			_ = db.QueryRow("SELECT COUNT(*) FROM proposals WHERE node_id = ? AND status = 'open'"+roomOnly, nodeID, inRoom).Scan(&openProposals)
+			_ = db.QueryRow("SELECT COUNT(*) FROM proposals WHERE node_id = ? AND status = 'approved'"+roomOnly, nodeID, inRoom).Scan(&passedProposals)
+			_ = db.QueryRow("SELECT COUNT(*) FROM proposals WHERE node_id = ? AND status = 'rejected'"+roomOnly, nodeID, inRoom).Scan(&rejectedProposals)
 		}
 
 		// Count proposals needing current user's vote — but only for someone

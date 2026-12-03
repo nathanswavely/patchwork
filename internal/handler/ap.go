@@ -245,6 +245,15 @@ func APProposal(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
 		}
+		// The pull side asks what the push side asks: whether this proposal
+		// may leave the instance at all. A closed record never may
+		// (docs/adr/2026-09-18-the-default-should-match-the-assumption.md),
+		// and neither may a removal, whatever the record's setting
+		// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+		if !proposalFederates(db, p.NodeID, p.ID) {
+			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
+			return
+		}
 
 		domain := ap.GetDomain()
 		proposalAPID := ap.ProposalAPID(domain, p.ID)

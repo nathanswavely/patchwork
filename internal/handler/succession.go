@@ -214,6 +214,12 @@ func ratifyNomination(db *database.DB, proposalID, nodeID, nomineeID, deciderID 
 	if nomineeID == "" {
 		return
 	}
+	// A removal is the other proposal about a person, and carrying one must
+	// never promote the person it removes. Checked here, where every door
+	// that ratifies a nomination arrives, rather than at each door.
+	if _, isRemoval := loadRemoval(db, proposalID); isRemoval {
+		return
+	}
 	lm := leadershipModel(db, nodeID)
 	if lm != "meritocratic" && lm != "elected" {
 		return

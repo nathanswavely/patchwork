@@ -27,7 +27,7 @@ describe('F-042: a member can stand for a vacant seat', () => {
   });
 
   it('opens on the type the council page asked for', () => {
-    expect(form).toMatch(/askedType === 'membership' \|\| askedType === 'stand'/);
+    expect(form).toMatch(/\['membership', 'stand', 'removal'\]\.includes\(askedType\)/);
   });
 });
 

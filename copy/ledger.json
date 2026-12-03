@@ -1341,7 +1341,7 @@
         },
         {
           "file": "internal/governance/defaults.go",
-          "line": 362,
+          "line": 368,
           "kind": "go-doc-block",
           "raw": "## Membership",
           "quote": null
@@ -1403,6 +1403,42 @@
       ]
     },
     {
+      "id": "e6782e18f866",
+      "text": "## Removing Someone",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "internal/governance/defaults.go",
+          "line": 318,
+          "kind": "go-doc-block",
+          "raw": "## Removing Someone",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a4bc9b2e13f3",
+      "text": "- Removing a member is a proposal, decided like any other. The person it names reads it but does not vote on it.\n- A removal ends their membership, and they can come back the way anyone joins. A ban also keeps them from joining or following, for a set number of days or with no end.\n- In an emergency an admin can ban someone at once. The members then vote within 48 hours, and if the vote does not pass, the ban lifts and they are back as they were.",
+      "words": 92,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "internal/governance/defaults.go",
+          "line": 320,
+          "kind": "go-doc-block",
+          "raw": "- Removing a member is a proposal, decided like any other. The person it names reads it but does not vote on it.\n- A removal ends their membership, and they can come back the way anyone joins. A ban also keeps them from joining or following, for a set number of days or with no end.\n- In an emergency an admin can ban someone at once. The members then vote within 48 hours, and if the vote does not pass, the ban lifts and they are back as they were.",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "0fa87b6bef35",
       "text": "## Leaving",
       "words": 2,
@@ -1413,7 +1449,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 318,
+          "line": 324,
           "kind": "go-doc-block",
           "raw": "## Leaving",
           "quote": null
@@ -1431,7 +1467,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 320,
+          "line": 326,
           "kind": "go-doc-block",
           "raw": "- You can leave at any time. The last admin names a successor before leaving.\n- If you want to take the pattern and start something new, seamrip it.",
           "quote": null
@@ -1449,7 +1485,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 323,
+          "line": 329,
           "kind": "go-doc-block",
           "raw": "## Changing This Agreement",
           "quote": null
@@ -1467,7 +1503,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 325,
+          "line": 331,
           "kind": "go-doc-block",
           "raw": "- Any member can propose changes to this document through a proposal.\n- A change passes with more approvals than rejections, and takes effect when it passes.",
           "quote": null
@@ -1485,14 +1521,14 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 333,
+          "line": 339,
           "kind": "go-doc-block",
           "raw": "## Mission",
           "quote": null
         },
         {
           "file": "internal/governance/defaults.go",
-          "line": 453,
+          "line": 461,
           "kind": "go-doc-block",
           "raw": "## Mission",
           "quote": null
@@ -1510,7 +1546,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 335,
+          "line": 341,
           "kind": "go-doc-block",
           "raw": "This patch exists to serve our community through shared space, resources, and collective decision-making. We believe that the people who do the work should have a voice in how things run.",
           "quote": null
@@ -1528,7 +1564,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 337,
+          "line": 343,
           "kind": "go-doc-block",
           "raw": "## Leadership Model: Meritocratic",
           "quote": null
@@ -1546,7 +1582,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 339,
+          "line": 345,
           "kind": "go-doc-block",
           "raw": "We follow a meritocratic model inspired by open source communities. Authority is earned through sustained contribution, not elected or inherited.",
           "quote": null
@@ -1564,7 +1600,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 341,
+          "line": 347,
           "kind": "go-doc-block",
           "raw": "- **Followers** stay informed. They can see events and follow along, and cannot vote.\n- **Members** have joined and made some commitment to the patch. They can vote on proposals and take part in governance.\n- **Admins** are the people who started the patch, and members who have been nominated by an admin and confirmed by the community. They manage day-to-day operations.",
           "quote": null
@@ -1582,7 +1618,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 345,
+          "line": 351,
           "kind": "go-doc-block",
           "raw": "### Becoming an Admin",
           "quote": null
@@ -1600,7 +1636,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 347,
+          "line": 353,
           "kind": "go-doc-block",
           "raw": "An admin may nominate any active member for an admin role. The nomination is posted as a proposal, and members have up to 7 days to discuss and vote. It passes with more approvals than rejections, provided at least a quarter of the members who can vote take part. The nominee becomes an admin when it passes.",
           "quote": null
@@ -1618,7 +1654,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 349,
+          "line": 355,
           "kind": "go-doc-block",
           "raw": "### Stepping Down",
           "quote": null
@@ -1636,7 +1672,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 351,
+          "line": 357,
           "kind": "go-doc-block",
           "raw": "Admins can step down at any time, except the last one: the patch keeps at least one admin, so the last admin stays until another has been confirmed. Remaining admins nominate a successor from active members.",
           "quote": null
@@ -1654,7 +1690,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 353,
+          "line": 359,
           "kind": "go-doc-block",
           "raw": "## Decision Making",
           "quote": null
@@ -1672,7 +1708,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 355,
+          "line": 361,
           "kind": "go-doc-block",
           "raw": "- **Day-to-day decisions**: Admins handle routine operations.\n- **Proposals**: Any member can submit a proposal for community decisions.\n- **Who can vote**: Members and admins who have been here for 7 days. In the patch's own first week there is no wait.\n- **Voting period**: 7 days. A vote closes early once every member who can vote has voted, unless some approved and some rejected.\n- **Quorum**: At least 25% of the members who can vote must take part, abstentions included. A proposal that closes short of that decides nothing.\n- **Passing threshold**: More approvals than rejections for most decisions. For changes to governance documents, at least two thirds of the votes for or against must be for.",
           "quote": null
@@ -1690,7 +1726,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 364,
+          "line": 370,
           "kind": "go-doc-block",
           "raw": "- Who can join is set in this patch's governance rules.\n- Members who haven't taken part in 60 days may be contacted about their status.\n- An admin who has not voted on, made or commented on a proposal here for 60 days is reminded. At 120 days their admin role ends, and they stay on as a member.",
           "quote": null
@@ -1708,28 +1744,28 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 368,
+          "line": 374,
           "kind": "go-doc-block",
           "raw": "## Amendments",
           "quote": null
         },
         {
           "file": "internal/governance/defaults.go",
-          "line": 406,
+          "line": 412,
           "kind": "go-doc-block",
           "raw": "## Amendments",
           "quote": null
         },
         {
           "file": "internal/governance/defaults.go",
-          "line": 595,
+          "line": 603,
           "kind": "go-doc-block",
           "raw": "## Amendments",
           "quote": null
         },
         {
           "file": "internal/governance/defaults.go",
-          "line": 698,
+          "line": 709,
           "kind": "go-doc-block",
           "raw": "## Amendments",
           "quote": null
@@ -1747,7 +1783,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 370,
+          "line": 376,
           "kind": "go-doc-block",
           "raw": "Any member can propose changes to this operating agreement. An amendment passes when at least two thirds of the votes for or against are for, with 25% quorum, and takes effect when it passes.",
           "quote": null
@@ -1765,28 +1801,28 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 373,
+          "line": 379,
           "kind": "go-doc-block",
           "raw": "## Principle",
           "quote": null
         },
         {
           "file": "internal/governance/defaults.go",
-          "line": 411,
+          "line": 417,
           "kind": "go-doc-block",
           "raw": "## Principle",
           "quote": null
         },
         {
           "file": "internal/governance/defaults.go",
-          "line": 549,
+          "line": 557,
           "kind": "go-doc-block",
           "raw": "## Principle",
           "quote": null
         },
         {
           "file": "internal/governance/defaults.go",
-          "line": 600,
+          "line": 608,
           "kind": "go-doc-block",
           "raw": "## Principle",
           "quote": null
@@ -1804,7 +1840,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 375,
+          "line": 381,
           "kind": "go-doc-block",
           "raw": "Money is where trust dies in community. Every dollar in and every dollar out should be visible to every member, in real records anyone can open at any time. Nobody should have to wait for a treasurer's report at a meeting.",
           "quote": null
@@ -1822,14 +1858,14 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 377,
+          "line": 383,
           "kind": "go-doc-block",
           "raw": "## Income",
           "quote": null
         },
         {
           "file": "internal/governance/defaults.go",
-          "line": 553,
+          "line": 561,
           "kind": "go-doc-block",
           "raw": "## Income",
           "quote": null
@@ -1847,7 +1883,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 379,
+          "line": 385,
           "kind": "go-doc-block",
           "raw": "All income (dues, grants, donations, event revenue, sales) is recorded with:\n- Amount\n- Source\n- Date\n- Purpose or restriction (if any)",
           "quote": null
@@ -1865,14 +1901,14 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 385,
+          "line": 391,
           "kind": "go-doc-block",
           "raw": "## Spending",
           "quote": null
         },
         {
           "file": "internal/governance/defaults.go",
-          "line": 562,
+          "line": 570,
           "kind": "go-doc-block",
           "raw": "## Spending",
           "quote": null
@@ -1890,7 +1926,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 387,
+          "line": 393,
           "kind": "go-doc-block",
           "raw": "All spending is recorded with:\n- Amount\n- Recipient\n- Date\n- What it was for\n- Who approved it",
           "quote": null
@@ -1908,7 +1944,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 394,
+          "line": 400,
           "kind": "go-doc-block",
           "raw": "## Approval Process",
           "quote": null
@@ -1926,7 +1962,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 396,
+          "line": 402,
           "kind": "go-doc-block",
           "raw": "- **Under $50**: Any admin can approve.\n- **$50–$500**: Requires two admin approvals.\n- **Over $500**: Requires a proposal and community vote.",
           "quote": null
@@ -1944,7 +1980,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 400,
+          "line": 406,
           "kind": "go-doc-block",
           "raw": "These thresholds can be adjusted by amending this document.",
           "quote": null
@@ -1962,14 +1998,14 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 402,
+          "line": 408,
           "kind": "go-doc-block",
           "raw": "## Reporting",
           "quote": null
         },
         {
           "file": "internal/governance/defaults.go",
-          "line": 589,
+          "line": 597,
           "kind": "go-doc-block",
           "raw": "## Reporting",
           "quote": null
@@ -1987,7 +2023,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 404,
+          "line": 410,
           "kind": "go-doc-block",
           "raw": "A financial summary is posted monthly and is always accessible to members. Anyone can ask questions about any transaction at any time.",
           "quote": null
@@ -2005,7 +2041,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 408,
+          "line": 414,
           "kind": "go-doc-block",
           "raw": "Changes to financial policies need at least two thirds of the votes for or against to be for.",
           "quote": null
@@ -2023,7 +2059,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 413,
+          "line": 419,
           "kind": "go-doc-block",
           "raw": "Conflict is not desired, but it is expected. This process exists so that disagreements don't become schisms.",
           "quote": null
@@ -2045,7 +2081,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 415,
+          "line": 421,
           "kind": "go-doc-block",
           "raw": "## Step 1: Direct Conversation",
           "quote": null
@@ -2063,7 +2099,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 417,
+          "line": 423,
           "kind": "go-doc-block",
           "raw": "If you have an issue with someone, talk to them directly first. Most conflicts come from misunderstanding, not malice. Be specific about what happened and what you need.",
           "quote": null
@@ -2081,14 +2117,14 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 419,
+          "line": 425,
           "kind": "go-doc-block",
           "raw": "## Step 2: Mediation",
           "quote": null
         },
         {
           "file": "internal/governance/defaults.go",
-          "line": 612,
+          "line": 620,
           "kind": "go-doc-block",
           "raw": "## Step 2: Mediation",
           "quote": null
@@ -2106,7 +2142,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 421,
+          "line": 427,
           "kind": "go-doc-block",
           "raw": "If direct conversation doesn't resolve it, ask a neutral member or admin to mediate. The mediator's job is to listen to both sides and help find common ground, not to judge.",
           "quote": null
@@ -2124,7 +2160,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 423,
+          "line": 429,
           "kind": "go-doc-block",
           "raw": "## Step 3: Formal Complaint",
           "quote": null
@@ -2142,7 +2178,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 425,
+          "line": 431,
           "kind": "go-doc-block",
           "raw": "If mediation doesn't work, submit a formal complaint to the admins. Include:\n- What happened (specific actions, not character judgments)\n- When it happened\n- What resolution you're seeking",
           "quote": null
@@ -2160,7 +2196,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 430,
+          "line": 436,
           "kind": "go-doc-block",
           "raw": "Admins will respond within 7 days with a proposed resolution.",
           "quote": null
@@ -2178,7 +2214,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 432,
+          "line": 438,
           "kind": "go-doc-block",
           "raw": "## Step 4: Community Review",
           "quote": null
@@ -2196,7 +2232,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 434,
+          "line": 440,
           "kind": "go-doc-block",
           "raw": "If you disagree with the admin's resolution, you can escalate to a community review. The situation is presented (with identities protected where possible) as a proposal. The community votes on the resolution.",
           "quote": null
@@ -2214,14 +2250,14 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 436,
+          "line": 442,
           "kind": "go-doc-block",
           "raw": "## Consequences",
           "quote": null
         },
         {
           "file": "internal/governance/defaults.go",
-          "line": 640,
+          "line": 648,
           "kind": "go-doc-block",
           "raw": "## Consequences",
           "quote": null
@@ -2229,19 +2265,37 @@
       ]
     },
     {
-      "id": "c70db17d64d0",
-      "text": "Depending on severity: a warning, or removal from the patch. An admin can reverse a removal, so a removal meant to be temporary is reversed when its time is up. Violations of the community standards (the lining) may result in immediate action.",
-      "words": 42,
+      "id": "0a2db00ed1da",
+      "text": "Depending on severity: a warning, removal from the patch, or a ban. Removing or banning a member is a proposal the members vote on, and the person it names does not vote on it. A ban can be for a set number of days, and lifts by itself when they are up.",
+      "words": 52,
       "tier": "prose",
       "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 438,
+          "line": 444,
           "kind": "go-doc-block",
-          "raw": "Depending on severity: a warning, or removal from the patch. An admin can reverse a removal, so a removal meant to be temporary is reversed when its time is up. Violations of the community standards (the lining) may result in immediate action.",
+          "raw": "Depending on severity: a warning, removal from the patch, or a ban. Removing or banning a member is a proposal the members vote on, and the person it names does not vote on it. A ban can be for a set number of days, and lifts by itself when they are up.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e75f8c2223ce",
+      "text": "Violations of the community standards (the lining) may need immediate action. An admin can ban someone at once, and the members then vote within 48 hours. If the vote does not pass, the ban lifts and the person is back as they were.",
+      "words": 43,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "internal/governance/defaults.go",
+          "line": 446,
+          "kind": "go-doc-block",
+          "raw": "Violations of the community standards (the lining) may need immediate action. An admin can ban someone at once, and the members then vote within 48 hours. If the vote does not pass, the ban lifts and the person is back as they were.",
           "quote": null
         }
       ]
@@ -2257,14 +2311,14 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 440,
+          "line": 448,
           "kind": "go-doc-block",
           "raw": "## Confidentiality",
           "quote": null
         },
         {
           "file": "internal/governance/defaults.go",
-          "line": 647,
+          "line": 658,
           "kind": "go-doc-block",
           "raw": "## Confidentiality",
           "quote": null
@@ -2282,7 +2336,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 442,
+          "line": 450,
           "kind": "go-doc-block",
           "raw": "Details of conflicts are shared only with the people directly involved and those handling the resolution. Public discussions should use anonymized descriptions.",
           "quote": null
@@ -2304,7 +2358,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 449,
+          "line": 457,
           "kind": "go-doc-block",
           "raw": "## Preamble",
           "quote": null
@@ -2322,7 +2376,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 451,
+          "line": 459,
           "kind": "go-doc-block",
           "raw": "This charter establishes the governance framework for this patch. It is the foundational document that defines our mission, structure, and principles. All other governance documents build on this charter.",
           "quote": null
@@ -2340,7 +2394,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 455,
+          "line": 463,
           "kind": "go-doc-block",
           "raw": "We exist to serve our community through collective organizing, shared resources, and transparent self-governance. We believe that the people who build the culture should govern the culture.",
           "quote": null
@@ -2358,7 +2412,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 457,
+          "line": 465,
           "kind": "go-doc-block",
           "raw": "## Values",
           "quote": null
@@ -2376,7 +2430,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 459,
+          "line": 467,
           "kind": "go-doc-block",
           "raw": "- **Transparency**: All decisions, finances, and governance are public to members.\n- **Accountability**: Power rotates. No one stays in charge indefinitely.\n- **Inclusion**: We actively work to include voices that are typically excluded.\n- **Self-determination**: We govern ourselves. We don't answer to external authorities that don't share our values.\n- **Right to seamrip**: Any group can take our patterns and build their own quilt.",
           "quote": null
@@ -2394,7 +2448,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 465,
+          "line": 473,
           "kind": "go-doc-block",
           "raw": "## Organizational Structure",
           "quote": null
@@ -2412,7 +2466,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 467,
+          "line": 475,
           "kind": "go-doc-block",
           "raw": "### The Council",
           "quote": null
@@ -2430,7 +2484,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 469,
+          "line": 477,
           "kind": "go-doc-block",
           "raw": "This patch is governed by an elected council. The council has as many seats as it has set up, and each seat is held for a 12-month term. The council handles day-to-day decisions, facilitates community governance, and is accountable to the membership.",
           "quote": null
@@ -2448,7 +2502,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 471,
+          "line": 479,
           "kind": "go-doc-block",
           "raw": "### Members",
           "quote": null
@@ -2466,7 +2520,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 473,
+          "line": 481,
           "kind": "go-doc-block",
           "raw": "Members are the foundation. They vote on proposals, elect the council, and can propose amendments to any governance document. Voting rights begin after 30 days of membership. In the patch's own first 30 days there is no wait, so the people who start it can vote from the start.",
           "quote": null
@@ -2484,7 +2538,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 475,
+          "line": 483,
           "kind": "go-doc-block",
           "raw": "### Followers",
           "quote": null
@@ -2502,7 +2556,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 477,
+          "line": 485,
           "kind": "go-doc-block",
           "raw": "Followers stay informed about events and activities. They cannot vote.",
           "quote": null
@@ -2520,7 +2574,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 479,
+          "line": 487,
           "kind": "go-doc-block",
           "raw": "## Relationship to the Quilt",
           "quote": null
@@ -2538,7 +2592,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 481,
+          "line": 489,
           "kind": "go-doc-block",
           "raw": "This patch is part of a larger patchwork. We agree to uphold the community standards (the lining) and to participate in good faith with other patches on the quilt.",
           "quote": null
@@ -2556,7 +2610,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 484,
+          "line": 492,
           "kind": "go-doc-block",
           "raw": "## Article 1: Elections",
           "quote": null
@@ -2574,7 +2628,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 486,
+          "line": 494,
           "kind": "go-doc-block",
           "raw": "### 1.1 Council Elections\nEach council seat is elected for a 12-month term. The election for a seat opens four weeks before its term ends. Members who have been here for at least 30 days can vote.",
           "quote": null
@@ -2592,7 +2646,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 489,
+          "line": 497,
           "kind": "go-doc-block",
           "raw": "### 1.2 Nominations\nAny member may nominate themselves or another member for a council seat. Nominations are open for 14 days, and voting opens when they close.",
           "quote": null
@@ -2610,7 +2664,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 492,
+          "line": 500,
           "kind": "go-doc-block",
           "raw": "### 1.3 Voting\nElections use approval voting. Each member approves as many candidates as they like, and the candidates with the most approvals take the seats. A candidate needs at least one approval, and at least half of the members who can vote must take part. Voting is open for 14 days.",
           "quote": null
@@ -2628,7 +2682,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 495,
+          "line": 503,
           "kind": "go-doc-block",
           "raw": "### 1.4 Terms\nCouncil members serve 12-month terms. There is no limit on the number of terms, but each term requires re-election. If an election settles nothing (no candidates, too few voters, or nobody approved), the sitting council stays until one does.",
           "quote": null
@@ -2646,7 +2700,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 498,
+          "line": 506,
           "kind": "go-doc-block",
           "raw": "## Article 2: Council Operations",
           "quote": null
@@ -2664,7 +2718,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 500,
+          "line": 508,
           "kind": "go-doc-block",
           "raw": "### 2.1 Council Decisions\nProposals on Patchwork go to every member who can vote, not to the council alone. When the council decides something among itself, a majority of council members must take part.",
           "quote": null
@@ -2682,7 +2736,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 503,
+          "line": 511,
           "kind": "go-doc-block",
           "raw": "### 2.2 Decision Making\nThe council works by consensus when possible. If consensus cannot be reached within a reasonable time, a council decision needs two thirds of council members.",
           "quote": null
@@ -2700,7 +2754,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 506,
+          "line": 514,
           "kind": "go-doc-block",
           "raw": "### 2.3 Removal\nAny member can propose that a council member be removed. If the proposal passes, the council removes that member's admin role.",
           "quote": null
@@ -2718,7 +2772,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 509,
+          "line": 517,
           "kind": "go-doc-block",
           "raw": "## Article 3: Membership",
           "quote": null
@@ -2736,7 +2790,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 511,
+          "line": 519,
           "kind": "go-doc-block",
           "raw": "### 3.1 Joining\nWho can join is set in this patch's governance rules. Where joining needs approval, a council member approves each request, and approval should be granted to anyone who commits to the community standards and participates in good faith.",
           "quote": null
@@ -2754,7 +2808,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 514,
+          "line": 522,
           "kind": "go-doc-block",
           "raw": "### 3.2 Voting Rights\nVoting rights begin after 30 days of membership. This ensures voters have context for the decisions they're making. In the patch's own first 30 days there is no wait.",
           "quote": null
@@ -2772,7 +2826,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 517,
+          "line": 525,
           "kind": "go-doc-block",
           "raw": "### 3.3 Leaving\nMembers may leave at any time. A member who leaves and comes back rejoins as a new member, and their 30 days start again.",
           "quote": null
@@ -2790,7 +2844,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 520,
+          "line": 528,
           "kind": "go-doc-block",
           "raw": "## Article 4: Amendments",
           "quote": null
@@ -2808,7 +2862,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 522,
+          "line": 530,
           "kind": "go-doc-block",
           "raw": "### 4.1 Proposing Amendments\nAny member can propose an amendment to these bylaws or any governance document by submitting a proposal.",
           "quote": null
@@ -2826,7 +2880,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 525,
+          "line": 533,
           "kind": "go-doc-block",
           "raw": "### 4.2 Review Period\nAmendment proposals are open for 14 days. Discussion and voting run over\nthat same window: comment on the proposal, and change your vote, at any\npoint before it closes. The vote closes early once every member who can\nvote has voted, unless some approved and some rejected.",
           "quote": null
@@ -2844,7 +2898,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 531,
+          "line": 539,
           "kind": "go-doc-block",
           "raw": "### 4.3 Approval\nAn amendment passes only if nobody votes to reject it, at least one member approves it, and at least half of the members who can vote take part.",
           "quote": null
@@ -2862,7 +2916,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 534,
+          "line": 542,
           "kind": "go-doc-block",
           "raw": "### 4.4 Implementation\nApproved amendments are not applied automatically. A council member reviews the change and applies it, to ensure consistency with other governance documents.",
           "quote": null
@@ -2880,7 +2934,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 537,
+          "line": 545,
           "kind": "go-doc-block",
           "raw": "## Article 5: Dissolution and Seamrip",
           "quote": null
@@ -2898,7 +2952,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 539,
+          "line": 547,
           "kind": "go-doc-block",
           "raw": "### 5.1 Dissolution\nThis patch may be dissolved by a proposal that passes under the rules in 4.3.",
           "quote": null
@@ -2916,7 +2970,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 542,
+          "line": 550,
           "kind": "go-doc-block",
           "raw": "### 5.2 Seamrip\nAny group of members may seamrip (take the governance documents, tools, and their data) and start a new patch. This is a right the parent patch must facilitate in good faith.",
           "quote": null
@@ -2934,7 +2988,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 545,
+          "line": 553,
           "kind": "go-doc-block",
           "raw": "### 5.3 Assets\nUpon dissolution, remaining assets are distributed as determined by the final membership vote. If no consensus is reached, assets are donated to a community organization chosen by the council.",
           "quote": null
@@ -2952,7 +3006,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 551,
+          "line": 559,
           "kind": "go-doc-block",
           "raw": "Every dollar in and every dollar out is recorded and visible to every member. Transparency here is structural, written into the rules rather than left to whoever happens to hold the books. This document establishes the rules for how money moves through this patch.",
           "quote": null
@@ -2970,7 +3024,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 555,
+          "line": 563,
           "kind": "go-doc-block",
           "raw": "All income (dues, grants, donations, event revenue, sponsorships, sales) is recorded with:\n- Amount\n- Source\n- Date received\n- Purpose or restriction (if any)\n- Council member who acknowledged receipt",
           "quote": null
@@ -2988,7 +3042,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 564,
+          "line": 572,
           "kind": "go-doc-block",
           "raw": "All spending is recorded with:\n- Amount\n- Recipient\n- Date\n- Description of what it was for\n- Which council member approved it\n- Budget line item it falls under",
           "quote": null
@@ -3006,7 +3060,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 572,
+          "line": 580,
           "kind": "go-doc-block",
           "raw": "## Approval Tiers",
           "quote": null
@@ -3024,7 +3078,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 574,
+          "line": 582,
           "kind": "go-doc-block",
           "raw": "| Amount | Required Approval |\n|--------|------------------|\n| Under $100 | Any council member |\n| $100–$1,000 | Two council members |\n| $1,000–$5,000 | Council vote (majority) |\n| Over $5,000 | Community vote (proposal) |",
           "quote": null
@@ -3042,7 +3096,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 581,
+          "line": 589,
           "kind": "go-doc-block",
           "raw": "## Budgeting",
           "quote": null
@@ -3060,7 +3114,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 583,
+          "line": 591,
           "kind": "go-doc-block",
           "raw": "The council proposes an annual budget as a proposal. Like any proposal here, it passes only if nobody votes to reject it, at least one member approves it, and at least half of the members who can vote take part. Mid-year budget amendments follow the same process.",
           "quote": null
@@ -3078,7 +3132,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 585,
+          "line": 593,
           "kind": "go-doc-block",
           "raw": "## Audit",
           "quote": null
@@ -3096,7 +3150,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 587,
+          "line": 595,
           "kind": "go-doc-block",
           "raw": "An annual financial review is conducted by a member who is not on the council. The review is published to all members.",
           "quote": null
@@ -3114,7 +3168,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 591,
+          "line": 599,
           "kind": "go-doc-block",
           "raw": "- Monthly financial summaries posted to governance docs\n- Annual comprehensive report with review\n- Any member can request details on any transaction at any time",
           "quote": null
@@ -3132,7 +3186,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 597,
+          "line": 605,
           "kind": "go-doc-block",
           "raw": "Changes to financial policies pass only if nobody votes to reject them, at least one member approves, and at least half of the members who can vote take part.",
           "quote": null
@@ -3150,7 +3204,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 602,
+          "line": 610,
           "kind": "go-doc-block",
           "raw": "This patch is committed to resolving conflicts fairly, transparently, and with respect for all involved. This process exists to protect people, not to punish them.",
           "quote": null
@@ -3168,7 +3222,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 604,
+          "line": 612,
           "kind": "go-doc-block",
           "raw": "## Scope",
           "quote": null
@@ -3186,7 +3240,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 606,
+          "line": 614,
           "kind": "go-doc-block",
           "raw": "This process applies to conflicts between members, between members and admins, and between patches. It does not replace legal processes where applicable.",
           "quote": null
@@ -3204,7 +3258,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 608,
+          "line": 616,
           "kind": "go-doc-block",
           "raw": "## Step 1: Direct Resolution",
           "quote": null
@@ -3222,7 +3276,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 610,
+          "line": 618,
           "kind": "go-doc-block",
           "raw": "Parties are encouraged to resolve conflicts directly. Be specific about actions and impacts, not character judgments.",
           "quote": null
@@ -3240,7 +3294,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 614,
+          "line": 622,
           "kind": "go-doc-block",
           "raw": "If direct resolution fails, either party may request mediation. A neutral mediator is selected from a pool of trained members or, if none are available, an admin not involved in the conflict.",
           "quote": null
@@ -3258,7 +3312,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 616,
+          "line": 624,
           "kind": "go-doc-block",
           "raw": "The mediator:\n- Meets separately with each party\n- Facilitates a joint conversation\n- Helps identify common ground and next steps\n- Documents the agreement (shared only with involved parties)",
           "quote": null
@@ -3276,7 +3330,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 622,
+          "line": 630,
           "kind": "go-doc-block",
           "raw": "## Step 3: Formal Grievance",
           "quote": null
@@ -3294,7 +3348,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 624,
+          "line": 632,
           "kind": "go-doc-block",
           "raw": "If mediation does not resolve the conflict, a formal grievance may be filed with the council. The grievance must include:\n- Specific actions that caused harm\n- Dates and context\n- Steps already taken to resolve\n- Requested resolution",
           "quote": null
@@ -3312,7 +3366,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 630,
+          "line": 638,
           "kind": "go-doc-block",
           "raw": "The council responds within 14 days with a proposed resolution.",
           "quote": null
@@ -3330,7 +3384,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 632,
+          "line": 640,
           "kind": "go-doc-block",
           "raw": "## Step 4: Appeal",
           "quote": null
@@ -3348,7 +3402,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 634,
+          "line": 642,
           "kind": "go-doc-block",
           "raw": "If either party disagrees with the council's resolution, they may appeal to the full membership. The appeal is presented as a proposal with identities protected where possible. The community votes on the resolution.",
           "quote": null
@@ -3366,7 +3420,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 636,
+          "line": 644,
           "kind": "go-doc-block",
           "raw": "## Emergency Actions",
           "quote": null
@@ -3374,37 +3428,55 @@
       ]
     },
     {
-      "id": "752ba9664b69",
-      "text": "In cases of immediate safety concern, any admin may remove someone from the patch without waiting for the full process. Emergency actions must be reviewed by the council within 48 hours, and the council reverses a removal it does not uphold.",
-      "words": 41,
+      "id": "7bef59f24f46",
+      "text": "In cases of immediate safety concern, any admin may ban someone from the patch at once, without waiting for the full process. The members then vote on it within 48 hours. If the vote does not pass, the ban lifts and the person is back as they were.",
+      "words": 48,
       "tier": "prose",
       "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 638,
+          "line": 646,
           "kind": "go-doc-block",
-          "raw": "In cases of immediate safety concern, any admin may remove someone from the patch without waiting for the full process. Emergency actions must be reviewed by the council within 48 hours, and the council reverses a removal it does not uphold.",
+          "raw": "In cases of immediate safety concern, any admin may ban someone from the patch at once, without waiting for the full process. The members then vote on it within 48 hours. If the vote does not pass, the ban lifts and the person is back as they were.",
           "quote": null
         }
       ]
     },
     {
-      "id": "651ae9d5c223",
-      "text": "- Verbal or written warning\n- Required mediation or training\n- Removal for a defined period, which the council reverses when the period ends\n- Permanent removal (requires council vote, appealable to membership)",
-      "words": 33,
+      "id": "e59a4d53adb1",
+      "text": "- Verbal or written warning\n- Required mediation or training\n- Removal from the patch, after which they can rejoin the way anyone joins\n- A ban for a set number of days, which lifts by itself when they are up\n- A ban with no end",
+      "words": 47,
       "tier": "prose",
       "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 642,
+          "line": 650,
           "kind": "go-doc-block",
-          "raw": "- Verbal or written warning\n- Required mediation or training\n- Removal for a defined period, which the council reverses when the period ends\n- Permanent removal (requires council vote, appealable to membership)",
+          "raw": "- Verbal or written warning\n- Required mediation or training\n- Removal from the patch, after which they can rejoin the way anyone joins\n- A ban for a set number of days, which lifts by itself when they are up\n- A ban with no end",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "fd68b728d5b8",
+      "text": "Removal and bans are decided by a vote of the members, and the person named does not vote on their own.",
+      "words": 21,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "internal/governance/defaults.go",
+          "line": 656,
+          "kind": "go-doc-block",
+          "raw": "Removal and bans are decided by a vote of the members, and the person named does not vote on their own.",
           "quote": null
         }
       ]
@@ -3420,7 +3492,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 649,
+          "line": 660,
           "kind": "go-doc-block",
           "raw": "All conflict resolution proceedings are confidential. Public communications use anonymized descriptions. Participants may share their own experience but should not share others' private information.",
           "quote": null
@@ -3438,7 +3510,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 651,
+          "line": 662,
           "kind": "go-doc-block",
           "raw": "## Record Keeping",
           "quote": null
@@ -3456,7 +3528,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 653,
+          "line": 664,
           "kind": "go-doc-block",
           "raw": "Records of formal grievances are maintained by the council for 2 years. They are accessible only to current council members and the involved parties.",
           "quote": null
@@ -3474,7 +3546,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 656,
+          "line": 667,
           "kind": "go-doc-block",
           "raw": "## Purpose",
           "quote": null
@@ -3492,7 +3564,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 658,
+          "line": 669,
           "kind": "go-doc-block",
           "raw": "Power must rotate. This document ensures that leadership transitions are planned, transparent, and don't depend on any single person.",
           "quote": null
@@ -3510,7 +3582,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 660,
+          "line": 671,
           "kind": "go-doc-block",
           "raw": "## Regular Succession: Elections",
           "quote": null
@@ -3528,7 +3600,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 662,
+          "line": 673,
           "kind": "go-doc-block",
           "raw": "### Schedule\nEach council seat is elected for a 12-month term, and its election opens four weeks before the term ends:\n- **Days 1 to 14**: Nominations. Any member can nominate themselves or another member, and candidates can post a short statement.\n- **Days 15 to 28**: Voting (14 days), by approval voting.\n- **When voting closes**: Results are announced and the new council is seated.",
           "quote": null
@@ -3546,7 +3618,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 668,
+          "line": 679,
           "kind": "go-doc-block",
           "raw": "If an election settles nothing, the sitting council stays until one does. No clock removes anybody.",
           "quote": null
@@ -3564,7 +3636,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 670,
+          "line": 681,
           "kind": "go-doc-block",
           "raw": "### Transition\nOutgoing council members have 7 days to transfer responsibilities, access, and context to incoming members. A transition document is published to governance docs.",
           "quote": null
@@ -3582,7 +3654,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 673,
+          "line": 684,
           "kind": "go-doc-block",
           "raw": "## Vacancies",
           "quote": null
@@ -3600,7 +3672,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 675,
+          "line": 686,
           "kind": "go-doc-block",
           "raw": "### A Seat Falls Empty Mid-Term\nAn admin nominates a member for the empty seat. If members confirm the nomination by proposal, the nominee takes the seat for the rest of its term.",
           "quote": null
@@ -3618,7 +3690,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 678,
+          "line": 689,
           "kind": "go-doc-block",
           "raw": "### Several Seats Fall Empty\nEach empty seat is filled the same way, by nomination, or at the next election.",
           "quote": null
@@ -3636,7 +3708,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 681,
+          "line": 692,
           "kind": "go-doc-block",
           "raw": "### Every Seat Falls Empty\nIf every seat is vacated for inactivity, an election opens shortly, and any member may stand.",
           "quote": null
@@ -3654,7 +3726,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 684,
+          "line": 695,
           "kind": "go-doc-block",
           "raw": "## Inactivity",
           "quote": null
@@ -3672,7 +3744,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 686,
+          "line": 697,
           "kind": "go-doc-block",
           "raw": "### Detection\nA council member who has not voted on, made or commented on a proposal for 30 consecutive days is contacted.",
           "quote": null
@@ -3690,7 +3762,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 689,
+          "line": 700,
           "kind": "go-doc-block",
           "raw": "### Process\n- Day 30: Notification sent to the inactive council member.\n- Day 45: If no response, the council discusses the situation.\n- Day 60: If still inactive, the seat is declared vacant and the steps above apply.",
           "quote": null
@@ -3708,7 +3780,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 694,
+          "line": 705,
           "kind": "go-doc-block",
           "raw": "## Seamrip Succession",
           "quote": null
@@ -3726,7 +3798,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 696,
+          "line": 707,
           "kind": "go-doc-block",
           "raw": "If a group of members seamrips to create a new patch, they carry their governance documents with them. The original patch's succession plan continues to operate independently.",
           "quote": null
@@ -3744,7 +3816,7 @@
       "occurrences": [
         {
           "file": "internal/governance/defaults.go",
-          "line": 700,
+          "line": 711,
           "kind": "go-doc-block",
           "raw": "Changes to the succession plan pass only if nobody votes to reject them, at least one member approves, and at least half of the members who can vote take part.",
           "quote": null
@@ -4063,21 +4135,21 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 235,
+          "line": 240,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 319,
+          "line": 324,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 433,
+          "line": 442,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -4196,7 +4268,7 @@
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 1075,
+          "line": 1106,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -4294,21 +4366,21 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 314,
+          "line": 329,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1750,
+          "line": 1822,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1965,
+          "line": 2039,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -4357,7 +4429,7 @@
         },
         {
           "file": "internal/handler/revisions.go",
-          "line": 108,
+          "line": 114,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -4385,7 +4457,7 @@
         },
         {
           "file": "internal/handler/succession.go",
-          "line": 365,
+          "line": 371,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -4531,7 +4603,7 @@
       "occurrences": [
         {
           "file": "internal/handler/activity.go",
-          "line": 113,
+          "line": 115,
           "kind": "go-error-body",
           "raw": "failed to load activity",
           "quote": null
@@ -4662,14 +4734,14 @@
         },
         {
           "file": "internal/handler/ap.go",
-          "line": 355,
+          "line": 364,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/ap.go",
-          "line": 420,
+          "line": 429,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -4851,28 +4923,28 @@
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 401,
+          "line": 406,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 448,
+          "line": 453,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 524,
+          "line": 533,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 1048,
+          "line": 1076,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -4956,7 +5028,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 271,
+          "line": 281,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -4970,14 +5042,14 @@
         },
         {
           "file": "internal/handler/succession.go",
-          "line": 342,
+          "line": 348,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/succession.go",
-          "line": 428,
+          "line": 434,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -5059,14 +5131,14 @@
         },
         {
           "file": "internal/handler/ap.go",
-          "line": 482,
+          "line": 491,
           "kind": "go-error-body",
           "raw": "user id required",
           "quote": null
         },
         {
           "file": "internal/handler/ap.go",
-          "line": 514,
+          "line": 523,
           "kind": "go-error-body",
           "raw": "user id required",
           "quote": null
@@ -5133,14 +5205,14 @@
         },
         {
           "file": "internal/handler/ap.go",
-          "line": 489,
+          "line": 498,
           "kind": "go-error-body",
           "raw": "user not found",
           "quote": null
         },
         {
           "file": "internal/handler/ap.go",
-          "line": 521,
+          "line": 530,
           "kind": "go-error-body",
           "raw": "user not found",
           "quote": null
@@ -5354,7 +5426,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2013,
+          "line": 2087,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -5772,7 +5844,7 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 373,
+          "line": 378,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -5856,7 +5928,7 @@
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 1054,
+          "line": 1082,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -5926,14 +5998,14 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1891,
+          "line": 1963,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1945,
+          "line": 2019,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -6900,14 +6972,14 @@
         },
         {
           "file": "internal/handler/ap.go",
-          "line": 347,
+          "line": 356,
           "kind": "go-error-body",
           "raw": "node id required",
           "quote": null
         },
         {
           "file": "internal/handler/ap.go",
-          "line": 411,
+          "line": 420,
           "kind": "go-error-body",
           "raw": "node id required",
           "quote": null
@@ -7076,6 +7148,13 @@
           "quote": null
         },
         {
+          "file": "internal/handler/ap.go",
+          "line": 254,
+          "kind": "go-error-body",
+          "raw": "proposal not found",
+          "quote": null
+        },
+        {
           "file": "internal/handler/comments.go",
           "line": 70,
           "kind": "go-error-body",
@@ -7097,6 +7176,13 @@
           "quote": null
         },
         {
+          "file": "internal/handler/comments.go",
+          "line": 231,
+          "kind": "go-error-body",
+          "raw": "proposal not found",
+          "quote": null
+        },
+        {
           "file": "internal/handler/proposal_decide.go",
           "line": 48,
           "kind": "go-error-body",
@@ -7105,49 +7191,56 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1313,
+          "line": 1378,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1323,
+          "line": 1391,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1677,
+          "line": 1749,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1860,
+          "line": 1932,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1937,
+          "line": 2011,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2061,
+          "line": 2135,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/revisions.go",
-          "line": 87,
+          "line": 25,
+          "kind": "go-error-body",
+          "raw": "proposal not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/revisions.go",
+          "line": 93,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
@@ -7165,7 +7258,7 @@
       "occurrences": [
         {
           "file": "internal/handler/ap.go",
-          "line": 292,
+          "line": 301,
           "kind": "go-error-body",
           "raw": "governance doc id required",
           "quote": null
@@ -7183,7 +7276,7 @@
       "occurrences": [
         {
           "file": "internal/handler/ap.go",
-          "line": 311,
+          "line": 320,
           "kind": "go-error-body",
           "raw": "governance doc not found",
           "quote": null
@@ -7250,7 +7343,7 @@
       "occurrences": [
         {
           "file": "internal/handler/ap.go",
-          "line": 370,
+          "line": 379,
           "kind": "go-error-body",
           "raw": "database error",
           "quote": null
@@ -7720,7 +7813,7 @@
         },
         {
           "file": "internal/handler/succession.go",
-          "line": 369,
+          "line": 375,
           "kind": "go-error-body",
           "raw": "user_id is required",
           "quote": null
@@ -9094,21 +9187,21 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 421,
+          "line": 426,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 475,
+          "line": 484,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 288,
+          "line": 298,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
@@ -9133,14 +9226,14 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 425,
+          "line": 430,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 479,
+          "line": 488,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
@@ -9158,14 +9251,14 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 239,
+          "line": 244,
           "kind": "go-error-body",
           "raw": "body is required",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 323,
+          "line": 328,
           "kind": "go-error-body",
           "raw": "body is required",
           "quote": null
@@ -9183,7 +9276,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 248,
+          "line": 253,
           "kind": "go-error-body",
           "raw": "parent comment not found or belongs to different proposal",
           "quote": null
@@ -9201,7 +9294,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 259,
+          "line": 264,
           "kind": "go-error-body",
           "raw": "failed to create comment",
           "quote": null
@@ -9219,28 +9312,42 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 306,
+          "line": 311,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 361,
+          "line": 366,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 412,
+          "line": 417,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 471,
+          "line": 434,
+          "kind": "go-error-body",
+          "raw": "comment not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/comments.go",
+          "line": 480,
+          "kind": "go-error-body",
+          "raw": "comment not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/comments.go",
+          "line": 492,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
@@ -9258,7 +9365,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 311,
+          "line": 316,
           "kind": "go-error-body",
           "raw": "only the author can edit this comment",
           "quote": null
@@ -9276,7 +9383,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 332,
+          "line": 337,
           "kind": "go-error-body",
           "raw": "failed to update comment",
           "quote": null
@@ -9294,7 +9401,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 379,
+          "line": 384,
           "kind": "go-error-body",
           "raw": "failed to delete comment",
           "quote": null
@@ -9312,7 +9419,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 437,
+          "line": 446,
           "kind": "go-error-body",
           "raw": "invalid emoji",
           "quote": null
@@ -9330,7 +9437,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 448,
+          "line": 457,
           "kind": "go-error-body",
           "raw": "failed to add reaction",
           "quote": null
@@ -9348,7 +9455,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 488,
+          "line": 501,
           "kind": "go-error-body",
           "raw": "failed to remove reaction",
           "quote": null
@@ -11052,7 +11159,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 318,
+          "line": 333,
           "kind": "go-error-body",
           "raw": "title is required",
           "quote": null
@@ -13783,7 +13890,7 @@
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 229,
+          "line": 234,
           "kind": "go-error-body",
           "raw": "failed to follow",
           "quote": null
@@ -13809,24 +13916,6 @@
       ]
     },
     {
-      "id": "e697d0a15485",
-      "text": "You have been removed from this community",
-      "words": 7,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 132,
-          "kind": "go-error-body",
-          "raw": "You have been removed from this community",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "5d9e1a3b566d",
       "text": "already following",
       "words": 2,
@@ -13837,7 +13926,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 137,
+          "line": 142,
           "kind": "go-error-body",
           "raw": "already following",
           "quote": null
@@ -13855,14 +13944,14 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 142,
+          "line": 147,
           "kind": "go-error-body",
           "raw": "already a member",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 213,
+          "line": 218,
           "kind": "go-error-body",
           "raw": "already a member",
           "quote": null
@@ -13880,14 +13969,14 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 147,
+          "line": 152,
           "kind": "go-error-body",
           "raw": "membership request already pending",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 237,
+          "line": 242,
           "kind": "go-error-body",
           "raw": "membership request already pending",
           "quote": null
@@ -13905,7 +13994,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 167,
+          "line": 172,
           "kind": "go-error-body",
           "raw": "failed to request membership",
           "quote": null
@@ -13923,7 +14012,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 191,
+          "line": 196,
           "kind": "go-error-body",
           "raw": "failed to upgrade membership",
           "quote": null
@@ -13941,7 +14030,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 263,
+          "line": 268,
           "kind": "go-error-body",
           "raw": "failed to rejoin node",
           "quote": null
@@ -13959,7 +14048,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 322,
+          "line": 327,
           "kind": "go-error-body",
           "raw": "failed to join node",
           "quote": null
@@ -13977,7 +14066,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 417,
+          "line": 422,
           "kind": "go-error-body",
           "raw": "no membership request to withdraw",
           "quote": null
@@ -13995,7 +14084,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 423,
+          "line": 428,
           "kind": "go-error-body",
           "raw": "failed to withdraw request",
           "quote": null
@@ -14013,7 +14102,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 462,
+          "line": 467,
           "kind": "go-error-body",
           "raw": "not a member",
           "quote": null
@@ -14031,7 +14120,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 477,
+          "line": 482,
           "kind": "go-error-body",
           "raw": "cannot leave as the only admin",
           "quote": null
@@ -14049,7 +14138,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 502,
+          "line": 507,
           "kind": "go-error-body",
           "raw": "failed to leave node",
           "quote": null
@@ -14067,21 +14156,21 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 726,
+          "line": 743,
           "kind": "go-error-body",
           "raw": "failed to list members",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 835,
+          "line": 863,
           "kind": "go-error-body",
           "raw": "failed to list members",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 839,
+          "line": 867,
           "kind": "go-error-body",
           "raw": "failed to list members",
           "quote": null
@@ -14099,7 +14188,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 929,
+          "line": 957,
           "kind": "go-error-body",
           "raw": "role must be admin, member or follower",
           "quote": null
@@ -14117,7 +14206,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 949,
+          "line": 977,
           "kind": "go-error-body",
           "raw": "failed to list memberships",
           "quote": null
@@ -14135,7 +14224,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1066,
+          "line": 1094,
           "kind": "go-error-body",
           "raw": "membership not found",
           "quote": null
@@ -14160,7 +14249,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1091,
+          "line": 1122,
           "kind": "go-error-body",
           "raw": "can only approve pending members",
           "quote": null
@@ -14178,7 +14267,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1099,
+          "line": 1130,
           "kind": "go-error-body",
           "raw": "failed to approve member",
           "quote": null
@@ -14186,73 +14275,127 @@
       ]
     },
     {
-      "id": "0742439ca909",
-      "text": "can only ban active members",
+      "id": "d2148f1d9018",
+      "text": "only an admin of this patch can remove or ban its members",
+      "words": 12,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 1167,
+          "kind": "go-error-body",
+          "raw": "only an admin of this patch can remove or ban its members",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a66e50e550d5",
+      "text": "can only remove or ban somebody active in this patch",
+      "words": 10,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 1171,
+          "kind": "go-error-body",
+          "raw": "can only remove or ban somebody active in this patch",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a1c7c97768d8",
+      "text": "you can't remove yourself; leave the patch instead",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 1175,
+          "kind": "go-error-body",
+          "raw": "you can't remove yourself; leave the patch instead",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "dace16d1d1f2",
+      "text": "a follower can follow again at once, so a follower can only be banned",
+      "words": 14,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 1179,
+          "kind": "go-error-body",
+          "raw": "a follower can follow again at once, so a follower can only be banned",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1c888ad5b8b3",
+      "text": "cannot remove the last admin",
       "words": 5,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1124,
+          "line": 1188,
           "kind": "go-error-body",
-          "raw": "can only ban active members",
+          "raw": "cannot remove the last admin",
           "quote": null
         }
       ]
     },
     {
-      "id": "a5706d00b9f5",
-      "text": "cannot ban yourself",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 1129,
-          "kind": "go-error-body",
-          "raw": "cannot ban yourself",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "05e4c0639d69",
-      "text": "cannot ban the last admin",
+      "id": "bdd0a91d2eeb",
+      "text": "banned_until belongs to a ban",
       "words": 5,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1137,
+          "line": 1202,
           "kind": "go-error-body",
-          "raw": "cannot ban the last admin",
+          "raw": "banned_until belongs to a ban",
           "quote": null
         }
       ]
     },
     {
-      "id": "1297e6e2030e",
-      "text": "failed to ban member",
+      "id": "814a07afdbfe",
+      "text": "failed to remove member",
       "words": 4,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1147,
+          "line": 1212,
           "kind": "go-error-body",
-          "raw": "failed to ban member",
+          "raw": "failed to remove member",
           "quote": null
         }
       ]
@@ -14268,7 +14411,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1182,
+          "line": 1236,
           "kind": "go-error-body",
           "raw": "failed to reject member",
           "quote": null
@@ -14286,7 +14429,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1191,
+          "line": 1255,
           "kind": "go-error-body",
           "raw": "failed to reinstate member",
           "quote": null
@@ -14304,7 +14447,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1211,
+          "line": 1275,
           "kind": "go-error-body",
           "raw": "can only reject pending or reinstate banned members",
           "quote": null
@@ -14322,7 +14465,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1216,
+          "line": 1280,
           "kind": "go-error-body",
           "raw": "invalid status value",
           "quote": null
@@ -14340,7 +14483,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1225,
+          "line": 1289,
           "kind": "go-error-body",
           "raw": "invalid role value",
           "quote": null
@@ -14358,7 +14501,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1234,
+          "line": 1298,
           "kind": "go-error-body",
           "raw": "they have not accepted the invitation yet",
           "quote": null
@@ -14376,7 +14519,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1261,
+          "line": 1325,
           "kind": "go-error-body",
           "raw": "they follow this patch: invite them to join, or let them become a member themselves",
           "quote": null
@@ -14394,7 +14537,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1270,
+          "line": 1334,
           "kind": "go-error-body",
           "raw": "cannot demote the last admin",
           "quote": null
@@ -14412,7 +14555,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1302,
+          "line": 1366,
           "kind": "go-error-body",
           "raw": "this patch chooses its admins elsewhere: record that decision instead",
           "quote": null
@@ -14430,7 +14573,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1314,
+          "line": 1378,
           "kind": "go-error-body",
           "raw": "this patch ratifies admins by proposal: nominate them instead",
           "quote": null
@@ -14448,7 +14591,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1351,
+          "line": 1421,
           "kind": "go-error-body",
           "raw": "failed to update role",
           "quote": null
@@ -16154,7 +16297,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2091,
+          "line": 2165,
           "kind": "go-error-body",
           "raw": "an election is closed by the electorate, not by an admin (docs/adr/051)",
           "quote": null
@@ -16280,7 +16423,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 175,
+          "line": 182,
           "kind": "go-error-body",
           "raw": "failed to list proposals",
           "quote": null
@@ -16298,9 +16441,45 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 332,
+          "line": 347,
           "kind": "go-error-body",
           "raw": "invalid proposal_type",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3c0b1cc19c04",
+      "text": "ban_days and interim_ban belong to a removal proposal",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "internal/handler/proposals.go",
+          "line": 361,
+          "kind": "go-error-body",
+          "raw": "ban_days and interim_ban belong to a removal proposal",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "586dda77e850",
+      "text": "a removal is a membership proposal naming the person it is about",
+      "words": 12,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "internal/handler/proposals.go",
+          "line": 366,
+          "kind": "go-error-body",
+          "raw": "a removal is a membership proposal naming the person it is about",
           "quote": null
         }
       ]
@@ -16316,7 +16495,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 340,
+          "line": 375,
           "kind": "go-error-body",
           "raw": "a proposal about a person must be of type membership",
           "quote": null
@@ -16334,7 +16513,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 356,
+          "line": 391,
           "kind": "go-error-body",
           "raw": "a membership proposal has to name the person it is about",
           "quote": null
@@ -16352,7 +16531,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 393,
+          "line": 440,
           "kind": "go-error-body",
           "raw": "this patch decides at meetings, and the governance rules are not something a meeting adopts. Ask an admin to apply the change directly (docs/adr/053).",
           "quote": null
@@ -16370,7 +16549,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 502,
+          "line": 550,
           "kind": "go-error-body",
           "raw": "failed to create proposal",
           "quote": null
@@ -16388,7 +16567,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1682,
+          "line": 1754,
           "kind": "go-error-body",
           "raw": "proposal is not open for voting",
           "quote": null
@@ -16406,7 +16585,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1693,
+          "line": 1765,
           "kind": "go-error-body",
           "raw": "this patch decides elsewhere; the decision is recorded here after it is made",
           "quote": null
@@ -16424,7 +16603,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1700,
+          "line": 1772,
           "kind": "go-error-body",
           "raw": "this proposal is waiting on the maintainer; there is no vote open on it",
           "quote": null
@@ -16442,7 +16621,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1708,
+          "line": 1780,
           "kind": "go-error-body",
           "raw": "voting period has ended",
           "quote": null
@@ -16460,7 +16639,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1754,
+          "line": 1826,
           "kind": "go-error-body",
           "raw": "value must be approve, reject, or abstain",
           "quote": null
@@ -16478,7 +16657,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1773,
+          "line": 1845,
           "kind": "go-error-body",
           "raw": "failed to cast vote",
           "quote": null
@@ -16496,7 +16675,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1865,
+          "line": 1937,
           "kind": "go-error-body",
           "raw": "can only withdraw open proposals",
           "quote": null
@@ -16514,7 +16693,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1883,
+          "line": 1955,
           "kind": "go-error-body",
           "raw": "an election cannot be withdrawn: the calendar opens it and the electorate closes it (docs/adr/051)",
           "quote": null
@@ -16532,7 +16711,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1902,
+          "line": 1974,
           "kind": "go-error-body",
           "raw": "failed to withdraw proposal",
           "quote": null
@@ -16550,7 +16729,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1970,
+          "line": 2044,
           "kind": "go-error-body",
           "raw": "state is not settable: proposals open for voting when they are created (docs/adr/048)",
           "quote": null
@@ -16568,7 +16747,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1983,
+          "line": 2057,
           "kind": "go-error-body",
           "raw": "invalid status transition",
           "quote": null
@@ -16586,14 +16765,14 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2025,
+          "line": 2099,
           "kind": "go-error-body",
           "raw": "failed to update proposal",
           "quote": null
         },
         {
           "file": "internal/handler/revisions.go",
-          "line": 165,
+          "line": 171,
           "kind": "go-error-body",
           "raw": "failed to update proposal",
           "quote": null
@@ -16611,7 +16790,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2070,
+          "line": 2144,
           "kind": "go-error-body",
           "raw": "only this patch's admins can make proposals official",
           "quote": null
@@ -16629,7 +16808,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2096,
+          "line": 2170,
           "kind": "go-error-body",
           "raw": "this patch decides proposals by vote; wait for the window to close",
           "quote": null
@@ -16647,7 +16826,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2099,
+          "line": 2173,
           "kind": "go-error-body",
           "raw": "proposal cannot be applied in its current state",
           "quote": null
@@ -17276,7 +17455,7 @@
       "occurrences": [
         {
           "file": "internal/handler/revisions.go",
-          "line": 33,
+          "line": 39,
           "kind": "go-error-body",
           "raw": "failed to list revisions",
           "quote": null
@@ -17294,7 +17473,7 @@
       "occurrences": [
         {
           "file": "internal/handler/revisions.go",
-          "line": 92,
+          "line": 98,
           "kind": "go-error-body",
           "raw": "only the author can create revisions",
           "quote": null
@@ -17312,7 +17491,7 @@
       "occurrences": [
         {
           "file": "internal/handler/revisions.go",
-          "line": 97,
+          "line": 103,
           "kind": "go-error-body",
           "raw": "can only revise open proposals",
           "quote": null
@@ -17330,7 +17509,7 @@
       "occurrences": [
         {
           "file": "internal/handler/revisions.go",
-          "line": 112,
+          "line": 118,
           "kind": "go-error-body",
           "raw": "change_note is required",
           "quote": null
@@ -17348,7 +17527,7 @@
       "occurrences": [
         {
           "file": "internal/handler/revisions.go",
-          "line": 137,
+          "line": 143,
           "kind": "go-error-body",
           "raw": "failed to create revision",
           "quote": null
@@ -18061,7 +18240,7 @@
       "occurrences": [
         {
           "file": "internal/handler/succession.go",
-          "line": 347,
+          "line": 353,
           "kind": "go-error-body",
           "raw": "only an admin of this patch can name a successor",
           "quote": null
@@ -18079,7 +18258,7 @@
       "occurrences": [
         {
           "file": "internal/handler/succession.go",
-          "line": 357,
+          "line": 363,
           "kind": "go-error-body",
           "raw": "naming a successor is the maintainer model's mechanic; this patch fills admin seats another way",
           "quote": null
@@ -18097,7 +18276,7 @@
       "occurrences": [
         {
           "file": "internal/handler/succession.go",
-          "line": 373,
+          "line": 379,
           "kind": "go-error-body",
           "raw": "you cannot name yourself as your own successor",
           "quote": null
@@ -18115,7 +18294,7 @@
       "occurrences": [
         {
           "file": "internal/handler/succession.go",
-          "line": 386,
+          "line": 392,
           "kind": "go-error-body",
           "raw": "a successor must be an active member of this patch",
           "quote": null
@@ -18133,7 +18312,7 @@
       "occurrences": [
         {
           "file": "internal/handler/succession.go",
-          "line": 391,
+          "line": 397,
           "kind": "go-error-body",
           "raw": "failed to name a successor",
           "quote": null
@@ -18151,7 +18330,7 @@
       "occurrences": [
         {
           "file": "internal/handler/succession.go",
-          "line": 432,
+          "line": 438,
           "kind": "go-error-body",
           "raw": "only an admin of this patch can clear a successor",
           "quote": null
@@ -18169,7 +18348,7 @@
       "occurrences": [
         {
           "file": "internal/handler/succession.go",
-          "line": 440,
+          "line": 446,
           "kind": "go-error-body",
           "raw": "failed to clear the successor",
           "quote": null
@@ -19785,7 +19964,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 298,
+          "line": 304,
           "kind": "go-string",
           "raw": "New proposal in your patch",
           "quote": "\""
@@ -19803,7 +19982,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 299,
+          "line": 305,
           "kind": "go-string",
           "raw": "Voting has started",
           "quote": "\""
@@ -19821,7 +20000,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 300,
+          "line": 306,
           "kind": "go-string",
           "raw": "Vote received on your proposal",
           "quote": "\""
@@ -19839,7 +20018,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 301,
+          "line": 307,
           "kind": "go-string",
           "raw": "Proposal approved",
           "quote": "\""
@@ -19857,7 +20036,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 302,
+          "line": 308,
           "kind": "go-string",
           "raw": "Proposal rejected",
           "quote": "\""
@@ -19875,7 +20054,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 303,
+          "line": 309,
           "kind": "go-string",
           "raw": "Amendment applied",
           "quote": "\""
@@ -19893,7 +20072,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 304,
+          "line": 310,
           "kind": "go-string",
           "raw": "Comment on a proposal you're in",
           "quote": "\""
@@ -19911,7 +20090,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 312,
+          "line": 318,
           "kind": "go-string",
           "raw": "Voting ends in 24 hours and you have not voted",
           "quote": "\""
@@ -19929,7 +20108,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 319,
+          "line": 325,
           "kind": "go-string",
           "raw": "An open vote you can take part in",
           "quote": "\""
@@ -19947,7 +20126,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 320,
+          "line": 326,
           "kind": "go-string",
           "raw": "A vote you have not cast is short of quorum",
           "quote": "\""
@@ -19965,7 +20144,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 322,
+          "line": 328,
           "kind": "go-string",
           "raw": "Document updated",
           "quote": "\""
@@ -19983,7 +20162,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 327,
+          "line": 333,
           "kind": "go-string",
           "raw": "Rules changed",
           "quote": "\""
@@ -20001,7 +20180,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 328,
+          "line": 334,
           "kind": "go-string",
           "raw": "Rules changed while votes are open",
           "quote": "\""
@@ -20019,7 +20198,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 329,
+          "line": 335,
           "kind": "go-string",
           "raw": "The lining was updated",
           "quote": "\""
@@ -20037,7 +20216,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 334,
+          "line": 340,
           "kind": "go-string",
           "raw": "Followers can no longer read members-only charters",
           "quote": "\""
@@ -20055,7 +20234,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 335,
+          "line": 341,
           "kind": "go-string",
           "raw": "Your admin seat is inactive",
           "quote": "\""
@@ -20073,7 +20252,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 336,
+          "line": 342,
           "kind": "go-string",
           "raw": "A ratified nomination had no seat",
           "quote": "\""
@@ -20091,7 +20270,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 337,
+          "line": 343,
           "kind": "go-string",
           "raw": "This patch has no admins",
           "quote": "\""
@@ -20109,7 +20288,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 338,
+          "line": 344,
           "kind": "go-string",
           "raw": "A patch has no admins left",
           "quote": "\""
@@ -20127,7 +20306,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 340,
+          "line": 346,
           "kind": "go-string",
           "raw": "New member joined",
           "quote": "\""
@@ -20145,7 +20324,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 341,
+          "line": 347,
           "kind": "go-string",
           "raw": "Membership request pending",
           "quote": "\""
@@ -20163,7 +20342,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 342,
+          "line": 348,
           "kind": "go-string",
           "raw": "Your membership was approved",
           "quote": "\""
@@ -20181,7 +20360,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 343,
+          "line": 349,
           "kind": "go-string",
           "raw": "Your role was changed",
           "quote": "\""
@@ -20189,19 +20368,37 @@
       ]
     },
     {
-      "id": "579ec698a178",
-      "text": "You have been removed",
-      "words": 4,
+      "id": "28e5d5533ca9",
+      "text": "You were banned",
+      "words": 3,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 344,
+          "line": 350,
           "kind": "go-string",
-          "raw": "You have been removed",
+          "raw": "You were banned",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "245d71c24a4a",
+      "text": "You were removed",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "internal/notifications/types.go",
+          "line": 351,
+          "kind": "go-string",
+          "raw": "You were removed",
           "quote": "\""
         }
       ]
@@ -20217,7 +20414,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 345,
+          "line": 352,
           "kind": "go-string",
           "raw": "You have been reinstated",
           "quote": "\""
@@ -20235,7 +20432,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 346,
+          "line": 353,
           "kind": "go-string",
           "raw": "You're invited to join a patch",
           "quote": "\""
@@ -20253,7 +20450,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 347,
+          "line": 354,
           "kind": "go-string",
           "raw": "You're asked to step in as an interim admin",
           "quote": "\""
@@ -20271,7 +20468,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 349,
+          "line": 356,
           "kind": "go-string",
           "raw": "Event suggested to your patch",
           "quote": "\""
@@ -20289,7 +20486,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 350,
+          "line": 357,
           "kind": "go-string",
           "raw": "Your event was approved",
           "quote": "\""
@@ -20307,7 +20504,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 351,
+          "line": 358,
           "kind": "go-string",
           "raw": "Your event was declined",
           "quote": "\""
@@ -20325,7 +20522,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 356,
+          "line": 363,
           "kind": "go-string",
           "raw": "A tag you suggested was approved",
           "quote": "\""
@@ -20343,7 +20540,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 357,
+          "line": 364,
           "kind": "go-string",
           "raw": "A tag you suggested was declined",
           "quote": "\""
@@ -20361,7 +20558,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 359,
+          "line": 366,
           "kind": "go-string",
           "raw": "Event link request for your patch",
           "quote": "\""
@@ -20379,7 +20576,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 360,
+          "line": 367,
           "kind": "go-string",
           "raw": "Event link confirmed",
           "quote": "\""
@@ -20397,7 +20594,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 364,
+          "line": 371,
           "kind": "go-string",
           "raw": "A listing matched one of your programs",
           "quote": "\""
@@ -20415,7 +20612,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 369,
+          "line": 376,
           "kind": "go-string",
           "raw": "A notice for your patch",
           "quote": "\""
@@ -20433,7 +20630,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 370,
+          "line": 377,
           "kind": "go-string",
           "raw": "Reply on a notice you're in",
           "quote": "\""
@@ -20451,7 +20648,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 371,
+          "line": 378,
           "kind": "go-string",
           "raw": "A notice or reply was reported",
           "quote": "\""
@@ -20469,7 +20666,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 373,
+          "line": 380,
           "kind": "go-string",
           "raw": "New patch claim request",
           "quote": "\""
@@ -20487,7 +20684,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 374,
+          "line": 381,
           "kind": "go-string",
           "raw": "New patch submission",
           "quote": "\""
@@ -20505,7 +20702,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 375,
+          "line": 382,
           "kind": "go-string",
           "raw": "A tag was suggested",
           "quote": "\""
@@ -20523,7 +20720,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 381,
+          "line": 388,
           "kind": "go-string",
           "raw": "Your patch suggestion was approved",
           "quote": "\""
@@ -20541,7 +20738,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 382,
+          "line": 389,
           "kind": "go-string",
           "raw": "Your patch suggestion was declined",
           "quote": "\""
@@ -20559,7 +20756,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 383,
+          "line": 390,
           "kind": "go-string",
           "raw": "New event submission",
           "quote": "\""
@@ -20577,7 +20774,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 384,
+          "line": 391,
           "kind": "go-string",
           "raw": "Event link request (unclaimed patch)",
           "quote": "\""
@@ -20595,7 +20792,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 385,
+          "line": 392,
           "kind": "go-string",
           "raw": "Someone asked to be a trusted contributor",
           "quote": "\""
@@ -20613,7 +20810,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 393,
+          "line": 400,
           "kind": "go-string",
           "raw": "Your trust request was approved",
           "quote": "\""
@@ -20631,7 +20828,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 394,
+          "line": 401,
           "kind": "go-string",
           "raw": "Your trust request was declined",
           "quote": "\""
@@ -20649,7 +20846,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 395,
+          "line": 402,
           "kind": "go-string",
           "raw": "Your trust request no longer applies",
           "quote": "\""
@@ -20667,7 +20864,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 397,
+          "line": 404,
           "kind": "go-string",
           "raw": "Your claim was approved",
           "quote": "\""
@@ -20685,7 +20882,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 402,
+          "line": 409,
           "kind": "go-string",
           "raw": "New patches this month",
           "quote": "\""
@@ -20703,7 +20900,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 403,
+          "line": 410,
           "kind": "go-string",
           "raw": "Your claim's setup window is closing",
           "quote": "\""
@@ -22195,7 +22392,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 166,
+          "line": 182,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -22203,7 +22400,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 187,
+          "line": 203,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -22259,7 +22456,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 245,
+          "line": 320,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -23258,7 +23455,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 46,
+          "line": 48,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23266,7 +23463,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 62,
+          "line": 64,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23274,7 +23471,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 232,
+          "line": 257,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23282,7 +23479,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 245,
+          "line": 270,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23290,7 +23487,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 258,
+          "line": 293,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23298,7 +23495,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 273,
+          "line": 313,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23306,7 +23503,15 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 292,
+          "line": 328,
+          "kind": "js-string",
+          "raw": "PATCH",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 347,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23551,14 +23756,14 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 54,
+          "line": 56,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 71,
+          "line": 73,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
@@ -23998,7 +24203,14 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 340,
+          "line": 415,
+          "kind": "markup",
+          "raw": "Choose a member",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 446,
           "kind": "markup",
           "raw": "Choose a member",
           "quote": null
@@ -25246,7 +25458,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 199,
+          "line": 215,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -25491,7 +25703,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 143,
+          "line": 164,
           "kind": "js-string",
           "raw": "Action",
           "quote": "'",
@@ -25612,13 +25824,6 @@
           "raw": "removed",
           "quote": "'",
           "at": "type"
-        },
-        {
-          "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 576,
-          "kind": "markup",
-          "raw": "removed",
-          "quote": null
         }
       ]
     },
@@ -30627,7 +30832,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 470,
+          "line": 525,
           "kind": "markup",
           "raw": "No members yet.",
           "quote": null
@@ -31145,7 +31350,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 489,
+          "line": 545,
           "kind": "markup",
           "raw": "Member",
           "quote": null
@@ -31234,7 +31439,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 494,
+          "line": 550,
           "kind": "markup",
           "raw": "Admin",
           "quote": null
@@ -31350,7 +31555,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 145,
+          "line": 161,
           "kind": "js-string",
           "raw": "follower",
           "quote": "'",
@@ -35027,14 +35232,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 503,
-          "kind": "attr:label",
-          "raw": "Remove",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 543,
+          "line": 565,
           "kind": "attr:label",
           "raw": "Remove",
           "quote": "\""
@@ -39900,7 +40098,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 90,
+          "line": 93,
           "kind": "js-string",
           "raw": "24 hours",
           "quote": "'",
@@ -39927,7 +40125,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 91,
+          "line": 94,
           "kind": "js-string",
           "raw": "48 hours",
           "quote": "'",
@@ -39954,7 +40152,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 92,
+          "line": 95,
           "kind": "js-string",
           "raw": "72 hours (3 days)",
           "quote": "'",
@@ -39981,7 +40179,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 93,
+          "line": 96,
           "kind": "js-string",
           "raw": "1 week",
           "quote": "'",
@@ -40008,7 +40206,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 94,
+          "line": 97,
           "kind": "js-string",
           "raw": "2 weeks",
           "quote": "'",
@@ -43983,6 +44181,13 @@
           "kind": "js-string",
           "raw": "Failed to remove",
           "quote": "'"
+        },
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 263,
+          "kind": "js-string",
+          "raw": "Failed to remove",
+          "quote": "'"
         }
       ]
     },
@@ -44489,7 +44694,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 413,
+          "line": 468,
           "kind": "attr:placeholder",
           "raw": "Username",
           "quote": "\""
@@ -47774,7 +47979,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 387,
+          "line": 442,
           "kind": "attr:label",
           "raw": "Reject",
           "quote": "\""
@@ -50431,7 +50636,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 278,
+          "line": 353,
           "kind": "markup",
           "raw": "Description",
           "quote": null
@@ -53407,7 +53612,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 206,
+          "line": 262,
           "kind": "js-string",
           "raw": "Title is required",
           "quote": "'"
@@ -53489,7 +53694,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 250,
+          "line": 325,
           "kind": "js-string",
           "raw": "Failed to create proposal",
           "quote": "'"
@@ -53539,7 +53744,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 262,
+          "line": 337,
           "kind": "markup",
           "raw": "Become a member to take part in how this patch governs itself.",
           "quote": null
@@ -56529,7 +56734,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 272,
+          "line": 347,
           "kind": "markup",
           "raw": "Title",
           "quote": null
@@ -58247,7 +58452,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 291,
+          "line": 366,
           "kind": "markup",
           "raw": "Nothing to preview",
           "quote": null
@@ -61476,7 +61681,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 150,
+          "line": 174,
           "kind": "js-string",
           "raw": "other",
           "quote": "'",
@@ -63010,7 +63215,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 428,
+          "line": 483,
           "kind": "markup",
           "raw": "Invited",
           "quote": null
@@ -63204,7 +63409,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 282,
+          "line": 357,
           "kind": "attr:label",
           "raw": "Write or preview",
           "quote": "\""
@@ -65378,7 +65583,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 48,
+          "line": 50,
           "kind": "js-string",
           "raw": "Anyone can read the proposals and decisions here",
           "quote": "'"
@@ -65396,7 +65601,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 49,
+          "line": 51,
           "kind": "js-string",
           "raw": "Proposals and decisions are no longer public",
           "quote": "'"
@@ -65414,7 +65619,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 64,
+          "line": 66,
           "kind": "js-string",
           "raw": "Anyone can see who is in this patch",
           "quote": "'"
@@ -65432,7 +65637,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 65,
+          "line": 67,
           "kind": "js-string",
           "raw": "Only admins are listed publicly now",
           "quote": "'"
@@ -65450,7 +65655,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 66,
+          "line": 68,
           "kind": "js-string",
           "raw": "The member list is no longer public",
           "quote": "'"
@@ -65468,14 +65673,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 167,
+          "line": 183,
           "kind": "js-string",
           "raw": "Invitation sent",
           "quote": "'"
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 188,
+          "line": 204,
           "kind": "js-string",
           "raw": "Invitation sent",
           "quote": "'"
@@ -65493,14 +65698,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 171,
+          "line": 187,
           "kind": "js-string",
           "raw": "Could not invite",
           "quote": "'"
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 191,
+          "line": 207,
           "kind": "js-string",
           "raw": "Could not invite",
           "quote": "'"
@@ -65518,7 +65723,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 200,
+          "line": 216,
           "kind": "js-string",
           "raw": "Invitation rescinded",
           "quote": "'"
@@ -65536,7 +65741,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 203,
+          "line": 219,
           "kind": "js-string",
           "raw": "Could not rescind invitation",
           "quote": "'"
@@ -65544,73 +65749,55 @@
       ]
     },
     {
-      "id": "5dcec1a428cd",
-      "text": "Member removed",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 235,
-          "kind": "js-string",
-          "raw": "Member removed",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "1cff79b7eb0b",
-      "text": "Failed to remove member",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 238,
-          "kind": "js-string",
-          "raw": "Failed to remove member",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "5c0d5ba1598a",
-      "text": "Member reinstated",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 248,
-          "kind": "js-string",
-          "raw": "Member reinstated",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "684e38859055",
-      "text": "Failed to reinstate",
+      "id": "2295268dadbd",
+      "text": "Failed to ban",
       "words": 3,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 251,
+          "line": 282,
           "kind": "js-string",
-          "raw": "Failed to reinstate",
+          "raw": "Failed to ban",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "0a4c9e9d44e1",
+      "text": "Ban lifted",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 296,
+          "kind": "js-string",
+          "raw": "Ban lifted",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "fe318f08063b",
+      "text": "Failed to lift the ban",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 299,
+          "kind": "js-string",
+          "raw": "Failed to lift the ban",
           "quote": "'"
         }
       ]
@@ -65626,7 +65813,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 261,
+          "line": 316,
           "kind": "js-string",
           "raw": "Member approved",
           "quote": "'"
@@ -65644,7 +65831,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 266,
+          "line": 321,
           "kind": "js-string",
           "raw": "Failed to approve member",
           "quote": "'"
@@ -65662,7 +65849,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 276,
+          "line": 331,
           "kind": "js-string",
           "raw": "Request rejected",
           "quote": "'"
@@ -65680,7 +65867,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 279,
+          "line": 334,
           "kind": "js-string",
           "raw": "Failed to reject member",
           "quote": "'"
@@ -65698,7 +65885,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 295,
+          "line": 350,
           "kind": "js-string",
           "raw": "Role updated",
           "quote": "'"
@@ -65716,7 +65903,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 300,
+          "line": 355,
           "kind": "js-string",
           "raw": "Failed to change role",
           "quote": "'"
@@ -65734,7 +65921,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 307,
+          "line": 362,
           "kind": "markup",
           "raw": "Public member list",
           "quote": null
@@ -65752,7 +65939,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 315,
+          "line": 370,
           "kind": "markup",
           "raw": "Who a visitor sees listed. Admins and members always see everyone. The member count stays public either way.",
           "quote": null
@@ -65774,7 +65961,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 325,
+          "line": 380,
           "kind": "attr:label",
           "raw": "Who appears in the public member list",
           "quote": "\""
@@ -65792,7 +65979,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 332,
+          "line": 387,
           "kind": "markup",
           "raw": "Public governance record",
           "quote": null
@@ -65810,7 +65997,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 340,
+          "line": 395,
           "kind": "markup",
           "raw": "Who can read the proposals here, the discussion under them, and decisions recorded from meetings. Admins and members always can.",
           "quote": null
@@ -65828,7 +66015,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 349,
+          "line": 404,
           "kind": "attr:label",
           "raw": "Who can read the governance record",
           "quote": "\""
@@ -65846,7 +66033,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 357,
+          "line": 412,
           "kind": "markup",
           "raw": "Pending Requests",
           "quote": null
@@ -65864,7 +66051,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 362,
+          "line": 417,
           "kind": "markup",
           "raw": "No pending requests.",
           "quote": null
@@ -65882,7 +66069,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 370,
+          "line": 425,
           "kind": "markup",
           "raw": "pending",
           "quote": null
@@ -65900,7 +66087,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 376,
+          "line": 431,
           "kind": "markup",
           "raw": "follows",
           "quote": null
@@ -65918,7 +66105,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 376,
+          "line": 431,
           "kind": "attr:title",
           "raw": "Already follows this patch. Rejecting the request leaves them following.",
           "quote": "\""
@@ -65936,7 +66123,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 381,
+          "line": 436,
           "kind": "attr:label",
           "raw": "Approve",
           "quote": "\""
@@ -65954,7 +66141,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 408,
+          "line": 463,
           "kind": "markup",
           "raw": "Invite a member",
           "quote": null
@@ -65972,7 +66159,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 414,
+          "line": 469,
           "kind": "attr:aria-label",
           "raw": "Username to invite",
           "quote": "\""
@@ -65990,7 +66177,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 420,
+          "line": 475,
           "kind": "markup",
           "raw": "Invite",
           "quote": null
@@ -66008,7 +66195,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 425,
+          "line": 480,
           "kind": "markup",
           "raw": "They're notified and join only if they accept.",
           "quote": null
@@ -66026,14 +66213,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 434,
+          "line": 489,
           "kind": "markup",
           "raw": "invited",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 531,
+          "line": 628,
           "kind": "markup",
           "raw": "invited",
           "quote": null
@@ -66051,7 +66238,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 439,
+          "line": 494,
           "kind": "attr:label",
           "raw": "Rescind",
           "quote": "\""
@@ -66069,7 +66256,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 453,
+          "line": 508,
           "kind": "markup",
           "raw": "Active Members",
           "quote": null
@@ -66087,7 +66274,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 458,
+          "line": 513,
           "kind": "markup",
           "raw": "This patch elects its council, so admins are not made here. {vacantSeats} seat{vacantSeats === 1 ? ' is' : 's are'} vacant: an admin nominates a member on the Governance page and the members ratify it.",
           "quote": null
@@ -66105,7 +66292,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 460,
+          "line": 515,
           "kind": "markup",
           "raw": "This patch elects its council, so admins are not made here. All {councilSeats.length} seat{councilSeats.length === 1 ? '' : 's'} {councilSeats.length === 1 ? 'is' : 'are'} held; the next election opens {formatDay(nextContestOpens)}. To make room sooner, add a seat on the Governance page, or bring a seat's term end forward there.",
           "quote": null
@@ -66123,7 +66310,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 462,
+          "line": 517,
           "kind": "markup",
           "raw": "This patch elects its council, so admins are not made here. Every seat is held and no election is scheduled. To make room, add a seat on the Governance page.",
           "quote": null
@@ -66141,10 +66328,82 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 488,
+          "line": 544,
           "kind": "markup",
           "raw": "Follower",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3133e84d7b04",
+      "text": "This patch decides removals by vote. Proposing one lets an admin ban the person at once while the members vote.",
+      "words": 20,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 584,
+          "kind": "markup",
+          "raw": "This patch decides removals by vote. Proposing one lets an admin ban the person at once while the members vote.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "30457f4c0c5a",
+      "text": "This patch is open, so someone removed can rejoin right away. Ban them to keep them out.",
+      "words": 17,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 586,
+          "kind": "markup",
+          "raw": "This patch is open, so someone removed can rejoin right away. Ban them to keep them out.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "11a2e4598686",
+      "text": "Ban until",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 593,
+          "kind": "markup",
+          "raw": "Ban until",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "520ed297c96f",
+      "text": "Ban",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 603,
+          "kind": "attr:label",
+          "raw": "Ban",
+          "quote": "\""
         }
       ]
     },
@@ -66159,7 +66418,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 516,
+          "line": 612,
           "kind": "markup",
           "raw": "Followers",
           "quote": null
@@ -66177,7 +66436,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 518,
+          "line": 614,
           "kind": "markup",
           "raw": "Followers see only this patch's events and public pages.",
           "quote": null
@@ -66199,7 +66458,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 523,
+          "line": 619,
           "kind": "markup",
           "raw": "No followers yet.",
           "quote": null
@@ -66207,55 +66466,91 @@
       ]
     },
     {
-      "id": "d301bda94d64",
-      "text": "Removed Members ({bannedMembers.length})",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 560,
-          "kind": "markup",
-          "raw": "Removed Members ({bannedMembers.length})",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "caa6d97f230c",
-      "text": "No removed members.",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 569,
-          "kind": "markup",
-          "raw": "No removed members.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "67cbd5505916",
-      "text": "Reinstate",
+      "id": "3e0ded241e9f",
+      "text": "Banned ({bannedMembers.length})",
       "words": 1,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 580,
+          "line": 658,
+          "kind": "markup",
+          "raw": "Banned ({bannedMembers.length})",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "6a2e8016d3d6",
+      "text": "Nobody is banned.",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 667,
+          "kind": "markup",
+          "raw": "Nobody is banned.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "7b412527489f",
+      "text": "banned",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 674,
+          "kind": "markup",
+          "raw": "banned",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "cbd41d7811f7",
+      "text": "until {formatDay(member.banned_until)}",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 682,
+          "kind": "markup",
+          "raw": "until {formatDay(member.banned_until)}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b5014ae0ef66",
+      "text": "Lift ban",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 687,
           "kind": "attr:label",
-          "raw": "Reinstate",
+          "raw": "Lift ban",
           "quote": "\""
         }
       ]
@@ -67801,9 +68096,81 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 291,
+          "line": 293,
           "kind": "markup",
           "raw": "Opened by this patch&rsquo;s election calendar",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "128158916b10",
+      "text": "If this passes, {proposal.target_user_name} is banned from this patch{proposal.removal.ban_days ? ` for ${proposal.removal.ban_days} day${proposal.removal.ban_days === 1 ? '' : 's'}` : ''}, and can't join, follow or ask to join until the ban ends.",
+      "words": 20,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalDetail.svelte",
+          "line": 329,
+          "kind": "markup",
+          "raw": "If this passes, {proposal.target_user_name} is banned from this patch{proposal.removal.ban_days ? ` for ${proposal.removal.ban_days} day${proposal.removal.ban_days === 1 ? '' : 's'}` : ''}, and can't join, follow or ask to join until the ban ends.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b2be4a080a39",
+      "text": "If this passes, {proposal.target_user_name} is removed from this patch, and can come back the way anyone joins it.",
+      "words": 17,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalDetail.svelte",
+          "line": 331,
+          "kind": "markup",
+          "raw": "If this passes, {proposal.target_user_name} is removed from this patch, and can come back the way anyone joins it.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "fc69554522f9",
+      "text": "They don't vote on it.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalDetail.svelte",
+          "line": 333,
+          "kind": "markup",
+          "raw": "They don't vote on it.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "fd13deb95efc",
+      "text": "An admin banned them while the vote runs. If it doesn't pass, they are back as they were.",
+      "words": 18,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalDetail.svelte",
+          "line": 335,
+          "kind": "markup",
+          "raw": "An admin banned them while the vote runs. If it doesn't pass, they are back as they were.",
           "quote": null
         }
       ]
@@ -67819,7 +68186,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 325,
+          "line": 341,
           "kind": "markup",
           "raw": "{proposal.target_user_name} is standing for admin.",
           "quote": null
@@ -67837,7 +68204,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 327,
+          "line": 343,
           "kind": "markup",
           "raw": "{proposal.author_name || 'An admin'} nominated {proposal.target_user_name} for admin.",
           "quote": null
@@ -67855,7 +68222,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 329,
+          "line": 345,
           "kind": "markup",
           "raw": "If this passes, they become an admin.",
           "quote": null
@@ -67873,7 +68240,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 335,
+          "line": 351,
           "kind": "markup",
           "raw": "Why this change",
           "quote": null
@@ -67891,7 +68258,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 350,
+          "line": 366,
           "kind": "markup",
           "raw": "This document was adopted at a meeting{proposal.ground_moved_at ? ` on ${formatDay(proposal.ground_moved_at)}` : ''},\n              after this was drafted. The changes below compare against the older text.",
           "quote": null
@@ -67909,7 +68276,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 360,
+          "line": 376,
           "kind": "markup",
           "raw": "This {isDirectChange ? 'change' : 'proposal'} modifies",
           "quote": null
@@ -67927,7 +68294,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 371,
+          "line": 387,
           "kind": "markup",
           "raw": "This proposal modifies a members-only document. The text of the\n                change is visible to members.",
           "quote": null
@@ -67945,7 +68312,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 424,
+          "line": 440,
           "kind": "markup",
           "raw": "The text from before this proposal is not in this patch's history, so its changes cannot be shown.",
           "quote": null
@@ -68013,7 +68380,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 143,
+          "line": 164,
           "kind": "js-string",
           "raw": "Propose a concrete action for the community to take",
           "quote": "'"
@@ -68031,7 +68398,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 143,
+          "line": 164,
           "kind": "js-string",
           "raw": "action",
           "quote": "'",
@@ -68050,7 +68417,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 145,
+          "line": 166,
           "kind": "js-string",
           "raw": "Nominate an active member for admin",
           "quote": "'"
@@ -68068,7 +68435,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 145,
+          "line": 166,
           "kind": "js-string",
           "raw": "membership",
           "quote": "'",
@@ -68087,7 +68454,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 145,
+          "line": 166,
           "kind": "js-string",
           "raw": "Membership",
           "quote": "'",
@@ -68106,7 +68473,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 148,
+          "line": 169,
           "kind": "js-string",
           "raw": "Stand for a seat",
           "quote": "'"
@@ -68124,7 +68491,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 148,
+          "line": 169,
           "kind": "js-string",
           "raw": "Put yourself forward for a vacant seat on the council. The members ratify it.",
           "quote": "'"
@@ -68142,11 +68509,67 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 148,
+          "line": 169,
           "kind": "js-string",
           "raw": "stand",
           "quote": "'",
           "at": "value"
+        }
+      ]
+    },
+    {
+      "id": "e4076ebe8b5a",
+      "text": "Ask the members to remove someone from this patch, or ban them",
+      "words": 12,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 172,
+          "kind": "js-string",
+          "raw": "Ask the members to remove someone from this patch, or ban them",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "e57388d1cf47",
+      "text": "removal",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 172,
+          "kind": "js-string",
+          "raw": "removal",
+          "quote": "'",
+          "at": "value"
+        }
+      ]
+    },
+    {
+      "id": "6b7b357fa79c",
+      "text": "Removal",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 172,
+          "kind": "js-string",
+          "raw": "Removal",
+          "quote": "'",
+          "at": "label"
         }
       ]
     },
@@ -68161,7 +68584,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 150,
+          "line": 174,
           "kind": "js-string",
           "raw": "Any other proposal that needs community input",
           "quote": "'"
@@ -68179,7 +68602,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 150,
+          "line": 174,
           "kind": "js-string",
           "raw": "Other",
           "quote": "'",
@@ -68198,7 +68621,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 195,
+          "line": 251,
           "kind": "js-string",
           "raw": "member",
           "quote": "'",
@@ -68231,9 +68654,45 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 210,
+          "line": 266,
           "kind": "js-string",
           "raw": "Choose the member this nomination is about",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "cfb2aebdc82f",
+      "text": "Choose who this removal is about",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 270,
+          "kind": "js-string",
+          "raw": "Choose who this removal is about",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "e85e181b2bec",
+      "text": "Enter the number of days, or leave it empty for a ban with no end",
+      "words": 15,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 275,
+          "kind": "js-string",
+          "raw": "Enter the number of days, or leave it empty for a ban with no end",
           "quote": "'"
         }
       ]
@@ -68249,7 +68708,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 261,
+          "line": 336,
           "kind": "markup",
           "raw": "Only members can create proposals.",
           "quote": null
@@ -68267,7 +68726,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 268,
+          "line": 343,
           "kind": "markup",
           "raw": "Want to change a governance document or rules? Go to the",
           "quote": null
@@ -68285,7 +68744,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 268,
+          "line": 343,
           "kind": "markup",
           "raw": "page and click \"{docDoor}\" on the document you want to change.",
           "quote": null
@@ -68303,7 +68762,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 300,
+          "line": 375,
           "kind": "attr:placeholder",
           "raw": "Explain your proposal and why it matters... Use **bold**, *italic*, and - lists.",
           "quote": "\""
@@ -68321,7 +68780,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 313,
+          "line": 388,
           "kind": "markup",
           "raw": "Type",
           "quote": null
@@ -68339,7 +68798,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 337,
+          "line": 412,
           "kind": "markup",
           "raw": "Nominate for admin",
           "quote": null
@@ -68357,7 +68816,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 347,
+          "line": 422,
           "kind": "markup",
           "raw": "If this passes, they take the vacant seat and serve out its term. Nobody has to approve it afterwards.",
           "quote": null
@@ -68375,7 +68834,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 349,
+          "line": 424,
           "kind": "markup",
           "raw": "If this passes, they become an admin. Nobody has to approve it afterwards.",
           "quote": null
@@ -68393,7 +68852,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 353,
+          "line": 428,
           "kind": "markup",
           "raw": "There is nobody to nominate yet.",
           "quote": null
@@ -68411,9 +68870,171 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 363,
+          "line": 438,
           "kind": "markup",
           "raw": "If this passes, you take the vacant seat and serve out its term. Nobody has to approve it afterwards.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "c17b94b8c939",
+      "text": "Who",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 444,
+          "kind": "markup",
+          "raw": "Who",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "ae039903ba1f",
+      "text": "Remove or ban",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 455,
+          "kind": "attr:label",
+          "raw": "Remove or ban",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "e08c0aa8f558",
+      "text": "Days",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 460,
+          "kind": "markup",
+          "raw": "Days",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "60309210bc19",
+      "text": "No end",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 461,
+          "kind": "attr:placeholder",
+          "raw": "No end",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "fa5542c7fd42",
+      "text": "If this passes, they are out and can't join, follow or ask to join until the ban ends.",
+      "words": 18,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 465,
+          "kind": "markup",
+          "raw": "If this passes, they are out and can't join, follow or ask to join until the ban ends.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f5812981a688",
+      "text": "If this passes, they are out of the patch, and can come back the way anyone joins it.",
+      "words": 18,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 467,
+          "kind": "markup",
+          "raw": "If this passes, they are out of the patch, and can come back the way anyone joins it.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "79f7d3ac70b9",
+      "text": "They can read this proposal but don't vote on it.",
+      "words": 10,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 469,
+          "kind": "markup",
+          "raw": "They can read this proposal but don't vote on it.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "54977116717a",
+      "text": "Ban them now while the members vote",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 474,
+          "kind": "markup",
+          "raw": "Ban them now while the members vote",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1d99c7fd0f34",
+      "text": "The vote runs for 48 hours. If it doesn't pass, the ban lifts and they are back as they were.",
+      "words": 20,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 477,
+          "kind": "markup",
+          "raw": "The vote runs for 48 hours. If it doesn't pass, the ban lifts and they are back as they were.",
           "quote": null
         }
       ]
@@ -68429,7 +69050,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 370,
+          "line": 486,
           "kind": "markup",
           "raw": "Admins here hold seats on the council, and none is vacant to stand for now.",
           "quote": null
@@ -68447,7 +69068,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 371,
+          "line": 487,
           "kind": "markup",
           "raw": "The next election opens {formatDay(nextContestOpens)}, and any member may stand in it.",
           "quote": null
@@ -68465,7 +69086,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 371,
+          "line": 487,
           "kind": "markup",
           "raw": "A seat comes up at an election any member may stand in.",
           "quote": null
@@ -68483,7 +69104,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 373,
+          "line": 489,
           "kind": "markup",
           "raw": "Every seat on the council is held, so there is nobody to nominate. The next election opens {formatDay(nextContestOpens)}. You can add a seat on the Governance page.",
           "quote": null
@@ -68501,7 +69122,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 375,
+          "line": 491,
           "kind": "markup",
           "raw": "Every seat on the council is held, so there is nobody to nominate. You can add a seat on the Governance page.",
           "quote": null
@@ -68519,7 +69140,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 387,
+          "line": 503,
           "kind": "markup",
           "raw": "How this gets decided",
           "quote": null
@@ -68537,7 +69158,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 392,
+          "line": 508,
           "kind": "markup",
           "raw": "Apply it now",
           "quote": null
@@ -68555,7 +69176,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 393,
+          "line": 509,
           "kind": "markup",
           "raw": "You decide this patch's proposals. This takes effect as soon as you save it.",
           "quote": null
@@ -68573,7 +69194,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 400,
+          "line": 516,
           "kind": "markup",
           "raw": "Open it for discussion",
           "quote": null
@@ -68591,7 +69212,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 401,
+          "line": 517,
           "kind": "markup",
           "raw": "Nobody votes here. It stays open for discussion until the meeting's decision is recorded.",
           "quote": null
@@ -68609,7 +69230,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 403,
+          "line": 519,
           "kind": "markup",
           "raw": "Ask the members first",
           "quote": null
@@ -68627,7 +69248,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 404,
+          "line": 520,
           "kind": "markup",
           "raw": "Opens an advisory vote. You still decide, at any time, with the tally in front of you.",
           "quote": null
@@ -68645,7 +69266,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 412,
+          "line": 528,
           "kind": "markup",
           "raw": "This patch's maintainer decides proposals. Yours goes to them, and they may ask the members before deciding.",
           "quote": null
@@ -68663,7 +69284,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 416,
+          "line": 532,
           "kind": "markup",
           "raw": "This patch decides its proposals at its meetings. Yours opens here for discussion, with no vote, and the decision is recorded once the meeting has made it.",
           "quote": null
@@ -68681,7 +69302,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 428,
+          "line": 544,
           "kind": "markup",
           "raw": "This patch's default is {hoursLabel(defaultDuration)}.",
           "quote": null
@@ -68832,7 +69453,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 229,
+          "line": 231,
           "kind": "markup",
           "raw": "opened by the election calendar",
           "quote": null
@@ -68850,7 +69471,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 237,
+          "line": 239,
           "kind": "markup",
           "raw": "waiting on the maintainer",
           "quote": null
@@ -68868,7 +69489,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 246,
+          "line": 248,
           "kind": "markup",
           "raw": "closed {formatDay(proposal.decided_at)}",
           "quote": null
@@ -79324,6 +79945,294 @@
       "authorship": {
         "kind": "edited"
       }
+    },
+    {
+      "id": "c70db17d64d0",
+      "text": "Depending on severity: a warning, or removal from the patch. An admin can reverse a removal, so a removal meant to be temporary is reversed when its time is up. Violations of the community standards (the lining) may result in immediate action.",
+      "words": 42,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/governance/defaults.go",
+          "line": 438,
+          "kind": "go-doc-block",
+          "raw": "Depending on severity: a warning, or removal from the patch. An admin can reverse a removal, so a removal meant to be temporary is reversed when its time is up. Violations of the community standards (the lining) may result in immediate action.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "752ba9664b69",
+      "text": "In cases of immediate safety concern, any admin may remove someone from the patch without waiting for the full process. Emergency actions must be reviewed by the council within 48 hours, and the council reverses a removal it does not uphold.",
+      "words": 41,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/governance/defaults.go",
+          "line": 638,
+          "kind": "go-doc-block",
+          "raw": "In cases of immediate safety concern, any admin may remove someone from the patch without waiting for the full process. Emergency actions must be reviewed by the council within 48 hours, and the council reverses a removal it does not uphold.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "651ae9d5c223",
+      "text": "- Verbal or written warning\n- Required mediation or training\n- Removal for a defined period, which the council reverses when the period ends\n- Permanent removal (requires council vote, appealable to membership)",
+      "words": 33,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/governance/defaults.go",
+          "line": 642,
+          "kind": "go-doc-block",
+          "raw": "- Verbal or written warning\n- Required mediation or training\n- Removal for a defined period, which the council reverses when the period ends\n- Permanent removal (requires council vote, appealable to membership)",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e697d0a15485",
+      "text": "You have been removed from this community",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 132,
+          "kind": "go-error-body",
+          "raw": "You have been removed from this community",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "0742439ca909",
+      "text": "can only ban active members",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 1122,
+          "kind": "go-error-body",
+          "raw": "can only ban active members",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a5706d00b9f5",
+      "text": "cannot ban yourself",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 1127,
+          "kind": "go-error-body",
+          "raw": "cannot ban yourself",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "05e4c0639d69",
+      "text": "cannot ban the last admin",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 1135,
+          "kind": "go-error-body",
+          "raw": "cannot ban the last admin",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1297e6e2030e",
+      "text": "failed to ban member",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 1145,
+          "kind": "go-error-body",
+          "raw": "failed to ban member",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "579ec698a178",
+      "text": "You have been removed",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/types.go",
+          "line": 344,
+          "kind": "go-string",
+          "raw": "You have been removed",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "5dcec1a428cd",
+      "text": "Member removed",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 235,
+          "kind": "js-string",
+          "raw": "Member removed",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "1cff79b7eb0b",
+      "text": "Failed to remove member",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 238,
+          "kind": "js-string",
+          "raw": "Failed to remove member",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "5c0d5ba1598a",
+      "text": "Member reinstated",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 248,
+          "kind": "js-string",
+          "raw": "Member reinstated",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "684e38859055",
+      "text": "Failed to reinstate",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 251,
+          "kind": "js-string",
+          "raw": "Failed to reinstate",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "d301bda94d64",
+      "text": "Removed Members ({bannedMembers.length})",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 560,
+          "kind": "markup",
+          "raw": "Removed Members ({bannedMembers.length})",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "caa6d97f230c",
+      "text": "No removed members.",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 569,
+          "kind": "markup",
+          "raw": "No removed members.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "67cbd5505916",
+      "text": "Reinstate",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 580,
+          "kind": "attr:label",
+          "raw": "Reinstate",
+          "quote": "\""
+        }
+      ]
     }
   ],
   "baseline": [

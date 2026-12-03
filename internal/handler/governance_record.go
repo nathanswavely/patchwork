@@ -95,7 +95,7 @@ func GovernanceRecord(db *database.DB) http.HandlerFunc {
 		namesWithheld := !viewerIsInPatchRoom(db, r, nodeID)
 
 		entries := []recordEntry{}
-		entries = append(entries, settledProposals(db, nodeID, slug)...)
+		entries = append(entries, settledProposals(db, nodeID, slug, !namesWithheld)...)
 		entries = append(entries, recordedDecisions(db, nodeID)...)
 		entries = append(entries, councilChanges(db, nodeID, namesWithheld)...)
 		entries = append(entries, councilFurniture(db, nodeID, namesWithheld)...)
@@ -113,7 +113,11 @@ func GovernanceRecord(db *database.DB) http.HandlerFunc {
 // settledProposals covers everything decided in Patchwork: votes that carried
 // or failed, direct changes, and elections — plus the two that decided nothing
 // and are here because their window closed, a lapse and an unsettled contest.
-func settledProposals(db *database.DB, nodeID, slug string) []recordEntry {
+//
+// A removal is listed only inside the room: it names a person and the reason
+// the patch asked them to go, which is the room's even on a public record
+// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+func settledProposals(db *database.DB, nodeID, slug string, inRoom bool) []recordEntry {
 	out := []recordEntry{}
 	rows, err := db.Query(`
 		SELECT p.id, p.title, p.status, COALESCE(p.state,''), p.seats_contested,
@@ -128,7 +132,8 @@ func settledProposals(db *database.DB, nodeID, slug string) []recordEntry {
 		LEFT JOIN users ap ON ap.id = p.applied_by
 		LEFT JOIN users dc ON dc.id = p.declined_by
 		WHERE p.node_id = ? AND p.status IN ('approved','rejected')
-		ORDER BY decided_at DESC`, nodeID)
+		  AND (p.removal IS NULL OR ?)
+		ORDER BY decided_at DESC`, nodeID, inRoom)
 	if err != nil {
 		return out
 	}
