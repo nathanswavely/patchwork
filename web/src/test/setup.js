@@ -1,11 +1,5 @@
-// Mock localStorage
-const store = {};
-global.localStorage = {
-  getItem: (key) => store[key] || null,
-  setItem: (key, value) => { store[key] = String(value); },
-  removeItem: (key) => { delete store[key]; },
-  clear: () => { Object.keys(store).forEach(k => delete store[k]); },
-};
+// localStorage is happy-dom's own Storage. Under vitest 5 the window's
+// localStorage is a getter, so assigning a stand-in throws before any test runs.
 
 // Mock matchMedia
 global.matchMedia = (query) => ({
