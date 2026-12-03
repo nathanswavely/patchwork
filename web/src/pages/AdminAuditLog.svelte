@@ -252,10 +252,6 @@
     font-size: 0.85rem;
   }
 
-  .lt-table td {
-    vertical-align: top;
-  }
-
   @container (width > 40rem) {
     .lt-table th,
     .lt-table td {

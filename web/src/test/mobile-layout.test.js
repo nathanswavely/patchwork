@@ -120,26 +120,40 @@ describe('a finger gets a finger-sized target', () => {
 });
 
 describe('admin tables have a phone form', () => {
-  it('Users writes each control once and renders it in the table and the phone list', () => {
+  it('Users is a directory: a row links to the profile and holds no control', () => {
     const src = source('pages/AdminUsers.svelte');
-    for (const name of ['emailControl', 'roleControl', 'trustControl', 'statusBadge', 'accountControl']) {
-      expect(src).toContain(`{#snippet ${name}(u)}`);
-      // Once in a table cell, once in the phone detail.
-      expect(src.split(`{@render ${name}(u)}`).length - 1).toBe(2);
+    // Controls and lists in cells are what made the table scroll sideways
+    // and let one person's grants stretch a row down the page. They are on
+    // the profile now, in one card.
+    for (const gone of ['<select', 'ConfirmAction', 'trusted-patches', 'suspended_at:', 'withStepUp']) {
+      expect(src, `AdminUsers still holds ${gone}`).not.toContain(gone);
     }
+    expect(src).not.toContain('{#each u.trusted_nodes');
+    expect(src).toContain('{@render trustSummary(u)}');
+    // The same way in on both: the table's name and the phone's row.
+    expect(src.split('href="/users/{u.username}"').length - 1).toBe(2);
     expect(src).toContain('{:else if narrow}');
     expect(src).toContain('<ul class="user-list">');
   });
 
-  it('Users puts the search and list before the invite form on a phone', () => {
+  it('Users puts the people first and the invite form behind a button', () => {
     const src = source('pages/AdminUsers.svelte');
-    // One invite section, rendered above the search on a wide screen and
-    // below the list on a phone.
-    expect(src.split('<section class="invite-section lt-card">').length - 1).toBe(1);
-    const renders = [...src.matchAll(/\{@render inviteSection\(\)\}/g)].map((m) => m.index);
-    expect(renders.length).toBe(2);
-    expect(renders[0]).toBeLessThan(src.indexOf('<div class="search-bar">'));
-    expect(renders[1]).toBeGreaterThan(src.indexOf('<ul class="user-list">'));
+    const markup = src.slice(src.indexOf('<div class="lt-fade-in">'));
+    expect(markup).toContain('Invite someone');
+    expect(markup).toContain('<Modal open={inviteOpen} label="Invite someone" onClose={closeInvite}>');
+    // The form is in the dialog, not above the list.
+    expect(markup.indexOf('class="invite-form"')).toBeGreaterThan(markup.indexOf('<Modal'));
+    // The link is shown once: closing the dialog drops it.
+    expect(src).toMatch(/function closeInvite\(\) \{[^}]*inviteUrl = '';/);
+  });
+
+  it('Users keeps its search across a trip to a profile and back, and out of the URL', () => {
+    const src = source('pages/AdminUsers.svelte');
+    expect(src).toContain('<script module>');
+    expect(src).toContain('let searchInput = $state(rememberedSearch);');
+    expect(src).toContain('rememberedSearch = searchInput;');
+    // The term is often somebody's email address.
+    expect(src).not.toContain('replaceRoute');
   });
 
   it('the audit log reads as a list on a phone and names a target by the tail of its id', () => {
