@@ -1310,7 +1310,7 @@
       "text": "- Any member can propose something by submitting a proposal.\n- Proposals are open for 3 days. A proposal passes when it has more approvals than rejections.\n- A vote closes early once every member who can vote has voted, unless some approved and some rejected.\n- There is no quorum. Every vote cast counts, however few there are.\n- The admins handle day-to-day decisions that don't need a vote, and carry out the proposals that pass.",
       "words": 77,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -1594,7 +1594,7 @@
       "text": "An admin may nominate any active member for an admin role. The nomination is posted as a proposal, and members have up to 7 days to discuss and vote. It passes with more approvals than rejections, provided at least a quarter of the members who can vote take part. The nominee becomes an admin when it passes.",
       "words": 57,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -1666,7 +1666,7 @@
       "text": "- **Day-to-day decisions**: Admins handle routine operations.\n- **Proposals**: Any member can submit a proposal for community decisions.\n- **Who can vote**: Members and admins who have been here for 7 days. In the patch's own first week there is no wait.\n- **Voting period**: 7 days. A vote closes early once every member who can vote has voted, unless some approved and some rejected.\n- **Quorum**: At least 25% of the members who can vote must take part, abstentions included. A proposal that closes short of that decides nothing.\n- **Passing threshold**: More approvals than rejections for most decisions. For changes to governance documents, at least two thirds of the votes for or against must be for.",
       "words": 118,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -2820,7 +2820,7 @@
       "text": "### 4.2 Review Period\nAmendment proposals are open for 14 days. Discussion and voting run over\nthat same window: comment on the proposal, and change your vote, at any\npoint before it closes. The vote closes early once every member who can\nvote has voted, unless some approved and some rejected.",
       "words": 51,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35805,7 +35805,7 @@
       "text": "You're the only eligible voter.",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35823,7 +35823,7 @@
       "text": "Everyone else has voted.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35841,7 +35841,7 @@
       "text": "Closes early once everyone eligible has voted, unless some approved and some rejected.",
       "words": 13,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
