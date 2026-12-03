@@ -168,3 +168,46 @@ func TestLabelMessageRateLimitIsPerIPAndInstanceWide(t *testing.T) {
 		t.Errorf("past the instance-wide ceiling: code = %d, want 429", rec.Code)
 	}
 }
+
+// One IPv6 customer is handed a /64 and may use every address in it, so the
+// Label's per-sender bucket is the /64: rotating addresses inside it buys
+// nothing, and so cannot drain the instance-wide budget for everybody else.
+func TestLabelMessageRateLimitGroupsAnIPv6SenderByTheirSlash64(t *testing.T) {
+	origIP, origGlobal := labelMessageIPLimiter, labelMessageGlobalLimiter
+	t.Cleanup(func() { labelMessageIPLimiter, labelMessageGlobalLimiter = origIP, origGlobal })
+	labelMessageIPLimiter = NewRateLimiterStore(rate.Every(time.Hour), 3)
+	labelMessageGlobalLimiter = NewRateLimiterStore(rate.Every(time.Hour), 100)
+
+	h := LabelMessageRateLimit(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusCreated)
+	})
+	post := func(peer string) int {
+		rec := httptest.NewRecorder()
+		h(rec, req(peer, ""))
+		return rec.Code
+	}
+	for i, peer := range []string{"[2001:db8:1:2::a]:1000", "[2001:db8:1:2::b]:1000", "[2001:db8:1:2:ffff::1]:1000"} {
+		if code := post(peer); code != http.StatusCreated {
+			t.Fatalf("address %d inside one /64: code = %d", i+1, code)
+		}
+	}
+	if code := post("[2001:db8:1:2::c]:1000"); code != http.StatusTooManyRequests {
+		t.Errorf("a fourth address in the same /64: code = %d, want 429", code)
+	}
+	if code := post("[2001:db8:1:3::a]:1000"); code != http.StatusCreated {
+		t.Errorf("the next /64 over is somebody else: code = %d, want 201", code)
+	}
+}
+
+func TestSenderBlock(t *testing.T) {
+	for in, want := range map[string]string{
+		"198.51.100.7":        "198.51.100.7",
+		"::ffff:198.51.100.7": "198.51.100.7",
+		"2001:db8:1:2::a":     "2001:db8:1:2::/64",
+		"not-an-address":      "not-an-address",
+	} {
+		if got := senderBlock(in); got != want {
+			t.Errorf("senderBlock(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

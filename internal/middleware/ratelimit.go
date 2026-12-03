@@ -3,6 +3,7 @@ package middleware
 import (
 	"fmt"
 	"net/http"
+	"net/netip"
 	"sync"
 	"time"
 
@@ -129,7 +130,7 @@ var (
 // forged X-Forwarded-For cannot mint a fresh bucket.
 func LabelMessageRateLimit(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !labelMessageIPLimiter.Allow("label:" + ClientIP(r)) {
+		if !labelMessageIPLimiter.Allow("label:" + senderBlock(ClientIP(r))) {
 			tooManyRequests(w)
 			return
 		}
@@ -139,6 +140,28 @@ func LabelMessageRateLimit(next http.HandlerFunc) http.HandlerFunc {
 		}
 		next(w, r)
 	}
+}
+
+// senderBlock is the bucket an address is rationed in. An IPv4 address is
+// its own. An IPv6 address is its /64: that is what one customer is handed,
+// and every address inside it is theirs to use, so keying on the whole
+// address gave one sender as many buckets as they cared to rotate through,
+// and with them the instance-wide budget that keeps the form open for
+// everybody else. Anything that does not parse is used as it is.
+func senderBlock(ip string) string {
+	addr, err := netip.ParseAddr(ip)
+	if err != nil {
+		return ip
+	}
+	addr = addr.Unmap()
+	if addr.Is4() {
+		return addr.String()
+	}
+	prefix, err := addr.Prefix(64)
+	if err != nil {
+		return ip
+	}
+	return prefix.String()
 }
 
 // CheckAttestationRate limits how often one admin can have the instance key

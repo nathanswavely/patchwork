@@ -42,11 +42,18 @@ var labelMessageTopics = map[string]string{
 // looksLikeAddress is the whole of the check on an address given for an
 // answer: one @, something on both sides, no spaces, a length a mailbox can
 // have. Whether it is real is the admin's to find out by writing to it.
+//
+// And none of the characters a mailto: link reads as something other than
+// the address: ? starts its parameters, & and % carry them, , and ; add
+// recipients. The queue renders the address as a mailto: link, so
+// "a@b.org?bcc=x%40y.org" would open an admin's mail client with a hidden
+// copy to somebody they never saw. A real mailbox can in principle use some
+// of these; one that does can sign in or write from another address.
 func looksLikeAddress(s string) bool {
 	if s == "" || len(s) > labelMessageMaxEmail || strings.Count(s, "@") != 1 {
 		return false
 	}
-	if strings.IndexFunc(s, unicode.IsSpace) >= 0 {
+	if strings.IndexFunc(s, unicode.IsSpace) >= 0 || strings.ContainsAny(s, `?&%,;<>"'()\[]`) {
 		return false
 	}
 	at := strings.IndexByte(s, '@')
@@ -183,11 +190,14 @@ type labelMessageView struct {
 }
 
 // labelMessageSelect reads a message with its sender and whoever answered it.
-// A sender whose account is gone or deleted reads as no sender.
-const labelMessageSelect = `SELECT m.id, m.topic, m.body, m.reply_to, m.page, m.quilt_version, m.client,
+// A sender whose account is gone or deleted reads as no sender. Names go
+// through the tombstone helpers (docs/adr/086): an admin who answered a
+// message and later deleted their account reads as a blank handle, never
+// their retired one.
+var labelMessageSelect = `SELECT m.id, m.topic, m.body, m.reply_to, m.page, m.quilt_version, m.client,
 		m.status, m.created_at, m.updated_at,
-		COALESCE(u.id, ''), COALESCE(u.username, ''), COALESCE(u.display_name, u.username, ''),
-		COALESCE(h.username, '')
+		COALESCE(u.id, ''), ` + usernameExpr("u") + `, ` + displayNameExpr("u") + `,
+		` + usernameExpr("h") + `
 	FROM label_messages m
 	LEFT JOIN users u ON u.id = m.sender_id AND u.deleted_at IS NULL
 	LEFT JOIN users h ON h.id = m.handled_by`
@@ -207,9 +217,15 @@ func scanLabelMessage(sc interface{ Scan(...any) error }) (labelMessageView, err
 	return m, nil
 }
 
-// AdminListLabelMessages handles GET /api/v1/admin/label/messages.
+// AdminListLabelMessages handles GET /api/v1/admin/label/messages. Newest
+// first and paged like every list: the form is open to anyone, so the
+// queue's size is whatever a sender makes it, and one response holding all of
+// it is the thing paging exists to prevent. Cursor on the id, which is
+// UUIDv7 and so sorts by time to the millisecond; two in one millisecond still
+// have one order, so no message is skipped or shown twice across pages.
 func AdminListLabelMessages(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		after, limit := parsePaginationParams(r)
 		status := r.URL.Query().Get("status")
 		if status == "" {
 			status = "pending"
@@ -236,11 +252,17 @@ func AdminListLabelMessages(db *database.DB) http.HandlerFunc {
 			args = append(args, topic)
 		}
 
+		if after != "" {
+			conditions = append(conditions, "m.id < ?")
+			args = append(args, after)
+		}
+
 		query := labelMessageSelect
 		if len(conditions) > 0 {
 			query += " WHERE " + strings.Join(conditions, " AND ")
 		}
-		query += " ORDER BY m.created_at DESC, m.id DESC"
+		query += " ORDER BY m.id DESC LIMIT ?"
+		args = append(args, limit+1)
 
 		rows, err := db.Query(query, args...)
 		if err != nil {
@@ -258,9 +280,19 @@ func AdminListLabelMessages(db *database.DB) http.HandlerFunc {
 			}
 			messages = append(messages, m)
 		}
+		if err := rows.Err(); err != nil {
+			http.Error(w, `{"error":"failed to list messages"}`, http.StatusInternalServerError)
+			return
+		}
+
+		var next string
+		if len(messages) > limit {
+			next = messages[limit-1].ID
+			messages = messages[:limit]
+		}
 
 		w.Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(w).Encode(map[string]any{"messages": messages}); err != nil {
+		if err := json.NewEncoder(w).Encode(map[string]any{"messages": messages, "next_cursor": next}); err != nil {
 			log.Printf("label messages: write list: %v", err)
 		}
 	}

@@ -4161,14 +4161,14 @@
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 83,
+          "line": 90,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 283,
+          "line": 315,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -9186,7 +9186,7 @@
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 100,
+          "line": 107,
           "kind": "go-error-body",
           "raw": "body is required",
           "quote": null
@@ -11653,14 +11653,14 @@
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 69,
+          "line": 76,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 292,
+          "line": 324,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
@@ -11940,14 +11940,14 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 95,
+          "line": 102,
           "kind": "go-error-body",
           "raw": "topic must be person_or_post, account, broken, or other",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 232,
+          "line": 248,
           "kind": "go-error-body",
           "raw": "topic must be person_or_post, account, broken, or other",
           "quote": null
@@ -11965,7 +11965,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 104,
+          "line": 111,
           "kind": "go-error-body",
           "raw": "body must be 4000 characters or fewer",
           "quote": null
@@ -11983,7 +11983,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 116,
+          "line": 123,
           "kind": "go-error-body",
           "raw": "reply_to must be an email address",
           "quote": null
@@ -12001,7 +12001,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 136,
+          "line": 143,
           "kind": "go-error-body",
           "raw": "failed to send message",
           "quote": null
@@ -12019,7 +12019,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 227,
+          "line": 243,
           "kind": "go-error-body",
           "raw": "status must be pending, handled, dismissed, or all",
           "quote": null
@@ -12037,7 +12037,14 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 247,
+          "line": 269,
+          "kind": "go-error-body",
+          "raw": "failed to list messages",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/label_messages.go",
+          "line": 284,
           "kind": "go-error-body",
           "raw": "failed to list messages",
           "quote": null
@@ -12055,14 +12062,14 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 296,
+          "line": 328,
           "kind": "go-error-body",
           "raw": "failed to read message",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 339,
+          "line": 371,
           "kind": "go-error-body",
           "raw": "failed to read message",
           "quote": null
@@ -12080,7 +12087,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 307,
+          "line": 339,
           "kind": "go-error-body",
           "raw": "action must be handled or dismiss",
           "quote": null
@@ -12098,14 +12105,14 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 311,
+          "line": 343,
           "kind": "go-error-body",
           "raw": "this message has already been answered",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 324,
+          "line": 356,
           "kind": "go-error-body",
           "raw": "this message has already been answered",
           "quote": null
@@ -12123,7 +12130,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 319,
+          "line": 351,
           "kind": "go-error-body",
           "raw": "failed to update message",
           "quote": null
@@ -16181,7 +16188,7 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 370,
+          "line": 373,
           "kind": "go-error-body",
           "raw": "you have downloaded your data several times just now — try again in a few minutes",
           "quote": null
@@ -16199,14 +16206,14 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 384,
+          "line": 387,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
         },
         {
           "file": "internal/handler/personal_export.go",
-          "line": 396,
+          "line": 399,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
@@ -23274,7 +23281,7 @@
         },
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 53,
+          "line": 62,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30234,25 +30241,6 @@
       ]
     },
     {
-      "id": "4e724e52bbea",
-      "text": "handled",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 18,
-          "kind": "js-string",
-          "raw": "handled",
-          "quote": "'",
-          "at": "value"
-        }
-      ]
-    },
-    {
       "id": "1e7536d56c45",
       "text": "Handled",
       "words": 1,
@@ -30268,12 +30256,19 @@
           "raw": "Handled",
           "quote": "'",
           "at": "label"
+        },
+        {
+          "file": "web/src/components/LabelMessagesQueue.svelte",
+          "line": 136,
+          "kind": "markup",
+          "raw": "Handled",
+          "quote": null
         }
       ]
     },
     {
-      "id": "7111684708cd",
-      "text": "dismissed",
+      "id": "4e724e52bbea",
+      "text": "handled",
       "words": 1,
       "tier": "label",
       "status": "ai-fine",
@@ -30282,9 +30277,9 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 19,
+          "line": 18,
           "kind": "js-string",
-          "raw": "dismissed",
+          "raw": "handled",
           "quote": "'",
           "at": "value"
         }
@@ -30308,12 +30303,38 @@
           "at": "label"
         },
         {
+          "file": "web/src/components/LabelMessagesQueue.svelte",
+          "line": 138,
+          "kind": "markup",
+          "raw": "Dismissed",
+          "quote": null
+        },
+        {
           "file": "web/src/pages/AdminReports.svelte",
           "line": 45,
           "kind": "js-string",
           "raw": "Dismissed",
           "quote": "'",
           "at": "label"
+        }
+      ]
+    },
+    {
+      "id": "7111684708cd",
+      "text": "dismissed",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LabelMessagesQueue.svelte",
+          "line": 19,
+          "kind": "js-string",
+          "raw": "dismissed",
+          "quote": "'",
+          "at": "value"
         }
       ]
     },
@@ -30373,7 +30394,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 54,
+          "line": 63,
           "kind": "js-string",
           "raw": "Marked handled",
           "quote": "'"
@@ -30391,7 +30412,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 71,
+          "line": 80,
           "kind": "markup",
           "raw": "Status",
           "quote": null
@@ -30409,7 +30430,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 77,
+          "line": 86,
           "kind": "markup",
           "raw": "Topic",
           "quote": null
@@ -30427,7 +30448,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 79,
+          "line": 88,
           "kind": "markup",
           "raw": "Any topic",
           "quote": null
@@ -30445,14 +30466,14 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 102,
+          "line": 111,
           "kind": "markup",
           "raw": "From",
           "quote": null
         },
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 108,
+          "line": 117,
           "kind": "markup",
           "raw": "From",
           "quote": null
@@ -30484,7 +30505,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 110,
+          "line": 119,
           "kind": "markup",
           "raw": "No account and no address. There is nobody to answer.",
           "quote": null
@@ -30502,7 +30523,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 115,
+          "line": 124,
           "kind": "markup",
           "raw": "Page",
           "quote": null
@@ -30520,7 +30541,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 116,
+          "line": 125,
           "kind": "markup",
           "raw": "Quilt version",
           "quote": null
@@ -30538,7 +30559,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 117,
+          "line": 126,
           "kind": "markup",
           "raw": "Client",
           "quote": null
@@ -30556,7 +30577,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 126,
+          "line": 136,
           "kind": "markup",
           "raw": "Handled by @{m.handled_by_username}",
           "quote": null
@@ -30574,7 +30595,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 128,
+          "line": 138,
           "kind": "markup",
           "raw": "Dismissed by @{m.handled_by_username}",
           "quote": null

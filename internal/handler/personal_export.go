@@ -324,10 +324,13 @@ func personalExportSections() []personalExportSection {
 		{
 			// Messages they sent to the people who run the quilt, through
 			// the Label's form (docs/adr/2026-12-02-the-label-takes-a-message.md).
-			// Only their own words and when: how the admins answered is the
-			// instance's handling, not the sender's record.
+			// Their own words, when, and what the site kept with a bug
+			// report: the page, the site's version and their browser or
+			// app, which the privacy policy tells them are kept about them.
+			// How the admins answered is the instance's handling, not the
+			// sender's record.
 			Key: "label_messages_sent", Args: 1,
-			Query: `SELECT id, topic, body, status, created_at
+			Query: `SELECT id, topic, body, page, quilt_version, client, status, created_at
 				FROM label_messages WHERE sender_id = ? ORDER BY created_at`,
 		},
 		{

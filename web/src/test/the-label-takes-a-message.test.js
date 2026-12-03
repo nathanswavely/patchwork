@@ -128,3 +128,36 @@ describe('the Messages tab', () => {
     expect(q).toMatch(/showToast\(action === 'handled'[^\n]*\n[^\n]*\n\s*adminInboxChanged\(\);/);
   });
 });
+
+describe('the Messages queue after review', () => {
+  const queue = () => shipped('components/LabelMessagesQueue.svelte');
+
+  // The form is open to anyone, so the queue pages like the reports beside it.
+  it('reads next_cursor and asks for the next page with after', () => {
+    const src = queue();
+    expect(src).toContain("nextCursor = data.next_cursor || '';");
+    expect(src).toContain("if (append && nextCursor) params.set('after', nextCursor);");
+    expect(src).toContain('onclick={() => load(true)}>Load more</button>');
+    expect(src).toContain('retry={() => load()}');
+  });
+
+  it('links a reply-to address only when a mailto: link would read it as an address', () => {
+    expect(queue()).toContain('{#if mailtoSafe(m.reply_to)}<a href={`mailto:${m.reply_to}`}>{m.reply_to}</a>{:else}{m.reply_to}{/if}');
+  });
+
+  it('names nobody where the admin who answered has since deleted their account', () => {
+    const src = queue();
+    expect(src).toContain('{#if m.handled_by_username}Handled by @{m.handled_by_username}{:else}Handled{/if}');
+    expect(src).toContain('{#if m.handled_by_username}Dismissed by @{m.handled_by_username}{:else}Dismissed{/if}');
+  });
+});
+
+describe('mailtoSafe matches the server rule', async () => {
+  const { mailtoSafe } = await import('../lib/labelMessage.js');
+  it('accepts an ordinary address and refuses mailto parameters and extra recipients', () => {
+    expect(mailtoSafe('a.b+tag@example.co.uk')).toBe(true);
+    for (const bad of ['a@b.org?bcc=x%40evil.org', 'a@b.org&body=hi', 'a,b@c.org', 'a@b.org;c@d.org', 'a@b@c', 'x y@z.org', '', null]) {
+      expect(mailtoSafe(bad)).toBe(false);
+    }
+  });
+});

@@ -13,3 +13,13 @@ export const LABEL_MESSAGE_TOPICS = [
 export function labelMessageTopic(value) {
   return LABEL_MESSAGE_TOPICS.find((t) => t.value === value)?.label || value;
 }
+
+/**
+ * Whether a reply-to address is safe to put behind a mailto: link: the
+ * server's own rule (looksLikeAddress in internal/handler/label_messages.go),
+ * so nothing a mailto: link reads as parameters or extra recipients. The
+ * queue shows anything else as plain text.
+ */
+export function mailtoSafe(address) {
+  return typeof address === 'string' && address.length <= 254 && /^[^\s@?&%,;<>"'()\[\]]+@[^\s@?&%,;<>"'()\[\]]+$/.test(address);
+}
