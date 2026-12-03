@@ -8377,7 +8377,7 @@
       "text": "failed to list blocked people",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -8395,7 +8395,7 @@
       "text": "you cannot block yourself",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -8413,7 +8413,7 @@
       "text": "failed to block",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -8431,7 +8431,7 @@
       "text": "failed to unblock",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -12671,7 +12671,7 @@
       "text": "**People you block.** If you block someone, the site keeps that list. It is private to you, no patch admin or site admin screen shows it and it writes nothing to the audit log, and the person who runs the database can read it, as they can everything else stored here.",
       "words": 51,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -15162,7 +15162,7 @@
       "text": "action must be dismiss or remove for a comment",
       "words": 9,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -15180,7 +15180,7 @@
       "text": "failed to remove comment",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -17495,7 +17495,7 @@
       "text": "entity_type must be node, event, user, notice, reply, proposal, or comment",
       "words": 11,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -17549,7 +17549,7 @@
       "text": "the report was marked, but the comment could not be removed",
       "words": 11,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -20778,7 +20778,7 @@
       "text": "A comment under a proposal was reported",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -20796,7 +20796,7 @@
       "text": "Something was reported",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -20814,7 +20814,7 @@
       "text": "A reported comment has waited a day",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -24917,7 +24917,7 @@
       "text": "Could not block",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -24935,7 +24935,7 @@
       "text": "Block {name}",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -24953,7 +24953,7 @@
       "text": "Block {name}?",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -24971,7 +24971,7 @@
       "text": "You won't see what {name} writes on noticeboards or under proposals, and it won't reach your notifications. {name} won't see your contact card. {name} isn't told.",
       "words": 23,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -24989,7 +24989,7 @@
       "text": "Proposals, votes and elections still show in full. If you share a patch, {name} is still in it: leaving the patch is how you stop sharing a room.",
       "words": 27,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -25007,7 +25007,7 @@
       "text": "Also report {name} to this quilt's stewards",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -29420,7 +29420,7 @@
       "text": "Hidden. You blocked",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -36710,7 +36710,7 @@
       "text": "Blocked people",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -51762,7 +51762,7 @@
       "text": "Sent to this patch's admins first. Nobody answered within 24 hours.",
       "words": 11,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -54472,7 +54472,7 @@
       "text": "Failed to load blocked people",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -54490,7 +54490,7 @@
       "text": "Could not unblock",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -54515,7 +54515,7 @@
       "text": "Blocking hides what a person writes on noticeboards and under proposals, and keeps it out of your notifications. It doesn't hide proposals, votes or elections, and it doesn't hide public pages.",
       "words": 31,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -54533,7 +54533,7 @@
       "text": "You haven't blocked anyone.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -54551,7 +54551,7 @@
       "text": "· blocked {formatDay(p.blocked_at)}",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -67472,7 +67472,7 @@
       "text": "Reports about notices, replies and comments under proposals come to this patch's admins. You can dismiss one, remove what was reported, or, for a notice, switch its replies off.",
       "words": 29,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -67508,7 +67508,7 @@
       "text": "under a proposal",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -72364,7 +72364,7 @@
       "text": "You blocked {profile.display_name || profile.username}.",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -72382,7 +72382,7 @@
       "text": "Unblock",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
