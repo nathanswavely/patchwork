@@ -109,11 +109,62 @@ describe('a hidden row shows the placeholder and not the body', () => {
     expect(src.slice(open, replies)).toContain('{/if}\n        {/if}');
   });
 
-  it('on the board: one muted row, not a link', () => {
+  // The row keeps a way into the thread (decision 2): other people's replies
+  // are under the notice, and an admin's tools are on its page. The link is
+  // the reply count, never the title, which the server did not send.
+  it('on the board: the placeholder, then a link to the thread by its reply count', () => {
     const src = shipped('pages/PatchNoticeboard.svelte');
-    const row = src.slice(src.indexOf('{#if n.hidden_by_block}'));
+    const row = src.slice(src.indexOf('{#if n.hidden_by_block}'), src.indexOf('{:else}', src.indexOf('{#if n.hidden_by_block}')));
     expect(row.indexOf('<HiddenByBlock')).toBeLessThan(row.indexOf('<a href="/patches/{slug}/noticeboard/{n.id}"'));
-    expect(row.indexOf('{:else}')).toBeLessThan(row.indexOf('<a href="/patches/{slug}/noticeboard/{n.id}"'));
+    expect(row).toContain("{n.reply_count === 1 ? '1 reply' : `${n.reply_count || 0} replies`}");
+    expect(row).not.toContain('{n.title}');
+  });
+});
+
+// Decision 9: an admin's duty reads everything. An admin who blocked the
+// author keeps the room's tools over the item, never its text, and Report
+// is how they read it in the queue.
+describe('an admin keeps the tools beside a hidden item', () => {
+  const hiddenBranch = (src, open) => src.slice(src.indexOf(open), src.indexOf('{:else}', src.indexOf(open)));
+
+  it('on a hidden notice: replies switch, take down and report, for whoever may manage it', () => {
+    const b = hiddenBranch(shipped('pages/NoticeDetail.svelte'), '{#if notice.hidden_by_block}');
+    expect(b).toContain('{#if mayManage}');
+    expect(b).toContain('onclick={() => setReplies(!notice.replies_open)}');
+    expect(b).toContain('<ConfirmAction label="Take down"');
+    expect(b).toContain('<ReportButton entityType="notice" entityId={notice.id} entityName="this notice" />');
+    expect(b).not.toContain('notice.title');
+  });
+
+  it('on a hidden reply: remove and report, for an admin', () => {
+    const b = hiddenBranch(shipped('pages/NoticeDetail.svelte'), '{#if reply.hidden_by_block}');
+    expect(b).toContain('{#if me && isAdmin}');
+    expect(b).toContain('onclick={() => removeReply(reply.id)}');
+    expect(b).toContain('<ReportButton entityType="reply" entityId={reply.id} entityName="this reply" />');
+  });
+
+  it('on a hidden comment or reply in the thread: delete, for an admin', () => {
+    const src = shipped('components/CommentThread.svelte');
+    for (const [open, v] of [['{#if comment.hidden_by_block}', 'comment'], ['{#if reply.hidden_by_block}', 'reply']]) {
+      const b = hiddenBranch(src, open);
+      expect(b).toContain('{#if isAdmin}');
+      expect(b).toContain(`onclick={() => deleteComment(${v}.id)}`);
+      expect(b).not.toContain('MarkdownRenderer');
+    }
+  });
+});
+
+// A deleted account has no username on the wire (usernameExpr), and blocking
+// a tombstone answers "user not found".
+describe('Block is not offered on a deleted account', () => {
+  it('in the thread and on the notice page', () => {
+    const thread = shipped('components/CommentThread.svelte');
+    for (const v of ['comment', 'reply', 'nestedReply']) {
+      expect(thread).toContain(`{#if !isMine(${v}) && ${v}.author_username}`);
+    }
+    const notice = shipped('pages/NoticeDetail.svelte');
+    expect(notice).toMatch(/\{#if notice\.author_username\}\s*<BlockButton userId=\{notice\.author_id\}/);
+    expect(notice).toMatch(/\{#if reply\.author_username\}\s*<BlockButton userId=\{reply\.author_id\}/);
   });
 });
 
@@ -135,7 +186,12 @@ describe('Settings lists blocked people', () => {
     expect(src).toContain('p.blocked_at');
   });
 
-  it('walks the cursor to the end of the list', () => {
-    expect(shipped('pages/BlockedSettings.svelte')).toContain('data.next_cursor');
+  // The server sends the list whole (ListMyBlockedPeople, "Not paged, on
+  // purpose"), so the page asks once rather than walking a cursor that is
+  // never sent.
+  it('asks for the whole list once', () => {
+    const src = shipped('pages/BlockedSettings.svelte');
+    expect(src).toContain("await api('users/me/blocked');");
+    expect(src).not.toContain('next_cursor');
   });
 });

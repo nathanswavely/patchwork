@@ -203,8 +203,20 @@
     </form>
   {:else}
     {#if notice.hidden_by_block}
+      <!-- An admin who blocked the author keeps the room's tools over the
+           notice, never its text (decisions 3 and 9). Report is how they
+           read it: the patch's queue quotes it in full. -->
       <article class="notice">
         <HiddenByBlock username={notice.author_username} name={notice.author_display_name || notice.author_username} />
+        {#if mayManage}
+          <div class="notice-actions">
+            <button class="action-link" onclick={() => setReplies(!notice.replies_open)}>
+              {notice.replies_open ? 'Switch replies off' : 'Switch replies on'}
+            </button>
+            <ConfirmAction label="Take down" confirmLabel="Yes, take it down" variant="danger" onConfirm={takeDown} />
+            <ReportButton entityType="notice" entityId={notice.id} entityName="this notice" />
+          </div>
+        {/if}
       </article>
     {:else}
     <article class="notice">
@@ -239,7 +251,9 @@
         {/if}
         {#if me && notice.author_id !== me.id}
           <ReportButton entityType="notice" entityId={notice.id} entityName={notice.title} />
-          <BlockButton userId={notice.author_id} name={notice.author_display_name || notice.author_username} onBlocked={load} />
+          {#if notice.author_username}
+            <BlockButton userId={notice.author_id} name={notice.author_display_name || notice.author_username} onBlocked={load} />
+          {/if}
         {/if}
       </div>
     </article>
@@ -255,6 +269,16 @@
         <div class="comment-card">
           {#if reply.hidden_by_block}
             <HiddenByBlock username={reply.author_username} name={reply.author_display_name || reply.author_username} />
+            {#if me && isAdmin}
+              <div class="comment-footer">
+                <div class="comment-actions">
+                  <button class="action-link danger" onclick={() => removeReply(reply.id)}>
+                    {deletingId === reply.id ? 'Confirm remove?' : 'Remove'}
+                  </button>
+                  <ReportButton entityType="reply" entityId={reply.id} entityName="this reply" />
+                </div>
+              </div>
+            {/if}
           {:else}
           <div class="comment-header">
             <span class="comment-author">{reply.author_display_name || reply.author_username}</span>
@@ -272,7 +296,9 @@
               {/if}
               {#if me && reply.author_id !== me.id}
                 <ReportButton entityType="reply" entityId={reply.id} entityName="this reply" />
-                <BlockButton userId={reply.author_id} name={reply.author_display_name || reply.author_username} onBlocked={load} />
+                {#if reply.author_username}
+                  <BlockButton userId={reply.author_id} name={reply.author_display_name || reply.author_username} onBlocked={load} />
+                {/if}
               {/if}
             </div>
           </div>

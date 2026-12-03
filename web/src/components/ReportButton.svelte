@@ -89,7 +89,9 @@
     <p class="report-sub">
       {entityType === 'comment'
         ? "Reports go to this patch's admins first, and to the instance admins if nobody answers within a day."
-        : 'Reports go to the instance admins, who review them against the community lining.'}{entityName ? ` You're reporting ${entityName}.` : ''}
+        : entityType === 'notice' || entityType === 'reply'
+          ? "Reports go to this patch's admins."
+          : 'Reports go to the instance admins, who review them against the community lining.'}{entityName ? ` You're reporting ${entityName}.` : ''}
     </p>
 
     <label class="form-label">

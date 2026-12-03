@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
@@ -59,6 +60,10 @@ type patchReport struct {
 	// Gone is set when the reported thing no longer exists: its author took
 	// it down, or another admin did, before this report was reviewed.
 	Gone bool `json:"gone"`
+	// AboutYou is set on a report about the viewing admin's own comment.
+	// The reporter is withheld from them, and the actions refuse them:
+	// another admin answers it, or the instance's admins a day later.
+	AboutYou bool `json:"about_you,omitempty"`
 }
 
 // ListPatchReports handles GET /api/v1/nodes/{slug}/reports.
@@ -98,7 +103,9 @@ func ListPatchReports(db *database.DB) http.HandlerFunc {
 				&rpt.Status, &rpt.ReviewedBy, &rpt.ResolutionNote, &rpt.CreatedAt, &rpt.UpdatedAt); err != nil {
 				continue
 			}
-			db.QueryRow("SELECT COALESCE(display_name, username) FROM users WHERE id = ?", rpt.ReporterID).Scan(&rpt.ReporterName)
+			if db.QueryRow("SELECT "+displayNameExpr("u")+" FROM users u WHERE u.id = ?", rpt.ReporterID).Scan(&rpt.ReporterName) != nil {
+				rpt.ReporterName = ""
+			}
 			switch rpt.EntityType {
 			case "notice":
 				rpt.NoticeID = rpt.EntityID
@@ -112,6 +119,10 @@ func ListPatchReports(db *database.DB) http.HandlerFunc {
 			case "comment":
 				if c, ok := loadReportedComment(db, rpt.EntityID); ok {
 					rpt.Target, rpt.ProposalID = c.Body, c.ProposalID
+					if viewer := middleware.UserFromContext(r.Context()); viewer != nil && c.AuthorID == viewer.ID {
+						rpt.AboutYou = true
+						rpt.ReporterID, rpt.ReporterName = "", ""
+					}
 				} else {
 					rpt.Gone = true
 				}
@@ -176,11 +187,54 @@ func UpdatePatchReport(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"action must be dismiss or remove for a comment"}`, http.StatusBadRequest)
 			return
 		}
+		if reportIsAboutViewer(db, rpt.EntityType, rpt.EntityID, user.ID) {
+			http.Error(w, `{"error":"this report is about your own comment, so another admin answers it"}`, http.StatusForbidden)
+			return
+		}
+		switch req.Action {
+		case "dismiss", "remove", "close_replies", "label":
+		default:
+			http.Error(w, `{"error":"action must be dismiss, remove, close_replies, or label"}`, http.StatusBadRequest)
+			return
+		}
+		if req.Action == "label" && rpt.EntityType != "notice" {
+			// A reply carries no answer to correct: replies are covered by
+			// the written policy and asked nothing.
+			http.Error(w, `{"error":"only a notice can be labelled"}`, http.StatusBadRequest)
+			return
+		}
 
 		newStatus := "resolved"
-		switch req.Action {
-		case "dismiss":
+		if req.Action == "dismiss" {
 			newStatus = "dismissed"
+		}
+
+		// Claim the report before acting on it. A comment report can be in
+		// two queues at once once it has gone up a step, and "whoever acts
+		// first settles it" has to be one write that only one of them wins,
+		// not a read of the status followed by a write either can make.
+		claim, err := db.Exec(
+			`UPDATE content_reports SET status = ?, resolution_note = ?, reviewed_by = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+			 WHERE id = ? AND status = 'pending'`,
+			newStatus, req.ResolutionNote, user.ID, reportID,
+		)
+		if err != nil {
+			http.Error(w, `{"error":"failed to update report"}`, http.StatusInternalServerError)
+			return
+		}
+		if n, _ := claim.RowsAffected(); n == 0 {
+			http.Error(w, `{"error":"this report has already been reviewed"}`, http.StatusBadRequest)
+			return
+		}
+		// An action that fails after the claim hands the report back, so it
+		// can still be answered here or, for a comment, go up a step.
+		reopen := func() {
+			if _, err := db.Exec(`UPDATE content_reports SET status = 'pending', reviewed_by = NULL, resolution_note = '' WHERE id = ?`, reportID); err != nil {
+				log.Printf("report %s: reopen after a failed action: %v", reportID, err)
+			}
+		}
+
+		switch req.Action {
 		case "remove":
 			switch rpt.EntityType {
 			case "notice":
@@ -193,6 +247,7 @@ func UpdatePatchReport(db *database.DB) http.HandlerFunc {
 					map[string]any{"node_id": nodeID, "report_id": reportID}, clientIP(r))
 			case "comment":
 				if removeReportedComment(db, r, user.ID, rpt.EntityID, reportID) {
+					reopen()
 					http.Error(w, `{"error":"failed to remove comment"}`, http.StatusInternalServerError)
 					return
 				}
@@ -206,29 +261,13 @@ func UpdatePatchReport(db *database.DB) http.HandlerFunc {
 			auth.LogAuditEventJSON(db, user.ID, "notice.replies", "notice", noticeID,
 				map[string]any{"replies_open": false, "report_id": reportID}, clientIP(r))
 		case "label":
-			// A reply carries no answer to correct: replies are covered by
-			// the written policy and asked nothing.
-			if rpt.EntityType != "notice" {
-				http.Error(w, `{"error":"only a notice can be labelled"}`, http.StatusBadRequest)
-				return
-			}
 			if _, err := db.Exec("UPDATE notices SET ai_use = 'generated', updated_at = ? WHERE id = ? AND node_id = ?", clock.Now(), rpt.EntityID, nodeID); err != nil {
+				reopen()
 				http.Error(w, `{"error":"failed to label notice"}`, http.StatusInternalServerError)
 				return
 			}
 			auth.LogAuditEventJSON(db, user.ID, "notice.ai_label", "notice", rpt.EntityID,
 				map[string]any{"node_id": nodeID, "report_id": reportID}, clientIP(r))
-		default:
-			http.Error(w, `{"error":"action must be dismiss, remove, close_replies, or label"}`, http.StatusBadRequest)
-			return
-		}
-
-		if _, err := db.Exec(
-			`UPDATE content_reports SET status = ?, resolution_note = ?, reviewed_by = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
-			newStatus, req.ResolutionNote, user.ID, reportID,
-		); err != nil {
-			http.Error(w, `{"error":"failed to update report"}`, http.StatusInternalServerError)
-			return
 		}
 
 		// The reporter hears the same thing they would from the instance

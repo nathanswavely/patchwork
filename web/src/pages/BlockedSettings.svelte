@@ -6,8 +6,9 @@
   import Skeleton from '../components/Skeleton.svelte';
 
   // Blocked people (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md,
-  // decision 11): the reader's own list, each with Unblock. The list is
-  // cursor-paged like every list, so it walks to the end.
+  // decision 11): the reader's own list, each with Unblock. The server sends
+  // it whole and unpaged on purpose (ListMyBlockedPeople): it is one
+  // person's own list, a few rows in any real use.
   let people = $state([]);
   let loading = $state(true);
   let error = $state('');
@@ -21,15 +22,8 @@
     loading = true;
     error = '';
     try {
-      const all = [];
-      let after = '';
-      do {
-        const q = after ? `?after=${encodeURIComponent(after)}` : '';
-        const data = await api(`users/me/blocked${q}`);
-        all.push(...(data.items || []));
-        after = data.next_cursor || '';
-      } while (after);
-      people = all;
+      const data = await api('users/me/blocked');
+      people = data.items || [];
     } catch (e) {
       error = e.message || 'Failed to load blocked people';
       people = [];

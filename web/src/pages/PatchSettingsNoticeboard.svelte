@@ -142,7 +142,7 @@
             <span class="lt-tag">{r.entity_type}</span>
             {#if r.entity_type === 'comment'}<span class="lt-muted">under a proposal</span>{/if}
             <span class="lt-muted">{formatDate(r.created_at)}</span>
-            <span class="lt-muted">reported by {r.reporter_name}</span>
+            {#if !r.about_you}<span class="lt-muted">reported by {r.reporter_name}</span>{/if}
           </div>
           <p class="report-target">
             {#if r.gone}
@@ -160,7 +160,11 @@
           <p class="report-reason">{reportReasonLabel(r.reason)}</p>
           {#if r.details}<p class="lt-muted report-details">{r.details}</p>{/if}
 
-          {#if tab === 'pending'}
+          {#if tab === 'pending' && r.about_you}
+            <!-- A report about this admin's own comment is not theirs to
+                 answer (decision 7 of the comment-report ADR). -->
+            <p class="lt-muted report-details">This is about your comment. Another admin answers it, or the instance admins if nobody does within a day.</p>
+          {:else if tab === 'pending'}
             {#if resolvingId === r.id}
               <div class="resolve-form">
                 <label class="lt-label">

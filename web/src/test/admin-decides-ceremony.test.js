@@ -123,8 +123,9 @@ describe('ProposalDetail — the tally is advice where the server says so', () =
     expect(src).toMatch(/canDecide = \$derived\(proposal\?\.can_decide === true\)/);
   });
 
-  it('turns the sole-voter notice off on an advisory vote', () => {
-    expect(src).toMatch(/soleVoter = \$derived\(isVoting && canVote && !advisory/);
+  it('turns the early-close warning off on an advisory vote', () => {
+    const vs = source('components/VoteSection.svelte');
+    expect(vs).toMatch(/if \(!canVote \|\| windowClosed \|\| advisory \|\| closingBallots\.length === 0\) return ''/);
   });
 
   it('shows a tally on a waiting proposal only once the members were asked', () => {

@@ -30,6 +30,18 @@ func SweepReports(db *database.DB) {
 		return
 	}
 	cutoff := clock.Format(now.Add(-commentReportEscalationAfter))
+
+	// A report whose comment is gone was answered by whatever took it down.
+	// DeleteComment and the queues settle their own, but a comment can also
+	// go with its proposal or under a report filed before that rule existed,
+	// and none of those may tell the stewards nobody answered.
+	if _, err := db.Exec(`UPDATE content_reports
+	                      SET status = 'resolved', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+	                      WHERE entity_type = 'comment' AND status = 'pending'
+	                        AND NOT EXISTS (SELECT 1 FROM proposal_comments c WHERE c.id = content_reports.entity_id)`); err != nil {
+		log.Printf("report sweep: settle reports on deleted comments: %v", err)
+	}
+
 	rows, err := db.Query(`SELECT id FROM content_reports
 	                       WHERE entity_type = 'comment' AND status = 'pending'
 	                         AND escalated_at IS NULL AND created_at < ?
