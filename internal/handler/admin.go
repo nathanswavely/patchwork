@@ -28,14 +28,18 @@ type adminUserRow struct {
 // account to administer: there is nobody to suspend, promote, or write to,
 // and every control this screen offers would act on an empty row. The row
 // itself lives on so the community's record does.
+//
+// Neither is the sentinel that owns unclaimed patches (model.SystemUserID).
+// Nobody signs in as it, so an email, a role, trust or a suspension would
+// each be a control on nobody.
 func ListUsers(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		after, limit := parsePaginationParams(r)
 		search := r.URL.Query().Get("search")
 
-		query := `SELECT id, email, username, display_name, bio, avatar_url, role, trusted_contributor, suspended_at, created_at, updated_at FROM users`
-		conditions := []string{"deleted_at IS NULL"}
-		var args []interface{}
+		query := `SELECT ` + adminUserColumns + ` FROM users`
+		conditions := []string{"deleted_at IS NULL", "id != ?"}
+		args := []interface{}{model.SystemUserID}
 
 		if search != "" {
 			conditions = append(conditions, "(username LIKE ? OR display_name LIKE ? OR email LIKE ?)")
@@ -60,13 +64,9 @@ func ListUsers(db *database.DB) http.HandlerFunc {
 
 		var users []model.User
 		for rows.Next() {
-			var u model.User
-			var email *string
-			if err := rows.Scan(&u.ID, &email, &u.Username, &u.DisplayName, &u.Bio, &u.AvatarURL, &u.Role, &u.TrustedContributor, &u.SuspendedAt, &u.CreatedAt, &u.UpdatedAt); err != nil {
+			u, err := scanAdminUser(rows)
+			if err != nil {
 				continue
-			}
-			if email != nil {
-				u.Email = *email
 			}
 			users = append(users, u)
 		}
@@ -105,6 +105,55 @@ func ListUsers(db *database.DB) http.HandlerFunc {
 			"items":       items,
 			"next_cursor": nextCursor,
 		})
+	}
+}
+
+// adminUserColumns is the row the admin screens read, in the order
+// scanAdminUser takes it.
+const adminUserColumns = `id, email, username, display_name, bio, avatar_url, role, trusted_contributor, suspended_at, created_at, updated_at`
+
+func scanAdminUser(row interface{ Scan(...any) error }) (model.User, error) {
+	var u model.User
+	var email *string
+	if err := row.Scan(&u.ID, &email, &u.Username, &u.DisplayName, &u.Bio, &u.AvatarURL, &u.Role, &u.TrustedContributor, &u.SuspendedAt, &u.CreatedAt, &u.UpdatedAt); err != nil {
+		return u, err
+	}
+	if email != nil {
+		u.Email = *email
+	}
+	return u, nil
+}
+
+// GetAdminUser handles GET /api/v1/admin/users/by-username/{username}: one
+// account as the admin screens read it, the same row ListUsers lists
+// (docs/adr/2026-12-03-an-account-is-administered-on-its-profile.md).
+//
+// It exists because an account is administered on its profile page, and the
+// public profile cannot carry what an admin acts on. GetUserProfile sends no
+// email, role or trust, and must not start to. It also 404s for a suspended
+// person, which is exactly the person an admin has to be able to open: this
+// read answers for them, so the page that suspended somebody can still lift
+// the suspension. By username because that is what the profile's URL holds,
+// and for a suspended account the public read never hands over an id.
+//
+// A tombstone and the system user are a 404 here as they are absent from the
+// list, and for the same reasons.
+func GetAdminUser(db *database.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		u, err := scanAdminUser(db.QueryRow(
+			`SELECT `+adminUserColumns+` FROM users WHERE username = ? AND deleted_at IS NULL AND id != ?`,
+			r.PathValue("username"), model.SystemUserID,
+		))
+		if err != nil {
+			http.Error(w, `{"error":"user not found"}`, http.StatusNotFound)
+			return
+		}
+		row := adminUserRow{User: u, TrustedNodes: trustedNodesByUser(db, []string{u.ID})[u.ID]}
+		if row.TrustedNodes == nil {
+			row.TrustedNodes = []trustNodeRef{}
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(row)
 	}
 }
 

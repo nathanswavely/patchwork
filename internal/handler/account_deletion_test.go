@@ -12,6 +12,7 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/handler"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
+	"github.com/patchwork-toolkit/patchwork/internal/model"
 )
 
 // Account deletion (docs/adr/086). Every test here is really one question:
@@ -414,6 +415,30 @@ func TestDeletedAccountIsNotInTheAdminUserList(t *testing.T) {
 	}
 	if strings.Contains(w.Body.String(), "listed-once") {
 		t.Errorf("the admin user list still shows a tombstone: %s", w.Body.String())
+	}
+}
+
+// Nor is the sentinel that owns unclaimed patches: nobody signs in as it.
+func TestSystemUserIsNotInTheAdminUserList(t *testing.T) {
+	db := setupTestDB(t)
+	_, adminToken := createTestUser(t, db, "instance-boss", "admin")
+
+	var n int
+	db.QueryRow(`SELECT COUNT(*) FROM users WHERE id = ?`, model.SystemUserID).Scan(&n)
+	if n != 1 {
+		t.Fatalf("the test database has %d system users, want 1", n)
+	}
+
+	r := authedRequest("GET", "/api/v1/admin/users", nil, adminToken)
+	w := serveAdmin(db, "GET", "/api/v1/admin/users", handler.ListUsers(db), r)
+	if w.Code != http.StatusOK {
+		t.Fatalf("list users returned %d: %s", w.Code, w.Body.String())
+	}
+	if strings.Contains(w.Body.String(), model.SystemUserID) {
+		t.Errorf("the admin user list shows the system user: %s", w.Body.String())
+	}
+	if !strings.Contains(w.Body.String(), "instance-boss") {
+		t.Errorf("the admin user list lost a real account: %s", w.Body.String())
 	}
 }
 
