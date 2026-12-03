@@ -125,10 +125,12 @@ press while they wait.
 - `requested_at` travels in a seamrip, beside the row it belongs to. An
   archive older than the column carries none, and its requests are all
   `pending` rows, which the predicate still finds.
-- Inviting a follower is still refused ("already in this patch"), even
-  though docs/adr/117 tells an admin to invite a follower rather than
-  promote them. That is a separate gap and is not closed here. Inviting a
-  follower who has asked now points at their request instead.
+- Inviting a follower was still refused ("already in this patch") when
+  this was decided, even though docs/adr/117 tells an admin to invite a
+  follower rather than promote them. That gap was closed the same day by
+  docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md, in the same
+  shape as this record. Inviting a follower who has asked still points at
+  their request instead.
 
 `internal/handler/a_request_sits_beside_a_follow_test.go` holds each of
 these.

@@ -82,21 +82,37 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 		// Check for existing membership.
 		var existingID, existingStatus, existingRole string
 		var existingRequested sql.NullString
-		err := db.QueryRow("SELECT id, status, role, requested_at FROM memberships WHERE user_id = ? AND node_id = ?", user.ID, nodeID).Scan(&existingID, &existingStatus, &existingRole, &existingRequested)
+		var existingInvited bool
+		err := db.QueryRow("SELECT m.id, m.status, m.role, m.requested_at, "+openInvitation("m")+" FROM memberships m WHERE m.user_id = ? AND m.node_id = ?", user.ID, nodeID).Scan(&existingID, &existingStatus, &existingRole, &existingRequested, &existingInvited)
 
 		// An invited person pressing the ordinary button is accepting
-		// (docs/adr/098). Checked ahead of the policy gate on purpose: the
-		// patch is invite_only precisely when invitations are the door, and
-		// refusing the person who was asked in for having been asked in is
-		// the bug this route exists to close.
-		if err == nil && existingStatus == "invited" {
-			if isFollow {
-				// Following would overwrite the invitation with a lesser
-				// relationship, silently. The page never offers it here; the
-				// API says what the two answers are.
-				http.Error(w, `{"error":"you have been invited to join this patch: accept or decline the invitation"}`, http.StatusConflict)
+		// (docs/adr/098), from either shape: a follower's invitation sits
+		// beside their follow (docs/adr/2026-12-02-an-invitation-sits-
+		// beside-a-follow.md), and Become a member is the button their row
+		// offers. Checked ahead of the policy gate on purpose: the patch is
+		// invite_only precisely when invitations are the door, and refusing
+		// the person who was asked in for having been asked in is the bug
+		// this route exists to close.
+		if err == nil && existingInvited && existingStatus == "invited" && isFollow {
+			// Somebody invited without following, following now. The
+			// invitation stays and the follow is added beside it, as it is
+			// for a request: following is frictionless for anyone, and it
+			// no longer overwrites anything. invited_at is kept, falling
+			// back to joined_at for a row written before the column, which
+			// was the moment of inviting.
+			_, err = db.Exec(
+				"UPDATE memberships SET role = 'follower', status = 'active', invited_at = COALESCE(invited_at, joined_at), joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
+				existingID,
+			)
+			if err != nil {
+				http.Error(w, `{"error":"failed to follow"}`, http.StatusInternalServerError)
 				return
 			}
+			auth.LogAuditEvent(db, user.ID, "membership.follow", "membership", existingID, `{"invitation":"open"}`, clientIP(r))
+			writeJSONStatus(w, http.StatusCreated, map[string]interface{}{"status": "active", "membership_id": existingID})
+			return
+		}
+		if err == nil && existingInvited && !isFollow {
 			if err := acceptInvitedRow(db, r, user, existingID, nodeID); err != nil {
 				http.Error(w, `{"error":"failed to accept invitation"}`, http.StatusInternalServerError)
 				return
@@ -469,9 +485,18 @@ func LeaveNode(db *database.DB) http.HandlerFunc {
 		// back to the shape a request with no standing has
 		// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md). Only a
 		// follower can hold one: a member or admin has nothing to ask for.
+		//
+		// An invitation is the same, and unfollowing does not answer it
+		// either (docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md):
+		// the row falls back to 'invited', the shape an invitation to
+		// somebody with no standing has. A row never holds both, because
+		// inviting somebody who asked is refused and asking when invited
+		// accepts.
 		_, err = db.Exec(`UPDATE memberships SET
-			status = CASE WHEN role = 'follower' AND requested_at IS NOT NULL THEN 'pending' ELSE 'left' END,
-			role = CASE WHEN role = 'follower' AND requested_at IS NOT NULL THEN 'member' ELSE role END
+			status = CASE WHEN role = 'follower' AND requested_at IS NOT NULL THEN 'pending'
+				WHEN role = 'follower' AND invited_at IS NOT NULL THEN 'invited'
+				ELSE 'left' END,
+			role = CASE WHEN role = 'follower' AND (requested_at IS NOT NULL OR invited_at IS NOT NULL) THEN 'member' ELSE role END
 			WHERE user_id = ? AND node_id = ?`, user.ID, nodeID)
 		if err != nil {
 			http.Error(w, `{"error":"failed to leave node"}`, http.StatusInternalServerError)
@@ -1111,9 +1136,11 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 						return
 					}
 				}
-				// A follower banned with a request open loses the request
-				// with the follow: there is no answer left to give.
-				_, err = db.Exec("UPDATE memberships SET status = 'banned', requested_at = NULL, join_message = NULL WHERE id = ?", memID)
+				// A follower banned with a request or an invitation open
+				// loses it with the follow: there is no answer left to give,
+				// and an invitation outliving a ban would be the quiet
+				// un-ban InviteMember refuses.
+				_, err = db.Exec("UPDATE memberships SET status = 'banned', requested_at = NULL, join_message = NULL, invited_at = NULL, invited_by = NULL WHERE id = ?", memID)
 				if err != nil {
 					http.Error(w, `{"error":"failed to ban member"}`, http.StatusInternalServerError)
 					return
