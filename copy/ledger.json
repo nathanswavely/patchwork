@@ -6555,7 +6555,7 @@
       "occurrences": [
         {
           "file": "internal/handler/ai_defaults.go",
-          "line": 73,
+          "line": 75,
           "kind": "go-string",
           "raw": "If federation is enabled, other fediverse servers to send public posts to followers and read public keys.",
           "quote": "\""
@@ -6576,7 +6576,7 @@
       "occurrences": [
         {
           "file": "internal/handler/ai_defaults.go",
-          "line": 77,
+          "line": 86,
           "kind": "go-string",
           "raw": "Calendars a patch has connected, shared calendars the stewards have added, and a calendar suggested with a new patch, to read their events. A patch's own website, when the stewards prepare an introduction to it, to see whether it publishes a calendar.",
           "quote": "\""
@@ -6594,7 +6594,7 @@
       "occurrences": [
         {
           "file": "internal/handler/ai_defaults.go",
-          "line": 81,
+          "line": 90,
           "kind": "go-string",
           "raw": "A patch's own website and domain records when someone claims the patch for confirmation of ownership.",
           "quote": "\""
@@ -6615,7 +6615,7 @@
       "occurrences": [
         {
           "file": "internal/handler/ai_defaults.go",
-          "line": 85,
+          "line": 94,
           "kind": "go-string",
           "raw": "The mail server the stewards set up, to send sign-in links and the notifications you turn on.",
           "quote": "\""
@@ -6633,7 +6633,7 @@
       "occurrences": [
         {
           "file": "internal/handler/ai_defaults.go",
-          "line": 92,
+          "line": 101,
           "kind": "go-raw-string",
           "raw": "**Labels.** {quilt_name} does not ask people whether AI made what they post. The stewards have turned that question off.",
           "quote": null
@@ -6654,7 +6654,7 @@
       "occurrences": [
         {
           "file": "internal/handler/ai_defaults.go",
-          "line": 93,
+          "line": 102,
           "kind": "go-doc-block",
           "raw": "**Labels.** When someone posts an event, a proposal, a notice, a charter change, a patch description, or an image link, they are provided a disclosure form asking whether AI made it. Answering is optional. Anything its author says AI made carries a \"Made with AI\" tag. A patch can also say that its work relies on AI, and any user can hide those patches from your own browsing in your account settings.",
           "quote": null
@@ -6672,7 +6672,7 @@
       "occurrences": [
         {
           "file": "internal/handler/ai_defaults.go",
-          "line": 94,
+          "line": 103,
           "kind": "go-doc-block",
           "raw": "**Labels.** When someone posts an event, a proposal, a notice, a charter change, a patch description, or an image link, a form requires them to disclose whether AI made it. Anything its author says AI made carries a \"Made with AI\" tag. A patch can also say that its work relies on AI, and users can hide those patches from your own browsing in your account settings.",
           "quote": null

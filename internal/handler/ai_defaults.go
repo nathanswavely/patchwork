@@ -63,7 +63,9 @@ The project's repository has [a public record of who wrote each string](https://
 // and what the page says about each. Files are repository paths; the test
 // scans the source for outbound calls and fails on any file not listed here
 // or in its short list of exemptions (a healthcheck to itself, a command an
-// operator runs by hand).
+// operator runs by hand). A call into eventsource's fetching functions
+// counts as an outbound call from the caller's file, so every caller is
+// listed beside the reason it goes out for.
 var aiPageOutbound = []struct {
 	Files []string
 	Says  string
@@ -73,7 +75,14 @@ var aiPageOutbound = []struct {
 		"If federation is enabled, other fediverse servers to send public posts to followers and read public keys.",
 	},
 	{
-		[]string{"internal/eventsource/fetch.go", "internal/handler/event_sources.go"},
+		[]string{
+			"internal/eventsource/fetch.go",
+			"internal/handler/event_sources.go", // a patch's sources (Sync)
+			"internal/handler/aggregators.go",   // shared calendars (SyncAggregator, Sync)
+			"internal/handler/unclaimed.go",     // a suggested calendar (Probe, Sync)
+			"internal/handler/outreach.go",      // an introduction's website (Classify)
+			"cmd/patchwork/main.go",             // the hourly sync (StartWorker)
+		},
 		"Calendars a patch has connected, shared calendars the stewards have added, and a calendar suggested with a new patch, to read their events. A patch's own website, when the stewards prepare an introduction to it, to see whether it publishes a calendar.",
 	},
 	{
