@@ -43,6 +43,12 @@
     // On a closed proposal this viewer cast no ballot on: whether they were
     // somebody who could have (the server's answer, F-070).
     couldHaveVoted = false,
+    // Whether this vote closes once everyone has voted without a split, and
+    // which of this viewer's ballots would be the one that closes it — both
+    // the server's answers, from the rule the close runs
+    // (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md).
+    closesOnTurnout = false,
+    closingBallots = [],
     onVote = () => {},
   } = $props();
 
@@ -149,6 +155,24 @@
   // The frozen terms as readable rows, in the rules page's own words.
   let termRows = $derived(readableVoteTerms(terms, tenureDays));
 
+  // The warning before the ballot that closes the vote. After it there is
+  // nothing left to change, so this is said before the click or not at all.
+  const BALLOT_VERBS = { approve: 'approve', reject: 'reject', abstain: 'abstain' };
+  let closingWarning = $derived.by(() => {
+    if (!canVote || windowClosed || advisory || closingBallots.length === 0) return '';
+    const lead = electorateSize === 1 ? "You're the only eligible voter." : 'Everyone else has voted.';
+    if (closingBallots.length === 3) return `${lead} Your vote closes this vote, and it can't be changed after.`;
+    const verbs = closingBallots.map((b) => BALLOT_VERBS[b]).filter(Boolean).join(' or ');
+    return `${lead} If you ${verbs}, the vote closes and can't be changed after.`;
+  });
+  // The rule itself, for everyone else, while there is more than one voter.
+  // Not beside the warning, which already says it for the one it applies to.
+  let earlyCloseRule = $derived(
+    closesOnTurnout && !advisory && !windowClosed && electorateSize > 1 && !closingWarning
+      ? 'Closes early once everyone eligible has voted, unless some approved and some rejected.'
+      : ''
+  );
+
   const MY_VOTE_WORDS = { approve: 'You approved.', reject: 'You rejected.', abstain: 'You abstained.' };
   let myVoteWord = $derived(MY_VOTE_WORDS[userVote] || '');
 
@@ -215,6 +239,10 @@
     <div class="time-remaining lt-muted">{timeLeft}</div>
   {/if}
 
+  {#if closingWarning}
+    <p class="closing-warning">{closingWarning}</p>
+  {/if}
+
   <!-- Vote buttons -->
   {#if canVote && (propState === 'voting' || propState === 'open')}
     <div class="vote-buttons">
@@ -247,6 +275,9 @@
 
   <!-- Threshold explanation -->
   <div class="threshold-info lt-muted">{thresholdExplain}</div>
+  {#if earlyCloseRule}
+    <div class="threshold-info lt-muted">{earlyCloseRule}</div>
+  {/if}
 
   <!-- The terms this vote is judged by, fixed when it opened (docs/adr/047).
        Said always, not only when they diverge from the patch's current rules —
@@ -450,6 +481,11 @@
   .threshold-info {
     font-size: 0.75rem;
     margin-bottom: 0.5rem;
+  }
+
+  .closing-warning {
+    font-size: 0.85rem;
+    margin: 0 0 0.5rem;
   }
 
   .toggle-voters {
