@@ -3,6 +3,7 @@ package handler
 import (
 	"database/sql"
 	"encoding/json"
+	"log"
 	"net/http"
 	"strings"
 
@@ -100,9 +101,7 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 				http.Error(w, `{"error":"failed to accept invitation"}`, http.StatusInternalServerError)
 				return
 			}
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]string{"status": "active", "membership_id": existingID})
+			writeJSONStatus(w, http.StatusCreated, map[string]interface{}{"status": "active", "membership_id": existingID})
 			return
 		}
 
@@ -155,12 +154,12 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 					auth.LogAuditEvent(db, user.ID, "membership.request", "membership", existingID, `{"from":"follower"}`, clientIP(r))
 
 					var nodeSlugN, nodeNameN string
-					db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
+					if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN); err != nil {
+						log.Printf("membership request %s: reading patch for notification: %v", existingID, err)
+					}
 					notify(membershipRequestEvent(nodeID, nodeSlugN, nodeNameN, user, existingID))
 
-					w.Header().Set("Content-Type", "application/json")
-					w.WriteHeader(http.StatusCreated)
-					json.NewEncoder(w).Encode(map[string]string{"status": "pending", "membership_id": existingID})
+					writeJSONStatus(w, http.StatusCreated, map[string]interface{}{"status": "pending", "membership_id": existingID})
 					return
 				}
 				if !isFollow && existingRole == "follower" {
@@ -191,9 +190,7 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 						Link:     weblink.PatchMembers(nodeSlugN),
 					})
 
-					w.Header().Set("Content-Type", "application/json")
-					w.WriteHeader(http.StatusCreated)
-					json.NewEncoder(w).Encode(map[string]string{"status": "active", "membership_id": existingID})
+					writeJSONStatus(w, http.StatusCreated, map[string]interface{}{"status": "active", "membership_id": existingID})
 					return
 				}
 				// Already an active member/admin trying to join again.
@@ -217,9 +214,7 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 					return
 				}
 				auth.LogAuditEvent(db, user.ID, "membership.follow", "membership", existingID, `{"request":"open"}`, clientIP(r))
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(http.StatusCreated)
-				json.NewEncoder(w).Encode(map[string]string{"status": "active", "membership_id": existingID})
+				writeJSONStatus(w, http.StatusCreated, map[string]interface{}{"status": "active", "membership_id": existingID})
 				return
 			}
 			if existingStatus == "pending" {

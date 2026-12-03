@@ -59,7 +59,6 @@ cmd/seed/main.go:	s.db.Exec(`INSERT OR IGNORE INTO users (id, username, display_
 cmd/sim/main.go:	db.Exec(`DELETE FROM sessions WHERE token = ?`, hash)
 cmd/sim/main.go:	db.QueryRow(`SELECT COUNT(*) FROM audit_log`).Scan(&s.Audit)
 cmd/sim/main.go:	db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role IN ('admin','member') AND status = 'active'`, n.id).Scan(&members)
-cmd/sim/main.go:	db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND status = 'pending'`, n.id).Scan(&pending)
 cmd/sim/main.go:	db.QueryRow(`SELECT COUNT(*) FROM notifications`).Scan(&s.Notifications)
 cmd/sim/main.go:	db.QueryRow(`SELECT COUNT(*) FROM seats`).Scan(&s.Seats)
 cmd/sim/main.go:	defer db.Close()
@@ -1169,7 +1168,6 @@ internal/handler/memberships.go:	defer rows.Close()
 internal/handler/memberships.go:	json.NewDecoder(r.Body).Decode(&reqBody)
 internal/handler/memberships.go:	json.NewEncoder(w).Encode(map[string]interface{}{
 internal/handler/memberships.go:	json.NewEncoder(w).Encode(map[string]string{
-internal/handler/memberships.go:	json.NewEncoder(w).Encode(map[string]string{"status": "active", "membership_id": existingID})
 internal/handler/memberships.go:	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 internal/handler/memberships.go:	json.NewEncoder(w).Encode(map[string]string{"status": "withdrawn"})
 internal/handler/memberships.go:	json.NewEncoder(w).Encode(map[string]string{"status": newStatus, "membership_id": existingID})
