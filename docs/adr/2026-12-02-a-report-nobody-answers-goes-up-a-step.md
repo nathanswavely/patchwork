@@ -45,6 +45,31 @@ person.
 **5. A report to the instance queue rings the stewards' bell**, as a room
 report has rung its admins' since docs/adr/081.
 
+**6. Taking the comment down answers its report.** The ordinary way an
+admin answers a bad comment is the Delete button on the thread, and an
+author may withdraw their own. Either resolves every pending report on the
+comment and on the replies the delete takes with it. Left pending, the
+report would point at nothing and go up a step a day later, telling every
+steward that nobody had answered a report the patch already had. The sweep
+also resolves any report whose comment is gone some other way before it
+escalates anything.
+
+**7. An admin does not answer a report about their own comment.** They
+could dismiss it, and a dismissed report never goes up a step, so the
+person the report is about would be the one who ended it. They are also not
+shown who reported them, who may be somebody outside the room. Another
+admin answers it; on a patch with one admin, nobody does, and the step up
+in decision 3 is exactly what that patch needs. The same holds for a
+steward whose own comment reaches the instance queue.
+
+**8. Reporting has a limit, and a repeat is the same report.** Every
+report rings the bell of whoever answers it, by email too by default,
+and a comment report rings two sets of people a day apart. One open report
+per person per thing: filing it again while it waits answers with the open
+one and rings nobody. Beyond that an account may file ten, then one more
+every six minutes, which lets somebody report every message in a pile-on
+and keeps a script from mailing the stewards on demand.
+
 ## Consequences
 
 - `comment` joins the entity types; a comment report carries its patch's

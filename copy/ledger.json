@@ -4077,7 +4077,7 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 433,
+          "line": 439,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -4217,7 +4217,7 @@
         },
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 154,
+          "line": 165,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -4350,7 +4350,7 @@
         },
         {
           "file": "internal/handler/reports.go",
-          "line": 360,
+          "line": 381,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -9094,14 +9094,14 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 421,
+          "line": 427,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 475,
+          "line": 481,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
@@ -9133,14 +9133,14 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 425,
+          "line": 431,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 479,
+          "line": 485,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
@@ -9233,14 +9233,14 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 412,
+          "line": 418,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 471,
+          "line": 477,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
@@ -9294,7 +9294,14 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 379,
+          "line": 380,
+          "kind": "go-error-body",
+          "raw": "failed to delete comment",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/comments.go",
+          "line": 385,
           "kind": "go-error-body",
           "raw": "failed to delete comment",
           "quote": null
@@ -9312,7 +9319,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 437,
+          "line": 443,
           "kind": "go-error-body",
           "raw": "invalid emoji",
           "quote": null
@@ -9330,7 +9337,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 448,
+          "line": 454,
           "kind": "go-error-body",
           "raw": "failed to add reaction",
           "quote": null
@@ -9348,7 +9355,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 488,
+          "line": 494,
           "kind": "go-error-body",
           "raw": "failed to remove reaction",
           "quote": null
@@ -11625,7 +11632,7 @@
         },
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 34,
+          "line": 35,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
@@ -14839,14 +14846,14 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 89,
+          "line": 94,
           "kind": "go-error-body",
           "raw": "failed to list reports",
           "quote": null
         },
         {
           "file": "internal/handler/reports.go",
-          "line": 220,
+          "line": 237,
           "kind": "go-error-body",
           "raw": "failed to list reports",
           "quote": null
@@ -14864,21 +14871,21 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 164,
+          "line": 175,
           "kind": "go-error-body",
           "raw": "report not found",
           "quote": null
         },
         {
           "file": "internal/handler/reports.go",
-          "line": 370,
+          "line": 391,
           "kind": "go-error-body",
           "raw": "report not found",
           "quote": null
         },
         {
           "file": "internal/handler/reports.go",
-          "line": 382,
+          "line": 403,
           "kind": "go-error-body",
           "raw": "report not found",
           "quote": null
@@ -14896,14 +14903,28 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 168,
+          "line": 179,
+          "kind": "go-error-body",
+          "raw": "this report has already been reviewed",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/notice_reports.go",
+          "line": 226,
           "kind": "go-error-body",
           "raw": "this report has already been reviewed",
           "quote": null
         },
         {
           "file": "internal/handler/reports.go",
-          "line": 386,
+          "line": 407,
+          "kind": "go-error-body",
+          "raw": "this report has already been reviewed",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/reports.go",
+          "line": 483,
           "kind": "go-error-body",
           "raw": "this report has already been reviewed",
           "quote": null
@@ -14921,7 +14942,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 176,
+          "line": 187,
           "kind": "go-error-body",
           "raw": "action must be dismiss or remove for a comment",
           "quote": null
@@ -14929,55 +14950,26 @@
       ]
     },
     {
-      "id": "bafeefa94e1e",
-      "text": "failed to remove comment",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/notice_reports.go",
-          "line": 196,
-          "kind": "go-error-body",
-          "raw": "failed to remove comment",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "b771be025053",
-      "text": "only a notice can be labelled",
-      "words": 6,
+      "id": "7a6b7e541eb4",
+      "text": "this report is about your own comment, so another admin answers it",
+      "words": 12,
       "tier": "helper",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 212,
+          "line": 191,
           "kind": "go-error-body",
-          "raw": "only a notice can be labelled",
+          "raw": "this report is about your own comment, so another admin answers it",
           "quote": null
-        }
-      ]
-    },
-    {
-      "id": "78c6884d2e02",
-      "text": "failed to label notice",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
+        },
         {
-          "file": "internal/handler/notice_reports.go",
-          "line": 216,
+          "file": "internal/handler/reports.go",
+          "line": 415,
           "kind": "go-error-body",
-          "raw": "failed to label notice",
+          "raw": "this report is about your own comment, so another admin answers it",
           "quote": null
         }
       ]
@@ -14993,9 +14985,27 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 222,
+          "line": 197,
           "kind": "go-error-body",
           "raw": "action must be dismiss, remove, close_replies, or label",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b771be025053",
+      "text": "only a notice can be labelled",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/notice_reports.go",
+          "line": 203,
+          "kind": "go-error-body",
+          "raw": "only a notice can be labelled",
           "quote": null
         }
       ]
@@ -15011,16 +15021,52 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 230,
+          "line": 222,
           "kind": "go-error-body",
           "raw": "failed to update report",
           "quote": null
         },
         {
           "file": "internal/handler/reports.go",
-          "line": 447,
+          "line": 479,
           "kind": "go-error-body",
           "raw": "failed to update report",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "bafeefa94e1e",
+      "text": "failed to remove comment",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/notice_reports.go",
+          "line": 251,
+          "kind": "go-error-body",
+          "raw": "failed to remove comment",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "78c6884d2e02",
+      "text": "failed to label notice",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/notice_reports.go",
+          "line": 266,
+          "kind": "go-error-body",
+          "raw": "failed to label notice",
           "quote": null
         }
       ]
@@ -17290,7 +17336,7 @@
       "occurrences": [
         {
           "file": "internal/handler/reports.go",
-          "line": 108,
+          "line": 125,
           "kind": "go-error-body",
           "raw": "failed to create report",
           "quote": null
@@ -17298,19 +17344,19 @@
       ]
     },
     {
-      "id": "391d8c6732b0",
-      "text": "the report was marked, but the comment could not be removed",
-      "words": 11,
+      "id": "571360254087",
+      "text": "the comment could not be removed",
+      "words": 6,
       "tier": "helper",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "internal/handler/reports.go",
-          "line": 501,
+          "line": 542,
           "kind": "go-error-body",
-          "raw": "the report was marked, but the comment could not be removed",
+          "raw": "the comment could not be removed",
           "quote": null
         }
       ]
@@ -17326,7 +17372,7 @@
       "occurrences": [
         {
           "file": "internal/handler/reports.go",
-          "line": 540,
+          "line": 581,
           "kind": "go-error-body",
           "raw": "the report was marked, but the label could not be applied",
           "quote": null
@@ -25541,7 +25587,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 273,
+          "line": 274,
           "kind": "attr:placeholder",
           "raw": "Write a reply...",
           "quote": "\""
@@ -25559,7 +25605,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 412,
+          "line": 414,
           "kind": "attr:placeholder",
           "raw": "Add a comment...",
           "quote": "\""
@@ -25606,7 +25652,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsNoticeboard.svelte",
-          "line": 167,
+          "line": 171,
           "kind": "markup",
           "raw": "Action",
           "quote": null
@@ -26586,7 +26632,7 @@
         },
         {
           "file": "web/src/components/ReportButton.svelte",
-          "line": 103,
+          "line": 105,
           "kind": "markup",
           "raw": "(optional)",
           "quote": null
@@ -27225,14 +27271,14 @@
         },
         {
           "file": "web/src/pages/PatchSettingsNoticeboard.svelte",
-          "line": 187,
+          "line": 191,
           "kind": "attr:label",
           "raw": "Confirm",
           "quote": "\""
         },
         {
           "file": "web/src/pages/PatchSettingsNoticeboard.svelte",
-          "line": 189,
+          "line": 193,
           "kind": "markup",
           "raw": "Confirm",
           "quote": null
@@ -32987,7 +33033,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ReportButton.svelte",
-          "line": 96,
+          "line": 98,
           "kind": "markup",
           "raw": "Reason",
           "quote": null
@@ -33005,7 +33051,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ReportButton.svelte",
-          "line": 103,
+          "line": 105,
           "kind": "markup",
           "raw": "Details",
           "quote": null
@@ -33030,7 +33076,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ReportButton.svelte",
-          "line": 108,
+          "line": 110,
           "kind": "attr:placeholder",
           "raw": "Anything that helps an admin understand what happened.",
           "quote": "\""
@@ -44209,7 +44255,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsNoticeboard.svelte",
-          "line": 182,
+          "line": 186,
           "kind": "markup",
           "raw": "Note",
           "quote": null
@@ -51530,7 +51576,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsNoticeboard.svelte",
-          "line": 176,
+          "line": 180,
           "kind": "markup",
           "raw": "Apply the Made with AI label",
           "quote": null
@@ -66653,6 +66699,24 @@
       ]
     },
     {
+      "id": "26d2b8b68c63",
+      "text": "This is about your comment. Another admin answers it, or the instance admins if nobody does within a day.",
+      "words": 19,
+      "tier": "prose",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsNoticeboard.svelte",
+          "line": 166,
+          "kind": "markup",
+          "raw": "This is about your comment. Another admin answers it, or the instance admins if nobody does within a day.",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "ffe0955ad749",
       "text": "Dismiss, leave it up",
       "words": 4,
@@ -66663,7 +66727,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsNoticeboard.svelte",
-          "line": 169,
+          "line": 173,
           "kind": "markup",
           "raw": "Dismiss, leave it up",
           "quote": null
@@ -66681,7 +66745,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsNoticeboard.svelte",
-          "line": 171,
+          "line": 175,
           "kind": "markup",
           "raw": "Remove the {r.entity_type}",
           "quote": null
@@ -66699,7 +66763,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsNoticeboard.svelte",
-          "line": 173,
+          "line": 177,
           "kind": "markup",
           "raw": "Switch replies off on the notice",
           "quote": null
@@ -66717,7 +66781,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsNoticeboard.svelte",
-          "line": 183,
+          "line": 187,
           "kind": "attr:placeholder",
           "raw": "Optional",
           "quote": "\""
@@ -66735,7 +66799,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsNoticeboard.svelte",
-          "line": 198,
+          "line": 202,
           "kind": "markup",
           "raw": "Note: {r.resolution_note}",
           "quote": null
@@ -79515,6 +79579,24 @@
           "line": 124,
           "kind": "markup",
           "raw": "Reports about notices and replies come to this patch's admins. Three things can be done with one: dismiss it, remove what was reported, or switch replies off on the notice.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "391d8c6732b0",
+      "text": "the report was marked, but the comment could not be removed",
+      "words": 11,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/reports.go",
+          "line": 501,
+          "kind": "go-error-body",
+          "raw": "the report was marked, but the comment could not be removed",
           "quote": null
         }
       ]

@@ -202,6 +202,7 @@
                 <button class="action-link danger" onclick={() => deleteComment(comment.id)} disabled={submitting}>
                   {deletingId === comment.id ? 'Confirm delete?' : 'Delete'}
                 </button>
+                <ReportButton entityType="comment" entityId={comment.id} entityName="this comment" />
               </div>
             </div>
           {/if}
@@ -293,6 +294,7 @@
                       <button class="action-link danger" onclick={() => deleteComment(reply.id)} disabled={submitting}>
                         {deletingId === reply.id ? 'Confirm delete?' : 'Delete'}
                       </button>
+                      <ReportButton entityType="comment" entityId={reply.id} entityName="this comment" />
                     </div>
                   </div>
                 {/if}

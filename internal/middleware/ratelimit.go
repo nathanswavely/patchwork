@@ -230,6 +230,26 @@ func PersonalExportRateLimit(r *http.Request) bool {
 	return personalExportLimiter.Allow("ip:" + ClientIP(r))
 }
 
+// reportLimiter throttles filing reports
+// (docs/adr/2026-12-02-a-report-nobody-answers-goes-up-a-step.md, decision 8).
+// A report rings the bell of everybody who answers it, by email too by
+// default, and a comment report rings two sets of them a day apart, so an
+// account filing without limit is a way to mail the stewards and any patch's
+// admins as often as it likes. Ten up front and one back every six minutes:
+// somebody reporting a pile-on can report every message in it, and a script
+// cannot turn the queue into a mail cannon.
+var reportLimiter = NewRateLimiterStore(rate.Every(6*time.Minute), 10)
+
+// ReportRateLimit reports whether this caller may file another report. Keyed
+// on the account: the route is behind AuthRequired, and rationing by address
+// would ration a shared network's members against each other.
+func ReportRateLimit(r *http.Request) bool {
+	if user := UserFromContext(r.Context()); user != nil {
+		return reportLimiter.Allow("user:" + user.ID)
+	}
+	return reportLimiter.Allow("ip:" + ClientIP(r))
+}
+
 // memberSeamripLimiter throttles the member seamrip (docs/adr/089). Tighter
 // than the personal export above, because the bundle is the whole quilt as
 // this person can see it rather than one person's rows: every travelling

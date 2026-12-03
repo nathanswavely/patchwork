@@ -93,6 +93,23 @@ func CreateReport(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		// One open report per person per thing (decision 8). Reporting it
+		// again while the first is waiting is the same report: answered with
+		// it, and ringing nobody's bell a second time. Checked before the
+		// limiter so a repeat click costs nothing.
+		var openID string
+		if err := db.QueryRow(`SELECT id FROM content_reports
+		                       WHERE reporter_id = ? AND entity_type = ? AND entity_id = ? AND status = 'pending'`,
+			user.ID, req.EntityType, req.EntityID).Scan(&openID); err == nil {
+			writeJSONStatus(w, http.StatusOK, map[string]interface{}{"id": openID, "status": "ok"})
+			return
+		}
+		if !middleware.ReportRateLimit(r) {
+			w.Header().Set("Retry-After", "360")
+			writeJSONError(w, http.StatusTooManyRequests, "you have sent several reports just now. Try again in a few minutes")
+			return
+		}
+
 		id := auth.NewUUIDv7()
 		var nodeIDArg interface{}
 		if roomNodeID != "" {
@@ -265,6 +282,10 @@ func ListReports(db *database.DB) http.HandlerFunc {
 				if c, ok := loadReportedComment(db, rpt.EntityID); ok {
 					rpt.TargetName = excerpt(c.Body, 120)
 					rpt.TargetLink = weblink.Proposal(c.NodeSlug, c.ProposalID)
+					// Nobody is shown who reported their own comment (decision 7).
+					if viewer := middleware.UserFromContext(r.Context()); viewer != nil && c.AuthorID == viewer.ID {
+						rpt.ReporterID, rpt.ReporterName = "", ""
+					}
 				}
 			case "proposal":
 				var slug string
@@ -390,6 +411,10 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 				writeJSONError(w, http.StatusBadRequest, "action must be dismiss or remove_content for a comment")
 				return
 			}
+			if reportIsAboutViewer(db, rpt.EntityType, rpt.EntityID, user.ID) {
+				http.Error(w, `{"error":"this report is about your own comment, so another admin answers it"}`, http.StatusForbidden)
+				return
+			}
 			// The action decides the status, as it does in the patch's queue,
 			// so a request that sends only an action cannot leave the report
 			// pending and still escalated.
@@ -439,12 +464,23 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 		setClauses = append(setClauses, "updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')")
 
 		args = append(args, reportID)
-		_, err = db.Exec(
-			fmt.Sprintf("UPDATE content_reports SET %s WHERE id = ?", strings.Join(setClauses, ", ")),
+		// A comment report can be answered from the patch's queue too, so its
+		// write here is a claim only one of the two can win: whoever acts
+		// first settles it, and the other is told it already was.
+		where := "id = ?"
+		if rpt.EntityType == "comment" {
+			where += " AND status = 'pending'"
+		}
+		res, err := db.Exec(
+			fmt.Sprintf("UPDATE content_reports SET %s WHERE %s", strings.Join(setClauses, ", "), where),
 			args...,
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to update report"}`, http.StatusInternalServerError)
+			return
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			http.Error(w, `{"error":"this report has already been reviewed"}`, http.StatusBadRequest)
 			return
 		}
 
@@ -498,7 +534,12 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 				switch rpt.EntityType {
 				case "comment":
 					if removeReportedComment(db, r, user.ID, rpt.EntityID, reportID) {
-						http.Error(w, `{"error":"the report was marked, but the comment could not be removed"}`, http.StatusInternalServerError)
+						// Handed back, as the patch's queue does, so the report
+						// is still there to answer.
+						if _, err := db.Exec(`UPDATE content_reports SET status = 'pending', reviewed_by = NULL WHERE id = ?`, reportID); err != nil {
+							log.Printf("report %s: reopen after a failed removal: %v", reportID, err)
+						}
+						http.Error(w, `{"error":"the comment could not be removed"}`, http.StatusInternalServerError)
 						return
 					}
 				case "node":

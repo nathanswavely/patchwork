@@ -27,17 +27,21 @@ describe('ReportButton knows a comment (decision 1)', () => {
 
 describe('CommentThread draws Report beside Block at every level', () => {
   const src = shipped('components/CommentThread.svelte');
-  it('imports it and puts it before Block three times', () => {
+  it('imports it and puts it before Block at all three levels', () => {
     expect(src).toContain("import ReportButton from './ReportButton.svelte';");
     for (const v of ['comment', 'reply', 'nestedReply']) {
-      expect(src).toMatch(new RegExp(`<ReportButton entityType="comment" entityId=\\{${v}\\.id\\} entityName="this comment" />\\s*<BlockButton userId=\\{${v}\\.author_id\\}`));
+      // Report for anyone but the author; Block only where there is a
+      // person to block, which a deleted account is not.
+      expect(src).toMatch(new RegExp(`<ReportButton entityType="comment" entityId=\\{${v}\\.id\\} entityName="this comment" />\\s*\\{/if\\}\\s*\\{#if !isMine\\(${v}\\) && ${v}\\.author_username\\}\\s*<BlockButton userId=\\{${v}\\.author_id\\}`));
       expect(src).toMatch(new RegExp(`\\{#if !isMine\\(${v}\\)\\}\\s*<ReportButton`));
     }
   });
   it('is inside the branch a blocked row skips', () => {
     expect(src).toContain('{#if comment.hidden_by_block}');
     expect(src.indexOf('<ReportButton')).toBeGreaterThan(src.indexOf('{#if comment.hidden_by_block}'));
-    expect(src.match(/<ReportButton/g)).toHaveLength(3);
+    // Three for readers, and two beside a hidden comment or reply for an admin
+    // who blocked its author (the block ADR, decision 9).
+    expect(src.match(/<ReportButton/g)).toHaveLength(5);
   });
 });
 
@@ -80,5 +84,31 @@ describe('the bell has an icon and a sender for the new types', () => {
       expect(describeNotification({ type, title: 't', node_name: 'Brayer Press' }).context).toBe('Admin');
     }
     expect(describeNotification({ type: 'comment.reported', title: 't', node_name: 'Brayer Press' }).context).toBe('Brayer Press');
+  });
+});
+
+// Decision 7: a report about the viewing admin's own comment is not theirs
+// to answer, and they are not shown who filed it.
+describe("the patch's queue keeps a reported admin out of their own report", () => {
+  const src = shipped('pages/PatchSettingsNoticeboard.svelte');
+
+  it('withholds the reporter on that row', () => {
+    expect(src).toContain('{#if !r.about_you}<span class="lt-muted">reported by {r.reporter_name}</span>{/if}');
+  });
+
+  it('offers no review, and says who answers instead', () => {
+    expect(src).toContain("{#if tab === 'pending' && r.about_you}");
+    expect(src).toContain('This is about your comment. Another admin answers it, or the instance admins if nobody does within a day.');
+    const aboutYou = src.slice(src.indexOf("{#if tab === 'pending' && r.about_you}"), src.indexOf("{:else if tab === 'pending'}"));
+    expect(aboutYou).not.toContain('startResolve');
+  });
+});
+
+// Noticeboard reports go to the room (docs/adr/081), and the dialog says so.
+describe('ReportButton tells a notice or reply report where it goes', () => {
+  it("names the patch's admins, not the instance's", () => {
+    const src = shipped('components/ReportButton.svelte');
+    expect(src).toContain(`entityType === 'notice' || entityType === 'reply'`);
+    expect(src).toContain(`"Reports go to this patch's admins."`);
   });
 });
