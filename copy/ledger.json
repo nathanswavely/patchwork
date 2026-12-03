@@ -53831,8 +53831,8 @@
       "text": "You're cleared to set up this patch. Setup is where it becomes active. Until then, it still reads as unclaimed to everyone else.",
       "words": 23,
       "tier": "prose",
-      "status": "ai-fine",
-      "replacement": null,
+      "status": "rewritten",
+      "replacement": "Complete the setup process to activate the patch. It will read as unclaimed until done.",
       "note": null,
       "occurrences": [
         {
@@ -54414,8 +54414,8 @@
       "text": "This proves the account that opened the claim controls this email address. You'll complete setup next to activate the patch.",
       "words": 20,
       "tier": "prose",
-      "status": "ai-fine",
-      "replacement": null,
+      "status": "rewritten",
+      "replacement": "Confirm your email address. This will allow you to set up the patch.",
       "note": null,
       "occurrences": [
         {
