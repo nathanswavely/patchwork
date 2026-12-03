@@ -217,6 +217,8 @@
                   <h3>{proposal.title}</h3>
                   {#if proposal.target_doc}
                     <span class="lt-pill lt-tone-primary">{isDirectRow(proposal) ? 'Change' : 'Amendment'}: {docLabel(proposal.target_doc)}</span>
+                  {:else if proposal.removal}
+                    <span class="type-badge">{proposal.removal === 'ban' ? 'Ban' : 'Removal'}</span>
                   {:else if proposal.proposal_type && proposal.proposal_type !== 'other'}
                     <span class="type-badge">{typeLabel(proposal.proposal_type)}</span>
                   {/if}

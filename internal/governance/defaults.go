@@ -315,6 +315,12 @@ This patch is a group of people who share a common interest and want to coordina
 - An admin who has not voted on, made or commented on a proposal here for 90 days is reminded. At 180 days their admin role ends, and they stay on as a member.
 - If that leaves the patch with no admin, the successor an admin named takes over. With nobody named, up to three members who are still active here are asked, longest-standing first, whether they will step in. Each who says yes becomes an admin.
 
+## Removing Someone
+
+- Removing a member is a proposal, decided like any other. The person it names reads it but does not vote on it.
+- A removal ends their membership, and they can come back the way anyone joins. A ban also keeps them from joining or following, for a set number of days or with no end.
+- In an emergency an admin can ban someone at once. The members then vote within 48 hours, and if the vote does not pass, the ban lifts and they are back as they were.
+
 ## Leaving
 
 - You can leave at any time. The last admin names a successor before leaving.
@@ -435,7 +441,9 @@ If you disagree with the admin's resolution, you can escalate to a community rev
 
 ## Consequences
 
-Depending on severity: a warning, or removal from the patch. An admin can reverse a removal, so a removal meant to be temporary is reversed when its time is up. Violations of the community standards (the lining) may result in immediate action.
+Depending on severity: a warning, removal from the patch, or a ban. Removing or banning a member is a proposal the members vote on, and the person it names does not vote on it. A ban can be for a set number of days, and lifts by itself when they are up.
+
+Violations of the community standards (the lining) may need immediate action. An admin can ban someone at once, and the members then vote within 48 hours. If the vote does not pass, the ban lifts and the person is back as they were.
 
 ## Confidentiality
 
@@ -635,14 +643,17 @@ If either party disagrees with the council's resolution, they may appeal to the 
 
 ## Emergency Actions
 
-In cases of immediate safety concern, any admin may remove someone from the patch without waiting for the full process. Emergency actions must be reviewed by the council within 48 hours, and the council reverses a removal it does not uphold.
+In cases of immediate safety concern, any admin may ban someone from the patch at once, without waiting for the full process. The members then vote on it within 48 hours. If the vote does not pass, the ban lifts and the person is back as they were.
 
 ## Consequences
 
 - Verbal or written warning
 - Required mediation or training
-- Removal for a defined period, which the council reverses when the period ends
-- Permanent removal (requires council vote, appealable to membership)
+- Removal from the patch, after which they can rejoin the way anyone joins
+- A ban for a set number of days, which lifts by itself when they are up
+- A ban with no end
+
+Removal and bans are decided by a vote of the members, and the person named does not vote on their own.
 
 ## Confidentiality
 

@@ -164,6 +164,12 @@ const (
 	MembershipRoleChanged NotificationType = "membership.role_changed"
 	MembershipBanned      NotificationType = "membership.banned"
 	MembershipReinstated  NotificationType = "membership.reinstated"
+	// MembershipRemoved reaches a person whose membership ended without a
+	// ban: they can come back through the patch's ordinary door
+	// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+	// Separate from MembershipBanned so the title never tells somebody they
+	// were removed when every door is in fact closed to them, or the reverse.
+	MembershipRemoved NotificationType = "membership.removed"
 	// MembershipInvited reaches the one person an admin invited by username
 	// (docs/adr/098). Consent stays with them: the row is 'invited' until
 	// they accept or decline, and this is how they learn there is anything
@@ -356,7 +362,8 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	MembershipRequest:      {CategoryMembership, "Membership request pending", AudienceAdminsOnly, PriorityHigh},
 	MembershipApproved:     {CategoryMembership, "Your membership was approved", AudienceSpecificUser, PriorityHigh},
 	MembershipRoleChanged:  {CategoryMembership, "Your role was changed", AudienceSpecificUser, PriorityHigh},
-	MembershipBanned:       {CategoryMembership, "You have been removed", AudienceSpecificUser, PriorityHigh},
+	MembershipBanned:       {CategoryMembership, "You were banned", AudienceSpecificUser, PriorityHigh},
+	MembershipRemoved:      {CategoryMembership, "You were removed", AudienceSpecificUser, PriorityHigh},
 	MembershipReinstated:   {CategoryMembership, "You have been reinstated", AudienceSpecificUser, PriorityHigh},
 	MembershipInvited:      {CategoryMembership, "You're invited to join a patch", AudienceSpecificUser, PriorityHigh},
 	MembershipInterimOffer: {CategoryMembership, "You're asked to step in as an interim admin", AudienceSpecificUser, PriorityHigh},
@@ -488,7 +495,7 @@ func TypesForCategory(cat Category) []NotificationType {
 		GovernanceFollowerChartersClosed,
 		GovernanceInactivityWarning, GovernanceSeatUnavailable, GovernanceCouncilEmpty,
 		MembershipJoined, MembershipRequest, MembershipApproved, MembershipRoleChanged, MembershipBanned, MembershipReinstated,
-		MembershipInvited, MembershipInterimOffer,
+		MembershipRemoved, MembershipInvited, MembershipInterimOffer,
 		EventSuggested, EventSubmissionApproved, EventSubmissionRejected,
 		SubmissionApproved, SubmissionRejected,
 		EventLinkRequested, EventLinkConfirmed, ProgramOffer,

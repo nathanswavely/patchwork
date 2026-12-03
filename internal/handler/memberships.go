@@ -129,7 +129,12 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 		if err == nil {
 			// Membership row exists.
 			if existingStatus == "banned" {
-				http.Error(w, `{"error":"You have been removed from this community"}`, http.StatusForbidden)
+				// Says ban, and until when, because a removal and a ban are
+				// two acts now and only a ban closes this door
+				// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+				var until string
+				_ = db.QueryRow("SELECT COALESCE(banned_until,'') FROM memberships WHERE id = ?", existingID).Scan(&until)
+				writeJSONError(w, http.StatusForbidden, "You're banned from this patch"+banEndPhrase(until)+".")
 				return
 			}
 			if existingStatus == "active" {
@@ -507,6 +512,10 @@ func LeaveNode(db *database.DB) http.HandlerFunc {
 		// Only here, not in WithdrawFromNode: sharing needs an active
 		// member/admin row, so a pending request never had any to drop.
 		DropContactSharesFor(db, user.ID, nodeID)
+		// And an admin who leaves leaves their seat.
+		if memberRole == "admin" {
+			vacateSeatsOf(db, user.ID, nodeID, user.ID, "left")
+		}
 
 		auth.LogAuditEvent(db, user.ID, "membership.leave", "membership", nodeID, "{}", clientIP(r))
 
@@ -680,6 +689,12 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 		if includeMessage {
 			cols += ", m.join_message"
 		}
+		// A ban's end, on the admin-only banned listing, so the page can say
+		// when it lifts (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+		listingBans := statusFilter == "banned"
+		if listingBans {
+			cols += ", COALESCE(m.banned_until,'')"
+		}
 		query := `SELECT ` + cols + `
 			FROM memberships m JOIN users u ON m.user_id = u.id
 			WHERE m.node_id = ?`
@@ -697,7 +712,9 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			if roleFilter != "" {
 				query += " AND m.role = ?"
 				args = append(args, roleFilter)
-			} else {
+			} else if !listingBans {
+				// A banned follower is banned too, and the banned listing is
+				// where an admin lifts it, so it lists every role.
 				query += " AND m.role IN ('member','admin')"
 			}
 		}
@@ -741,6 +758,11 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			// JoinMessage is the join sheet's intro note. Present only on the
 			// admin-only pending listing (docs/adr/040).
 			JoinMessage string `json:"join_message,omitempty"`
+			// When a ban lifts, on the banned listing; empty for a ban with
+			// no end. InterimProposalID names the removal vote holding them
+			// out, when an admin banned them while it runs.
+			BannedUntil       string `json:"banned_until,omitempty"`
+			InterimProposalID string `json:"interim_proposal_id,omitempty"`
 			// Contact is the items this member shares into this patch, for a
 			// viewer who is an active admin or member of it (docs/adr/083).
 			// Attached after the page loads, in one batched query.
@@ -754,11 +776,17 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			if includeMessage {
 				dest = append(dest, &jm)
 			}
+			if listingBans {
+				dest = append(dest, &m.BannedUntil)
+			}
 			if err := rows.Scan(dest...); err != nil {
 				continue
 			}
 			if jm.Valid {
 				m.JoinMessage = jm.String
+			}
+			if listingBans {
+				m.InterimProposalID = openInterimBan(db, nodeID, m.UserID)
 			}
 			members = append(members, m)
 		}
@@ -1070,6 +1098,9 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 		var req struct {
 			Role   *string `json:"role"`
 			Status *string `json:"status"`
+			// When a ban ends: a date, or empty for a ban with no end
+			// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+			BannedUntil string `json:"banned_until"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
@@ -1118,58 +1149,81 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 					Link:     weblink.Patch(nodeSlugN),
 				})
 
-			case "banned":
-				// Ban an active member or follower.
+			case "banned", "removed":
+				// Removing and banning are two acts
+				// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+				// A removal ends a membership and leaves the door as open as
+				// it is for anyone; a ban closes every door, following
+				// included, until it ends. Both are an admin's direct act only
+				// where the patch has no vote to hold them in: an admin-decides
+				// patch, a patch that decides elsewhere, or a follower, whom
+				// only a ban can reach.
+				banning := *req.Status == "banned"
+				if !userHasNodeRole(db, user.ID, nodeID, "admin") {
+					// No instance-admin bypass here. An instance admin with
+					// no role in this patch acts on a person quilt-wide
+					// (account suspension) and on a patch through the
+					// report queue, never inside the patch's own membership.
+					http.Error(w, `{"error":"only an admin of this patch can remove or ban its members"}`, http.StatusForbidden)
+					return
+				}
 				if currentStatus != "active" {
-					http.Error(w, `{"error":"can only ban active members"}`, http.StatusBadRequest)
+					http.Error(w, `{"error":"can only remove or ban somebody active in this patch"}`, http.StatusBadRequest)
 					return
 				}
-				// Cannot ban yourself.
 				if targetUserID == user.ID {
-					http.Error(w, `{"error":"cannot ban yourself"}`, http.StatusBadRequest)
+					http.Error(w, `{"error":"you can't remove yourself; leave the patch instead"}`, http.StatusBadRequest)
 					return
 				}
-				// Cannot ban the last admin.
-				if currentRole == "admin" {
-					var adminCount int
-					db.QueryRow("SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'admin' AND status = 'active'", nodeID).Scan(&adminCount)
-					if adminCount <= 1 {
-						http.Error(w, `{"error":"cannot ban the last admin"}`, http.StatusConflict)
+				if !banning && currentRole == "follower" {
+					http.Error(w, `{"error":"a follower can follow again at once, so a follower can only be banned"}`, http.StatusBadRequest)
+					return
+				}
+				if currentRole != "follower" && removalByVote(db, nodeID) {
+					http.Error(w, `{"error":"`+removalByVoteDenial+`"}`, http.StatusConflict)
+					return
+				}
+				// Cannot remove the last admin.
+				if currentRole == "admin" && activeAdminCount(db, nodeID) <= 1 {
+					http.Error(w, `{"error":"cannot remove the last admin"}`, http.StatusConflict)
+					return
+				}
+				var until interface{}
+				if banning {
+					u, msg := parseBanUntil(req.BannedUntil)
+					if msg != "" {
+						writeJSONError(w, http.StatusBadRequest, msg)
 						return
 					}
-				}
-				// A follower banned with a request or an invitation open
-				// loses it with the follow: there is no answer left to give,
-				// and an invitation outliving a ban would be the quiet
-				// un-ban InviteMember refuses.
-				_, err = db.Exec("UPDATE memberships SET status = 'banned', requested_at = NULL, join_message = NULL, invited_at = NULL, invited_by = NULL WHERE id = ?", memID)
-				if err != nil {
-					http.Error(w, `{"error":"failed to ban member"}`, http.StatusInternalServerError)
+					if u != "" {
+						until = u
+					}
+				} else if req.BannedUntil != "" {
+					http.Error(w, `{"error":"banned_until belongs to a ban"}`, http.StatusBadRequest)
 					return
 				}
-				// A banned person is out of the room, so the room stops
-				// being able to reach them (docs/adr/083).
-				DropContactSharesFor(db, targetUserID, nodeID)
+				wasAdmin := currentRole == "admin"
+				if banning {
+					err = banMembership(db, user.ID, nodeID, targetUserID, wasAdmin, until)
+				} else {
+					err = removeMembership(db, user.ID, nodeID, targetUserID, wasAdmin)
+				}
+				if err != nil {
+					http.Error(w, `{"error":"failed to remove member"}`, http.StatusInternalServerError)
+					return
+				}
 				if hasRequest {
 					notifications.ClearMembershipRequest(db, memID)
 				}
-
-				auth.LogAuditEventJSON(db, user.ID, "membership.ban", "membership", memID,
-					map[string]any{"target_user_id": targetUserID}, clientIP(r))
-
-				var banSlug, banName string
-				db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&banSlug, &banName)
-				notify(notifications.Event{
-					Type:     notifications.MembershipBanned,
-					NodeID:   nodeID,
-					NodeSlug: banSlug,
-					NodeName: banName,
-					ActorID:  user.ID,
-					TargetID: targetUserID,
-					Title:    "You have been removed from " + banName,
-					Body:     "A patch admin has removed you from this community.",
-					Link:     weblink.Patch(banSlug),
-				})
+				if banning {
+					auth.LogAuditEventJSON(db, user.ID, "membership.ban", "membership", memID,
+						map[string]any{"target_user_id": targetUserID, "banned_until": until}, clientIP(r))
+					notifyBanned(db, nodeID, user.ID, targetUserID, "A patch admin banned you.", until)
+				} else {
+					auth.LogAuditEventJSON(db, user.ID, "membership.remove", "membership", memID,
+						map[string]any{"target_user_id": targetUserID}, clientIP(r))
+					notifyRemoved(db, nodeID, user.ID, targetUserID, "A patch admin removed you.")
+				}
 
 			case "left":
 				// Reject a request OR reinstate a banned member. A follower
@@ -1186,7 +1240,17 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 						map[string]any{"target_user_id": targetUserID}, clientIP(r))
 					notifications.ClearMembershipRequest(db, memID)
 				} else if currentStatus == "banned" {
-					_, err = db.Exec("UPDATE memberships SET status = 'left' WHERE id = ?", memID)
+					// Lifting a ban is the safe direction, so it stays an
+					// admin's act on every template. A ban an admin placed
+					// while a removal vote runs lifts back to the standing it
+					// interrupted, as the vote failing would; any other ban
+					// lifts to 'left', and the person comes back through the
+					// ordinary door.
+					liftTo := "left"
+					if openInterimBan(db, nodeID, targetUserID) != "" {
+						liftTo = "active"
+					}
+					_, err = db.Exec("UPDATE memberships SET status = ?, banned_until = NULL WHERE id = ?", liftTo, memID)
 					if err != nil {
 						http.Error(w, `{"error":"failed to reinstate member"}`, http.StatusInternalServerError)
 						return
@@ -1344,6 +1408,12 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 			// there is no standing rule for it to satisfy.
 			if newRole == "follower" && currentRole != "follower" {
 				DropContactSharesFor(db, targetUserID, nodeID)
+			}
+			// An admin who stops being one stops holding a seat. A chair
+			// held by a member is one no nomination can fill and no
+			// election contests as vacant.
+			if currentRole == "admin" && newRole != "admin" {
+				vacateSeatsOf(db, user.ID, nodeID, targetUserID, "demoted")
 			}
 
 			_, err = db.Exec("UPDATE memberships SET role = ?, "+roleSinceNow+" WHERE id = ?", newRole, memID)
