@@ -12,6 +12,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 
 	patchwork "github.com/patchwork-toolkit/patchwork"
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
@@ -1427,7 +1428,11 @@ func TestListMembersSharingFactsSurviveTheFirstPage(t *testing.T) {
 		createTestMembership(t, db, u.ID, nodeID, "member", "active")
 	}
 
-	// A sharer and a non-sharer, both far down the list.
+	// A sharer and a non-sharer, both far down the list. The list is ordered
+	// by membership id, and a UUIDv7 is only ordered to the millisecond: ids
+	// minted in the same one sort by their random bits. Wait one out, so these
+	// two are strictly after the 31 rows above however fast the loop ran.
+	time.Sleep(2 * time.Millisecond)
 	sharer, sharerToken := createTestUser(t, db, "sharer62", "member")
 	createTestMembership(t, db, sharer.ID, nodeID, "member", "active")
 	// One item, shared into this patch (docs/adr/083). The fixture moved to
