@@ -6576,9 +6576,9 @@
       "text": "Calendars a patch has connected, shared calendars the stewards have added, and a calendar suggested with a new patch, to read their events. A patch's own website, when the stewards prepare an introduction to it, to see whether it publishes a calendar.",
       "words": 42,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "AI-drafted in b2590cb to name every use of the calendar fetcher; not yet reviewed by Nathan",
       "occurrences": [
         {
           "file": "internal/handler/ai_defaults.go",
