@@ -299,6 +299,7 @@ This patch is a group of people who share a common interest and want to coordina
 
 - Any member can propose something by submitting a proposal.
 - Proposals are open for 3 days. A proposal passes when it has more approvals than rejections.
+- A vote closes early once every member who can vote has voted, unless some approved and some rejected.
 - There is no quorum. Every vote cast counts, however few there are.
 - The admins handle day-to-day decisions that don't need a vote, and carry out the proposals that pass.
 
@@ -343,7 +344,7 @@ We follow a meritocratic model inspired by open source communities. Authority is
 
 ### Becoming an Admin
 
-An admin may nominate any active member for an admin role. The nomination is posted as a proposal, and members have 7 days to discuss and vote. It passes with more approvals than rejections, provided at least a quarter of the members who can vote take part. The nominee becomes an admin when it passes.
+An admin may nominate any active member for an admin role. The nomination is posted as a proposal, and members have up to 7 days to discuss and vote. It passes with more approvals than rejections, provided at least a quarter of the members who can vote take part. The nominee becomes an admin when it passes.
 
 ### Stepping Down
 
@@ -354,7 +355,7 @@ Admins can step down at any time, except the last one: the patch keeps at least 
 - **Day-to-day decisions**: Admins handle routine operations.
 - **Proposals**: Any member can submit a proposal for community decisions.
 - **Who can vote**: Members and admins who have been here for 7 days. In the patch's own first week there is no wait.
-- **Voting period**: 7 days.
+- **Voting period**: 7 days. A vote closes early once every member who can vote has voted, unless some approved and some rejected.
 - **Quorum**: At least 25% of the members who can vote must take part, abstentions included. A proposal that closes short of that decides nothing.
 - **Passing threshold**: More approvals than rejections for most decisions. For changes to governance documents, at least two thirds of the votes for or against must be for.
 
@@ -524,7 +525,8 @@ Any member can propose an amendment to these bylaws or any governance document b
 ### 4.2 Review Period
 Amendment proposals are open for 14 days. Discussion and voting run over
 that same window: comment on the proposal, and change your vote, at any
-point before it closes.
+point before it closes. The vote closes early once every member who can
+vote has voted, unless some approved and some rejected.
 
 ### 4.3 Approval
 An amendment passes only if nobody votes to reject it, at least one member approves it, and at least half of the members who can vote take part.
