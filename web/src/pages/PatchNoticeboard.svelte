@@ -213,6 +213,14 @@
           <li class="notice-row">
             {#if n.hidden_by_block}
               <HiddenByBlock username={n.author_username} name={n.author_display_name || n.author_username} />
+              <!-- The thread keeps its shape (decision 2): other people's
+                   replies are under it, and an admin's tools are on its page. -->
+              <div class="notice-meta lt-muted">
+                <a href="/patches/{slug}/noticeboard/{n.id}"
+                  onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/noticeboard/${n.id}`); }}>
+                  {n.reply_count === 1 ? '1 reply' : `${n.reply_count || 0} replies`}
+                </a>
+              </div>
             {:else}
             <a href="/patches/{slug}/noticeboard/{n.id}" class="notice-title"
               onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/noticeboard/${n.id}`); }}>

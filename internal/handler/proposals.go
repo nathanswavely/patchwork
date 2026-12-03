@@ -1005,7 +1005,8 @@ func thresholdMet(threshold string, approve, reject int) bool {
 // amendment auto-apply, audit event, AP broadcast. Returns the new status
 // ("approved" or "rejected"), or "" when the proposal stayed open (not open
 // to begin with, or quorum not met). Callers decide when resolution is due —
-// the voting window expiring, or the sole-voter early close (docs/adr/041).
+// the voting window expiring, or unanimous turnout closing it early
+// (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md).
 func resolveProposal(db *database.DB, proposalID string) string {
 	var p model.Proposal
 	var votingEndsAt string
@@ -1110,7 +1111,8 @@ func resolveProposal(db *database.DB, proposalID string) string {
 	//
 	// `AND status = 'open'` makes this the one write that settles the vote,
 	// the way lapseProposal's does: three paths call resolveProposal (the
-	// sweep, a read after the window, a sole voter's ballot) and two of them
+	// sweep, a read after the window, the ballot that completes a unanimous
+	// turnout) and two of them
 	// can arrive at once. Whoever loses the race stops here rather than
 	// re-resolving a settled proposal and telling everybody a second time.
 	res, updErr := db.Exec("UPDATE proposals SET status = ?, state = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = 'open'", newStatus, newStatus, proposalID)
@@ -1483,6 +1485,17 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 		// Decline on one is the contradiction docs/adr/044 was written to end.
 		// The state test is decide's too: an `elsewhere` proposal is open and
 		// no admin decides it here.
+		// Whether this vote closes once everyone has answered it the same
+		// way, and which of this viewer's ballots would be the one that does
+		// (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md).
+		// The second is the warning before the click: after it there is no
+		// vote left to change.
+		closesOnTurnout := closesEarly(gc, seatsContested)
+		closingChoices := []string{}
+		if canVote && closesOnTurnout {
+			closingChoices = closingBallots(db, proposalID, p.NodeID, viewerID, gc, recused)
+		}
+
 		advisory := gc.DecisionMethod == "admin" && seatsContested == 0
 		canDecide := advisory && p.Status == "open" &&
 			(p.State == "voting" || p.State == "awaiting_admin") && viewerID != "" &&
@@ -1522,20 +1535,22 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			"body":        p.Body,
 			// Whether AI made the proposed text
 			// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md).
-			"ai_use":          p.AIUse,
-			"status":          p.Status,
-			"proposal_type":   p.ProposalType,
-			"duration_hours":  p.DurationHours,
-			"voting_ends_at":  p.VotingEndsAt,
-			"created_at":      p.CreatedAt,
-			"updated_at":      p.UpdatedAt,
-			"approve_count":   approveCount,
-			"reject_count":    rejectCount,
-			"abstain_count":   abstainCount,
-			"voters":          voters,
-			"my_vote":         myVote,
-			"eligible_voters": eligibleCount,
-			"can_vote":        canVote,
+			"ai_use":            p.AIUse,
+			"status":            p.Status,
+			"proposal_type":     p.ProposalType,
+			"duration_hours":    p.DurationHours,
+			"voting_ends_at":    p.VotingEndsAt,
+			"created_at":        p.CreatedAt,
+			"updated_at":        p.UpdatedAt,
+			"approve_count":     approveCount,
+			"reject_count":      rejectCount,
+			"abstain_count":     abstainCount,
+			"voters":            voters,
+			"my_vote":           myVote,
+			"eligible_voters":   eligibleCount,
+			"can_vote":          canVote,
+			"closes_on_turnout": closesOnTurnout,
+			"closing_ballots":   closingChoices,
 			// On a closed proposal with no ballot from this viewer, whether
 			// they were somebody who could have cast one, so the page can say
 			// "You did not vote" only where that is true (F-070).
@@ -1761,18 +1776,17 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 
 		auth.LogAuditEvent(db, user.ID, "proposal.vote", "proposal", proposalID, `{"value":"`+req.Value+`"}`, clientIP(r))
 
-		// Sole-voter early close (docs/adr/041): when exactly one person is
-		// eligible to vote and that person has cast a decisive vote, the
-		// outcome is settled — a voting window for an electorate of one
-		// holds space for nobody. An abstain never closes early: it reads
-		// as "not deciding yet" and stays changeable until the window ends.
-		//
-		// Never on an advisory vote (docs/adr/092): the sole voter there is
-		// not who decides, so their ballot settles nothing early.
-		if req.Value != "abstain" && gc.DecisionMethod != "admin" {
-			if _, sole := eligibleVotersExcept(db, nodeID, gc, voteRecused); sole == user.ID {
-				resolveProposal(db, proposalID)
-			}
+		// Unanimous turnout closes the vote
+		// (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md):
+		// every eligible voter has a ballot in and no two that take a side
+		// disagree, so the window is holding space for nobody. The sole-voter
+		// close of docs/adr/041 is the electorate-of-one case of this. Never
+		// on an advisory vote (docs/adr/092) or an election.
+		// An unreadable row closes nothing early: the clock still will.
+		var seatsContested int
+		seatsErr := db.QueryRow("SELECT COALESCE(seats_contested,0) FROM proposals WHERE id = ?", proposalID).Scan(&seatsContested)
+		if seatsErr == nil && closesEarly(gc, seatsContested) && settledByTurnout(db, proposalID, nodeID, gc, voteRecused) {
+			resolveProposal(db, proposalID)
 		}
 
 		// Broadcast vote.
