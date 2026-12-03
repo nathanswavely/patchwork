@@ -25182,7 +25182,7 @@
         },
         {
           "file": "web/src/pages/BlockedSettings.svelte",
-          "line": 45,
+          "line": 39,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -25419,7 +25419,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 257,
+          "line": 269,
           "kind": "attr:placeholder",
           "raw": "Write a reply...",
           "quote": "\""
@@ -25437,7 +25437,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 381,
+          "line": 402,
           "kind": "attr:placeholder",
           "raw": "Add a comment...",
           "quote": "\""
@@ -29096,7 +29096,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 232,
+          "line": 244,
           "kind": "markup",
           "raw": "Edit",
           "quote": null
@@ -36436,7 +36436,7 @@
         },
         {
           "file": "web/src/pages/BlockedSettings.svelte",
-          "line": 58,
+          "line": 52,
           "kind": "markup",
           "raw": "Blocked people",
           "quote": null
@@ -53747,7 +53747,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/BlockedSettings.svelte",
-          "line": 34,
+          "line": 28,
           "kind": "js-string",
           "raw": "Failed to load blocked people",
           "quote": "'"
@@ -53765,7 +53765,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/BlockedSettings.svelte",
-          "line": 49,
+          "line": 43,
           "kind": "js-string",
           "raw": "Could not unblock",
           "quote": "'"
@@ -53790,7 +53790,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/BlockedSettings.svelte",
-          "line": 60,
+          "line": 54,
           "kind": "markup",
           "raw": "Blocking hides what a person writes on noticeboards and under proposals, and keeps it out of your notifications. It doesn't hide proposals, votes or elections, and it doesn't hide public pages.",
           "quote": null
@@ -53808,7 +53808,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/BlockedSettings.svelte",
-          "line": 68,
+          "line": 62,
           "kind": "markup",
           "raw": "You haven't blocked anyone.",
           "quote": null
@@ -53826,7 +53826,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/BlockedSettings.svelte",
-          "line": 84,
+          "line": 78,
           "kind": "markup",
           "raw": "&middot; blocked {formatDay(p.blocked_at)}",
           "quote": null
@@ -60897,6 +60897,31 @@
       ]
     },
     {
+      "id": "34c8a1d0d3e4",
+      "text": "Take down",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/NoticeDetail.svelte",
+          "line": 216,
+          "kind": "attr:label",
+          "raw": "Take down",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/NoticeDetail.svelte",
+          "line": 250,
+          "kind": "attr:label",
+          "raw": "Take down",
+          "quote": "\""
+        }
+      ]
+    },
+    {
       "id": "4866cb5a96bc",
       "text": "members told",
       "words": 2,
@@ -60907,14 +60932,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 215,
+          "line": 227,
           "kind": "markup",
           "raw": "members told",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 224,
+          "line": 232,
           "kind": "markup",
           "raw": "members told",
           "quote": null
@@ -60932,35 +60957,17 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 216,
+          "line": 228,
           "kind": "markup",
           "raw": "replies off",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 229,
+          "line": 237,
           "kind": "markup",
           "raw": "replies off",
           "quote": null
-        }
-      ]
-    },
-    {
-      "id": "34c8a1d0d3e4",
-      "text": "Take down",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 238,
-          "kind": "attr:label",
-          "raw": "Take down",
-          "quote": "\""
         }
       ]
     },
@@ -60975,7 +60982,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 251,
+          "line": 265,
           "kind": "markup",
           "raw": "{' · '}Replies are off on this notice.",
           "quote": null
@@ -60993,7 +61000,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 288,
+          "line": 314,
           "kind": "attr:placeholder",
           "raw": "Reply to this notice",
           "quote": "\""
@@ -63420,7 +63427,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 229,
+          "line": 237,
           "kind": "markup",
           "raw": "{' · '}{n.reply_count} kept",
           "quote": null

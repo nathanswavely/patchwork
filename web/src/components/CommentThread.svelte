@@ -192,6 +192,18 @@
       <div class="comment-card">
         {#if comment.hidden_by_block}
           <HiddenByBlock username={comment.author_username} name={comment.author_name} />
+          <!-- An admin who blocked the author keeps the delete tool, never the
+               text (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md,
+               decisions 3 and 9). -->
+          {#if isAdmin}
+            <div class="comment-footer">
+              <div class="comment-actions">
+                <button class="action-link danger" onclick={() => deleteComment(comment.id)} disabled={submitting}>
+                  {deletingId === comment.id ? 'Confirm delete?' : 'Delete'}
+                </button>
+              </div>
+            </div>
+          {/if}
         {:else}
         <div class="comment-header">
           <span class="comment-author">{comment.author_name || 'Anonymous'}</span>
@@ -242,7 +254,7 @@
                 {deletingId === comment.id ? 'Confirm delete?' : 'Delete'}
               </button>
             {/if}
-            {#if !isMine(comment)}
+            {#if !isMine(comment) && comment.author_username}
               <BlockButton userId={comment.author_id} name={comment.author_name} onBlocked={loadComments} />
             {/if}
           </div>
@@ -271,6 +283,15 @@
             <div class="reply-card" style="margin-left: {Math.min(1.5, 1.5)}rem;">
               {#if reply.hidden_by_block}
                 <HiddenByBlock username={reply.author_username} name={reply.author_name} />
+                {#if isAdmin}
+                  <div class="comment-footer">
+                    <div class="comment-actions">
+                      <button class="action-link danger" onclick={() => deleteComment(reply.id)} disabled={submitting}>
+                        {deletingId === reply.id ? 'Confirm delete?' : 'Delete'}
+                      </button>
+                    </div>
+                  </div>
+                {/if}
               {:else}
               <div class="comment-header">
                 <span class="comment-author">{reply.author_name || 'Anonymous'}</span>
@@ -318,7 +339,7 @@
                   {#if isMine(reply)}
                     <button class="action-link" onclick={() => startEdit(reply)}>Edit</button>
                   {/if}
-                  {#if !isMine(reply)}
+                  {#if !isMine(reply) && reply.author_username}
                     <BlockButton userId={reply.author_id} name={reply.author_name} onBlocked={loadComments} />
                   {/if}
                 </div>
@@ -357,7 +378,7 @@
                         {/each}
                       </div>
                       <div class="comment-actions">
-                        {#if !isMine(nestedReply)}
+                        {#if !isMine(nestedReply) && nestedReply.author_username}
                           <BlockButton userId={nestedReply.author_id} name={nestedReply.author_name} onBlocked={loadComments} />
                         {/if}
                       </div>
