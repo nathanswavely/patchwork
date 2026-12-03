@@ -278,7 +278,9 @@
     <div class="proposal-header">
       <h1>{proposal.title}</h1>
       <div class="proposal-meta">
-        {#if proposal.proposal_type && proposal.proposal_type !== 'other'}
+        {#if proposal.removal}
+          <span class="type-badge">{proposal.removal.kind === 'ban' ? 'ban' : 'removal'}</span>
+        {:else if proposal.proposal_type && proposal.proposal_type !== 'other'}
           <span class="type-badge">{proposal.proposal_type === 'amendment' ? 'Amendment' : proposal.proposal_type}</span>
         {/if}
         {#if proposal.target_doc}
@@ -322,7 +324,21 @@
         <!-- Who a nomination is about, and what passing it does (F-042).
              The page named nobody: a member standing for a seat, or put
              forward by an admin, was a title and an Approve button. -->
-        {#if proposal.proposal_type === 'membership' && proposal.target_user_id && proposal.target_user_name}
+        <!-- A removal is the other proposal about a person, and says what
+             it does instead (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md). -->
+        {#if proposal.removal && proposal.target_user_name}
+          <p class="nominee-line">
+            {#if proposal.removal.kind === 'ban'}
+              If this passes, {proposal.target_user_name} is banned from this patch{proposal.removal.ban_days ? ` for ${proposal.removal.ban_days} day${proposal.removal.ban_days === 1 ? '' : 's'}` : ''}, and can't join, follow or ask to join until the ban ends.
+            {:else}
+              If this passes, {proposal.target_user_name} is removed from this patch, and can come back the way anyone joins it.
+            {/if}
+            They don't vote on it.
+            {#if proposal.removal.interim_ban}
+              An admin banned them while the vote runs. If it doesn't pass, they are back as they were.
+            {/if}
+          </p>
+        {:else if proposal.proposal_type === 'membership' && proposal.target_user_id && proposal.target_user_name}
           <p class="nominee-line">
             {#if proposal.target_user_id === proposal.author_id}
               {proposal.target_user_name} is standing for admin.

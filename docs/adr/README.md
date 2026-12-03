@@ -127,6 +127,7 @@ range, a date for everything after it.
 | [2026-11-11](2026-11-11-a-patch-that-meets-elsewhere-says-where.md) | A patch that meets elsewhere says where: a short `venue_note` in the governance rules, edited beside the venues and refused where nothing is decided elsewhere, is shown on the Governance tab in place of the bare "outside Patchwork" *(extends 052, 053)* |
 | [2026-12-02](2026-12-02-a-request-sits-beside-a-follow.md) | A request sits beside a follow: a follower who asks to join keeps following while they wait, and a withdrawal or rejection ends only the request; `memberships.requested_at` marks the request on a follower's row, a request with no standing stays `status='pending'`, and `openRequest` is the one predicate for both; unfollowing keeps the request and a requester may follow while waiting *(amends 088's storage decision)* |
 | [2026-12-02](2026-12-02-an-invitation-sits-beside-a-follow.md) | An invitation sits beside a follow: an admin can invite a follower, as 117's refusal tells them to, and the follower keeps following while they decide; `memberships.invited_at` marks the invitation on a follower's row, an invitation with no standing stays `status='invited'`, and `openInvitation` is the one predicate for both; accepting makes a member on the same row, declining or a rescind leaves them following, unfollowing keeps the invitation and an invited person may follow *(amends 098's storage; applies 117 and the request ADR of the same day)* |
+| [2026-12-03](2026-12-03-a-member-is-removed-the-way-the-patch-decides.md) | A member is removed the way the patch decides: removing (the row leaves, the door stays open) and banning (every door closed, optionally until a date the hourly sweep lifts) are two acts; on an `admin` patch or one that decides elsewhere the admin acts, on a voting patch a removal proposal (`removal` on a membership proposal) decides it by the ordinary threshold, with a 48-hour interim ban an admin may place that lifts if the vote does not carry; its subject is recused through the frozen terms; ending an admin's role frees their seat; instance admins lose the in-patch bypass; a removal is the room's and never federates *(applies 051, 100, 092, 047)*
 
 ## Partly implemented
 
@@ -182,6 +183,7 @@ range, a date for everything after it.
 | [059](059-the-handle-is-a-subscribe-option.md) | The handle is a subscribe option — the patch actor exists and no surface says so |
 | [060](060-a-fork-keeps-its-threads-and-loses-its-audience.md) | A fork keeps its threads and loses its audience — the reach gap in the seamrip boundary |
 | [2026-11-02](2026-11-02-an-event-says-what-it-costs-and-who-can-get-in.md) | An event says what it costs and who can get in: admission (`free`, `donation`, `notaflof`, `paid`), minimum age, setting and access are nullable columns stated by a person or a feed and never inferred; step-free access alone takes a no; a patch may keep usual answers that pre-fill the form and fill event sources at insert; filters match stated facts only *(applies 2026-10-20, 079 and 2026-09-19's insert-only default)* |
+
 
 ## Rejected after evaluation
 
