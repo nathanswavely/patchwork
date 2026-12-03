@@ -258,6 +258,9 @@ func main() {
 		sweep := func() {
 			handler.SweepElections(db)
 			handler.SweepProposals(db)
+			// A ban with an end lifts when it ends
+			// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+			handler.LiftEndedBans(db)
 			// After the windows that closed have closed: the people a still-
 			// open vote is waiting on, told once each (docs/adr/093).
 			handler.SweepVoteNotices(db)

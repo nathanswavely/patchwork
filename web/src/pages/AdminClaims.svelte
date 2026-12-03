@@ -1,6 +1,8 @@
 <script>
   import { api } from '../lib/api.js';
+  import { allPages } from '../lib/pages.js';
   import { showToast } from '../stores/toast.svelte.js';
+  import { adminInboxChanged } from '../stores/adminInbox.svelte.js';
   import Skeleton from '../components/Skeleton.svelte';
   import { formatDay as formatDate } from '../lib/datetime.js';
   import { navigate } from '../stores/router.svelte.js';
@@ -21,18 +23,21 @@
   // whole record. The second section is that missing trace.
   async function loadClaims() {
     loading = true;
+    // Both queues whole: a claim on page two of a review queue is a claim
+    // nobody is told is waiting.
     const [pending, approved] = await Promise.all([
-      api('admin/claims').catch(() => null),
-      api('admin/claims?status=approved').catch(() => null),
+      allPages('admin/claims').catch(() => []),
+      allPages('admin/claims', { status: 'approved' }).catch(() => []),
     ]);
-    claims = pending?.items || [];
-    awaitingSetup = approved?.items || [];
+    claims = pending;
+    awaitingSetup = approved;
     loading = false;
   }
 
   async function handleAction(id, action) {
     try {
       await api(`admin/claims/${id}`, { method: 'PATCH', body: { action } });
+      adminInboxChanged();
       // Approval doesn't transfer ownership by itself (docs/adr/039) — it
       // grants a single-use, expiring right to enter setup, which is where
       // the claimant actually becomes admin.

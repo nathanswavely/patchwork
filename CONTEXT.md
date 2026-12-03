@@ -23,12 +23,15 @@ _Avoid_: ghost patch, placeholder, stub
 **Intro**:
 The one email a quilt sends to an unclaimed patch's owner to say the page
 exists (docs/adr/2026-10-16-a-page-made-for-someone-tells-them-so.md).
-Sent by an instance admin, after reading the whole message, to a contact
-address a person entered; never on creation, never to an address the
-software found. Its calendar paragraph is picked by reading the site once
-and can be overruled. Sent to the verification domain, it carries a claim
-link that stands in for the email proof. One per address; a second is a
-resend, chosen on purpose.
+Sent by an instance admin, after reading the whole message, to a contact a
+person entered: an email address, or a link to message them on (usually
+Instagram), never one the software found, and never on creation. Its
+calendar paragraph is picked by reading the site once and can be
+overruled. An email to the verification domain carries a claim link that
+stands in for the email proof; a message on a link is copied out and sent
+by hand and carries the ordinary claim page, since a social account proves
+nothing about the domain. One per destination; a second is a resend,
+chosen on purpose.
 _Avoid_: outreach email (the admin page is "Outreach"; the thing sent is
 an intro), campaign, drip, notification (it goes to someone with no account)
 
@@ -689,7 +692,7 @@ visibility (it is per-membership, not per-profile)
 **Public member list**:
 Who a visitor sees listed on a patch: **everyone**, **admins only**, or
 **nobody** (docs/adr/095). A patch-level setting owned by its admins,
-edited at Patch Settings → Members, and the answer to a different question
+edited at Patch Settings → Roles and requests, and the answer to a different question
 from membership visibility — "may this patch be enumerated" rather than
 "is this person listed". It only subtracts: the listing's gate is this
 setting *and* the member's own switch. It withholds identities, never the
@@ -807,20 +810,27 @@ not clickable), leave button
 
 **Requester**:
 A person who has asked to join an approval-required patch and has not been
-answered. Outside the ladder, not a fourth rung on it: a requester holds an
-outstanding request, not a relationship, and so has no standing, no role
-mark, and no thread, and is absent from the member list and the member
-count until an admin admits them.
+answered. Outside the ladder, not a fourth rung on it: a request is an
+outstanding ask, not a relationship, so it confers no standing, no role
+mark, and no thread, and the requester is absent from the member list and
+the member count until an admin admits them. A request sits beside
+whatever standing the person already has rather than replacing it
+(docs/adr/2026-12-02-a-request-sits-beside-a-follow.md): a follower who
+asks is still a follower while they wait, and stays one if the request is
+withdrawn or turned down. Unfollowing does not withdraw it, and a
+requester with no standing may follow while they wait.
 _Avoid_: pending member (a request is not a diminished membership),
 applicant (there is no application), prospective member
 
 **Request control**:
 The resting form of an outstanding request — "Membership requested" — in
-the place a standing control sits and under the same discipline: Withdraw
-is inside it, so retracting costs the deliberate step departure costs. It
-is a sibling of the standing control, never one of them: it states no
-standing and wears no role mark, because a requester has none, and it is
-muted where a standing is not.
+the place the member rung would sit, beside the standing control or Follow,
+and under the standing control's discipline: Withdraw is inside it, so
+retracting costs the deliberate step departure costs. It is a sibling of
+the standing control, never one of them: it states no standing and wears
+no role mark, because a request confers none, and it is muted where a
+standing is not. A follower who has asked sees both: Following and
+Membership requested.
 _Avoid_: standing control (a request is not standing), pending badge (a
 badge is not clickable), cancel button
 
@@ -829,10 +839,40 @@ A person an admin has asked into a patch by username and who has not yet
 answered (docs/adr/098). The requester's mirror image: the ask runs the
 other way and the answer is theirs. Not a member and not a requester — no
 role, no thread, absent from every count, listing, audience and electorate
-until they accept; declining leaves no row. The membership status is
-`invited`; a request stays `pending`.
+until they accept; declining leaves no row, or only the follow. A follower can be invited too,
+and the invitation sits beside the follow
+(docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md): they stay a
+follower while they decide, declining or a rescind leaves them following,
+and accepting makes them a member. It is how a follower becomes a member at
+an admin's asking, since an admin cannot promote one (docs/adr/117). The
+membership status of an invitation with no standing is `invited`; on a
+follower's row it is `memberships.invited_at`, and `openInvitation` reads
+both. A request stays `pending`. An invitation names the admin who
+made it (`memberships.invited_by`), on the invited person's patch page and
+Dashboard and on the patch admins' Members tab and Roles and requests,
+and the name goes when the invitation is answered.
 _Avoid_: pending (that is a request nobody answered), requested, pending
 invite, invitee (in UI copy — say "invited")
+
+**Removal**:
+Ending somebody's membership without their asking
+(docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md). The
+row goes to `left`, as if they had left, and they may come back through the
+patch's ordinary door, so on an open patch a removal keeps nobody out. Who
+removes follows the patch's decision method: the admin on an admin-decides
+patch or one that decides at meetings, a **removal proposal** the members
+vote on everywhere else, which the person named reads and does not vote
+on. A follower is never removed, only banned.
+_Avoid_: kick, expel, remove (for a ban; they are different acts)
+
+**Ban**:
+A removal that also closes every door, following included, until it ends
+(`memberships.banned_until`, or never). An ended ban leaves the person
+outside, not back in. An **interim ban** is one an admin places at once
+while a removal vote runs; that vote is 48 hours, and if it does not carry
+the person is back exactly as they were. Not a suspension: that is the
+instance admin's quilt-wide act on an account (`users.suspended_at`).
+_Avoid_: block, suspend (in a patch), removed (as the word for banned)
 
 **Trusted contributor**:
 An instance admin's grant, given and revoked explicitly and never earned
@@ -1804,9 +1844,13 @@ _Avoid_: border, gap, gutter, raw edge (the retired per-tile outline),
 sashing (that is the framing between remote-quilt regions — see above)
 
 **Name badge**:
-The pill floating over a tile that names its patch — the name, centered,
-and nothing else; what a patch *is* and how the viewer stands with it are
-corner marks on the tile itself. Badges reveal progressively as tiles earn
+The pill floating over a tile that names its patch: the patch's motif and
+its name, centered. The motif is the same mark the tile otherwise wears in
+its corner, moved into the badge while the badge is on screen, so a tile
+carries one mark of what it is rather than two. How the viewer stands with
+the patch, and whether it is unclaimed, stay corner marks on the tile
+itself. The glyph is one muted color on every badge, never the patch's
+own. Badges reveal progressively as tiles earn
 on-screen room, and where badges would crowd the larger tile's wins — the
 rest wait for a closer zoom. What a badge needs to *appear* and what it
 needs to *stay* are deliberately different: a badge already on screen is
@@ -1825,26 +1869,32 @@ _Avoid_: label / quilt label (the Label is the stewardship disclosure),
 pin (retired — docs/adr/027), card, marker
 
 **Corner mark**:
-A small disc a quilt tile wears in one of its corners, carrying one glyph.
-Three of them, one per corner and one job each: the **motif** (top-left)
-says what the patch is, the **unclaimed mark** (top-right) and the viewer's
-**role mark** (bottom-right) say how it stands. Identity wears the patch's
-own identity color; status wears a neutral dark disc — so a tile's own color
-never means "unclaimed" and a status disc never claims to be the patch's.
-Every disc carries a seam ring and a drop shadow, because a mark sits on
-arbitrary fabric and an identity disc is often the very color underneath it.
+A small glyph a quilt tile wears in one of its corners, drawn straight on
+the fabric with no disc under it. Three of them, one per corner and one job
+each: the **motif** (top-left) says what the patch is, the **unclaimed
+mark** (top-right) and the viewer's **role mark** (bottom-right) say how it
+stands. The motif is white on every tile, never the patch's identity color:
+the fabric already shows how a patch looks, and a colored disc in three
+corners of every tile was the loudest thing on the quilt. The role mark
+keeps its gold star and red heart, which is how it stays distinct from the
+motif beside it. Where the fabric a glyph can land on is too light for it to
+read alone (under 3:1 against the glyph's own color), the glyph sits on a
+soft dark shadow that fades to nothing at its edge; everywhere else it is
+bare. The shadow is decided from the block's own fabrics when the tile is
+built, never from what is on screen, so it does not come and go with zoom.
 Status, not fabric: like a name badge a corner mark holds a fixed on-screen
 size whatever the zoom, and it is never clipped by the tile's seam. One
 size is computed per tile and shared by all of its marks, so a tile's marks
 appear and vanish together; they shrink, then go, when the tile is too small
-to host them. The motif is worn by every tile, at every zoom a mark survives
-— which is how the quilt still says what its patches are where no name badge
-fits. A static hero miniature wears none of them, the same way it wears no
-name badges.
+to host them. The one exception is the motif on a tile whose name badge is
+on screen: the badge carries it, and the corner gives it up until the badge
+goes. So every tile still says what it is at every zoom a mark survives,
+including where no name badge fits, and none says it twice. A static hero
+miniature wears none of them, the same way it wears no name badges.
 _Avoid_: pip, chip, badge (that's the name badge), overlay
 
 **Unclaimed mark**:
-The broken chain link on a dark disc that marks an unclaimed patch, worn in
+The broken chain link that marks an unclaimed patch, worn in
 the same corner on a quilt tile (where it is one of the three corner marks)
 and on a patch card. The word it carries is "Unclaimed" — the patch's state,
 not what a visitor should do about it.
