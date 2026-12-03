@@ -810,20 +810,27 @@ not clickable), leave button
 
 **Requester**:
 A person who has asked to join an approval-required patch and has not been
-answered. Outside the ladder, not a fourth rung on it: a requester holds an
-outstanding request, not a relationship, and so has no standing, no role
-mark, and no thread, and is absent from the member list and the member
-count until an admin admits them.
+answered. Outside the ladder, not a fourth rung on it: a request is an
+outstanding ask, not a relationship, so it confers no standing, no role
+mark, and no thread, and the requester is absent from the member list and
+the member count until an admin admits them. A request sits beside
+whatever standing the person already has rather than replacing it
+(docs/adr/2026-12-02-a-request-sits-beside-a-follow.md): a follower who
+asks is still a follower while they wait, and stays one if the request is
+withdrawn or turned down. Unfollowing does not withdraw it, and a
+requester with no standing may follow while they wait.
 _Avoid_: pending member (a request is not a diminished membership),
 applicant (there is no application), prospective member
 
 **Request control**:
 The resting form of an outstanding request — "Membership requested" — in
-the place a standing control sits and under the same discipline: Withdraw
-is inside it, so retracting costs the deliberate step departure costs. It
-is a sibling of the standing control, never one of them: it states no
-standing and wears no role mark, because a requester has none, and it is
-muted where a standing is not.
+the place the member rung would sit, beside the standing control or Follow,
+and under the standing control's discipline: Withdraw is inside it, so
+retracting costs the deliberate step departure costs. It is a sibling of
+the standing control, never one of them: it states no standing and wears
+no role mark, because a request confers none, and it is muted where a
+standing is not. A follower who has asked sees both: Following and
+Membership requested.
 _Avoid_: standing control (a request is not standing), pending badge (a
 badge is not clickable), cancel button
 

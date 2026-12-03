@@ -348,6 +348,13 @@
               <div class="lt-item-main member-info">
                 <span class="member-name">{member.display_name || member.username}</span>
                 <span class="lt-pill lt-tone-warning">pending</span>
+                <!-- A follower's request sits beside their follow
+                     (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
+                     Rejecting it leaves them following, which is worth
+                     knowing before answering. -->
+                {#if member.role === 'follower'}
+                  <span class="lt-pill" title="Already follows this patch. Rejecting the request leaves them following.">follows</span>
+                {/if}
               </div>
               <div class="lt-item-actions member-actions">
                 <ConfirmAction
