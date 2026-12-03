@@ -151,29 +151,72 @@ describe('AdminUsers — a trust request is answered here', () => {
   });
 });
 
-describe('AdminUsers — the per-patch grants sit beside the quilt-wide one', () => {
-  const src = source('pages/AdminUsers.svelte');
+describe('UserAdminCard — trust is one setting with three answers', () => {
+  const src = source('components/UserAdminCard.svelte');
 
-  it('lists the grants as chips that say where the trust reaches', () => {
-    expect(src).toContain('Trusted on {node.name}');
-    expect(src).toMatch(/\{#each u\.trusted_nodes as node \(node\.id\)\}/);
+  it('reads the two stored things as one scope, and the flag wins', () => {
+    // A person trusted quilt-wide who also held patches used to read as
+    // trusted twice. The flag is checked first on the server, so it is here.
+    expect(src).toContain(
+      "let scope = $derived(user.trusted_contributor ? 'all' : (user.trusted_nodes || []).length > 0 ? 'patches' : 'none');"
+    );
+    for (const option of [
+      '<option value="none">No</option>',
+      '<option value="patches">On chosen patches</option>',
+      '<option value="all">On every unclaimed patch</option>',
+    ]) {
+      expect(src).toContain(option);
+    }
+    expect(src).not.toContain('Trusted quilt-wide');
+    expect(src).not.toContain('Trusted per patch');
   });
 
-  it('grants and revokes through the trusted-patches routes', () => {
+  it('lists the chosen patches only when that is the answer', () => {
+    expect(src).toContain("let listShown = $derived(scope === 'patches' || (scope === 'none' && choosingPatches));");
+    const list = src.slice(src.indexOf('{#if listShown}'));
+    expect(list).toMatch(/\{#each shownGrants as node \(node\.id\)\}/);
+    expect(list).toContain('aria-label="Revoke trust on {node.name}"');
+    expect(list).toContain('Add a patch');
+  });
+
+  it('asks before any change that takes effect, and not before opening the picker', () => {
+    // Choosing patches for someone who holds none changes nothing until a
+    // patch is added, so it opens the picker instead of asking.
+    expect(src).toMatch(/if \(next === 'patches' && scope === 'none'\) \{[^}]*choosingPatches = true;\s*startTrustPatches\(\);\s*return;/);
+    expect(src).toMatch(/\{#if pendingScope === 'all'\}\s*<ConfirmAction label="Grant"/);
+    expect(src).toMatch(/\{:else if pendingScope === 'patches'\}\s*<ConfirmAction label="Narrow"/);
+    expect(src).toContain('`Revoke on ${grants.length} patches`');
+  });
+
+  it('keeps the chosen patches when widening, and clears them only on No', () => {
+    const widen = src.slice(src.indexOf("if (next === 'all') {"), src.indexOf("} else if (next === 'patches') {"));
+    expect(widen).toContain('await setTrustedFlag(true);');
+    expect(widen).not.toContain('trusted-patches');
+    const revoke = src.slice(src.indexOf('async function revokeAllTrust()'), src.indexOf('// The per-patch grant'));
+    expect(revoke).toContain('if (user.trusted_contributor) await setTrustedFlag(false);');
+    expect(revoke).toMatch(/for \(const node of held\) \{\s*await api\(`admin\/users\/\$\{user\.id\}\/trusted-patches\/\$\{node\.id\}`, \{ method: 'DELETE' \}\);/);
+    // A failure partway shows what is still held, not what was hoped for.
+    expect(revoke).toMatch(/finally \{\s*if \(left\.length !== held\.length\) onChange\(\{ trusted_nodes: left \}\);/);
+  });
+
+  it('shows the first few of a long list and opens the rest on request', () => {
+    expect(src).toContain('const GRANTS_SHOWN = 6;');
+    expect(src).toContain('allGrantsShown ? grants : grants.slice(0, GRANTS_SHOWN)');
+    expect(src).toContain('aria-expanded={allGrantsShown}');
+  });
+
+  it('grants and revokes through the routes it always used', () => {
     expect(src).toMatch(
       /api\(`admin\/users\/\$\{user\.id\}\/trusted-patches`, \{\s*method: 'POST',\s*body: \{ node_id: node\.id \},/
     );
     expect(src).toMatch(
       /api\(`admin\/users\/\$\{user\.id\}\/trusted-patches\/\$\{node\.id\}`, \{ method: 'DELETE' \}\)/
     );
+    expect(src).toMatch(/body: \{ trusted_contributor: on \}/);
   });
 
   it('uses the shared picker in per-patch mode, with no quilt-wide checkbox', () => {
-    expect(src).toContain("import TrustScopePicker from '../components/TrustScopePicker.svelte'");
+    expect(src).toContain("import TrustScopePicker from './TrustScopePicker.svelte'");
     expect(src).toMatch(/bind:selected=\{addTrustSelected\}\s*\n\s*allowAll=\{false\}/);
-  });
-
-  it('keeps the quilt-wide toggle it already had', () => {
-    expect(src).toMatch(/body: \{ trusted_contributor: !user\.trusted_contributor \}/);
   });
 });

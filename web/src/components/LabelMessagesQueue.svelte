@@ -8,6 +8,7 @@
   import { showToast } from '../stores/toast.svelte.js';
   import { formatDay as formatDate } from '../lib/datetime.js';
   import { navigate } from '../stores/router.svelte.js';
+  import { adminInboxChanged } from '../stores/adminInbox.svelte.js';
   import { LABEL_MESSAGE_TOPICS, labelMessageTopic } from '../lib/labelMessage.js';
   import Skeleton from './Skeleton.svelte';
   import ErrorState from './ErrorState.svelte';
@@ -51,6 +52,8 @@
     try {
       const updated = await api(`admin/label/messages/${m.id}`, { method: 'PATCH', body: { action } });
       showToast(action === 'handled' ? 'Marked handled' : 'Dismissed', 'success');
+      // The Review badge counts waiting messages too.
+      adminInboxChanged();
       if (status === 'pending') {
         messages = messages.filter((x) => x.id !== m.id);
       } else {

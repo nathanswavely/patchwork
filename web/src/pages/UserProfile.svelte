@@ -1,10 +1,11 @@
 <script>
   import { api } from '../lib/api.js';
   import { navigate } from '../stores/router.svelte.js';
-  import { getUser } from '../stores/auth.svelte.js';
+  import { getUser, isAdmin } from '../stores/auth.svelte.js';
   import ReportButton from '../components/ReportButton.svelte';
   import BlockButton from '../components/BlockButton.svelte';
   import { showToast } from '../stores/toast.svelte.js';
+  import UserAdminCard from '../components/UserAdminCard.svelte';
   import MovedNotice from '../components/MovedNotice.svelte';
   import ContactItems from '../components/ContactItems.svelte';
   import { formatMonth as formatDate } from '../lib/datetime.js';
@@ -26,21 +27,61 @@
   let adminOf = $derived((profile?.memberships || []).filter((m) => m.role === 'admin'));
   let memberOf = $derived((profile?.memberships || []).filter((m) => m.role === 'member'));
 
+  // An instance admin administers an account here
+  // (docs/adr/2026-12-03-an-account-is-administered-on-its-profile.md). The
+  // admin row is a second read from an admin-only endpoint, never fields on
+  // the public profile, so nothing an admin acts on is in a response a
+  // visitor can ask for.
+  let viewerIsAdmin = $derived(isAdmin());
+  let adminRow = $state(null);
+  let suspended = $derived(!!adminRow?.suspended_at);
+
   $effect(() => {
+    // Re-read when the viewer's role arrives: the session is checked after
+    // the first paint, and an admin who opened this page cold would
+    // otherwise get the public page and no card.
+    void viewerIsAdmin;
     if (username) loadProfile();
   });
 
   async function loadProfile() {
     loading = true;
     error = '';
-    try {
-      profile = await api(`users/${encodeURIComponent(username)}`);
-    } catch (e) {
-      error = e.message || 'Failed to load profile';
-      profile = null;
-    } finally {
-      loading = false;
+    const name = encodeURIComponent(username);
+    // The admin row first, for an admin: it says whether the account is
+    // suspended, and a suspended account's public profile is a 404 for
+    // everyone. Asking for it anyway would put a red line in the console of
+    // a page that is working. (A cold load still asks once: the first pass
+    // runs before the session check has said who is looking.)
+    let row = null;
+    if (viewerIsAdmin) {
+      try { row = await api(`admin/users/by-username/${name}`); } catch { row = null; }
     }
+    adminRow = row;
+    if (row?.suspended_at) {
+      // The page that suspended somebody has to be able to lift it. The
+      // header is drawn from the admin row; the public sections stay empty,
+      // as they are for everyone else.
+      profile = {
+        id: row.id,
+        username: row.username,
+        display_name: row.display_name,
+        bio: row.bio,
+        avatar_url: row.avatar_url,
+        created_at: row.created_at,
+        memberships: [],
+        links: [],
+        contact: [],
+      };
+    } else {
+      try {
+        profile = await api(`users/${name}`);
+      } catch (e) {
+        error = e.message || 'Failed to load profile';
+        profile = null;
+      }
+    }
+    loading = false;
   }
 
   // Lifting a block is here, on the person's page, and in Settings →
@@ -116,6 +157,24 @@
       {/if}
     </div>
 
+    {#if adminRow}
+      {#if suspended}
+        <p class="lt-callout lt-tone-warning suspended-note">
+          Suspended. Only instance admins can open this profile.
+        </p>
+      {/if}
+      <!-- Keyed by the person: a role picked but not confirmed, or an email
+           half typed, belongs to the profile it was started on and must not
+           follow the admin to the next one. -->
+      {#key adminRow.id}
+        <UserAdminCard
+          user={adminRow}
+          {isSelf}
+          onChange={(changes) => { adminRow = { ...adminRow, ...changes }; }}
+        />
+      {/key}
+    {/if}
+
     <!-- What this person shares with the rooms you are both in (docs/adr/083).
          Absent entirely for a visitor who shares none: an empty heading would
          tell the internet a card exists. -->
@@ -174,7 +233,7 @@
       </section>
     {/if}
 
-    {#if adminOf.length === 0 && memberOf.length === 0 && !profile.bio && (!profile.links || profile.links.length === 0)}
+    {#if !suspended && adminOf.length === 0 && memberOf.length === 0 && !profile.bio && (!profile.links || profile.links.length === 0)}
       <div class="profile-empty">
         <p class="lt-muted">Nothing here yet.</p>
         {#if isSelf}
@@ -267,6 +326,10 @@
 
   .blocked-note {
     font-size: 0.85rem;
+  }
+
+  .suspended-note {
+    margin: 0 0 1rem;
   }
 
   /* Sections */

@@ -7,6 +7,7 @@
    */
   import { api } from '../lib/api.js';
   import { showToast } from '../stores/toast.svelte.js';
+  import { adminInboxChanged } from '../stores/adminInbox.svelte.js';
   import { navigate } from '../stores/router.svelte.js';
   import Skeleton from '../components/Skeleton.svelte';
   import { formatEventDateStamped as formatDate, formatEventTime as formatTime } from '../lib/datetime.js';
@@ -40,6 +41,7 @@
       const body = { action };
       if (note.trim()) body.note = note.trim();
       await api(`events/${id}/review`, { method: 'PATCH', body });
+      adminInboxChanged();
       showToast(action === 'approve' ? 'Event approved' : 'Event rejected', 'success');
       decliningId = '';
       declineNote = '';

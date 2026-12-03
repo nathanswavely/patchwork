@@ -2,6 +2,7 @@
   import { api } from '../lib/api.js';
   import { ltTabs } from '../lib/lt.js';
   import { showToast } from '../stores/toast.svelte.js';
+  import { adminInboxChanged } from '../stores/adminInbox.svelte.js';
   import Skeleton from '../components/Skeleton.svelte';
   import ErrorState from '../components/ErrorState.svelte';
   import ConfirmAction from '../components/ConfirmAction.svelte';
@@ -95,6 +96,7 @@
         method: 'PATCH',
         body: { status: 'dismissed', resolution_note: '', action: 'dismiss' },
       });
+      adminInboxChanged();
       showToast('Report resolved', 'success');
       if (resolvingId === reportId) resolvingId = null;
       loadReports();
@@ -123,6 +125,7 @@
           action: selectedAction,
         },
       });
+      adminInboxChanged();
       showToast('Report resolved', 'success');
       resolvingId = null;
       loadReports();

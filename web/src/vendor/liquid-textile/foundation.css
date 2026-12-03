@@ -945,6 +945,11 @@ html:has(.lt-dialog:modal, .lt-drawer:modal, .lt-sheet:modal) { overflow: hidden
 .lt-table td {
   padding: var(--lt-cell-pad-y) var(--lt-cell-pad-x);
   text-align: left;
+  /* Baseline, not the browser's middle: one tall cell (a list, a field
+     that opened) otherwise floats every other cell in its row halfway
+     down, where it reads as the row below. Baseline also keeps a select's
+     text on the line of the plain text beside it, which top would not. */
+  vertical-align: baseline;
   border-bottom: 1px solid var(--lt-color-border);
 }
 .lt-table th {

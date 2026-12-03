@@ -123,4 +123,8 @@ describe('the Messages tab', () => {
     expect(q).toContain('Dismissed by @{m.handled_by_username}');
     expect(q).toContain('No messages waiting.');
   });
+  it('tells the admin shell so the Review badge re-counts', () => {
+    expect(q).toContain("import { adminInboxChanged } from '../stores/adminInbox.svelte.js';");
+    expect(q).toMatch(/showToast\(action === 'handled'[^\n]*\n[^\n]*\n\s*adminInboxChanged\(\);/);
+  });
 });

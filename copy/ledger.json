@@ -3965,7 +3965,7 @@
         },
         {
           "file": "internal/handler/admin.go",
-          "line": 129,
+          "line": 180,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -5059,7 +5059,7 @@
         },
         {
           "file": "internal/handler/admin.go",
-          "line": 117,
+          "line": 168,
           "kind": "go-error-body",
           "raw": "user id required",
           "quote": null
@@ -5119,7 +5119,14 @@
         },
         {
           "file": "internal/handler/admin.go",
-          "line": 192,
+          "line": 148,
+          "kind": "go-error-body",
+          "raw": "user not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/admin.go",
+          "line": 243,
           "kind": "go-error-body",
           "raw": "user not found",
           "quote": null
@@ -5297,7 +5304,7 @@
       "occurrences": [
         {
           "file": "internal/handler/admin.go",
-          "line": 56,
+          "line": 60,
           "kind": "go-error-body",
           "raw": "failed to list users",
           "quote": null
@@ -5315,7 +5322,7 @@
       "occurrences": [
         {
           "file": "internal/handler/admin.go",
-          "line": 138,
+          "line": 189,
           "kind": "go-error-body",
           "raw": "role must be member or admin",
           "quote": null
@@ -5333,7 +5340,7 @@
       "occurrences": [
         {
           "file": "internal/handler/admin.go",
-          "line": 175,
+          "line": 226,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -5379,7 +5386,7 @@
       "occurrences": [
         {
           "file": "internal/handler/admin.go",
-          "line": 187,
+          "line": 238,
           "kind": "go-error-body",
           "raw": "failed to update user",
           "quote": null
@@ -5397,7 +5404,7 @@
       "occurrences": [
         {
           "file": "internal/handler/admin.go",
-          "line": 280,
+          "line": 331,
           "kind": "go-error-body",
           "raw": "failed to list audit log",
           "quote": null
@@ -21879,21 +21886,28 @@
       "occurrences": [
         {
           "file": "web/src/components/AdminShell.svelte",
-          "line": 99,
+          "line": 102,
           "kind": "attr:label",
           "raw": "Administration",
           "quote": "\""
         },
         {
           "file": "web/src/components/AdminShell.svelte",
-          "line": 129,
+          "line": 132,
           "kind": "attr:aria-label",
           "raw": "Administration",
           "quote": "\""
         },
         {
           "file": "web/src/components/AdminShell.svelte",
-          "line": 145,
+          "line": 148,
+          "kind": "markup",
+          "raw": "Administration",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 290,
           "kind": "markup",
           "raw": "Administration",
           "quote": null
@@ -21911,7 +21925,7 @@
       "occurrences": [
         {
           "file": "web/src/components/AdminShell.svelte",
-          "line": 102,
+          "line": 105,
           "kind": "attr:placeholder",
           "raw": "Search administration…",
           "quote": "\""
@@ -22174,6 +22188,14 @@
           "at": "method"
         },
         {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 238,
+          "kind": "js-string",
+          "raw": "POST",
+          "quote": "'",
+          "at": "method"
+        },
+        {
           "file": "web/src/components/VoteSection.svelte",
           "line": 158,
           "kind": "js-string",
@@ -22319,15 +22341,7 @@
         },
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 213,
-          "kind": "js-string",
-          "raw": "POST",
-          "quote": "'",
-          "at": "method"
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 316,
+          "line": 166,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -23214,7 +23228,7 @@
         },
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 52,
+          "line": 53,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23223,6 +23237,30 @@
         {
           "file": "web/src/components/NotificationDropdown.svelte",
           "line": 51,
+          "kind": "js-string",
+          "raw": "PATCH",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 90,
+          "kind": "js-string",
+          "raw": "PATCH",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 145,
+          "kind": "js-string",
+          "raw": "PATCH",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 277,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23302,7 +23340,7 @@
         },
         {
           "file": "web/src/pages/AdminClaims.svelte",
-          "line": 38,
+          "line": 39,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23310,7 +23348,7 @@
         },
         {
           "file": "web/src/pages/AdminEventSubmissions.svelte",
-          "line": 42,
+          "line": 43,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23414,7 +23452,7 @@
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 95,
+          "line": 96,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23422,7 +23460,7 @@
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 119,
+          "line": 121,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23430,7 +23468,7 @@
         },
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 97,
+          "line": 98,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23446,7 +23484,7 @@
         },
         {
           "file": "web/src/pages/AdminTagSuggestions.svelte",
-          "line": 44,
+          "line": 45,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23462,7 +23500,7 @@
         },
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 96,
+          "line": 87,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23470,31 +23508,7 @@
         },
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 111,
-          "kind": "js-string",
-          "raw": "PATCH",
-          "quote": "'",
-          "at": "method"
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 159,
-          "kind": "js-string",
-          "raw": "PATCH",
-          "quote": "'",
-          "at": "method"
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 174,
-          "kind": "js-string",
-          "raw": "PATCH",
-          "quote": "'",
-          "at": "method"
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 258,
+          "line": 102,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -24831,6 +24845,14 @@
           "at": "method"
         },
         {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 59,
+          "kind": "js-string",
+          "raw": "PUT",
+          "quote": "'",
+          "at": "method"
+        },
+        {
           "file": "web/src/pages/AdminLabel.svelte",
           "line": 122,
           "kind": "js-string",
@@ -24849,14 +24871,6 @@
         {
           "file": "web/src/pages/AdminLegal.svelte",
           "line": 98,
-          "kind": "js-string",
-          "raw": "PUT",
-          "quote": "'",
-          "at": "method"
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 290,
           "kind": "js-string",
           "raw": "PUT",
           "quote": "'",
@@ -25441,6 +25455,22 @@
           "at": "method"
         },
         {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 189,
+          "kind": "js-string",
+          "raw": "DELETE",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 265,
+          "kind": "js-string",
+          "raw": "DELETE",
+          "quote": "'",
+          "at": "method"
+        },
+        {
           "file": "web/src/pages/AccountSettings.svelte",
           "line": 116,
           "kind": "js-string",
@@ -25561,14 +25591,6 @@
           "at": "method"
         },
         {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 234,
-          "kind": "js-string",
-          "raw": "DELETE",
-          "quote": "'",
-          "at": "method"
-        },
-        {
           "file": "web/src/pages/BlockedSettings.svelte",
           "line": 45,
           "kind": "js-string",
@@ -25682,7 +25704,7 @@
         },
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 53,
+          "line": 94,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -25865,7 +25887,7 @@
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 200,
+          "line": 203,
           "kind": "markup",
           "raw": "Action",
           "quote": null
@@ -26396,14 +26418,14 @@
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 202,
+          "line": 205,
           "kind": "markup",
           "raw": "Dismiss",
           "quote": null
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 254,
+          "line": 257,
           "kind": "attr:label",
           "raw": "Dismiss",
           "quote": "\""
@@ -27477,14 +27499,14 @@
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 240,
+          "line": 243,
           "kind": "attr:label",
           "raw": "Confirm",
           "quote": "\""
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 246,
+          "line": 249,
           "kind": "markup",
           "raw": "Confirm",
           "quote": null
@@ -27593,22 +27615,22 @@
           "quote": null
         },
         {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 320,
+          "kind": "markup",
+          "raw": "Cancel",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 432,
+          "kind": "markup",
+          "raw": "Cancel",
+          "quote": null
+        },
+        {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 248,
-          "kind": "markup",
-          "raw": "Cancel",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 390,
-          "kind": "markup",
-          "raw": "Cancel",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 467,
+          "line": 251,
           "kind": "markup",
           "raw": "Cancel",
           "quote": null
@@ -30131,7 +30153,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 16,
+          "line": 17,
           "kind": "js-string",
           "raw": "pending",
           "quote": "'",
@@ -30157,7 +30179,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 16,
+          "line": 17,
           "kind": "js-string",
           "raw": "Waiting",
           "quote": "'",
@@ -30176,7 +30198,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 17,
+          "line": 18,
           "kind": "js-string",
           "raw": "handled",
           "quote": "'",
@@ -30195,7 +30217,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 17,
+          "line": 18,
           "kind": "js-string",
           "raw": "Handled",
           "quote": "'",
@@ -30214,7 +30236,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 18,
+          "line": 19,
           "kind": "js-string",
           "raw": "dismissed",
           "quote": "'",
@@ -30233,7 +30255,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 18,
+          "line": 19,
           "kind": "js-string",
           "raw": "Dismissed",
           "quote": "'",
@@ -30241,7 +30263,7 @@
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 44,
+          "line": 45,
           "kind": "js-string",
           "raw": "Dismissed",
           "quote": "'",
@@ -30260,7 +30282,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 19,
+          "line": 20,
           "kind": "js-string",
           "raw": "all",
           "quote": "'",
@@ -30279,7 +30301,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 19,
+          "line": 20,
           "kind": "js-string",
           "raw": "All",
           "quote": "'",
@@ -30305,7 +30327,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 53,
+          "line": 54,
           "kind": "js-string",
           "raw": "Marked handled",
           "quote": "'"
@@ -30323,21 +30345,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 68,
-          "kind": "markup",
-          "raw": "Status",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 639,
-          "kind": "markup",
-          "raw": "Status",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 668,
+          "line": 71,
           "kind": "markup",
           "raw": "Status",
           "quote": null
@@ -30355,7 +30363,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 74,
+          "line": 77,
           "kind": "markup",
           "raw": "Topic",
           "quote": null
@@ -30373,7 +30381,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 76,
+          "line": 79,
           "kind": "markup",
           "raw": "Any topic",
           "quote": null
@@ -30391,14 +30399,14 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 99,
+          "line": 102,
           "kind": "markup",
           "raw": "From",
           "quote": null
         },
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 105,
+          "line": 108,
           "kind": "markup",
           "raw": "From",
           "quote": null
@@ -30430,7 +30438,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 107,
+          "line": 110,
           "kind": "markup",
           "raw": "No account and no address. There is nobody to answer.",
           "quote": null
@@ -30448,7 +30456,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 112,
+          "line": 115,
           "kind": "markup",
           "raw": "Page",
           "quote": null
@@ -30466,7 +30474,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 113,
+          "line": 116,
           "kind": "markup",
           "raw": "Quilt version",
           "quote": null
@@ -30484,7 +30492,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 114,
+          "line": 117,
           "kind": "markup",
           "raw": "Client",
           "quote": null
@@ -30502,7 +30510,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 123,
+          "line": 126,
           "kind": "markup",
           "raw": "Handled by @{m.handled_by_username}",
           "quote": null
@@ -30520,7 +30528,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 125,
+          "line": 128,
           "kind": "markup",
           "raw": "Dismissed by @{m.handled_by_username}",
           "quote": null
@@ -31950,8 +31958,8 @@
           "at": "label"
         },
         {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 407,
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 351,
           "kind": "markup",
           "raw": "Member",
           "quote": null
@@ -32024,6 +32032,13 @@
           "at": "label"
         },
         {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 352,
+          "kind": "markup",
+          "raw": "Admin",
+          "quote": null
+        },
+        {
           "file": "web/src/lib/notificationRow.js",
           "line": 39,
           "kind": "js-string",
@@ -32033,7 +32048,7 @@
         },
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 408,
+          "line": 207,
           "kind": "markup",
           "raw": "Admin",
           "quote": null
@@ -32473,7 +32488,7 @@
         },
         {
           "file": "web/src/pages/AdminTagSuggestions.svelte",
-          "line": 111,
+          "line": 113,
           "kind": "attr:label",
           "raw": "Decline",
           "quote": "\""
@@ -32802,7 +32817,7 @@
         },
         {
           "file": "web/src/pages/AdminTagSuggestions.svelte",
-          "line": 49,
+          "line": 51,
           "kind": "js-string",
           "raw": "Failed to decide",
           "quote": "'"
@@ -34184,6 +34199,13 @@
           "at": "label"
         },
         {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 424,
+          "kind": "attr:label",
+          "raw": "Patches",
+          "quote": "\""
+        },
+        {
           "file": "web/src/lib/finderProviders.js",
           "line": 191,
           "kind": "js-string",
@@ -34197,13 +34219,6 @@
           "kind": "markup",
           "raw": "Patches",
           "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 459,
-          "kind": "attr:label",
-          "raw": "Patches",
-          "quote": "\""
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
@@ -36465,6 +36480,13 @@
           "quote": null
         },
         {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 414,
+          "kind": "markup",
+          "raw": "Add a patch",
+          "quote": null
+        },
+        {
           "file": "web/src/pages/Dashboard.svelte",
           "line": 235,
           "kind": "markup",
@@ -36657,6 +36679,504 @@
           "kind": "markup",
           "raw": "member list",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3fbb9bb20ec1",
+      "text": "Trusted on every unclaimed patch",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 162,
+          "kind": "js-string",
+          "raw": "Trusted on every unclaimed patch",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "b87a82e38886",
+      "text": "Narrowed to chosen patches",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 166,
+          "kind": "js-string",
+          "raw": "Narrowed to chosen patches",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "ca0ee0ab3dfa",
+      "text": "Trust revoked",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 196,
+          "kind": "js-string",
+          "raw": "Trust revoked",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "242ccd4092e1",
+      "text": "Pick at least one patch.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 228,
+          "kind": "js-string",
+          "raw": "Pick at least one patch.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "98af8fa8ca19",
+      "text": "User unsuspended",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 280,
+          "kind": "js-string",
+          "raw": "User unsuspended",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "fab58f0f3988",
+      "text": "User suspended",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 280,
+          "kind": "js-string",
+          "raw": "User suspended",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "f063a352a96c",
+      "text": "Only instance admins see this.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 297,
+          "kind": "markup",
+          "raw": "Only instance admins see this.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "969ccbd3cf63",
+      "text": "Email",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 304,
+          "kind": "markup",
+          "raw": "Email",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 326,
+          "kind": "markup",
+          "raw": "Email",
+          "quote": null
+        },
+        {
+          "file": "web/src/lib/contactItems.js",
+          "line": 16,
+          "kind": "js-string",
+          "raw": "Email",
+          "quote": "'",
+          "at": "email"
+        },
+        {
+          "file": "web/src/pages/AccountSettings.svelte",
+          "line": 132,
+          "kind": "js-string",
+          "raw": "Email",
+          "quote": "'",
+          "at": "label"
+        },
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 324,
+          "kind": "markup",
+          "raw": "Email",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/InviteLanding.svelte",
+          "line": 286,
+          "kind": "markup",
+          "raw": "Email",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/Login.svelte",
+          "line": 245,
+          "kind": "markup",
+          "raw": "Email",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/NotificationPreferences.svelte",
+          "line": 64,
+          "kind": "js-string",
+          "raw": "Email",
+          "quote": "'",
+          "at": "email"
+        }
+      ]
+    },
+    {
+      "id": "7b17fb0bd173",
+      "text": "name@example.com",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Conventional email placeholder — shows the shape of the field, nothing to write",
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 312,
+          "kind": "attr:placeholder",
+          "raw": "name@example.com",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "1f8617312035",
+      "text": "Instance role",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 336,
+          "kind": "markup",
+          "raw": "Instance role",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a43a8d8cfd29",
+      "text": "Change role",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 340,
+          "kind": "attr:label",
+          "raw": "Change role",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "e10b9d36d994",
+      "text": "Trusted contributor",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 359,
+          "kind": "markup",
+          "raw": "Trusted contributor",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8b1b168248d1",
+      "text": "Adds events on unclaimed patches without review.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 360,
+          "kind": "markup",
+          "raw": "Adds events on unclaimed patches without review.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "78b7d0379d5e",
+      "text": "Grant",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 364,
+          "kind": "attr:label",
+          "raw": "Grant",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "ba227109ba7e",
+      "text": "Narrow",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 366,
+          "kind": "attr:label",
+          "raw": "Narrow",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "a14ebce772cf",
+      "text": "On chosen patches",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 383,
+          "kind": "markup",
+          "raw": "On chosen patches",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "65ea9bc92247",
+      "text": "On every unclaimed patch",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 384,
+          "kind": "markup",
+          "raw": "On every unclaimed patch",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "87e6d00bbf53",
+      "text": "Revoke",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 396,
+          "kind": "attr:title",
+          "raw": "Revoke",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/SecuritySettings.svelte",
+          "line": 338,
+          "kind": "attr:label",
+          "raw": "Revoke",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "7e1b0d5641f2",
+      "text": "Account",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 442,
+          "kind": "markup",
+          "raw": "Account",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e392a3891c07",
+      "text": "Suspended",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 445,
+          "kind": "markup",
+          "raw": "Suspended",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 210,
+          "kind": "markup",
+          "raw": "Suspended",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "92340695899b",
+      "text": "Active",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 447,
+          "kind": "markup",
+          "raw": "Active",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e1be63550e08",
+      "text": "Joined {formatDay(user.created_at)}",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 449,
+          "kind": "markup",
+          "raw": "Joined {formatDay(user.created_at)}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "eefbf7747fb1",
+      "text": "Unsuspend",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 456,
+          "kind": "attr:label",
+          "raw": "Unsuspend",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "4948e134182f",
+      "text": "Suspend",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 463,
+          "kind": "attr:label",
+          "raw": "Suspend",
+          "quote": "\""
         }
       ]
     },
@@ -37272,21 +37792,21 @@
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 138,
+          "line": 141,
           "kind": "markup",
           "raw": "Reports",
           "quote": null
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 142,
+          "line": 145,
           "kind": "markup",
           "raw": "Reports",
           "quote": null
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 149,
+          "line": 152,
           "kind": "attr:aria-label",
           "raw": "Reports",
           "quote": "\""
@@ -37447,7 +37967,7 @@
         },
         {
           "file": "web/src/pages/AdminTagSuggestions.svelte",
-          "line": 64,
+          "line": 66,
           "kind": "markup",
           "raw": "Suggested tags",
           "quote": null
@@ -37500,7 +38020,7 @@
         },
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 505,
+          "line": 216,
           "kind": "markup",
           "raw": "Users",
           "quote": null
@@ -37727,7 +38247,7 @@
         },
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 136,
+          "line": 138,
           "kind": "markup",
           "raw": "Tags",
           "quote": null
@@ -38304,69 +38824,6 @@
           "kind": "js-string",
           "raw": "AI-made content without a label",
           "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "969ccbd3cf63",
-      "text": "Email",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/lib/contactItems.js",
-          "line": 16,
-          "kind": "js-string",
-          "raw": "Email",
-          "quote": "'",
-          "at": "email"
-        },
-        {
-          "file": "web/src/pages/AccountSettings.svelte",
-          "line": 132,
-          "kind": "js-string",
-          "raw": "Email",
-          "quote": "'",
-          "at": "label"
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 627,
-          "kind": "markup",
-          "raw": "Email",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 664,
-          "kind": "markup",
-          "raw": "Email",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/InviteLanding.svelte",
-          "line": 286,
-          "kind": "markup",
-          "raw": "Email",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/Login.svelte",
-          "line": 245,
-          "kind": "markup",
-          "raw": "Email",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/NotificationPreferences.svelte",
-          "line": 64,
-          "kind": "js-string",
-          "raw": "Email",
-          "quote": "'",
-          "at": "email"
         }
       ]
     },
@@ -39993,7 +40450,7 @@
         },
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 156,
+          "line": 215,
           "kind": "markup",
           "raw": "admin",
           "quote": null
@@ -44911,20 +45368,6 @@
           "quote": null
         },
         {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 619,
-          "kind": "markup",
-          "raw": "Username",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 662,
-          "kind": "markup",
-          "raw": "Username",
-          "quote": null
-        },
-        {
           "file": "web/src/pages/InviteLanding.svelte",
           "line": 253,
           "kind": "markup",
@@ -44977,13 +45420,6 @@
         {
           "file": "web/src/pages/AccountSettings.svelte",
           "line": 472,
-          "kind": "markup",
-          "raw": "Display Name",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 663,
           "kind": "markup",
           "raw": "Display Name",
           "quote": null
@@ -45054,7 +45490,7 @@
         },
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 137,
+          "line": 196,
           "kind": "markup",
           "raw": "Links",
           "quote": null
@@ -45672,7 +46108,7 @@
         },
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 362,
+          "line": 382,
           "kind": "markup",
           "raw": "Copy",
           "quote": null
@@ -47992,7 +48428,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminClaims.svelte",
-          "line": 42,
+          "line": 44,
           "kind": "js-string",
           "raw": "Claim approved. The claimant can now complete setup.",
           "quote": "'"
@@ -48010,7 +48446,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminClaims.svelte",
-          "line": 42,
+          "line": 44,
           "kind": "js-string",
           "raw": "Claim rejected",
           "quote": "'"
@@ -48028,7 +48464,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminClaims.svelte",
-          "line": 52,
+          "line": 54,
           "kind": "markup",
           "raw": "Patch Claims",
           "quote": null
@@ -48046,7 +48482,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminClaims.svelte",
-          "line": 53,
+          "line": 55,
           "kind": "markup",
           "raw": "Users requesting ownership of unclaimed patches.",
           "quote": null
@@ -48064,7 +48500,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminClaims.svelte",
-          "line": 58,
+          "line": 60,
           "kind": "markup",
           "raw": "No open claims.",
           "quote": null
@@ -48089,7 +48525,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminClaims.svelte",
-          "line": 61,
+          "line": 63,
           "kind": "markup",
           "raw": "Awaiting review",
           "quote": null
@@ -48114,14 +48550,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminClaims.svelte",
-          "line": 79,
+          "line": 81,
           "kind": "markup",
           "raw": "Claimed by {claim.claimant_display_name || claim.claimant_username}",
           "quote": null
         },
         {
           "file": "web/src/pages/AdminClaims.svelte",
-          "line": 122,
+          "line": 124,
           "kind": "markup",
           "raw": "Claimed by {claim.claimant_display_name || claim.claimant_username}",
           "quote": null
@@ -48139,7 +48575,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminClaims.svelte",
-          "line": 81,
+          "line": 83,
           "kind": "markup",
           "raw": "verified domain: {claim.verification_domain}",
           "quote": null
@@ -48157,7 +48593,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminClaims.svelte",
-          "line": 84,
+          "line": 86,
           "kind": "markup",
           "raw": "email: {claim.email}",
           "quote": null
@@ -48175,7 +48611,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminClaims.svelte",
-          "line": 95,
+          "line": 97,
           "kind": "attr:label",
           "raw": "Reject",
           "quote": "\""
@@ -48200,7 +48636,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminClaims.svelte",
-          "line": 107,
+          "line": 109,
           "kind": "markup",
           "raw": "Approved, awaiting setup",
           "quote": null
@@ -48218,7 +48654,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminClaims.svelte",
-          "line": 109,
+          "line": 111,
           "kind": "markup",
           "raw": "Cleared to claim. Each patch stays unclaimed until its claimant\n        submits setup, which is where it becomes active and they become\n        admin. An approval that runs out simply makes the patch claimable\n        again.",
           "quote": null
@@ -48236,7 +48672,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminClaims.svelte",
-          "line": 124,
+          "line": 126,
           "kind": "markup",
           "raw": "{' · '}approval expires {formatDate(claim.setup_expires_at)}",
           "quote": null
@@ -48542,7 +48978,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminEventSubmissions.svelte",
-          "line": 43,
+          "line": 45,
           "kind": "js-string",
           "raw": "Event approved",
           "quote": "'"
@@ -48567,7 +49003,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminEventSubmissions.svelte",
-          "line": 43,
+          "line": 45,
           "kind": "js-string",
           "raw": "Event rejected",
           "quote": "'"
@@ -48585,7 +49021,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminEventSubmissions.svelte",
-          "line": 57,
+          "line": 59,
           "kind": "markup",
           "raw": "Event Submissions",
           "quote": null
@@ -48603,7 +49039,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminEventSubmissions.svelte",
-          "line": 59,
+          "line": 61,
           "kind": "markup",
           "raw": "Community-submitted events on unclaimed patches awaiting review.",
           "quote": null
@@ -48621,14 +49057,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminEventSubmissions.svelte",
-          "line": 65,
+          "line": 67,
           "kind": "markup",
           "raw": "No pending submissions.",
           "quote": null
         },
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 114,
+          "line": 116,
           "kind": "markup",
           "raw": "No pending submissions.",
           "quote": null
@@ -48646,14 +49082,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminEventSubmissions.svelte",
-          "line": 93,
+          "line": 95,
           "kind": "markup",
           "raw": "Submitted by {sub.submitter_display_name || sub.submitter_username || 'unknown'}",
           "quote": null
         },
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 157,
+          "line": 159,
           "kind": "markup",
           "raw": "Submitted by {sub.submitter_display_name || sub.submitter_username || 'unknown'}",
           "quote": null
@@ -48671,7 +49107,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminEventSubmissions.svelte",
-          "line": 100,
+          "line": 102,
           "kind": "attr:placeholder",
           "raw": "Note to the submitter (optional)",
           "quote": "\""
@@ -51558,7 +51994,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 41,
+          "line": 42,
           "kind": "js-string",
           "raw": "Pending",
           "quote": "'",
@@ -51577,7 +52013,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 42,
+          "line": 43,
           "kind": "js-string",
           "raw": "Reviewed",
           "quote": "'",
@@ -51596,7 +52032,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 43,
+          "line": 44,
           "kind": "js-string",
           "raw": "Resolved",
           "quote": "'",
@@ -51615,7 +52051,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 96,
+          "line": 97,
           "kind": "js-string",
           "raw": "dismiss",
           "quote": "'",
@@ -51634,14 +52070,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 98,
+          "line": 100,
           "kind": "js-string",
           "raw": "Report resolved",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 126,
+          "line": 129,
           "kind": "js-string",
           "raw": "Report resolved",
           "quote": "'"
@@ -51659,7 +52095,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 115,
+          "line": 117,
           "kind": "js-string",
           "raw": "resolved",
           "quote": "'",
@@ -51678,7 +52114,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 141,
+          "line": 144,
           "kind": "attr:aria-label",
           "raw": "Reports and messages",
           "quote": "\""
@@ -51696,7 +52132,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 143,
+          "line": 146,
           "kind": "markup",
           "raw": "Messages",
           "quote": null
@@ -51714,7 +52150,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 167,
+          "line": 170,
           "kind": "markup",
           "raw": "No {activeTab} reports.",
           "quote": null
@@ -51732,7 +52168,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 178,
+          "line": 181,
           "kind": "markup",
           "raw": "Reported by",
           "quote": null
@@ -51750,7 +52186,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 180,
+          "line": 183,
           "kind": "markup",
           "raw": "&middot; Target:",
           "quote": null
@@ -51768,7 +52204,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 188,
+          "line": 191,
           "kind": "markup",
           "raw": "Sent to this patch's admins first. Nobody answered within 24 hours.",
           "quote": null
@@ -51786,7 +52222,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 204,
+          "line": 207,
           "kind": "markup",
           "raw": "Warn",
           "quote": null
@@ -51804,7 +52240,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 206,
+          "line": 209,
           "kind": "markup",
           "raw": "Remove content",
           "quote": null
@@ -51822,7 +52258,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 208,
+          "line": 211,
           "kind": "markup",
           "raw": "Reset appearance",
           "quote": null
@@ -51847,7 +52283,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 211,
+          "line": 214,
           "kind": "markup",
           "raw": "Apply the Made with AI label",
           "quote": null
@@ -51872,7 +52308,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 214,
+          "line": 217,
           "kind": "markup",
           "raw": "Label the image as made with AI",
           "quote": null
@@ -51890,7 +52326,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 217,
+          "line": 220,
           "kind": "markup",
           "raw": "Suspend user",
           "quote": null
@@ -51908,7 +52344,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 222,
+          "line": 225,
           "kind": "markup",
           "raw": "Resolution note",
           "quote": null
@@ -51926,7 +52362,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 223,
+          "line": 226,
           "kind": "attr:placeholder",
           "raw": "Optional note...",
           "quote": "\""
@@ -51944,7 +52380,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 226,
+          "line": 229,
           "kind": "markup",
           "raw": "This will suspend the reported user's account.",
           "quote": null
@@ -51962,7 +52398,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 229,
+          "line": 232,
           "kind": "markup",
           "raw": "This clears the patch's chosen tile, so the quilt decides its look again.\n                    The patch itself is untouched.",
           "quote": null
@@ -51980,7 +52416,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 233,
+          "line": 236,
           "kind": "markup",
           "raw": "This marks the text as made with AI and records that you did it.",
           "quote": null
@@ -51998,7 +52434,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 235,
+          "line": 238,
           "kind": "markup",
           "raw": "This marks the image as made with AI and records that you did it.",
           "quote": null
@@ -52016,7 +52452,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 265,
+          "line": 268,
           "kind": "markup",
           "raw": "Resolution: {report.resolution_note}",
           "quote": null
@@ -52034,7 +52470,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 98,
+          "line": 100,
           "kind": "js-string",
           "raw": "Submission approved",
           "quote": "'"
@@ -52052,7 +52488,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 98,
+          "line": 100,
           "kind": "js-string",
           "raw": "Submission rejected",
           "quote": "'"
@@ -52070,7 +52506,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 108,
+          "line": 110,
           "kind": "markup",
           "raw": "Patch Submissions",
           "quote": null
@@ -52088,7 +52524,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 109,
+          "line": 111,
           "kind": "markup",
           "raw": "Patches people have suggested.",
           "quote": null
@@ -52106,7 +52542,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 132,
+          "line": 134,
           "kind": "markup",
           "raw": "{sub.feed_upcoming_count} {sub.feed_upcoming_count === 1 ? 'upcoming event' : 'upcoming events'} found when it was suggested",
           "quote": null
@@ -52124,7 +52560,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 147,
+          "line": 149,
           "kind": "markup",
           "raw": "The submitter's picks.",
           "quote": null
@@ -52142,7 +52578,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 152,
+          "line": 154,
           "kind": "markup",
           "raw": "Nonprofit organisation",
           "quote": null
@@ -52160,7 +52596,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 160,
+          "line": 162,
           "kind": "markup",
           "raw": "Verified domain for claims",
           "quote": null
@@ -52178,7 +52614,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 165,
+          "line": 167,
           "kind": "attr:placeholder",
           "raw": "none (admin review only)",
           "quote": "\""
@@ -52196,7 +52632,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 168,
+          "line": 170,
           "kind": "markup",
           "raw": "Owners prove control of this domain to claim the patch. Leave empty if you can't vouch for it.",
           "quote": null
@@ -52214,7 +52650,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 173,
+          "line": 175,
           "kind": "markup",
           "raw": "Let {submitterName(sub)} add events here without review until it is claimed",
           "quote": null
@@ -52232,7 +52668,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 175,
+          "line": 177,
           "kind": "markup",
           "raw": "A per-patch trusted-contributor grant. Revocable from Users.",
           "quote": null
@@ -52250,7 +52686,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 179,
+          "line": 181,
           "kind": "markup",
           "raw": "Attach the events feed",
           "quote": null
@@ -52268,7 +52704,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 186,
+          "line": 188,
           "kind": "markup",
           "raw": "Note to the suggester (optional)",
           "quote": null
@@ -52286,7 +52722,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 191,
+          "line": 193,
           "kind": "attr:placeholder",
           "raw": "Why this one isn't joining the quilt",
           "quote": "\""
@@ -52304,7 +52740,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 194,
+          "line": 196,
           "kind": "markup",
           "raw": "Sent with a rejection. Approvals don't carry it.",
           "quote": null
@@ -52538,7 +52974,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminTagSuggestions.svelte",
-          "line": 45,
+          "line": 47,
           "kind": "js-string",
           "raw": "Tag added to the vocabulary",
           "quote": "'"
@@ -52556,7 +52992,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminTagSuggestions.svelte",
-          "line": 45,
+          "line": 47,
           "kind": "js-string",
           "raw": "Suggestion declined",
           "quote": "'"
@@ -52581,7 +53017,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminTagSuggestions.svelte",
-          "line": 66,
+          "line": 68,
           "kind": "markup",
           "raw": "Words patch admins asked for. A suggestion sits privately on the\n    patch that asked until you add it to the vocabulary. Approving\n    publishes it on every patch waiting on it; declining removes it from\n    them and spends the word, though you can still add it yourself later\n    under",
           "quote": null
@@ -52599,7 +53035,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminTagSuggestions.svelte",
-          "line": 79,
+          "line": 81,
           "kind": "markup",
           "raw": "No suggested tags waiting.",
           "quote": null
@@ -52617,7 +53053,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminTagSuggestions.svelte",
-          "line": 90,
+          "line": 92,
           "kind": "attr:aria-label",
           "raw": "Tag name, editable before approving",
           "quote": "\""
@@ -53175,7 +53611,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 89,
+          "line": 80,
           "kind": "js-string",
           "raw": "Pick at least one patch, or every unclaimed patch.",
           "quote": "'"
@@ -53193,7 +53629,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 92,
+          "line": 83,
           "kind": "js-string",
           "raw": "approve",
           "quote": "'",
@@ -53212,7 +53648,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 97,
+          "line": 88,
           "kind": "js-string",
           "raw": "Trust granted",
           "quote": "'"
@@ -53230,7 +53666,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 112,
+          "line": 103,
           "kind": "js-string",
           "raw": "decline",
           "quote": "'",
@@ -53249,99 +53685,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 114,
+          "line": 105,
           "kind": "js-string",
           "raw": "Trust request declined",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "98af8fa8ca19",
-      "text": "User unsuspended",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 162,
-          "kind": "js-string",
-          "raw": "User unsuspended",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "fab58f0f3988",
-      "text": "User suspended",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 162,
-          "kind": "js-string",
-          "raw": "User suspended",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "671eddd6dffb",
-      "text": "Trusted contributor revoked",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 178,
-          "kind": "js-string",
-          "raw": "Trusted contributor revoked",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "5f8e5004dfdd",
-      "text": "Marked as trusted contributor",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 178,
-          "kind": "js-string",
-          "raw": "Marked as trusted contributor",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "242ccd4092e1",
-      "text": "Pick at least one patch.",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 206,
-          "kind": "js-string",
-          "raw": "Pick at least one patch.",
           "quote": "'"
         }
       ]
@@ -53357,7 +53703,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 333,
+          "line": 183,
           "kind": "js-string",
           "raw": "Invite link copied",
           "quote": "'"
@@ -53375,7 +53721,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 335,
+          "line": 185,
           "kind": "js-string",
           "raw": "Could not copy. Select the link and copy it manually.",
           "quote": "'"
@@ -53383,19 +53729,241 @@
       ]
     },
     {
-      "id": "4517d60ea5e2",
-      "text": "Invite links",
+      "id": "9b7639e8de28",
+      "text": "Invite someone",
       "words": 2,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
-      "note": "Mobile copy pass section A/C, approved by Nathan 2026-09-28 (notes/copy-pass-2026-09-28.md): mechanical fix or disclosure label, taken as drafted.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 342,
+          "line": 219,
           "kind": "markup",
-          "raw": "Invite links",
+          "raw": "Invite someone",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 361,
+          "kind": "attr:label",
+          "raw": "Invite someone",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 362,
+          "kind": "markup",
+          "raw": "Invite someone",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b57d05e78e23",
+      "text": "Trust requests",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 225,
+          "kind": "markup",
+          "raw": "Trust requests",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "92b3b63dce23",
+      "text": "People asking to add events on unclaimed patches without review. Grant the scope you judge right, wider or narrower than the one asked for.",
+      "words": 24,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 227,
+          "kind": "markup",
+          "raw": "People asking to add events on unclaimed patches without review. Grant\n        the scope you judge right, wider or narrower than the one asked for.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "0191afab1b13",
+      "text": "Asked for",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 249,
+          "kind": "attr:label",
+          "raw": "Asked for",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "7e251c560d15",
+      "text": "Note to the requester (optional)",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 251,
+          "kind": "markup",
+          "raw": "Note to the requester (optional)",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b97664e850a7",
+      "text": "Sent with a decline",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 256,
+          "kind": "attr:placeholder",
+          "raw": "Sent with a decline",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "24199f9a18fb",
+      "text": "Search by name or email...",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 281,
+          "kind": "attr:placeholder",
+          "raw": "Search by name or email...",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "ce0171e51b07",
+      "text": "No users found.",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 292,
+          "kind": "markup",
+          "raw": "No users found.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "639538c63bb5",
+      "text": "Trusted",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 310,
+          "kind": "markup",
+          "raw": "Trusted",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 325,
+          "kind": "markup",
+          "raw": "Trusted",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "dcd1d5223f73",
+      "text": "Name",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 323,
+          "kind": "markup",
+          "raw": "Name",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchForm.svelte",
+          "line": 545,
+          "kind": "markup",
+          "raw": "Name",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchSettingsInfo.svelte",
+          "line": 525,
+          "kind": "attr:label",
+          "raw": "Name",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/SubmitPatch.svelte",
+          "line": 97,
+          "kind": "markup",
+          "raw": "Name",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "69318b0c6a92",
+      "text": "Joined",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 326,
+          "kind": "markup",
+          "raw": "Joined",
           "quote": null
         }
       ]
@@ -53411,7 +53979,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 344,
+          "line": 364,
           "kind": "markup",
           "raw": "Generate a link to invite someone to this Patchwork. Share it wherever your community talks: a message, a flyer, word of mouth.",
           "quote": null
@@ -53433,7 +54001,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 348,
+          "line": 368,
           "kind": "markup",
           "raw": "Max uses",
           "quote": null
@@ -53451,7 +54019,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 352,
+          "line": 372,
           "kind": "markup",
           "raw": "Expires in (hours, 0 = never)",
           "quote": null
@@ -53469,429 +54037,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminUsers.svelte",
-          "line": 365,
+          "line": 385,
           "kind": "markup",
           "raw": "This link is shown once, so copy it now. Anyone with it can create an account.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "7b17fb0bd173",
-      "text": "name@example.com",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Conventional email placeholder — shows the shape of the field, nothing to write",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 383,
-          "kind": "attr:placeholder",
-          "raw": "name@example.com",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "a43a8d8cfd29",
-      "text": "Change role",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 412,
-          "kind": "attr:label",
-          "raw": "Change role",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "639538c63bb5",
-      "text": "Trusted",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 422,
-          "kind": "markup",
-          "raw": "Trusted",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 606,
-          "kind": "markup",
-          "raw": "Trusted",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "87e6d00bbf53",
-      "text": "Revoke",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 424,
-          "kind": "attr:label",
-          "raw": "Revoke",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 445,
-          "kind": "attr:title",
-          "raw": "Revoke",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 338,
-          "kind": "attr:label",
-          "raw": "Revoke",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "78b7d0379d5e",
-      "text": "Grant",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 431,
-          "kind": "attr:label",
-          "raw": "Grant",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "b93f446fccec",
-      "text": "Trusted on {node.name}",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 441,
-          "kind": "markup",
-          "raw": "Trusted on {node.name}",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "e392a3891c07",
-      "text": "Suspended",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 479,
-          "kind": "markup",
-          "raw": "Suspended",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 609,
-          "kind": "markup",
-          "raw": "Suspended",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "92340695899b",
-      "text": "Active",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 481,
-          "kind": "markup",
-          "raw": "Active",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "eefbf7747fb1",
-      "text": "Unsuspend",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 488,
-          "kind": "attr:label",
-          "raw": "Unsuspend",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "4948e134182f",
-      "text": "Suspend",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 495,
-          "kind": "attr:label",
-          "raw": "Suspend",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "b57d05e78e23",
-      "text": "Trust requests",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 512,
-          "kind": "markup",
-          "raw": "Trust requests",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "92b3b63dce23",
-      "text": "People asking to add events on unclaimed patches without review. Grant the scope you judge right, wider or narrower than the one asked for.",
-      "words": 24,
-      "tier": "prose",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 514,
-          "kind": "markup",
-          "raw": "People asking to add events on unclaimed patches without review. Grant\n        the scope you judge right, wider or narrower than the one asked for.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "0191afab1b13",
-      "text": "Asked for",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 536,
-          "kind": "attr:label",
-          "raw": "Asked for",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "7e251c560d15",
-      "text": "Note to the requester (optional)",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 538,
-          "kind": "markup",
-          "raw": "Note to the requester (optional)",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "b97664e850a7",
-      "text": "Sent with a decline",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 543,
-          "kind": "attr:placeholder",
-          "raw": "Sent with a decline",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "24199f9a18fb",
-      "text": "Search by name or email...",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 572,
-          "kind": "attr:placeholder",
-          "raw": "Search by name or email...",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "ce0171e51b07",
-      "text": "No users found.",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 583,
-          "kind": "markup",
-          "raw": "No users found.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "14736a2eb9f4",
-      "text": "Role",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 631,
-          "kind": "markup",
-          "raw": "Role",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 665,
-          "kind": "markup",
-          "raw": "Role",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "722432db5fd9",
-      "text": "Trusted Contributor",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 635,
-          "kind": "markup",
-          "raw": "Trusted Contributor",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 666,
-          "kind": "markup",
-          "raw": "Trusted Contributor",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "69318b0c6a92",
-      "text": "Joined",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 667,
-          "kind": "markup",
-          "raw": "Joined",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "ff8059dc6752",
-      "text": "Actions",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 669,
-          "kind": "markup",
-          "raw": "Actions",
           "quote": null
         }
       ]
@@ -54503,7 +54651,7 @@
         },
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 56,
+          "line": 97,
           "kind": "js-string",
           "raw": "Could not unblock",
           "quote": "'"
@@ -55995,7 +56143,7 @@
         },
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 165,
+          "line": 224,
           "kind": "markup",
           "raw": "Member of",
           "quote": null
@@ -63216,38 +63364,6 @@
       ]
     },
     {
-      "id": "dcd1d5223f73",
-      "text": "Name",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchForm.svelte",
-          "line": 545,
-          "kind": "markup",
-          "raw": "Name",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 525,
-          "kind": "attr:label",
-          "raw": "Name",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 97,
-          "kind": "markup",
-          "raw": "Name",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "af019fbc6af0",
       "text": "e.g. Gallery Row, Lancaster Beats Lab",
       "words": 6,
@@ -69270,7 +69386,7 @@
         },
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 170,
+          "line": 229,
           "kind": "markup",
           "raw": "member",
           "quote": null
@@ -72316,7 +72432,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 39,
+          "line": 80,
           "kind": "js-string",
           "raw": "Failed to load profile",
           "quote": "'"
@@ -72334,7 +72450,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 78,
+          "line": 119,
           "kind": "markup",
           "raw": "Person not found",
           "quote": null
@@ -72352,7 +72468,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 93,
+          "line": 134,
           "kind": "markup",
           "raw": "@{profile.username} &middot; here since {formatDate(profile.created_at)}",
           "quote": null
@@ -72370,7 +72486,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 110,
+          "line": 151,
           "kind": "markup",
           "raw": "You blocked {profile.display_name || profile.username}.",
           "quote": null
@@ -72388,9 +72504,27 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 111,
+          "line": 152,
           "kind": "markup",
           "raw": "Unblock",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b614f7e7c207",
+      "text": "Suspended. Only instance admins can open this profile.",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/UserProfile.svelte",
+          "line": 163,
+          "kind": "markup",
+          "raw": "Suspended. Only instance admins can open this profile.",
           "quote": null
         }
       ]
@@ -72406,7 +72540,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 124,
+          "line": 183,
           "kind": "markup",
           "raw": "Reach {profile.display_name || profile.username}",
           "quote": null
@@ -72424,7 +72558,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 151,
+          "line": 210,
           "kind": "markup",
           "raw": "Runs",
           "quote": null
@@ -72442,7 +72576,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 179,
+          "line": 238,
           "kind": "markup",
           "raw": "Nothing here yet.",
           "quote": null
@@ -72460,7 +72594,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 181,
+          "line": 240,
           "kind": "markup",
           "raw": "Memberships you've hidden don't appear on your profile. Manage them in",
           "quote": null
@@ -80108,6 +80242,146 @@
           "line": 97,
           "kind": "go-error-body",
           "raw": "you have been invited to join this patch: accept or decline the invitation",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "671eddd6dffb",
+      "text": "Trusted contributor revoked",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 178,
+          "kind": "js-string",
+          "raw": "Trusted contributor revoked",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "5f8e5004dfdd",
+      "text": "Marked as trusted contributor",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 178,
+          "kind": "js-string",
+          "raw": "Marked as trusted contributor",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "4517d60ea5e2",
+      "text": "Invite links",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Mobile copy pass section A/C, approved by Nathan 2026-09-28 (notes/copy-pass-2026-09-28.md): mechanical fix or disclosure label, taken as drafted.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 342,
+          "kind": "markup",
+          "raw": "Invite links",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b93f446fccec",
+      "text": "Trusted on {node.name}",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 441,
+          "kind": "markup",
+          "raw": "Trusted on {node.name}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "14736a2eb9f4",
+      "text": "Role",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 631,
+          "kind": "markup",
+          "raw": "Role",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 665,
+          "kind": "markup",
+          "raw": "Role",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "722432db5fd9",
+      "text": "Trusted Contributor",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 635,
+          "kind": "markup",
+          "raw": "Trusted Contributor",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 666,
+          "kind": "markup",
+          "raw": "Trusted Contributor",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "ff8059dc6752",
+      "text": "Actions",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 669,
+          "kind": "markup",
+          "raw": "Actions",
           "quote": null
         }
       ]
