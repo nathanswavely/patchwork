@@ -3,13 +3,13 @@
 Date: 2026-11-11. Status: **proposed**, not built.
 Applies docs/adr/081 (a room is checked in the handler, and its reports go to
 the patch), docs/adr/093 (a notification follows an obligation the person took
-on), docs/adr/095 (small numbers name people),
-docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar.md
+on), docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar.md
 (a grant lives in its own table and is never a membership row),
 docs/adr/2026-09-18-the-default-should-match-the-assumption.md (a surface is
 born closed and opens by an act), docs/adr/083 (nothing is shared by a rule),
 docs/adr/086 (erase the person, keep the acts) and docs/adr/077 (a dependency
-every fork inherits cannot require a key).
+every fork inherits cannot require a key). Departs from docs/adr/095 on one
+point, in decision 14.
 
 ## Context
 
@@ -182,7 +182,12 @@ reviewed is on the coordinators' page until it is.
 roughly how many volunteers the patch has for a kind, whether a person
 reviews requests, how long an answer has usually taken, and whether anybody is
 on call now. Counts are shown in ranges ("fewer than 10", "10 to 25") because
-"1 person on call" names that person (docs/adr/095). The usual wait is
+"1 person on call" names that person. This departs from docs/adr/095, which
+publishes a patch's member count exactly and accepts that a small count lets a
+reader infer who is not listed. A member count says who belongs; an on-call
+count says who is available right now, which on a small patch tells a reader
+where one volunteer is and what they are doing. That is a statement about a
+person in the present, so it is withheld where a count is not. The usual wait is
 calculated from the patch's own closed requests and is not shown until there
 are enough of them; until then the patch states its own hours. The page says
 it is not an emergency service.
