@@ -1079,6 +1079,7 @@ internal/handler/label.go:	json.NewEncoder(w).Encode(map[string]string{"status":
 internal/handler/label.go:	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 internal/handler/label.go:	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 internal/handler/label.go:	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+internal/handler/label_messages.go:	defer rows.Close()
 internal/handler/label_test.go:	db.QueryRow(`SELECT listed FROM label_stewards`).Scan(&listed)
 internal/handler/label_test.go:	db.QueryRow(`SELECT listed FROM label_stewards`).Scan(&listed)
 internal/handler/legal.go:	json.NewEncoder(w).Encode(map[string]interface{}{

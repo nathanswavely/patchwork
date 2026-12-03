@@ -41,6 +41,8 @@ This site, {quilt_name}, is not for profit and there is no monetization. There a
 
 **People you block.** If you block someone, the site keeps that list. It is private to you, no patch admin or site admin screen shows it and it writes nothing to the audit log, and the person who runs the database can read it, as they can everything else stored here.
 
+**Messages to the people who run this site.** If you write to them through the form on the [Label](/label), the site keeps the message, the account it came from or the address you gave for an answer, and when you sent it. If you chose "something is broken", it also keeps the page you sent it from, the version of this site and the browser or app you used. Only this site's administrators can read it.
+
 **Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.
 
 {usage_stats}

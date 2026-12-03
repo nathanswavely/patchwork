@@ -114,6 +114,33 @@ var (
 	attestationLimiter = NewRateLimiterStore(rate.Every(time.Minute), 10)
 )
 
+// The Label's message form (docs/adr/2026-12-02-the-label-takes-a-message.md)
+// is open to anyone and every message rings the instance admins' bell, so it
+// has a budget of its own rather than borrowing the auth one: five an hour per
+// address with a burst of three, and sixty an hour across the instance so a
+// spread of addresses cannot flood the queue.
+var (
+	labelMessageIPLimiter     = NewRateLimiterStore(rate.Every(12*time.Minute), 3)
+	labelMessageGlobalLimiter = NewRateLimiterStore(rate.Every(time.Minute), 60)
+)
+
+// LabelMessageRateLimit throttles the Label's message form per client IP and
+// instance-wide, signed in or not. The client IP comes from ClientIP, so a
+// forged X-Forwarded-For cannot mint a fresh bucket.
+func LabelMessageRateLimit(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !labelMessageIPLimiter.Allow("label:" + ClientIP(r)) {
+			tooManyRequests(w)
+			return
+		}
+		if !labelMessageGlobalLimiter.Allow("label:global") {
+			tooManyRequests(w)
+			return
+		}
+		next(w, r)
+	}
+}
+
 // CheckAttestationRate limits how often one admin can have the instance key
 // sign a nonce. Keyed on the account rather than the address: the gate above
 // it already established who this is, and an admin moving between networks

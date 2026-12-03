@@ -126,3 +126,45 @@ func TestUnauthedAuthRateLimitGlobalCeiling(t *testing.T) {
 		t.Errorf("served %d requests across many IPs, want 10 (global burst)", served)
 	}
 }
+
+// The Label's message form has a budget of its own: a burst from one address
+// is refused with a Retry-After, another address is untouched, and the
+// instance-wide ceiling stops a spread of addresses.
+func TestLabelMessageRateLimitIsPerIPAndInstanceWide(t *testing.T) {
+	origIP, origGlobal := labelMessageIPLimiter, labelMessageGlobalLimiter
+	t.Cleanup(func() { labelMessageIPLimiter, labelMessageGlobalLimiter = origIP, origGlobal })
+	labelMessageIPLimiter = NewRateLimiterStore(rate.Every(time.Hour), 3)
+	labelMessageGlobalLimiter = NewRateLimiterStore(rate.Every(time.Hour), 5)
+
+	h := LabelMessageRateLimit(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusCreated)
+	})
+	post := func(peer string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		h(rec, req(peer, ""))
+		return rec
+	}
+
+	for i := 0; i < 3; i++ {
+		if rec := post("198.51.100.1:1000"); rec.Code != http.StatusCreated {
+			t.Fatalf("message %d inside the burst: code = %d", i+1, rec.Code)
+		}
+	}
+	rec := post("198.51.100.1:1000")
+	if rec.Code != http.StatusTooManyRequests {
+		t.Fatalf("fourth message from one address: code = %d, want 429", rec.Code)
+	}
+	if rec.Header().Get("Retry-After") == "" {
+		t.Error("429 response missing Retry-After")
+	}
+
+	// Two more from another address use the rest of the instance's five.
+	for i := 0; i < 2; i++ {
+		if rec := post("198.51.100.2:1000"); rec.Code != http.StatusCreated {
+			t.Fatalf("second address, message %d: code = %d", i+1, rec.Code)
+		}
+	}
+	if rec := post("198.51.100.3:1000"); rec.Code != http.StatusTooManyRequests {
+		t.Errorf("past the instance-wide ceiling: code = %d, want 429", rec.Code)
+	}
+}

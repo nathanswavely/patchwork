@@ -6,8 +6,18 @@
   import ErrorState from '../components/ErrorState.svelte';
   import ConfirmAction from '../components/ConfirmAction.svelte';
   import { formatDay as formatDate } from '../lib/datetime.js';
-  import { navigate } from '../stores/router.svelte.js';
+  import { navigate, getQuery, getPath, replaceRoute } from '../stores/router.svelte.js';
+  import LabelMessagesQueue from '../components/LabelMessagesQueue.svelte';
   import { reportReasonLabel } from '../lib/aiUse.js';
+
+  // Reports about things people saw, and messages people wrote to the
+  // quilt through the Label's form. ?tab=messages opens the second.
+  let section = $state(getQuery().get('tab') === 'messages' ? 'messages' : 'reports');
+
+  function pickSection(next) {
+    section = next;
+    replaceRoute(next === 'messages' ? `${getPath()}?tab=messages` : getPath());
+  }
 
   let reports = $state([]);
   let loading = $state(true);
@@ -36,6 +46,8 @@
 
   $effect(() => {
     void activeTab;
+    void section;
+    if (section !== 'reports') return;
     loadReports();
   });
 
@@ -126,6 +138,14 @@
     <h1>Reports</h1>
   </div>
 
+  <div class="lt-tabs tabs" role="tablist" aria-label="Reports and messages" use:ltTabs={{ onSelect: (t) => pickSection(t.dataset.value) }}>
+    <button role="tab" class="lt-tab" data-value="reports" aria-selected={section === 'reports'}>Reports</button>
+    <button role="tab" class="lt-tab" data-value="messages" aria-selected={section === 'messages'}>Messages</button>
+  </div>
+
+  {#if section === 'messages'}
+    <LabelMessagesQueue />
+  {:else}
   <div class="lt-tabs tabs" role="tablist" aria-label="Reports" use:ltTabs={{ onSelect: (t) => { activeTab = t.dataset.value; } }}>
     {#each tabs as tab}
       <button
@@ -254,6 +274,7 @@
         <button class="lt-btn lt-btn-secondary" onclick={() => loadReports(true)}>Load more</button>
       </div>
     {/if}
+  {/if}
   {/if}
 </div>
 

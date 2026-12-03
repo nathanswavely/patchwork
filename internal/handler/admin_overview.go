@@ -131,8 +131,13 @@ func AdminOverview(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			name  string
 			query string
 		}{
-			{"reports", `SELECT COUNT(*), MIN(created_at) FROM content_reports
-				WHERE status = 'pending' AND (node_id IS NULL OR `+escalatedCommentReport+`)`},
+			// A pending message sent through the Label's form waits in the same
+			// queue (docs/adr/2026-12-02-the-label-takes-a-message.md).
+			{"reports", `SELECT COUNT(*), MIN(created_at) FROM (
+				SELECT created_at FROM content_reports
+					WHERE status = 'pending' AND (node_id IS NULL OR `+escalatedCommentReport+`)
+				UNION ALL
+				SELECT created_at FROM label_messages WHERE status = 'pending')`},
 			{"submissions", `SELECT COUNT(*), MIN(created_at) FROM nodes
 				WHERE status = 'pending_review' AND removed_at IS NULL`},
 			{"event_submissions", `SELECT COUNT(*), MIN(e.created_at) FROM events e
