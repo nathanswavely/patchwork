@@ -733,6 +733,13 @@ func TestAdminBansMember(t *testing.T) {
 	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
 	createTestMembership(t, db, user.ID, nodeID, "member", "active")
 
+	// An admin bans a member directly only where the admin decides
+	// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md);
+	// on a voting patch it is a removal proposal.
+	if _, err := db.Exec(`UPDATE nodes SET governance_config = ? WHERE id = ?`, templateRules["minimal"], nodeID); err != nil {
+		t.Fatalf("set rules: %v", err)
+	}
+
 	body := map[string]string{"status": "banned"}
 	r := authedRequest("PATCH", "/api/v1/nodes/ban-node/members/"+user.ID, body, adminToken)
 	w := serveMux(t, db, "PATCH", "/api/v1/nodes/{slug}/members/{userId}", handler.UpdateMember(db), r)
@@ -756,7 +763,8 @@ func TestAdminBansMember(t *testing.T) {
 	}
 }
 
-// A follower can be removed too — the ban branch takes any active row.
+// A follower can be banned too, on any template: following is not
+// membership, so there is no vote for it to go to.
 func TestAdminBansFollower(t *testing.T) {
 	db := setupTestDB(t)
 	admin, adminToken := createTestUser(t, db, "admin21", "member")
@@ -789,6 +797,13 @@ func TestBannedUserCannotRejoin(t *testing.T) {
 	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
 	createTestMembership(t, db, user.ID, nodeID, "member", "active")
 
+	// An admin bans a member directly only where the admin decides
+	// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md);
+	// on a voting patch it is a removal proposal.
+	if _, err := db.Exec(`UPDATE nodes SET governance_config = ? WHERE id = ?`, templateRules["minimal"], nodeID); err != nil {
+		t.Fatalf("set rules: %v", err)
+	}
+
 	body := map[string]string{"status": "banned"}
 	r := authedRequest("PATCH", "/api/v1/nodes/rejoin-node/members/"+user.ID, body, adminToken)
 	w := serveMux(t, db, "PATCH", "/api/v1/nodes/{slug}/members/{userId}", handler.UpdateMember(db), r)
@@ -801,8 +816,8 @@ func TestBannedUserCannotRejoin(t *testing.T) {
 	if w.Code != http.StatusForbidden {
 		t.Fatalf("rejoin: expected 403, got %d: %s", w.Code, w.Body.String())
 	}
-	if !strings.Contains(w.Body.String(), "removed from this community") {
-		t.Errorf("expected the removal message, got %s", w.Body.String())
+	if !strings.Contains(w.Body.String(), "banned from this patch") {
+		t.Errorf("expected the ban message, got %s", w.Body.String())
 	}
 
 	// Following is refused on the same ground — the ban check precedes the
@@ -823,6 +838,13 @@ func TestAdminReinstatesBannedMember(t *testing.T) {
 	nodeID := createTestNode(t, db, admin.ID, "Reinstate Node", "reinstate-node", "open")
 	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
 	createTestMembership(t, db, user.ID, nodeID, "member", "active")
+
+	// An admin bans a member directly only where the admin decides
+	// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md);
+	// on a voting patch it is a removal proposal.
+	if _, err := db.Exec(`UPDATE nodes SET governance_config = ? WHERE id = ?`, templateRules["minimal"], nodeID); err != nil {
+		t.Fatalf("set rules: %v", err)
+	}
 
 	body := map[string]string{"status": "banned"}
 	r := authedRequest("PATCH", "/api/v1/nodes/reinstate-node/members/"+user.ID, body, adminToken)

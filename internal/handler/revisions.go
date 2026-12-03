@@ -19,6 +19,12 @@ func ListRevisions(db *database.DB) http.HandlerFunc {
 		// target charter's visibility (docs/adr/036).
 		var revNodeID, revTargetDoc string
 		db.QueryRow("SELECT node_id, COALESCE(target_doc,'') FROM proposals WHERE id = ?", proposalID).Scan(&revNodeID, &revTargetDoc)
+		// A proposal's earlier drafts are the proposal, so they answer to its
+		// read gate: the record's setting, and the room for a removal.
+		if revNodeID == "" || !canReadProposal(db, r, revNodeID, proposalID) {
+			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
+			return
+		}
 		docTextHidden := revNodeID != "" && hiddenDocRedactor(db, r, revNodeID)(revTargetDoc)
 
 		rows, err := db.Query(
