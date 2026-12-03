@@ -100,9 +100,18 @@ func TestListRevisions(t *testing.T) {
 		}
 	}
 
-	// List revisions.
+	// A proposal's earlier drafts answer to its read gate: on a closed record
+	// a visitor is told nothing exists.
 	r := authedRequest("GET", "/api/v1/proposals/"+proposalID+"/revisions", nil, "")
 	w := servePublicMux(t, "GET", "/api/v1/proposals/{id}/revisions", handler.ListRevisions(db), r)
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("closed record: expected 404, got %d: %s", w.Code, w.Body.String())
+	}
+
+	// List revisions on a public record.
+	openGovernanceRecord(t, db, nodeID)
+	r = authedRequest("GET", "/api/v1/proposals/"+proposalID+"/revisions", nil, "")
+	w = servePublicMux(t, "GET", "/api/v1/proposals/{id}/revisions", handler.ListRevisions(db), r)
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("expected 200, got %d: %s", w.Code, w.Body.String())

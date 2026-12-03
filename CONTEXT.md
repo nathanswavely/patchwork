@@ -854,6 +854,26 @@ and the name goes when the invitation is answered.
 _Avoid_: pending (that is a request nobody answered), requested, pending
 invite, invitee (in UI copy — say "invited")
 
+**Removal**:
+Ending somebody's membership without their asking
+(docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md). The
+row goes to `left`, as if they had left, and they may come back through the
+patch's ordinary door, so on an open patch a removal keeps nobody out. Who
+removes follows the patch's decision method: the admin on an admin-decides
+patch or one that decides at meetings, a **removal proposal** the members
+vote on everywhere else, which the person named reads and does not vote
+on. A follower is never removed, only banned.
+_Avoid_: kick, expel, remove (for a ban; they are different acts)
+
+**Ban**:
+A removal that also closes every door, following included, until it ends
+(`memberships.banned_until`, or never). An ended ban leaves the person
+outside, not back in. An **interim ban** is one an admin places at once
+while a removal vote runs; that vote is 48 hours, and if it does not carry
+the person is back exactly as they were. Not a suspension: that is the
+instance admin's quilt-wide act on an account (`users.suspended_at`).
+_Avoid_: block, suspend (in a patch), removed (as the word for banned)
+
 **Trusted contributor**:
 An instance admin's grant, given and revoked explicitly and never earned
 automatically, that lets a person record events on unclaimed patches
