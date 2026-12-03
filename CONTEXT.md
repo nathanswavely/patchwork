@@ -810,20 +810,27 @@ not clickable), leave button
 
 **Requester**:
 A person who has asked to join an approval-required patch and has not been
-answered. Outside the ladder, not a fourth rung on it: a requester holds an
-outstanding request, not a relationship, and so has no standing, no role
-mark, and no thread, and is absent from the member list and the member
-count until an admin admits them.
+answered. Outside the ladder, not a fourth rung on it: a request is an
+outstanding ask, not a relationship, so it confers no standing, no role
+mark, and no thread, and the requester is absent from the member list and
+the member count until an admin admits them. A request sits beside
+whatever standing the person already has rather than replacing it
+(docs/adr/2026-12-02-a-request-sits-beside-a-follow.md): a follower who
+asks is still a follower while they wait, and stays one if the request is
+withdrawn or turned down. Unfollowing does not withdraw it, and a
+requester with no standing may follow while they wait.
 _Avoid_: pending member (a request is not a diminished membership),
 applicant (there is no application), prospective member
 
 **Request control**:
 The resting form of an outstanding request — "Membership requested" — in
-the place a standing control sits and under the same discipline: Withdraw
-is inside it, so retracting costs the deliberate step departure costs. It
-is a sibling of the standing control, never one of them: it states no
-standing and wears no role mark, because a requester has none, and it is
-muted where a standing is not.
+the place the member rung would sit, beside the standing control or Follow,
+and under the standing control's discipline: Withdraw is inside it, so
+retracting costs the deliberate step departure costs. It is a sibling of
+the standing control, never one of them: it states no standing and wears
+no role mark, because a request confers none, and it is muted where a
+standing is not. A follower who has asked sees both: Following and
+Membership requested.
 _Avoid_: standing control (a request is not standing), pending badge (a
 badge is not clickable), cancel button
 
@@ -832,13 +839,40 @@ A person an admin has asked into a patch by username and who has not yet
 answered (docs/adr/098). The requester's mirror image: the ask runs the
 other way and the answer is theirs. Not a member and not a requester — no
 role, no thread, absent from every count, listing, audience and electorate
-until they accept; declining leaves no row. The membership status is
-`invited`; a request stays `pending`. An invitation names the admin who
+until they accept; declining leaves no row, or only the follow. A follower can be invited too,
+and the invitation sits beside the follow
+(docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md): they stay a
+follower while they decide, declining or a rescind leaves them following,
+and accepting makes them a member. It is how a follower becomes a member at
+an admin's asking, since an admin cannot promote one (docs/adr/117). The
+membership status of an invitation with no standing is `invited`; on a
+follower's row it is `memberships.invited_at`, and `openInvitation` reads
+both. A request stays `pending`. An invitation names the admin who
 made it (`memberships.invited_by`), on the invited person's patch page and
 Dashboard and on the patch admins' Members tab and Roles and requests,
 and the name goes when the invitation is answered.
 _Avoid_: pending (that is a request nobody answered), requested, pending
 invite, invitee (in UI copy — say "invited")
+
+**Removal**:
+Ending somebody's membership without their asking
+(docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md). The
+row goes to `left`, as if they had left, and they may come back through the
+patch's ordinary door, so on an open patch a removal keeps nobody out. Who
+removes follows the patch's decision method: the admin on an admin-decides
+patch or one that decides at meetings, a **removal proposal** the members
+vote on everywhere else, which the person named reads and does not vote
+on. A follower is never removed, only banned.
+_Avoid_: kick, expel, remove (for a ban; they are different acts)
+
+**Ban**:
+A removal that also closes every door, following included, until it ends
+(`memberships.banned_until`, or never). An ended ban leaves the person
+outside, not back in. An **interim ban** is one an admin places at once
+while a removal vote runs; that vote is 48 hours, and if it does not carry
+the person is back exactly as they were. Not a suspension: that is the
+instance admin's quilt-wide act on an account (`users.suspended_at`).
+_Avoid_: block, suspend (in a patch), removed (as the word for banned)
 
 **Trusted contributor**:
 An instance admin's grant, given and revoked explicitly and never earned

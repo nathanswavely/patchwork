@@ -68,7 +68,7 @@ func CreateReport(db *database.DB) http.HandlerFunc {
 			// 404 here exactly as it is on the proposal itself.
 			var proposalNodeID string
 			if db.QueryRow("SELECT node_id FROM proposals WHERE id = ?", req.EntityID).Scan(&proposalNodeID) == nil &&
-				canReadGovernanceRecord(db, r, proposalNodeID) {
+				canReadProposal(db, r, proposalNodeID, req.EntityID) {
 				exists = 1
 			}
 		}

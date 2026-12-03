@@ -225,7 +225,7 @@ func Tables() []Table {
 			File: "memberships.json",
 			Name: "memberships",
 			Query: `SELECT id, user_id, node_id, role, status, visible, share_contact, joined_at, role_since,
-				invited_by
+				invited_by, requested_at, invited_at, banned_until
 				FROM memberships`,
 			// `visible` is the member's own switch (docs/adr/006), and it
 			// defaults to 1. Leaving it behind meant a fork re-exposed every
@@ -249,10 +249,26 @@ func Tables() []Table {
 			// leave the person asking "invited by whom" on the fork. Remapped
 			// like any person, and the member view's closure over user
 			// references carries the inviter as a stub. It is set only while
-			// a row is 'invited', so it names nothing on any other row.
+			// an invitation is open, so it names nothing on any other row.
+			// `requested_at` travels because a follower's open request lives
+			// in it (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md):
+			// left behind, a follower who had asked would arrive on the fork
+			// following and no longer asking, and the fork's admins would
+			// never see the request. NULL on archives older than the column,
+			// where every request was a 'pending' row and still reads as one.
+			// `invited_at` travels for the same reason, one verb over
+			// (docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md): a
+			// follower's open invitation lives in it, and without it they
+			// would arrive on the fork following and no longer invited. NULL
+			// on older archives, where every invitation was an 'invited' row.
 			Columns: cols(id("id"), id("user_id"), id("node_id"), c("role"),
 				c("status"), def("visible", 1), def("share_contact", 0), c("joined_at"),
-				def("role_since", nil), Column{Name: "invited_by", Remap: true, Default: nil}),
+				def("role_since", nil), Column{Name: "invited_by", Remap: true, Default: nil},
+				def("requested_at", nil), def("invited_at", nil),
+				// When a ban ends (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+				// Left behind, a ban with an end would arrive on the fork as
+				// a ban with none.
+				def("banned_until", nil)),
 		},
 		{
 			// The contact card in the shape docs/adr/083 gives it: an ordered
@@ -456,7 +472,7 @@ func Tables() []Table {
 				proposal_type, duration_hours, voting_ends_at, voting_terms,
 				target_doc, target_user_id, seats_contested, nominations_close_at,
 				proposed_title, proposed_body, applied_at, applied_by, declined_by,
-				ai_use, created_at, updated_at FROM proposals`,
+				ai_use, removal, ban_days, interim_ban, created_at, updated_at FROM proposals`,
 			Columns: cols(id("id"), id("node_id"), id("author_id"), c("title"),
 				c("body"), c("status"), c("state"), c("proposal_type"),
 				c("duration_hours"), c("voting_ends_at"),
@@ -484,7 +500,14 @@ func Tables() []Table {
 				// NULL wherever the electorate decided.
 				id("declined_by"),
 				// Whether AI made the proposed text; NULL in older archives.
-				def("ai_use", nil), c("created_at"), c("updated_at")),
+				def("ai_use", nil),
+				// What makes a removal a removal rather than a nomination
+				// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+				// Left behind, an open removal vote would arrive on the fork
+				// as a nomination of the same person, and carrying it would
+				// promote them.
+				def("removal", nil), def("ban_days", nil), def("interim_ban", 0),
+				c("created_at"), c("updated_at")),
 		},
 		{
 			// The council's chairs (docs/adr/051). A seat outlives its holder,

@@ -44,7 +44,10 @@ describe('ProposalForm — ceremony follows the decision method', () => {
 
   it('asks for a voting duration only where a vote will run', () => {
     expect(src).toMatch(/asksDuration = \$derived\(!forDiscussion && \(!adminDecides \|\| advisoryVote\)\)/);
-    expect(src).toMatch(/\{#if asksDuration\}/);
+    // A removal's interim ban fixes its own window on the server
+    // (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+    expect(src).toMatch(/\{#if asksDuration && !durationFixed\}/);
+    expect(src).toMatch(/durationFixed = \$derived\(proposalType === 'removal' && interimBan\)/);
     expect(src).toMatch(/if \(asksDuration\) payload\.duration_hours = durationHours/);
   });
 
@@ -123,8 +126,9 @@ describe('ProposalDetail — the tally is advice where the server says so', () =
     expect(src).toMatch(/canDecide = \$derived\(proposal\?\.can_decide === true\)/);
   });
 
-  it('turns the sole-voter notice off on an advisory vote', () => {
-    expect(src).toMatch(/soleVoter = \$derived\(isVoting && canVote && !advisory/);
+  it('turns the early-close warning off on an advisory vote', () => {
+    const vs = source('components/VoteSection.svelte');
+    expect(vs).toMatch(/if \(!canVote \|\| windowClosed \|\| advisory \|\| closingBallots\.length === 0\) return ''/);
   });
 
   it('shows a tally on a waiting proposal only once the members were asked', () => {

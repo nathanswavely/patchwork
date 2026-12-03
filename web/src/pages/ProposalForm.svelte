@@ -73,7 +73,10 @@
   // server would refuse.
   // ?type=stand comes from a vacant chair's "Stand for this seat" (F-042).
   const askedType = getQuery().get('type');
-  let proposalType = $state(askedType === 'membership' || askedType === 'stand' ? askedType : 'action');
+  // ?type=removal&user=<id> comes from Patch Settings → Members, where a
+  // voting patch's Remove opens this form on the person it was pressed for
+  // (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+  let proposalType = $state(['membership', 'stand', 'removal'].includes(askedType) ? askedType : 'action');
   // The patch's own default window, which is also what the server uses
   // when none is sent. 72 hours stands in only where the patch names none.
   let durationHours = $state(72);
@@ -135,6 +138,24 @@
   // follower is not on the ladder.
   let canStand = $derived(membershipRole === 'member' && isElected && standableSeats > 0);
 
+  // Removing a member (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+  // Only where the members vote on proposals: on an admin-decides patch, or
+  // one that decides at its meetings, an admin removes somebody directly
+  // from Patch Settings, and there is no vote here to ask for.
+  let canProposeRemoval = $derived(!adminDecides && !decidesElsewhere);
+  let removalTargetId = $state(getQuery().get('user') || '');
+  let removalKind = $state('remove');
+  // Empty is a ban with no end.
+  let banDays = $state('');
+  // An admin may ban the person at once while the members vote. The vote
+  // is then the short one, and a vote that does not carry puts them back.
+  let interimBan = $state(getQuery().get('now') === '1');
+  let removable = $state([]);
+  let removalTarget = $derived(removable.find((m) => m.user_id === removalTargetId));
+  // The server fixes the window of a vote behind an interim ban, so there
+  // is no duration to choose.
+  let durationFixed = $derived(proposalType === 'removal' && interimBan);
+
   // A membership proposal is a nomination and nothing else (docs/adr/100):
   // it has to name the person it is about, and only someone who may nominate
   // can raise one. Offering the type to everyone is what left a member with
@@ -146,6 +167,9 @@
       : []),
     ...(canStand
       ? [{ value: 'stand', label: 'Stand for a seat', description: 'Put yourself forward for a vacant seat on the council. The members ratify it.' }]
+      : []),
+    ...(canProposeRemoval
+      ? [{ value: 'removal', label: 'Removal', description: 'Ask the members to remove someone from this patch, or ban them' }]
       : []),
     { value: 'other', label: 'Other', description: 'Any other proposal that needs community input' },
   ]);
@@ -163,6 +187,38 @@
   $effect(() => {
     if (govLoaded && proposalType === 'membership' && !canNominate) proposalType = 'action';
     if (govLoaded && proposalType === 'stand' && !canStand) proposalType = 'action';
+    if (proposalType === 'removal' && !canProposeRemoval) proposalType = 'action';
+  });
+
+  // Members and admins other than you: a removal is about somebody in the
+  // room, and leaving is how you remove yourself. Loaded when the type is
+  // chosen, every page of them.
+  let removableLoaded = false;
+  $effect(() => {
+    if (proposalType === 'removal' && slug && !removableLoaded) {
+      removableLoaded = true;
+      const me = getUser()?.id;
+      allMembers(slug)
+        .then((rows) => {
+          removable = rows.filter((m) => (m.role === 'member' || m.role === 'admin') && m.user_id !== me);
+        })
+        .catch(() => { removable = []; });
+    }
+  });
+  // Only an admin can ban at once.
+  $effect(() => {
+    if (!isPatchAdmin) interimBan = false;
+  });
+  // A removal opens with the person's name on it, once, as a candidacy does.
+  let removalTitled = $state('');
+  $effect(() => {
+    if (proposalType !== 'removal' || !removalTarget) return;
+    const name = removalTarget.display_name || removalTarget.username;
+    const suggested = `${removalKind === 'ban' ? 'Ban' : 'Remove'} ${name}`;
+    if (!title.trim() || title === removalTitled) {
+      title = suggested;
+      removalTitled = suggested;
+    }
   });
 
   // A candidacy is about one person, so it opens with their name on it
@@ -210,6 +266,15 @@
       error = 'Choose the member this nomination is about';
       return;
     }
+    if (proposalType === 'removal' && !removalTargetId) {
+      error = 'Choose who this removal is about';
+      return;
+    }
+    const days = String(banDays).trim() === '' ? 0 : Number(banDays);
+    if (proposalType === 'removal' && removalKind === 'ban' && (!Number.isInteger(days) || days < 0)) {
+      error = 'Enter the number of days, or leave it empty for a ban with no end';
+      return;
+    }
     const aiMissing = aiAnswerMissing(getAiDisclosure(), aiUse);
     if (aiMissing) {
       error = aiMissing;
@@ -240,6 +305,16 @@
       if (proposalType === 'stand') {
         payload.proposal_type = 'membership';
         payload.target_user_id = getUser()?.id;
+      }
+      // A removal is a membership proposal about the person it removes,
+      // told apart from a nomination by `removal`.
+      if (proposalType === 'removal') {
+        payload.proposal_type = 'membership';
+        payload.target_user_id = removalTargetId;
+        payload.removal = removalKind;
+        if (removalKind === 'ban' && days > 0) payload.ban_days = days;
+        if (interimBan) payload.interim_ban = true;
+        if (durationFixed) delete payload.duration_hours;
       }
       const result = await api(`nodes/${slug}/proposals`, {
         method: 'POST',
@@ -364,6 +439,47 @@
             </p>
           {/if}
 
+          {#if proposalType === 'removal' && canProposeRemoval}
+            <div class="nominee-field">
+              <label class="lt-label" for="removal-target"><span>Who <span class="lt-required">*</span></span></label>
+              <select class="lt-field" id="removal-target" bind:value={removalTargetId} disabled={submitting} required>
+                <option value="">Choose a member</option>
+                {#each removable as m (m.user_id)}
+                  <option value={m.user_id}>{m.display_name || m.username}{m.role === 'admin' ? ' (admin)' : ''}</option>
+                {/each}
+              </select>
+              <div class="removal-kind">
+                <SegmentedControl
+                  options={[{ value: 'remove', label: 'Remove' }, { value: 'ban', label: 'Ban' }]}
+                  value={removalKind}
+                  label="Remove or ban"
+                  onchange={(v) => { removalKind = v; }}
+                />
+              </div>
+              {#if removalKind === 'ban'}
+                <label class="lt-label" for="ban-days"><span>Days</span></label>
+                <input class="lt-field ban-days" id="ban-days" type="number" min="1" step="1" inputmode="numeric" placeholder="No end" bind:value={banDays} disabled={submitting} />
+              {/if}
+              <p class="nominee-hint lt-muted">
+                {#if removalKind === 'ban'}
+                  If this passes, they are out and can't join, follow or ask to join until the ban ends.
+                {:else}
+                  If this passes, they are out of the patch, and can come back the way anyone joins it.
+                {/if}
+                They can read this proposal but don't vote on it.
+              </p>
+              {#if isPatchAdmin}
+                <label class="interim-option">
+                  <input type="checkbox" bind:checked={interimBan} disabled={submitting} />
+                  <span>Ban them now while the members vote</span>
+                </label>
+                {#if interimBan}
+                  <p class="nominee-hint lt-muted">The vote runs for 48 hours. If it doesn't pass, the ban lifts and they are back as they were.</p>
+                {/if}
+              {/if}
+            </div>
+          {/if}
+
           {#if isElected && !canNominate && !canStand}
             <p class="nominee-hint lt-muted">
               {#if !isPatchAdmin}
@@ -417,7 +533,7 @@
           </p>
         {/if}
 
-        {#if asksDuration}
+        {#if asksDuration && !durationFixed}
           <div class="field">
             <label class="lt-label" for="duration">{advisoryVote ? 'How long to ask' : 'Voting Duration'}</label>
             <select class="lt-field" id="duration" bind:value={durationHours} onchange={() => { durationTouched = true; }} disabled={submitting}>
@@ -516,6 +632,22 @@
   .nominee-hint {
     font-size: 0.78rem;
     margin: 0.35rem 0 0;
+  }
+
+  .removal-kind {
+    margin: 0.6rem 0 0.4rem;
+  }
+
+  .ban-days {
+    max-width: 8rem;
+  }
+
+  .interim-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    font-size: 0.88rem;
   }
 
   .type-radio-group {

@@ -345,12 +345,18 @@
     gap: 0.35rem;
   }
 
+  /* Tighter through Liquid Textile's padding tokens, not padding: the
+     select's chevron sits in the right padding they size. min-width fits
+     "10×10", since Chromium's styled select is as wide as the choice
+     showing and the toolbar beside it moved between grid sizes. */
   .grid-select select {
+    --lt-field-pad-y: 0.2rem;
+    --lt-field-pad-x: 0.35rem;
+    min-width: 5.25em;
     font-size: inherit;
-    padding: 0.2rem 0.35rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
-    background: var(--color-surface);
+    background-color: var(--color-surface);
     color: var(--color-text);
   }
 
@@ -480,7 +486,8 @@
 
     .grid-select select {
       min-height: 40px;
-      padding: 0 0.5rem;
+      --lt-field-pad-y: 0;
+      --lt-field-pad-x: 0.5rem;
     }
   }
 

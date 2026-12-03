@@ -2,6 +2,7 @@
   import { api } from '../lib/api.js';
   import { allPages } from '../lib/pages.js';
   import { showToast } from '../stores/toast.svelte.js';
+  import { adminInboxChanged } from '../stores/adminInbox.svelte.js';
   import { navigate } from '../stores/router.svelte.js';
   import Skeleton from '../components/Skeleton.svelte';
   import TagPicker from '../components/TagPicker.svelte';
@@ -95,6 +96,7 @@
         body.note = (noteInputs[id] || '').trim();
       }
       await api(`admin/submissions/${id}`, { method: 'PATCH', body });
+      adminInboxChanged();
       showToast(action === 'approve' ? 'Submission approved' : 'Submission rejected', 'success');
       await loadSubmissions();
     } catch (e) {

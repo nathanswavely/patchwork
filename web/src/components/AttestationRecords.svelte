@@ -474,6 +474,13 @@
     flex-wrap: wrap;
   }
 
+  /* Fits "Choose a member", so picking a usual name does not move Link
+     and Cancel (Chromium's styled select is as wide as the choice
+     showing). A longer name still widens it. */
+  .link-row select {
+    min-width: 11.5em;
+  }
+
   .earlier {
     margin-top: 0.6rem;
     font-size: 0.82rem;

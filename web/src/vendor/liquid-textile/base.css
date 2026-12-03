@@ -65,6 +65,73 @@
   font-weight: 400;
   transition: border-color var(--lt-quick) ease;
 }
+
+/* A bare select gets select.lt-field's chevron and, where the browser
+   allows it, its open list; foundation.css says why for each. Kept rule
+   for rule with that one, at zero specificity. */
+:where(select:not([multiple], [size])) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: calc(var(--lt-field-pad-x, 0.7rem) + var(--lt-select-icon, 1em) + 0.35em);
+  background-image: var(--lt-select-chevron);
+  background-repeat: no-repeat;
+  background-position: right var(--lt-field-pad-x, 0.7rem) center;
+  background-size: var(--lt-select-icon, 1em);
+  cursor: pointer;
+}
+@supports (appearance: base-select) {
+  @media (pointer: fine) {
+    :where(select:not([multiple], [size])),
+    :where(select:not([multiple], [size]))::picker(select) {
+      appearance: base-select;
+    }
+    :where(select:not([multiple], [size])) {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35em;
+      padding-inline-end: var(--lt-field-pad-x, 0.7rem);
+      background-image: none;
+    }
+    :where(select)::picker-icon {
+      content: "";
+      flex: none;
+      width: var(--lt-select-icon, 1em);
+      height: var(--lt-select-icon, 1em);
+      margin-inline-start: auto;
+      background-color: currentColor;
+      -webkit-mask: var(--lt-select-chevron-mask) center / contain no-repeat;
+      mask: var(--lt-select-chevron-mask) center / contain no-repeat;
+    }
+    :where(select:open)::picker-icon { rotate: 180deg; }
+    :where(select)::picker(select) {
+      margin-block: 4px;
+      padding: 4px;
+      max-block-size: 320px;
+      border: 1px solid var(--lt-color-border);
+      border-radius: var(--lt-radius-panel);
+      background: var(--lt-color-raised);
+      box-shadow: 0 8px 28px var(--lt-color-shadow);
+      color: var(--lt-color-text);
+      font-size: var(--lt-text-sm);
+      font-weight: 400;
+    }
+    :where(select:not([multiple], [size]) option) {
+      min-height: var(--lt-target, 24px);
+      padding: var(--lt-item-pad-y, 5px) var(--lt-item-pad-x, 8px);
+      border-radius: 5px;
+      background: none;
+      color: var(--lt-color-text);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    :where(select:not([multiple], [size]) option)::checkmark { display: none; }
+    :where(select:not([multiple], [size]) option:hover) { background: var(--lt-color-overlay); }
+    :where(select:not([multiple], [size]) option:focus-visible) { background: var(--lt-color-selected); outline: none; }
+    :where(select:not([multiple], [size]) option:checked) { color: var(--lt-color-primary); font-weight: 600; }
+    :where(select:not([multiple], [size]) option:disabled) { opacity: 0.5; cursor: default; }
+  }
+}
+
 :where(input, textarea, select):focus-visible {
   outline: 2px solid var(--lt-color-primary);
   outline-offset: 1px;

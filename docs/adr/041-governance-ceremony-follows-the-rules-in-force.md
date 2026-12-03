@@ -1,5 +1,10 @@
 # Governance ceremony follows the rules in force
 
+> Amended by docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md:
+> the sole-voter early close below is now the one-voter case of a wider rule.
+> Any vote closes once every eligible voter has voted and the ballots are not
+> split between approve and reject, and an abstention counts as a ballot cast.
+
 A sole admin on a Minimal-template patch clicked "Propose a change to
 these rules," saw a form prefilled with phantom defaults, and had to
 wait out a 72-hour voting window to change their own settings — despite
