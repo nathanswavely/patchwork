@@ -839,8 +839,15 @@ A person an admin has asked into a patch by username and who has not yet
 answered (docs/adr/098). The requester's mirror image: the ask runs the
 other way and the answer is theirs. Not a member and not a requester — no
 role, no thread, absent from every count, listing, audience and electorate
-until they accept; declining leaves no row. The membership status is
-`invited`; a request stays `pending`. An invitation names the admin who
+until they accept; declining leaves no row, or only the follow. A follower can be invited too,
+and the invitation sits beside the follow
+(docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md): they stay a
+follower while they decide, declining or a rescind leaves them following,
+and accepting makes them a member. It is how a follower becomes a member at
+an admin's asking, since an admin cannot promote one (docs/adr/117). The
+membership status of an invitation with no standing is `invited`; on a
+follower's row it is `memberships.invited_at`, and `openInvitation` reads
+both. A request stays `pending`. An invitation names the admin who
 made it (`memberships.invited_by`), on the invited person's patch page and
 Dashboard and on the patch admins' Members tab and Roles and requests,
 and the name goes when the invitation is answered.

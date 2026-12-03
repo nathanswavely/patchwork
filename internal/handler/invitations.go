@@ -28,10 +28,44 @@ import (
 // surfaces that do show it — the admin's Invited list and the invitee's own
 // Accept/Decline control — read it by name.
 //
+// A follower can be invited too, and the invitation sits beside the follow
+// rather than replacing it (docs/adr/2026-12-02-an-invitation-sits-beside-a-
+// follow.md), the way a request does: the row stays role='follower',
+// status='active', and invited_at carries the invitation. So an invitation
+// has two shapes, and every reader asks openInvitation rather than testing
+// status = 'invited'. A follower holding one is still only a follower: the
+// invitation adds nothing to any count, listing, audience or electorate,
+// because none of them reads invited_at.
+//
 // Every admin-side route checks the room the way the noticeboard does
 // (docs/adr/081): an active admin of this patch, never a follower, never an
 // instance admin holding no role here — a 404, because who has been asked
 // into a room is not an outsider's to learn.
+
+// openInvitation is the one test for an unanswered invitation, given the
+// alias of a memberships row. Somebody with no standing is status='invited'
+// (docs/adr/098); a follower keeps their active follower row and carries the
+// invitation in invited_at. The role is checked because a follower is the
+// only standing an invitation can sit beside: a member or admin has nothing
+// to be asked into, so a stale invited_at on their row never reads as one.
+// The status is checked in both arms for the reason openRequest checks it.
+func openInvitation(alias string) string {
+	return "(" + alias + ".status = 'invited' OR (" + alias + ".status = 'active' AND " + alias + ".role = 'follower' AND " + alias + ".invited_at IS NOT NULL))"
+}
+
+// endInvitation closes an invitation on row memID, whichever shape it had,
+// without making anybody a member. An invitation to somebody with no
+// standing is deleted, as docs/adr/098 has it: an invitation nobody took is
+// not a record of anything. A follower's row stays a follow and loses only
+// the invitation. Shared by decline and rescind, which differ only in who
+// decided.
+func endInvitation(db *database.DB, memID string) error {
+	if _, err := db.Exec("DELETE FROM memberships WHERE id = ? AND status = 'invited'", memID); err != nil {
+		return err
+	}
+	_, err := db.Exec("UPDATE memberships SET invited_at = NULL, invited_by = NULL WHERE id = ? AND status = 'active'", memID)
+	return err
+}
 
 // invitedPerson is one row of the admin's Invited list.
 type invitedPerson struct {
@@ -40,10 +74,15 @@ type invitedPerson struct {
 	Username    string `json:"username"`
 	DisplayName string `json:"display_name"`
 	AvatarURL   string `json:"avatar_url"`
-	// InvitedAt is the row's joined_at: the moment the invitation was made.
-	// Accepting resets it, so joined_at means what its name says once the
-	// row is active.
+	// InvitedAt is the moment the invitation was made: invited_at, or
+	// joined_at on a row written before that column, which was set at the
+	// moment of inviting. Not joined_at alone, because a follower's is the
+	// day they followed.
 	InvitedAt string `json:"invited_at"`
+	// Following says the invitation sits beside a follow
+	// (docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md), so
+	// rescinding it leaves them following rather than leaving them nothing.
+	Following bool `json:"following"`
 	// InvitedBy names the admin who made the invitation (F-044): who asked
 	// is the first thing the invitee wants to know, and an admin reading the
 	// list wants to know whether a colleague already did. Blank on an
@@ -55,10 +94,11 @@ type invitedPerson struct {
 // Callers have already established the viewer is an active admin of it.
 func invitedPeople(db *database.DB, nodeID string) []invitedPerson {
 	rows, err := db.Query(`SELECT m.id, m.user_id, `+usernameExpr("u")+`, `+displayNameExpr("u")+`,
-			COALESCE(u.avatar_url, ''), m.joined_at, COALESCE(m.invited_by, ''), `+usernameExpr("iu")+`, `+displayNameExpr("iu")+`
+			COALESCE(u.avatar_url, ''), COALESCE(m.invited_at, m.joined_at), m.status = 'active',
+			COALESCE(m.invited_by, ''), `+usernameExpr("iu")+`, `+displayNameExpr("iu")+`
 		FROM memberships m JOIN users u ON u.id = m.user_id LEFT JOIN users iu ON iu.id = m.invited_by
-		WHERE m.node_id = ? AND m.status = 'invited'
-		ORDER BY m.id ASC`, nodeID)
+		WHERE m.node_id = ? AND `+openInvitation("m")+`
+		ORDER BY COALESCE(m.invited_at, m.joined_at) ASC, m.id ASC`, nodeID)
 	if err != nil {
 		return []invitedPerson{}
 	}
@@ -66,7 +106,7 @@ func invitedPeople(db *database.DB, nodeID string) []invitedPerson {
 	out := []invitedPerson{}
 	for rows.Next() {
 		var p invitedPerson
-		if err := rows.Scan(&p.ID, &p.UserID, &p.Username, &p.DisplayName, &p.AvatarURL, &p.InvitedAt, &p.InvitedBy.ID, &p.InvitedBy.Username, &p.InvitedBy.DisplayName); err != nil {
+		if err := rows.Scan(&p.ID, &p.UserID, &p.Username, &p.DisplayName, &p.AvatarURL, &p.InvitedAt, &p.Following, &p.InvitedBy.ID, &p.InvitedBy.Username, &p.InvitedBy.DisplayName); err != nil {
 			continue
 		}
 		out = append(out, p)
@@ -129,15 +169,16 @@ func InviteMember(db *database.DB) http.HandlerFunc {
 		db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName)
 
 		// One row per person per patch, so what an invitation does depends
-		// on what is already there. Only a 'left' row is re-invited; every
-		// other state is a relationship or a decision this route must not
-		// quietly overwrite.
-		var memID, status string
-		var asked bool
+		// on what is already there. A 'left' row is re-invited and a
+		// follower's row takes the invitation beside the follow; every other
+		// state is a relationship or a decision this route must not quietly
+		// overwrite.
+		var memID, status, role string
+		var asked, invited bool
 		err = db.QueryRow(
-			"SELECT m.id, m.status, "+openRequest("m")+" FROM memberships m WHERE m.user_id = ? AND m.node_id = ?",
+			"SELECT m.id, m.status, m.role, "+openRequest("m")+", "+openInvitation("m")+" FROM memberships m WHERE m.user_id = ? AND m.node_id = ?",
 			targetID, nodeID,
-		).Scan(&memID, &status, &asked)
+		).Scan(&memID, &status, &role, &asked, &invited)
 		switch {
 		case err == nil && asked:
 			// They asked first, with or without a follow beside the request
@@ -146,11 +187,22 @@ func InviteMember(db *database.DB) http.HandlerFunc {
 			// crossing their request in the post.
 			http.Error(w, `{"error":"they have already asked to join: approve their request instead"}`, http.StatusConflict)
 			return
+		case err == nil && invited:
+			http.Error(w, `{"error":"already invited"}`, http.StatusConflict)
+			return
+		case err == nil && status == "active" && role == "follower":
+			// A follower, asked in. docs/adr/117 sends an admin here instead
+			// of promoting them, so this is the case the route most needs to
+			// take. The invitation sits beside the follow
+			// (docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md):
+			// they go on following while they decide, declining leaves them
+			// following, and joined_at stays the day they followed.
+			_, err = db.Exec(
+				"UPDATE memberships SET invited_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), invited_by = ? WHERE id = ?",
+				user.ID, memID,
+			)
 		case err == nil && status == "active":
 			http.Error(w, `{"error":"already in this patch"}`, http.StatusConflict)
-			return
-		case err == nil && status == "invited":
-			http.Error(w, `{"error":"already invited"}`, http.StatusConflict)
 			return
 		case err == nil && status == "banned":
 			// An invitation is not a quiet un-ban. Reinstating is a
@@ -162,13 +214,13 @@ func InviteMember(db *database.DB) http.HandlerFunc {
 			// does everywhere a request ends — whatever they wrote was for a
 			// request this invitation is not.
 			_, err = db.Exec(
-				"UPDATE memberships SET role = 'member', status = 'invited', invited_by = ?, join_message = NULL, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
+				"UPDATE memberships SET role = 'member', status = 'invited', invited_by = ?, join_message = NULL, requested_at = NULL, invited_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
 				user.ID, memID,
 			)
 		default:
 			memID = auth.NewUUIDv7()
 			_, err = db.Exec(
-				"INSERT INTO memberships (id, user_id, node_id, role, status, invited_by) VALUES (?, ?, ?, 'member', 'invited', ?)",
+				"INSERT INTO memberships (id, user_id, node_id, role, status, invited_by, invited_at) VALUES (?, ?, ?, 'member', 'invited', ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))",
 				memID, targetID, nodeID, user.ID,
 			)
 		}
@@ -177,8 +229,11 @@ func InviteMember(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		auth.LogAuditEventJSON(db, user.ID, "membership.invite", "membership", memID,
-			map[string]any{"target_user_id": targetID}, clientIP(r))
+		audit := map[string]any{"target_user_id": targetID}
+		if status == "active" {
+			audit["from"] = "follower"
+		}
+		auth.LogAuditEventJSON(db, user.ID, "membership.invite", "membership", memID, audit, clientIP(r))
 
 		notify(notifications.Event{
 			Type:     notifications.MembershipInvited,
@@ -202,16 +257,25 @@ func InviteMember(db *database.DB) http.HandlerFunc {
 // membership: the one write that makes a member out of an invitation, shared
 // by AcceptInvitation and by JoinNode, so a person pressing the ordinary
 // button is not refused for having been asked first. Callers have already
-// established that memID is the caller's row and that it is 'invited'.
+// established that memID is the caller's row and that it holds an open
+// invitation, in either shape. A follower accepting gets today as joined_at,
+// the day they became a member, as a follower approved or joining an open
+// patch does.
 func acceptInvitedRow(db *database.DB, r *http.Request, user *model.User, memID, nodeID string) error {
+	var wasFollower bool
+	db.QueryRow("SELECT status = 'active' FROM memberships WHERE id = ?", memID).Scan(&wasFollower)
 	_, err := db.Exec(
-		"UPDATE memberships SET status = 'active', role = 'member', join_message = NULL, invited_by = NULL, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = 'invited'",
+		"UPDATE memberships SET status = 'active', role = 'member', join_message = NULL, requested_at = NULL, invited_by = NULL, invited_at = NULL, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND "+openInvitation("memberships"),
 		memID,
 	)
 	if err != nil {
 		return err
 	}
-	auth.LogAuditEvent(db, user.ID, "membership.accept_invite", "membership", memID, "{}", clientIP(r))
+	detail := "{}"
+	if wasFollower {
+		detail = `{"from":"follower"}`
+	}
+	auth.LogAuditEvent(db, user.ID, "membership.accept_invite", "membership", memID, detail, clientIP(r))
 
 	// The admins hear what they hear for any other join: the person is in.
 	var nodeSlug, nodeName string
@@ -239,7 +303,7 @@ func ownInvitation(db *database.DB, w http.ResponseWriter, user *model.User, slu
 		return "", "", false
 	}
 	err := db.QueryRow(
-		"SELECT id FROM memberships WHERE user_id = ? AND node_id = ? AND status = 'invited'",
+		"SELECT m.id FROM memberships m WHERE m.user_id = ? AND m.node_id = ? AND "+openInvitation("m"),
 		user.ID, nodeID,
 	).Scan(&memID)
 	if err != nil {
@@ -274,10 +338,12 @@ func AcceptInvitation(db *database.DB) http.HandlerFunc {
 
 // DeclineInvitation handles POST /api/v1/nodes/{slug}/invitations/decline.
 //
-// The row is deleted rather than marked: an invitation nobody took is not a
-// record of anything. A declined person was never in the patch, so unlike
-// leaving there is no departure to keep, and unlike withdrawing there is
-// no request of theirs to close — the audit row is the whole trace.
+// The invitation is removed rather than marked: an invitation nobody took is
+// not a record of anything. A declined person was never in the patch, so
+// unlike leaving there is no departure to keep, and unlike withdrawing there
+// is no request of theirs to close — the audit row is the whole trace. A
+// follower who declines is still a follower: the invitation sat beside the
+// follow and only the invitation goes, so the row stays (endInvitation).
 // Nobody is notified; the admin's Invited list simply gets shorter.
 func DeclineInvitation(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -286,7 +352,7 @@ func DeclineInvitation(db *database.DB) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		if _, err := db.Exec("DELETE FROM memberships WHERE id = ? AND status = 'invited'", memID); err != nil {
+		if err := endInvitation(db, memID); err != nil {
 			http.Error(w, `{"error":"failed to decline invitation"}`, http.StatusInternalServerError)
 			return
 		}
@@ -297,9 +363,10 @@ func DeclineInvitation(db *database.DB) http.HandlerFunc {
 }
 
 // RescindInvitation handles DELETE /api/v1/nodes/{slug}/invitations/{userId}.
-// An admin takes back an invitation nobody has answered. Deleted like a
-// decline, for the same reason; refused for any row that is not 'invited',
-// so it can never become a quieter way to remove a member.
+// An admin takes back an invitation nobody has answered. Ended like a
+// decline, for the same reason, and a follower rescinded is still following;
+// refused for any row that holds no open invitation, so it can never become
+// a quieter way to remove a member or a follower.
 func RescindInvitation(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
@@ -310,14 +377,14 @@ func RescindInvitation(db *database.DB) http.HandlerFunc {
 		targetID := r.PathValue("userId")
 		var memID string
 		err := db.QueryRow(
-			"SELECT id FROM memberships WHERE user_id = ? AND node_id = ? AND status = 'invited'",
+			"SELECT m.id FROM memberships m WHERE m.user_id = ? AND m.node_id = ? AND "+openInvitation("m"),
 			targetID, nodeID,
 		).Scan(&memID)
 		if err != nil {
 			http.Error(w, `{"error":"no invitation to rescind"}`, http.StatusNotFound)
 			return
 		}
-		if _, err := db.Exec("DELETE FROM memberships WHERE id = ? AND status = 'invited'", memID); err != nil {
+		if err := endInvitation(db, memID); err != nil {
 			http.Error(w, `{"error":"failed to rescind invitation"}`, http.StatusInternalServerError)
 			return
 		}
@@ -340,10 +407,10 @@ func RescindInvitation(db *database.DB) http.HandlerFunc {
 func ListMyInvitations(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
-		rows, err := db.Query(`SELECT m.id, m.node_id, n.slug, n.name, m.joined_at,
+		rows, err := db.Query(`SELECT m.id, m.node_id, n.slug, n.name, COALESCE(m.invited_at, m.joined_at), m.status = 'active',
 				COALESCE(m.invited_by, ''), `+usernameExpr("iu")+`, `+displayNameExpr("iu")+`
 			FROM memberships m JOIN nodes n ON n.id = m.node_id LEFT JOIN users iu ON iu.id = m.invited_by
-			WHERE m.user_id = ? AND m.status = 'invited'
+			WHERE m.user_id = ? AND `+openInvitation("m")+`
 			  AND n.status = 'active' AND n.removed_at IS NULL
 			ORDER BY m.id ASC`, user.ID)
 		if err != nil {
@@ -359,15 +426,21 @@ func ListMyInvitations(db *database.DB) http.HandlerFunc {
 			NodeName string `json:"node_name"`
 			// Status is always 'invited'; sent so a client reading this
 			// beside me/nodes can tell the two kinds of row apart by the
-			// same field.
-			Status    string            `json:"status"`
-			InvitedAt string            `json:"invited_at"`
+			// same field. It names the item, an invitation, and not the
+			// row: a follower's invitation sits on their active follower
+			// row, which me/nodes serves as a follow
+			// (docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md).
+			Status    string `json:"status"`
+			InvitedAt string `json:"invited_at"`
+			// Following says the invitation sits beside a follow, so
+			// declining leaves the person following.
+			Following bool              `json:"following"`
 			InvitedBy invitationInviter `json:"invited_by"`
 		}
 		items := []invitation{}
 		for rows.Next() {
 			var it invitation
-			if err := rows.Scan(&it.ID, &it.NodeID, &it.NodeSlug, &it.NodeName, &it.InvitedAt, &it.InvitedBy.ID, &it.InvitedBy.Username, &it.InvitedBy.DisplayName); err != nil {
+			if err := rows.Scan(&it.ID, &it.NodeID, &it.NodeSlug, &it.NodeName, &it.InvitedAt, &it.Following, &it.InvitedBy.ID, &it.InvitedBy.Username, &it.InvitedBy.DisplayName); err != nil {
 				continue
 			}
 			it.Status = "invited"

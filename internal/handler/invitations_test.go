@@ -323,9 +323,16 @@ func TestJoinWithAnInvitedRowAccepts(t *testing.T) {
 	if w := invite(t, db, f.slug, f.inviteeName, f.adminToken); w.Code != http.StatusCreated {
 		t.Fatalf("invite: %d %s", w.Code, w.Body.String())
 	}
-	// Following would quietly overwrite the invitation with less.
-	if w := join(map[string]string{"role": "follower"}); w.Code != http.StatusConflict {
-		t.Errorf("follow while invited: expected 409, got %d", w.Code)
+	// Following adds the follow beside the invitation, which stays open
+	// (docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md). It used
+	// to be refused, because it would have overwritten the invitation.
+	if w := join(map[string]string{"role": "follower"}); w.Code != http.StatusCreated {
+		t.Errorf("follow while invited: expected 201, got %d: %s", w.Code, w.Body.String())
+	}
+	var heldInvite bool
+	db.QueryRow("SELECT role = 'follower' AND status = 'active' AND invited_at IS NOT NULL FROM memberships WHERE user_id = ? AND node_id = ?", f.invitee, f.nodeID).Scan(&heldInvite)
+	if !heldInvite {
+		t.Error("following while invited lost the invitation")
 	}
 	w := join(nil)
 	if w.Code != http.StatusCreated {
