@@ -287,7 +287,7 @@ func unmarkedAuditEntries(t *testing.T, f *routeFixture, after int64, route stri
 	if err != nil {
 		t.Fatalf("reading audit_log: %v", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []string
 	for rows.Next() {
 		var action, metadata string
@@ -301,6 +301,9 @@ func unmarkedAuditEntries(t *testing.T, f *routeFixture, after int64, route stri
 		if json.Unmarshal([]byte(metadata), &detail) != nil || detail["acting_without_role"] != true {
 			out = append(out, route+": "+action+" "+metadata)
 		}
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatalf("reading audit_log: %v", err)
 	}
 	return out
 }

@@ -25,12 +25,17 @@ when the actor is an instance admin who does not hold the standing that act
 otherwise requires in that patch: admin for an admin's act, the member/admin
 standing for a direct publish, any role (or a follower's permission) for a
 comment. An act on the actor's own event, comment or proposal is theirs and
-is not marked.
+is not marked where being its author is what allows it: deleting your own
+event, editing or withdrawing your own proposal. Editing an event you created
+on a patch you hold no role in is not one of those, because an adopted event
+is the patch's (docs/adr/026), so that edit is marked.
 
-- **Absent, never false.** Every other entry keeps its existing shape, and a
-  query for the reach is a query for the key.
-- **Custody is marked too.** Reviewing an unclaimed patch's queue and restoring
-  a vacated patch's admin are acts ADR 115 keeps, and they are still the
+- **Absent, never false.** Every other entry keeps its existing shape (an
+  entry with no detail is still `{}`), and a query for the reach is a query
+  for the key.
+- **Custody is marked too.** Reviewing an unclaimed patch's queue, entering
+  the contact address its intro goes to, and restoring a vacated patch's
+  admin are acts ADR 115 keeps, and they are still the
   instance role acting. The mark says what let the act through, not whether
   ADR 115 approves of it.
 - **Asked before the act.** `UpdateMember` can seat the caller as an admin of
@@ -50,7 +55,10 @@ contained a quote could write an entry that was not JSON at all.
 walks every route as an instance admin holding no role. It now also requires
 every audit entry that caller writes to carry the mark, unless the action is
 about no patch (`auditAboutNoPatch`: today only the instance invite link). An
-entry written on a new reaching route without the mark fails the build.
+entry written on a new reaching route without the mark fails the build. The
+walk's patch is a claimed one, so custody of unclaimed patches is pinned by
+handler tests beside `TestAnActTheInstanceRoleLetThroughSaysSo` rather than by
+the walk.
 `TestAnActTheInstanceRoleLetThroughSaysSo` checks the other direction: the
 patch's own admin, and an instance admin who is also the patch's admin, are
 never marked.
@@ -60,8 +68,9 @@ never marked.
 **Who can see the mark is unchanged.** The audit log is `AdminRequired`, so
 the mark reaches the instance admins (shown in the admin panel's audit view
 as raw metadata) and, through the personal export, the person who acted. It
-does not reach the patch. The governance record reads audit rows into fixed
-fields and passes none of the metadata through. Whether a patch should see
+does not reach the patch. The governance record reads a few audit rows
+(council changes, seat counts) into fixed fields and never passes the mark
+through, though it does name the person who made a council change. Whether a patch should see
 what the instance role did inside it is docs/adr/091's question, and it stays
 open.
 

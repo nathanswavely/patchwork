@@ -44,8 +44,14 @@ func actingWithoutRole(db *database.DB, user *model.User, nodeID string, roles .
 // reachDetail returns an audit payload carrying the acting_without_role mark
 // when without is true, and payload unchanged otherwise. It copies rather
 // than writes into payload, so a caller's map is never altered behind it.
+//
+// A nil payload comes back as an empty map, never nil: a nil map marshals to
+// `null`, and an entry with no detail has always been `{}`.
 func reachDetail(payload map[string]any, without bool) map[string]any {
 	if !without {
+		if payload == nil {
+			return map[string]any{}
+		}
 		return payload
 	}
 	out := make(map[string]any, len(payload)+1)

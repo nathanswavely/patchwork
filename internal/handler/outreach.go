@@ -342,7 +342,13 @@ func SetNodeContact(db *database.DB) http.HandlerFunc {
 				return
 			}
 		}
-		auth.LogAuditEventJSON(db, user.ID, "node.contact_set", "node", n.ID, map[string]any{"email": email != "", "url": contactURL != ""}, clientIP(r))
+		// Custody of an unclaimed patch, and marked like every other act the
+		// instance role lets through (docs/adr/2026-10-20-an-act-the-instance-
+		// role-let-through-says-so.md). A trusted contributor's grant is
+		// standing of its own, so their entry carries no mark.
+		auth.LogAuditEventJSON(db, user.ID, "node.contact_set", "node", n.ID,
+			reachDetail(map[string]any{"email": email != "", "url": contactURL != ""},
+				actingWithoutRole(db, user, n.ID) && !userTrustedOn(db, user, n.ID)), clientIP(r))
 		writeJSONStatus(w, http.StatusOK, map[string]any{"contact_email": email, "contact_url": contactURL})
 	}
 }
