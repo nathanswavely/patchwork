@@ -240,8 +240,8 @@ Followers cannot.
 The decision method says how a proposal is decided:
 
 - **Majority:** more approvals than rejections.
-- **Supermajority:** more than two-thirds of the approve and reject votes
-  are approvals. Seven for and three against passes. Two for and one against
+- **Supermajority:** at least two-thirds of the approve and reject votes
+  are approvals. Two for and one against passes. Three for and two against
   does not.
 - **Consensus:** at least one approval and no rejections. A single
   rejection stops it. Rejecting is allowed; it is how you block.
@@ -255,13 +255,21 @@ members, Formal for half, and Minimal and Casual ask for none.
 lapses. It was not turned down; not enough people took part to decide it
 either way.
 
+**A vote can close early.** Once everyone who can vote has voted, and the
+votes are not split between approve and reject, the vote closes and is
+decided then instead of at the end of its window. An abstention counts as a
+vote here. A split vote stays open to the end, because the minority might
+still persuade someone. You can change your vote until it closes, and the
+page warns you when your vote would be the one that closes it. Elections and
+advisory votes always run their full window.
+
 **The rules are fixed when the proposal is made.** Its decision method,
 quorum, threshold and who may vote are the ones in force when it was
 created, even if the patch changes its rules while it is open.
 
 **After a vote passes:**
 
-- A nomination takes effect at once.
+- A nomination takes effect at once, and so does a removal.
 - An amendment to a document applies itself, unless the patch has turned
   automatic application off. Formal has it off, so there an admin applies
   it.
@@ -282,6 +290,42 @@ decides every proposal.
   it closes, the proposal goes back to the admin with the result, and the
   admin still decides. The admin can approve or decline at any point, even
   while the vote is running.
+
+### Removing someone
+
+Removing and banning are two different acts.
+
+- **Removing** someone ends their membership. They can come back the
+  ordinary way: rejoin an open patch at once, ask again on a patch that
+  approves members, or be invited back on an invite-only one.
+- **Banning** someone also keeps them out. They cannot rejoin, follow, ask
+  to join or be invited until the ban ends. A ban can have an end date or
+  none.
+
+A follower can only be banned, since they could follow again straight away.
+Banning a follower is an admin's decision on every patch.
+
+For a member or an admin, who decides follows how the patch decides its
+proposals:
+
+- **Admin decides, or proposals decided elsewhere:** an admin removes or
+  bans them directly, at Settings → Roles and requests.
+- **Every patch that votes:** it is a removal proposal, which any member can
+  make, and which asks for either a removal or a ban. The members decide it
+  like the patch's other proposals, and if it passes it takes effect at
+  once. The person it names does not vote on it. It stays inside the patch:
+  only its members and admins, the person it names and an instance admin can
+  read it, and it is not on the Record.
+
+On a patch that votes, an admin who needs someone out now can open the
+removal proposal with "Ban them now while the members vote". The ban starts
+at once and the vote runs for 48 hours. If the vote passes, its outcome
+replaces the ban. If it fails, lapses or is withdrawn, the ban lifts and the
+person is back as they were, role and seat included.
+
+Nobody can remove themselves (they leave instead), and nobody can remove a
+patch's only admin. When an admin is removed, banned, loses the admin role
+or leaves, any council seat they held becomes empty.
 
 ## Documents and amendments
 
@@ -350,7 +394,10 @@ When something is decided elsewhere, Patchwork holds no vote and appoints
 nobody. Instead an admin **records** what was decided, as an attestation:
 the community's statement that it decided this somewhere Patchwork was not.
 Two kinds of decision can be recorded: who holds admin, and the adopted text
-of a document. Anything else the meeting decided belongs in its minutes.
+of a document. When proposals are decided elsewhere and a meeting removes
+or bans a member, an admin does that directly at Settings → Roles and
+requests. Anything else the meeting decided belongs in its
+minutes.
 
 The inactivity period still applies to admins on such a patch.
 
@@ -435,13 +482,15 @@ too few people voted, the sitting council stays.
 
 **Somebody on our council stopped showing up. Can we remove them?** The
 inactivity period does this for an admin who stops taking part. Another
-admin can also change their role in Settings → Roles and requests, as long
-as they are not the last admin. There is no member vote for removing an
-admin.
+admin can also take the admin role away in Settings → Roles and requests,
+as long as they are not the last admin, and their seat becomes empty. To end
+their membership altogether, see "Removing someone": on a patch that votes,
+any member can propose it.
 
 **Why can't I just make someone an admin on our elected patch?** Because the
-patch elects its council. Fill an empty seat by nomination, or wait for the
-next election.
+patch elects its council. An empty seat is filled by nomination or by a
+member standing for it, and an admin can add a seat if the council needs
+one. Otherwise, wait for the next election.
 
 **Do followers get a vote?** No. Following costs nothing and asks nobody, so
 it gives no vote. Ask the person to become a member.
