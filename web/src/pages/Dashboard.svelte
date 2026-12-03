@@ -60,7 +60,10 @@
   // so not under "Needs you"; said here because the page used to say
   // nothing at all to a requester, and "is my request stuck?" was the
   // question it left.
-  let ownRequests = $derived(memberships.filter((m) => m.status === 'pending'));
+  // `requested` rather than status, which misses a follower's request: it
+  // sits on their active follower row
+  // (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
+  let ownRequests = $derived(memberships.filter((m) => m.requested));
 
   function countLabel(count, more) {
     return `${count}${more ? '+' : ''}`;
@@ -192,7 +195,7 @@
               <a href="/patches/{m.node_slug}" class="line-link" onclick={(e) => { e.preventDefault(); navigate(`/patches/${m.node_slug}`); }}>
                 Your request to join <strong>{m.node_name}</strong> is waiting on an admin.
               </a>
-              {#if m.joined_at}<span class="lt-muted line-meta">Sent {formatDay(m.joined_at)}</span>{/if}
+              {#if m.requested_at}<span class="lt-muted line-meta">Sent {formatDay(m.requested_at)}</span>{/if}
             </li>
           {/each}
         </ul>
