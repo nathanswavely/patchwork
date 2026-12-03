@@ -222,7 +222,7 @@ func sweepNode(n *Notifier, nodeID, slug, name string, rules governanceRules) {
 		missed, found := firstMissedOccasion(db, nodeID, a.userID, a.lastAt)
 		switch {
 		case found && missed.at < vacateBefore:
-			if vacateSeat(n, nodeID, slug, name, a.memID, a.userID) {
+			if vacateSeat(n, nodeID, slug, name, a.memID, a.userID, rules.electsHere()) {
 				vacatedUsers = append(vacatedUsers, a.userID)
 			}
 		case found && missed.at < warnBefore:
@@ -288,8 +288,14 @@ func firstMissedOccasion(db *database.DB, nodeID, userID, since string) (occasio
 	return o, true
 }
 
-// warnInactive tells someone their seat is at risk, once per absence, and
-// names the proposal the absence is counted from.
+// warnInactive reminds someone their admin role is at risk, once per absence,
+// and names the proposal the absence is counted from.
+//
+// The admin role, not a seat, and a reminder, not a warning: this runs on
+// maintainer and meritocratic patches, which have no seats, and the words are
+// the shipped templates' ("is reminded", "their admin role ends, and they stay
+// on as a member"). The notification type keeps its old name; a type is a
+// stored key, not copy.
 func warnInactive(n *Notifier, nodeID, slug, name, memID, userID string, days int, missed occasion) {
 	if !tellOnce(n.DB, "membership", memID, "inactivity_warning") {
 		return
@@ -311,8 +317,8 @@ func warnInactive(n *Notifier, nodeID, slug, name, memID, userID string, days in
 	n.Notify(Event{
 		Type: GovernanceInactivityWarning, NodeID: nodeID, NodeSlug: slug, NodeName: name,
 		TargetID: userID, EntityID: missed.id,
-		Title: "Your admin seat in " + name + " is inactive",
-		Body:  "You have not voted, proposed, or commented here since this proposal was raised " + itoaDays(age) + " ago: " + missed.title + ". Take part in governance here to keep the seat; otherwise it is declared vacant in " + itoaDays(left) + ".",
+		Title: "A reminder about your admin role in " + name,
+		Body:  "You have not voted, proposed, or commented here since this proposal was raised " + itoaDays(age) + " ago: " + missed.title + ". Take part in governance here to keep your admin role. Otherwise it ends in " + itoaDays(left) + ", and you stay on as a member.",
 		Link:  weblink.Proposal(slug, missed.id),
 	})
 }
@@ -330,7 +336,10 @@ func warnInactive(n *Notifier, nodeID, slug, name, memID, userID string, days in
 // two numbers for one council, which is the state docs/adr/100 exists to end.
 // The chair itself stays: a seat outlives its holder (docs/adr/051), and what
 // refills it is the patch's own mechanic, never this sweep.
-func vacateSeat(n *Notifier, nodeID, slug, name, memID, userID string) bool {
+//
+// `elected` says whether the patch elects its council, the one place the
+// person held a seat as well as the role, so the notice may say it is open.
+func vacateSeat(n *Notifier, nodeID, slug, name, memID, userID string, elected bool) bool {
 	db := n.DB
 	res, err := db.Exec(`UPDATE memberships SET role = 'member' WHERE id = ? AND role = 'admin' AND status = 'active'`, memID)
 	if err != nil {
@@ -349,11 +358,15 @@ func vacateSeat(n *Notifier, nodeID, slug, name, memID, userID string) bool {
 	// row; the guard is here so that no future change to the measurement can
 	// turn this notice into the 1,347 the simulation sent.
 	if tellOnce(db, "membership", memID, "inactivity_vacated") {
+		body := "It ended for inactivity. You stay on as a member and can take part again at any time."
+		if elected {
+			body = "It ended for inactivity, and your seat on the council is open. You stay on as a member and can take part again at any time."
+		}
 		n.Notify(Event{
 			Type: MembershipRoleChanged, NodeID: nodeID, NodeSlug: slug, NodeName: name,
 			TargetID: userID,
-			Title:    "Your admin seat in " + name + " was declared vacant",
-			Body:     "The seat was vacant for inactivity. You are still a member and can take part again at any time.",
+			Title:    "Your admin role in " + name + " has ended",
+			Body:     body,
 			Link:     weblink.PatchGovernance(slug),
 		})
 	}
@@ -407,7 +420,7 @@ func fillEmptyCouncil(n *Notifier, nodeID, slug, name string, rules governanceRu
 		announceCouncilEmpty(n, nodeID, slug, name,
 			"This patch records its leadership decisions elsewhere, so Patchwork has appointed nobody. When the community decides who runs it, an admin records that decision here.")
 		raiseSuccessionNeeded(n, nodeID, slug, name,
-			"Its seats were vacated for inactivity, and this patch decides its leadership elsewhere, so Patchwork appointed nobody.")
+			"Every admin's role ended for inactivity, and this patch decides its leadership elsewhere, so Patchwork appointed nobody.")
 		return
 	}
 
@@ -446,9 +459,9 @@ func fillEmptyCouncil(n *Notifier, nodeID, slug, name string, rules governanceRu
 		// a nomination is raised by an admin. With none left there is nobody
 		// to raise one, so this is the model that genuinely needs a hand.
 		announceCouncilEmpty(n, nodeID, slug, name,
-			"Its admin seats were vacated for inactivity, so this patch has no admins. Here a new admin is nominated by an admin and ratified by the members, so an instance admin has been told.")
+			"Every admin's role ended for inactivity, so this patch has no admins. Here a new admin is nominated by an admin and ratified by the members, so an instance admin has been told.")
 		raiseSuccessionNeeded(n, nodeID, slug, name,
-			"Its admin seats were vacated for inactivity. Here admins are nominated by an admin and ratified by the members, so with none left nobody can start one.")
+			"Every admin's role ended for inactivity. Here admins are nominated by an admin and ratified by the members, so with none left nobody can start one.")
 
 	default:
 		// `maintainer`, and any patch whose config names no model. One person
@@ -542,7 +555,7 @@ func promoteSuccessor(n *Notifier, nodeID, slug, name string, justVacated []stri
 		Type: MembershipRoleChanged, NodeID: nodeID, NodeSlug: slug, NodeName: name,
 		TargetID: successorID,
 		Title:    "You now run " + name,
-		Body:     "Its admin seat was vacated for inactivity, and you were named as the successor. You can hand the patch on, or step down, from Settings.",
+		Body:     "Its last admin's role ended for inactivity, and you were named as the successor. You can hand the patch on, or step down, from Settings.",
 		Link:     weblink.Patch(slug),
 	})
 	log.Printf("succession: %s passed to its designated successor", slug)
@@ -557,14 +570,14 @@ func runSuccessionPolicy(n *Notifier, nodeID, slug, name string, rules governanc
 		// The one policy Patchwork cannot carry out itself: a person with
 		// site-wide responsibility has to decide who runs this patch.
 		announceCouncilEmpty(n, nodeID, slug, name,
-			"Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy asks an instance admin to step in, and one has been told.")
+			"Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks an instance admin to step in, and one has been told.")
 		raiseSuccessionNeeded(n, nodeID, slug, name,
-			"Its last admin seat was vacated for inactivity, and its succession policy asks an instance admin to step in.")
+			"Every admin's role ended for inactivity, and its succession policy asks an instance admin to step in.")
 	case "freeze":
 		// The patch chose to stop rather than be reassigned. Nothing to do
 		// about the role, but the members are owed the sentence.
 		announceCouncilEmpty(n, nodeID, slug, name,
-			"Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy is to stop rather than hand the patch to somebody else, so nobody has been appointed.")
+			"Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy is to stop rather than hand the patch to somebody else, so nobody has been appointed.")
 		log.Printf("succession: %s has no admins and its policy is freeze", slug)
 	default:
 		// "longest_tenure" and anything unrecognised: the shipped succession
@@ -575,13 +588,13 @@ func runSuccessionPolicy(n *Notifier, nodeID, slug, name string, rules governanc
 		// so, without being told who was asked.
 		if offerInterim(n, nodeID, slug, name, rules.InactivityDays, interimSeats, skipSet(justVacated)) > 0 {
 			announceCouncilEmpty(n, nodeID, slug, name,
-				"Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and they have been asked.")
+				"Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and they have been asked.")
 			return
 		}
 		announceCouncilEmpty(n, nodeID, slug, name,
-			"Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy hands the patch to its longest-standing active members, and nobody here has taken part recently enough to be one. An instance admin has been told.")
+			"Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and nobody here has taken part recently enough to be asked. An instance admin has been told.")
 		raiseSuccessionNeeded(n, nodeID, slug, name,
-			"Its last admin seat was vacated for inactivity, and nobody in the patch has taken part recently enough to be made an interim admin.")
+			"Every admin's role ended for inactivity, and nobody in the patch has taken part recently enough to be asked to step in.")
 	}
 }
 

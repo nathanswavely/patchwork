@@ -137,7 +137,7 @@ func offerInterim(n *Notifier, nodeID, slug, name string, inactivityDays, want i
 			Type: MembershipInterimOffer, NodeID: nodeID, NodeSlug: slug, NodeName: name,
 			TargetID: userID,
 			Title:    "Will you step in as an interim admin of " + name + "?",
-			Body:     "Its admin seats were vacated for inactivity, and its succession policy asks its longest-standing active members to step in. Nothing changes unless you accept.",
+			Body:     "Every admin's role here ended for inactivity, and its succession policy asks its longest-standing active members to step in. Nothing changes unless you accept.",
 			Link:     weblink.PatchGovernance(slug),
 		})
 	}
@@ -293,5 +293,5 @@ func passInterimOn(n *Notifier, nodeID, slug, name string, rules governanceRules
 		return
 	}
 	raiseSuccessionNeeded(n, nodeID, slug, name,
-		"Its last admin seat was vacated for inactivity, and every member who has been around recently was asked to step in and said no.")
+		"Every admin's role ended for inactivity, and every member who has been around recently was asked to step in and said no.")
 }

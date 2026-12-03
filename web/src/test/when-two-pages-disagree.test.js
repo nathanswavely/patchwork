@@ -43,18 +43,22 @@ describe('a seat, and what takes it away (F-115)', () => {
     expect(overview).toContain("let inactivityDays = $derived(Number(rules?.inactivity_days) || 0);");
   });
 
-  // "may be asked to step down" described a conversation. The sweep warns at
-  // the patch's own number and empties the chair at twice it, asking nobody.
+  // "may be asked to step down" described a conversation. The sweep reminds
+  // at the patch's own number and ends the admin role at twice it, asking
+  // nobody. The role, not a seat: maintainer and meritocratic patches have
+  // no seats, and the templates say "their admin role ends".
   it('describes the sweep as it behaves, with both of its days', () => {
     expect(overview).not.toContain('may be asked to step down');
-    expect(overview).toContain('is warned, and the seat is declared vacant at ${rules.inactivity_days * 2} days');
+    expect(overview).toContain('is reminded. At ${rules.inactivity_days * 2} days their admin role ends, and they stay on as a member.');
+    expect(overview).not.toContain('the seat is declared vacant');
+    expect(overview).not.toContain('is warned');
   });
 
   // The clock starts at a proposal, so the page says so, and says what a
   // patch that raises none should expect: nothing.
   it('counts from a proposal, and says a patch without one warns nobody', () => {
     expect(overview).toContain('When a proposal is raised here, an admin who takes no part in governance');
-    expect(overview).toContain('With no proposals, nobody is warned.');
+    expect(overview).toContain('With no proposals, nobody is reminded.');
     expect(overview).not.toContain('An admin who does not vote, propose or comment here for');
   });
 });

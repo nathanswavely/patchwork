@@ -1097,7 +1097,7 @@
         },
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 94,
+          "line": 103,
           "kind": "js-string",
           "raw": "Elected council",
           "quote": "'"
@@ -19340,26 +19340,19 @@
       }
     },
     {
-      "id": "3da6ef17c5c2",
-      "text": "Your admin seat in",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
+      "id": "d47c05d80486",
+      "text": "A reminder about your admin role in",
+      "words": 7,
+      "tier": "helper",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 314,
+          "line": 320,
           "kind": "go-string",
-          "raw": "Your admin seat in ",
-          "quote": "\""
-        },
-        {
-          "file": "internal/notifications/inactivity.go",
-          "line": 355,
-          "kind": "go-string",
-          "raw": "Your admin seat in ",
+          "raw": "A reminder about your admin role in ",
           "quote": "\""
         }
       ]
@@ -19375,7 +19368,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 315,
+          "line": 321,
           "kind": "go-string",
           "raw": "You have not voted, proposed, or commented here since this proposal was raised ",
           "quote": "\""
@@ -19383,25 +19376,58 @@
       ]
     },
     {
-      "id": "6c225e8e59f6",
-      "text": "The seat was vacant for inactivity. You are still a member and can take part again at any time.",
-      "words": 19,
+      "id": "4f8ed40f138f",
+      "text": "It ended for inactivity. You stay on as a member and can take part again at any time.",
+      "words": 18,
       "tier": "prose",
-      "status": "human",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 356,
+          "line": 361,
           "kind": "go-string",
-          "raw": "The seat was vacant for inactivity. You are still a member and can take part again at any time.",
+          "raw": "It ended for inactivity. You stay on as a member and can take part again at any time.",
           "quote": "\""
         }
-      ],
-      "authorship": {
-        "kind": "claimed"
-      }
+      ]
+    },
+    {
+      "id": "061b96cf5dd1",
+      "text": "It ended for inactivity, and your seat on the council is open. You stay on as a member and can take part again at any time.",
+      "words": 26,
+      "tier": "prose",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 363,
+          "kind": "go-string",
+          "raw": "It ended for inactivity, and your seat on the council is open. You stay on as a member and can take part again at any time.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "2a1d181a8507",
+      "text": "Your admin role in",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 368,
+          "kind": "go-string",
+          "raw": "Your admin role in ",
+          "quote": "\""
+        }
+      ]
     },
     {
       "id": "e75c35e32249",
@@ -19414,7 +19440,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 408,
+          "line": 421,
           "kind": "go-string",
           "raw": "This patch records its leadership decisions elsewhere, so Patchwork has appointed nobody. When the community decides who runs it, an admin records that decision here.",
           "quote": "\""
@@ -19422,19 +19448,19 @@
       ]
     },
     {
-      "id": "d765dda34658",
-      "text": "Its seats were vacated for inactivity, and this patch decides its leadership elsewhere, so Patchwork appointed nobody.",
+      "id": "c216987c8f61",
+      "text": "Every admin's role ended for inactivity, and this patch decides its leadership elsewhere, so Patchwork appointed nobody.",
       "words": 17,
       "tier": "prose",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "The succession churn fix (docs/adr/102, F-082..F-085). Left as drafted; listed for a later voice review.",
+      "note": null,
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 410,
+          "line": 423,
           "kind": "go-string",
-          "raw": "Its seats were vacated for inactivity, and this patch decides its leadership elsewhere, so Patchwork appointed nobody.",
+          "raw": "Every admin's role ended for inactivity, and this patch decides its leadership elsewhere, so Patchwork appointed nobody.",
           "quote": "\""
         }
       ]
@@ -19450,7 +19476,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 436,
+          "line": 449,
           "kind": "go-string",
           "raw": "Every seat was vacated for inactivity, so this patch has no admins. It elects its council, and that election is now due: it opens shortly, and any member of this patch may stand.",
           "quote": "\""
@@ -19468,7 +19494,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 440,
+          "line": 453,
           "kind": "go-string",
           "raw": "Every seat was vacated for inactivity, so this patch has no admins. It elects its council, and no election can be scheduled — its seats carry no term end. An instance admin has been told.",
           "quote": "\""
@@ -19486,7 +19512,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 442,
+          "line": 455,
           "kind": "go-string",
           "raw": "Its seats were vacated for inactivity. It elects its council and no election can be scheduled, so nothing will refill it on its own.",
           "quote": "\""
@@ -19494,37 +19520,37 @@
       ]
     },
     {
-      "id": "f20adceb0986",
-      "text": "Its admin seats were vacated for inactivity, so this patch has no admins. Here a new admin is nominated by an admin and ratified by the members, so an instance admin has been told.",
-      "words": 34,
+      "id": "61421e110d0b",
+      "text": "Every admin's role ended for inactivity, so this patch has no admins. Here a new admin is nominated by an admin and ratified by the members, so an instance admin has been told.",
+      "words": 33,
       "tier": "prose",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "The succession churn fix (docs/adr/102, F-082..F-085). Left as drafted; listed for a later voice review.",
+      "note": null,
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 449,
+          "line": 462,
           "kind": "go-string",
-          "raw": "Its admin seats were vacated for inactivity, so this patch has no admins. Here a new admin is nominated by an admin and ratified by the members, so an instance admin has been told.",
+          "raw": "Every admin's role ended for inactivity, so this patch has no admins. Here a new admin is nominated by an admin and ratified by the members, so an instance admin has been told.",
           "quote": "\""
         }
       ]
     },
     {
-      "id": "abda62b80440",
-      "text": "Its admin seats were vacated for inactivity. Here admins are nominated by an admin and ratified by the members, so with none left nobody can start one.",
-      "words": 27,
+      "id": "33875e2c90af",
+      "text": "Every admin's role ended for inactivity. Here admins are nominated by an admin and ratified by the members, so with none left nobody can start one.",
+      "words": 26,
       "tier": "prose",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "The succession churn fix (docs/adr/102, F-082..F-085). Left as drafted; listed for a later voice review.",
+      "note": null,
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 451,
+          "line": 464,
           "kind": "go-string",
-          "raw": "Its admin seats were vacated for inactivity. Here admins are nominated by an admin and ratified by the members, so with none left nobody can start one.",
+          "raw": "Every admin's role ended for inactivity. Here admins are nominated by an admin and ratified by the members, so with none left nobody can start one.",
           "quote": "\""
         }
       ]
@@ -19540,7 +19566,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 544,
+          "line": 557,
           "kind": "go-string",
           "raw": "You now run ",
           "quote": "\""
@@ -19548,130 +19574,127 @@
       ]
     },
     {
-      "id": "2dc677adfd03",
-      "text": "Its admin seat was vacated for inactivity, and you were named as the successor. You can hand the patch on, or step down, from Settings.",
+      "id": "02e3cae93f72",
+      "text": "Its last admin's role ended for inactivity, and you were named as the successor. You can hand the patch on, or step down, from Settings.",
       "words": 25,
       "tier": "prose",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "The succession churn fix (docs/adr/102, F-082..F-085). Left as drafted; listed for a later voice review.",
-      "occurrences": [
-        {
-          "file": "internal/notifications/inactivity.go",
-          "line": 545,
-          "kind": "go-string",
-          "raw": "Its admin seat was vacated for inactivity, and you were named as the successor. You can hand the patch on, or step down, from Settings.",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "04565f26ee0b",
-      "text": "Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy asks an instance admin to step in, and one has been told.",
-      "words": 28,
-      "tier": "prose",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "The succession churn fix (docs/adr/102, F-082..F-085). Left as drafted; listed for a later voice review.",
-      "occurrences": [
-        {
-          "file": "internal/notifications/inactivity.go",
-          "line": 560,
-          "kind": "go-string",
-          "raw": "Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy asks an instance admin to step in, and one has been told.",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "a8cc599999d1",
-      "text": "Its last admin seat was vacated for inactivity, and its succession policy asks an instance admin to step in.",
-      "words": 19,
-      "tier": "prose",
-      "status": "human",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 562,
+          "line": 558,
           "kind": "go-string",
-          "raw": "Its last admin seat was vacated for inactivity, and its succession policy asks an instance admin to step in.",
+          "raw": "Its last admin's role ended for inactivity, and you were named as the successor. You can hand the patch on, or step down, from Settings.",
           "quote": "\""
         }
-      ],
-      "authorship": {
-        "kind": "claimed"
-      }
+      ]
     },
     {
-      "id": "2b739849a20e",
-      "text": "Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy is to stop rather than hand the patch to somebody else, so nobody has been appointed.",
+      "id": "4188b20bbb25",
+      "text": "Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks an instance admin to step in, and one has been told.",
+      "words": 28,
+      "tier": "prose",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 573,
+          "kind": "go-string",
+          "raw": "Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks an instance admin to step in, and one has been told.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "df65326ce057",
+      "text": "Every admin's role ended for inactivity, and its succession policy asks an instance admin to step in.",
+      "words": 17,
+      "tier": "prose",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 575,
+          "kind": "go-string",
+          "raw": "Every admin's role ended for inactivity, and its succession policy asks an instance admin to step in.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "d7e568005f68",
+      "text": "Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy is to stop rather than hand the patch to somebody else, so nobody has been appointed.",
       "words": 32,
       "tier": "prose",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "The succession churn fix (docs/adr/102, F-082..F-085). Left as drafted; listed for a later voice review.",
+      "note": null,
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 567,
+          "line": 580,
           "kind": "go-string",
-          "raw": "Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy is to stop rather than hand the patch to somebody else, so nobody has been appointed.",
+          "raw": "Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy is to stop rather than hand the patch to somebody else, so nobody has been appointed.",
           "quote": "\""
         }
       ]
     },
     {
-      "id": "6bf8af9b0fb5",
-      "text": "Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and they have been asked.",
+      "id": "0020b4719252",
+      "text": "Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and they have been asked.",
       "words": 29,
       "tier": "prose",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "Agent-written for F-085 (governance simulation): an interim admin is asked first.",
+      "note": null,
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 578,
+          "line": 591,
           "kind": "go-string",
-          "raw": "Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and they have been asked.",
+          "raw": "Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and they have been asked.",
           "quote": "\""
         }
       ]
     },
     {
-      "id": "934d3dccd9cd",
-      "text": "Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy hands the patch to its longest-standing active members, and nobody here has taken part recently enough to be one. An instance admin has been told.",
+      "id": "d222dc605995",
+      "text": "Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and nobody here has taken part recently enough to be asked. An instance admin has been told.",
       "words": 41,
       "tier": "prose",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "The succession churn fix (docs/adr/102, F-082..F-085). Left as drafted; listed for a later voice review.",
+      "note": null,
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 582,
+          "line": 595,
           "kind": "go-string",
-          "raw": "Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy hands the patch to its longest-standing active members, and nobody here has taken part recently enough to be one. An instance admin has been told.",
+          "raw": "Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and nobody here has taken part recently enough to be asked. An instance admin has been told.",
           "quote": "\""
         }
       ]
     },
     {
-      "id": "2c4ebca5bd25",
-      "text": "Its last admin seat was vacated for inactivity, and nobody in the patch has taken part recently enough to be made an interim admin.",
-      "words": 24,
+      "id": "217e1b42cac2",
+      "text": "Every admin's role ended for inactivity, and nobody in the patch has taken part recently enough to be asked to step in.",
+      "words": 22,
       "tier": "prose",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "The succession churn fix (docs/adr/102, F-082..F-085). Left as drafted; listed for a later voice review.",
+      "note": null,
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 584,
+          "line": 597,
           "kind": "go-string",
-          "raw": "Its last admin seat was vacated for inactivity, and nobody in the patch has taken part recently enough to be made an interim admin.",
+          "raw": "Every admin's role ended for inactivity, and nobody in the patch has taken part recently enough to be asked to step in.",
           "quote": "\""
         }
       ]
@@ -20127,11 +20150,11 @@
       ]
     },
     {
-      "id": "c8cfa03426fa",
-      "text": "Your admin seat is inactive",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
+      "id": "558805eb2711",
+      "text": "A reminder about your admin role",
+      "words": 6,
+      "tier": "helper",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -20139,7 +20162,7 @@
           "file": "internal/notifications/types.go",
           "line": 341,
           "kind": "go-string",
-          "raw": "Your admin seat is inactive",
+          "raw": "A reminder about your admin role",
           "quote": "\""
         }
       ]
@@ -28159,7 +28182,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 438,
+          "line": 442,
           "kind": "js-string",
           "raw": "Elected Council",
           "quote": "'"
@@ -28177,7 +28200,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 466,
+          "line": 470,
           "kind": "markup",
           "raw": "Failed to load governance overview.",
           "quote": null
@@ -28195,7 +28218,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 480,
+          "line": 484,
           "kind": "markup",
           "raw": "{overview.needs_vote} proposal{overview.needs_vote > 1 ? 's' : ''} need{overview.needs_vote === 1 ? 's' : ''} your vote",
           "quote": null
@@ -28216,7 +28239,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 499,
+          "line": 503,
           "kind": "markup",
           "raw": "Nominations are open for {election.seats} seat{election.seats === 1 ? '' : 's'}",
           "quote": null
@@ -28234,7 +28257,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 506,
+          "line": 510,
           "kind": "markup",
           "raw": "Closing {formatDay(election.nominations_close_at)}.",
           "quote": null
@@ -28252,7 +28275,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 518,
+          "line": 522,
           "kind": "markup",
           "raw": "How decisions are made",
           "quote": null
@@ -28270,7 +28293,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 527,
+          "line": 531,
           "kind": "markup",
           "raw": "Proposals are decided where this patch meets: {venuePlace} They stay open here for discussion, and adoption is recorded on the charter.",
           "quote": null
@@ -28288,7 +28311,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 529,
+          "line": 533,
           "kind": "markup",
           "raw": "Proposals are decided outside Patchwork. They stay open here for discussion, and adoption is recorded on the charter.",
           "quote": null
@@ -28310,7 +28333,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 537,
+          "line": 541,
           "kind": "markup",
           "raw": "An admin changes these rules directly.",
           "quote": null
@@ -28328,7 +28351,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 561,
+          "line": 565,
           "kind": "markup",
           "raw": "Leadership: {leadershipLabel(rules?.leadership_model)}",
           "quote": null
@@ -28346,7 +28369,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 579,
+          "line": 583,
           "kind": "markup",
           "raw": "This patch does not list its admins publicly.",
           "quote": null
@@ -28364,7 +28387,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 604,
+          "line": 608,
           "kind": "markup",
           "raw": "Member since {formatDate(admin.joined_at)}",
           "quote": null
@@ -28382,7 +28405,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 625,
+          "line": 629,
           "kind": "markup",
           "raw": "This council has no seats yet. Until a seat exists there is nothing to elect and nothing to nominate anyone into.",
           "quote": null
@@ -28400,7 +28423,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 627,
+          "line": 631,
           "kind": "markup",
           "raw": "{seats.length} seat{seats.length === 1 ? '' : 's'} on the council,\n              {vacantSeats.length === 0\n                ? 'all held'\n                : `${seats.length - vacantSeats.length} held and ${vacantSeats.length} vacant`}.",
           "quote": null
@@ -28418,7 +28441,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 645,
+          "line": 649,
           "kind": "markup",
           "raw": "Vacant",
           "quote": null
@@ -28436,7 +28459,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 645,
+          "line": 649,
           "kind": "markup",
           "raw": "Held",
           "quote": null
@@ -28454,7 +28477,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 672,
+          "line": 676,
           "kind": "attr:aria-label",
           "raw": "Term end",
           "quote": "\""
@@ -28472,7 +28495,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 723,
+          "line": 727,
           "kind": "markup",
           "raw": "Add a seat",
           "quote": null
@@ -28490,7 +28513,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 725,
+          "line": 729,
           "kind": "markup",
           "raw": "Adding a seat does not make anybody an admin. The community fills it.",
           "quote": null
@@ -28508,7 +28531,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 729,
+          "line": 733,
           "kind": "markup",
           "raw": "A seat's term end is this patch's election calendar. A vacant seat takes any future date; a held one can only be brought\n              forward, because pushing it back would extend a term nobody voted for. A term ending takes nobody's seat away: the\n              holder serves until a successor is elected.",
           "quote": null
@@ -28516,19 +28539,19 @@
       ]
     },
     {
-      "id": "1d1670c6dc77",
-      "text": "{' '}Inactivity is the only thing that empties a held seat early, and it is the warning in the bell rather than anything on this calendar.",
+      "id": "5fde5232816c",
+      "text": "{' '}Inactivity is the only thing that empties a held seat early, and it is the reminder in the bell rather than anything on this calendar.",
       "words": 25,
       "tier": "prose",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "The other half of the same fix: the page names the one mechanism that does take a seat, and says where its warning arrives, so the two texts stop reading as a contradiction. Rendered only where the patch runs the rule.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 731,
+          "line": 735,
           "kind": "markup",
-          "raw": "{' '}Inactivity is the only thing that empties a held\n              seat early, and it is the warning in the bell rather than anything on this calendar.",
+          "raw": "{' '}Inactivity is the only thing that empties a held\n              seat early, and it is the reminder in the bell rather than anything on this calendar.",
           "quote": null
         }
       ]
@@ -28544,7 +28567,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 749,
+          "line": 753,
           "kind": "markup",
           "raw": "This council's term ended {formatDay(nextTermEnd)}. It serves until a successor is elected.",
           "quote": null
@@ -28562,7 +28585,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 751,
+          "line": 755,
           "kind": "markup",
           "raw": "Next seat comes up {formatDay(nextTermEnd)}.",
           "quote": null
@@ -28580,7 +28603,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 762,
+          "line": 766,
           "kind": "markup",
           "raw": "A ballot is open for {election.seats} seat{election.seats === 1 ? '' : 's'}.",
           "quote": null
@@ -28598,7 +28621,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 777,
+          "line": 781,
           "kind": "markup",
           "raw": "Admins are chosen where this patch meets: {venuePlace} Who the community put in place\n            is recorded below. Minutes and other decisions go in",
           "quote": null
@@ -28616,7 +28639,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 781,
+          "line": 785,
           "kind": "markup",
           "raw": "Admins are chosen at the same meetings. Who the community put in place\n            is recorded below. Minutes and other decisions go in",
           "quote": null
@@ -28634,7 +28657,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 785,
+          "line": 789,
           "kind": "markup",
           "raw": "Admins are chosen outside Patchwork. Who the community put in place\n            is recorded below. Minutes and other decisions go in",
           "quote": null
@@ -28652,7 +28675,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 801,
+          "line": 805,
           "kind": "markup",
           "raw": "Successor:",
           "quote": null
@@ -28670,7 +28693,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 801,
+          "line": 805,
           "kind": "markup",
           "raw": ". If the current admin steps away, the patch passes to them.",
           "quote": null
@@ -28692,7 +28715,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 804,
+          "line": 808,
           "kind": "markup",
           "raw": "No successor named.",
           "quote": null
@@ -28710,7 +28733,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 810,
+          "line": 814,
           "kind": "markup",
           "raw": "Nobody",
           "quote": null
@@ -28728,7 +28751,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 824,
+          "line": 828,
           "kind": "markup",
           "raw": "Naming a successor is also what lets you leave a patch you run alone.",
           "quote": null
@@ -28746,7 +28769,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 843,
+          "line": 847,
           "kind": "markup",
           "raw": "Proposals are members-only",
           "quote": null
@@ -28764,7 +28787,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 850,
+          "line": 854,
           "kind": "markup",
           "raw": "{overview.member_count} member{overview.member_count !== 1 ? 's' : ''}",
           "quote": null
@@ -29134,19 +29157,19 @@
       ]
     },
     {
-      "id": "aef85eee3da1",
-      "text": "This patch has had no admins since its seats were vacated for inactivity, and its succession policy asks its longest-standing active members. Nothing changes unless you accept.",
+      "id": "0f403ef2784e",
+      "text": "This patch has had no admins since every admin's role ended for inactivity, and its succession policy asks its longest-standing active members. Nothing changes unless you accept.",
       "words": 27,
       "tier": "prose",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "Agent-written for F-085 (governance simulation): an interim admin is asked first.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/components/InterimOffer.svelte",
           "line": 52,
           "kind": "markup",
-          "raw": "This patch has had no admins since its seats were vacated for inactivity,\n      and its succession policy asks its longest-standing active members.\n      Nothing changes unless you accept.",
+          "raw": "This patch has had no admins since every admin's role ended for inactivity,\n      and its succession policy asks its longest-standing active members.\n      Nothing changes unless you accept.",
           "quote": null
         }
       ]
@@ -34417,7 +34440,7 @@
         },
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 182,
+          "line": 191,
           "kind": "js-string",
           "raw": "Where admins are chosen",
           "quote": "'"
@@ -34534,7 +34557,7 @@
         },
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 132,
+          "line": 141,
           "kind": "js-string",
           "raw": "Where proposals are decided",
           "quote": "'"
@@ -35368,7 +35391,7 @@
         },
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 147,
+          "line": 156,
           "kind": "js-string",
           "raw": "Quorum",
           "quote": "'",
@@ -39953,7 +39976,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 56,
+          "line": 65,
           "kind": "js-string",
           "raw": "Longest-tenured members step in",
           "quote": "'"
@@ -39961,25 +39984,22 @@
       ]
     },
     {
-      "id": "2eb32acd501b",
-      "text": "The longest-standing members with recent activity become interim admins. If there's no one with activity, the seat will remain vacant.",
-      "words": 20,
+      "id": "32211a273e48",
+      "text": "Members who have taken part recently are asked to step in, longest-standing first. Each who accepts becomes an admin. If nobody accepts, an instance admin is told.",
+      "words": 27,
       "tier": "prose",
-      "status": "human",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 57,
+          "line": 66,
           "kind": "js-string",
-          "raw": "The longest-standing members with recent activity become interim admins. If there\\'s no one with activity, the seat will remain vacant.",
+          "raw": "Members who have taken part recently are asked to step in, longest-standing first. Each who accepts becomes an admin. If nobody accepts, an instance admin is told.",
           "quote": "'"
         }
-      ],
-      "authorship": {
-        "kind": "claimed"
-      }
+      ]
     },
     {
       "id": "fc5d6641e893",
@@ -39992,7 +40012,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 58,
+          "line": 67,
           "kind": "js-string",
           "raw": "nomination",
           "quote": "'",
@@ -40011,7 +40031,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 58,
+          "line": 67,
           "kind": "js-string",
           "raw": "Nomination",
           "quote": "'",
@@ -40020,25 +40040,22 @@
       ]
     },
     {
-      "id": "04c73c9d0fb0",
-      "text": "Admins name their successors. If none remain, the longest-standing members with recent activity step in.",
-      "words": 15,
-      "tier": "helper",
-      "status": "human",
+      "id": "c3a9366fd17d",
+      "text": "On a meritocratic patch, an instance admin is told, since only an admin can nominate. On a maintainer patch, members who have taken part recently are asked to step in, and if nobody accepts, an instance admin is told.",
+      "words": 39,
+      "tier": "prose",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 59,
+          "line": 68,
           "kind": "js-string",
-          "raw": "Admins name their successors. If none remain, the longest-standing members with recent activity step in.",
+          "raw": "On a meritocratic patch, an instance admin is told, since only an admin can nominate. On a maintainer patch, members who have taken part recently are asked to step in, and if nobody accepts, an instance admin is told.",
           "quote": "'"
         }
-      ],
-      "authorship": {
-        "kind": "claimed"
-      }
+      ]
     },
     {
       "id": "4b9e99d2bd5e",
@@ -40051,7 +40068,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 60,
+          "line": 69,
           "kind": "js-string",
           "raw": "election",
           "quote": "'",
@@ -40070,7 +40087,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 60,
+          "line": 69,
           "kind": "js-string",
           "raw": "Election",
           "quote": "'",
@@ -40079,25 +40096,22 @@
       ]
     },
     {
-      "id": "e74ca0cb90b3",
-      "text": "Members elect the next admins. Until then, the longest-standing members with recent activity step in, and if there are none, the seats stay empty until the election.",
-      "words": 27,
+      "id": "a9ab38c4ac01",
+      "text": "On an elected patch, the election opens shortly and any member may stand. On a maintainer patch, members who have taken part recently are asked to step in, and if nobody accepts, an instance admin is told.",
+      "words": 37,
       "tier": "prose",
-      "status": "human",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 61,
+          "line": 70,
           "kind": "js-string",
-          "raw": "Members elect the next admins. Until then, the longest-standing members with recent activity step in, and if there are none, the seats stay empty until the election.",
+          "raw": "On an elected patch, the election opens shortly and any member may stand. On a maintainer patch, members who have taken part recently are asked to step in, and if nobody accepts, an instance admin is told.",
           "quote": "'"
         }
-      ],
-      "authorship": {
-        "kind": "claimed"
-      }
+      ]
     },
     {
       "id": "35694277f81e",
@@ -40110,7 +40124,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 62,
+          "line": 71,
           "kind": "js-string",
           "raw": "Instance admin intervenes",
           "quote": "'"
@@ -40135,7 +40149,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 63,
+          "line": 72,
           "kind": "js-string",
           "raw": "An instance admin is notified and decides who runs the patch.",
           "quote": "'"
@@ -40153,7 +40167,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 64,
+          "line": 73,
           "kind": "js-string",
           "raw": "Patch freezes",
           "quote": "'"
@@ -40178,7 +40192,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 64,
+          "line": 73,
           "kind": "js-string",
           "raw": "freeze",
           "quote": "'",
@@ -40197,7 +40211,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 65,
+          "line": 74,
           "kind": "js-string",
           "raw": "Nobody is promoted; the patch keeps running with no admin.",
           "quote": "'"
@@ -40215,7 +40229,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 69,
+          "line": 78,
           "kind": "js-string",
           "raw": "Immediate",
           "quote": "'",
@@ -40234,7 +40248,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 70,
+          "line": 79,
           "kind": "js-string",
           "raw": "7 days",
           "quote": "'",
@@ -40253,7 +40267,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 71,
+          "line": 80,
           "kind": "js-string",
           "raw": "30 days",
           "quote": "'",
@@ -40272,7 +40286,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 72,
+          "line": 81,
           "kind": "js-string",
           "raw": "90 days",
           "quote": "'",
@@ -40291,7 +40305,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 79,
+          "line": 88,
           "kind": "js-string",
           "raw": "An admin decides every proposal. An admin can still put one to an advisory vote first, and the result comes back to them.",
           "quote": "'"
@@ -40309,7 +40323,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 80,
+          "line": 89,
           "kind": "js-string",
           "raw": "More approvals than rejections carries a proposal.",
           "quote": "'"
@@ -40327,7 +40341,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 81,
+          "line": 90,
           "kind": "js-string",
           "raw": "Two thirds of the ballots cast must approve.",
           "quote": "'"
@@ -40345,7 +40359,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 82,
+          "line": 91,
           "kind": "js-string",
           "raw": "One reject defeats a proposal, however many approve it.",
           "quote": "'"
@@ -40363,7 +40377,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 86,
+          "line": 95,
           "kind": "js-string",
           "raw": "open",
           "quote": "'",
@@ -40390,7 +40404,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 86,
+          "line": 95,
           "kind": "js-string",
           "raw": "Open",
           "quote": "'",
@@ -40417,7 +40431,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 87,
+          "line": 96,
           "kind": "js-string",
           "raw": "Approval required",
           "quote": "'"
@@ -40449,7 +40463,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 88,
+          "line": 97,
           "kind": "js-string",
           "raw": "Invite only",
           "quote": "'"
@@ -40481,7 +40495,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 92,
+          "line": 101,
           "kind": "js-string",
           "raw": "One maintainer",
           "quote": "'"
@@ -40499,7 +40513,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 93,
+          "line": 102,
           "kind": "js-string",
           "raw": "Admins nominate, members ratify",
           "quote": "'"
@@ -40517,7 +40531,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 98,
+          "line": 107,
           "kind": "js-string",
           "raw": "Here, in Patchwork",
           "quote": "'"
@@ -40535,7 +40549,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 99,
+          "line": 108,
           "kind": "js-string",
           "raw": "Somewhere else, and recorded here",
           "quote": "'"
@@ -40553,7 +40567,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 138,
+          "line": 147,
           "kind": "js-string",
           "raw": "Where this patch meets",
           "quote": "'"
@@ -40578,14 +40592,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 142,
+          "line": 151,
           "kind": "js-string",
           "raw": "How a proposal carries",
           "quote": "'"
         },
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 243,
+          "line": 252,
           "kind": "js-string",
           "raw": "How a proposal carries",
           "quote": "'"
@@ -40603,7 +40617,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 150,
+          "line": 159,
           "kind": "js-string",
           "raw": "None. Any number of votes counts.",
           "quote": "'"
@@ -40621,14 +40635,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 159,
+          "line": 168,
           "kind": "js-string",
           "raw": "How long a vote stays open",
           "quote": "'"
         },
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 245,
+          "line": 254,
           "kind": "js-string",
           "raw": "How long a vote stays open",
           "quote": "'"
@@ -40646,21 +40660,21 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 164,
+          "line": 173,
           "kind": "js-string",
           "raw": "Before a new member may vote",
           "quote": "'"
         },
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 246,
+          "line": 255,
           "kind": "js-string",
           "raw": "Before a new member may vote",
           "quote": "'"
         },
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 267,
+          "line": 276,
           "kind": "js-string",
           "raw": "Before a new member may vote",
           "quote": "'"
@@ -40678,14 +40692,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 165,
+          "line": 174,
           "kind": "js-string",
           "raw": "Straight away",
           "quote": "'"
         },
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 268,
+          "line": 277,
           "kind": "js-string",
           "raw": "Straight away",
           "quote": "'"
@@ -40703,14 +40717,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 168,
+          "line": 177,
           "kind": "js-string",
           "raw": "Somebody a proposal is about",
           "quote": "'"
         },
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 247,
+          "line": 256,
           "kind": "js-string",
           "raw": "Somebody a proposal is about",
           "quote": "'"
@@ -40728,7 +40742,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 169,
+          "line": 178,
           "kind": "js-string",
           "raw": "Does not vote on it",
           "quote": "'"
@@ -40746,7 +40760,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 169,
+          "line": 178,
           "kind": "js-string",
           "raw": "Votes like anyone else",
           "quote": "'"
@@ -40764,14 +40778,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 172,
+          "line": 181,
           "kind": "js-string",
           "raw": "To amend a charter",
           "quote": "'"
         },
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 248,
+          "line": 257,
           "kind": "js-string",
           "raw": "To amend a charter",
           "quote": "'"
@@ -40789,14 +40803,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 176,
+          "line": 185,
           "kind": "js-string",
           "raw": "An amendment that carries",
           "quote": "'"
         },
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 249,
+          "line": 258,
           "kind": "js-string",
           "raw": "An amendment that carries",
           "quote": "'"
@@ -40814,7 +40828,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 177,
+          "line": 186,
           "kind": "js-string",
           "raw": "Takes effect at once",
           "quote": "'"
@@ -40832,7 +40846,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 177,
+          "line": 186,
           "kind": "js-string",
           "raw": "Waits for an admin to apply it",
           "quote": "'"
@@ -40850,7 +40864,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 187,
+          "line": 196,
           "kind": "js-string",
           "raw": "How admins are made",
           "quote": "'"
@@ -40868,7 +40882,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 191,
+          "line": 200,
           "kind": "js-string",
           "raw": "How long a term runs",
           "quote": "'"
@@ -40886,7 +40900,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 194,
+          "line": 203,
           "kind": "js-string",
           "raw": "How long an election takes nominations",
           "quote": "'"
@@ -40904,7 +40918,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 211,
+          "line": 220,
           "kind": "js-string",
           "raw": "An admin who stops taking part",
           "quote": "'"
@@ -40912,19 +40926,19 @@
       ]
     },
     {
-      "id": "c3235e08d92b",
-      "text": "If the last admin seat empties",
-      "words": 6,
-      "tier": "helper",
-      "status": "ai-fine",
+      "id": "0d2b338f3d84",
+      "text": "If no admin is left",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "A label on the read-only Rules page (F-117), naming one setting in the words somebody would ask about it in. The option values beside these come from the shared vocabulary the change form also reads, so the two surfaces cannot call one setting two things.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 216,
+          "line": 225,
           "kind": "js-string",
-          "raw": "If the last admin seat empties",
+          "raw": "If no admin is left",
           "quote": "'"
         }
       ]
@@ -40940,7 +40954,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 233,
+          "line": 242,
           "kind": "js-string",
           "raw": "What a follower can see",
           "quote": "'"
@@ -40958,7 +40972,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/governanceRules.js",
-          "line": 234,
+          "line": 243,
           "kind": "js-string",
           "raw": "Nothing beyond the patch page",
           "quote": "'"
@@ -58530,19 +58544,19 @@
       ]
     },
     {
-      "id": "9f50f781a363",
-      "text": "Their seat was vacated: they had taken no part in governance here for the patch’s inactivity period.",
+      "id": "f068b1718c02",
+      "text": "Their admin role ended: they had taken no part in governance here for the patch’s inactivity period.",
       "words": 17,
       "tier": "prose",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "The sentence a founder came back for twice. Says both halves of her question, when and why, and names the rule rather than a number, because the inactivity period is per patch.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/GovernanceRecord.svelte",
           "line": 136,
           "kind": "js-string",
-          "raw": "Their seat was vacated: they had taken no part in governance here for the patch’s inactivity period.",
+          "raw": "Their admin role ended: they had taken no part in governance here for the patch’s inactivity period.",
           "quote": "'"
         }
       ]
@@ -79909,6 +79923,388 @@
           "kind": "go-string",
           "raw": "You have not taken part in governance here for ",
           "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "3da6ef17c5c2",
+      "text": "Your admin seat in",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 314,
+          "kind": "go-string",
+          "raw": "Your admin seat in ",
+          "quote": "\""
+        },
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 355,
+          "kind": "go-string",
+          "raw": "Your admin seat in ",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "6c225e8e59f6",
+      "text": "The seat was vacant for inactivity. You are still a member and can take part again at any time.",
+      "words": 19,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 356,
+          "kind": "go-string",
+          "raw": "The seat was vacant for inactivity. You are still a member and can take part again at any time.",
+          "quote": "\""
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "d765dda34658",
+      "text": "Its seats were vacated for inactivity, and this patch decides its leadership elsewhere, so Patchwork appointed nobody.",
+      "words": 17,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "The succession churn fix (docs/adr/102, F-082..F-085). Left as drafted; listed for a later voice review.",
+      "occurrences": [
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 410,
+          "kind": "go-string",
+          "raw": "Its seats were vacated for inactivity, and this patch decides its leadership elsewhere, so Patchwork appointed nobody.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "f20adceb0986",
+      "text": "Its admin seats were vacated for inactivity, so this patch has no admins. Here a new admin is nominated by an admin and ratified by the members, so an instance admin has been told.",
+      "words": 34,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "The succession churn fix (docs/adr/102, F-082..F-085). Left as drafted; listed for a later voice review.",
+      "occurrences": [
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 449,
+          "kind": "go-string",
+          "raw": "Its admin seats were vacated for inactivity, so this patch has no admins. Here a new admin is nominated by an admin and ratified by the members, so an instance admin has been told.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "abda62b80440",
+      "text": "Its admin seats were vacated for inactivity. Here admins are nominated by an admin and ratified by the members, so with none left nobody can start one.",
+      "words": 27,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "The succession churn fix (docs/adr/102, F-082..F-085). Left as drafted; listed for a later voice review.",
+      "occurrences": [
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 451,
+          "kind": "go-string",
+          "raw": "Its admin seats were vacated for inactivity. Here admins are nominated by an admin and ratified by the members, so with none left nobody can start one.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "2dc677adfd03",
+      "text": "Its admin seat was vacated for inactivity, and you were named as the successor. You can hand the patch on, or step down, from Settings.",
+      "words": 25,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "The succession churn fix (docs/adr/102, F-082..F-085). Left as drafted; listed for a later voice review.",
+      "occurrences": [
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 545,
+          "kind": "go-string",
+          "raw": "Its admin seat was vacated for inactivity, and you were named as the successor. You can hand the patch on, or step down, from Settings.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "04565f26ee0b",
+      "text": "Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy asks an instance admin to step in, and one has been told.",
+      "words": 28,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "The succession churn fix (docs/adr/102, F-082..F-085). Left as drafted; listed for a later voice review.",
+      "occurrences": [
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 560,
+          "kind": "go-string",
+          "raw": "Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy asks an instance admin to step in, and one has been told.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "a8cc599999d1",
+      "text": "Its last admin seat was vacated for inactivity, and its succession policy asks an instance admin to step in.",
+      "words": 19,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 562,
+          "kind": "go-string",
+          "raw": "Its last admin seat was vacated for inactivity, and its succession policy asks an instance admin to step in.",
+          "quote": "\""
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "2b739849a20e",
+      "text": "Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy is to stop rather than hand the patch to somebody else, so nobody has been appointed.",
+      "words": 32,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "The succession churn fix (docs/adr/102, F-082..F-085). Left as drafted; listed for a later voice review.",
+      "occurrences": [
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 567,
+          "kind": "go-string",
+          "raw": "Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy is to stop rather than hand the patch to somebody else, so nobody has been appointed.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "6bf8af9b0fb5",
+      "text": "Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and they have been asked.",
+      "words": 29,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Agent-written for F-085 (governance simulation): an interim admin is asked first.",
+      "occurrences": [
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 578,
+          "kind": "go-string",
+          "raw": "Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and they have been asked.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "934d3dccd9cd",
+      "text": "Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy hands the patch to its longest-standing active members, and nobody here has taken part recently enough to be one. An instance admin has been told.",
+      "words": 41,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "The succession churn fix (docs/adr/102, F-082..F-085). Left as drafted; listed for a later voice review.",
+      "occurrences": [
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 582,
+          "kind": "go-string",
+          "raw": "Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy hands the patch to its longest-standing active members, and nobody here has taken part recently enough to be one. An instance admin has been told.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "2c4ebca5bd25",
+      "text": "Its last admin seat was vacated for inactivity, and nobody in the patch has taken part recently enough to be made an interim admin.",
+      "words": 24,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "The succession churn fix (docs/adr/102, F-082..F-085). Left as drafted; listed for a later voice review.",
+      "occurrences": [
+        {
+          "file": "internal/notifications/inactivity.go",
+          "line": 584,
+          "kind": "go-string",
+          "raw": "Its last admin seat was vacated for inactivity, and nobody in the patch has taken part recently enough to be made an interim admin.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "c8cfa03426fa",
+      "text": "Your admin seat is inactive",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/types.go",
+          "line": 341,
+          "kind": "go-string",
+          "raw": "Your admin seat is inactive",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "1d1670c6dc77",
+      "text": "{' '}Inactivity is the only thing that empties a held seat early, and it is the warning in the bell rather than anything on this calendar.",
+      "words": 25,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "The other half of the same fix: the page names the one mechanism that does take a seat, and says where its warning arrives, so the two texts stop reading as a contradiction. Rendered only where the patch runs the rule.",
+      "occurrences": [
+        {
+          "file": "web/src/components/GovernanceOverview.svelte",
+          "line": 731,
+          "kind": "markup",
+          "raw": "{' '}Inactivity is the only thing that empties a held\n              seat early, and it is the warning in the bell rather than anything on this calendar.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "aef85eee3da1",
+      "text": "This patch has had no admins since its seats were vacated for inactivity, and its succession policy asks its longest-standing active members. Nothing changes unless you accept.",
+      "words": 27,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Agent-written for F-085 (governance simulation): an interim admin is asked first.",
+      "occurrences": [
+        {
+          "file": "web/src/components/InterimOffer.svelte",
+          "line": 52,
+          "kind": "markup",
+          "raw": "This patch has had no admins since its seats were vacated for inactivity,\n      and its succession policy asks its longest-standing active members.\n      Nothing changes unless you accept.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "2eb32acd501b",
+      "text": "The longest-standing members with recent activity become interim admins. If there's no one with activity, the seat will remain vacant.",
+      "words": 20,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/governanceRules.js",
+          "line": 57,
+          "kind": "js-string",
+          "raw": "The longest-standing members with recent activity become interim admins. If there\\'s no one with activity, the seat will remain vacant.",
+          "quote": "'"
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "04c73c9d0fb0",
+      "text": "Admins name their successors. If none remain, the longest-standing members with recent activity step in.",
+      "words": 15,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/governanceRules.js",
+          "line": 59,
+          "kind": "js-string",
+          "raw": "Admins name their successors. If none remain, the longest-standing members with recent activity step in.",
+          "quote": "'"
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "e74ca0cb90b3",
+      "text": "Members elect the next admins. Until then, the longest-standing members with recent activity step in, and if there are none, the seats stay empty until the election.",
+      "words": 27,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/governanceRules.js",
+          "line": 61,
+          "kind": "js-string",
+          "raw": "Members elect the next admins. Until then, the longest-standing members with recent activity step in, and if there are none, the seats stay empty until the election.",
+          "quote": "'"
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "c3235e08d92b",
+      "text": "If the last admin seat empties",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "A label on the read-only Rules page (F-117), naming one setting in the words somebody would ask about it in. The option values beside these come from the shared vocabulary the change form also reads, so the two surfaces cannot call one setting two things.",
+      "occurrences": [
+        {
+          "file": "web/src/lib/governanceRules.js",
+          "line": 216,
+          "kind": "js-string",
+          "raw": "If the last admin seat empties",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "9f50f781a363",
+      "text": "Their seat was vacated: they had taken no part in governance here for the patch’s inactivity period.",
+      "words": 17,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "The sentence a founder came back for twice. Says both halves of her question, when and why, and names the rule rather than a number, because the inactivity period is per patch.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/GovernanceRecord.svelte",
+          "line": 136,
+          "kind": "js-string",
+          "raw": "Their seat was vacated: they had taken no part in governance here for the patch’s inactivity period.",
+          "quote": "'"
         }
       ]
     }

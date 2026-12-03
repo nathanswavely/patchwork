@@ -36,13 +36,22 @@ export const VOTING_PERIOD_OPTIONS = [
   { value: 336, label: '2 weeks' },
 ];
 
-// What happens when inactivity empties the last admin seat
+// What happens when inactivity ends the last admin's role
 // (internal/notifications/inactivity.go). The Collaborative and Formal
 // templates store 'nomination' and 'election' here; the select used to know
 // neither, so it rendered with nothing chosen and a save would have quietly
 // rewritten the patch's policy. The sweep runs the longest-tenure rule for
 // both today, and each hint says so rather than promising a mechanic the
 // patch does not run.
+//
+// The policy is read only on a maintainer patch (fillEmptyCouncil in
+// internal/notifications/inactivity.go): an elected council brings its
+// election forward and a meritocratic patch tells an instance admin. On a
+// maintainer patch a named successor goes first, then members who have taken
+// part recently are asked, never appointed
+// (docs/adr/2026-10-19-an-interim-admin-is-asked-first.md), and when nobody
+// is left to ask, an instance admin is told (passInterimOn). The two hints
+// whose templates are elected and meritocratic say what those patches do.
 //
 // "The three longest-standing members step in" was wrong twice over after
 // docs/adr/102. Interim promotion needs presence as well as tenure, and
@@ -54,11 +63,11 @@ export const VOTING_PERIOD_OPTIONS = [
 // allowed for that.
 export const SUCCESSION_OPTIONS = [
   { value: 'longest_tenure', label: 'Longest-tenured members step in',
-    hint: 'The longest-standing members with recent activity become interim admins. If there\'s no one with activity, the seat will remain vacant.' },
+    hint: 'Members who have taken part recently are asked to step in, longest-standing first. Each who accepts becomes an admin. If nobody accepts, an instance admin is told.' },
   { value: 'nomination', label: 'Nomination',
-    hint: 'Admins name their successors. If none remain, the longest-standing members with recent activity step in.' },
+    hint: 'On a meritocratic patch, an instance admin is told, since only an admin can nominate. On a maintainer patch, members who have taken part recently are asked to step in, and if nobody accepts, an instance admin is told.' },
   { value: 'election', label: 'Election',
-    hint: 'Members elect the next admins. Until then, the longest-standing members with recent activity step in, and if there are none, the seats stay empty until the election.' },
+    hint: 'On an elected patch, the election opens shortly and any member may stand. On a maintainer patch, members who have taken part recently are asked to step in, and if nobody accepts, an instance admin is told.' },
   { value: 'instance_admin', label: 'Instance admin intervenes',
     hint: 'An instance admin is notified and decides who runs the patch.' },
   { value: 'freeze', label: 'Patch freezes',
@@ -209,11 +218,11 @@ export function readableRules(rules, followerPermissions = null) {
       // the ledger and reviewed.
       out.push({
         label: 'An admin who stops taking part',
-        value: `Warned ${days(rules.inactivity_days)} after a proposal they take no part in, seat declared vacant at ${days(rules.inactivity_days * 2)}`,
+        value: `Reminded ${days(rules.inactivity_days)} after a proposal they take no part in, admin role ends at ${days(rules.inactivity_days * 2)} and they stay on as a member`,
       });
     }
     out.push({
-      label: 'If the last admin seat empties',
+      label: 'If no admin is left',
       value: wordFor(SUCCESSION_OPTIONS, rules.succession_policy),
       hint: (SUCCESSION_OPTIONS.find((o) => o.value === rules.succession_policy) || {}).hint || '',
     });

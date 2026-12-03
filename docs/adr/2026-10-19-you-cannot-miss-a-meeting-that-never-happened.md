@@ -91,18 +91,27 @@ Standing as a candidate is left out on purpose. A candidacy row can be put
 there by somebody else (docs/adr/107), so it is no evidence that its subject
 was here.
 
-**The warning names the proposal and opens it.** The bell now reads "You have
+**The reminder names the proposal and opens it.** The bell now reads "You have
 not voted, proposed, or commented here since this proposal was raised N days
-ago: *title*. Take part in governance here to keep the seat; otherwise it is
-declared vacant in M days," and links to the proposal rather than to the
-governance hub. F-115's rule holds: it states the day, worked out from the
+ago: *title*. Take part in governance here to keep your admin role. Otherwise
+it ends in M days, and you stay on as a member," and links to the proposal
+rather than to the governance hub. F-115's rule holds: it states the day, worked out from the
 proposal's age rather than assumed. A patch that turns the rule on over an old
 proposal can find it well past the warning day, and saying "90 days" there
 would be wrong.
 
 The governance overview, the readable-rules list, and the Casual,
 Collaborative and Formal charter templates say the same thing: counted from a proposal,
-and a patch with no proposals warns nobody.
+and a patch with no proposals reminds nobody.
+
+**One vocabulary: reminded, then the admin role ends.** Every surface uses the
+templates' words. An inactive admin is "reminded", then "their admin role ends,
+and they stay on as a member". Not a seat, because a seat is a defined term
+(CONTEXT.md) that exists only where leadership is elected, and this rule runs
+on maintainer and meritocratic patches too. On an elected patch the person did
+hold a seat, so the notice that their role ended adds that the seat is open,
+and the Formal template keeps "the seat is declared vacant". Not "warned",
+which reads as a sanction for what is a nudge.
 
 ## Consequences
 
