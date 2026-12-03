@@ -6372,9 +6372,9 @@
       "text": "The {quilt_name} server connects to other servers for these reasons and no others:",
       "words": 13,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "AI-drafted in 7324e24 by another session; not yet reviewed by Nathan",
       "occurrences": [
         {
           "file": "internal/handler/ai_defaults.go",
@@ -6489,9 +6489,9 @@
       "text": "Yes. Patchwork's code was written with help from AI coding tools. A person decides the mission, the design, how governance works, and which features exist. AI tools propose changes, write code, and review it. Simulated community members, played by AI, test the governance features and report what confused them. Nothing ships unless a person chooses to ship it. All code, whoever wrote it, is in the open source repository for anyone to evaluate.",
       "words": 73,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "AI-drafted in 7324e24 by another session; not yet reviewed by Nathan",
       "occurrences": [
         {
           "file": "internal/handler/ai_defaults.go",

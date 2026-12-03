@@ -56,9 +56,7 @@ var outboundPackages = map[string][]string{
 func networkEntryPoints(t *testing.T, dir string) []string {
 	t.Helper()
 	fset := token.NewFileSet()
-	pkgs, err := parser.ParseDir(fset, dir, func(fi fs.FileInfo) bool {
-		return !strings.HasSuffix(fi.Name(), "_test.go")
-	}, 0)
+	entries, err := os.ReadDir(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,27 +81,34 @@ func networkEntryPoints(t *testing.T, dir string) []string {
 			return true
 		})
 	}
-	for _, pkg := range pkgs {
-		for path, f := range pkg.Files {
-			file, err := os.ReadFile(path)
-			if err != nil {
-				t.Fatal(err)
-			}
-			for _, dl := range f.Decls {
-				switch dl := dl.(type) {
-				case *ast.FuncDecl:
-					// A method is keyed by its name: a call reaches it as a
-					// selector, and the selector's Ident is that name.
-					add(dl.Name.Name, dl, file)
-					if dl.Recv == nil && dl.Name.IsExported() {
-						exported[dl.Name.Name] = true
-					}
-				case *ast.GenDecl:
-					for _, spec := range dl.Specs {
-						if vs, ok := spec.(*ast.ValueSpec); ok {
-							for _, n := range vs.Names {
-								add(n.Name, vs, file)
-							}
+	for _, e := range entries {
+		name := e.Name()
+		if e.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		path := filepath.Join(dir, name)
+		file, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f, err := parser.ParseFile(fset, path, file, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, dl := range f.Decls {
+			switch dl := dl.(type) {
+			case *ast.FuncDecl:
+				// A method is keyed by its name: a call reaches it as a
+				// selector, and the selector's Ident is that name.
+				add(dl.Name.Name, dl, file)
+				if dl.Recv == nil && dl.Name.IsExported() {
+					exported[dl.Name.Name] = true
+				}
+			case *ast.GenDecl:
+				for _, spec := range dl.Specs {
+					if vs, ok := spec.(*ast.ValueSpec); ok {
+						for _, n := range vs.Names {
+							add(n.Name, vs, file)
 						}
 					}
 				}
