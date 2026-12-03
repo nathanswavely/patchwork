@@ -2,6 +2,7 @@
   import { getContext } from 'svelte';
   import { api } from '../lib/api.js';
   import { docLabel } from '../lib/docLabel.js';
+  import { allMembers } from '../lib/patchMembers.js';
   import { getParams } from '../stores/router.svelte.js';
   import { isLoggedIn, getUser } from '../stores/auth.svelte.js';
   import Skeleton from '../components/Skeleton.svelte';
@@ -15,6 +16,8 @@
   import VoteSection from '../components/VoteSection.svelte';
   import ElectionPanel from '../components/ElectionPanel.svelte';
   import StickyVoteBar from '../components/StickyVoteBar.svelte';
+  import MadeWithAI from '../components/MadeWithAI.svelte';
+  import ReportButton from '../components/ReportButton.svelte';
   import { formatDay } from '../lib/datetime.js';
   const patch = getContext('patch');
   let patchIsAdmin = $derived(patch.value.isAdmin);
@@ -65,18 +68,22 @@
   let isRulesChange = $derived(
     proposal?.target_doc === 'governance-rules.json' || proposal?.target_doc === 'Governance Rules'
   );
-  // A record born applied under admin-decides rules — no vote ever happened,
-  // so the page shows an applied change, not a proposal (docs/adr/041).
+  // A record born applied — no vote and no waiting, so the page shows an
+  // applied change by its author, not a proposal (docs/adr/041).
   //
-  // This reads "no vote ever happened" off an empty voter list, which is only
-  // true while that list is the complete record. It is (docs/adr/044): the
-  // tally drops ballots that no longer count, the list never does. Should the
-  // list ever be filtered again, a proposal that was voted on and passed would
-  // claim here that it never was.
+  // Born applied is the test, not "in effect with no voters". A member's
+  // request the maintainer approved without asking anybody is in effect
+  // with no voters too (docs/adr/092), and reading it that way credited the
+  // change to its author: "Applied by" the member who asked. CreateProposal
+  // stamps a direct change's applied_at with its own created_at
+  // (settleApplied), so the two are equal exactly when nothing happened in
+  // between; an approval is stamped when the maintainer decides.
   // Never an election: a contest can settle on no ballots too, and the
   // calendar opened it rather than anybody applying it (F-137).
   let isDirectChange = $derived(
-    effectiveState === 'in_effect' && (proposal?.voters || []).length === 0 && !proposal?.election_phase
+    effectiveState === 'in_effect' &&
+      !!proposal?.applied_at &&
+      proposal.applied_at === proposal.created_at && !proposal?.election_phase
   );
   // The maintainer's patch (docs/adr/092): the server says whether this
   // proposal's tally is advice, and whether this viewer is the one who
@@ -86,9 +93,6 @@
   let hasBallots = $derived(
     (proposal?.approve_count || 0) + (proposal?.reject_count || 0) + (proposal?.abstain_count || 0) > 0
   );
-  // A sole voter on an advisory vote decides nothing early — the vote is
-  // not what decides — so the notice that says otherwise stays off.
-  let soleVoter = $derived(isVoting && canVote && !advisory && proposal?.eligible_voters === 1);
   // Where a tally is worth showing: any vote in progress, and any settled
   // proposal that was actually voted on. A request the maintainer decided
   // without asking anybody has no tally, and an empty one would read as a
@@ -170,29 +174,19 @@
     }
   }
 
-  // Paged, because the members endpoint is (docs/adr/095) and a picker that
-  // stops at twenty silently hides the twenty-first person from nomination.
-  // The page token goes back as `after`, the name parsePaginationParams
-  // reads. Sent as `cursor` it was ignored, every request returned page one,
-  // and the hundred-and-first member could not be nominated (#367).
+  // Every page, through allMembers, because the members endpoint is paged
+  // (docs/adr/095) and a picker that stops at twenty silently hides the
+  // twenty-first person from nomination. The page token goes back as
+  // `after`, the name parsePaginationParams reads. Sent as `cursor` it was
+  // ignored, every request returned page one, and the hundred-and-first
+  // member could not be nominated (#367).
   async function loadElectionMembers() {
     const slug = patch.value.slug;
     if (!slug) return;
-    const found = [];
-    let after = '';
     try {
-      for (let page = 0; page < 20; page++) {
-        const q = after ? `?limit=100&after=${encodeURIComponent(after)}` : '?limit=100';
-        const data = await api(`nodes/${slug}/members${q}`);
-        for (const m of data.items || []) {
-          // Anyone the server would accept as a candidate: an active member
-          // or admin of this patch. A follower is not on the ladder.
-          if (m.role === 'member' || m.role === 'admin') found.push(m);
-        }
-        after = data.next_cursor || '';
-        if (!after) break;
-      }
-      electionMembers = found;
+      // Anyone the server would accept as a candidate: an active member or
+      // admin of this patch. A follower is not on the ladder.
+      electionMembers = (await allMembers(slug)).filter((m) => m.role === 'member' || m.role === 'admin');
     } catch {
       // The picker is missing and nothing else is; standing still works.
       electionMembers = [];
@@ -281,7 +275,9 @@
     <div class="proposal-header">
       <h1>{proposal.title}</h1>
       <div class="proposal-meta">
-        {#if proposal.proposal_type && proposal.proposal_type !== 'other'}
+        {#if proposal.removal}
+          <span class="type-badge">{proposal.removal.kind === 'ban' ? 'ban' : 'removal'}</span>
+        {:else if proposal.proposal_type && proposal.proposal_type !== 'other'}
           <span class="type-badge">{proposal.proposal_type === 'amendment' ? 'Amendment' : proposal.proposal_type}</span>
         {/if}
         {#if proposal.target_doc}
@@ -299,6 +295,8 @@
           <span class="lt-muted">{isDirectChange ? 'Applied by' : 'Proposed by'} {proposal.author_name || 'unknown'}</span>
         {/if}
         <span class="lt-muted">{formatDay(proposal.created_at)}</span>
+        <MadeWithAI value={proposal.ai_use} />
+        <ReportButton entityType="proposal" entityId={proposal.id} entityName={proposal.title} />
       </div>
     </div>
 
@@ -320,6 +318,33 @@
     <div class="tab-content">
 
       {#if activeTab === 'overview'}
+        <!-- Who a nomination is about, and what passing it does (F-042).
+             The page named nobody: a member standing for a seat, or put
+             forward by an admin, was a title and an Approve button. -->
+        <!-- A removal is the other proposal about a person, and says what
+             it does instead (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md). -->
+        {#if proposal.removal && proposal.target_user_name}
+          <p class="nominee-line">
+            {#if proposal.removal.kind === 'ban'}
+              If this passes, {proposal.target_user_name} is banned from this patch{proposal.removal.ban_days ? ` for ${proposal.removal.ban_days} day${proposal.removal.ban_days === 1 ? '' : 's'}` : ''}, and can't join, follow or ask to join until the ban ends.
+            {:else}
+              If this passes, {proposal.target_user_name} is removed from this patch, and can come back the way anyone joins it.
+            {/if}
+            They don't vote on it.
+            {#if proposal.removal.interim_ban}
+              An admin banned them while the vote runs. If it doesn't pass, they are back as they were.
+            {/if}
+          </p>
+        {:else if proposal.proposal_type === 'membership' && proposal.target_user_id && proposal.target_user_name}
+          <p class="nominee-line">
+            {#if proposal.target_user_id === proposal.author_id}
+              {proposal.target_user_name} is standing for admin.
+            {:else}
+              {proposal.author_name || 'An admin'} nominated {proposal.target_user_name} for admin.
+            {/if}
+            If this passes, they become an admin.
+          </p>
+        {/if}
         <!-- Body / rationale -->
         {#if proposal.body}
           <section class="proposal-section">
@@ -383,9 +408,6 @@
         {#if !isElection && !isDirectChange && showsTally}
           <section class="proposal-section" bind:this={voteSectionEl}>
             <h2>{advisory ? 'Advisory vote' : 'Vote'}</h2>
-            {#if soleVoter}
-              <p class="sole-voter-note">You're the only eligible voter, so your vote decides this immediately.</p>
-            {/if}
             <VoteSection
               proposalId={proposal.id}
               approveCount={proposal.approve_count || 0}
@@ -398,6 +420,8 @@
               openedAt={proposal.created_at}
               userVote={proposal.my_vote}
               couldHaveVoted={proposal.could_have_voted === true}
+              closesOnTurnout={proposal.closes_on_turnout === true}
+              closingBallots={proposal.closing_ballots || []}
               votingEndsAt={proposal.voting_ends_at}
               showTimeLeft={false}
               state={effectiveState}
@@ -451,8 +475,11 @@
 <!-- Sticky vote bar — only on overview tab during voting, and never on an
      election: approve/reject on a slate is not a question anyone asked, and
      the bar posts to the ordinary vote endpoint, which would write a ballot
-     an election never counts (docs/adr/051). -->
-{#if proposal && !isElection && isVoting && canVote && activeTab === 'overview'}
+     an election never counts (docs/adr/051).
+     Nor where this viewer's ballot would close the vote: the bar shows only
+     once the panel has scrolled away, and the panel is where the warning is
+     (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md). -->
+{#if proposal && !isElection && isVoting && canVote && activeTab === 'overview' && !(proposal.closing_ballots?.length > 0)}
   <StickyVoteBar
     proposalId={proposal.id}
     approveCount={proposal.approve_count || 0}
@@ -558,6 +585,11 @@
     padding: 0.75rem 0;
   }
 
+  .nominee-line {
+    font-size: 0.92rem;
+    margin: 0.75rem 0 0;
+  }
+
   .proposal-section + .proposal-section {
     border-top: 1px solid var(--color-border);
     padding-top: 1.25rem;
@@ -570,12 +602,6 @@
     margin-bottom: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-  }
-
-  .sole-voter-note {
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-    margin-bottom: 0.75rem;
   }
 
   .ground-moved {

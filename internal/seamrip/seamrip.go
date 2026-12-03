@@ -98,13 +98,13 @@ func Tables() []Table {
 				c("suspended_at"), c("deleted_at"), c("created_at"), c("updated_at")),
 		},
 		{
-			File:    "tags.json",
-			Name:    "tags",
+			File: "tags.json",
+			Name: "tags",
 			// status and suggested_by travel: the review queue is instance
 			// state and the admin export is a custody transfer (docs/adr/114).
 			// Without status here every pending and rejected row would land on
 			// the fork as approved vocabulary.
-			Query:   `SELECT id, name, motif, status, suggested_by, decided_by, decided_at, created_at FROM tags`,
+			Query: `SELECT id, name, motif, status, suggested_by, decided_by, decided_at, created_at FROM tags`,
 			// status defaults to 'approved' so an archive written before
 			// docs/adr/114 imports as ordinary vocabulary, which is what it
 			// was. suggested_by and decided_by are user ids and so are
@@ -122,7 +122,7 @@ func Tables() []Table {
 				follower_permissions, governance_config, governance_setup_complete,
 				designated_successor_id, accept_event_suggestions,
 				submitted_by, submission_source, did, activated_at,
-				notice_posting, notice_replies_default, public_member_list, public_governance_record, moved_to, founded_at, created_at, updated_at
+				notice_posting, notice_replies_default, public_member_list, public_governance_record, moved_to, founded_at, nonprofit, ai_use, image_ai, ai_work, created_at, updated_at
 				FROM nodes WHERE removed_at IS NULL`,
 			Columns: cols(id("id"), id("owner_id"), c("name"), c("slug"),
 				c("description"), c("latitude"), c("longitude"),
@@ -201,6 +201,18 @@ func Tables() []Table {
 				// had deliberately kept. def() so archives written before the
 				// column import as NULL - "started with its row".
 				def("founded_at", nil),
+				// Whether the organisation says it is a nonprofit (#448). A
+				// fact about the community, so it travels; def() so archives
+				// written before the column import as 0, which is what every
+				// patch in them said.
+				def("nonprofit", 0),
+				// Whether AI made the description and the image, and whether
+				// the patch says its work relies on AI
+				// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md).
+				// The answer travels with its row; def() so archives written
+				// before the columns import as NULL, "not stated", which is
+				// what every row in them said.
+				def("ai_use", nil), def("image_ai", nil), def("ai_work", nil),
 				c("created_at"), c("updated_at")),
 		},
 		{
@@ -212,7 +224,8 @@ func Tables() []Table {
 		{
 			File: "memberships.json",
 			Name: "memberships",
-			Query: `SELECT id, user_id, node_id, role, status, visible, share_contact, joined_at, role_since
+			Query: `SELECT id, user_id, node_id, role, status, visible, share_contact, joined_at, role_since,
+				invited_by, requested_at, invited_at, banned_until
 				FROM memberships`,
 			// `visible` is the member's own switch (docs/adr/006), and it
 			// defaults to 1. Leaving it behind meant a fork re-exposed every
@@ -231,9 +244,31 @@ func Tables() []Table {
 			// promoted admin vacatable on sight. NULL on archives older than
 			// the column, which reads as "measure from joining" — the same
 			// answer those archives already carried.
+			// `invited_by` travels with the invitation it describes (F-044):
+			// an invited row travels, and arriving without its inviter would
+			// leave the person asking "invited by whom" on the fork. Remapped
+			// like any person, and the member view's closure over user
+			// references carries the inviter as a stub. It is set only while
+			// an invitation is open, so it names nothing on any other row.
+			// `requested_at` travels because a follower's open request lives
+			// in it (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md):
+			// left behind, a follower who had asked would arrive on the fork
+			// following and no longer asking, and the fork's admins would
+			// never see the request. NULL on archives older than the column,
+			// where every request was a 'pending' row and still reads as one.
+			// `invited_at` travels for the same reason, one verb over
+			// (docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md): a
+			// follower's open invitation lives in it, and without it they
+			// would arrive on the fork following and no longer invited. NULL
+			// on older archives, where every invitation was an 'invited' row.
 			Columns: cols(id("id"), id("user_id"), id("node_id"), c("role"),
 				c("status"), def("visible", 1), def("share_contact", 0), c("joined_at"),
-				def("role_since", nil)),
+				def("role_since", nil), Column{Name: "invited_by", Remap: true, Default: nil},
+				def("requested_at", nil), def("invited_at", nil),
+				// When a ban ends (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+				// Left behind, a ban with an end would arrive on the fork as
+				// a ban with none.
+				def("banned_until", nil)),
 		},
 		{
 			// The contact card in the shape docs/adr/083 gives it: an ordered
@@ -364,7 +399,7 @@ func Tables() []Table {
 			Name: "events",
 			Query: `SELECT id, node_id, created_by, title, description, location,
 				latitude, longitude, starts_at, ends_at, timezone, recurrence, visibility,
-				image_url, image_alt, event_url,
+				image_url, image_alt, event_url, ai_use, image_ai,
 				source_id, source_uid, source_occurrence,
 				created_at, updated_at FROM events
 				WHERE removed_at IS NULL AND status = 'active'`,
@@ -380,6 +415,9 @@ func Tables() []Table {
 				// else's URL, like the flyer above — the fork keeps pointing
 				// at the venue's listing, which is still the venue's.
 				def("event_url", ""),
+				// The author's AI answers travel with the event, as with a
+				// patch's above.
+				def("ai_use", nil), def("image_ai", nil),
 				id("source_id"), c("source_uid"), def("source_occurrence", ""),
 				c("created_at"), c("updated_at")),
 		},
@@ -434,7 +472,7 @@ func Tables() []Table {
 				proposal_type, duration_hours, voting_ends_at, voting_terms,
 				target_doc, target_user_id, seats_contested, nominations_close_at,
 				proposed_title, proposed_body, applied_at, applied_by, declined_by,
-				created_at, updated_at FROM proposals`,
+				ai_use, removal, ban_days, interim_ban, created_at, updated_at FROM proposals`,
 			Columns: cols(id("id"), id("node_id"), id("author_id"), c("title"),
 				c("body"), c("status"), c("state"), c("proposal_type"),
 				c("duration_hours"), c("voting_ends_at"),
@@ -460,7 +498,16 @@ func Tables() []Table {
 				// Who declined a proposal on an admin-decides patch
 				// (docs/adr/092, migration 067). Remapped like applied_by;
 				// NULL wherever the electorate decided.
-				id("declined_by"), c("created_at"), c("updated_at")),
+				id("declined_by"),
+				// Whether AI made the proposed text; NULL in older archives.
+				def("ai_use", nil),
+				// What makes a removal a removal rather than a nomination
+				// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+				// Left behind, an open removal vote would arrive on the fork
+				// as a nomination of the same person, and carrying it would
+				// promote them.
+				def("removal", nil), def("ban_days", nil), def("interim_ban", 0),
+				c("created_at"), c("updated_at")),
 		},
 		{
 			// The council's chairs (docs/adr/051). A seat outlives its holder,
@@ -495,11 +542,18 @@ func Tables() []Table {
 			// account of how its leadership was chosen.
 			File: "attestations.json",
 			Name: "attestations",
+			//
+			// A record struck as entered in error travels struck: crossing a
+			// line out is part of the book, and a fork that received the
+			// struck record as live would hand the admin role back to the
+			// duplicate or the mistake (F-078). struck_by is remapped like
+			// recorded_by and is NULL from archives older than the column.
 			Query: `SELECT id, node_id, kind, decided_at, term_ends_at, summary,
-				recorded_by, created_at, supersedes_id FROM attestations`,
+				recorded_by, created_at, supersedes_id, struck_at, struck_by FROM attestations`,
 			Columns: cols(id("id"), id("node_id"), c("kind"), c("decided_at"),
 				c("term_ends_at"), c("summary"), id("recorded_by"), c("created_at"),
-				id("supersedes_id")),
+				id("supersedes_id"), def("struck_at", nil),
+				Column{Name: "struck_by", Remap: true, Default: nil}),
 		},
 		{
 			// What a meeting adopted, and the text it adopted (docs/adr/053).
@@ -521,13 +575,14 @@ func Tables() []Table {
 		{
 			File: "attestation_names.json",
 			Name: "attestation_names",
-			Query: `SELECT id, attestation_id, user_id, display_name, position
+			Query: `SELECT id, attestation_id, user_id, display_name, position, effect
 				FROM attestation_names`,
 			// user_id is nullable and remapped: an unrealized name has none,
 			// and a realized one must point at the imported person rather than
-			// a stranger with the old instance's id.
+			// a stranger with the old instance's id. `effect` defaults to
+			// 'seated', which is what every name meant before the column.
 			Columns: cols(id("id"), id("attestation_id"), id("user_id"),
-				c("display_name"), c("position")),
+				c("display_name"), c("position"), def("effect", "seated")),
 		},
 		{
 			File:  "votes.json",
@@ -610,10 +665,10 @@ func Tables() []Table {
 			File: "notices.json",
 			Name: "notices",
 			Query: `SELECT id, node_id, author_id, title, body, image_url, image_alt,
-				replies_open, members_told, created_at, updated_at FROM notices`,
+				replies_open, members_told, ai_use, created_at, updated_at FROM notices`,
 			Columns: cols(id("id"), id("node_id"), id("author_id"), c("title"), c("body"),
 				def("image_url", ""), def("image_alt", ""), def("replies_open", 1),
-				def("members_told", 0), c("created_at"), c("updated_at")),
+				def("members_told", 0), def("ai_use", nil), c("created_at"), c("updated_at")),
 		},
 		{
 			File: "notice_replies.json",

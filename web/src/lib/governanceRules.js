@@ -54,11 +54,11 @@ export const VOTING_PERIOD_OPTIONS = [
 // allowed for that.
 export const SUCCESSION_OPTIONS = [
   { value: 'longest_tenure', label: 'Longest-tenured members step in',
-    hint: 'The longest-standing members who have taken part recently become interim admins. If nobody has, nobody steps in.' },
+    hint: 'The longest-standing members with recent activity become interim admins. If there\'s no one with activity, the seat will remain vacant.' },
   { value: 'nomination', label: 'Nomination',
-    hint: 'Admins name their successors. If none are left to, the longest-standing members who have taken part recently step in.' },
+    hint: 'Admins name their successors. If none remain, the longest-standing members with recent activity step in.' },
   { value: 'election', label: 'Election',
-    hint: 'Members elect the next admins. Until then the longest-standing members who have taken part recently step in, and if nobody has the seats stay empty until the election.' },
+    hint: 'Members elect the next admins. Until then, the longest-standing members with recent activity step in, and if there are none, the seats stay empty until the election.' },
   { value: 'instance_admin', label: 'Instance admin intervenes',
     hint: 'An instance admin is notified and decides who runs the patch.' },
   { value: 'freeze', label: 'Patch freezes',
@@ -132,6 +132,11 @@ export function readableRules(rules, followerPermissions = null) {
     label: 'Where proposals are decided',
     value: VENUE_LABELS[rules.proposal_venue || 'patchwork'],
   });
+  // Where the meeting is, when the patch has said (F-034). Only beside a
+  // venue that is elsewhere, which is the only place it means anything.
+  if ((decidesElsewhere || leadsElsewhere) && (rules.venue_note || '').trim()) {
+    out.push({ label: 'Where this patch meets', value: rules.venue_note.trim() });
+  }
   if (!decidesElsewhere) {
     out.push({
       label: 'How a proposal carries',

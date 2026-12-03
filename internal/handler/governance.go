@@ -100,6 +100,39 @@ func canReadPatchDocs(db *database.DB, r *http.Request, nodeID string) bool {
 	return fp.Charters
 }
 
+// patchDocReadableSQL is the read rule for one charter as a boolean
+// expression — `visibility = 'public'` or canReadPatchDocs — for a listing
+// that joins the viewer's own active membership row (memberAlias) to the
+// patch (nodeAlias) beside the governance_docs row (docAlias). The activity
+// feed spans every patch the viewer has a relationship with, so it cannot ask
+// the per-node Go helper, and before this it asked nothing: a follower's feed
+// listed the title of every members-only charter (issue #398).
+//
+// Published is readable by everyone. The members-only shelf is the room's,
+// plus a follower whose patch grants `follower_permissions.charters`
+// (docs/adr/116, off unless granted). As with governanceRecordReadableSQL
+// there is no instance-admin branch: the feed is about the viewer's own
+// relationships, and narrowing it is the safe direction (docs/adr/115).
+func patchDocReadableSQL(memberAlias, docAlias, nodeAlias string) string {
+	return `(` + docAlias + `.visibility = 'public'
+		OR ` + memberAlias + `.role IN ('member','admin')
+		OR (` + memberAlias + `.role = 'follower' AND ` + followerChartersAllowedSQL(nodeAlias) + `))`
+}
+
+// followerChartersAllowedSQL renders `follower_permissions.charters` as a
+// boolean over the nodes row aliased `alias`, with canReadPatchDocs's
+// defaults rather than its neighbours': absent means **not** granted, because
+// canReadPatchDocs unmarshals "{}" into a zero struct, and malformed means
+// not granted too. That is the opposite of followerEventsAllowedSQL, and it
+// is deliberate — this is the one follower key that gates a read of
+// something withheld (docs/adr/050, docs/adr/116), so a blob nobody can read
+// must not open the shelf.
+func followerChartersAllowedSQL(alias string) string {
+	return `CASE WHEN json_valid(COALESCE(` + alias + `.follower_permissions, '')) ` +
+		`THEN COALESCE(json_extract(` + alias + `.follower_permissions, '$.charters'), 0) ` +
+		`ELSE 0 END = 1`
+}
+
 // GovernanceRepoNodeID resolves a patch slug for the git transport
 // (internal/governance/http.go), and refuses anybody who is not in the patch.
 //
@@ -227,7 +260,20 @@ func CreateGovernanceDoc(db *database.DB) http.HandlerFunc {
 		// changes with them, in #286, and not on its own. Distinct from the
 		// proposal verbs (apply, decide), whose bypass docs/adr/092 removed
 		// because a patch's *decision* was never the steward's to make.
-		if user.Role != "admin" && !userHasNodeRole(db, user.ID, nodeID, "admin") {
+		//
+		// And, on a patch that decides outside Patchwork, any active member
+		// (docs/adr/2026-11-11-a-member-can-file-the-minutes.md). Its minutes
+		// are taken by whoever keeps them, and that is often not an admin: a
+		// coalition's secretary looked everywhere for the "here" its page said
+		// the minutes were posted to, and was the one person in the room who
+		// could not write them (F-057). Filing a document changes nobody's
+		// role and no rule, so it is not the kind of act docs/adr/017 gates.
+		// Publishing is: a member's document is born members-only and an
+		// admin decides whether the whole internet reads it.
+		adminReach := user.Role == "admin" || userHasNodeRole(db, user.ID, nodeID, "admin")
+		memberFiling := !adminReach &&
+			userHasNodeRole(db, user.ID, nodeID, "member") && meetsElsewhere(db, nodeID)
+		if !adminReach && !memberFiling {
 			http.Error(w, `{"error":"admin access required"}`, http.StatusForbidden)
 			return
 		}
@@ -252,6 +298,10 @@ func CreateGovernanceDoc(db *database.DB) http.HandlerFunc {
 		}
 		if !validDocVisibility(req.Visibility) {
 			http.Error(w, `{"error":"visibility must be public or members"}`, http.StatusBadRequest)
+			return
+		}
+		if memberFiling && req.Visibility != "members" {
+			http.Error(w, `{"error":"a member's document starts members only: publishing it is an admin's decision"}`, http.StatusForbidden)
 			return
 		}
 		// A new charter can't take the lining's identity: title→filename is
@@ -321,7 +371,11 @@ func ListGovernanceDocs(db *database.DB) http.HandlerFunc {
 		if !readsAll {
 			query += ` AND visibility = 'public'`
 		}
-		query += ` ORDER BY created_at ASC`
+		// rowid breaks ties: a new patch's lining and its template's
+		// documents are written in one burst, often inside one millisecond,
+		// and the order they were written in is the order a template lists
+		// them in.
+		query += ` ORDER BY created_at ASC, rowid ASC`
 
 		rows, err := db.Query(query, nodeID)
 		if err != nil {
@@ -439,10 +493,22 @@ func UpdateGovernanceDoc(db *database.DB) http.HandlerFunc {
 			Title      *string `json:"title"`
 			Body       *string `json:"body"`
 			Visibility *string `json:"visibility"`
+			// Whether AI made this revision's text
+			// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md). A
+			// charter's revisions live in git, so the answer is written as
+			// an AI-Use trailer on the commit rather than a column, and the
+			// history view reads it back. Asked only of a body edit.
+			AIUse *string `json:"ai_use"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
 			return
+		}
+		if req.Body != nil {
+			if msg := checkAIAnswer(db, "ai_use", req.AIUse); msg != "" {
+				writeJSONError(w, http.StatusBadRequest, msg)
+				return
+			}
 		}
 		if req.Title == nil && req.Body == nil && req.Visibility == nil {
 			http.Error(w, `{"error":"title, body, or visibility is required"}`, http.StatusBadRequest)
@@ -520,7 +586,7 @@ func UpdateGovernanceDoc(db *database.DB) http.HandlerFunc {
 			author, authorEmail := commitIdentity(user)
 			if _, gitErr := governance.DirectEdit(dataDir, nodeID, governanceFilename(newTitle),
 				newBody, author, authorEmail,
-				"Update "+newTitle+" (v"+strconv.Itoa(newVersion)+")"); gitErr != nil {
+				governance.WithAIUseTrailer("Update "+newTitle+" (v"+strconv.Itoa(newVersion)+")", aiAnswerValue(req.AIUse))); gitErr != nil {
 				log.Printf("governance: git mirror of doc %s failed: %v", docID, gitErr)
 			}
 		}
@@ -708,6 +774,7 @@ func GetGovernanceRules(db *database.DB) http.HandlerFunc {
 			LeadershipModel:     gc.LeadershipModel,
 			LeadershipVenue:     gc.LeadershipVenue,
 			ProposalVenue:       gc.ProposalVenue,
+			VenueNote:           gc.VenueNote,
 			NominationDays:      gc.NominationDays,
 			SuccessionMethod:    gc.SuccessionMethod,
 			SuccessionPolicy:    gc.SuccessionPolicy,

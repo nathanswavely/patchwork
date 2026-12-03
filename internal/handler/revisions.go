@@ -19,6 +19,12 @@ func ListRevisions(db *database.DB) http.HandlerFunc {
 		// target charter's visibility (docs/adr/036).
 		var revNodeID, revTargetDoc string
 		db.QueryRow("SELECT node_id, COALESCE(target_doc,'') FROM proposals WHERE id = ?", proposalID).Scan(&revNodeID, &revTargetDoc)
+		// A proposal's earlier drafts are the proposal, so they answer to its
+		// read gate: the record's setting, and the room for a removal.
+		if revNodeID == "" || !canReadProposal(db, r, revNodeID, proposalID) {
+			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
+			return
+		}
 		docTextHidden := revNodeID != "" && hiddenDocRedactor(db, r, revNodeID)(revTargetDoc)
 
 		rows, err := db.Query(
@@ -111,6 +117,14 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 		if req.ChangeNote == "" {
 			http.Error(w, `{"error":"change_note is required"}`, http.StatusBadRequest)
 			return
+		}
+		// The same check a rules proposal meets when it is created: a
+		// revision is the other way its text is written.
+		if req.ProposedBody != nil && (targetDoc == rulesFilename || targetDoc == "Governance Rules") {
+			if msg := venueNoteProblem(*req.ProposedBody); msg != "" {
+				writeJSONError(w, http.StatusBadRequest, msg)
+				return
+			}
 		}
 
 		// Get current max revision number.

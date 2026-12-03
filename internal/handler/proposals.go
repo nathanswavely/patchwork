@@ -102,7 +102,7 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 		status := r.URL.Query().Get("status")
 
 		query := `SELECT p.id, p.node_id, p.author_id, p.title, p.body, p.status, COALESCE(p.state,''), p.proposal_type, p.duration_hours, p.voting_ends_at, p.created_at, p.updated_at,
-			COALESCE(p.target_doc,''), COALESCE(p.proposed_branch,''), COALESCE(p.proposed_body,''), COALESCE(p.proposed_title,''), COALESCE(p.git_sha,''),
+			COALESCE(p.target_doc,''), COALESCE(p.proposed_branch,''), COALESCE(p.proposed_body,''), COALESCE(p.proposed_title,''), COALESCE(p.git_sha,''), p.ai_use,
 			` + displayNameExpr("u") + ` as author_name,
 			(SELECT COUNT(*) FROM votes v JOIN memberships m ON m.user_id = v.user_id AND m.node_id = p.node_id
 				WHERE v.proposal_id = p.id AND v.value = 'approve' AND ` + countedBallot + `) as approve_count,
@@ -111,7 +111,8 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 			(SELECT COUNT(*) FROM votes v JOIN memberships m ON m.user_id = v.user_id AND m.node_id = p.node_id
 				WHERE v.proposal_id = p.id AND v.value = 'abstain' AND ` + countedBallot + `) as abstain_count,
 			COALESCE(p.applied_at, p.updated_at) AS decided_at,
-			COALESCE(p.seats_contested,0), COALESCE(p.nominations_close_at,'')
+			COALESCE(p.seats_contested,0), COALESCE(p.nominations_close_at,''),
+			COALESCE(p.removal,'')
 			FROM proposals p
 			LEFT JOIN users u ON u.id = p.author_id
 			WHERE p.node_id = ?`
@@ -139,6 +140,18 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 		default:
 			filter = " AND p.status = ?"
 			filterArgs = append(filterArgs, status)
+		}
+		// A removal is the room's even where the record is public
+		// (canReadProposal), so outside the room it is neither listed nor
+		// counted.
+		if !viewerIsInPatchRoom(db, r, nodeID) {
+			filter += " AND p.removal IS NULL"
+		}
+		// A search is part of the filter, so `total` counts the matches and
+		// the finder's question gets the same answer the list would.
+		if search := searchParam(r); search != "" {
+			filter += " AND p.title LIKE ?" + likeEscape
+			filterArgs = append(filterArgs, containsPattern(search))
 		}
 		query += filter
 		args = append(args, filterArgs...)
@@ -190,6 +203,9 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 			// applied anything (F-137, docs/adr/109).
 			SeatsContested int    `json:"seats_contested"`
 			ElectionPhase  string `json:"election_phase,omitempty"`
+			// "remove" or "ban" on a removal proposal, so a list can say
+			// what one is without opening it.
+			Removal string `json:"removal,omitempty"`
 		}
 
 		docHidden := hiddenDocRedactor(db, r, nodeID)
@@ -198,7 +214,7 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 		for rows.Next() {
 			var p proposalItem
 			var decidedAt, nominationsCloseAt string
-			if err := rows.Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.State, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.TargetDoc, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.GitSHA, &p.AuthorName, &p.ApproveCount, &p.RejectCount, &p.AbstainCount, &decidedAt, &p.SeatsContested, &nominationsCloseAt); err != nil {
+			if err := rows.Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.State, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.TargetDoc, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.GitSHA, &p.AIUse, &p.AuthorName, &p.ApproveCount, &p.RejectCount, &p.AbstainCount, &decidedAt, &p.SeatsContested, &nominationsCloseAt, &p.Removal); err != nil {
 				continue
 			}
 			p.ElectionPhase = electionPhase(p.SeatsContested, nominationsCloseAt, p.Status)
@@ -272,12 +288,12 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 		// patch they cannot vote in.
 		//
 		// No `user.Role == "admin"` bypass either. Instance admins keep one for
-		// commenting, which is speech, and for stewardship — withdrawing,
-		// applying, moderating. Proposing is neither: once it became a member
-		// act, an instance admin holding no role here proposing in a patch's
-		// governance was instance authority reaching into a per-patch choice,
-		// which CONTEXT.md ("Instance admin") and ADR 026 both refuse. Wanting
-		// a voice in a patch is what joining is for (docs/adr/044).
+		// commenting, which is speech (docs/adr/115 names it as an exception).
+		// Proposing is not speech: once it became a member act, an instance
+		// admin holding no role here proposing in a patch's governance was
+		// instance authority reaching into a per-patch choice, which
+		// CONTEXT.md ("Instance admin") and ADR 026 both refuse. Wanting a
+		// voice in a patch is what joining is for (docs/adr/044).
 		if !mayPropose(db, user.ID, nodeID) {
 			http.Error(w, `{"error":"must be member of node"}`, http.StatusForbidden)
 			return
@@ -300,6 +316,14 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 			// everywhere else: on a voting patch every proposal is put to a
 			// vote, and there is nothing for the flag to choose.
 			PutToVote bool `json:"put_to_vote"`
+			// Whether AI made the proposed text, an amendment's included
+			// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md).
+			AIUse *string `json:"ai_use"`
+			// A removal proposal's own fields: whether it removes or bans,
+			// for how long a ban lasts, and whether an admin bans the person
+			// at once while the vote runs
+			// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+			removalRequest
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
@@ -307,6 +331,10 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 		}
 		if req.Title == "" {
 			http.Error(w, `{"error":"title is required"}`, http.StatusBadRequest)
+			return
+		}
+		if msg := checkAIAnswer(db, "ai_use", req.AIUse); msg != "" {
+			writeJSONError(w, http.StatusBadRequest, msg)
 			return
 		}
 
@@ -322,7 +350,27 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 		// A proposal about a person is a nomination, and carries conditions an
 		// ordinary proposal does not (docs/adr/051). Validated before anything
 		// is written, so a refused nomination leaves no record behind.
-		if req.TargetUserID != "" {
+		//
+		// A removal is the other proposal about a person, the same shape
+		// pointed the other way (migration 047 named the column for both).
+		// It is told apart by `removal`, and validated as what it is: a
+		// nomination's conditions are about who may be made an admin, which
+		// says nothing about who may be asked to leave.
+		isRemoval := req.Removal != ""
+		if !isRemoval && (req.BanDays != 0 || req.InterimBan) {
+			http.Error(w, `{"error":"ban_days and interim_ban belong to a removal proposal"}`, http.StatusBadRequest)
+			return
+		}
+		if isRemoval {
+			if req.ProposalType != "membership" || req.TargetUserID == "" {
+				http.Error(w, `{"error":"a removal is a membership proposal naming the person it is about"}`, http.StatusBadRequest)
+				return
+			}
+			if msg, status := validateRemoval(db, nodeID, user.ID, req.TargetUserID, req.removalRequest); msg != "" {
+				writeJSONError(w, status, msg)
+				return
+			}
+		} else if req.TargetUserID != "" {
 			if req.ProposalType != "membership" {
 				http.Error(w, `{"error":"a proposal about a person must be of type membership"}`, http.StatusBadRequest)
 				return
@@ -361,6 +409,18 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 				req.DurationHours = 72
 			}
 		}
+		// Somebody is out of the room while an interim ban's vote runs, so
+		// the vote is short, whatever the patch's usual window or the
+		// request asked for.
+		if req.InterimBan {
+			req.DurationHours = interimVoteHours
+		}
+		// The subject of a removal never votes on it, and its terms say so
+		// (removalVotingTerms).
+		termsJSON := gcJSON
+		if isRemoval {
+			termsJSON = removalVotingTerms(gcJSON, req.InterimBan)
+		}
 
 		// Where the patch decides its proposals (docs/adr/053). Elsewhere
 		// removes the ballot and keeps the discussion: a proposal can still be
@@ -379,6 +439,12 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 		if decidedElsewhere && isRulesDoc && !isNodeAdmin {
 			http.Error(w, `{"error":"this patch decides at meetings, and the governance rules are not something a meeting adopts. Ask an admin to apply the change directly (docs/adr/053)."}`, http.StatusConflict)
 			return
+		}
+		if isRulesDoc {
+			if msg := venueNoteProblem(req.ProposedBody); msg != "" {
+				writeJSONError(w, http.StatusBadRequest, msg)
+				return
+			}
 		}
 
 		id := auth.NewUUIDv7()
@@ -399,6 +465,10 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 			if commitMsg == "" {
 				commitMsg = fmt.Sprintf("Proposed amendment: %s", req.Title)
 			}
+			// The proposed text's AI answer rides on its commit as well as on
+			// the proposal, so the charter's history says it once the
+			// amendment lands (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md).
+			commitMsg = governance.WithAIUseTrailer(commitMsg, aiAnswerValue(req.AIUse))
 			authorName, authorEmail := commitIdentity(user)
 			sha, branchErr := governance.CreateBranch(governance.GetDataDir(), nodeID, branchName, req.TargetDoc, req.ProposedBody, authorName, authorEmail, commitMsg)
 			if branchErr != nil {
@@ -472,8 +542,9 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 		// could have changed it — the terms in force at the moment voting
 		// opens. From here the node's rules may move; this vote's may not.
 		_, err := db.Exec(
-			`INSERT INTO proposals (id, node_id, author_id, title, body, status, proposal_type, duration_hours, voting_ends_at, created_at, updated_at, ap_id, target_doc, proposed_branch, proposed_body, proposed_title, git_sha, base_sha, state, voting_terms, target_user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			id, nodeID, user.ID, req.Title, req.Body, "open", req.ProposalType, req.DurationHours, votingEnds, createdAt, createdAt, apID, req.TargetDoc, branchName, req.ProposedBody, req.ProposedTitle, gitSHA, baseSHA, initialState, gcJSON, nullIfEmpty(req.TargetUserID),
+			`INSERT INTO proposals (id, node_id, author_id, title, body, status, proposal_type, duration_hours, voting_ends_at, created_at, updated_at, ap_id, target_doc, proposed_branch, proposed_body, proposed_title, git_sha, base_sha, state, voting_terms, target_user_id, ai_use, removal, ban_days, interim_ban) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			id, nodeID, user.ID, req.Title, req.Body, "open", req.ProposalType, req.DurationHours, votingEnds, createdAt, createdAt, apID, req.TargetDoc, branchName, req.ProposedBody, req.ProposedTitle, gitSHA, baseSHA, initialState, termsJSON, nullIfEmpty(req.TargetUserID), aiAnswerValue(req.AIUse),
+			nullIfEmpty(req.Removal), nullIfZero(req.BanDays), boolInt(req.InterimBan),
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to create proposal"}`, http.StatusInternalServerError)
@@ -514,7 +585,7 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 				// The sha travels with it: settleApplied writes both together.
 				if err := settleApplied(db, id, mergedSHA, user.ID, createdAt); err != nil {
 					applyIncomplete(db, id, mergedSHA, "settle", err)
-				} else if req.ProposalType == "membership" && req.TargetUserID != "" {
+				} else if req.ProposalType == "membership" && req.TargetUserID != "" && !isRemoval {
 					// An admin's own nomination on an admin-decides patch
 					// is their decision, made at creation, so it promotes
 					// here and not on a vote that will never run.
@@ -535,10 +606,17 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 
 		auth.LogAuditEventJSON(db, user.ID, "proposal.create", "proposal", id, map[string]any{"state": initialState, "auto_applied": autoApplyNow}, clientIP(r))
 
+		// The interim ban takes effect with the proposal, in the same act, so
+		// there is never a moment when an admin has banned somebody and the
+		// members have not been asked.
+		if req.InterimBan {
+			placeInterimBan(db, user.ID, nodeID, slug, id, req.TargetUserID)
+		}
+
 		var p model.Proposal
 		db.QueryRow(
-			`SELECT id, node_id, author_id, title, body, status, proposal_type, duration_hours, voting_ends_at, created_at, updated_at, COALESCE(target_doc,''), COALESCE(proposed_branch,''), COALESCE(proposed_body,''), COALESCE(proposed_title,''), COALESCE(git_sha,''), COALESCE(state,'voting') FROM proposals WHERE id = ?`, id,
-		).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.TargetDoc, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.GitSHA, &p.State)
+			`SELECT id, node_id, author_id, title, body, status, proposal_type, duration_hours, voting_ends_at, created_at, updated_at, COALESCE(target_doc,''), COALESCE(proposed_branch,''), COALESCE(proposed_body,''), COALESCE(proposed_title,''), COALESCE(git_sha,''), COALESCE(state,'voting'), ai_use FROM proposals WHERE id = ?`, id,
+		).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.TargetDoc, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.GitSHA, &p.State, &p.AIUse)
 
 		// Broadcast to node followers, behind two gates that answer different
 		// questions. Whether this patch publishes its deliberation at all
@@ -553,7 +631,7 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 		// writes rows to the outbox queue, and a goroutine racing the
 		// assertion leaves a test unable to tell "withheld" from "hasn't run
 		// yet".
-		if governanceRecordIsPublic(db, nodeID) {
+		if !isRemoval && governanceRecordIsPublic(db, nodeID) {
 			ap.BroadcastToFollowers(db, "node", nodeID, map[string]interface{}{
 				"@context": ap.GovernanceContext(),
 				"type":     "Create",
@@ -581,7 +659,7 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 			ActorID:  user.ID,
 			EntityID: id,
 			Title:    "New proposal: " + req.Title,
-			Body:     req.Body,
+			Body:     excerpt(req.Body, 200),
 			Link:     weblink.Proposal(slug, id),
 		})
 
@@ -960,11 +1038,30 @@ func votesNeededForQuorum(gc model.GovernanceConfig, eligible int) int {
 	return needed
 }
 
+// thresholdMet says whether the votes for and against carry a proposal under
+// a threshold. Abstentions count toward quorum and never here.
+//
+// "At least two thirds" has to hold at exactly two thirds, which is what the
+// templates and the vote panel promise. The check this replaced compared a
+// float against 0.667, and 2/3 is 0.6666..., so 2-1, 4-2 and 6-3 all failed.
+// Integers have no rounding to get wrong.
+func thresholdMet(threshold string, approve, reject int) bool {
+	switch threshold {
+	case "supermajority":
+		return approve > 0 && 3*approve >= 2*(approve+reject)
+	case "consensus":
+		return reject == 0 && approve > 0
+	default: // "majority"
+		return approve > reject
+	}
+}
+
 // resolveProposal tallies an open proposal and finalizes it: status update,
 // amendment auto-apply, audit event, AP broadcast. Returns the new status
 // ("approved" or "rejected"), or "" when the proposal stayed open (not open
 // to begin with, or quorum not met). Callers decide when resolution is due —
-// the voting window expiring, or the sole-voter early close (docs/adr/041).
+// the voting window expiring, or unanimous turnout closing it early
+// (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md).
 func resolveProposal(db *database.DB, proposalID string) string {
 	var p model.Proposal
 	var votingEndsAt string
@@ -1041,6 +1138,8 @@ func resolveProposal(db *database.DB, proposalID string) string {
 		// the electorate for a month.
 		if windowClosed(votingEndsAt) {
 			if lapseProposal(db, p, totalVotes) {
+				// A vote that decided nothing never keeps anybody out.
+				settleRemoval(db, proposalID, false)
 				broadcastResolution(db, p.NodeID, proposalID, "lapsed", approveCount, rejectCount, abstainCount)
 			}
 			return "lapsed"
@@ -1054,15 +1153,7 @@ func resolveProposal(db *database.DB, proposalID string) string {
 		threshold = gc.AmendmentThreshold
 	}
 
-	passed := false
-	switch threshold {
-	case "supermajority":
-		passed = approveCount > 0 && float64(approveCount)/float64(approveCount+rejectCount) >= 0.667
-	case "consensus":
-		passed = rejectCount == 0 && approveCount > 0
-	default: // "majority"
-		passed = approveCount > rejectCount
-	}
+	passed := thresholdMet(threshold, approveCount, rejectCount)
 
 	newStatus := "rejected"
 	if passed {
@@ -1077,7 +1168,8 @@ func resolveProposal(db *database.DB, proposalID string) string {
 	//
 	// `AND status = 'open'` makes this the one write that settles the vote,
 	// the way lapseProposal's does: three paths call resolveProposal (the
-	// sweep, a read after the window, a sole voter's ballot) and two of them
+	// sweep, a read after the window, the ballot that completes a unanimous
+	// turnout) and two of them
 	// can arrive at once. Whoever loses the race stops here rather than
 	// re-resolving a settled proposal and telling everybody a second time.
 	res, updErr := db.Exec("UPDATE proposals SET status = ?, state = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = 'open'", newStatus, newStatus, proposalID)
@@ -1093,7 +1185,15 @@ func resolveProposal(db *database.DB, proposalID string) string {
 	// no admin "apply" step: the community ratifying is the whole decision,
 	// and leaving it to an admin afterwards would be a veto over the
 	// ratification the admins themselves asked for.
-	if newStatus == "approved" && p.ProposalType == "membership" && p.TargetUserID != "" {
+	// A removal is the other proposal about a person, and settles itself
+	// the same way: carried, it applies; anything else lifts an interim ban
+	// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+	_, isRemoval := loadRemoval(db, proposalID)
+	if isRemoval {
+		settleRemoval(db, proposalID, newStatus == "approved")
+	}
+
+	if newStatus == "approved" && p.ProposalType == "membership" && p.TargetUserID != "" && !isRemoval {
 		ratifyNomination(db, proposalID, p.NodeID, p.TargetUserID, "")
 		now := clock.Now()
 		// The promotion has already happened by here, so a failure to record
@@ -1180,7 +1280,7 @@ func resolveProposal(db *database.DB, proposalID string) string {
 // than "rejected", because nobody rejected it (docs/adr/097).
 func broadcastResolution(db *database.DB, nodeID, proposalID, result string, approveCount, rejectCount, abstainCount int) {
 	go func() {
-		if !governanceRecordIsPublic(db, nodeID) {
+		if !proposalFederates(db, nodeID, proposalID) {
 			return
 		}
 		resolveActivity := ap.ProposalResolvedActivity(
@@ -1267,13 +1367,13 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 		err := db.QueryRow(
 			`SELECT p.id, p.node_id, p.author_id, p.title, p.body, p.status, COALESCE(p.state,''), COALESCE(p.applied_at,''), p.proposal_type, p.duration_hours, p.voting_ends_at, p.created_at, p.updated_at,
 			 COALESCE(p.target_doc,''), COALESCE(p.target_user_id,''), COALESCE(p.proposed_branch,''), COALESCE(p.proposed_body,''), COALESCE(p.proposed_title,''), COALESCE(p.git_sha,''),
-			 p.seats_contested, COALESCE(p.nominations_close_at,''),
+			 p.seats_contested, COALESCE(p.nominations_close_at,''), p.ai_use,
 			 `+displayNameExpr("u")+` as author_name,
 			 `+displayNameExpr("tu")+` as target_user_name
 			 FROM proposals p LEFT JOIN users u ON u.id = p.author_id
 			 LEFT JOIN users tu ON tu.id = p.target_user_id
 			 WHERE p.id = ?`, proposalID,
-		).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.State, &appliedAt, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.TargetDoc, &p.TargetUserID, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.GitSHA, &seatsContested, &nominationsCloseAt, &authorName, &targetUserName)
+		).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.State, &appliedAt, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.TargetDoc, &p.TargetUserID, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.GitSHA, &seatsContested, &nominationsCloseAt, &p.AIUse, &authorName, &targetUserName)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
@@ -1284,7 +1384,10 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 		// (docs/adr/2026-09-18-the-default-should-match-the-assumption.md).
 		// Without the listing there is no legitimate way to be holding this
 		// id, and it matches how a members-only charter answers.
-		if !canReadGovernanceRecord(db, r, p.NodeID) {
+		//
+		// A removal is the room's and its subject's, whatever the record's
+		// setting (canReadProposal).
+		if !canReadProposal(db, r, p.NodeID, proposalID) {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
 		}
@@ -1450,6 +1553,17 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 		// Decline on one is the contradiction docs/adr/044 was written to end.
 		// The state test is decide's too: an `elsewhere` proposal is open and
 		// no admin decides it here.
+		// Whether this vote closes once everyone has answered it the same
+		// way, and which of this viewer's ballots would be the one that does
+		// (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md).
+		// The second is the warning before the click: after it there is no
+		// vote left to change.
+		closesOnTurnout := closesEarly(gc, seatsContested)
+		closingChoices := []string{}
+		if canVote && closesOnTurnout {
+			closingChoices = closingBallots(db, proposalID, p.NodeID, viewerID, gc, recused)
+		}
+
 		advisory := gc.DecisionMethod == "admin" && seatsContested == 0
 		canDecide := advisory && p.Status == "open" &&
 			(p.State == "voting" || p.State == "awaiting_admin") && viewerID != "" &&
@@ -1485,21 +1599,26 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			// the panel can render the ballot they hold rather than an empty
 			// form that reads as not having voted (F-092).
 			"i_abstained": abstained(db, proposalID, viewerID),
-			"title":                p.Title,
-			"body":                 p.Body,
-			"status":               p.Status,
-			"proposal_type":        p.ProposalType,
-			"duration_hours":       p.DurationHours,
-			"voting_ends_at":       p.VotingEndsAt,
-			"created_at":           p.CreatedAt,
-			"updated_at":           p.UpdatedAt,
-			"approve_count":        approveCount,
-			"reject_count":         rejectCount,
-			"abstain_count":        abstainCount,
-			"voters":               voters,
-			"my_vote":              myVote,
-			"eligible_voters":      eligibleCount,
-			"can_vote":             canVote,
+			"title":       p.Title,
+			"body":        p.Body,
+			// Whether AI made the proposed text
+			// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md).
+			"ai_use":            p.AIUse,
+			"status":            p.Status,
+			"proposal_type":     p.ProposalType,
+			"duration_hours":    p.DurationHours,
+			"voting_ends_at":    p.VotingEndsAt,
+			"created_at":        p.CreatedAt,
+			"updated_at":        p.UpdatedAt,
+			"approve_count":     approveCount,
+			"reject_count":      rejectCount,
+			"abstain_count":     abstainCount,
+			"voters":            voters,
+			"my_vote":           myVote,
+			"eligible_voters":   eligibleCount,
+			"can_vote":          canVote,
+			"closes_on_turnout": closesOnTurnout,
+			"closing_ballots":   closingChoices,
 			// On a closed proposal with no ballot from this viewer, whether
 			// they were somebody who could have cast one, so the page can say
 			// "You did not vote" only where that is true (F-070).
@@ -1523,6 +1642,10 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			"advisory":         advisory,
 			"can_decide":       canDecide,
 			"declined_by":      declinedBy,
+			// What a removal does, when this is one: remove or ban, for how
+			// long, and whether its subject is banned while the vote runs
+			// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+			"removal": removalPayload(db, proposalID),
 		}
 
 		// The Discussion tab's badge (#368). The page read `comment_count`
@@ -1725,18 +1848,17 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 
 		auth.LogAuditEvent(db, user.ID, "proposal.vote", "proposal", proposalID, `{"value":"`+req.Value+`"}`, clientIP(r))
 
-		// Sole-voter early close (docs/adr/041): when exactly one person is
-		// eligible to vote and that person has cast a decisive vote, the
-		// outcome is settled — a voting window for an electorate of one
-		// holds space for nobody. An abstain never closes early: it reads
-		// as "not deciding yet" and stays changeable until the window ends.
-		//
-		// Never on an advisory vote (docs/adr/092): the sole voter there is
-		// not who decides, so their ballot settles nothing early.
-		if req.Value != "abstain" && gc.DecisionMethod != "admin" {
-			if _, sole := eligibleVotersExcept(db, nodeID, gc, voteRecused); sole == user.ID {
-				resolveProposal(db, proposalID)
-			}
+		// Unanimous turnout closes the vote
+		// (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md):
+		// every eligible voter has a ballot in and no two that take a side
+		// disagree, so the window is holding space for nobody. The sole-voter
+		// close of docs/adr/041 is the electorate-of-one case of this. Never
+		// on an advisory vote (docs/adr/092) or an election.
+		// An unreadable row closes nothing early: the clock still will.
+		var seatsContested int
+		seatsErr := db.QueryRow("SELECT COALESCE(seats_contested,0) FROM proposals WHERE id = ?", proposalID).Scan(&seatsContested)
+		if seatsErr == nil && closesEarly(gc, seatsContested) && settledByTurnout(db, proposalID, nodeID, gc, voteRecused) {
+			resolveProposal(db, proposalID)
 		}
 
 		// Broadcast vote.
@@ -1762,7 +1884,7 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 		// Synchronous for the same reason as the create broadcast above: a
 		// suppression that cannot be asserted on is a suppression that can be
 		// deleted without a test noticing.
-		if governanceRecordIsPublic(db, nodeID) && !membershipHidden(db, nodeID, user.ID) {
+		if proposalFederates(db, nodeID, proposalID) && !membershipHidden(db, nodeID, user.ID) {
 			var pAPID string
 			db.QueryRow("SELECT COALESCE(ap_id,'') FROM proposals WHERE id = ?", proposalID).Scan(&pAPID)
 			if pAPID != "" {
@@ -1854,6 +1976,8 @@ func WithdrawProposal(db *database.DB) http.HandlerFunc {
 		}
 
 		auth.LogAuditEvent(db, user.ID, "proposal.withdraw", "proposal", proposalID, "{}", clientIP(r))
+		// Withdrawn is not carried, so an interim ban lifts with it.
+		settleRemoval(db, proposalID, false)
 
 		var nodeSlug, nodeName, proposalTitle string
 		db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName)
@@ -1907,6 +2031,9 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 			// bug in the caller; the SPA carried a "Submit for voting" button
 			// against this endpoint for exactly that reason. Say why instead.
 			State *string `json:"state"`
+			// Absent keeps the stored answer; "" withdraws it, except where
+			// the quilt requires one.
+			AIUse *string `json:"ai_use"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
@@ -1947,6 +2074,14 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 			setClauses = append(setClauses, "status = ?")
 			args = append(args, *req.Status)
 		}
+		if req.AIUse != nil {
+			if msg := checkAIAnswer(db, "ai_use", req.AIUse); msg != "" {
+				writeJSONError(w, http.StatusBadRequest, msg)
+				return
+			}
+			setClauses = append(setClauses, "ai_use = ?")
+			args = append(args, aiAnswerValue(req.AIUse))
+		}
 
 		if len(setClauses) == 0 {
 			http.Error(w, `{"error":"no valid fields to update"}`, http.StatusBadRequest)
@@ -1969,8 +2104,8 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 
 		var p model.Proposal
 		db.QueryRow(
-			`SELECT id, node_id, author_id, title, body, status, proposal_type, duration_hours, voting_ends_at, created_at, updated_at FROM proposals WHERE id = ?`, proposalID,
-		).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt)
+			`SELECT id, node_id, author_id, title, body, status, proposal_type, duration_hours, voting_ends_at, created_at, updated_at, ai_use FROM proposals WHERE id = ?`, proposalID,
+		).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.AIUse)
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(p)

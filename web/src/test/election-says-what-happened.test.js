@@ -118,9 +118,16 @@ describe('Putting somebody forward, and taking your own name back', () => {
 
   it('pages the member list, so the twenty-first member can be nominated', () => {
     // docs/adr/095 pages that endpoint; a picker that ignores next_cursor
-    // makes everyone below the first page un-nominatable.
-    expect(page).toMatch(/next_cursor/);
-    expect(page).toMatch(/limit=100/);
+    // makes everyone below the first page un-nominatable. The loop lives in
+    // lib/pages.js, reached through lib/patchMembers.js, shared with the
+    // proposal form, and sends the cursor as after= (#367);
+    // governance-says-what-happens.test.js runs it.
+    expect(page).toMatch(/await allMembers\(slug\)/);
+    expect(source('lib/patchMembers.js')).toMatch(/allPages\(`nodes\/\$\{slug\}\/members`/);
+    const pager = source('lib/pages.js');
+    expect(pager).toMatch(/next_cursor/);
+    expect(pager).toMatch(/limit: '100'/);
+    expect(pager).toMatch(/query\.set\('after', after\)/);
   });
 
   it('loads the list only while it can be used', () => {
@@ -155,9 +162,10 @@ describe('The council page tells the truth about its own calendar', () => {
     // stands down rather than saying it twice.
     expect(overview).toMatch(/Vacant, and this patch has no admins to put a name forward\./);
     expect(overview).toContain("if (vacantSeats.every((s) => s.fill === 'contest_fills')) return '';");
-    // And the sentence that sends somebody to an admin who does not exist
-    // is still reachable only where one does.
-    const askAn = overview.indexOf('Ask one to nominate you');
+    // And the sentence telling a member they can stand is reachable only
+    // where a chair routes to nomination, which is only on a council that
+    // still has an admin (F-042 replaced "ask one to nominate you" with it).
+    const askAn = overview.indexOf('You can stand for a vacant seat');
     const adminless = overview.indexOf("s.fill === 'contest_fills'");
     expect(askAn).toBeGreaterThan(adminless);
   });

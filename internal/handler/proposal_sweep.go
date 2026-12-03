@@ -23,7 +23,8 @@ import (
 // from the same hourly loop as the election one.
 
 // SweepProposals resolves every ordinary proposal whose voting window has
-// closed. Elections are the other sweep's; advisory votes land back on the
+// closed, then every one still running that unanimous turnout has already
+// decided. Elections are the other sweep's; advisory votes land back on the
 // maintainer here exactly as they would on a read (docs/adr/092).
 func SweepProposals(db *database.DB) {
 	now := clock.Now()
@@ -49,6 +50,47 @@ func SweepProposals(db *database.DB) {
 
 	for _, id := range ids {
 		resolveProposal(db, id)
+	}
+
+	sweepUnanimousTurnout(db)
+}
+
+// sweepUnanimousTurnout closes the running votes that are already decided
+// (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md).
+// A ballot closes one as it lands, but a vote can reach unanimous turnout
+// without a ballot: the one person yet to vote leaves, or is made a follower.
+// And proposals that were unanimous before this rule existed close on the
+// first sweep after it ships rather than waiting out their clocks.
+func sweepUnanimousTurnout(db *database.DB) {
+	rows, err := db.Query(`SELECT p.id, p.node_id, COALESCE(p.target_user_id,'') FROM proposals p
+	                       JOIN nodes n ON n.id = p.node_id
+	                       WHERE p.status = 'open'
+	                         AND COALESCE(p.state, 'voting') = 'voting'
+	                         AND COALESCE(p.seats_contested, 0) = 0
+	                         AND EXISTS (SELECT 1 FROM votes v WHERE v.proposal_id = p.id)
+	                         AND n.status IN ('active', 'unclaimed') AND n.removed_at IS NULL`)
+	if err != nil {
+		log.Printf("proposal turnout sweep: %v", err)
+		return
+	}
+	type open struct{ id, nodeID, target string }
+	var props []open
+	for rows.Next() {
+		var o open
+		if rows.Scan(&o.id, &o.nodeID, &o.target) == nil {
+			props = append(props, o)
+		}
+	}
+	_ = rows.Close()
+
+	for _, o := range props {
+		gc := votingTerms(db, o.id, o.nodeID)
+		if !closesEarly(gc, 0) {
+			continue
+		}
+		if settledByTurnout(db, o.id, o.nodeID, gc, recusedSubject(db, o.nodeID, gc, o.target)) {
+			resolveProposal(db, o.id)
+		}
 	}
 }
 
