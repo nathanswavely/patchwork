@@ -4205,7 +4205,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 739,
+          "line": 744,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -5405,7 +5405,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 860,
+          "line": 865,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -5907,14 +5907,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 733,
+          "line": 738,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 962,
+          "line": 967,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -7011,7 +7011,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 941,
+          "line": 946,
           "kind": "go-error-body",
           "raw": "event id required",
           "quote": null
@@ -7036,14 +7036,14 @@
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 166,
+          "line": 167,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 387,
+          "line": 388,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -7092,14 +7092,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 954,
+          "line": 959,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 985,
+          "line": 990,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -9598,7 +9598,7 @@
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 201,
+          "line": 202,
           "kind": "go-error-body",
           "raw": "patch not found",
           "quote": null
@@ -9942,7 +9942,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 160,
+          "line": 161,
           "kind": "go-error-body",
           "raw": "target is required",
           "quote": null
@@ -9960,7 +9960,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 170,
+          "line": 171,
           "kind": "go-error-body",
           "raw": "only active events can be linked",
           "quote": null
@@ -9978,7 +9978,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 182,
+          "line": 183,
           "kind": "go-error-body",
           "raw": "only this patch's admins can add a mention",
           "quote": null
@@ -9996,7 +9996,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 190,
+          "line": 191,
           "kind": "go-error-body",
           "raw": "already mentioned",
           "quote": null
@@ -10014,7 +10014,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 205,
+          "line": 206,
           "kind": "go-error-body",
           "raw": "an event is already on its own patch",
           "quote": null
@@ -10032,7 +10032,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 211,
+          "line": 212,
           "kind": "go-error-body",
           "raw": "only admins of either patch can link",
           "quote": null
@@ -10050,7 +10050,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 219,
+          "line": 220,
           "kind": "go-error-body",
           "raw": "only the event's own patch can grant edit rights",
           "quote": null
@@ -10068,14 +10068,14 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 238,
+          "line": 239,
           "kind": "go-error-body",
           "raw": "only the linked patch's admins choose an event to absorb",
           "quote": null
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 408,
+          "line": 409,
           "kind": "go-error-body",
           "raw": "only the linked patch's admins choose an event to absorb",
           "quote": null
@@ -10093,14 +10093,14 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 242,
+          "line": 243,
           "kind": "go-error-body",
           "raw": "absorb_event_id must be an event on the linked patch",
           "quote": null
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 412,
+          "line": 413,
           "kind": "go-error-body",
           "raw": "absorb_event_id must be an event on the linked patch",
           "quote": null
@@ -10118,7 +10118,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 264,
+          "line": 265,
           "kind": "go-error-body",
           "raw": "link already exists",
           "quote": null
@@ -10136,21 +10136,21 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 377,
+          "line": 378,
           "kind": "go-error-body",
           "raw": "link not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 453,
+          "line": 454,
           "kind": "go-error-body",
           "raw": "link not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 504,
+          "line": 505,
           "kind": "go-error-body",
           "raw": "link not found",
           "quote": null
@@ -10168,7 +10168,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 381,
+          "line": 382,
           "kind": "go-error-body",
           "raw": "link is already confirmed",
           "quote": null
@@ -10186,7 +10186,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 397,
+          "line": 398,
           "kind": "go-error-body",
           "raw": "only the other patch's admins can confirm",
           "quote": null
@@ -10204,7 +10204,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 423,
+          "line": 424,
           "kind": "go-error-body",
           "raw": "failed to confirm link",
           "quote": null
@@ -10222,7 +10222,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 458,
+          "line": 459,
           "kind": "go-error-body",
           "raw": "only admins of either patch can remove a link",
           "quote": null
@@ -10240,7 +10240,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 463,
+          "line": 464,
           "kind": "go-error-body",
           "raw": "failed to remove link",
           "quote": null
@@ -10258,7 +10258,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 493,
+          "line": 494,
           "kind": "go-error-body",
           "raw": "can_edit is required",
           "quote": null
@@ -10276,7 +10276,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 508,
+          "line": 509,
           "kind": "go-error-body",
           "raw": "only the event's own patch can change edit rights",
           "quote": null
@@ -10294,7 +10294,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 516,
+          "line": 517,
           "kind": "go-error-body",
           "raw": "failed to change edit rights",
           "quote": null
@@ -10312,7 +10312,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 578,
+          "line": 591,
           "kind": "go-error-body",
           "raw": "mention not found",
           "quote": null
@@ -10330,7 +10330,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 582,
+          "line": 595,
           "kind": "go-error-body",
           "raw": "only this patch's admins can remove a mention",
           "quote": null
@@ -10893,7 +10893,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 875,
+          "line": 880,
           "kind": "go-error-body",
           "raw": "failed to update event",
           "quote": null
@@ -10911,14 +10911,14 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 973,
+          "line": 978,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 980,
+          "line": 985,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null

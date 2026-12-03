@@ -153,7 +153,7 @@
   // A pasted patch URL means "this one", not a search for its characters
   // — the same reading SocialShell gives it for the follow path
   // (docs/adr/024). Unlike that one it never acts: it stages, because
-  // creating a public "with X" chip is not something a paste should do
+  // naming a public co-host is not something a paste should do
   // behind your back. A local URL stages as an ordinary link proposal,
   // never a consent-free mention (docs/adr/032), and it reaches patches
   // the listing won't enumerate — holding the URL is how a private patch

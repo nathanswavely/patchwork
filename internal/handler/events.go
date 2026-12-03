@@ -717,8 +717,13 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 		// (docs/adr/2026-10-19-co-hosts-read-as-equals-and-the-owner-can-
 		// share-the-pen.md). Asked only when the direct door is shut, and
 		// only of a published event: links exist only on active events, and
-		// a co-host cannot read one that has gone back into review.
-		coHost := !direct && eventStatus == "active" && userCoEditsEvent(db, user, eventID)
+		// a co-host cannot read one that has gone back into review. Nor one
+		// whose tier shuts them out: a confirmed link never widens who may
+		// read an event, and this handler answers with the whole stored
+		// event, so a door that let them write would also let them read.
+		coHost := !direct && eventStatus == "active" &&
+			canReadEvent(db, user, nodeID, storedVisibility) &&
+			userCoEditsEvent(db, user, eventID)
 		reReview := false
 		switch {
 		case direct:

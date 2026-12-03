@@ -64,7 +64,11 @@ them rather than exposing them to anything.
 It takes effect only while the link is confirmed and the linked patch is
 active or unclaimed, and it reaches whoever speaks for the linked patch
 (`userSpeaksForNode`: its admins, or a trusted contributor while it is
-unclaimed). It is not transitive. An editor cannot grant it to anyone else,
+unclaimed). It also stops where reading does: a confirmed link never widens
+who may read an event, so on a `followers` or `members` event an editor who
+could not read it cannot edit it either, since the edit's response carries
+the whole event. Nothing is revoked; the rights work again if the owner
+makes the event readable to them. It is not transitive. An editor cannot grant it to anyone else,
 because edit rights that spread one hop at a time are rights nobody decided
 to give.
 

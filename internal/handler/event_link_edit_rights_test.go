@@ -21,7 +21,11 @@ func setEditRights(t *testing.T, db *database.DB, token, eventID, nodeID string,
 	r := authedRequest("PATCH", "/api/v1/events/"+eventID+"/links/"+nodeID, map[string]any{"can_edit": canEdit}, token)
 	w := serveMux(t, db, "PATCH", "/api/v1/events/{id}/links/{nodeId}", handler.SetEventLinkEditRights(db), r)
 	var l model.EventLink
-	json.Unmarshal(w.Body.Bytes(), &l)
+	if w.Code == 200 {
+		if err := json.Unmarshal(w.Body.Bytes(), &l); err != nil {
+			t.Fatalf("decode link: %v body=%s", err, w.Body.String())
+		}
+	}
 	return w, l
 }
 
@@ -40,7 +44,9 @@ func editEvent(t *testing.T, db *database.DB, token, eventID string, body map[st
 func eventColumn(t *testing.T, db *database.DB, eventID, col string) string {
 	t.Helper()
 	var v string
-	db.QueryRow(`SELECT `+col+` FROM events WHERE id = ?`, eventID).Scan(&v)
+	if err := db.QueryRow(`SELECT `+col+` FROM events WHERE id = ?`, eventID).Scan(&v); err != nil {
+		t.Fatalf("read events.%s: %v", col, err)
+	}
 	return v
 }
 
@@ -250,13 +256,17 @@ func TestCoHostCannotEditImportedEvent(t *testing.T) {
 
 	sourceID := auth.NewUUIDv7()
 	var owner string
-	db.QueryRow(`SELECT created_by FROM events WHERE id = ?`, f.eventID).Scan(&owner)
+	if err := db.QueryRow(`SELECT created_by FROM events WHERE id = ?`, f.eventID).Scan(&owner); err != nil {
+		t.Fatalf("read creator: %v", err)
+	}
 	if _, err := db.Exec(
 		`INSERT INTO event_sources (id, node_id, type, url, added_by) VALUES (?, ?, 'ics', 'https://cal.example/a.ics', ?)`,
 		sourceID, f.venueID, owner); err != nil {
 		t.Fatalf("insert source: %v", err)
 	}
-	db.Exec(`UPDATE events SET source_id = ?, source_uid = 'uid-1' WHERE id = ?`, sourceID, f.eventID)
+	if _, err := db.Exec(`UPDATE events SET source_id = ?, source_uid = 'uid-1' WHERE id = ?`, sourceID, f.eventID); err != nil {
+		t.Fatalf("mark imported: %v", err)
+	}
 
 	if w := editEvent(t, db, f.bandToken, f.eventID, map[string]any{"title": "Overwritten next hour"}); w.Code != 403 {
 		t.Fatalf("co-host edited an imported event: code=%d, want 403", w.Code)
@@ -298,5 +308,32 @@ func TestEditRightsAreStatedOnlyToTheTwoSides(t *testing.T) {
 		if got, _ := ev["viewer_co_edits"].(bool); got != c.coEdits {
 			t.Errorf("%s: viewer_co_edits=%v, want %v", c.name, got, c.coEdits)
 		}
+	}
+}
+
+// A confirmed link never widens who may read an event, so edit rights stop
+// where reading does: on a members-only event a co-host who is not a member
+// of the owning patch can neither write it nor read it back out of the
+// PATCH response, which carries the whole stored event.
+func TestCoHostCannotEditAnEventItCannotRead(t *testing.T) {
+	db := setupTestDB(t)
+	f := newCoHostFixture(t, db)
+	setEditRights(t, db, f.venueToken, f.eventID, f.bandID, true)
+
+	if w := editEvent(t, db, f.venueToken, f.eventID, map[string]any{"visibility": "members"}); w.Code != 200 {
+		t.Fatalf("owner set members-only: code=%d body=%s", w.Code, w.Body.String())
+	}
+	w := editEvent(t, db, f.bandToken, f.eventID, map[string]any{"title": "Blind edit", "visibility": "members"})
+	if w.Code != 403 {
+		t.Fatalf("co-host edited an event it cannot read: code=%d body=%s", w.Code, w.Body.String())
+	}
+	if got := eventColumn(t, db, f.eventID, "title"); got == "Blind edit" {
+		t.Fatalf("the refused edit was saved")
+	}
+
+	// Back to public, the grant works again: nothing was revoked.
+	editEvent(t, db, f.venueToken, f.eventID, map[string]any{"visibility": "public"})
+	if w := editEvent(t, db, f.bandToken, f.eventID, map[string]any{"title": "Readable again", "visibility": "public"}); w.Code != 200 {
+		t.Fatalf("co-host on a public event again: code=%d body=%s", w.Code, w.Body.String())
 	}
 }

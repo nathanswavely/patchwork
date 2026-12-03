@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"net/url"
 	"strings"
@@ -522,7 +523,9 @@ func SetEventLinkEditRights(db *database.DB) http.HandlerFunc {
 			map[string]any{"node_id": linkedNodeID, "can_edit": *req.CanEdit}, clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(loadEventLink(db, eventID, linkedNodeID))
+		if err := json.NewEncoder(w).Encode(loadEventLink(db, eventID, linkedNodeID)); err != nil {
+			log.Printf("event links: writing the edit-rights response for event %s: %v", eventID, err)
+		}
 	}
 }
 
@@ -544,14 +547,24 @@ func userCoEditsEvent(db *database.DB, user *model.User, eventID string) bool {
 	if err != nil {
 		return false
 	}
+	// Fails closed: a read that broke partway grants nothing, rather than
+	// answering from whichever rows arrived before it broke.
 	var nodeIDs []string
 	for rows.Next() {
 		var id string
-		if rows.Scan(&id) == nil {
-			nodeIDs = append(nodeIDs, id)
+		if err := rows.Scan(&id); err != nil {
+			_ = rows.Close() // already refusing
+			return false
 		}
+		nodeIDs = append(nodeIDs, id)
 	}
-	rows.Close()
+	if err := rows.Err(); err != nil {
+		_ = rows.Close() // already refusing
+		return false
+	}
+	if err := rows.Close(); err != nil {
+		return false
+	}
 	for _, id := range nodeIDs {
 		if userSpeaksForNode(db, user, id) {
 			return true
@@ -594,12 +607,18 @@ func RemoveEventMention(db *database.DB) http.HandlerFunc {
 // loadEventLink loads one link with its display fields.
 func loadEventLink(db *database.DB, eventID, nodeID string) model.EventLink {
 	var l model.EventLink
-	db.QueryRow(
+	if err := db.QueryRow(
 		`SELECT l.id, l.event_id, l.node_id, l.status, l.initiated_by, l.requested_by, l.can_edit, l.created_at, n.name, n.slug, n.status
 		 FROM event_links l JOIN nodes n ON l.node_id = n.id
 		 WHERE l.event_id = ? AND l.node_id = ?`,
 		eventID, nodeID,
-	).Scan(&l.ID, &l.EventID, &l.NodeID, &l.Status, &l.InitiatedBy, &l.RequestedBy, &l.CanEdit, &l.CreatedAt, &l.NodeName, &l.NodeSlug, &l.NodeStatus)
+	).Scan(&l.ID, &l.EventID, &l.NodeID, &l.Status, &l.InitiatedBy, &l.RequestedBy, &l.CanEdit, &l.CreatedAt, &l.NodeName, &l.NodeSlug, &l.NodeStatus); err != nil {
+		// Every caller has just written or found this row, so a miss here is
+		// a failed read rather than an absent link; say so in the log, and
+		// answer with what the caller already knows rather than half a row.
+		log.Printf("event links: reading back the link of event %s to patch %s: %v", eventID, nodeID, err)
+		return model.EventLink{EventID: eventID, NodeID: nodeID}
+	}
 	return l
 }
 
