@@ -54,8 +54,9 @@ describe('ProposalDetail — the vote gate', () => {
     expect(stickyGuard).toMatch(/!isElection/);
   });
 
-  it('keeps the sole-voter notice behind the same gate', () => {
-    expect(src).toMatch(/soleVoter = \$derived\(isVoting && canVote/);
+  it('keeps the early-close warning behind the same gate', () => {
+    const vs = source('components/VoteSection.svelte');
+    expect(vs).toMatch(/if \(!canVote \|\|/);
   });
 });
 

@@ -116,6 +116,10 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// Legal documents (docs/adr/028) — public read, defaults ship in the
 	// binary so this never 404s on a fresh deployment.
 	t.handleFunc("GET /api/v1/legal/{doc}", handler.LegalDoc(d.db, d.cfg))
+
+	// The AI page (docs/adr/2026-10-20-the-site-says-where-ai-is.md) — public
+	// read. The project part ships in the binary; the stewards' part is theirs.
+	t.handleFunc("GET /api/v1/ai", handler.AIPage(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/users/me/steward", middleware.AuthRequired(d.db, handler.GetMyStewardListing(d.db)))
 	t.handleFunc("PATCH /api/v1/users/me/steward", middleware.AuthRequired(d.db, handler.UpdateMyStewardListing(d.db)))
 	t.handleFunc("DELETE /api/v1/users/me/steward", middleware.AuthRequired(d.db, handler.DeleteMyStewardListing(d.db)))
@@ -243,6 +247,12 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("POST /api/v1/nodes/{slug}/invitations/decline", middleware.AuthRequired(d.db, handler.DeclineInvitation(d.db)))
 	t.handleFunc("DELETE /api/v1/nodes/{slug}/invitations/{userId}", middleware.AuthRequired(d.db, handler.RescindInvitation(d.db)))
 	t.handleFunc("GET /api/v1/users/me/invitations", middleware.AuthRequired(d.db, handler.ListMyInvitations(d.db)))
+	// Interim admin offers (docs/adr/2026-10-19-an-interim-admin-is-asked-first.md):
+	// the inactivity sweep asks, the person answers. Anybody nobody asked gets
+	// the same 404 as an unknown patch.
+	t.handleFunc("POST /api/v1/nodes/{slug}/interim-offer/accept", middleware.AuthRequired(d.db, handler.AcceptInterimOffer(d.db)))
+	t.handleFunc("POST /api/v1/nodes/{slug}/interim-offer/decline", middleware.AuthRequired(d.db, handler.DeclineInterimOffer(d.db)))
+	t.handleFunc("GET /api/v1/users/me/interim-offers", middleware.AuthRequired(d.db, handler.ListMyInterimOffers(d.db)))
 	// Maintainer succession (docs/adr/051). Naming a successor decides who
 	// inherits the patch, so it is step-up gated like the other power moves.
 	t.handleFunc("PUT /api/v1/nodes/{slug}/successor", middleware.AuthRequired(d.db, middleware.SudoRequired(d.db, handler.SetSuccessor(d.db))))
@@ -274,6 +284,9 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/nodes/{slug}/attestations", middleware.AuthOptional(d.db, handler.ListAttestations(d.db)))
 	t.handleFunc("POST /api/v1/nodes/{slug}/attestations", middleware.AuthRequired(d.db, middleware.SudoRequired(d.db, handler.CreateAttestation(d.db))))
 	t.handleFunc("PATCH /api/v1/nodes/{slug}/attestation-names/{id}", middleware.AuthRequired(d.db, middleware.SudoRequired(d.db, handler.LinkAttestationName(d.db))))
+	// Entered in error (F-078): crossed out, kept, counting for nothing.
+	// Step-up gated because striking the record in force can move the role.
+	t.handleFunc("POST /api/v1/nodes/{slug}/attestations/{id}/strike", middleware.AuthRequired(d.db, middleware.SudoRequired(d.db, handler.StrikeAttestation(d.db))))
 	t.handleFunc("GET /api/v1/nodes/{slug}/amendment-attestations", middleware.AuthOptional(d.db, handler.ListAmendmentAttestations(d.db)))
 	t.handleFunc("POST /api/v1/nodes/{slug}/amendment-attestations", middleware.AuthRequired(d.db, middleware.SudoRequired(d.db, handler.CreateAmendmentAttestation(d.db))))
 	t.handleFunc("PATCH /api/v1/users/me/memberships/{nodeId}", middleware.AuthRequired(d.db, handler.UpdateMyMembership(d.db)))
@@ -450,6 +463,10 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/admin/reports", middleware.AdminRequired(d.db, handler.ListReports(d.db)))
 	t.handleFunc("PATCH /api/v1/admin/reports/{id}", middleware.AdminRequired(d.db, handler.UpdateReport(d.db)))
 	t.handleFunc("GET /api/v1/admin/users", middleware.AdminRequired(d.db, handler.ListUsers(d.db)))
+	// One account, read by the username its profile page is addressed by,
+	// suspended accounts included (docs/adr/2026-12-03-an-account-is-
+	// administered-on-its-profile.md).
+	t.handleFunc("GET /api/v1/admin/users/by-username/{username}", middleware.AdminRequired(d.db, handler.GetAdminUser(d.db)))
 	t.handleFunc("PATCH /api/v1/admin/users/{id}", middleware.AdminRequired(d.db, handler.UpdateUser(d.db)))
 	// The trust queue and the per-patch grant, beside the quilt-wide toggle
 	// the PATCH above carries — the two scopes of one grant, answered on one
@@ -482,10 +499,13 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// step-up gated, because publishing an identifier lets that app ask a
 	// phone for this domain's passkeys — the same class of act as setting an
 	// account's email address (docs/adr/072). Removing one is not: taking
-	// trust back is the safe direction.
+	// trust back is the safe direction. Nor is the PATCH that lets a listed
+	// Apple app open this quilt's links: it names no new party
+	// (docs/adr/2026-10-18-a-listed-app-may-open-the-quilts-links.md).
 	t.handleFunc("GET /api/v1/admin/native-apps", middleware.AdminRequired(d.db, handler.AdminListNativeApps(d.db, d.cfg)))
 	t.handleFunc("POST /api/v1/admin/native-apps", middleware.AdminRequired(d.db, middleware.SudoRequired(d.db, handler.AdminAddNativeApp(d.db, d.wa))))
 	t.handleFunc("DELETE /api/v1/admin/native-apps/{id}", middleware.AdminRequired(d.db, handler.AdminDeleteNativeApp(d.db, d.wa)))
+	t.handleFunc("PATCH /api/v1/admin/native-apps/{id}", middleware.AdminRequired(d.db, handler.AdminSetNativeAppOpenLinks(d.db)))
 
 	// Neighbor quilts: the instance's public adjacency list (docs/adr/024).
 	t.handleFunc("GET /api/v1/admin/neighbor-quilts", middleware.AdminRequired(d.db, handler.AdminListNeighborQuilts(d.db)))
@@ -511,6 +531,8 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/admin/legal", middleware.AdminRequired(d.db, handler.AdminGetLegal(d.db, d.cfg)))
 	t.handleFunc("PUT /api/v1/admin/legal/{doc}", middleware.AdminRequired(d.db, handler.AdminUpdateLegal(d.db)))
 	t.handleFunc("DELETE /api/v1/admin/legal/{doc}", middleware.AdminRequired(d.db, handler.AdminResetLegal(d.db)))
+	t.handleFunc("PUT /api/v1/admin/ai-page", middleware.AdminRequired(d.db, handler.AdminUpdateAIStewards(d.db)))
+	t.handleFunc("DELETE /api/v1/admin/ai-page", middleware.AdminRequired(d.db, handler.AdminResetAIStewards(d.db)))
 	t.handleFunc("GET /api/v1/admin/label", middleware.AdminRequired(d.db, handler.AdminGetLabel(d.db)))
 	t.handleFunc("PATCH /api/v1/admin/label", middleware.AdminRequired(d.db, handler.AdminUpdateLabel(d.db)))
 	t.handleFunc("PUT /api/v1/admin/label/costs", middleware.AdminRequired(d.db, handler.AdminPutLabelCosts(d.db)))

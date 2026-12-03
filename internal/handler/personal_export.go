@@ -73,10 +73,17 @@ func personalExportSections() []personalExportSection {
 			// profile and member list (docs/adr/006). The visibility switch
 			// is the person's own, so the hidden ones are theirs to carry —
 			// ADR 012 says so in as many words.
+			//
+			// An open invitation carries who made it (F-044), by id and by
+			// the name the invitee was shown. It is a fact about this
+			// person's own row: the admin's act of asking them, which they
+			// have already read on the patch page. Blank on every other row.
 			Key: "memberships", Args: 1,
 			Query: `SELECT m.id, m.node_id, n.slug AS node_slug, n.name AS node_name,
-				m.role, m.status, m.visible, m.share_contact, m.join_message, m.joined_at
+				m.role, m.status, m.visible, m.share_contact, m.join_message, m.joined_at, m.requested_at, m.invited_at,
+				m.invited_by, CASE WHEN m.invited_by IS NULL THEN NULL ELSE ` + displayNameExpr("iu") + ` END AS invited_by_name
 				FROM memberships m JOIN nodes n ON n.id = m.node_id
+				LEFT JOIN users iu ON iu.id = m.invited_by
 				WHERE m.user_id = ? ORDER BY m.joined_at`,
 		},
 		{
@@ -114,7 +121,7 @@ func personalExportSections() []personalExportSection {
 			Query: `SELECT p.id, p.node_id, n.slug AS node_slug, p.title, p.body, p.status, p.state,
 				p.proposal_type, p.duration_hours, p.voting_ends_at, p.voting_terms,
 				p.target_doc, p.target_user_id, p.seats_contested, p.nominations_close_at,
-				p.proposed_title, p.proposed_body, p.applied_at, p.created_at, p.updated_at
+				p.proposed_title, p.proposed_body, p.applied_at, p.ai_use, p.created_at, p.updated_at
 				FROM proposals p JOIN nodes n ON n.id = p.node_id
 				WHERE p.author_id = ? ORDER BY p.created_at`,
 		},
@@ -166,7 +173,7 @@ func personalExportSections() []personalExportSection {
 			// the query never leaves author_id.
 			Key: "notices", Args: 1,
 			Query: `SELECT nt.id, nt.node_id, n.slug AS node_slug, nt.title, nt.body,
-				nt.image_url, nt.image_alt, nt.replies_open, nt.members_told,
+				nt.image_url, nt.image_alt, nt.replies_open, nt.members_told, nt.ai_use,
 				nt.created_at, nt.updated_at
 				FROM notices nt JOIN nodes n ON n.id = nt.node_id
 				WHERE nt.author_id = ? ORDER BY nt.created_at`,
@@ -184,7 +191,7 @@ func personalExportSections() []personalExportSection {
 			Query: `SELECT e.id, e.node_id, n.slug AS node_slug, e.title, e.description,
 				e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, e.timezone,
 				e.recurrence, e.visibility, e.status, e.event_url, e.image_url, e.image_alt,
-				e.source_id, e.source_uid, e.created_at, e.updated_at
+				e.ai_use, e.image_ai, e.source_id, e.source_uid, e.created_at, e.updated_at
 				FROM events e JOIN nodes n ON n.id = e.node_id
 				WHERE e.created_by = ? ORDER BY e.starts_at`,
 		},
@@ -199,8 +206,15 @@ func personalExportSections() []personalExportSection {
 			// What they recorded about a decision taken somewhere Patchwork
 			// was not (docs/adr/052, docs/adr/053).
 			Key: "attestations_recorded", Args: 1,
-			Query: `SELECT id, node_id, kind, decided_at, term_ends_at, summary, created_at
+			Query: `SELECT id, node_id, kind, decided_at, term_ends_at, summary, created_at, struck_at
 				FROM attestations WHERE recorded_by = ? ORDER BY created_at`,
+		},
+		{
+			// Records they struck through as entered in error (F-078): the
+			// initials beside a crossed-out line are an act of theirs.
+			Key: "attestations_struck", Args: 1,
+			Query: `SELECT id, node_id, decided_at, struck_at
+				FROM attestations WHERE struck_by = ? ORDER BY struck_at`,
 		},
 		{
 			Key: "amendment_attestations_recorded", Args: 1,
@@ -210,10 +224,11 @@ func personalExportSections() []personalExportSection {
 		},
 		{
 			// Where an attestation names them as one of the people a meeting
-			// seated. Somebody else wrote the record; being in it is a fact
-			// about this person, and the row is only the name and its place.
+			// seated, or one it stood down. Somebody else wrote the record;
+			// being in it is a fact about this person, and the row is only
+			// the name, its side and its place.
 			Key: "attestation_names", Args: 1,
-			Query: `SELECT an.id, an.attestation_id, a.node_id, an.display_name, an.position
+			Query: `SELECT an.id, an.attestation_id, a.node_id, an.display_name, an.effect, an.position
 				FROM attestation_names an JOIN attestations a ON a.id = an.attestation_id
 				WHERE an.user_id = ? ORDER BY an.position`,
 		},
@@ -321,7 +336,7 @@ func personalExportSections() []personalExportSection {
 // private_key, public_key, feed_secret_hash — are secrets, and ap_id/ap_type
 // name an actor on this domain rather than telling the person anything.
 const personalExportUserColumns = `id, username, display_name, email, bio, avatar_url,
-	links, role, trusted_contributor, start_on_my_quilt, hide_amended_linings,
+	links, role, trusted_contributor, start_on_my_quilt, hide_amended_linings, hide_ai_work,
 	contact_phone, contact_email, contact_note, suspended_at, created_at, updated_at`
 
 // PersonalExport handles GET /api/v1/users/me/export.
@@ -431,9 +446,9 @@ func personalExportProfile(db *database.DB, userID string) (map[string]any, erro
 			profile["links"] = parsed
 		}
 	}
-	// SQLite has no bool; these three are switches in the UI and read as
+	// SQLite has no bool; these four are switches in the UI and read as
 	// switches here.
-	for _, flag := range []string{"trusted_contributor", "start_on_my_quilt", "hide_amended_linings"} {
+	for _, flag := range []string{"trusted_contributor", "start_on_my_quilt", "hide_amended_linings", "hide_ai_work"} {
 		if n, ok := profile[flag].(int64); ok {
 			profile[flag] = n != 0
 		}

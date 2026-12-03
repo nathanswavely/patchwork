@@ -39,6 +39,10 @@ type User struct {
 	// hide amended-lining patches from this user's quilt, search, map, and
 	// public feeds. Populated by the Me handler, not by session validation.
 	HideAmendedLinings bool `json:"hide_amended_linings"`
+	// HideAIWork hides patches that declare their work relies on AI from
+	// this user's discovery (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md).
+	// There is no instance-wide twin. Populated by the Me handler.
+	HideAIWork bool `json:"hide_ai_work"`
 	// ContactCard is the phone, email and note a person shares patch by
 	// patch (docs/adr/080). Populated by the Me handlers only — it never
 	// rides along on a login response, a public profile, or an AP actor.
@@ -68,6 +72,10 @@ type Notification struct {
 	Link      string  `json:"link"`
 	ReadAt    *string `json:"read_at,omitempty"`
 	CreatedAt string  `json:"created_at"`
+	// The patch the notification is about, when it is about one
+	// (migration notification_patch). Empty for moderation, account,
+	// bulletin and remote rows.
+	NodeName string `json:"node_name,omitempty"`
 }
 
 // RemoteFollow is a person's follow of a patch on another quilt
@@ -216,6 +224,13 @@ type GovernanceConfig struct {
 	// the discussion — a proposal can still be raised and argued over, and
 	// the decision comes back as an amendment attestation.
 	ProposalVenue string `json:"proposal_venue,omitempty"`
+	// VenueNote is where and when a patch that decides elsewhere actually
+	// meets, in its own words: "First Tuesday of the month, 7pm, the church
+	// hall" (docs/adr/2026-11-11-a-patch-that-meets-elsewhere-says-where.md).
+	// Without it the Governance tab said only "outside Patchwork", and the
+	// meeting existed only in the patch's description (F-034). Empty unless
+	// one of the two venues is elsewhere.
+	VenueNote string `json:"venue_note,omitempty"`
 	// NominationDays is how long an election takes nominations before voting
 	// opens (docs/adr/051). This field is why a pre-voting phase is defensible
 	// at all: docs/adr/048 retired `draft` and `discussion` because nothing
@@ -274,13 +289,26 @@ type Node struct {
 	// ImageURL is a reference, never bytes (docs/adr/007): the browser fetches
 	// it from wherever the patch keeps it. ImageAlt is required alongside, and
 	// is what remains when the bytes go.
-	ImageURL         string      `json:"image_url"`
-	ImageAlt         string      `json:"image_alt"`
+	ImageURL string `json:"image_url"`
+	ImageAlt string `json:"image_alt"`
+	// AIUse and ImageAI say whether AI made the description and the image
+	// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md): "none",
+	// "assisted" or "generated", nil when nobody said. AIWork is the
+	// patch-level declaration that its work relies heavily on AI, nil when
+	// not stated, which an unclaimed patch always is.
+	AIUse            *string     `json:"ai_use"`
+	ImageAI          *string     `json:"image_ai"`
+	AIWork           *bool       `json:"ai_work"`
 	Links            []NodeLink  `json:"links"`
 	Visibility       string      `json:"visibility"`
 	MembershipPolicy string      `json:"membership_policy"`
 	Appearance       *Appearance `json:"appearance,omitempty"`
 	Tags             []string    `json:"tags,omitempty"`
+	// ViewerStanding is the caller's own relationship to the patch on a
+	// list read (GET /nodes): admin, member, follower, pending or invited,
+	// omitted for none. Set only by ListNodes; see
+	// internal/handler/viewer_standing.go.
+	ViewerStanding string `json:"viewer_standing,omitempty"`
 	// PendingTags are suggested tags this patch wears provisionally
 	// (docs/adr/114). Sent only to the patch's own admins: a pending word is
 	// not vocabulary, so "tags" above means the approved, public list to
@@ -339,6 +367,12 @@ type Node struct {
 	// keeps its full bar and one made this morning asks for none. Set on the
 	// detail response and by the patch's admins at Settings -> Info.
 	FoundedAt *string `json:"founded_at"`
+	// Nonprofit is whether the organisation behind this patch says it is
+	// one (#448). Self-declared, by the patch's admins or by whoever
+	// suggested the listing; nothing verifies it. Deliberately not a tag:
+	// tags place patches and draw motifs (docs/adr/021), and a legal
+	// structure says nothing about who a patch is like.
+	Nonprofit bool `json:"nonprofit"`
 	// MovedTo is where this patch says it has gone (docs/adr/090). Set by
 	// the patch's own admins, rendered as a banner on its page and a line
 	// on its card, and carried on the AP actor as `movedTo`. The patch
@@ -389,6 +423,12 @@ type Event struct {
 	// A flyer or a show photo, held wherever the patch keeps it (docs/adr/007).
 	ImageURL string `json:"image_url"`
 	ImageAlt string `json:"image_alt"`
+	// AIUse and ImageAI say whether AI made the description and the flyer
+	// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md). nil when
+	// nobody said, which is always the case for an imported event: it
+	// carries its provenance instead.
+	AIUse   *string `json:"ai_use"`
+	ImageAI *string `json:"image_ai"`
 	// EventURL is the event's own page out on the web — the venue's
 	// listing, the ticket page, the Facebook event (docs/adr/079). Every
 	// feed carries one and Patchwork used to drop it; an imported show
@@ -663,9 +703,13 @@ type Notice struct {
 	RepliesOpen bool `json:"replies_open"`
 	// MembersTold records that the author checked "Tell members" — the one
 	// way a notice reaches the bell. Shown on the notice afterwards.
-	MembersTold bool   `json:"members_told"`
-	CreatedAt   string `json:"created_at"`
-	UpdatedAt   string `json:"updated_at"`
+	MembersTold bool `json:"members_told"`
+	// AIUse says whether AI made the notice
+	// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md); nil when the
+	// author did not say. Its image is not asked about.
+	AIUse     *string `json:"ai_use"`
+	CreatedAt string  `json:"created_at"`
+	UpdatedAt string  `json:"updated_at"`
 }
 
 // NoticeReply is a flat response under a notice: no parent, no reactions.
@@ -704,6 +748,10 @@ type Proposal struct {
 	BaseSHA        string  `json:"base_sha,omitempty"`
 	AppliedAt      *string `json:"applied_at,omitempty"`
 	AppliedBy      *string `json:"applied_by,omitempty"`
+	// AIUse says whether AI made the proposed text
+	// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md); nil when the
+	// author did not say.
+	AIUse *string `json:"ai_use"`
 }
 
 type GovernanceDoc struct {
@@ -775,5 +823,9 @@ type NativeApp struct {
 	// from empty will get it wrong on one of them.
 	Fingerprints []string `json:"fingerprints"`
 	Label        string   `json:"label"`
-	CreatedAt    string   `json:"created_at"`
+	// OpenLinks says whether this quilt's links open in the app rather than
+	// the browser (docs/adr/2026-10-18-a-listed-app-may-open-the-quilts-links.md).
+	// Off by default, and only ever on for an Apple row for now.
+	OpenLinks bool   `json:"open_links"`
+	CreatedAt string `json:"created_at"`
 }

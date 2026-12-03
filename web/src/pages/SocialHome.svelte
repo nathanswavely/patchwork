@@ -4,12 +4,13 @@
   import { navigate, replaceRoute } from '../stores/router.svelte.js';
   import { scopedPath, surfaceForRoute } from '../lib/scope.js';
   import { canHover } from '../stores/viewport.svelte.js';
+  import { hideCanvasZoom } from '../stores/canvasZoom.svelte.js';
   import { identityColorForPatch } from '../lib/quiltTheme.js';
   import { textMatches } from '../lib/textMatch.js';
   import { motifComponentForPatch } from '../lib/patchIcons.js';
   import { quiltOrder } from '../lib/quiltLayout.js';
   import { isLoggedIn } from '../stores/auth.svelte.js';
-  import { getMembershipRoles, getPendingMembershipSlugs, loadMemberships } from '../stores/memberships.svelte.js';
+  import { loadMemberships } from '../stores/memberships.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
   import {
     getSelectedTags,
@@ -120,6 +121,11 @@
   // toggle full-screen instead — no inset, and no control either.
   let quiltInset = $derived(winW <= 768 ? 0 : paneFraction(paneHidden));
 
+  // The desktop filter chips stand along the canvas's top edge, one row
+  // under the glass bar (SocialShell); the quilt fits below them. Mobile
+  // has no top row: its chips are a sheet.
+  let quiltInsetTop = $derived(winW <= 768 ? 0 : 40);
+
   // The one published fact (docs/adr/111). `.cards-pane` sizes from it, the
   // shell's filter chips clear their right edge with it, and the control
   // parks against it — 45% used to be a literal in three places across two
@@ -149,6 +155,13 @@
   // OR map, per the route); 'list' shows the patch cards. Quilt-vs-map stays
   // driven by the route so deep links and the desktop toggle agree.
   let mobileView = $state('main'); // 'main' or 'list'
+
+  // The List view covers the canvas without unmounting it, so the zoom
+  // buttons would drive something nobody can see.
+  $effect(() => {
+    hideCanvasZoom(winW <= 768 && mobileView === 'list');
+    return () => hideCanvasZoom(false);
+  });
 
   // --- Patch list data ---
   let allPatches = $state([]);
@@ -342,11 +355,31 @@
   // pending request → "Requested" chip; follower/none → follow heart that
   // actually follows.
   //
-  // The role map holds active rows only, so a pending request has no role
-  // and would otherwise fall through to the follow heart — a button the
-  // server refuses with a 409. It gets its own chip: the wait is the state.
-  let roles = $derived(getMembershipRoles());
-  let requested = $derived(getPendingMembershipSlugs());
+  // Each row of the tree states the viewer's own standing (viewer_standing),
+  // the way the patch payload states membership_role. The chips used to look
+  // it up in the membership store, built from the first page of me/nodes, so
+  // a person in more than twenty patches saw "Follow" on the patches they
+  // followed last. A pending request is its own standing, not membership:
+  // it gets its own chip, because the follow heart would 409.
+  //
+  // The canvas still takes a slug → role map, for active standing only.
+  const ROLE_STANDINGS = new Set(['admin', 'member', 'follower']);
+  let roles = $derived(new Map(
+    allPatches
+      .filter((p) => !p._source && ROLE_STANDINGS.has(p.viewer_standing))
+      .map((p) => [p.slug, p.viewer_standing]),
+  ));
+
+  // A follow or unfollow from a card flips that row's standing at once,
+  // rather than waiting on a refetch of the whole tree.
+  // The docked profile reports the same thing after a follow or a request
+  // made inside it.
+  function setStanding(slug, standing) {
+    const next = standing || undefined;
+    const row = allPatches.find((p) => !p._source && p.slug === slug);
+    if (!row || row.viewer_standing === next) return;
+    allPatches = allPatches.map((p) => (p === row ? { ...p, viewer_standing: next } : p));
+  }
   let busySlugs = $state(new Set());
 
   async function toggleFollow(e, patch) {
@@ -355,15 +388,19 @@
     const slug = patch.slug;
     if (busySlugs.has(slug)) return;
     busySlugs = new Set(busySlugs).add(slug);
-    const isFollowing = roles.get(slug) === 'follower';
+    const isFollowing = patch.viewer_standing === 'follower';
     try {
       if (isFollowing) {
         await api(`nodes/${slug}/leave`, { method: 'POST' });
+        setStanding(slug, undefined);
         showToast(`Unfollowed ${patch.name}`, 'success');
       } else {
         await api(`nodes/${slug}/join`, { method: 'POST', body: { role: 'follower' } });
+        setStanding(slug, 'follower');
         showToast(`Following ${patch.name}`, 'success');
       }
+      // The rest of the app (the patch shell, the event form) still reads
+      // the store.
       await loadMemberships();
     } catch (err) {
       showToast(err.message || 'Something went wrong', 'error');
@@ -411,14 +448,11 @@
   // move to.
   let listDimmed = $derived(previewing !== null && hoveredCardId === null);
 
-  function preview(patch, fromMap = false) {
+  // A preview never scrolls the list. Bringing the card to the reader moved
+  // the list on every tile the pointer crossed on its way somewhere else;
+  // the lit card among dimmed ones answers the hover without the motion.
+  function preview(patch) {
     previewing = patch?.id ?? null;
-    // A preview that comes from the map brings its card to the reader; one
-    // that comes from the card must not move the list under their pointer.
-    if (!fromMap || !patch) return;
-    document
-      .querySelector(`[data-patch-id="${CSS.escape(patch.id)}"]`)
-      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
   // Opening a patch from this surface pushes its address; choosing another
@@ -504,23 +538,23 @@
       <Heart size={14} weight={remoteFollowing ? 'fill' : 'duotone'} />
       <span>{remoteFollowing ? 'Following' : 'Follow'}</span>
     </button>
-  {:else if roles.get(patch.slug) === 'admin'}
+  {:else if patch.viewer_standing === 'admin'}
     <button class="card-corner card-manage-chip" onclick={(e) => goManage(e, patch)} title="You manage this patch">
       <Wrench size={14} weight="duotone" />
       <span>Manage</span>
     </button>
-  {:else if roles.get(patch.slug) === 'member'}
+  {:else if patch.viewer_standing === 'member'}
     <span class="card-corner card-member-chip" title="You're a member of this patch">
       <UsersThree size={14} weight="duotone" />
       <span>Member</span>
     </span>
-  {:else if requested.has(patch.slug)}
+  {:else if patch.viewer_standing === 'pending'}
     <span class="card-corner card-requested-chip" title="Your membership request is waiting on this patch's admins">
       <UsersThree size={14} weight="duotone" />
       <span>Requested</span>
     </span>
   {:else}
-    {@const following = roles.get(patch.slug) === 'follower'}
+    {@const following = patch.viewer_standing === 'follower'}
     <button
       class="card-corner card-follow-btn"
       class:following
@@ -579,6 +613,14 @@
               {#if patch.description}
                 <p class="card-desc">{patch.description}</p>
               {/if}
+              <!-- Declared by the patch's admins
+                   (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md,
+                   decision 6). The card wears it; the quilt tile does not. -->
+              {#if patch.ai_work === true}
+                <p class="card-ai">
+                  <span class="lt-pill" title="This patch's admins say its work relies heavily on AI.">AI work</span>
+                </p>
+              {/if}
             </div>
           </div>
 {/snippet}
@@ -601,7 +643,7 @@
   </div>
 
   <!-- Main pane: quilt canvas or community map -->
-  <div class="quilt-pane" class:mobile-hidden={mobileView === 'list'}>
+  <div class="quilt-pane" data-canvas class:mobile-hidden={mobileView === 'list'}>
     {#if showMap}
       <!-- One voice per state: with the in-view lens on, the pane already
            says nothing is in view and offers the way back, so the map does
@@ -616,7 +658,7 @@
         onMarkerClick={(node) => openPatch(node.slug, node._source || null)}
         onBackgroundClick={backgroundClick}
         announceOffscreen={!inViewActive}
-        onPatchHover={(node) => hasPointer && preview(node, true)}
+        onPatchHover={(node) => hasPointer && preview(node)}
         hoveredId={previewing}
         onInViewChange={reportInView}
       />
@@ -629,8 +671,9 @@
         myPatchRoles={roles}
         {quiltScope}
         insetRight={quiltInset}
+        insetTop={quiltInsetTop}
         onClearFilter={resetFilters}
-        onPatchHover={(patch) => hasPointer && preview(patch, true)}
+        onPatchHover={(patch) => hasPointer && preview(patch)}
         onBackgroundClick={backgroundClick}
         onInViewChange={reportInView}
         focusPatchId={hoveredCardId}
@@ -658,6 +701,7 @@
         form="panel"
         origin={dockOrigin}
         onClose={onDockClose}
+        onStanding={setStanding}
       />
     {:else}
     <!-- One glass card for the whole list: the header and the scrolling
@@ -666,7 +710,7 @@
          The header used to be its own floating card over loose cards, and
          at desktop width the quilt behind, the header edge and forty card
          edges all competed. -->
-    <div class="cards-panel">
+    <div class="cards-panel pw-canvas-card">
     <!-- The list's header carries only the list's own controls
          (docs/adr/074). The Quilt/Map switch used to sit here and now lives
          on the canvas, which is the thing it changes. -->
@@ -816,6 +860,7 @@
       seed={dockedSeed}
       form={dockForm}
       onClose={onDockClose}
+      onStanding={setStanding}
     />
   {/if}
 </div>
@@ -950,14 +995,10 @@
        .sidebar-rail.quilt-mode). The bar paints no edge on this route, so
        the two cards hang from the same line with nothing between. */
     margin: 0 16px 16px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: color-mix(in srgb, var(--color-bg) 78%, transparent);
-    backdrop-filter: blur(12px) saturate(1.2);
-    -webkit-backdrop-filter: blur(12px) saturate(1.2);
-    box-shadow: 0 2px 12px var(--color-shadow);
-    /* The corners clip the scroll area, so the cards slide under the
-       header's edge rather than past the panel's rounded corners. */
+    /* Its glass is .pw-canvas-card (app.css), shared with the filter
+       chips' open card. The corners clip the scroll area, so the cards
+       slide under the header's edge rather than past the panel's rounded
+       corners. */
     overflow: hidden;
   }
 
@@ -1030,10 +1071,9 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 4px 10px;
     border: 1px solid var(--color-border);
     border-radius: 999px;
-    background: none;
+    background-color: transparent;
     font-family: inherit;
     font-size: 0.75rem;
     font-weight: 600;
@@ -1043,21 +1083,46 @@
     transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
   }
 
+  .list-control {
+    padding: 4px 10px;
+  }
+
+  /* The select takes its padding through Liquid Textile's tokens, which
+     also place its chevron; padding here would put the text under it.
+     The min-width fits "Recently added": Chromium's styled select is as
+     wide as the choice showing, so without it the chip went from 64px to
+     131px between orders and moved "In view" each time. */
+  .list-order {
+    --lt-field-pad-y: 4px;
+    --lt-field-pad-x: 10px;
+    min-width: 11em;
+  }
+
   .list-control:hover,
   .list-order:hover {
     color: var(--color-text);
     border-color: var(--color-primary);
   }
 
-  /* The option list is drawn by the browser, and it does not inherit this
-     control's transparent background — the popup lands on the UA's own
+  /* Where the browser draws the option list itself, it does not inherit
+     this control's transparent background: the popup lands on the UA's own
      surface while the options keep our muted text, which in dark mode is
      pale-on-pale. Every other select in the app sits on --color-surface and
      never had the problem; this one absorbs into the toolbar, so its popup
-     has to be given the colours the control gave up. */
-  .list-order option {
-    background: var(--color-surface);
-    color: var(--color-text);
+     has to be given the colours the control gave up. Where Liquid Textile
+     draws the list (base-select, fine pointer), it sets these already, and
+     this rule would paint over its hover rows. */
+  @supports not (appearance: base-select) {
+    .list-order option {
+      background: var(--color-surface);
+      color: var(--color-text);
+    }
+  }
+  @media (pointer: coarse) {
+    .list-order option {
+      background: var(--color-surface);
+      color: var(--color-text);
+    }
   }
 
   .list-control.active {
@@ -1238,6 +1303,10 @@
     font-weight: 600;
     color: var(--color-text);
     margin-bottom: 4px;
+  }
+
+  .card-ai {
+    margin-top: 0.3rem;
   }
 
   .card-desc {
