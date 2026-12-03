@@ -175,9 +175,22 @@ describe('PatchRelationship', () => {
   });
 
   it('states a request already made rather than offering to make it again', () => {
-    expect(src).toMatch(/awaiting = \$derived\(requestPending && !standing && !isBanned\)/);
-    expect(src).toMatch(/\{:else if awaiting\}/);
+    expect(src).toMatch(/awaiting = \$derived\(requestPending && !isBanned\)/);
+    expect(src).toMatch(/\{#if awaiting\}/);
     expect(src).toMatch(/>Membership requested</);
+  });
+
+  it('shows a request beside the standing, not in place of it', () => {
+    // docs/adr/2026-12-02-a-request-sits-beside-a-follow.md: a follower
+    // who asked is still following. The request control is its own block
+    // after the standing/Follow chain, so it renders with either, and it
+    // has its own menu element because both menus can be on the page.
+    const chainEnd = src.indexOf('{/if}', src.indexOf('onclick={handleFollow}'));
+    const request = src.indexOf('{#if awaiting}');
+    expect(chainEnd).toBeGreaterThan(-1);
+    expect(request).toBeGreaterThan(chainEnd);
+    expect(src).toMatch(/use:ltMenu=\{\{ list: requestMenuEl \}\}/);
+    expect(src).toMatch(/bind:this=\{requestMenuEl\}/);
   });
 
   it('is told about the request by both surfaces that mount it', () => {

@@ -133,18 +133,21 @@ func InviteMember(db *database.DB) http.HandlerFunc {
 		// other state is a relationship or a decision this route must not
 		// quietly overwrite.
 		var memID, status string
+		var asked bool
 		err = db.QueryRow(
-			"SELECT id, status FROM memberships WHERE user_id = ? AND node_id = ?",
+			"SELECT m.id, m.status, "+openRequest("m")+" FROM memberships m WHERE m.user_id = ? AND m.node_id = ?",
 			targetID, nodeID,
-		).Scan(&memID, &status)
+		).Scan(&memID, &status, &asked)
 		switch {
+		case err == nil && asked:
+			// They asked first, with or without a follow beside the request
+			// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md). The
+			// answer is Approve, in the pending queue, not an invitation
+			// crossing their request in the post.
+			http.Error(w, `{"error":"they have already asked to join: approve their request instead"}`, http.StatusConflict)
+			return
 		case err == nil && status == "active":
 			http.Error(w, `{"error":"already in this patch"}`, http.StatusConflict)
-			return
-		case err == nil && status == "pending":
-			// They asked first. The answer is Approve, in the pending queue,
-			// not an invitation crossing their request in the post.
-			http.Error(w, `{"error":"they have already asked to join: approve their request instead"}`, http.StatusConflict)
 			return
 		case err == nil && status == "invited":
 			http.Error(w, `{"error":"already invited"}`, http.StatusConflict)

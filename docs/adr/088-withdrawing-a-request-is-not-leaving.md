@@ -1,7 +1,10 @@
 # ADR 088: Withdrawing a request is not leaving
 
 Date: 2026-09-07. Status: **accepted**; supersedes the `LeaveNode`
-relaxation merged in PR #219. Grilled in session against CONTEXT.md and
+relaxation merged in PR #219. Its storage, a request as the row state
+that replaced a follow, is amended by
+[2026-12-02-a-request-sits-beside-a-follow.md](2026-12-02-a-request-sits-beside-a-follow.md):
+a request now sits beside a follower's standing. Grilled in session against CONTEXT.md and
 the ADRs below, one branch of the design tree at a time; every decision
 was put as a question with a recommendation and answered. One
 recommendation was withdrawn mid-session because the code disproved it —
