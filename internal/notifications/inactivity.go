@@ -219,7 +219,7 @@ func sweepNode(n *Notifier, nodeID, slug, name string, rules governanceRules) {
 
 	var vacatedUsers []string
 	for _, a := range admins {
-		missed, found := firstMissedOccasion(db, nodeID, a.lastAt)
+		missed, found := firstMissedOccasion(db, nodeID, a.userID, a.lastAt)
 		switch {
 		case found && missed.at < vacateBefore:
 			if vacateSeat(n, nodeID, slug, name, a.memID, a.userID) {
@@ -269,11 +269,19 @@ type occasion struct{ id, title, at string }
 // A withdrawn proposal is no occasion. Its author took it back, and a
 // proposal raised by mistake and pulled a minute later must not start a
 // clock that runs for months.
-func firstMissedOccasion(db *database.DB, nodeID, since string) (occasion, bool) {
+//
+// Nor is a proposal about the admin themselves (`target_user_id`): a removal
+// that names them, say. Its subject is recused from the vote, so the vote can
+// close without them, early once everybody else has answered the same way
+// (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md).
+// Counting it would vacate an admin the community had just voted to keep,
+// for not answering a question that was not theirs to answer.
+func firstMissedOccasion(db *database.DB, nodeID, userID, since string) (occasion, bool) {
 	var o occasion
 	err := db.QueryRow(`SELECT id, title, created_at FROM proposals
 	                    WHERE node_id = ? AND created_at > ? AND state != 'withdrawn'
-	                    ORDER BY created_at ASC LIMIT 1`, nodeID, since).Scan(&o.id, &o.title, &o.at)
+	                      AND COALESCE(target_user_id, '') != ?
+	                    ORDER BY created_at ASC LIMIT 1`, nodeID, since, userID).Scan(&o.id, &o.title, &o.at)
 	if err != nil {
 		return occasion{}, false
 	}

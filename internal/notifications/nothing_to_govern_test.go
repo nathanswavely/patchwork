@@ -203,3 +203,35 @@ func TestSweep_OneActAnswersForEverythingBeforeIt(t *testing.T) {
 	}
 }
 
+// A proposal about the admin is not one they let pass. Its subject is recused
+// from the vote, which can then close without them, early once everybody else
+// has answered; counting it vacated an admin the members had just voted to
+// keep. The next proposal, one they could answer, starts the clock as usual.
+func TestSweep_AProposalAboutTheAdminIsNoOccasionForThem(t *testing.T) {
+	db := sweepDB(t)
+	n := NewNotifier(db)
+	nodeID := seedPatch(t, db, "about-me", "longest_tenure", 30)
+	admin := seedPerson(t, db, "aboutmeadmin")
+	seat := seedSeat(t, db, admin, nodeID, "admin", 400)
+	pid := seedOccasion(t, db, nodeID, 90)
+	if _, err := db.Exec(`UPDATE proposals SET target_user_id = ?, removal = 'remove', proposal_type = 'membership',
+	                      status = 'rejected', state = 'rejected' WHERE id = ?`, admin, pid); err != nil {
+		t.Fatalf("name the admin: %v", err)
+	}
+
+	SweepInactiveAdmins(n)
+
+	if got := roleOfSeat(t, db, seat); got != "admin" {
+		t.Fatalf("an admin was vacated for not answering a proposal about themselves, got %q", got)
+	}
+	if got := countRows(t, db, countWarnings(seat)); got != 0 {
+		t.Errorf("an admin was warned for not answering a proposal about themselves")
+	}
+
+	// A later proposal that is theirs to answer still counts.
+	seedOccasion(t, db, nodeID, 61)
+	SweepInactiveAdmins(n)
+	if got := roleOfSeat(t, db, seat); got != "member" {
+		t.Errorf("a proposal the admin could answer and let pass for 61 days should cost the seat, got %q", got)
+	}
+}

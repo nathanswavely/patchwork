@@ -63,6 +63,14 @@ it, so taking part in one proposal answers for the ones raised alongside it.
 proposal raised by mistake and pulled a minute later must not start a clock
 that runs for months.
 
+**Nor is a proposal about the admin.** One whose `target_user_id` names them,
+a removal for instance, recuses them from its vote, so the vote can close
+without them, and since
+docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md it
+closes early once everybody else has answered the same way. Counting it
+would vacate an admin the members had just voted to keep, for not answering
+a question that was not theirs.
+
 **What counts as taking part is a little wider**, because the occasion makes
 the old gaps matter more. The list is `governanceActs` in
 `internal/notifications/inactivity.go`, shared by the sweep and by the
