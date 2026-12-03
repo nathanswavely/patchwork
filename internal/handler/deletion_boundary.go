@@ -41,7 +41,8 @@ const (
 // test learns to ask.
 func deletionAlsoPersonal() map[string]string {
 	return map[string]string{
-		"ap_followers": "local_actor_id is polymorphic — local_actor_type says whether it names a user or a node — so there is no foreign key to follow.",
+		"ap_followers":   "local_actor_id is polymorphic — local_actor_type says whether it names a user or a node — so there is no foreign key to follow.",
+		"blocked_people": "blocker_id and blocked_id are deliberately not foreign keys (the tombstone means a cascade never fires), so the walk cannot find the table through the schema.",
 	}
 }
 
@@ -71,6 +72,7 @@ func deletionRules() map[string]deletionRule {
 		"remote_follows":      {purged, "a follow the person made, relayed by the instance actor on their behalf."},
 		"label_stewards":      {purged, "a steward listing names a person to contact."},
 		"ap_followers":        {purged, "an inbox to deliver to, for an actor that is now gone."},
+		"blocked_people":      {purged, "a person's private preference about another account, erased on either side: the rows they made and the rows made about them (docs/adr/086, docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md)."},
 		"contact_items":       {purged, "a contact card is the person, never an act. Ending the disclosure is not erasing the value, and CASCADE cannot fire against a tombstone (docs/adr/083)."},
 		"contact_item_shares": {purged, "with the items they disclose."},
 		"node_trusted_contributors": {purged, "standing on one patch's calendar, held by a person who is gone. It is the per-patch half of the grant the tombstone already clears " +
@@ -152,6 +154,10 @@ func deletionPurges() []string {
 		// Shares first, though the FK would cascade them: this list is the
 		// statement of what goes, and a reader should not have to know the
 		// schema to see that it goes.
+		// Blocks, in both directions. Two statements because each binds the
+		// person once: the ones they made, and the ones made about them.
+		`DELETE FROM blocked_people WHERE blocker_id = ?`,
+		`DELETE FROM blocked_people WHERE blocked_id = ?`,
 		`DELETE FROM contact_item_shares WHERE item_id IN (SELECT id FROM contact_items WHERE user_id = ?)`,
 		`DELETE FROM contact_items WHERE user_id = ?`,
 		// The trusted-contributor grant and the ask for it. Only the rows

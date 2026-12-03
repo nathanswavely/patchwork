@@ -305,6 +305,10 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("PATCH /api/v1/users/me/contact-items/{id}", middleware.AuthRequired(d.db, handler.UpdateMyContactItem(d.db)))
 	t.handleFunc("DELETE /api/v1/users/me/contact-items/{id}", middleware.AuthRequired(d.db, handler.DeleteMyContactItem(d.db)))
 	t.handleFunc("DELETE /api/v1/users/me/contact-items/{id}/shares", middleware.AuthRequired(d.db, handler.UnshareMyContactItemEverywhere(d.db)))
+	// Blocking a person (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md).
+	t.handleFunc("GET /api/v1/users/me/blocked", middleware.AuthRequired(d.db, handler.ListMyBlockedPeople(d.db)))
+	t.handleFunc("PUT /api/v1/users/me/blocked/{userId}", middleware.AuthRequired(d.db, handler.BlockPerson(d.db)))
+	t.handleFunc("DELETE /api/v1/users/me/blocked/{userId}", middleware.AuthRequired(d.db, handler.UnblockPerson(d.db)))
 	t.handleFunc("GET /api/v1/nodes/{slug}/contact-shares", middleware.AuthRequired(d.db, handler.GetMyContactSharesForNode(d.db)))
 	t.handleFunc("PUT /api/v1/nodes/{slug}/contact-shares", middleware.AuthRequired(d.db, handler.PutMyContactSharesForNode(d.db)))
 

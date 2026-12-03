@@ -7,6 +7,8 @@
   import { formatRelative } from '../lib/datetime.js';
   import MarkdownRenderer from '../components/MarkdownRenderer.svelte';
   import ReportButton from '../components/ReportButton.svelte';
+  import BlockButton from '../components/BlockButton.svelte';
+  import HiddenByBlock from '../components/HiddenByBlock.svelte';
   import ConfirmAction from '../components/ConfirmAction.svelte';
   import AIUseQuestion from '../components/AIUseQuestion.svelte';
   import MadeWithAI from '../components/MadeWithAI.svelte';
@@ -35,7 +37,7 @@
   });
 
   $effect(() => {
-    if (notice) patch.value.setBreadcrumbExtra?.([{ label: notice.title }]);
+    if (notice) patch.value.setBreadcrumbExtra?.([{ label: notice.hidden_by_block ? 'Hidden' : notice.title }]);
   });
 
   async function load() {
@@ -200,6 +202,11 @@
       </div>
     </form>
   {:else}
+    {#if notice.hidden_by_block}
+      <article class="notice">
+        <HiddenByBlock username={notice.author_username} name={notice.author_display_name || notice.author_username} />
+      </article>
+    {:else}
     <article class="notice">
       <h2 class="notice-title">{notice.title}</h2>
       <div class="notice-meta lt-muted">
@@ -232,9 +239,11 @@
         {/if}
         {#if me && notice.author_id !== me.id}
           <ReportButton entityType="notice" entityId={notice.id} entityName={notice.title} />
+          <BlockButton userId={notice.author_id} name={notice.author_display_name || notice.author_username} onBlocked={load} />
         {/if}
       </div>
     </article>
+    {/if}
 
     <section class="replies">
       <h3 class="replies-heading">
@@ -244,6 +253,9 @@
 
       {#each replies as reply (reply.id)}
         <div class="comment-card">
+          {#if reply.hidden_by_block}
+            <HiddenByBlock username={reply.author_username} name={reply.author_display_name || reply.author_username} />
+          {:else}
           <div class="comment-header">
             <span class="comment-author">{reply.author_display_name || reply.author_username}</span>
             <span class="comment-time">{formatRelative(reply.created_at)}</span>
@@ -260,9 +272,11 @@
               {/if}
               {#if me && reply.author_id !== me.id}
                 <ReportButton entityType="reply" entityId={reply.id} entityName="this reply" />
+                <BlockButton userId={reply.author_id} name={reply.author_display_name || reply.author_username} onBlocked={load} />
               {/if}
             </div>
           </div>
+          {/if}
         </div>
       {/each}
       {#if nextCursor}

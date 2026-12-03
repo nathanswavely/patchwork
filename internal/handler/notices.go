@@ -56,6 +56,10 @@ type noticeItem struct {
 	AuthorUsername    string `json:"author_username"`
 	AuthorDisplayName string `json:"author_display_name"`
 	ReplyCount        int    `json:"reply_count"`
+	// HiddenByBlock is true when the signed-in viewer has blocked the author:
+	// the text is withheld and the row keeps its place
+	// (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md).
+	HiddenByBlock bool `json:"hidden_by_block,omitempty"`
 }
 
 var noticeSelect = `SELECT n.id, n.node_id, n.author_id, n.title, n.body, n.image_url, n.image_alt,
@@ -111,12 +115,14 @@ func ListNotices(db *database.DB) http.HandlerFunc {
 			return
 		}
 		defer rows.Close()
+		blocked := blockedSetFor(db, user.ID)
 		items := []noticeItem{}
 		for rows.Next() {
 			n, err := scanNotice(rows)
 			if err != nil {
 				continue
 			}
+			hideBlockedNotice(&n, blocked)
 			items = append(items, n)
 		}
 		var next string
@@ -251,6 +257,7 @@ func GetNotice(db *database.DB) http.HandlerFunc {
 		if !ok {
 			return
 		}
+		hideBlockedNotice(&n, blockedSetFor(db, user.ID))
 		var slug string
 		db.QueryRow("SELECT slug FROM nodes WHERE id = ?", n.NodeID).Scan(&slug)
 		isAdmin := userHasNodeRole(db, user.ID, n.NodeID, "admin")
@@ -347,6 +354,9 @@ func UpdateNotice(db *database.DB) http.HandlerFunc {
 		}
 
 		out, _ := scanNotice(db.QueryRow(noticeSelect+" WHERE n.id = ?", n.ID))
+		// An admin who flips replies_open on a notice by someone they have
+		// blocked gets the same hidden notice back as on the board.
+		hideBlockedNotice(&out, blockedSetFor(db, user.ID))
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(out)
 	}
@@ -381,6 +391,8 @@ type replyItem struct {
 	model.NoticeReply
 	AuthorUsername    string `json:"author_username"`
 	AuthorDisplayName string `json:"author_display_name"`
+	// HiddenByBlock: see noticeItem.
+	HiddenByBlock bool `json:"hidden_by_block,omitempty"`
 }
 
 var replySelect = `SELECT r.id, r.notice_id, r.author_id, r.body, r.created_at, r.updated_at, ` + usernameExpr("u") + `, ` + displayNameExpr("u") + `
@@ -416,12 +428,14 @@ func ListReplies(db *database.DB) http.HandlerFunc {
 			return
 		}
 		defer rows.Close()
+		blocked := blockedSetFor(db, user.ID)
 		items := []replyItem{}
 		for rows.Next() {
 			x, err := scanReply(rows)
 			if err != nil {
 				continue
 			}
+			hideBlockedReply(&x, blocked)
 			items = append(items, x)
 		}
 		var next string

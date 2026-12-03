@@ -304,6 +304,16 @@ func personalExportSections() []personalExportSection {
 				FROM remote_follows WHERE user_id = ? ORDER BY quilt_url, created_at`,
 		},
 		{
+			// The people they have blocked, and when
+			// (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md).
+			// Only the rows where they are the blocker: who has blocked THEM
+			// is somebody else's private preference and never travels here.
+			Key: "blocked_people", Args: 1,
+			Query: `SELECT b.blocked_id AS user_id, ` + usernameExpr("u") + ` AS username, ` + displayNameExpr("u") + ` AS display_name, b.created_at
+				FROM blocked_people b JOIN users u ON u.id = b.blocked_id
+				WHERE b.blocker_id = ? ORDER BY b.created_at, b.blocked_id`,
+		},
+		{
 			// Reports they filed. reviewed_by and resolution_note are the
 			// instance's handling of somebody else's content, not the
 			// reporter's record, so neither is here.

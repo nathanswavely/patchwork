@@ -574,7 +574,9 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 				JOIN contact_items ci ON ci.id = s.item_id
 				JOIN memberships om ON om.user_id = ci.user_id AND om.node_id = s.node_id
 					AND om.status = 'active' AND om.role IN ('member','admin')
-				WHERE s.node_id = ?)`, nodeID).Scan(&anyContact)
+				WHERE s.node_id = ?
+				  AND NOT EXISTS (SELECT 1 FROM blocked_people b
+				                   WHERE b.blocker_id = ci.user_id AND b.blocked_id = ?))`, nodeID, user.ID).Scan(&anyContact)
 		}
 
 		cols := "m.id, m.user_id, m.node_id, m.role, m.status, m.joined_at, u.username, u.display_name, u.avatar_url"
@@ -670,7 +672,7 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			for _, m := range members {
 				ids = append(ids, m.UserID)
 			}
-			byUser := sharedContactItemsForNode(db, nodeID, ids)
+			byUser := sharedContactItemsForNode(db, nodeID, user.ID, ids)
 			for i := range members {
 				if items := byUser[members[i].UserID]; len(items) > 0 {
 					members[i].Contact = items

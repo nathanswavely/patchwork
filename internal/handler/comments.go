@@ -26,12 +26,19 @@ type commentItem struct {
 	ID         string         `json:"id"`
 	Body       string         `json:"body"`
 	AuthorName string         `json:"author_name"`
+	// AuthorUsername is blank for a deleted account (usernameExpr), so a
+	// client has nowhere to link; it stays present on a hidden comment.
+	AuthorUsername string `json:"author_username"`
 	AuthorID   string         `json:"author_id"`
 	CreatedAt  string         `json:"created_at"`
 	UpdatedAt  string         `json:"updated_at"`
 	ParentID   *string        `json:"parent_id"`
 	Replies    []commentItem  `json:"replies"`
 	Reactions  []reactionItem `json:"reactions"`
+	// HiddenByBlock is true when the signed-in viewer has blocked the author:
+	// the body is withheld, and the id, author, parent and replies stay so the
+	// thread keeps its shape (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md).
+	HiddenByBlock bool `json:"hidden_by_block,omitempty"`
 }
 
 type reactionItem struct {
@@ -79,7 +86,7 @@ func ListComments(db *database.DB) http.HandlerFunc {
 
 		// Fetch all comments for this proposal.
 		rows, err := db.Query(
-			`SELECT c.id, c.body, `+displayNameExpr("u")+` as author_name, c.author_id, c.created_at, c.updated_at, c.parent_id
+			`SELECT c.id, c.body, `+displayNameExpr("u")+` as author_name, `+usernameExpr("u")+` as author_username, c.author_id, c.created_at, c.updated_at, c.parent_id
 			 FROM proposal_comments c
 			 LEFT JOIN users u ON u.id = c.author_id
 			 WHERE c.proposal_id = ?
@@ -99,10 +106,18 @@ func ListComments(db *database.DB) http.HandlerFunc {
 		var all []flatComment
 		byID := make(map[string]int) // id -> index in all
 
+		blocked := blockedSetFor(db, currentUserID)
 		for rows.Next() {
 			var c flatComment
-			if err := rows.Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.parentID); err != nil {
+			if err := rows.Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.parentID); err != nil {
 				continue
+			}
+			// Each comment is judged on its own author, and before any reply
+			// is attached to its parent, so a hidden comment's children still
+			// come back under it. Reactions stay as counts.
+			if blocked[c.AuthorID] {
+				c.Body = ""
+				c.HiddenByBlock = true
 			}
 			c.ParentID = c.parentID
 			c.Replies = []commentItem{}
@@ -266,10 +281,10 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 		// Return the created comment.
 		var c commentItem
 		db.QueryRow(
-			`SELECT c.id, c.body, `+displayNameExpr("u")+`, c.author_id, c.created_at, c.updated_at, c.parent_id
+			`SELECT c.id, c.body, `+displayNameExpr("u")+`, `+usernameExpr("u")+`, c.author_id, c.created_at, c.updated_at, c.parent_id
 			 FROM proposal_comments c LEFT JOIN users u ON u.id = c.author_id
 			 WHERE c.id = ?`, id,
-		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID)
+		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID)
 		c.Replies = []commentItem{}
 		c.Reactions = []reactionItem{}
 
@@ -322,10 +337,10 @@ func UpdateComment(db *database.DB) http.HandlerFunc {
 
 		var c commentItem
 		db.QueryRow(
-			`SELECT c.id, c.body, `+displayNameExpr("u")+`, c.author_id, c.created_at, c.updated_at, c.parent_id
+			`SELECT c.id, c.body, `+displayNameExpr("u")+`, `+usernameExpr("u")+`, c.author_id, c.created_at, c.updated_at, c.parent_id
 			 FROM proposal_comments c LEFT JOIN users u ON u.id = c.author_id
 			 WHERE c.id = ?`, commentID,
-		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID)
+		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID)
 		c.Replies = []commentItem{}
 		c.Reactions = []reactionItem{}
 
