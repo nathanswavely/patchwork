@@ -2,6 +2,7 @@
   import { api } from '../lib/api.js';
   import { allPages } from '../lib/pages.js';
   import { showToast } from '../stores/toast.svelte.js';
+  import { adminInboxChanged } from '../stores/adminInbox.svelte.js';
   import Skeleton from '../components/Skeleton.svelte';
   import { formatDay as formatDate } from '../lib/datetime.js';
   import { navigate } from '../stores/router.svelte.js';
@@ -36,6 +37,7 @@
   async function handleAction(id, action) {
     try {
       await api(`admin/claims/${id}`, { method: 'PATCH', body: { action } });
+      adminInboxChanged();
       // Approval doesn't transfer ownership by itself (docs/adr/039) — it
       // grants a single-use, expiring right to enter setup, which is where
       // the claimant actually becomes admin.

@@ -18,6 +18,7 @@
   import { navigate, getPath } from '../stores/router.svelte.js';
   import { api } from '../lib/api.js';
   import { adminTabs, adminTabForPath } from '../lib/adminPanel.js';
+  import { adminInboxVersion } from '../stores/adminInbox.svelte.js';
   import { adminFinderProvider, adminFinderSearch } from '../lib/finderProviders.js';
   import GlobalBar from './GlobalBar.svelte';
   import ContextCrumb from './ContextCrumb.svelte';
@@ -44,12 +45,14 @@
 
   // What is waiting, by queue, from the same endpoint the Overview reads —
   // so the Review badge, the sidebar counts and the Overview's inbox never
-  // disagree. Re-read on every move within the panel: a decision on one
-  // queue page changes the number, and one small request per navigation
-  // is cheaper than five pages each reporting back.
+  // disagree. Re-read on every move within the panel, and whenever a queue
+  // page reports a decision (adminInboxChanged): deciding an item leaves
+  // the URL where it was, so the path alone would keep the old number up
+  // until the next navigation.
   let inboxCounts = $state({});
   $effect(() => {
     void path;
+    void adminInboxVersion();
     api('admin/overview')
       .then((o) => {
         const counts = {};

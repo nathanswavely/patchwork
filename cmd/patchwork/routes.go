@@ -466,6 +466,10 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/admin/reports", middleware.AdminRequired(d.db, handler.ListReports(d.db)))
 	t.handleFunc("PATCH /api/v1/admin/reports/{id}", middleware.AdminRequired(d.db, handler.UpdateReport(d.db)))
 	t.handleFunc("GET /api/v1/admin/users", middleware.AdminRequired(d.db, handler.ListUsers(d.db)))
+	// One account, read by the username its profile page is addressed by,
+	// suspended accounts included (docs/adr/2026-12-03-an-account-is-
+	// administered-on-its-profile.md).
+	t.handleFunc("GET /api/v1/admin/users/by-username/{username}", middleware.AdminRequired(d.db, handler.GetAdminUser(d.db)))
 	t.handleFunc("PATCH /api/v1/admin/users/{id}", middleware.AdminRequired(d.db, handler.UpdateUser(d.db)))
 	// The trust queue and the per-patch grant, beside the quilt-wide toggle
 	// the PATCH above carries — the two scopes of one grant, answered on one
