@@ -22,8 +22,10 @@ func TestAdminUserReadAnswersForASuspendedAccount(t *testing.T) {
 	db := setupTestDB(t)
 	_, adminToken := createTestUser(t, db, "instance-boss", "admin")
 	target, _ := createTestUser(t, db, "sat-out", "member")
-	db.Exec(`UPDATE users SET email = ?, suspended_at = '2026-11-01T00:00:00.000Z' WHERE id = ?`,
-		"sat-out@example.com", target.ID)
+	if _, err := db.Exec(`UPDATE users SET email = ?, suspended_at = '2026-11-01T00:00:00.000Z' WHERE id = ?`,
+		"sat-out@example.com", target.ID); err != nil {
+		t.Fatalf("suspend the account: %v", err)
+	}
 
 	// The public profile is gone for everybody.
 	pub := authedRequest("GET", "/api/v1/users/sat-out", nil, adminToken)
@@ -61,7 +63,9 @@ func TestAdminUserReadCarriesThePerPatchGrants(t *testing.T) {
 	admin, adminToken := createTestUser(t, db, "instance-boss", "admin")
 	target, _ := createTestUser(t, db, "helper", "member")
 	nodeID := createTestNode(t, db, admin.ID, "Corner Stage", "corner-stage", "open")
-	db.Exec(`UPDATE nodes SET status = 'unclaimed' WHERE id = ?`, nodeID)
+	if _, err := db.Exec(`UPDATE nodes SET status = 'unclaimed' WHERE id = ?`, nodeID); err != nil {
+		t.Fatalf("mark the patch unclaimed: %v", err)
+	}
 
 	body := map[string]string{"node_id": nodeID}
 	gr := authedRequest("POST", "/api/v1/admin/users/"+target.ID+"/trusted-patches", body, adminToken)
@@ -80,7 +84,9 @@ func TestAdminUserReadCarriesThePerPatchGrants(t *testing.T) {
 			Name string `json:"name"`
 		} `json:"trusted_nodes"`
 	}
-	json.Unmarshal(w.Body.Bytes(), &got)
+	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
 	if len(got.TrustedNodes) != 1 || got.TrustedNodes[0].ID != nodeID || got.TrustedNodes[0].Name != "Corner Stage" {
 		t.Errorf("trusted_nodes = %+v, want the one grant", got.TrustedNodes)
 	}
@@ -110,7 +116,9 @@ func TestAdminUserReadIsForInstanceAdminsOnly(t *testing.T) {
 	db := setupTestDB(t)
 	createTestUser(t, db, "instance-boss", "admin")
 	target, memberToken := createTestUser(t, db, "curious", "member")
-	db.Exec(`UPDATE users SET email = 'curious@example.com' WHERE id = ?`, target.ID)
+	if _, err := db.Exec(`UPDATE users SET email = 'curious@example.com' WHERE id = ?`, target.ID); err != nil {
+		t.Fatalf("set the email: %v", err)
+	}
 
 	// Even about themselves: the role is the gate, not the subject.
 	r := authedRequest("GET", "/api/v1/admin/users/by-username/curious", nil, memberToken)

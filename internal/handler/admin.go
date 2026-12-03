@@ -153,7 +153,9 @@ func GetAdminUser(db *database.DB) http.HandlerFunc {
 			row.TrustedNodes = []trustNodeRef{}
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(row)
+		if err := json.NewEncoder(w).Encode(row); err != nil {
+			log.Printf("admin: write user %s: %v", u.ID, err)
+		}
 	}
 }
 

@@ -424,7 +424,9 @@ func TestSystemUserIsNotInTheAdminUserList(t *testing.T) {
 	_, adminToken := createTestUser(t, db, "instance-boss", "admin")
 
 	var n int
-	db.QueryRow(`SELECT COUNT(*) FROM users WHERE id = ?`, model.SystemUserID).Scan(&n)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM users WHERE id = ?`, model.SystemUserID).Scan(&n); err != nil {
+		t.Fatalf("count system users: %v", err)
+	}
 	if n != 1 {
 		t.Fatalf("the test database has %d system users, want 1", n)
 	}
