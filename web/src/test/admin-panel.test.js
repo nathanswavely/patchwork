@@ -132,6 +132,28 @@ describe('docs/adr/2026-09-17-an-admin-tab-answers-one-question.md: the shell', 
     const settingsShell = source('components/SettingsShell.svelte');
     expect(settingsShell).toContain('{#if section.count > 0}');
   });
+
+  // Deciding an item leaves the URL where it was, so a shell that re-read
+  // only on navigation kept the old count up until a page refresh.
+  it('re-reads the counts when a queue page decides something, not only on navigation', () => {
+    expect(shell).toContain('void adminInboxVersion();');
+    const pages = {
+      reports: 'AdminReports',
+      submissions: 'AdminSubmissions',
+      'event-submissions': 'AdminEventSubmissions',
+      claims: 'AdminClaims',
+      tags: 'AdminTagSuggestions',
+    };
+    const queued = ADMIN_TABS.find((t) => t.id === 'review').sections.filter((s) => s.queue);
+    expect(queued.map((s) => s.id).sort()).toEqual(Object.keys(pages).sort());
+    for (const s of queued) {
+      const page = source(`pages/${pages[s.id]}.svelte`);
+      const decisions = (page.match(/method: '(PATCH|POST|PUT|DELETE)'/g) || []).length;
+      const signals = (page.match(/adminInboxChanged\(\);/g) || []).length;
+      expect(decisions, pages[s.id]).toBeGreaterThan(0);
+      expect(signals, `${pages[s.id]}: every decision tells the shell`).toBe(decisions);
+    }
+  });
 });
 
 describe('docs/adr/2026-09-17-an-admin-tab-answers-one-question.md: every route is registered and every page is in every list', () => {

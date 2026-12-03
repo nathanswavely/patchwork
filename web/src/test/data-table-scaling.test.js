@@ -35,6 +35,15 @@ describe('the shared data table', () => {
     expect(LT_CSS).toMatch(/\.lt-table :where\(select\) \{[^}]*min-width:/);
   });
 
+  // Left at the browser's middle, one tall cell floated every other cell in
+  // its row halfway down it, where it read as the row below. The Users page
+  // did exactly that with a list of per-patch grants.
+  it('aligns a row on its first line, not its middle', () => {
+    const rule = LT_CSS.match(/^\.lt-table th,\s*\.lt-table td \{[^}]*\}/m)?.[0];
+    expect(rule).toBeTruthy();
+    expect(rule).toMatch(/vertical-align:\s*baseline/);
+  });
+
   it('is not re-sized by the pages that use it', () => {
     for (const page of TABLE_PAGES) {
       const styles = (source(page).split('<style>')[1] ?? '').replace(/\/\*[\s\S]*?\*\//g, '');
