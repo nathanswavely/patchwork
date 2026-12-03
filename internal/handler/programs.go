@@ -309,7 +309,7 @@ func CreateProgram(db *database.DB) http.HandlerFunc {
 			return
 		}
 		auth.LogAuditEventJSON(db, user.ID, "program.create", "aggregator_program", id,
-			reachDetail(map[string]any{"title_key": req.TitleKey}, actingWithoutRole(db, user, nodeID)), clientIP(r))
+			reachDetail(map[string]any{"title_key": req.TitleKey}, actingWithoutRoleOrGrant(db, user, nodeID)), clientIP(r))
 
 		items, err := programsFor(db, nodeID)
 		if err != nil {
@@ -357,7 +357,7 @@ func DeleteProgram(db *database.DB) http.HandlerFunc {
 			return
 		}
 		auth.LogAuditEventJSON(db, user.ID, "program.delete", "aggregator_program",
-			r.PathValue("id"), reachDetail(nil, actingWithoutRole(db, user, nodeID)), clientIP(r))
+			r.PathValue("id"), reachDetail(nil, actingWithoutRoleOrGrant(db, user, nodeID)), clientIP(r))
 		w.WriteHeader(http.StatusNoContent)
 	}
 }

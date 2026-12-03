@@ -625,7 +625,7 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		}
 
 		auth.LogAuditEventJSON(db, user.ID, "event.create", "event", id, reachDetail(map[string]any{"status": status},
-			actingWithoutRole(db, user, req.NodeID, "member", "admin")), clientIP(r))
+			actingWithoutRoleOrGrant(db, user, req.NodeID, "member", "admin")), clientIP(r))
 
 		var e model.Event
 		db.QueryRow(
@@ -713,16 +713,20 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 		// line DeleteEvent draws. This used to say admins only, so a member
 		// could publish an event and then get a 403 editing it a minute later.
 		isCreator := user.ID == createdBy
-		directOnStanding := (nodeStatus == "active" && userHasNodeRole(db, user.ID, nodeID, "admin")) ||
-			(nodeStatus == "active" && isCreator && userHasNodeRole(db, user.ID, nodeID, "member")) ||
-			(nodeStatus == "unclaimed" && isCreator && userTrustedOn(db, user, nodeID))
-		direct := user.Role == "admin" || directOnStanding
+		onRole := (nodeStatus == "active" && userHasNodeRole(db, user.ID, nodeID, "admin")) ||
+			(nodeStatus == "active" && isCreator && userHasNodeRole(db, user.ID, nodeID, "member"))
+		onGrant := nodeStatus == "unclaimed" && isCreator && userTrustedOn(db, user, nodeID)
+		direct := user.Role == "admin" || onRole || onGrant
 		// The instance role is what let this edit through when no standing
 		// would have, and the creator's free edit of their own waiting
 		// submission is not it either. Being the creator alone is not
 		// standing: on a patch that runs itself an adopted event is the
-		// patch's (docs/adr/026), so it is not excused from the mark.
-		without := direct && !directOnStanding && !(isCreator && eventStatus == "pending_review")
+		// patch's (docs/adr/026), so it is not excused from the mark. Nor is
+		// an instance admin's trust grant, unless somebody else gave it
+		// (actingWithoutRoleOrGrant): a grant they gave themselves, or the
+		// quilt-wide flag, would let the role excuse itself.
+		without := direct && !onRole && !(isCreator && eventStatus == "pending_review") &&
+			(!onGrant || actingWithoutRoleOrGrant(db, user, nodeID))
 		reReview := false
 		switch {
 		case direct:

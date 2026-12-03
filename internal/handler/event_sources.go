@@ -204,7 +204,7 @@ func CreateEventSource(db *database.DB) http.HandlerFunc {
 			return
 		}
 		auth.LogAuditEventJSON(db, user.ID, "event_source.create", "event_source", id,
-			reachDetail(map[string]any{"url": req.URL}, actingWithoutRole(db, user, nodeID)), clientIP(r))
+			reachDetail(map[string]any{"url": req.URL}, actingWithoutRoleOrGrant(db, user, nodeID)), clientIP(r))
 
 		// First sync in the background; the UI polls the source list.
 		// Not the request context — the sync must outlive this response.
@@ -259,7 +259,7 @@ func DeleteEventSource(db *database.DB) http.HandlerFunc {
 			return
 		}
 		auth.LogAuditEventJSON(db, user.ID, "event_source.delete", "event_source", sourceID,
-			reachDetail(nil, actingWithoutRole(db, user, nodeID)), clientIP(r))
+			reachDetail(nil, actingWithoutRoleOrGrant(db, user, nodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
@@ -504,7 +504,7 @@ func UpdateEventSource(db *database.DB) http.HandlerFunc {
 			audit["visibility"] = *req.Visibility
 		}
 		auth.LogAuditEventJSON(db, user.ID, "event_source.update", "event_source", sourceID,
-			reachDetail(audit, actingWithoutRole(db, user, nodeID)), clientIP(r))
+			reachDetail(audit, actingWithoutRoleOrGrant(db, user, nodeID)), clientIP(r))
 
 		sources, err := scanEventSources(db, nodeID)
 		if err != nil {

@@ -41,6 +41,28 @@ func actingWithoutRole(db *database.DB, user *model.User, nodeID string, roles .
 	return !userHasNodeRole(db, user.ID, nodeID, roles...)
 }
 
+// actingWithoutRoleOrGrant is actingWithoutRole for the acts a per-patch
+// trusted-contributor grant also opens: posting to an unclaimed patch's
+// calendar, the CSV door, its event sources, the link handshake and programs
+// that ride on it, and the contact address an intro goes to. An instance
+// admin holding such a grant is not marked when somebody else gave it,
+// because then a second person vouched for them on that patch and the grant
+// alone would have let the act through.
+//
+// A grant they gave themselves keeps the mark. GrantTrustedPatch lets an
+// instance admin grant to themselves, so exempting every grant would let the
+// role launder its own reach: grant, then act unmarked. The quilt-wide flag
+// records nobody who gave it and never exempts. On a quilt with one instance
+// admin every grant they hold is their own, so everything they do here stays
+// marked, which is the intent.
+//
+// Use it only where the grant is a door. Where it is not (renaming a patch,
+// its charters, its members), a grant is not standing for that act and
+// plain actingWithoutRole is the question.
+func actingWithoutRoleOrGrant(db *database.DB, user *model.User, nodeID string, roles ...string) bool {
+	return actingWithoutRole(db, user, nodeID, roles...) && !grantFromAnother(db, user.ID, nodeID)
+}
+
 // reachDetail returns an audit payload carrying the acting_without_role mark
 // when without is true, and payload unchanged otherwise. It copies rather
 // than writes into payload, so a caller's map is never altered behind it.

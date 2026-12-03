@@ -176,3 +176,150 @@ func TestEditingYourOwnEventIsMarkedWhereOnlyTheInstanceRoleAllowsIt(t *testing.
 		})
 	}
 }
+
+// grantTrustOn writes a per-patch trusted-contributor grant as `by` would.
+func grantTrustOn(t *testing.T, db *database.DB, nodeID, userID, by string) {
+	t.Helper()
+	if _, err := db.Exec(
+		`INSERT INTO node_trusted_contributors (node_id, user_id, granted_by, granted_at, source)
+		 VALUES (?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'), 'admin')`,
+		nodeID, userID, by); err != nil {
+		t.Fatalf("grant per-patch trust: %v", err)
+	}
+}
+
+// A trust grant excuses an instance admin from the mark only when somebody
+// else gave it. GrantTrustedPatch does not stop an instance admin granting to
+// themselves, so a self-given grant would let the role write its own excuse
+// and act unmarked; a second person's grant is real vouching. The quilt-wide
+// flag records no granter and never excuses. An ordinary trusted
+// contributor's entry is unmarked as it always was. Who may act does not
+// change for anybody: every caller here gets through every door.
+func TestATrustGrantExcusesTheMarkOnlyWhenSomebodyElseGaveIt(t *testing.T) {
+	type caller struct {
+		name   string
+		token  string
+		marked bool
+	}
+	setup := func(t *testing.T) (*database.DB, string, []caller) {
+		t.Helper()
+		db := setupTestDB(t)
+		granter, _ := createTestUser(t, db, "granter", "admin")
+		nodeID := createTestNode(t, db, granter.ID, "Gallery Row", "gallery-row", "open")
+		makeClaimable(t, db, nodeID, "gallery.test")
+
+		vouched, vouchedTok := createTestUser(t, db, "vouched", "admin")
+		grantTrustOn(t, db, nodeID, vouched.ID, granter.ID)
+		selfGranted, selfTok := createTestUser(t, db, "self-granted", "admin")
+		grantTrustOn(t, db, nodeID, selfGranted.ID, selfGranted.ID)
+		flagged, flaggedTok := createTestUser(t, db, "flagged", "admin")
+		trusted, trustedTok := createTestUser(t, db, "trusted", "member")
+		grantTrustOn(t, db, nodeID, trusted.ID, granter.ID)
+		quiltWide, quiltWideTok := createTestUser(t, db, "quilt-wide", "member")
+		if _, err := db.Exec(`UPDATE users SET trusted_contributor = 1 WHERE id IN (?, ?)`, flagged.ID, quiltWide.ID); err != nil {
+			t.Fatalf("set quilt-wide trust: %v", err)
+		}
+
+		return db, nodeID, []caller{
+			{"an instance admin whose grant another admin gave", vouchedTok, false},
+			{"an instance admin who granted themselves", selfTok, true},
+			{"an instance admin with only the quilt-wide flag", flaggedTok, true},
+			{"a trusted contributor granted on this patch", trustedTok, false},
+			{"a trusted contributor with the quilt-wide flag", quiltWideTok, false},
+		}
+	}
+	checkMark := func(t *testing.T, db *database.DB, action string, marked bool) {
+		t.Helper()
+		detail := lastAuditDetail(t, db, action)
+		if _, present := detail["acting_without_role"]; present != marked {
+			t.Errorf("acting_without_role present = %v, want %v (detail %v)", present, marked, detail)
+		}
+	}
+
+	t.Run("posting an event", func(t *testing.T) {
+		db, nodeID, callers := setup(t)
+		for _, c := range callers {
+			t.Run(c.name, func(t *testing.T) {
+				w := postEvent(t, db, c.token, map[string]interface{}{
+					"node_id": nodeID, "title": c.name, "starts_at": "2030-06-01T19:00:00Z",
+				})
+				if w.Code != 201 {
+					t.Fatalf("POST answered %d: %s", w.Code, w.Body.String())
+				}
+				var status string
+				if err := db.QueryRow(`SELECT status FROM events WHERE title = ?`, c.name).Scan(&status); err != nil || status != "active" {
+					t.Fatalf("event status = %q (%v), want active", status, err)
+				}
+				checkMark(t, db, "event.create", c.marked)
+			})
+		}
+	})
+
+	t.Run("uploading a CSV", func(t *testing.T) {
+		db, _, callers := setup(t)
+		for _, c := range callers {
+			t.Run(c.name, func(t *testing.T) {
+				r := authedRequest("POST", "/api/v1/nodes/gallery-row/events/bulk", map[string]interface{}{
+					"events": []map[string]interface{}{{"title": c.name, "starts_at": "2030-07-01T19:00:00Z"}},
+				}, c.token)
+				w := serveMux(t, db, "POST", "/api/v1/nodes/{slug}/events/bulk", handler.BulkCreateEvents(db), r)
+				if w.Code != 200 {
+					t.Fatalf("bulk answered %d: %s", w.Code, w.Body.String())
+				}
+				checkMark(t, db, "event.bulk_upload", c.marked)
+			})
+		}
+	})
+
+	t.Run("setting the contact address", func(t *testing.T) {
+		db, _, callers := setup(t)
+		for _, c := range callers {
+			t.Run(c.name, func(t *testing.T) {
+				r := authedRequest("PUT", "/api/v1/nodes/gallery-row/contact", map[string]any{"email": "hello@gallery.test"}, c.token)
+				w := serveMux(t, db, "PUT", "/api/v1/nodes/{slug}/contact", handler.SetNodeContact(db), r)
+				if w.Code != 200 {
+					t.Fatalf("PUT contact answered %d: %s", w.Code, w.Body.String())
+				}
+				checkMark(t, db, "node.contact_set", c.marked)
+			})
+		}
+	})
+}
+
+// Editing your own event on an unclaimed patch is a door the grant opens to
+// its creator, and the same rule holds there: only a grant somebody else gave
+// excuses an instance admin.
+func TestEditingYourOwnUnclaimedEventFollowsWhoGaveTheGrant(t *testing.T) {
+	db := setupTestDB(t)
+	granter, _ := createTestUser(t, db, "granter", "admin")
+	nodeID := createTestNode(t, db, granter.ID, "Gallery Row", "gallery-row", "open")
+	makeClaimable(t, db, nodeID, "gallery.test")
+
+	vouched, vouchedTok := createTestUser(t, db, "vouched", "admin")
+	grantTrustOn(t, db, nodeID, vouched.ID, granter.ID)
+	selfGranted, selfTok := createTestUser(t, db, "self-granted", "admin")
+	grantTrustOn(t, db, nodeID, selfGranted.ID, selfGranted.ID)
+
+	for _, tc := range []struct {
+		name   string
+		author string
+		token  string
+		marked bool
+	}{
+		{"an instance admin whose grant another admin gave", vouched.ID, vouchedTok, false},
+		{"an instance admin who granted themselves", selfGranted.ID, selfTok, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			eventID := createTestEvent(t, db, nodeID, tc.author, "Open studio")
+			r := authedRequest("PATCH", "/api/v1/events/"+eventID, map[string]any{"title": "Open studio, late"}, tc.token)
+			w := serveMux(t, db, "PATCH", "/api/v1/events/{id}", handler.UpdateEvent(db), r)
+			if w.Code != 200 {
+				t.Fatalf("PATCH answered %d: %s", w.Code, w.Body.String())
+			}
+			detail := lastAuditDetail(t, db, "event.update")
+			if _, present := detail["acting_without_role"]; present != tc.marked {
+				t.Errorf("acting_without_role present = %v, want %v (detail %v)", present, tc.marked, detail)
+			}
+		})
+	}
+}

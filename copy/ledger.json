@@ -4205,7 +4205,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 741,
+          "line": 745,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -4345,14 +4345,14 @@
         },
         {
           "file": "internal/handler/outreach.go",
-          "line": 496,
+          "line": 498,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/outreach.go",
-          "line": 721,
+          "line": 723,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -4972,21 +4972,21 @@
         },
         {
           "file": "internal/handler/outreach.go",
-          "line": 363,
+          "line": 365,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/outreach.go",
-          "line": 414,
+          "line": 416,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/outreach.go",
-          "line": 480,
+          "line": 482,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -5405,7 +5405,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 850,
+          "line": 854,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -5907,14 +5907,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 735,
+          "line": 739,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 930,
+          "line": 934,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -7011,7 +7011,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 909,
+          "line": 913,
           "kind": "go-error-body",
           "raw": "event id required",
           "quote": null
@@ -7092,14 +7092,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 922,
+          "line": 926,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 953,
+          "line": 957,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -10814,7 +10814,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 865,
+          "line": 869,
           "kind": "go-error-body",
           "raw": "failed to update event",
           "quote": null
@@ -10832,14 +10832,14 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 941,
+          "line": 945,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 948,
+          "line": 952,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
@@ -15521,14 +15521,14 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 435,
+          "line": 437,
           "kind": "go-error-body",
           "raw": "unknown situation",
           "quote": null
         },
         {
           "file": "internal/handler/outreach.go",
-          "line": 523,
+          "line": 525,
           "kind": "go-error-body",
           "raw": "unknown situation",
           "quote": null
@@ -15546,14 +15546,14 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 446,
+          "line": 448,
           "kind": "go-error-body",
           "raw": "channel must be email or dm",
           "quote": null
         },
         {
           "file": "internal/handler/outreach.go",
-          "line": 504,
+          "line": 506,
           "kind": "go-error-body",
           "raw": "channel must be email or dm",
           "quote": null
@@ -15571,7 +15571,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 484,
+          "line": 486,
           "kind": "go-error-body",
           "raw": "intro emails are turned off on this quilt",
           "quote": null
@@ -15589,7 +15589,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 509,
+          "line": 511,
           "kind": "go-error-body",
           "raw": "enter somewhere to reach them first",
           "quote": null
@@ -15607,7 +15607,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 515,
+          "line": 517,
           "kind": "go-error-body",
           "raw": "the message needs a subject and a body",
           "quote": null
@@ -15625,7 +15625,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 519,
+          "line": 521,
           "kind": "go-error-body",
           "raw": "the message is too long",
           "quote": null
@@ -15643,7 +15643,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 533,
+          "line": 535,
           "kind": "go-error-body",
           "raw": "delivery must be smtp or copied",
           "quote": null
@@ -15661,7 +15661,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 537,
+          "line": 539,
           "kind": "go-error-body",
           "raw": "a message on a link is copied and sent by hand",
           "quote": null
@@ -15679,7 +15679,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 541,
+          "line": 543,
           "kind": "go-error-body",
           "raw": "this quilt cannot send email; copy the message and send it yourself",
           "quote": null
@@ -15697,7 +15697,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 549,
+          "line": 551,
           "kind": "go-error-body",
           "raw": "failed to check earlier sends",
           "quote": null
@@ -15715,7 +15715,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 553,
+          "line": 555,
           "kind": "go-error-body",
           "raw": "an intro already went there; resend it on purpose",
           "quote": null
@@ -15733,7 +15733,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 579,
+          "line": 581,
           "kind": "go-error-body",
           "raw": "the relay refused the message; nothing was recorded",
           "quote": null
@@ -15751,7 +15751,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 590,
+          "line": 592,
           "kind": "go-error-body",
           "raw": "failed to record the send",
           "quote": null
@@ -15769,7 +15769,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 681,
+          "line": 683,
           "kind": "go-error-body",
           "raw": "failed to list patches",
           "quote": null
@@ -15787,7 +15787,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 730,
+          "line": 732,
           "kind": "go-error-body",
           "raw": "failed to save setting",
           "quote": null
@@ -15805,7 +15805,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 739,
+          "line": 741,
           "kind": "go-error-body",
           "raw": "unknown situation in template",
           "quote": null
@@ -15823,7 +15823,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 745,
+          "line": 747,
           "kind": "go-error-body",
           "raw": "template is too large",
           "quote": null
@@ -15841,7 +15841,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 750,
+          "line": 752,
           "kind": "go-error-body",
           "raw": "failed to save template",
           "quote": null
@@ -15859,7 +15859,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 767,
+          "line": 769,
           "kind": "go-error-body",
           "raw": "failed to reset template",
           "quote": null

@@ -44,6 +44,38 @@ is the patch's (docs/adr/026), so that edit is marked.
 - **One predicate.** `actingWithoutRole` (`internal/handler/audit_reach.go`)
   is the only place the question is answered. It refuses and allows nothing,
   and it is declared in `instance_admin_reach.go` as `reachRecordsIt`.
+  `actingWithoutRoleOrGrant` beside it is the same question for the doors a
+  trust grant also opens (below), and adds nothing but that.
+
+### A trust grant counts only when somebody else gave it
+
+Some doors onto an unclaimed patch open to a trusted contributor as well as
+to its admins: posting straight to its calendar, the CSV upload, its event
+sources, the link handshake and the programs that ride on it, editing an
+event you created there, and the contact address its intro goes to. An
+instance admin can hold that grant too, and then the grant alone would have
+let the act through.
+
+**An instance admin is not marked on such a door when they hold a per-patch
+grant for that patch that somebody else gave them**
+(`node_trusted_contributors.granted_by` is not the holder). A grant they gave
+themselves keeps the mark, and so does the quilt-wide flag
+(`users.trusted_contributor`), which records nobody who gave it.
+
+The reason is that a self-given grant would launder the mark. Nothing stops an
+instance admin granting trust to themselves (`GrantTrustedPatch` has no check
+that the target is somebody else, and a trust request they filed is one they
+can approve), so exempting every grant would let the role write its own
+excuse: grant, then act unmarked, which is the silence this ADR exists to end.
+A grant from a second person is real vouching, the same standing an ordinary
+trusted contributor acts on, whose entries were never marked. On a quilt with
+one instance admin every grant they hold is their own, so everything they do
+on these doors stays marked. That is intended.
+
+The exemption applies only where the grant is a door. Renaming an unclaimed
+patch, its charters or its members are not acts a grant allows, so there the
+question stays `actingWithoutRole`. And it changes no permission: who may post,
+upload, attach or link is exactly what it was.
 
 The sites that built their metadata by string concatenation now go through
 `LogAuditEventJSON`. A feed URL, a crosswalk name key or a hold decision that
@@ -83,3 +115,16 @@ only makes the writes that are recorded honest about how they happened.
 **When #286 lands the mark does not go away.** Custody of unclaimed and
 vacated patches remains, and archiving remains. Those acts still go through
 on the instance role, and their entries should keep saying so.
+
+## Considered options for trust grants
+
+- **Exempt any grant.** Rejected: an instance admin can grant themselves, so
+  the mark would become optional for exactly the person it records.
+- **Never exempt an instance admin.** Rejected: on a quilt with several
+  admins, one vouched for on a patch by another is acting on the same standing
+  an ordinary trusted contributor has, and marking it would make the mark mean
+  "has the role" rather than "the role is what let it through".
+- **Refuse self-grants in `GrantTrustedPatch` (and self-approval in
+  `DecideTrustRequest`).** Not done here, since this ADR changes no
+  permission. It is a reasonable follow-up: it would close the route the
+  exemption rule works around, and the rule would still be right after it.
