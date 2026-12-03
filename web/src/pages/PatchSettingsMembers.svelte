@@ -668,6 +668,13 @@
     text-align: left;
   }
 
+  /* Fits "Follower". Chromium's styled select is as wide as the choice
+     showing, so rows holding different roles drew their selects at
+     different widths and the actions beside them did not line up. */
+  .role-select {
+    min-width: 7em;
+  }
+
   .toggle-caret {
     font-size: 0.7rem;
     color: var(--color-text-muted);
