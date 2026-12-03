@@ -441,3 +441,21 @@ func TestLiftEndedBans(t *testing.T) {
 		t.Errorf("a ban with no end stays: %q", status)
 	}
 }
+
+// A removal everyone eligible has answered the same way closes on the last
+// ballot (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md)
+// and applies itself there, as it would at the window's end. The interim
+// ban's subject is out of the room, so the electorate is the other two.
+func TestRemoval_ClosesEarlyWhenEveryoneAgrees(t *testing.T) {
+	rig := newTemplateRig(t, "casual", "rm-early")
+	code, id := proposeRemoval(t, rig, rig.adminTok, rig.memberID, map[string]any{"interim_ban": true})
+	if code != http.StatusCreated {
+		t.Fatalf("propose: %d %s", code, id)
+	}
+	voteOn(t, rig.db, id, rig.adminTok, "approve")
+	voteOn(t, rig.db, id, rig.member2Tok, "approve")
+
+	if _, status, _ := standing(t, rig.db, rig.nodeID, rig.memberID); status != "left" {
+		t.Errorf("a unanimous removal should apply on its closing ballot, got %q", status)
+	}
+}
