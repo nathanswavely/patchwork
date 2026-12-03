@@ -1,8 +1,13 @@
 <script>
   import { getContext } from 'svelte';
   import { api } from '../lib/api.js';
+  import { allPages } from '../lib/pages.js';
   import { formatDay } from '../lib/datetime.js';
+  import { invitationNote } from '../lib/invitations.js';
+  import { refreshUnread } from '../stores/notifications.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
+  import { getUser } from '../stores/auth.svelte.js';
+  import { navigate } from '../stores/router.svelte.js';
   import ConfirmAction from '../components/ConfirmAction.svelte';
   import Skeleton from '../components/Skeleton.svelte';
   import SegmentedControl from '../components/SegmentedControl.svelte';
@@ -83,6 +88,20 @@
   let vacantSeats = $derived(councilSeats.filter((seat) => seat.vacant).length);
   let nextContestOpens = $derived(council?.next_contest_opens || '');
 
+  // Who removes a member follows how the patch decides
+  // (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+  // Where the members vote on proposals, a removal is one more proposal, and
+  // this page sends the admin to it. Where the admin decides, or decisions
+  // are made at meetings, the admin removes or bans here. A follower is only
+  // ever banned, by an admin, on every template.
+  let removalByVote = $derived(
+    !!council?.rules &&
+      council.rules.decision_method !== 'admin' &&
+      council.rules.proposal_venue !== 'elsewhere'
+  );
+  let openPatch = $derived(node?.membership_policy === 'open');
+  let myId = $derived(getUser()?.id);
+
   $effect(() => {
     if (slug) loadCouncil();
   });
@@ -129,16 +148,21 @@
   // refuses that now; this is the same rule where a person can see it.
   let followers = $state([]);
 
+  // Every list on this page is every row, not the first page: the listing
+  // is paged, and an admin cannot manage, approve or reinstate somebody the
+  // page never loaded. `invited` rides beside the rows, so it is read off
+  // the payload as the pages arrive.
   async function loadMembers() {
     loadingMembers = true;
     try {
-      const [data, followerData] = await Promise.all([
-        api(`nodes/${slug}/members`),
-        api(`nodes/${slug}/members?role=follower`),
+      let invitedNow = [];
+      const [memberRows, followerRows] = await Promise.all([
+        allPages(`nodes/${slug}/members`, {}, { onPage: (d) => { invitedNow = d?.invited || invitedNow; } }),
+        allPages(`nodes/${slug}/members`, { role: 'follower' }),
       ]);
-      members = data.items || data || [];
-      invited = data.invited || [];
-      followers = followerData.items || [];
+      members = memberRows;
+      invited = invitedNow;
+      followers = followerRows;
       roleEdits = {};
     } catch {
       members = [];
@@ -166,6 +190,26 @@
     }
   }
 
+  // A follower is invited, never promoted (docs/adr/117), so their row
+  // carries the invitation itself. The invitation sits beside the follow
+  // (docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md): they keep
+  // following, and a decline or a rescind leaves them where they were.
+  let invitedIds = $derived(new Set(invited.map((p) => p.user_id)));
+
+  async function inviteFollower(username) {
+    if (inviting) return;
+    inviting = true;
+    try {
+      await api(`nodes/${slug}/invitations`, { method: 'POST', body: { username } });
+      showToast('Invitation sent', 'success');
+      await loadMembers();
+    } catch (err) {
+      showToast(err.message || 'Could not invite', 'error');
+    } finally {
+      inviting = false;
+    }
+  }
+
   async function rescindInvitation(userId) {
     try {
       await api(`nodes/${slug}/invitations/${userId}`, { method: 'DELETE' });
@@ -179,8 +223,7 @@
   async function loadPendingMembers() {
     loadingPending = true;
     try {
-      const data = await api(`nodes/${slug}/members?status=pending`);
-      pendingMembers = data.items || data || [];
+      pendingMembers = await allPages(`nodes/${slug}/members`, { status: 'pending' });
     } catch {
       pendingMembers = [];
     } finally {
@@ -191,8 +234,7 @@
   async function loadBannedMembers() {
     loadingBanned = true;
     try {
-      const data = await api(`nodes/${slug}/members?status=banned`);
-      bannedMembers = data.items || data || [];
+      bannedMembers = await allPages(`nodes/${slug}/members`, { status: 'banned' });
     } catch {
       bannedMembers = [];
     } finally {
@@ -200,31 +242,70 @@
     }
   }
 
+  // The row whose ban form is open, and the end date typed into it.
+  let banningId = $state('');
+  let banUntil = $state('');
+
+  function openBan(userId) {
+    banningId = banningId === userId ? '' : userId;
+    banUntil = '';
+  }
+
+  async function removeMember(userId) {
+    try {
+      await api(`nodes/${slug}/members/${userId}`, {
+        method: 'PATCH',
+        body: { status: 'removed' },
+      });
+      showToast('Removed', 'success');
+      await loadMembers();
+    } catch (e) {
+      showToast(e.message || 'Failed to remove', 'error');
+    }
+  }
+
   async function banMember(userId) {
     try {
       await api(`nodes/${slug}/members/${userId}`, {
         method: 'PATCH',
-        body: { status: 'banned' },
+        // The start of the chosen day where the admin is, so "until Jan 15"
+        // reads as Jan 15 on this page and the ban lifts as that day begins.
+        // A bare date would be midnight UTC, the evening before here.
+        body: banUntil
+          ? { status: 'banned', banned_until: new Date(`${banUntil}T00:00:00`).toISOString() }
+          : { status: 'banned' },
       });
-      showToast('Member removed', 'success');
+      showToast('Banned', 'success');
+      banningId = '';
       await Promise.all([loadMembers(), loadBannedMembers()]);
     } catch (e) {
-      showToast(e.message || 'Failed to remove member', 'error');
+      showToast(e.message || 'Failed to ban', 'error');
     }
   }
 
-  async function reinstateMember(userId) {
+  function proposeRemoval(userId) {
+    navigate(`/patches/${slug}/governance/new?type=removal&user=${encodeURIComponent(userId)}`);
+  }
+
+  async function liftBan(member) {
     try {
-      await api(`nodes/${slug}/members/${userId}`, {
+      await api(`nodes/${slug}/members/${member.user_id}`, {
         method: 'PATCH',
         body: { status: 'left' },
       });
-      showToast('Member reinstated', 'success');
-      await loadBannedMembers();
+      showToast('Ban lifted', 'success');
+      await Promise.all([loadMembers(), loadBannedMembers()]);
     } catch (e) {
-      showToast(e.message || 'Failed to reinstate', 'error');
+      showToast(e.message || 'Failed to lift the ban', 'error');
     }
   }
+
+  // Tomorrow where the admin is, the earliest end a ban can have.
+  function localDay(d) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+  let minBanDate = $derived(localDay(new Date(Date.now() + 86400000)));
 
   async function approveMember(userId) {
     try {
@@ -233,7 +314,9 @@
         body: { status: 'active' },
       });
       showToast('Member approved', 'success');
-      await Promise.all([loadMembers(), loadPendingMembers()]);
+      // The server took the request's line out of every admin's bell
+      // (F-045), so the badge is reconciled now rather than on the poll.
+      await Promise.all([loadMembers(), loadPendingMembers(), refreshUnread()]);
     } catch (e) {
       showToast(e.message || 'Failed to approve member', 'error');
     }
@@ -246,7 +329,7 @@
         body: { status: 'left' },
       });
       showToast('Request rejected', 'success');
-      await Promise.all([loadMembers(), loadPendingMembers()]);
+      await Promise.all([loadMembers(), loadPendingMembers(), refreshUnread()]);
     } catch (e) {
       showToast(e.message || 'Failed to reject member', 'error');
     }
@@ -340,6 +423,13 @@
               <div class="lt-item-main member-info">
                 <span class="member-name">{member.display_name || member.username}</span>
                 <span class="lt-pill lt-tone-warning">pending</span>
+                <!-- A follower's request sits beside their follow
+                     (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
+                     Rejecting it leaves them following, which is worth
+                     knowing before answering. -->
+                {#if member.role === 'follower'}
+                  <span class="lt-pill" title="Already follows this patch. Rejecting the request leaves them following.">follows</span>
+                {/if}
               </div>
               <div class="lt-item-actions member-actions">
                 <ConfirmAction
@@ -397,6 +487,7 @@
             <div class="lt-item-main member-info">
               <span class="member-name">{person.display_name || person.username}</span>
               <span class="lt-pill lt-tone-muted">invited</span>
+              <span class="lt-muted invited-note">{invitationNote(person)}</span>
             </div>
             <div class="lt-item-actions member-actions">
               <ConfirmAction
@@ -435,46 +526,87 @@
     {:else}
       <ul class="member-list">
         {#each members as member (member.user_id)}
-          <li class="lt-item member-row">
-            <div class="lt-item-main member-info">
-              <span class="member-name">{member.display_name || member.username}</span>
-              <span class="lt-pill">{member.role}</span>
-            </div>
-            <div class="lt-item-actions member-actions">
-              <select
-                data-density="compact" class="lt-field role-select"
-                value={roleEdits[member.user_id] ?? member.role}
-                onchange={(e) => setRoleEdit(member.user_id, e.target.value)}
-              >
-                <!-- Demotion, not a rung to climb: a follower is never
-                     promoted from here (docs/adr/117), so this option only
-                     ever moves somebody out of the membership. -->
-                <option value="follower">Follower</option>
-                <option value="member">Member</option>
-                <!-- Kept for somebody who already holds the seat, so the
-                     control can show their role and demote them. Demotion is
-                     untouched; only making an admin moved. -->
-                {#if !electedCouncil || member.role === 'admin'}
-                  <option value="admin">Admin</option>
+          <li class="stacked-row">
+            <div class="lt-item member-row-main">
+              <div class="lt-item-main member-info">
+                <span class="member-name">{member.display_name || member.username}</span>
+                <span class="lt-pill">{member.role}</span>
+              </div>
+              <div class="lt-item-actions member-actions">
+                <select
+                  data-density="compact" class="lt-field role-select"
+                  value={roleEdits[member.user_id] ?? member.role}
+                  onchange={(e) => setRoleEdit(member.user_id, e.target.value)}
+                >
+                  <!-- Demotion, not a rung to climb: a follower is never
+                       promoted from here (docs/adr/117), so this option only
+                       ever moves somebody out of the membership. -->
+                  <option value="follower">Follower</option>
+                  <option value="member">Member</option>
+                  <!-- Kept for somebody who already holds the seat, so the
+                       control can show their role and demote them. Demotion is
+                       untouched; only making an admin moved. -->
+                  {#if !electedCouncil || member.role === 'admin'}
+                    <option value="admin">Admin</option>
+                  {/if}
+                </select>
+                {#if roleEdits[member.user_id] && roleEdits[member.user_id] !== member.role}
+                  <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => saveRole(member.user_id)}>
+                    Save
+                  </button>
                 {/if}
-              </select>
-              {#if roleEdits[member.user_id] && roleEdits[member.user_id] !== member.role}
-                <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => saveRole(member.user_id)}>
-                  Save
-                </button>
-              {/if}
-              <ConfirmAction
-                label="Remove"
-                confirmLabel="Remove"
-                variant="danger"
-                onConfirm={() => banMember(member.user_id)}
-              />
+                {#if member.user_id !== myId}
+                  {#if removalByVote}
+                    <button class="lt-btn lt-btn-danger lt-btn-sm" onclick={() => proposeRemoval(member.user_id)}>
+                      Propose removal
+                    </button>
+                  {:else}
+                    <ConfirmAction
+                      label="Remove"
+                      confirmLabel="Remove"
+                      variant="danger"
+                      onConfirm={() => removeMember(member.user_id)}
+                    />
+                    <button class="lt-btn lt-btn-danger lt-btn-sm" onclick={() => openBan(member.user_id)} aria-expanded={banningId === member.user_id}>
+                      Ban
+                    </button>
+                  {/if}
+                {/if}
+              </div>
             </div>
+            {#if banningId === member.user_id}
+              {@render banForm(member)}
+            {/if}
           </li>
         {/each}
       </ul>
+      {#if removalByVote}
+        <p class="setting-desc lt-muted">This patch decides removals by vote. Proposing one lets an admin ban the person at once while the members vote.</p>
+      {:else if openPatch}
+        <p class="setting-desc lt-muted">This patch is open, so someone removed can rejoin right away. Ban them to keep them out.</p>
+      {/if}
     {/if}
   </section>
+
+  {#snippet banForm(person)}
+    <div class="ban-form">
+      <label class="lt-label" for="ban-until-{person.user_id}">Ban until</label>
+      <input
+        data-density="compact" class="lt-field ban-until"
+        id="ban-until-{person.user_id}"
+        type="date"
+        min={minBanDate}
+        bind:value={banUntil}
+      />
+      <span class="lt-muted ban-hint">{banUntil ? '' : 'No end'}</span>
+      <ConfirmAction
+        label="Ban"
+        confirmLabel="Ban"
+        variant="danger"
+        onConfirm={() => banMember(person.user_id)}
+      />
+    </div>
+  {/snippet}
 
   <section class="members-section">
     <h3 class="section-heading">Followers</h3>
@@ -488,18 +620,30 @@
     {:else}
       <ul class="member-list">
         {#each followers as follower (follower.user_id)}
-          <li class="lt-item member-row">
-            <div class="lt-item-main member-info">
-              <span class="member-name">{follower.display_name || follower.username}</span>
+          <li class="stacked-row">
+            <div class="lt-item member-row-main">
+              <div class="lt-item-main member-info">
+                <span class="member-name">{follower.display_name || follower.username}</span>
+                {#if invitedIds.has(follower.user_id)}
+                  <span class="lt-pill lt-tone-muted">invited</span>
+                {/if}
+              </div>
+              <div class="lt-item-actions member-actions">
+                {#if !invitedIds.has(follower.user_id) && follower.username}
+                  <button
+                    class="lt-btn lt-btn-secondary lt-btn-sm"
+                    onclick={() => inviteFollower(follower.username)}
+                    disabled={inviting}
+                  >Invite</button>
+                {/if}
+                <button class="lt-btn lt-btn-danger lt-btn-sm" onclick={() => openBan(follower.user_id)} aria-expanded={banningId === follower.user_id}>
+                  Ban
+                </button>
+              </div>
             </div>
-            <div class="lt-item-actions member-actions">
-              <ConfirmAction
-                label="Remove"
-                confirmLabel="Remove"
-                variant="danger"
-                onConfirm={() => banMember(follower.user_id)}
-              />
-            </div>
+            {#if banningId === follower.user_id}
+              {@render banForm(follower)}
+            {/if}
           </li>
         {/each}
       </ul>
@@ -511,7 +655,7 @@
     <section class="members-section">
       <button class="section-toggle" onclick={() => showBanned = !showBanned}>
         <h3 class="section-heading">
-          Removed Members ({bannedMembers.length})
+          Banned ({bannedMembers.length})
           <span class="toggle-caret">{showBanned ? '\u25B2' : '\u25BC'}</span>
         </h3>
       </button>
@@ -520,21 +664,30 @@
         {#if loadingBanned}
           <Skeleton lines={2} height="0.9rem" />
         {:else if bannedMembers.length === 0}
-          <p class="lt-muted">No removed members.</p>
+          <p class="lt-muted">Nobody is banned.</p>
         {:else}
           <ul class="member-list">
             {#each bannedMembers as member (member.user_id)}
               <li class="lt-item member-row">
                 <div class="lt-item-main member-info">
                   <span class="member-name">{member.display_name || member.username}</span>
-                  <span class="lt-pill lt-tone-error">removed</span>
+                  <span class="lt-pill lt-tone-error">banned</span>
+                  {#if member.interim_proposal_id}
+                    <a
+                      class="lt-muted ban-note"
+                      href="/patches/{slug}/governance/{member.interim_proposal_id}"
+                      onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/${member.interim_proposal_id}`); }}
+                    >while the members vote</a>
+                  {:else if member.banned_until}
+                    <span class="lt-muted ban-note">until {formatDay(member.banned_until)}</span>
+                  {/if}
                 </div>
                 <div class="lt-item-actions member-actions">
                   <ConfirmAction
-                    label="Reinstate"
-                    confirmLabel="Reinstate"
+                    label="Lift ban"
+                    confirmLabel="Lift ban"
                     variant="default"
-                    onConfirm={() => reinstateMember(member.user_id)}
+                    onConfirm={() => liftBan(member)}
                   />
                 </div>
               </li>
@@ -597,6 +750,15 @@
     padding: 0;
   }
 
+  /* A member or follower row, with the ban form opening under it. */
+  .stacked-row + .stacked-row {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .stacked-row > .member-row-main {
+    padding: 0.6rem 0;
+  }
+
   .join-message {
     font-size: 0.85rem;
     font-style: italic;
@@ -608,8 +770,13 @@
   .member-info {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 0.5rem;
     min-width: 0;
+  }
+
+  .invited-note {
+    font-size: 0.8rem;
   }
 
   .member-name {
@@ -652,6 +819,30 @@
     cursor: pointer;
     width: 100%;
     text-align: left;
+  }
+
+  /* Fits "Follower". Chromium's styled select is as wide as the choice
+     showing, so rows holding different roles drew their selects at
+     different widths and the actions beside them did not line up. */
+  .role-select {
+    min-width: 7em;
+  }
+
+  .ban-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.25rem 0 0.6rem;
+  }
+
+  .ban-until {
+    max-width: 11rem;
+  }
+
+  .ban-hint,
+  .ban-note {
+    font-size: 0.8rem;
   }
 
   .toggle-caret {

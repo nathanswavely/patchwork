@@ -489,7 +489,11 @@
     font-weight: 600;
   }
 
+  /* min-width fits "Keep all my events", so choosing a replacement does
+     not shove Confirm along (Chromium's styled select is as wide as the
+     choice showing); a long title still widens it, up to the max. */
   .absorb-select {
+    min-width: 12em;
     max-width: 240px;
   }
 

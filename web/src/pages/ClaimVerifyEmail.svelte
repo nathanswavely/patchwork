@@ -72,7 +72,7 @@
   {:else if info}
     <div class="state-block">
       <p>You're confirming the claim of <strong>{info.node_name}</strong>.</p>
-      <p class="lt-muted">This proves the account that opened the claim controls this email address. You'll complete setup next to activate the patch.</p>
+      <p class="lt-muted">Confirm your email address. This will allow you to set up the patch.</p>
       <button class="lt-btn lt-btn-primary" onclick={handleConfirm} disabled={confirming || done}>
         {confirming ? 'Confirming...' : 'Confirm claim'}
       </button>

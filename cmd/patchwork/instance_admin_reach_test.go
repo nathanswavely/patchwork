@@ -98,6 +98,7 @@ var instanceAdminRoutes = map[string]struct {
 	"GET /api/v1/nodes/{slug}/proposals":              {endNone, "a closed governance record (canReadGovernanceRecord → viewerIsInPatchRoom)"},
 	"GET /api/v1/proposals/{id}":                      {endNone, "same"},
 	"GET /api/v1/proposals/{id}/comments":             {endNone, "same"},
+	"GET /api/v1/proposals/{id}/revisions":            {endNone, "same: gated with its proposal (canReadProposal) since the removal ADR; it answered everyone before"},
 	"GET /api/v1/nodes/{slug}/attestations":           {endNone, "same"},
 	"GET /api/v1/nodes/{slug}/amendment-attestations": {endNone, "same"},
 	"GET /api/v1/nodes/{slug}/governance/overview":    {endNone, "same"},

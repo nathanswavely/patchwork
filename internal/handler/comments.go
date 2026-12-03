@@ -63,7 +63,7 @@ func ListComments(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
 		}
-		if !canReadGovernanceRecord(db, r, commentNodeID) {
+		if !canReadProposal(db, r, commentNodeID, proposalID) {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
 		}
@@ -211,6 +211,11 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"this patch does not include followers in its proposals"}`, http.StatusForbidden)
 			return
 		}
+		// A removal's thread is the room's (canReadProposal).
+		if removalClosedTo(db, r, nodeID, proposalID) {
+			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
+			return
+		}
 
 		var req struct {
 			Body     string  `json:"body"`
@@ -265,7 +270,7 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 			ActorID:  user.ID,
 			EntityID: proposalID,
 			Title:    "New comment on: " + proposalTitle,
-			Body:     req.Body,
+			Body:     excerpt(req.Body, 200),
 			Link:     weblink.Proposal(nodeSlugN, proposalID),
 		})
 
@@ -417,6 +422,10 @@ func AddReaction(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"this patch does not include followers in its proposals"}`, http.StatusForbidden)
 			return
 		}
+		if removalClosedTo(db, r, nodeID, commentProposal(db, commentID)) {
+			http.Error(w, `{"error":"comment not found"}`, http.StatusNotFound)
+			return
+		}
 
 		var req struct {
 			Emoji string `json:"emoji"`
@@ -469,6 +478,10 @@ func RemoveReaction(db *database.DB) http.HandlerFunc {
 		}
 		if user.Role != "admin" && !followerMayJoinProposals(db, user.ID, nodeID) {
 			http.Error(w, `{"error":"this patch does not include followers in its proposals"}`, http.StatusForbidden)
+			return
+		}
+		if removalClosedTo(db, r, nodeID, commentProposal(db, commentID)) {
+			http.Error(w, `{"error":"comment not found"}`, http.StatusNotFound)
 			return
 		}
 

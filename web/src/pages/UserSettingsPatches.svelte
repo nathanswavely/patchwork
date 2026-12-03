@@ -1,5 +1,6 @@
 <script>
   import { api } from '../lib/api.js';
+  import { allMyMemberships } from '../lib/pages.js';
   import { navigate } from '../stores/router.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
   import { loadMemberships } from '../stores/memberships.svelte.js';
@@ -41,8 +42,7 @@
 
   async function loadArchived() {
     try {
-      const data = await api('me/nodes?status=archived');
-      archivedPatches = data.items || [];
+      archivedPatches = await allMyMemberships({ status: 'archived' });
     } catch {
       archivedPatches = [];
     }
@@ -61,8 +61,7 @@
     loading = true;
     error = '';
     try {
-      const data = await api('me/nodes');
-      patches = data.items || data || [];
+      patches = await allMyMemberships();
     } catch (e) {
       error = e.message || 'Failed to load patches';
       patches = [];
@@ -138,7 +137,11 @@
   // answered on under "Member of" and badged it 'member'.
   let adminPatches = $derived(patches.filter(m => m.role === 'admin' && m.status === 'active'));
   let memberPatches = $derived(patches.filter(m => m.role === 'member' && m.status === 'active'));
-  let pendingPatches = $derived(patches.filter(m => m.status === 'pending'));
+  // `requested`, not status: a follower who has asked keeps an active
+  // follower row and carries the request beside it, so they are listed
+  // under Requested and under Following at once
+  // (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
+  let pendingPatches = $derived(patches.filter(m => m.requested));
   let followerPatches = $derived(patches.filter(m => m.role === 'follower' && m.status === 'active'));
 
   /**
@@ -173,13 +176,14 @@
   }
 
   // Two verbs, two routes (docs/adr/088). Leaving exits a relationship;
-  // withdrawing retracts a request that was never answered, and a
-  // requester holds no relationship to exit. Routing on the row's status
-  // is also what makes a stale page safe: if the request was approved
-  // between load and click, /withdraw refuses rather than quietly
-  // resigning a membership this person did not know they had.
-  async function handleLeave(m) {
-    const withdrawing = m.status === 'pending';
+  // withdrawing retracts a request that was never answered. The button says
+  // which, rather than the row: a follower who has asked holds both, one
+  // under Following and one under Requested, and each button ends only the
+  // thing it names. Separate routes are also what make a stale page safe: if
+  // the request was approved between load and click, /withdraw refuses
+  // rather than quietly resigning a membership this person did not know
+  // they had.
+  async function handleLeave(m, withdrawing = false) {
     try {
       await api(`nodes/${m.node_slug}/${withdrawing ? 'withdraw' : 'leave'}`, { method: 'POST' });
       await loadMemberships();
@@ -251,9 +255,9 @@
     onclick={() => (sharingFor === m.node_slug ? (sharingFor = null) : openSharing(m))}
   >
     {#if m.contact_items_shared > 0}
-      Reachable by {m.contact_items_shared}
+      Contact: {m.contact_items_shared} shared
     {:else}
-      Not reachable
+      Contact: not shared
     {/if}
   </button>
 {/snippet}
@@ -447,12 +451,12 @@
                 {m.node_name || m.node_slug}
               </a>
               <span class="lt-pill" title="This patch's admins have not answered your request yet.">awaiting approval</span>
-              <span class="lt-muted joined-date">asked {formatDate(m.joined_at)}</span>
+              <span class="lt-muted joined-date">asked {formatDate(m.requested_at || m.joined_at)}</span>
             </div>
             <!-- No contact control: a pending request is not standing in the
                  room yet, so there is nothing to share into (docs/adr/083). -->
             <div class="lt-item-actions patch-actions">
-              <ConfirmAction label="Withdraw" variant="default" onConfirm={() => handleLeave(m)} />
+              <ConfirmAction label="Withdraw" variant="default" onConfirm={() => handleLeave(m, true)} />
             </div>
           </div>
         {/each}
@@ -477,7 +481,9 @@
               <span class="lt-muted joined-date">{formatDate(m.joined_at)}</span>
             </div>
             <div class="lt-item-actions patch-actions">
-              {#if rung}
+              <!-- Not while a request is open: it is listed under Requested,
+                   and the server refuses a second one. -->
+              {#if rung && !m.requested}
                 <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => { joinTarget = m; }} disabled={joining}>{rung}</button>
               {/if}
               <ConfirmAction label="Unfollow" variant="default" onConfirm={() => handleLeave(m)} />

@@ -366,7 +366,7 @@
             <div class="source-correction">
               <label class="lt-label source-tier" for="tier-{source.id}">Who can see these events</label>
               <select
-                class="lt-field"
+                class="lt-field tier-select"
                 id="tier-{source.id}"
                 value={source.visibility || 'public'}
                 disabled={!!retiering[source.id]}
@@ -433,7 +433,7 @@
         bind:value={newUrl}
         disabled={adding}
       />
-      <select class="lt-field" bind:value={newVisibility} disabled={adding} aria-label="Who can see these events">
+      <select class="lt-field tier-select" bind:value={newVisibility} disabled={adding} aria-label="Who can see these events">
         {#each Object.entries(TIER_LABELS) as [tier, label] (tier)}
           <option value={tier}>{label}</option>
         {/each}
@@ -626,6 +626,11 @@
   }
   .source-tier {
     margin-bottom: 0.25rem;
+  }
+  /* Fits "Members only". Chromium's styled select is as wide as the
+     choice showing, so beside the feed URL it pushed Attach feed along. */
+  .tier-select {
+    min-width: 9.75em;
   }
 
   h2 {
