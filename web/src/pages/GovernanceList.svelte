@@ -14,6 +14,14 @@
   let isAdmin = $derived(patch.value.isAdmin);
   let isUnclaimed = $derived(patch.value.isUnclaimed);
   let membershipRole = $derived(patch.value.membershipRole);
+
+  // What the door leads to (docs/adr/041, docs/adr/092): on an
+  // admin-decides patch this admin's edit is a direct change, born applied,
+  // and a direct change never says propose. The same derivation the
+  // amendment editor behind it makes, so the door and the page agree.
+  let directChange = $derived(
+    membershipRole === 'admin' && patch.value.node?.governance_config?.decision_method === 'admin'
+  );
   // `follower_permissions.charters` is deliberately not read on this page.
   // It grants a follower this patch's *members-only* documents
   // (docs/adr/036); it never withholds what the patch published. This page
@@ -31,6 +39,11 @@
   // Only used to signpost: a patch that meets in a room has two doors here
   // and no label saying which is which.
   let decidesElsewhere = $state(false);
+  // Whether it decides anything elsewhere, admins included. Such a patch
+  // keeps minutes, and a member may file them here (F-057): the person who
+  // takes the minutes is often not an admin.
+  let meetsElsewhere = $state(false);
+  let memberFiles = $derived(!isAdmin && membershipRole === 'member' && meetsElsewhere);
   let loading = $state(true);
   let error = $state('');
 
@@ -64,8 +77,10 @@
     try {
       const rules = await api(`nodes/${slug}/governance/rules`);
       decidesElsewhere = (rules?.proposal_venue || 'patchwork') === 'elsewhere';
+      meetsElsewhere = decidesElsewhere || rules?.leadership_venue === 'elsewhere';
     } catch {
       decidesElsewhere = false;
+      meetsElsewhere = false;
     }
   }
 
@@ -113,6 +128,12 @@
                 adopted.
               </p>
             {/if}
+          {:else if memberFiles}
+            <p class="lt-muted section-hint">
+              Members can add documents here, such as the minutes of a meeting.
+              A new document starts members only, and an admin decides whether
+              to publish it.
+            </p>
           {:else if publishedOnly}
             <!-- What this listing is, said once, so the empty state below
                  only has to say which kind of empty it is. -->
@@ -122,13 +143,13 @@
           {/if}
         </div>
         <div class="header-actions">
-          {#if isLoggedIn() && isAdmin}
+          {#if isLoggedIn() && (isAdmin || memberFiles)}
             <a
               href="/patches/{slug}/governance/docs/new"
               class="lt-btn lt-btn-primary"
               onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/docs/new`); }}
             >
-              New Document
+              New Charter
             </a>
           {:else if !isMember || membershipRole === 'follower'}
             <p class="role-prompt lt-muted">These documents define how this community makes decisions.</p>
@@ -197,7 +218,7 @@
                     class="lt-btn lt-btn-secondary lt-btn-sm"
                     onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/docs/${doc.id}/propose`); }}
                   >
-                    Propose change
+                    {directChange ? 'Edit' : 'Propose change'}
                   </a>
                 {/if}
               </div>

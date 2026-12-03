@@ -144,8 +144,12 @@ const sqlRecordNodes = `SELECT rn2.id FROM nodes rn2
 	AND (rn2.id IN (` + sqlOpenRecordNodes + `)
 		OR rn2.id IN (` + sqlInsiderNodes + `))`
 
+// A removal is the room's even on an open record
+// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), so
+// it travels only out of a patch the viewer is inside.
 const sqlVisibleProposals = `SELECT vp.id FROM proposals vp
-	WHERE vp.node_id IN (` + sqlRecordNodes + `)`
+	WHERE vp.node_id IN (` + sqlRecordNodes + `)
+	AND (vp.removal IS NULL OR vp.node_id IN (` + sqlInsiderNodes + `))`
 
 // sqlVisibleSources: the calendar feeds this viewer may carry — theirs to
 // see because they administer the patch, and never a crosswalk entry, whose
@@ -360,8 +364,8 @@ func memberViews() map[string]MemberView {
 			Where: "event_id IN (" + sqlVisibleEvents + ")",
 		},
 		"proposals": {
-			Rule:  "on a patch whose record this viewer may read; the mirrored charter text follows the charter's visibility (docs/adr/036).",
-			Where: "node_id IN (" + sqlRecordNodes + ")",
+			Rule:  "on a patch whose record this viewer may read, and a removal only from a patch they are inside; the mirrored charter text follows the charter's visibility (docs/adr/036).",
+			Where: "id IN (" + sqlVisibleProposals + ")",
 			Cols:  map[string]string{"proposed_body": charterText("proposed_body")},
 		},
 		"attestations": {

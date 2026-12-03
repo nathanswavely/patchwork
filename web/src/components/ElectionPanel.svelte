@@ -314,7 +314,7 @@
               disabled={busy}
               rows="3"
               maxlength={STATEMENT_MAX}
-              placeholder="A few lines the other members will see beside your name on the ballot."
+              placeholder="Write a few lines to sit by your name on the ballot."
             ></textarea>
             <div class="stand-actions">
               <button class="lt-btn lt-btn-sm" onclick={stand} disabled={busy}>
@@ -362,7 +362,7 @@
       {#if ballotIn}
         <p class="ballot-in small">Your ballot is in. You can change it until voting closes.</p>
       {:else}
-        <p class="lt-muted small">You can change this until voting closes.</p>
+        <p class="lt-muted small">Editing available until voting closes.</p>
       {/if}
 
       <!-- Turning up and approving nobody (F-092).
@@ -380,16 +380,14 @@
       <div class="abstain-row">
         {#if iAbstained}
           <p class="ballot-in small">
-            You are counted as taking part and approving nobody. Ticking a name
-            and saving replaces that.
+            You abstained. Selecting a name and saving undoes this.
           </p>
         {:else}
           <button class="lt-btn-link small" onclick={abstain} disabled={busy}>
             {busy ? 'Saving…' : 'Take part without approving anyone'}
           </button>
           <p class="lt-muted small">
-            Counts toward the turnout this election needs, the way an abstention
-            counts on an ordinary proposal.
+            This election may need a certain turnout, so abstention does impact the result.
           </p>
         {/if}
       </div>

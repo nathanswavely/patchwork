@@ -1,55 +1,46 @@
+<script module>
+  // The search survives a trip to a profile and back. Opening a person is a
+  // navigation now, and returning to an emptied search box would cost the
+  // admin their place in the list. Kept in memory rather than the URL: the
+  // term is often somebody's email address.
+  let rememberedSearch = '';
+</script>
+
 <script>
   import { api } from '../lib/api.js';
-  import { withStepUp, stepUpStatus, PasskeyRequiredError } from '../lib/stepUp.js';
-  import PasskeyNotice from '../components/PasskeyNotice.svelte';
   import { navigate } from '../stores/router.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
   import Skeleton from '../components/Skeleton.svelte';
   import ErrorState from '../components/ErrorState.svelte';
-  import ConfirmAction from '../components/ConfirmAction.svelte';
+  import Modal from '../components/Modal.svelte';
   import TrustScopePicker from '../components/TrustScopePicker.svelte';
   import { formatDay as formatDate } from '../lib/datetime.js';
   import { isNarrow } from '../stores/viewport.svelte.js';
-  import { CaretDown, CaretUp } from 'phosphor-svelte';
+  import { CaretRight, LinkSimple } from 'phosphor-svelte';
 
+  // This page is a directory. Everything that can be changed about a person
+  // is on their profile, in the Administration card
+  // (docs/adr/2026-12-03-an-account-is-administered-on-its-profile.md). The
+  // table's cells used to hold every control, which made it scroll sideways
+  // and let one person's list of grants stretch a row down the page.
   let narrow = $derived(isNarrow());
-
-  // On a phone, the one person whose controls are open.
-  let openUser = $state('');
-
-  function toggleUser(id) {
-    openUser = openUser === id ? '' : id;
-  }
-
-  let pendingRoles = $state({});
 
   let users = $state([]);
   let loading = $state(true);
   let error = $state('');
-  let searchInput = $state('');
-  let searchQuery = $state('');
+  let searchInput = $state(rememberedSearch);
+  let searchQuery = $state(rememberedSearch);
   let nextCursor = $state('');
   let searchTimeout = $state(null);
-
-  // Promoting someone to admin and setting someone's email both need a
-  // passkey confirmation. Surfaced on load so an admin without one learns it
-  // here, not mid-action.
-  let hasPasskey = $state(true);
-
-  // Which user's email is being edited, and the address typed so far. One at
-  // a time: this is a repair, not data entry.
-  let editingEmailFor = $state('');
-  let emailDraft = $state('');
-  let savingEmail = $state(false);
 
   $effect(() => {
     void searchQuery;
     loadUsers();
   });
 
-  $effect(() => {
-    stepUpStatus().then((s) => { hasPasskey = s.has_passkey !== false; });
-  });
+  function openProfile(u) {
+    navigate(`/users/${u.username}`);
+  }
 
   // Trust requests (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-
   // carries-its-calendar, decision 7). A request is answered, never merely
@@ -125,6 +116,7 @@
     if (searchTimeout) clearTimeout(searchTimeout);
     searchTimeout = setTimeout(() => {
       searchQuery = searchInput;
+      rememberedSearch = searchInput;
     }, 300);
   }
 
@@ -152,161 +144,19 @@
     loading = false;
   }
 
-  async function toggleSuspension(user) {
-    try {
-      const suspended = user.suspended_at ? '' : 'now';
-      await api(`admin/users/${user.id}`, {
-        method: 'PATCH',
-        body: { suspended_at: suspended },
-      });
-      showToast(user.suspended_at ? 'User unsuspended' : 'User suspended', 'success');
-      loadUsers();
-    } catch (e) {
-      showToast(e.message, 'error');
-    }
-  }
-
-  // Trusted contributor (docs/adr/026): an explicit instance-level grant
-  // that lets someone record events on unclaimed patches without review.
-  async function toggleTrusted(user) {
-    try {
-      await api(`admin/users/${user.id}`, {
-        method: 'PATCH',
-        body: { trusted_contributor: !user.trusted_contributor },
-      });
-      showToast(
-        user.trusted_contributor ? 'Trusted contributor revoked' : 'Marked as trusted contributor',
-        'success'
-      );
-      loadUsers();
-    } catch (e) {
-      showToast(e.message, 'error');
-    }
-  }
-
-  // The per-patch grant: the same standing on one unclaimed patch and
-  // nothing else. Granted and revoked here because this is where the
-  // quilt-wide toggle already lives.
-  let addingTrustFor = $state('');
-  let addTrustSelected = $state([]);
-  let savingTrustPatches = $state(false);
-
-  function startTrustPatches(user) {
-    addingTrustFor = user.id;
-    addTrustSelected = [];
-  }
-
-  function cancelTrustPatches() {
-    addingTrustFor = '';
-    addTrustSelected = [];
-  }
-
-  async function saveTrustPatches(user) {
-    if (addTrustSelected.length === 0) {
-      showToast('Pick at least one patch.', 'error');
-      return;
-    }
-    savingTrustPatches = true;
-    try {
-      for (const node of addTrustSelected) {
-        await api(`admin/users/${user.id}/trusted-patches`, {
-          method: 'POST',
-          body: { node_id: node.id },
-        });
-      }
-      showToast(
-        addTrustSelected.length === 1
-          ? `Trusted on ${addTrustSelected[0].name}`
-          : `Trusted on ${addTrustSelected.length} patches`,
-        'success'
-      );
-      cancelTrustPatches();
-      loadUsers();
-    } catch (e) {
-      showToast(e.message, 'error');
-    } finally {
-      savingTrustPatches = false;
-    }
-  }
-
-  async function revokeTrustedPatch(user, node) {
-    try {
-      await api(`admin/users/${user.id}/trusted-patches/${node.id}`, { method: 'DELETE' });
-      showToast(`Trust on ${node.name} revoked`, 'success');
-      loadUsers();
-    } catch (e) {
-      showToast(e.message, 'error');
-    }
-  }
-
-  function handleRoleSelect(user, newRole) {
-    if (newRole === user.role) {
-      const { [user.id]: _, ...rest } = pendingRoles;
-      pendingRoles = rest;
-    } else {
-      pendingRoles = { ...pendingRoles, [user.id]: newRole };
-    }
-  }
-
-  async function setRole(user) {
-    const newRole = pendingRoles[user.id];
-    if (!newRole || user.role === newRole) return;
-    try {
-      // Promotion to admin needs a fresh passkey confirmation (docs/adr/017)
-      // — it hands someone the wipe button. Demotion goes through untouched.
-      await withStepUp(() => api(`admin/users/${user.id}`, {
-        method: 'PATCH',
-        body: { role: newRole },
-      }));
-      showToast(`Role updated to ${newRole}`, 'success');
-      const { [user.id]: _, ...rest } = pendingRoles;
-      pendingRoles = rest;
-      loadUsers();
-    } catch (e) {
-      if (e instanceof PasskeyRequiredError) hasPasskey = false;
-      showToast(e.message, 'error');
-    }
-  }
-
-  function startEmailEdit(user) {
-    editingEmailFor = user.id;
-    emailDraft = user.email || '';
-  }
-
-  function cancelEmailEdit() {
-    editingEmailFor = '';
-    emailDraft = '';
-  }
-
-  // Setting an address points the account at a mailbox, and whoever holds it
-  // can magic-link in — so it takes a passkey confirmation the way promotion
-  // does (docs/adr/017, docs/adr/072).
-  async function saveEmail(user) {
-    const email = emailDraft.trim();
-    if (!email) return;
-    savingEmail = true;
-    try {
-      const data = await withStepUp(() => api(`admin/users/${user.id}/email`, {
-        method: 'PUT',
-        body: { email },
-      }));
-      // Show the address as stored, not as typed: sign-in matches it exactly,
-      // so this is what the person has to enter.
-      showToast(`Email set to ${data.email}`, 'success');
-      cancelEmailEdit();
-      loadUsers();
-    } catch (e) {
-      if (e instanceof PasskeyRequiredError) hasPasskey = false;
-      showToast(e.message, 'error');
-    } finally {
-      savingEmail = false;
-    }
-  }
-
+  // Making an invite link is the rarer errand, so it waits behind a button
+  // and the people come first.
+  let inviteOpen = $state(false);
   let inviteMaxUses = $state(1);
   let inviteExpiresHrs = $state(72);
   let inviteUrl = $state('');
   let generatingInvite = $state(false);
+
+  function closeInvite() {
+    inviteOpen = false;
+    // The link is shown once. Closing the dialog is the end of that once.
+    inviteUrl = '';
+  }
 
   async function generateInvite() {
     generatingInvite = true;
@@ -337,175 +187,38 @@
   }
 </script>
 
-{#snippet inviteSection()}
-  <section class="invite-section lt-card">
-    <h2>Invite links</h2>
-    <p class="lt-muted">
-      Generate a link to invite someone to this Patchwork. Share it wherever your community talks: a message, a flyer, word of mouth.
-    </p>
-    <form class="invite-form" onsubmit={(e) => { e.preventDefault(); generateInvite(); }}>
-      <label>
-        Max uses
-        <input class="lt-field" type="number" min="1" max="100" bind:value={inviteMaxUses} />
-      </label>
-      <label>
-        Expires in (hours, 0 = never)
-        <input class="lt-field" type="number" min="0" max="8760" bind:value={inviteExpiresHrs} />
-      </label>
-      <button type="submit" class="lt-btn lt-btn-primary" disabled={generatingInvite}>
-        {generatingInvite ? 'Generating...' : 'Generate invite link'}
-      </button>
-    </form>
-    {#if inviteUrl}
-      <div class="invite-result">
-        <input class="lt-field" type="text" readonly value={inviteUrl} onfocus={(e) => e.target.select()} />
-        <button class="lt-btn lt-btn-secondary" onclick={copyInviteUrl}>Copy</button>
-      </div>
-      <p class="lt-muted invite-note">
-        This link is shown once, so copy it now. Anyone with it can create an account.
-      </p>
-    {/if}
-  </section>
-{/snippet}
-
-{#snippet emailControl(u)}
-  {#if editingEmailFor === u.id}
-    <form
-      class="email-edit"
-      onsubmit={(e) => { e.preventDefault(); saveEmail(u); }}
-    >
-      <!-- svelte-ignore a11y_autofocus -->
-      <input
-        class="lt-field" data-density="compact"
-        type="email"
-        autofocus
-        bind:value={emailDraft}
-        placeholder="name@example.com"
-        onkeydown={(e) => { if (e.key === 'Escape') cancelEmailEdit(); }}
-      />
-      <button type="submit" class="lt-btn lt-btn-primary lt-btn-sm" disabled={savingEmail || !emailDraft.trim()}>
-        {savingEmail ? 'Saving...' : 'Save'}
-      </button>
-      <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={cancelEmailEdit}>
-        Cancel
-      </button>
-    </form>
-  {:else}
-    <span class="email-address" class:lt-muted={!u.email}>{u.email || '--'}</span>
-    <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => startEmailEdit(u)}>
-      {u.email ? 'Change' : 'Set'}
-    </button>
-  {/if}
-{/snippet}
-
-{#snippet roleControl(u)}
-  <select
-    class="lt-field" data-density="compact"
-    value={pendingRoles[u.id] ?? u.role}
-    onchange={(e) => handleRoleSelect(u, e.target.value)}
-  >
-    <option value="member">Member</option>
-    <option value="admin">Admin</option>
-  </select>
-  {#if pendingRoles[u.id]}
-    <ConfirmAction
-      label="Change role"
-      confirmLabel="Yes, change role"
-      variant="warning"
-      onConfirm={() => setRole(u)}
-    />
-  {/if}
-{/snippet}
-
-{#snippet trustControl(u)}
+<!-- What a person's trust reaches, in a word. The grants themselves are on
+     their profile. -->
+{#snippet trustSummary(u)}
+  {@const grants = u.trusted_nodes || []}
   {#if u.trusted_contributor}
-    <span class="lt-pill lt-tone-primary badge-trusted">Trusted</span>
-    <ConfirmAction
-      label="Revoke"
-      confirmLabel="Yes, revoke"
-      variant="warning"
-      onConfirm={() => toggleTrusted(u)}
-    />
-  {:else}
-    <ConfirmAction
-      label="Grant"
-      confirmLabel="Yes, grant"
-      variant="warning"
-      onConfirm={() => toggleTrusted(u)}
-    />
-  {/if}
-  {#if (u.trusted_nodes || []).length > 0}
-    <div class="patch-grants">
-      {#each u.trusted_nodes as node (node.id)}
-        <span class="patch-grant">
-          Trusted on {node.name}
-          <button
-            type="button"
-            class="grant-remove"
-            title="Revoke"
-            aria-label="Revoke trust on {node.name}"
-            onclick={() => revokeTrustedPatch(u, node)}
-          >×</button>
-        </span>
-      {/each}
-    </div>
-  {/if}
-  {#if addingTrustFor === u.id}
-    <div class="patch-grant-add">
-      <TrustScopePicker
-        bind:selected={addTrustSelected}
-        allowAll={false}
-        disabled={savingTrustPatches}
-        label="Patches"
-      />
-      <div class="grant-add-actions">
-        <button
-          class="lt-btn lt-btn-primary lt-btn-sm"
-          disabled={savingTrustPatches || addTrustSelected.length === 0}
-          onclick={() => saveTrustPatches(u)}
-        >{savingTrustPatches ? 'Saving...' : 'Grant'}</button>
-        <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={cancelTrustPatches}>Cancel</button>
-      </div>
-    </div>
-  {:else}
-    <button class="lt-btn lt-btn-secondary lt-btn-sm grant-add-btn" onclick={() => startTrustPatches(u)}>
-      Add a patch
-    </button>
+    Quilt-wide
+  {:else if grants.length === 1}
+    {grants[0].name}
+  {:else if grants.length > 1}
+    {grants.length} patches
   {/if}
 {/snippet}
 
-{#snippet statusBadge(u)}
+<!-- Only what is not the default: most people are active members, and a
+     column saying so on every row says nothing. -->
+{#snippet standing(u)}
+  {#if u.role === 'admin'}
+    <span class="lt-pill">Admin</span>
+  {/if}
   {#if u.suspended_at}
     <span class="lt-pill lt-tone-error">Suspended</span>
-  {:else}
-    <span class="lt-pill lt-tone-success">Active</span>
-  {/if}
-{/snippet}
-
-{#snippet accountControl(u)}
-  {#if u.suspended_at}
-    <ConfirmAction
-      label="Unsuspend"
-      confirmLabel="Yes, unsuspend"
-      variant="warning"
-      onConfirm={() => toggleSuspension(u)}
-    />
-  {:else}
-    <ConfirmAction
-      label="Suspend"
-      confirmLabel="Yes, suspend"
-      variant="danger"
-      onConfirm={() => toggleSuspension(u)}
-    />
   {/if}
 {/snippet}
 
 <div class="lt-fade-in">
   <div class="page-header">
     <h1>Users</h1>
+    <button class="lt-btn lt-btn-secondary" onclick={() => { inviteOpen = true; }}>
+      <LinkSimple size={16} weight="bold" />
+      Invite someone
+    </button>
   </div>
-
-  <PasskeyNotice show={!hasPasskey} action="promote someone to instance admin or set their email address" />
 
   {#if trustRequests.length > 0}
     <section class="requests-section lt-card">
@@ -561,10 +274,6 @@
     </section>
   {/if}
 
-  {#if !narrow}
-    {@render inviteSection()}
-  {/if}
-
   <div class="search-bar">
     <input
       class="lt-field"
@@ -582,138 +291,111 @@
   {:else if users.length === 0}
     <p class="lt-muted" style="text-align: center; padding: 2rem 0;">No users found.</p>
   {:else if narrow}
-    <!-- A phone: one row per person, opening onto the same controls the
-         table spreads across eight columns. The table put every one of
-         them off the right edge of the screen. -->
+    <!-- A phone: one row per person, each a link to their profile. -->
     <ul class="user-list">
       {#each users as u (u.id)}
         <li class="user-item" class:suspended={u.suspended_at}>
-          <button
-            type="button"
+          <a
+            href="/users/{u.username}"
             class="user-row"
-            aria-expanded={openUser === u.id}
-            onclick={() => toggleUser(u.id)}
+            onclick={(e) => { e.preventDefault(); openProfile(u); }}
           >
             <span class="user-row-text">
               <span class="user-row-name">{u.display_name || u.username}</span>
               <span class="lt-muted user-row-handle">@{u.username}</span>
             </span>
             <span class="user-row-chips">
-              {#if u.role === 'admin'}
-                <span class="lt-pill">{u.role}</span>
-              {/if}
+              {@render standing(u)}
               {#if u.trusted_contributor || (u.trusted_nodes || []).length > 0}
-                <span class="lt-pill lt-tone-primary badge-trusted">Trusted</span>
-              {/if}
-              {#if u.suspended_at}
-                <span class="lt-pill lt-tone-error">Suspended</span>
+                <span class="lt-pill lt-tone-primary">Trusted</span>
               {/if}
             </span>
-            <span class="user-row-caret">
-              {#if openUser === u.id}<CaretUp size={14} weight="bold" />{:else}<CaretDown size={14} weight="bold" />{/if}
-            </span>
-          </button>
-          {#if openUser === u.id}
-            <div class="user-detail">
-              <section>
-                <h3>Username</h3>
-                <a
-                  href="/users/{u.username}"
-                  class="user-link"
-                  onclick={(e) => { e.preventDefault(); navigate(`/users/${u.username}`); }}
-                >{u.username}</a>
-              </section>
-              <section>
-                <h3>Email</h3>
-                <div class="detail-controls">{@render emailControl(u)}</div>
-              </section>
-              <section>
-                <h3>Role</h3>
-                <div class="detail-controls">{@render roleControl(u)}</div>
-              </section>
-              <section>
-                <h3>Trusted Contributor</h3>
-                <div class="detail-controls">{@render trustControl(u)}</div>
-              </section>
-              <section>
-                <h3>Status</h3>
-                <div class="detail-controls">
-                  {@render statusBadge(u)}
-                  <span class="lt-muted">{formatDate(u.created_at)}</span>
-                </div>
-                <div class="detail-controls">{@render accountControl(u)}</div>
-              </section>
-            </div>
-          {/if}
+            <span class="user-row-caret"><CaretRight size={14} weight="bold" /></span>
+          </a>
         </li>
       {/each}
     </ul>
-
-    {#if nextCursor}
-      <div style="text-align: center; padding: 1rem 0;">
-        <button class="lt-btn lt-btn-secondary" onclick={() => loadUsers(true)}>Load more</button>
-      </div>
-    {/if}
   {:else}
     <div class="lt-table-wrap">
-      <table class="lt-table">
+      <table class="lt-table users-table">
         <thead>
           <tr>
-            <th>Username</th>
-            <th>Display Name</th>
+            <th>Name</th>
             <th>Email</th>
-            <th>Role</th>
-            <th>Trusted Contributor</th>
+            <th>Trusted</th>
             <th>Joined</th>
-            <th>Status</th>
-            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
           {#each users as u (u.id)}
-            <tr class:suspended={u.suspended_at}>
+            <!-- The whole row opens the profile for a pointer. The name is
+                 the link a keyboard or a screen reader follows. -->
+            <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+            <tr class:suspended={u.suspended_at} onclick={() => openProfile(u)}>
               <td>
                 <a
                   href="/users/{u.username}"
-                  class="user-link"
-                  onclick={(e) => { e.preventDefault(); navigate(`/users/${u.username}`); }}
-                >
-                  {u.username}
-                </a>
+                  class="person-name"
+                  onclick={(e) => { e.preventDefault(); e.stopPropagation(); openProfile(u); }}
+                >{u.display_name || u.username}</a>
+                {@render standing(u)}
+                <span class="lt-muted person-handle">@{u.username}</span>
               </td>
-              <td>{u.display_name || '--'}</td>
-              <td>{@render emailControl(u)}</td>
-              <td>{@render roleControl(u)}</td>
-              <td>{@render trustControl(u)}</td>
+              <td class="email-cell" class:lt-muted={!u.email}>{u.email || 'No email'}</td>
+              <td>{@render trustSummary(u)}</td>
               <td class="lt-muted">{formatDate(u.created_at)}</td>
-              <td>{@render statusBadge(u)}</td>
-              <td>{@render accountControl(u)}</td>
             </tr>
           {/each}
         </tbody>
       </table>
     </div>
-
-    {#if nextCursor}
-      <div style="text-align: center; padding: 1rem 0;">
-        <button class="lt-btn lt-btn-secondary" onclick={() => loadUsers(true)}>Load more</button>
-      </div>
-    {/if}
   {/if}
 
-  <!-- On a phone the person being looked for comes first; making an invite
-       link is the rarer errand, so it waits below the list. -->
-  {#if narrow}
-    {@render inviteSection()}
+  {#if !loading && !error && nextCursor}
+    <div style="text-align: center; padding: 1rem 0;">
+      <button class="lt-btn lt-btn-secondary" onclick={() => loadUsers(true)}>Load more</button>
+    </div>
   {/if}
 </div>
 
+<Modal open={inviteOpen} label="Invite someone" onClose={closeInvite}>
+  <h2 class="invite-title">Invite someone</h2>
+  <p class="lt-muted">
+    Generate a link to invite someone to this Patchwork. Share it wherever your community talks: a message, a flyer, word of mouth.
+  </p>
+  <form class="invite-form" onsubmit={(e) => { e.preventDefault(); generateInvite(); }}>
+    <label>
+      Max uses
+      <input class="lt-field" type="number" min="1" max="100" bind:value={inviteMaxUses} />
+    </label>
+    <label>
+      Expires in (hours, 0 = never)
+      <input class="lt-field" type="number" min="0" max="8760" bind:value={inviteExpiresHrs} />
+    </label>
+    <button type="submit" class="lt-btn lt-btn-primary" disabled={generatingInvite}>
+      {generatingInvite ? 'Generating...' : 'Generate invite link'}
+    </button>
+  </form>
+  {#if inviteUrl}
+    <div class="invite-result">
+      <input class="lt-field" type="text" readonly value={inviteUrl} onfocus={(e) => e.target.select()} />
+      <button class="lt-btn lt-btn-secondary" onclick={copyInviteUrl}>Copy</button>
+    </div>
+    <p class="lt-muted invite-note">
+      This link is shown once, so copy it now. Anyone with it can create an account.
+    </p>
+  {/if}
+</Modal>
+
 <style>
   .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     padding: 1.5rem 0 1rem;
   }
 
-  .invite-section,
   .requests-section {
     margin-bottom: 1.5rem;
     padding: 1.25rem;
@@ -780,59 +462,9 @@
     gap: 0.5rem;
   }
 
-  .patch-grants {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-    margin-top: 0.35rem;
-  }
-
-  .patch-grant {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.15rem 0.45rem;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    font-size: 0.72rem;
-    white-space: nowrap;
-  }
-
-  .grant-remove {
-    border: none;
-    background: none;
-    padding: 0;
-    color: inherit;
-    cursor: pointer;
-    font-size: 0.85rem;
-    line-height: 1;
-    opacity: 0.75;
-  }
-
-  .grant-remove:hover {
-    opacity: 1;
-  }
-
-  .patch-grant-add {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    margin-top: 0.4rem;
-    min-width: 16rem;
-  }
-
-  .grant-add-actions {
-    display: flex;
-    gap: 0.4rem;
-  }
-
-  .grant-add-btn {
-    margin-top: 0.35rem;
-  }
-
-  .invite-section h2 {
-    font-size: 1rem;
-    margin-bottom: 0.25rem;
+  .invite-title {
+    font-size: 1.1rem;
+    margin: 0 0 0.25rem;
   }
 
   .invite-form {
@@ -863,6 +495,7 @@
 
   .invite-result input {
     flex: 1;
+    min-width: 0;
     font-family: monospace;
     font-size: 0.85rem;
   }
@@ -881,28 +514,42 @@
     max-width: 400px;
   }
 
-  /* .lt-table-wrap and .lt-table are the shared table component (app.css). */
+  /* .lt-table-wrap and .lt-table are Liquid Textile's table. */
   .lt-table tr.suspended {
     opacity: 0.7;
   }
 
-  .email-edit {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
+  .users-table tbody tr {
+    cursor: pointer;
   }
 
-  .email-edit input {
-    min-width: 12rem;
+  .users-table tbody tr:hover td {
+    background: var(--lt-color-overlay);
   }
 
-  .email-address {
-    margin-right: 0.4rem;
-    word-break: break-all;
+  .person-name {
+    font-weight: 500;
+    color: var(--color-text);
+    text-decoration: none;
   }
 
-  .badge-trusted {
-    margin-right: 0.35rem;
+  .users-table tbody tr:hover .person-name,
+  .person-name:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+
+  .person-name + .lt-pill {
+    margin-left: 0.35rem;
+  }
+
+  .person-handle {
+    display: block;
+    font-size: 0.8rem;
+  }
+
+  .email-cell {
+    overflow-wrap: anywhere;
   }
 
   .user-link {
@@ -915,7 +562,7 @@
     text-decoration: underline;
   }
 
-  /* ---- The phone list: a row per person, opening onto their controls ---- */
+  /* ---- The phone list: a row per person ---- */
   .user-list {
     list-style: none;
     margin: 0;
@@ -935,14 +582,10 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    width: 100%;
     min-height: 56px;
     padding: 0.6rem 0.25rem;
-    border: none;
-    background: none;
     color: var(--color-text);
-    text-align: left;
-    cursor: pointer;
+    text-decoration: none;
   }
 
   .user-row-text {
@@ -975,75 +618,8 @@
     max-width: 50%;
   }
 
-  .user-row-chips .badge-trusted {
-    margin-right: 0;
-  }
-
   .user-row-caret {
     display: flex;
     color: var(--color-text-muted);
-  }
-
-  .user-detail {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: 0.25rem 0.25rem 1.25rem;
-  }
-
-  .user-detail h3 {
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--color-text-muted);
-    margin: 0 0 0.4rem;
-  }
-
-  .detail-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .detail-controls + .detail-controls {
-    margin-top: 0.5rem;
-  }
-
-  .user-detail .email-edit {
-    flex-wrap: wrap;
-    width: 100%;
-  }
-
-  .user-detail .email-edit input {
-    min-width: 0;
-    flex: 1 1 100%;
-  }
-
-  .user-detail .patch-grants {
-    flex-basis: 100%;
-  }
-
-  .user-detail .patch-grant-add {
-    min-width: 0;
-    flex-basis: 100%;
-  }
-
-  .user-detail .grant-add-btn {
-    margin-top: 0;
-  }
-
-  @media (pointer: coarse) {
-    .patch-grant {
-      padding: 0.3rem 0.3rem 0.3rem 0.6rem;
-      font-size: 0.8rem;
-    }
-
-    .grant-remove {
-      min-width: 32px;
-      min-height: 32px;
-      margin: -0.3rem 0;
-    }
   }
 </style>

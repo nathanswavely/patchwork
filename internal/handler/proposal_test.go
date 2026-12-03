@@ -821,18 +821,12 @@ func TestSoleVoterEarlyClose(t *testing.T) {
 		t.Fatalf("expected open after submit, got %s", status)
 	}
 
-	// An abstain from the sole voter must NOT close the proposal.
-	voteBody := map[string]string{"value": "abstain"}
-	r = authedRequest("POST", "/api/v1/proposals/"+proposalID+"/vote", voteBody, adminToken)
-	serveMux(t, db, "POST", "/api/v1/proposals/{id}/vote", handler.VoteOnProposal(db), r)
-	db.QueryRow("SELECT status FROM proposals WHERE id = ?", proposalID).Scan(&status)
-	if status != "open" {
-		t.Fatalf("expected open after sole-voter abstain, got %s", status)
-	}
-
-	// A decisive vote from the only eligible voter resolves immediately
-	// (docs/adr/041) — no waiting out the 72-hour window.
-	voteBody = map[string]string{"value": "approve"}
+	// The only eligible voter's ballot resolves it immediately (docs/adr/041,
+	// now the one-voter case of
+	// docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md):
+	// no waiting out the 72-hour window. Their abstention would close it too,
+	// which proposal_early_close_test.go covers.
+	voteBody := map[string]string{"value": "approve"}
 	r = authedRequest("POST", "/api/v1/proposals/"+proposalID+"/vote", voteBody, adminToken)
 	w = serveMux(t, db, "POST", "/api/v1/proposals/{id}/vote", handler.VoteOnProposal(db), r)
 	if w.Code != http.StatusOK {

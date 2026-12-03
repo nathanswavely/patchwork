@@ -419,6 +419,9 @@
   .cost-purpose { flex: 2 1 140px; }
   .cost-amount { flex: 0 1 90px; }
   .cost-date { flex: 0 1 140px; }
+  /* Fits "/month", so /year does not pull the date field left
+     (Chromium's styled select is as wide as the choice showing). */
+  .cost-row-main select { min-width: 6.5em; }
   .cost-why {
     width: 100%;
     margin-top: 6px;

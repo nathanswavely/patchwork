@@ -2,16 +2,19 @@
   import { CheckSquare, UsersThree } from 'phosphor-svelte';
   import { getContext } from 'svelte';
   import { api } from '../lib/api.js';
+  import { allMembers } from '../lib/patchMembers.js';
   import { formatDay } from '../lib/datetime.js';
   import { navigate } from '../stores/router.svelte.js';
   import { isLoggedIn, getUser } from '../stores/auth.svelte.js';
-  import { markGovernanceHubVisited } from '../lib/onboarding.js';
+  import { markGovernanceDecided } from '../lib/onboarding.js';
   import { withStepUp, stepUpStatus, PasskeyRequiredError } from '../lib/stepUp.js';
   import PasskeyNotice from './PasskeyNotice.svelte';
   import AttestationRecords from './AttestationRecords.svelte';
   import Skeleton from './Skeleton.svelte';
   import UnlockPanel from './UnlockPanel.svelte';
   import SetupChecklist from './SetupChecklist.svelte';
+  import AIWorkPrompt from './AIWorkPrompt.svelte';
+  import InterimOffer from './InterimOffer.svelte';
 
   const patch = getContext('patch');
   let slug = $derived(patch.value.slug);
@@ -30,12 +33,18 @@
   let isPatchAdmin = $derived(membershipRole === 'admin');
 
   // Setup checklist fallback (docs/adr/040, CONTEXT.md "Setup checklist"):
-  // "decide how you govern" has no single derivable signal for a patch
-  // that never amends anything, so an admin actually reaching this page
-  // counts as having decided.
-  $effect(() => {
-    if (isAdmin && nodeId) markGovernanceHubVisited(getUser()?.id, nodeId);
-  });
+  // "decide how you govern" has no single derivable signal for a patch that
+  // never writes a charter, so a governance act performed here stands in for
+  // one. Opening the page used to be the signal, and a founder watched the
+  // item tick itself done on arrival: "I haven't decided anything." It is
+  // now written by the decisions below — successor, seats, seat terms — each
+  // after its write lands. Looking is not deciding, and an admin with
+  // nothing to decide skips the item instead.
+  // isPatchAdmin, not isAdmin: the checklist is a patch's own admins' list,
+  // and an instance admin passing through has no setup to do here.
+  function markDecided() {
+    if (isPatchAdmin && nodeId) markGovernanceDecided(getUser()?.id, nodeId);
+  }
 
   let overview = $state(null);
   let loading = $state(true);
@@ -68,6 +77,13 @@
   // file is machine configuration, not a text a meeting adopts — so a member
   // gets told that rather than a link the server refuses.
   let proposalsElsewhere = $derived(overview?.rules?.proposal_venue === 'elsewhere');
+  // Where and when the patch meets instead, in its own words (F-034). "Outside
+  // Patchwork" on its own told a visitor that the meeting existed and not
+  // where it was, so the sentence names it whenever the patch has.
+  let venueNote = $derived((overview?.rules?.venue_note || '').trim());
+  // Closed with a full stop when the patch's own words leave it open, since the
+  // sentence carries on after it.
+  let venuePlace = $derived(venueNote && !/[.!?]$/.test(venueNote) ? venueNote + '.' : venueNote);
 
   // The contest this patch is running, and when its council next faces the
   // electorate (docs/adr/051). Both come from the server rather than being
@@ -107,7 +123,10 @@
         : `Held until ${formatDay(seat.term_ends_at)}, and in the election running now.`;
     }
     if (seat.fill === 'nomination') {
-      const how = 'Filled by nomination: an admin puts a member forward and the members ratify it. That can happen today.';
+      // A member may put themselves forward as well as be put forward
+      // (F-042). Between contests the only door used to be an admin
+      // remembering you.
+      const how = 'Filled by nomination: a member stands, or an admin puts one forward, and the members ratify it. That can happen today.';
       // And the chair's own term, because whoever is nominated inherits it
       // rather than starting a fresh one (docs/adr/051), and because it is
       // the date an admin just set on this row.
@@ -164,13 +183,13 @@
       // and this one cannot.
       if (vacantSeats.every((s) => s.fill === 'contest_fills')) return '';
       if (isPatchAdmin) {
-        return 'You can nominate a member for a vacant seat today. The members ratify it, and the appointee serves out that seat\u2019s term.';
+        return 'You can nominate someone for a vacant seat. Members ratify it, and the appointee will serve out that seat’s term.';
       }
-      // A follower is not eligible to be nominated \u2014 a nominee must be an
-      // active member \u2014 so "ask one to nominate you" would send them at a
-      // door the server closes.
+      // A follower is not eligible to stand or be nominated \u2014 either way
+      // the candidate must be an active member \u2014 so offering them the
+      // door would send them at one the server closes.
       return canPropose
-        ? 'Only an admin can put a name forward for a vacant seat. Ask one to nominate you.'
+        ? 'You can stand for a vacant seat. The members ratify it, and you serve out that seat\u2019s term.'
         : 'A vacant seat is filled by nomination, and only this patch\u2019s members can be nominated for one.';
     }
     if (!nextContestOpens) {
@@ -208,6 +227,12 @@
     !adminsWithheld && (overview?.admins?.length ?? 0) === 0 && !patch.value.isUnclaimed,
   );
   let noAdminsLine = $derived.by(() => {
+    // Questions out (docs/adr/2026-10-19-an-interim-admin-is-asked-first.md).
+    // The sentence below this one said only an instance admin could put
+    // anybody back, directly under a question whose Accept does it. Never
+    // says who was asked.
+    if (overview?.interim_offers_open)
+      return 'Nobody holds the admin role here. Its longest-standing active members have been asked to step in as interim admins.';
     if (leadershipElsewhere)
       return 'Nobody holds the admin role here. This patch records its leadership decisions elsewhere, so a decision made there is what puts somebody back.';
     if (isElectedModel) return 'Nobody holds the admin role here. This council is filled by election.';
@@ -238,6 +263,7 @@
     seatError = '';
     try {
       await api(`nodes/${slug}/seats/${seatId}`, { method: 'PATCH', body: { term_ends_at: termDraft } });
+      markDecided();
       editingSeat = '';
       await loadOverview();
     } catch (e) {
@@ -252,6 +278,7 @@
     seatError = '';
     try {
       await api(`nodes/${slug}/seats`, { method: 'POST' });
+      markDecided();
       await loadOverview();
     } catch (e) {
       seatError = e.message || 'Could not add a seat';
@@ -265,6 +292,7 @@
     seatError = '';
     try {
       await api(`nodes/${slug}/seats/${seatId}`, { method: 'DELETE' });
+      markDecided();
       await loadOverview();
     } catch (e) {
       seatError = e.message || 'Could not remove the seat';
@@ -308,8 +336,8 @@
 
   async function loadPatchMembers() {
     try {
-      const data = await api(`nodes/${slug}/members`);
-      patchMembers = data.items || data || [];
+      // Every member, since a successor can be any of them.
+      patchMembers = await allMembers(slug);
     } catch {
       patchMembers = [];
     }
@@ -327,6 +355,7 @@
       } else {
         await api(`nodes/${slug}/successor`, { method: 'DELETE' });
       }
+      markDecided();
       await loadOverview();
     } catch (e) {
       successorError = e instanceof PasskeyRequiredError
@@ -427,11 +456,17 @@
        doesn't apply. -->
   <UnlockPanel />
   <SetupChecklist />
+  <AIWorkPrompt />
   {#if loading}
     <Skeleton lines={6} height="1rem" />
   {:else if !overview}
     <p class="lt-muted">Failed to load governance overview.</p>
   {:else}
+    <!-- The interim admin question (F-085), first because it is addressed to
+         this reader and nothing else on the page is. Renders nothing for
+         anybody who was not asked. -->
+    <InterimOffer {slug} onAnswered={async () => { patch.value.reload?.(); await loadOverview(); }} />
+
     <!-- Action banner — needs your vote -->
     {#if overview.needs_vote > 0}
       <div class="lt-banner lt-tone-accent attention-banner">
@@ -482,8 +517,14 @@
         <p class="overview-narrative">{describeDecisionMethod(rules)}</p>
       {/if}
       {#if proposalsElsewhere}
+        <!-- Whole sentences in each branch, so the one a patch with no note
+             reads is the same words it always was. -->
         <p class="overview-narrative">
-          Proposals are decided outside Patchwork. They stay open here for discussion, and adoption is recorded on the charter.
+          {#if venueNote}
+            Proposals are decided where this patch meets: {venuePlace} They stay open here for discussion, and adoption is recorded on the charter.
+          {:else}
+            Proposals are decided outside Patchwork. They stay open here for discussion, and adoption is recorded on the charter.
+          {/if}
         </p>
         {#if membershipRole === 'admin'}
           <a class="section-action" href="/patches/{slug}/governance/rules/propose" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/rules/propose`); }}>
@@ -609,6 +650,17 @@
                       >
                         See the election
                       </a>
+                    {:else if seat.fill === 'nomination' && canPropose && !isPatchAdmin}
+                      <!-- The door a member had no way to find (F-042).
+                           Standing opens the same ratification a
+                           nomination does, with their own name on it. -->
+                      <a
+                        class="seat-contest"
+                        href="/patches/{slug}/governance/new?type=stand"
+                        onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/new?type=stand`); }}
+                      >
+                        Stand for this seat
+                      </a>
                     {/if}
                   </div>
                   {#if isPatchAdmin}
@@ -715,9 +767,22 @@
            changes here, so they sit with the admin list rather than on a
            page of their own. -->
       {#if leadershipElsewhere}
+        <!-- Said once on the page: where proposals are decided elsewhere
+             too, the place is already named above. -->
         <p class="venue-line lt-muted">
-          Admins are chosen outside Patchwork. What the community decided is
-          recorded below.
+          {#if venueNote && !proposalsElsewhere}
+            Admins are chosen where this patch meets: {venuePlace} Who the community put in place
+            is recorded below. Minutes and other decisions go in
+          <a href="/patches/{slug}/governance/docs" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/docs`); }}>Documents</a>.
+          {:else if venueNote}
+            Admins are chosen at the same meetings. Who the community put in place
+            is recorded below. Minutes and other decisions go in
+          <a href="/patches/{slug}/governance/docs" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/docs`); }}>Documents</a>.
+          {:else}
+            Admins are chosen outside Patchwork. Who the community put in place
+            is recorded below. Minutes and other decisions go in
+          <a href="/patches/{slug}/governance/docs" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/docs`); }}>Documents</a>.
+          {/if}
         </p>
         <AttestationRecords {slug} isAdmin={isAdmin} hasTerms={overview?.rules?.leadership_model === 'elected'} />
       {/if}

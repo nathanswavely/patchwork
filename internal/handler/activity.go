@@ -6,6 +6,7 @@ import (
 
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
+	"github.com/patchwork-toolkit/patchwork/internal/weblink"
 )
 
 // UserActivityFeed handles GET /api/v1/activity.
@@ -23,30 +24,53 @@ func UserActivityFeed(db *database.DB) http.HandlerFunc {
 		// its activity has to leave the feed too — the links would 404.
 		// No *node* visibility gate here: the feed is scoped to the viewer's
 		// own memberships, and a private patch you belong to is yours to
-		// see. An event's own tier is a different question and is asked —
-		// every active relationship lands rows in this feed, follower
-		// included, so without it a patch's members-only night would
-		// announce itself to the people its tier excludes.
+		// see. What each row is *about* is a different question, and every
+		// branch asks it — every active relationship lands rows in this
+		// feed, follower included, and following costs nothing and needs
+		// nobody's approval (docs/adr/116). So each branch asks exactly what
+		// the REST read of the same thing asks, as SQL beside its Go twin:
+		//
+		//   - an event: its own tier (eventVisibleToMatchedMembership);
+		//   - a proposal: the patch's governance record, open or the room's
+		//     (governanceRecordReadableSQL ↔ canReadGovernanceRecord). A
+		//     follower is an outsider to a closed record; the proposals key
+		//     gates taking part, not reading (docs/adr/050);
+		//   - a charter: published, or the members-only shelf for the room
+		//     and a follower the patch grants charters
+		//     (patchDocReadableSQL ↔ canReadPatchDocs).
+		//
+		// Before issue #398 the proposal and charter branches asked nothing,
+		// so any signed-in account could read the titles of an invite-only
+		// patch's closed proposals and unpublished charters by following it.
+		// Every branch is dated by when the thing came to exist, its
+		// created_at, so one timestamp means one thing across the feed.
+		// A charter used to be dated by updated_at, which put it back at
+		// the top as if new on every edit while the item said nothing about
+		// what had happened (issue #398). A charter's text changes through
+		// a proposal, and that proposal is its own row here; a direct edit
+		// is a different event this feed does not yet name, and should
+		// come back as its own type if it comes back at all.
 		query := `
-			SELECT id, type, title, body, link, patch_slug, patch_name, actor_name, created_at
+			SELECT id, type, title, body, patch_slug, patch_name, actor_name, created_at
 			FROM (
 				SELECT p.id, 'proposal' AS type, p.title,
 					COALESCE(p.proposal_type, '') AS body,
-					'/patches/' || n.slug || '/governance/' || p.id AS link,
 					n.slug AS patch_slug, n.name AS patch_name,
 					`+displayNameExpr("u")+` AS actor_name,
 					p.created_at
 				FROM proposals p
 				JOIN nodes n ON n.id = p.node_id
 					AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL
+				JOIN memberships m ON m.node_id = p.node_id AND m.user_id = ? AND m.status = 'active'
 				LEFT JOIN users u ON u.id = p.author_id
-				WHERE p.node_id IN (SELECT node_id FROM memberships WHERE user_id = ? AND status = 'active')
+				WHERE ` + governanceRecordReadableSQL("m", "n") + `
+					-- A removal is the room's even on an open record.
+					AND (p.removal IS NULL OR m.role IN ('member','admin'))
 
 				UNION ALL
 
 				SELECT e.id, 'event' AS type, e.title,
 					'' AS body,
-					'/patches/' || n.slug || '/events/' || e.id AS link,
 					n.slug AS patch_slug, n.name AS patch_name,
 					'' AS actor_name,
 					e.created_at
@@ -62,14 +86,14 @@ func UserActivityFeed(db *database.DB) http.HandlerFunc {
 
 				SELECT g.id, 'governance' AS type, g.title,
 					'' AS body,
-					'/patches/' || n.slug || '/governance/docs/' || g.id AS link,
 					n.slug AS patch_slug, n.name AS patch_name,
 					'' AS actor_name,
-					g.updated_at AS created_at
+					g.created_at
 				FROM governance_docs g
 				JOIN nodes n ON n.id = g.node_id
 					AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL
-				WHERE g.node_id IN (SELECT node_id FROM memberships WHERE user_id = ? AND status = 'active')
+				JOIN memberships m ON m.node_id = g.node_id AND m.user_id = ? AND m.status = 'active'
+				WHERE ` + patchDocReadableSQL("m", "g", "n") + `
 			)
 			`
 
@@ -108,9 +132,10 @@ func UserActivityFeed(db *database.DB) http.HandlerFunc {
 		var items []feedItem
 		for rows.Next() {
 			var item feedItem
-			if err := rows.Scan(&item.ID, &item.Type, &item.Title, &item.Body, &item.Link, &item.PatchSlug, &item.PatchName, &item.ActorName, &item.CreatedAt); err != nil {
+			if err := rows.Scan(&item.ID, &item.Type, &item.Title, &item.Body, &item.PatchSlug, &item.PatchName, &item.ActorName, &item.CreatedAt); err != nil {
 				continue
 			}
+			item.Link = activityLink(item.Type, item.PatchSlug, item.ID)
 			items = append(items, item)
 		}
 
@@ -129,4 +154,21 @@ func UserActivityFeed(db *database.DB) http.HandlerFunc {
 			"next_cursor": nextCursor,
 		})
 	}
+}
+
+// activityLink is where a feed item points, built by internal/weblink rather
+// than concatenated in SQL. The SQL copies had drifted: an event pointed at
+// /patches/{slug}/events/{id}, which the SPA serves only as a redirect and
+// which no other client knows (issue #398), the same drift weblink was
+// written to end for notifications (issue #56).
+func activityLink(itemType, slug, id string) string {
+	switch itemType {
+	case "proposal":
+		return weblink.Proposal(slug, id)
+	case "event":
+		return weblink.Event(id)
+	case "governance":
+		return weblink.GovernanceDoc(slug, id)
+	}
+	return ""
 }
