@@ -571,7 +571,7 @@ func cmdStatus(dbPath, dir string) error {
 		}
 		var members, pending int
 		db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role IN ('admin','member') AND status = 'active'`, n.id).Scan(&members)
-		db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND (status = 'pending' OR (status = 'active' AND requested_at IS NOT NULL))`, n.id).Scan(&pending)
+		_ = db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND (status = 'pending' OR (status = 'active' AND requested_at IS NOT NULL))`, n.id).Scan(&pending)
 		fmt.Printf("  people:   %d voting, %d waiting to be admitted\n", members, pending)
 
 		prows, err := db.Query(`SELECT title, status, COALESCE(state,''), COALESCE(voting_ends_at,''),

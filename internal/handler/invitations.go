@@ -263,7 +263,9 @@ func InviteMember(db *database.DB) http.HandlerFunc {
 // patch does.
 func acceptInvitedRow(db *database.DB, r *http.Request, user *model.User, memID, nodeID string) error {
 	var wasFollower bool
-	db.QueryRow("SELECT status = 'active' FROM memberships WHERE id = ?", memID).Scan(&wasFollower)
+	if err := db.QueryRow("SELECT status = 'active' FROM memberships WHERE id = ?", memID).Scan(&wasFollower); err != nil {
+		return err
+	}
 	_, err := db.Exec(
 		"UPDATE memberships SET status = 'active', role = 'member', join_message = NULL, requested_at = NULL, invited_by = NULL, invited_at = NULL, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND "+openInvitation("memberships"),
 		memID,

@@ -75,14 +75,18 @@ func myInvitations(t *testing.T, db *database.DB, token string) []map[string]int
 	var out struct {
 		Items []map[string]interface{} `json:"items"`
 	}
-	json.Unmarshal(w.Body.Bytes(), &out)
+	if err := json.Unmarshal(w.Body.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
 	return out.Items
 }
 
 func followerCount(t *testing.T, db *database.DB, nodeID string) int {
 	t.Helper()
 	var n int
-	db.QueryRow("SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'follower' AND status = 'active'", nodeID).Scan(&n)
+	if err := db.QueryRow("SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'follower' AND status = 'active'", nodeID).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
 	return n
 }
 
@@ -116,7 +120,9 @@ func TestAFollowerTheDropdownRefusesCanBeInvited(t *testing.T) {
 		t.Errorf("follower count moved to %d", n)
 	}
 	var detail string
-	db.QueryRow("SELECT metadata FROM audit_log WHERE user_id = ? AND action = 'membership.invite'", f.adminID).Scan(&detail)
+	if err := db.QueryRow("SELECT metadata FROM audit_log WHERE user_id = ? AND action = 'membership.invite'", f.adminID).Scan(&detail); err != nil {
+		t.Fatal(err)
+	}
 	if !strings.Contains(detail, `"from":"follower"`) {
 		t.Errorf("audit should say the invitation went to a follower, got %s", detail)
 	}
@@ -227,13 +233,17 @@ func TestAcceptingMakesTheFollowerAMember(t *testing.T) {
 			db := setupTestDB(t)
 			f := newFollowerFixture(t, db, "ibf-acc-"+via, "approval_required")
 			rowID := ""
-			db.QueryRow("SELECT id FROM memberships WHERE user_id = ? AND node_id = ?", f.followerID, f.nodeID).Scan(&rowID)
+			if err := db.QueryRow("SELECT id FROM memberships WHERE user_id = ? AND node_id = ?", f.followerID, f.nodeID).Scan(&rowID); err != nil {
+				t.Fatal(err)
+			}
 			if w := invite(t, db, f.slug, f.follower, f.adminToken); w.Code != http.StatusCreated {
 				t.Fatalf("invite: %d %s", w.Code, w.Body.String())
 			}
 			// They followed a while ago; the test runs inside one
 			// millisecond otherwise, and could not see joined_at move.
-			db.Exec("UPDATE memberships SET joined_at = '2026-01-01T00:00:00.000Z' WHERE id = ?", rowID)
+			if _, err := db.Exec("UPDATE memberships SET joined_at = '2026-01-01T00:00:00.000Z' WHERE id = ?", rowID); err != nil {
+				t.Fatal(err)
+			}
 			before := readInvited(t, db, f.followerID, f.nodeID)
 
 			if via == "accept" {
@@ -256,7 +266,9 @@ func TestAcceptingMakesTheFollowerAMember(t *testing.T) {
 				t.Error("joined_at should move to the day they became a member")
 			}
 			var id string
-			db.QueryRow("SELECT id FROM memberships WHERE user_id = ? AND node_id = ?", f.followerID, f.nodeID).Scan(&id)
+			if err := db.QueryRow("SELECT id FROM memberships WHERE user_id = ? AND node_id = ?", f.followerID, f.nodeID).Scan(&id); err != nil {
+				t.Fatal(err)
+			}
 			if id != rowID {
 				t.Errorf("expected the same row, got %s (was %s)", id, rowID)
 			}

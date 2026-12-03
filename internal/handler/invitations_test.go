@@ -330,7 +330,9 @@ func TestJoinWithAnInvitedRowAccepts(t *testing.T) {
 		t.Errorf("follow while invited: expected 201, got %d: %s", w.Code, w.Body.String())
 	}
 	var heldInvite bool
-	db.QueryRow("SELECT role = 'follower' AND status = 'active' AND invited_at IS NOT NULL FROM memberships WHERE user_id = ? AND node_id = ?", f.invitee, f.nodeID).Scan(&heldInvite)
+	if err := db.QueryRow("SELECT role = 'follower' AND status = 'active' AND invited_at IS NOT NULL FROM memberships WHERE user_id = ? AND node_id = ?", f.invitee, f.nodeID).Scan(&heldInvite); err != nil {
+		t.Fatal(err)
+	}
 	if !heldInvite {
 		t.Error("following while invited lost the invitation")
 	}
