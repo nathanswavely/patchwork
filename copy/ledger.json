@@ -13795,7 +13795,7 @@
       "text": "failed to request membership",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -53867,22 +53867,26 @@
       ]
     },
     {
-      "id": "c3680f8134ec",
-      "text": "You're cleared to set up this patch. Setup is where it becomes active. Until then, it still reads as unclaimed to everyone else.",
-      "words": 23,
-      "tier": "prose",
-      "status": "rewritten",
-      "replacement": "Complete the setup process to activate the patch. It will read as unclaimed until done.",
+      "id": "13cbb7184431",
+      "text": "Complete the setup process to activate the patch. It will read as unclaimed until done.",
+      "words": 15,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
           "line": 212,
           "kind": "markup",
-          "raw": "You're cleared to set up this patch. Setup is where it becomes active. Until then, it still reads as unclaimed to everyone else.",
+          "raw": "Complete the setup process to activate the patch. It will read as unclaimed until done.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "You're cleared to set up this patch. Setup is where it becomes active. Until then, it still reads as unclaimed to everyone else.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "379a2696c8d0",
@@ -54450,22 +54454,26 @@
       ]
     },
     {
-      "id": "f196b4c4f8ff",
-      "text": "This proves the account that opened the claim controls this email address. You'll complete setup next to activate the patch.",
-      "words": 20,
-      "tier": "prose",
-      "status": "rewritten",
-      "replacement": "Confirm your email address. This will allow you to set up the patch.",
+      "id": "64b5bcd0d432",
+      "text": "Confirm your email address. This will allow you to set up the patch.",
+      "words": 13,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/ClaimVerifyEmail.svelte",
           "line": 75,
           "kind": "markup",
-          "raw": "This proves the account that opened the claim controls this email address. You'll complete setup next to activate the patch.",
+          "raw": "Confirm your email address. This will allow you to set up the patch.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "This proves the account that opened the claim controls this email address. You'll complete setup next to activate the patch.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "e5838cc38d2b",
@@ -54583,7 +54591,7 @@
       "text": "Sent {formatDay(m.requested_at)}",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -65351,7 +65359,7 @@
       "text": "follows",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -65369,7 +65377,7 @@
       "text": "Already follows this patch. Rejecting the request leaves them following.",
       "words": 10,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -71421,7 +71429,7 @@
       "text": "asked {formatDate(m.requested_at || m.joined_at)}",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -78438,24 +78446,6 @@
       ]
     },
     {
-      "id": "6812b2ce5765",
-      "text": "you have been invited to join this patch: accept or decline the invitation",
-      "words": 13,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Epoch 0 fixes (docs/adr/098, F-008/010/011/016/017/022/023/036). Left as drafted; decided in one pass, listed in notes/governance-sim/copy-decisions-pending.md for a later voice review.",
-      "occurrences": [
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 95,
-          "kind": "go-error-body",
-          "raw": "you have been invited to join this patch: accept or decline the invitation",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "bb051f93f25d",
       "text": "Sent {formatDay(m.joined_at)}",
       "words": 1,
@@ -78487,6 +78477,24 @@
           "line": 449,
           "kind": "markup",
           "raw": "asked {formatDate(m.joined_at)}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "6812b2ce5765",
+      "text": "you have been invited to join this patch: accept or decline the invitation",
+      "words": 13,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Epoch 0 fixes (docs/adr/098, F-008/010/011/016/017/022/023/036). Left as drafted; decided in one pass, listed in notes/governance-sim/copy-decisions-pending.md for a later voice review.",
+      "occurrences": [
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 96,
+          "kind": "go-error-body",
+          "raw": "you have been invited to join this patch: accept or decline the invitation",
           "quote": null
         }
       ]
