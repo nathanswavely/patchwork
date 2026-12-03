@@ -1,9 +1,11 @@
 <script>
   import { getContext } from 'svelte';
   import { api } from '../lib/api.js';
-  import { timeLeft, timeLeftShort } from '../lib/datetime.js';
+  import { timeLeft, timeLeftShort, formatDay } from '../lib/datetime.js';
   import { docLabel } from '../lib/docLabel.js';
+  import { isDirectRow } from '../lib/proposalRow.js';
   import { navigate } from '../stores/router.svelte.js';
+  import { getPendingMembershipSlugs } from '../stores/memberships.svelte.js';
 
   import { isLoggedIn } from '../stores/auth.svelte.js';
   import VocabLabel from '../components/VocabLabel.svelte';
@@ -15,6 +17,10 @@
   let membershipRole = $derived(patch.value.membershipRole);
   let proposals = $state([]);
   let loading = $state(true);
+  // The list is paged newest first, so a patch with more than twenty
+  // proposals under a filter had its oldest ones simply missing from "All".
+  let nextCursor = $state('');
+  let loadingMore = $state(false);
   let followerPermissions = $derived(patch.value.followerPermissions);
   // Two different refusals that land on the same notice. The follower key is
   // workspace tidiness over a read that used to stay public (docs/adr/095);
@@ -31,6 +37,11 @@
   let permissionDenied = $derived(
     recordWithheld || (membershipRole === 'follower' && followerPermissions?.proposals === false)
   );
+  // An unanswered join request. The node payload gives a pending row no
+  // role, so without asking the store by name a requester read "Follow or
+  // join this patch to get started" about the patch they had just asked to
+  // join (F-055).
+  let requestPending = $derived(getPendingMembershipSlugs().has(slug));
   let statusFilter = $state('open');
   // On an admin-decides patch an admin's new proposal is a change they
   // apply, and the button says so (docs/adr/041, docs/adr/092). The patch's
@@ -44,16 +55,26 @@
     }
   });
 
-  async function loadProposals() {
-    loading = true;
+  async function loadProposals(after = '') {
+    if (after) loadingMore = true;
+    else loading = true;
     try {
-      const params = statusFilter && statusFilter !== 'all' ? `?status=${encodeURIComponent(statusFilter)}` : '';
-      const data = await api(`nodes/${slug}/proposals${params}`);
-      proposals = data.items || data || [];
+      const params = new URLSearchParams();
+      if (statusFilter && statusFilter !== 'all') params.set('status', statusFilter);
+      if (after) params.set('after', after);
+      const q = params.toString() ? `?${params}` : '';
+      const data = await api(`nodes/${slug}/proposals${q}`);
+      const items = data.items || [];
+      proposals = after ? [...proposals, ...items] : items;
+      nextCursor = data.next_cursor || '';
     } catch {
-      proposals = [];
+      if (!after) {
+        proposals = [];
+        nextCursor = '';
+      }
     } finally {
       loading = false;
+      loadingMore = false;
     }
   }
 
@@ -88,13 +109,6 @@
     const total = approve + reject;
     if (total === 0) return 50;
     return Math.round((approve / total) * 100);
-  }
-
-  // Approved with zero votes = a direct change, born applied under
-  // admin-decides rules (docs/adr/041) — no vote to speak of, so the row
-  // says "applied" rather than "approved".
-  function isDirectRow(p) {
-    return p.status === 'approved' && !((p.approve_count || 0) + (p.reject_count || 0) + (p.abstain_count || 0));
   }
 
   // What the row calls the proposal's outcome. A lapsed vote carries the
@@ -133,7 +147,11 @@
 {#if permissionDenied}
   <div class="lt-empty">
     <p class="lt-empty-title">This content is only visible to members.</p>
-    <p class="lt-muted">Become a member to access proposals.</p>
+    {#if requestPending}
+      <p class="lt-muted">Your request to join is waiting on an admin.</p>
+    {:else}
+      <p class="lt-muted">Become a member to access proposals.</p>
+    {/if}
   </div>
 {:else}
 <div class="lt-fade-in">
@@ -147,6 +165,8 @@
           >
             {newLabel}
           </a>
+        {:else if requestPending}
+          <p class="role-prompt lt-muted">Your request to join is waiting on an admin.</p>
         {:else if membershipRole === 'follower'}
           <p class="role-prompt lt-muted">Become a member to create proposals and vote.</p>
         {:else}
@@ -197,12 +217,19 @@
                   <h3>{proposal.title}</h3>
                   {#if proposal.target_doc}
                     <span class="lt-pill lt-tone-primary">{isDirectRow(proposal) ? 'Change' : 'Amendment'}: {docLabel(proposal.target_doc)}</span>
+                  {:else if proposal.removal}
+                    <span class="type-badge">{proposal.removal === 'ban' ? 'Ban' : 'Removal'}</span>
                   {:else if proposal.proposal_type && proposal.proposal_type !== 'other'}
                     <span class="type-badge">{typeLabel(proposal.proposal_type)}</span>
                   {/if}
                 </div>
                 <div class="proposal-meta">
-                  {#if proposal.author_name}
+                  <!-- An election has no proposer (docs/adr/109): it says
+                       what opened it, as its own page does, rather than
+                       the name in the author column (F-137). -->
+                  {#if proposal.election_phase}
+                    <span class="lt-muted">opened by the election calendar</span>
+                  {:else if proposal.author_name}
                     <span class="lt-muted">{isDirectRow(proposal) ? 'applied by' : 'by'} {proposal.author_name}</span>
                   {/if}
                   {#if proposal.state === 'awaiting_admin'}
@@ -212,8 +239,13 @@
                     <span class="lt-muted">waiting on the maintainer</span>
                   {:else if proposal.status === 'open' && proposal.voting_ends_at}
                     <span class="time-remaining">{timeRemaining(proposal.voting_ends_at)}</span>
-                  {:else if proposal.status !== 'open' && !isDirectRow(proposal)}
-                    <span class="lt-muted">{rowLabel(proposal)}</span>
+                  {:else if proposal.status !== 'open' && !isDirectRow(proposal) && proposal.decided_at}
+                    <!-- When it closed, which is the question this slot
+                         answers on every other row ("6d left", "waiting on
+                         the maintainer"). It used to repeat the outcome the
+                         pill on the right already says, so a settled row
+                         read "nobody elected [nobody elected]" (F-136). -->
+                    <span class="lt-muted">closed {formatDay(proposal.decided_at)}</span>
                   {/if}
                 </div>
                 {#if (proposal.approve_count || 0) + (proposal.reject_count || 0) > 0}
@@ -232,6 +264,13 @@
             </a>
           {/each}
         </div>
+        {#if nextCursor}
+          <button
+            class="lt-btn lt-btn-secondary lt-btn-sm load-more"
+            disabled={loadingMore}
+            onclick={() => loadProposals(nextCursor)}
+          >{loadingMore ? 'Loading...' : 'Load more'}</button>
+        {/if}
       {/if}
     </div>
   </div>
@@ -240,6 +279,10 @@
 </GovernanceShell>
 
 <style>
+
+  .load-more {
+    margin-top: 0.75rem;
+  }
 
   .page-header {
     display: flex;

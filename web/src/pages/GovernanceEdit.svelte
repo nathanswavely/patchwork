@@ -8,6 +8,10 @@
 
   const patch = getContext('patch');
   let slug = $derived(patch.value.slug);
+  // A member filing a document on a patch that meets elsewhere (F-057).
+  // Theirs starts members only and publishing it is an admin's decision,
+  // so the choice is not offered rather than offered and refused.
+  let canPublish = $derived(patch.value.isAdmin);
 
   let title = $state('');
   let body = $state('');
@@ -76,7 +80,10 @@ Violations may result in a warning, temporary suspension, or removal from the co
   }
 
   $effect(() => {
-    patch.value.setBreadcrumbExtra?.([{ label: 'New Document' }]);
+    // "Charter", matching the button that got here and the heading below.
+    // CONTEXT.md: charter is the UI word for one of these, and
+    // "governance doc" stays the backend term. One act, one name.
+    patch.value.setBreadcrumbExtra?.([{ label: 'New Charter' }]);
     return () => patch.value.setBreadcrumbExtra?.([]);
   });
 
@@ -93,10 +100,10 @@ Violations may result in a warning, temporary suspension, or removal from the co
         method: 'POST',
         body: { title: title.trim(), body: body.trim(), visibility },
       });
-      showToast('Document created', 'success');
+      showToast('Charter created', 'success');
       navigate(`/patches/${slug}/governance/docs/${result.id}`);
     } catch (e) {
-      error = e.message || 'Failed to save document';
+      error = e.message || 'Failed to save charter';
     } finally {
       submitting = false;
     }
@@ -150,7 +157,7 @@ Violations may result in a warning, temporary suspension, or removal from the co
                 <textarea
                   bind:value={body}
                   rows="20"
-                  placeholder="Write your governance document here... Use **bold**, *italic*, and - lists."
+                  placeholder="Write your charter here... Use **bold**, *italic*, and - lists."
                   disabled={submitting}
                   class="editor-textarea"
                 ></textarea>
@@ -166,18 +173,24 @@ Violations may result in a warning, temporary suspension, or removal from the co
             </div>
           </div>
 
-          <div class="field">
-            <label class="lt-label" for="doc-visibility">Who can read this</label>
-            <select class="lt-field" id="doc-visibility" bind:value={visibility} disabled={submitting}>
-              <option value="members">Members only</option>
-              <option value="public">Anyone</option>
-            </select>
+          {#if canPublish}
+            <div class="field">
+              <label class="lt-label" for="doc-visibility">Who can read this</label>
+              <select class="lt-field" id="doc-visibility" bind:value={visibility} disabled={submitting}>
+                <option value="members">Members only</option>
+                <option value="public">Anyone</option>
+              </select>
+              <p class="lt-hint field-hint">
+                {visibility === 'public'
+                  ? 'Visitors, search engines, and other quilts can read this charter.'
+                  : 'Only this patch’s members and admins can read this charter. You can publish it later.'}
+              </p>
+            </div>
+          {:else}
             <p class="lt-hint field-hint">
-              {visibility === 'public'
-                ? 'Visitors, search engines, and other quilts can read this document.'
-                : 'Only this patch’s members and admins can read this document. You can publish it later.'}
+              Only this patch’s members and admins can read this. An admin can publish it later.
             </p>
-          </div>
+          {/if}
 
           {#if error}
             <p class="lt-error-text">{error}</p>

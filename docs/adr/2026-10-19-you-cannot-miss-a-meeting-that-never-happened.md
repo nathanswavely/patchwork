@@ -65,8 +65,9 @@ that runs for months.
 
 **What counts as taking part is a little wider**, because the occasion makes
 the old gaps matter more. The list is `governanceActs` in
-`internal/notifications/inactivity.go`, shared by the sweep and by interim
-promotion's presence test so the two cannot drift:
+`internal/notifications/inactivity.go`, shared by the sweep and by the
+presence test for an interim offer (`presentCandidates`) so the two cannot
+drift:
 
 - votes, proposals, and proposal comments, as before;
 - **election ballots**, which live in their own table (docs/adr/051) and were
@@ -91,8 +92,8 @@ proposal's age rather than assumed. A patch that turns the rule on over an old
 proposal can find it well past the warning day, and saying "90 days" there
 would be wrong.
 
-The governance overview, the readable-rules list, and the Formal and
-Collaborative charter templates say the same thing: counted from a proposal,
+The governance overview, the readable-rules list, and the Casual,
+Collaborative and Formal charter templates say the same thing: counted from a proposal,
 and a patch with no proposals warns nobody.
 
 ## Consequences
@@ -106,13 +107,15 @@ and a patch with no proposals warns nobody.
 - **A quiet patch keeps its interims.** In docs/adr/102's quiet-year
   simulation the interim admins lapsed on the same clock and the council
   emptied a second time. Now they were seated after the only proposal there
-  was, nothing came up after, and they keep the seats. The role still moves a
+  was, nothing came up after, and they keep the seats. (Since
+  docs/adr/2026-10-19-an-interim-admin-is-asked-first.md an interim is asked
+  and seated on saying yes; `role_since` is the day they accept.) The role still moves a
   bounded number of times; it now also stops moving.
 - **A proposal already open when somebody takes the seat starts no clock for
   them; the next one does.** That is generous, and deliberately so: the
   alternative counts proposals that closed before the person arrived.
 - **The member who raised the occasion may not be eligible to inherit.**
-  Presence for interim promotion still uses `2 × inactivity_days`, and the
+  Presence for an interim offer still uses `2 × inactivity_days`, and the
   admin is vacated when the occasion reaches the same age. A member whose
   only act was raising that proposal is therefore just outside the window on
   the day the seat goes. They qualify if they did anything else since: posted

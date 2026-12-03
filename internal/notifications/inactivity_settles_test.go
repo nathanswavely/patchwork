@@ -133,10 +133,10 @@ func seedEventBy(t *testing.T, db *database.DB, nodeID, userID string, daysAgo i
 
 // The regression that matters. A patch left alone for a year settles: the
 // admin who let a proposal pass loses the seat once, whoever is still around
-// picks it up once, and with nothing raised after that, nobody is absent from
-// anything and the role stays where it landed. The old sweep handed it round
-// the membership for ever; the elapsed-time sweep after it emptied the
-// council a second time for not governing a year in which nothing came up.
+// is asked once, and nothing moves after that. The old sweep handed the role
+// round the membership for ever. The path where the people asked say yes,
+// and then keep the seats because nothing is raised after, is
+// TestSweep_AQuietYearWhereThePresentSayYes.
 func TestSweep_AQuietYearSettlesInsteadOfChurning(t *testing.T) {
 	db := sweepDB(t)
 	n := NewNotifier(db)
@@ -182,33 +182,42 @@ func TestSweep_AQuietYearSettlesInsteadOfChurning(t *testing.T) {
 	successions := countRows(t, db, `SELECT COUNT(*) FROM audit_log WHERE action = 'membership.succession'`)
 	vacated := countRows(t, db, `SELECT COUNT(*) FROM audit_log WHERE action = 'membership.seat_vacated'`)
 
-	// Two people were present on day one, so the role moves exactly twice.
-	// What matters is that the number is bounded by the patch rather than by
-	// the length of the simulation: the first sweep produced hundreds.
-	if successions != 2 {
-		t.Errorf("expected the role to move twice in a year, got %d successions", successions)
+	// Nobody acting includes nobody saying yes. An interim admin is asked
+	// first (docs/adr/2026-10-19-an-interim-admin-is-asked-first.md), so a
+	// year in which nobody answers makes nobody an admin: the role never
+	// moves, and only the founder's seat is ever vacated. The path where the
+	// people who are around do say yes is TestSweep_AQuietYearWhereThePresentSayYes.
+	if successions != 0 {
+		t.Errorf("nobody accepted, so nobody should have stepped in, got %d successions", successions)
 	}
-	// The founder, and nobody else. The interims were seated after the only
-	// proposal there was, so there is nothing they could have let pass.
 	if vacated != 1 {
-		t.Errorf("expected one seat vacated in a year, got %d", vacated)
+		t.Errorf("expected only the founder's seat vacated in a year, got %d", vacated)
+	}
+	// The two who were around were asked once each, on the day the council
+	// emptied, and the question was never put again: an offer stands until
+	// it is answered, and no pass of the sweep re-sends one.
+	if got := countRows(t, db, `SELECT COUNT(*) FROM interim_admin_offers WHERE node_id = ? AND answered_at IS NULL`, nodeID); got != 2 {
+		t.Errorf("expected the two present members still being asked, got %d open offers", got)
+	}
+	if got := countRows(t, db, `SELECT COUNT(*) FROM notifications WHERE type = 'membership.interim_offer'`); got != 2 {
+		t.Errorf("expected two questions in a year, got %d", got)
 	}
 
+	// The end state is stable and honest: nobody is left holding a seat they
+	// never asked for, and the record says the patch has no admins.
+	if got := adminsOf(t, db, nodeID); got != 0 {
+		t.Errorf("expected the patch to settle with no admins, got %d", got)
+	}
 	if got := roleOfSeat(t, db, founderSeat); got != "member" {
 		t.Errorf("the founder should end as a member, got %q", got)
 	}
-	for _, seat := range presentSeats {
-		if got := roleOfSeat(t, db, seat); got != "admin" {
-			t.Errorf("an interim with nothing to answer keeps the seat, got %q", got)
-		}
-	}
-	for _, seat := range goneSeats {
+	for _, seat := range append(presentSeats, goneSeats...) {
 		if got := roleOfSeat(t, db, seat); got != "member" {
-			t.Errorf("an absent member is never handed the patch, got %q", got)
+			t.Errorf("every member should end as a member, got %q", got)
 		}
 	}
-	if got := countRows(t, db, `SELECT COUNT(*) FROM audit_log WHERE action = 'node.council_empty'`); got != 0 {
-		t.Errorf("the council never emptied, but it was recorded %d times", got)
+	if got := countRows(t, db, `SELECT COUNT(*) FROM audit_log WHERE action = 'node.council_empty'`); got != 1 {
+		t.Errorf("expected the emptiness recorded once, got %d", got)
 	}
 
 	// And nobody was told the same thing twice.
@@ -241,8 +250,14 @@ func TestSweep_PromotedAdminIsNotVacatedOnSight(t *testing.T) {
 	seedOccasion(t, db, nodeID, 2)
 
 	SweepInactiveAdmins(n)
+	if got := roleOfSeat(t, db, heirSeat); got != "member" {
+		t.Fatalf("an interim admin is asked first, so nobody is promoted before answering, got %q", got)
+	}
+	if err := AnswerInterimOffer(n, nodeID, heir, true, ""); err != nil {
+		t.Fatalf("accept: %v", err)
+	}
 	if got := roleOfSeat(t, db, heirSeat); got != "admin" {
-		t.Fatalf("expected the present member promoted, got %q", got)
+		t.Fatalf("expected the present member to step in on accepting, got %q", got)
 	}
 
 	// That proposal is now older than the vacate threshold, and so is their
@@ -477,8 +492,12 @@ func TestSweep_PostingAnEventCountsAsBeingHere(t *testing.T) {
 
 	SweepInactiveAdmins(n)
 
-	if got := roleOfSeat(t, db, posterSeat); got != "admin" {
-		t.Errorf("a member who posted an event last week is here, got %q", got)
+	// Here, so asked. Asked, not made: the role waits on their answer.
+	if got := countRows(t, db, `SELECT COUNT(*) FROM interim_admin_offers WHERE node_id = ? AND user_id = ? AND answered_at IS NULL`, nodeID, poster); got != 1 {
+		t.Errorf("a member who posted an event last week is here and should be asked, got %d offers", got)
+	}
+	if got := roleOfSeat(t, db, posterSeat); got != "member" {
+		t.Errorf("asking makes nobody an admin, got %q", got)
 	}
 }
 

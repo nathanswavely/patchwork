@@ -91,12 +91,16 @@ func TestSweep_AnUnansweredProposalStillCostsTheSeat(t *testing.T) {
 	if got := roleOfSeat(t, db, seat); got != "member" {
 		t.Errorf("an admin who left a member's proposal unanswered for 61 days keeps the seat, got %q", got)
 	}
-	// And the member who asked is still around, so the patch is not left with
-	// nobody. Asking alone would not have been enough: the proposal is as old
-	// as the absence it caused, which puts it just outside the presence
-	// window (see the ADR's consequences).
-	if got := roleOfSeat(t, db, askerSeat); got != "admin" {
-		t.Errorf("expected the member who asked to become an interim admin, got %q", got)
+	// And the member who asked is still around, so they are asked to step in
+	// (docs/adr/2026-10-19-an-interim-admin-is-asked-first.md). Asking alone
+	// would not have been enough: the proposal is as old as the absence it
+	// caused, which puts it just outside the presence window (see the ADR's
+	// consequences).
+	if !openOffer(t, db, nodeID, asker) {
+		t.Errorf("expected the member who asked to be asked to step in as interim admin")
+	}
+	if got := roleOfSeat(t, db, askerSeat); got != "member" {
+		t.Errorf("nobody is made an admin before answering, got %q", got)
 	}
 }
 
@@ -198,3 +202,4 @@ func TestSweep_OneActAnswersForEverythingBeforeIt(t *testing.T) {
 		t.Errorf("an admin who took part five days ago was warned")
 	}
 }
+

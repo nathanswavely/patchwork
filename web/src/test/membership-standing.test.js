@@ -27,8 +27,12 @@ const items = [
   { node_slug: 'the-selvage', role: 'admin', status: 'active', joined_at: '2026-01-02T00:00:00Z' },
   { node_slug: 'gallery-row', role: 'member', status: 'active', joined_at: '2026-01-03T00:00:00Z' },
   { node_slug: 'tin-shop', role: 'follower', status: 'active', joined_at: '2026-01-04T00:00:00Z' },
-  // The row this whole file exists for.
-  { node_slug: 'quarry-house', role: 'member', status: 'pending', joined_at: '2026-01-05T00:00:00Z' },
+  // The row this whole file exists for. The server omits role on it
+  // (docs/adr/088); the store must not need that to keep it out.
+  { node_slug: 'quarry-house', role: 'member', status: 'pending', requested: true, joined_at: '2026-01-05T00:00:00Z' },
+  // A follower who has asked: still following, and asking beside it
+  // (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
+  { node_slug: 'loom-hall', role: 'follower', status: 'active', requested: true, joined_at: '2026-01-06T00:00:00Z' },
 ];
 
 let store;
@@ -52,7 +56,8 @@ describe('membership standing', () => {
     expect(roles.get('the-selvage')).toBe('admin');
     expect(roles.get('gallery-row')).toBe('member');
     expect(roles.get('tin-shop')).toBe('follower');
-    expect(roles.size).toBe(3);
+    expect(roles.get('loom-hall')).toBe('follower');
+    expect(roles.size).toBe(4);
   });
 
   it('keeps the pending request askable by name', () => {
@@ -62,7 +67,17 @@ describe('membership standing', () => {
     // (memberships.go: "membership request already pending").
     const requested = store.getPendingMembershipSlugs();
     expect(requested.has('quarry-house')).toBe(true);
-    expect(requested.size).toBe(1);
+    expect(requested.has('loom-hall')).toBe(true);
+    expect(requested.size).toBe(2);
+  });
+
+  it('holds a follower who asked as a follower and a requester at once', () => {
+    // The request sits beside the follow, so neither list may drop it:
+    // the patch page shows Following and Membership requested together.
+    expect(store.getMembershipRoles().get('loom-hall')).toBe('follower');
+    expect(store.getPendingMembershipSlugs().has('loom-hall')).toBe(true);
+    // A plain follower has not asked.
+    expect(store.getPendingMembershipSlugs().has('tin-shop')).toBe(false);
   });
 
   it('clears both on logout', () => {
@@ -94,13 +109,17 @@ describe('surfaces that state where you stand', () => {
     // active rows only, because nobody admitted this person and there is
     // no community to exit. A Requested row calling leave would 400.
     const settings = read('pages/UserSettingsPatches.svelte');
-    // One exit function, routed on the row's own status — which is also
-    // what makes a stale page safe: if the request was approved between
-    // load and click, /withdraw refuses rather than resigning a
-    // membership this person did not know they had (docs/adr/088).
-    expect(settings).toMatch(/const withdrawing = m\.status === 'pending'/);
+    // One exit function, told by the button which verb it is. Not by the
+    // row's status: a follower who asked is one row listed twice, under
+    // Following and under Requested, and each button ends only what it
+    // names. Separate routes are what make a stale page safe: if the
+    // request was approved between load and click, /withdraw refuses
+    // rather than resigning a membership this person did not know they had
+    // (docs/adr/088).
+    expect(settings).toMatch(/async function handleLeave\(m, withdrawing = false\)/);
     expect(settings).toMatch(/nodes\/\$\{m\.node_slug\}\/\$\{withdrawing \? 'withdraw' : 'leave'\}/);
-    expect(settings).toMatch(/label="Withdraw"/);
+    expect(settings).toMatch(/label="Withdraw" variant="default" onConfirm=\{\(\) => handleLeave\(m, true\)\}/);
+    expect(settings).toMatch(/label="Unfollow" variant="default" onConfirm=\{\(\) => handleLeave\(m\)\}/);
 
     const rel = read('components/PatchRelationship.svelte');
     expect(rel).toMatch(/api\(`nodes\/\$\{slug\}\/withdraw`, \{ method: 'POST' \}\)/);
@@ -121,16 +140,21 @@ describe('surfaces that state where you stand', () => {
     expect(src).toMatch(/adminPatches = \$derived\(patches\.filter\(m => m\.role === 'admin' && m\.status === 'active'\)\)/);
     expect(src).toMatch(/memberPatches = \$derived\(patches\.filter\(m => m\.role === 'member' && m\.status === 'active'\)\)/);
     expect(src).toMatch(/followerPatches = \$derived\(patches\.filter\(m => m\.role === 'follower' && m\.status === 'active'\)\)/);
-    expect(src).toMatch(/pendingPatches = \$derived\(patches\.filter\(m => m\.status === 'pending'\)\)/);
+    // Requested reads the request flag, so a follower who asked is filed
+    // here as well as under Following.
+    expect(src).toMatch(/pendingPatches = \$derived\(patches\.filter\(m => m\.requested\)\)/);
     expect(src).toMatch(/>Requested</);
   });
 
   it('says "Requested" where it would otherwise offer a Follow that 409s', () => {
-    for (const p of ['pages/Discover.svelte', 'pages/SocialHome.svelte']) {
-      const src = read(p);
-      expect(src).toContain('getPendingMembershipSlugs');
-      expect(src).toMatch(/Requested/);
-    }
+    const discover = read('pages/Discover.svelte');
+    expect(discover).toContain('getPendingMembershipSlugs');
+    expect(discover).toMatch(/Requested/);
+    // The quilt's cards read the standing the tree states on each row,
+    // which names a pending request as 'pending', never as a role.
+    const home = read('pages/SocialHome.svelte');
+    expect(home).toMatch(/{:else if patch.viewer_standing === 'pending'}/);
+    expect(home).toMatch(/Requested/);
   });
 
   it('offers Follow on Discover only where Follow can succeed', () => {

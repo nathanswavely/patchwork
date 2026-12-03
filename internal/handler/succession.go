@@ -100,11 +100,22 @@ func nullIfEmpty(s string) interface{} {
 // *members* (so the nominee is one, and a follower never is), and the
 // community *ratifies* (so this is a real vote and not a promotion wearing a
 // proposal's clothes).
+//
+// One exception, on the elected model only: a member may put themselves
+// forward for a vacant chair (docs/adr/2026-11-11-a-member-can-stand-for-a-vacant-seat.md).
+// An elected council's seats are the electorate's to fill, and a contest
+// already lets any member stand; between contests the only door was an
+// admin remembering you, which a member walked into twice (F-042). The
+// ratification is the same vote, so standing grants nothing by itself.
 func validateNomination(db *database.DB, nodeID, authorID, nomineeID string) string {
 	if leadershipDecidedElsewhere(db, nodeID) {
 		return "this patch chooses its admins elsewhere: record that decision instead of nominating"
 	}
-	switch leadershipModel(db, nodeID) {
+	lm := leadershipModel(db, nodeID)
+	if lm == "elected" && authorID == nomineeID {
+		return validateStanding(db, nodeID, authorID)
+	}
+	switch lm {
 	case "meritocratic":
 		// The mechanic this was written for. Conditions below.
 	case "elected":
@@ -143,16 +154,70 @@ func validateNomination(db *database.DB, nodeID, authorID, nomineeID string) str
 	return ""
 }
 
-// ratifyNomination promotes the subject of an approved nomination. Called from
-// resolution, because the community ratifying *is* the decision — leaving an
-// admin to "apply" it afterwards would hand admins a veto over the ratification
-// they asked the community for.
+// validateStanding checks a member standing for a vacant chair on an elected
+// patch: their own name, a chair to stand for, and a membership to stand
+// from. Returns an error message, empty when the candidacy is good.
+//
+// "A vacant chair" means the same chair a nomination fills, the route
+// seatsOf calls `nomination`: vacant, not in a running contest, and on a
+// council that still has an admin. A council with none is filled by its
+// contest (docs/adr/108), where standing is already a member act, and a
+// standing proposal racing the contest for the same chair would have one of
+// them seat somebody the other then unseats.
+func validateStanding(db *database.DB, nodeID, userID string) string {
+	var role string
+	if err := db.QueryRow(
+		"SELECT role FROM memberships WHERE user_id = ? AND node_id = ? AND status = 'active'",
+		userID, nodeID,
+	).Scan(&role); err != nil || (role != "member" && role != "admin") {
+		return "only an active member of this patch can stand for a seat on its council"
+	}
+	if role == "admin" {
+		return "you already hold admin on this patch"
+	}
+	if vacantSeat(db, nodeID) == "" {
+		// A chair in the running contest is not vacant in this sense
+		// (docs/adr/103), and that contest is the way onto it.
+		if openContestID(db, nodeID) != "" {
+			return "the vacant seats are in the election running now: stand in it instead"
+		}
+		return electedPromotionDenial(db, nodeID)
+	}
+	var admins int
+	_ = db.QueryRow(`SELECT COUNT(*) FROM memberships
+	                 WHERE node_id = ? AND role = 'admin' AND status = 'active'`, nodeID).Scan(&admins)
+	if admins == 0 {
+		return "this council has nobody on it, so its vacant seats are filled at the next election, where any member may stand"
+	}
+	return ""
+}
+
+// ratifyNomination promotes the subject of an approved nomination. It runs
+// wherever the decision lands, and the patch's decision method says where
+// that is (docs/adr/2026-10-18-a-nomination-takes-effect-where-the-decision-lands.md):
+//
+//   - On a voting patch, from resolution, with deciderID empty: the community
+//     ratifying *is* the decision, and leaving an admin to "apply" it
+//     afterwards would hand admins a veto over the ratification they asked
+//     the community for.
+//   - On an admin-decides patch, from the three doors the maintainer decides
+//     through (an admin's own nomination applied at creation, decide's
+//     approve, and apply on an open proposal), with deciderID naming them.
+//     That patch's rules say the maintainer decides every proposal
+//     (docs/adr/092), so the maintainer approving is the ratification.
+//     Without this the nomination settled `in_effect` and promoted nobody.
 //
 // Membership is re-checked here: a nominee who left the patch between
 // nomination and ratification is not dragged back into it, and one who was
 // promoted by some other path in the meantime is left alone.
-func ratifyNomination(db *database.DB, proposalID, nodeID, nomineeID string) {
+func ratifyNomination(db *database.DB, proposalID, nodeID, nomineeID, deciderID string) {
 	if nomineeID == "" {
+		return
+	}
+	// A removal is the other proposal about a person, and carrying one must
+	// never promote the person it removes. Checked here, where every door
+	// that ratifies a nomination arrives, rather than at each door.
+	if _, isRemoval := loadRemoval(db, proposalID); isRemoval {
 		return
 	}
 	lm := leadershipModel(db, nodeID)
@@ -210,22 +275,31 @@ func ratifyNomination(db *database.DB, proposalID, nodeID, nomineeID string) {
 		}
 	}
 
-	// No actor: ratification is the electorate and the clock, not a person, so
-	// the notice reaches everyone including whoever raised the nomination.
-	auth.LogAuditEvent(db, "", "membership.ratified", "membership", nomineeID,
+	// No actor where the electorate and the clock decided: that is not a
+	// person, so the notice reaches everyone including whoever raised the
+	// nomination. Where the maintainer decided, the record names them, the
+	// way `proposal.decided` does.
+	auth.LogAuditEvent(db, deciderID, "membership.ratified", "membership", nomineeID,
 		`{"node_id":"`+nodeID+`","proposal_id":"`+proposalID+`"}`, "")
 
 	var slug, nodeName string
 	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName)
+	// Say who decided. "The community ratified" over a maintainer's approval
+	// would recite a vote that never ran, the failure docs/adr/041 names.
+	body := "The community ratified your nomination."
+	if deciderID != "" {
+		body = "Your nomination was approved."
+	}
 	notify(notifications.Event{
 		Type:     notifications.MembershipRoleChanged,
 		NodeID:   nodeID,
 		NodeSlug: slug,
 		NodeName: nodeName,
+		ActorID:  deciderID,
 		TargetID: nomineeID,
 		EntityID: proposalID,
 		Title:    "You are now an admin of " + nodeName,
-		Body:     "The community ratified your nomination.",
+		Body:     body,
 		Link:     weblink.Patch(slug),
 	})
 }

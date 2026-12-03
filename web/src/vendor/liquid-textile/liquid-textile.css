@@ -6,7 +6,7 @@
  * layering presets (wash, glaze, vellum, appliqué, dye). patterns.css,
  * textures.css and raw.css hold the grounds and edges.
  *
- * Most of it is a FINISH: data-finish="textile" on a page, a region or
+ * Most of it is a FINISH: data-finish="textile" or "print" on a page, a region or
  * one element swaps the foundation components inside for their tactile
  * versions, changing their material and nothing else (see FINISHES).
  *
@@ -611,6 +611,116 @@
   .lt-switch::after { transition: none; }
   .lt-btn:hover:not(:disabled),
   .lt-btn:active:not(:disabled) { transform: none; }
+}
+
+/* ================================================================
+   PRINT — the second finish: a printed sheet, not a sewn patch
+   data-finish="print" swaps components for their printed versions:
+     .lt-btn     an ink block: solid fill, a hard offset in a second ink
+     .lt-card    a sheet: a faint ink wash, a 1px ink rule, the offset
+     .lt-tag     a stamp: ink outline, no fill
+     .lt-chip    a cut slip: paper, a 1px offset
+     a:hover     the ink-shift: a 1px offset shadow on the type
+   The switch has no printed version and stays plain, as the ghost and
+   link buttons do: nothing about a switch is printed.
+   The look is risograph: translucent inks on cream stock, and the hard
+   offset shadow as the misregistration mark where a second pass did not
+   quite land on the first. Two tokens set the material and a skin
+   may override them: --lt-print-ink (the second ink; the accent by
+   default) and --lt-print-wash (the tint a sheet carries). The offset
+   is --lt-print-offset, 3px. No colour or face is set here: the print
+   finish takes the tokens of whatever skin is loaded (ADR-0001).
+   Same selector discipline as the textile finish: the component's own
+   class plus zero-specificity :where(), so an app's one-class rule
+   wins on source order, and data-finish="plain" opts a part back out.
+   ================================================================ */
+
+:root,
+[data-theme] {
+  --lt-print-ink: var(--lt-color-accent);
+  --lt-print-wash: color-mix(in srgb, var(--lt-color-primary) 7%, transparent);
+  --lt-print-offset: 3px;
+}
+
+/* --- Button: an ink block ---
+   The variant's fill (the same --lt-fill the textile finish reads),
+   square-ish, with the second ink sitting out below and to the right,
+   as a second pass that landed late. Hover lifts the block off its
+   offset; active presses it flat onto it. A secondary button is the
+   sheet itself with an ink rule, so the offset is what makes it a
+   button. */
+.lt-btn:where([data-finish="print"], [data-finish="print"] *):not(:where([data-finish="plain"], [data-finish="plain"] *, .lt-btn-ghost, .lt-btn-link)) {
+  border-color: var(--lt-fill, var(--lt-color-border-strong));
+  box-shadow: var(--lt-print-offset) var(--lt-print-offset) 0 var(--lt-print-ink);
+  font-weight: 600;
+  transition: transform var(--lt-quick, 150ms) var(--lt-ease, ease),
+    box-shadow var(--lt-quick, 150ms) var(--lt-ease, ease), background-color var(--lt-quick, 150ms) ease;
+}
+.lt-btn-secondary:where([data-finish="print"], [data-finish="print"] *):not(:where([data-finish="plain"], [data-finish="plain"] *)) {
+  background-color: var(--lt-color-surface);
+  border-color: var(--lt-color-text);
+}
+.lt-btn-danger:where([data-finish="print"], [data-finish="print"] *):not(:where([data-finish="plain"], [data-finish="plain"] *)),
+.lt-btn-danger:hover:not(:disabled):where([data-finish="print"], [data-finish="print"] *):not(:where([data-finish="plain"], [data-finish="plain"] *)) {
+  background-color: var(--lt-color-error);
+  border-color: var(--lt-color-error);
+  color: var(--lt-color-on-error);
+}
+.lt-btn:hover:not(:disabled):where([data-finish="print"], [data-finish="print"] *):not(:where([data-finish="plain"], [data-finish="plain"] *, .lt-btn-ghost, .lt-btn-link)) {
+  transform: translate(-1px, -1px);
+  box-shadow: calc(var(--lt-print-offset) + 1px) calc(var(--lt-print-offset) + 1px) 0 var(--lt-print-ink);
+}
+.lt-btn:active:not(:disabled):where([data-finish="print"], [data-finish="print"] *):not(:where([data-finish="plain"], [data-finish="plain"] *, .lt-btn-ghost, .lt-btn-link)) {
+  transform: translate(var(--lt-print-offset), var(--lt-print-offset));
+  box-shadow: 0 0 0 var(--lt-print-ink);
+}
+.lt-btn:disabled:where([data-finish="print"], [data-finish="print"] *) { box-shadow: none; }
+
+/* --- Card: a sheet ---
+   The surface with a faint wash of the first ink, a 1px rule in ink at
+   a quarter strength, and the second-ink offset. No inner stitch: a
+   sheet has an edge, not a seam. */
+.lt-card:where([data-finish="print"], [data-finish="print"] *):not(:where([data-finish="plain"], [data-finish="plain"] *)) {
+  background-image: linear-gradient(var(--lt-print-wash), var(--lt-print-wash));
+  border-color: color-mix(in srgb, var(--lt-color-text) 25%, transparent);
+  box-shadow: var(--lt-print-offset) var(--lt-print-offset) 0 var(--lt-print-ink);
+}
+
+/* --- Tag: a stamp ---
+   The foundation's tag already has the ink outline; under print it loses
+   its pill and takes the sheet's corners, so it reads as stamped, not
+   stuck on. The tone colours the stamp's ink as they do the plain tag. */
+.lt-tag:where([data-finish="print"], [data-finish="print"] *):not(:where([data-finish="plain"], [data-finish="plain"] *)) {
+  border-radius: var(--lt-radius-control, 2px);
+  border-width: 1.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* --- Chip: a cut slip of paper ---
+   The surface, an ink rule, a 1px offset in the second ink. Pressed takes
+   the first ink as a solid block. Pending chips stay plain, as in textile. */
+.lt-chip:where([data-finish="print"], [data-finish="print"] *):not(:where([data-finish="plain"], [data-finish="plain"] *, .lt-chip-pending)) {
+  border-radius: var(--lt-radius-control, 2px);
+  border-color: color-mix(in srgb, var(--lt-color-text) 35%, transparent);
+  background: var(--lt-color-surface);
+  color: var(--lt-color-text);
+  box-shadow: 1px 1px 0 var(--lt-print-ink);
+}
+.lt-chip:where([data-finish="print"], [data-finish="print"] *):not(:where([data-finish="plain"], [data-finish="plain"] *, .lt-chip-pending))[aria-pressed="true"] {
+  background: var(--lt-color-primary);
+  border-color: var(--lt-color-primary);
+  color: var(--lt-color-on-primary);
+}
+
+/* --- Links: the ink-shift ---
+   On hover an inline link's type gets a 1px offset in the second ink,
+   the misregistration applied to a word. Buttons and nav are not links
+   in this sense and keep their own hover. */
+:where([data-finish="print"], [data-finish="print"] *) :where(p, li, td, dd, .lt-prose) > a:hover:not(:where([data-finish="plain"], [data-finish="plain"] *, .lt-btn)) {
+  text-shadow: 1px 1px 0 color-mix(in srgb, var(--lt-print-ink) 55%, transparent);
+  text-decoration-color: var(--lt-print-ink);
 }
 
 /* ================================================================

@@ -1,5 +1,6 @@
 <script>
   import { api } from '../lib/api.js';
+  import { dateInputBounds } from '../lib/datetime.js';
   import Skeleton from '../components/Skeleton.svelte';
   import ErrorState from '../components/ErrorState.svelte';
 
@@ -37,8 +38,11 @@
       const params = new URLSearchParams();
       if (actionFilter) params.set('action', actionFilter);
       if (userSearch) params.set('user_id', userSearch);
-      if (dateFrom) params.set('from', dateFrom);
-      if (dateTo) params.set('to', dateTo);
+      // The page shows times in the reader's zone, so its date filter means
+      // the reader's days, sent as the instants that bound them.
+      const bounds = dateInputBounds(dateFrom, dateTo);
+      if (bounds.from) params.set('from', bounds.from);
+      if (bounds.to) params.set('to', bounds.to);
       if (append && nextCursor) params.set('after', nextCursor);
       const data = await api(`admin/audit-log?${params}`);
       if (append) {
@@ -216,6 +220,16 @@
     gap: 0.25rem;
   }
 
+  /* Wide enough for the longest action. Chromium's styled select is as
+     wide as the choice showing, so "All" left it 52px and picking an
+     action pushed the other filters along. Wide windows only: the narrow
+     layout below sets the width by its grid column. */
+  @media (min-width: 641px) {
+    .filter-field select {
+      min-width: 13.5em;
+    }
+  }
+
   .filter-label {
     font-size: 0.75rem;
     color: var(--color-text-muted);
@@ -236,10 +250,6 @@
      cells take the stack's. */
   .lt-table {
     font-size: 0.85rem;
-  }
-
-  .lt-table td {
-    vertical-align: top;
   }
 
   @container (width > 40rem) {
