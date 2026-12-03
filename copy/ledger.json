@@ -6572,11 +6572,11 @@
       }
     },
     {
-      "id": "64dfd39f5237",
-      "text": "Calendars a patch has connected, to copy in their events.",
-      "words": 10,
-      "tier": "helper",
-      "status": "ai-fine",
+      "id": "75959cf09949",
+      "text": "Calendars a patch has connected, shared calendars the stewards have added, and a calendar suggested with a new patch, to read their events. A patch's own website, when the stewards prepare an introduction to it, to see whether it publishes a calendar.",
+      "words": 42,
+      "tier": "prose",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -6584,7 +6584,7 @@
           "file": "internal/handler/ai_defaults.go",
           "line": 77,
           "kind": "go-string",
-          "raw": "Calendars a patch has connected, to copy in their events.",
+          "raw": "Calendars a patch has connected, shared calendars the stewards have added, and a calendar suggested with a new patch, to read their events. A patch's own website, when the stewards prepare an introduction to it, to see whether it publishes a calendar.",
           "quote": "\""
         }
       ]
@@ -80031,6 +80031,24 @@
           "line": 81,
           "kind": "go-string",
           "raw": "A patch's own website and domain records, when someone claims the patch and the site checks that they run it.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "64dfd39f5237",
+      "text": "Calendars a patch has connected, to copy in their events.",
+      "words": 10,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/ai_defaults.go",
+          "line": 77,
+          "kind": "go-string",
+          "raw": "Calendars a patch has connected, to copy in their events.",
           "quote": "\""
         }
       ]

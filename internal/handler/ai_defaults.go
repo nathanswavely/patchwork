@@ -74,7 +74,7 @@ var aiPageOutbound = []struct {
 	},
 	{
 		[]string{"internal/eventsource/fetch.go", "internal/handler/event_sources.go"},
-		"Calendars a patch has connected, to copy in their events.",
+		"Calendars a patch has connected, shared calendars the stewards have added, and a calendar suggested with a new patch, to read their events. A patch's own website, when the stewards prepare an introduction to it, to see whether it publishes a calendar.",
 	},
 	{
 		[]string{"internal/handler/claims.go"},
