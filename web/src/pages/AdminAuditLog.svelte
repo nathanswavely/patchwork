@@ -220,6 +220,16 @@
     gap: 0.25rem;
   }
 
+  /* Wide enough for the longest action. Chromium's styled select is as
+     wide as the choice showing, so "All" left it 52px and picking an
+     action pushed the other filters along. Wide windows only: the narrow
+     layout below sets the width by its grid column. */
+  @media (min-width: 641px) {
+    .filter-field select {
+      min-width: 13.5em;
+    }
+  }
+
   .filter-label {
     font-size: 0.75rem;
     color: var(--color-text-muted);
@@ -240,10 +250,6 @@
      cells take the stack's. */
   .lt-table {
     font-size: 0.85rem;
-  }
-
-  .lt-table td {
-    vertical-align: top;
   }
 
   @container (width > 40rem) {

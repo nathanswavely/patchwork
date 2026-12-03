@@ -81,14 +81,26 @@ describe('PatchRelationship — the invited state offers Accept and Decline inst
 
   it('takes an invited prop and derives a state that is not standing', () => {
     expect(src).toMatch(/invited = false,/);
-    expect(src).toMatch(/let invitedHere = \$derived\(invited && !standing && !isBanned && !hasMoved\)/);
+    // Withheld only from a member or admin: a follower's invitation sits
+    // beside the follow (docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md).
+    expect(src).toMatch(
+      /let invitedHere = \$derived\(\s*invited && membershipRole !== 'member' && membershipRole !== 'admin' && !isBanned && !hasMoved\s*\)/
+    );
+    expect(src).not.toMatch(/invited && !standing/);
   });
 
-  it('renders the invited branch ahead of Follow, with both answers in the open', () => {
-    const invitedBranch = src.indexOf('{:else if invitedHere}');
-    const followBranch = src.indexOf('{:else if !hasMoved}');
-    expect(invitedBranch).toBeGreaterThan(-1);
-    expect(invitedBranch).toBeLessThan(followBranch);
+  it('shows Follow only to somebody with no standing and no invitation', () => {
+    expect(src).toContain('{:else if !invitedHere && !hasMoved}');
+  });
+
+  it('renders the answers after the standing control, so a follower sees Following beside them', () => {
+    const standingBranch = src.indexOf('{#if standing}');
+    const invitedBlock = src.indexOf('{#if invitedHere}');
+    expect(standingBranch).toBeGreaterThan(-1);
+    expect(invitedBlock).toBeGreaterThan(standingBranch);
+    // Its own block, not an {:else} of the standing control: the two
+    // render together for a follower.
+    expect(src).not.toContain('{:else if invitedHere}');
     // Names the inviter when the invitation carries one (F-044), and keeps
     // the sentence that names nobody for one made before it was recorded.
     expect(src).toContain('`${inviterName} invited you to join`');
@@ -137,5 +149,21 @@ describe('PatchSettingsMembers — the admin side', () => {
 
   it('says what Invite does not do — it asks, it never admits', () => {
     expect(src).toMatch(/They're notified and join only if they accept\./);
+  });
+
+  // docs/adr/117 refuses promoting a follower and says to invite them; the
+  // follower's own row is where that advice is taken.
+  it('offers Invite on a follower row that holds no invitation, and marks one that does', () => {
+    const followers = src.slice(src.indexOf('{#each followers as follower (follower.user_id)}'));
+    expect(followers).toContain('{#if invitedIds.has(follower.user_id)}');
+    expect(followers).toMatch(/\{#if !invitedIds\.has\(follower\.user_id\) && follower\.username\}/);
+    expect(followers).toMatch(/onclick=\{\(\) => inviteFollower\(follower\.username\)\}[\s\S]*?>Invite</);
+    expect(src).toContain('let invitedIds = $derived(new Set(invited.map((p) => p.user_id)));');
+  });
+
+  it('invites a follower through the same route as the form, never the role dropdown', () => {
+    const fn = src.slice(src.indexOf('async function inviteFollower'));
+    expect(fn).toMatch(/api\(`nodes\/\$\{slug\}\/invitations`, \{ method: 'POST', body: \{ username \} \}\)/);
+    expect(fn.slice(0, fn.indexOf('\n  }\n'))).not.toContain('/members/');
   });
 });

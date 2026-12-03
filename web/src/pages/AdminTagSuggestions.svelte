@@ -12,6 +12,7 @@
   import { api } from '../lib/api.js';
   import { navigate } from '../stores/router.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
+  import { adminInboxChanged } from '../stores/adminInbox.svelte.js';
   import { loadTags } from '../stores/quilt.svelte.js';
   import Skeleton from '../components/Skeleton.svelte';
   import ErrorState from '../components/ErrorState.svelte';
@@ -42,6 +43,7 @@
       const edited = (editedNames[suggestion.id] || '').trim();
       if (action === 'approve' && edited && edited !== suggestion.name) body.name = edited;
       await api(`admin/tag-suggestions/${suggestion.id}`, { method: 'PATCH', body });
+      adminInboxChanged();
       showToast(action === 'approve' ? 'Tag added to the vocabulary' : 'Suggestion declined', 'success');
       await load();
       loadTags();

@@ -77,6 +77,15 @@
      desktop window is not. Density never lowers it. */
   --lt-target: 24px;
 
+  /* A select's chevron. Its box is in em, so a small select gets a small
+     one. The mask is the shape alone: where the browser lets a select be
+     styled (base-select), the chevron is the mask filled with the text
+     colour, so it follows hover and theme. Elsewhere it is a background
+     image, which cannot read currentColor, so each theme sets
+     --lt-select-chevron in its own muted ink. */
+  --lt-select-icon: 1em;
+  --lt-select-chevron-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");
+
   /* The phone tab bar's height above the safe area (.lt-tabbar). */
   --lt-tabbar-h: 51px;
 
@@ -253,6 +262,8 @@
   --lt-color-scrim: rgba(0, 0, 0, 0.4);
   --lt-color-glass: rgba(246, 245, 242, 0.92);
   --lt-color-glass-heavy: rgba(246, 245, 242, 0.95);
+  /* --lt-color-text-muted, spelled out: a url() cannot read a token. */
+  --lt-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2367635e' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");
 
   /* How much of a tone a tinted ground takes, and its edge. Dark needs
      more of both to read as tinted at all. */
@@ -307,6 +318,7 @@
   --lt-color-scrim: rgba(8, 9, 11, 0.6);
   --lt-color-glass: rgba(21, 24, 32, 0.92);
   --lt-color-glass-heavy: rgba(21, 24, 32, 0.95);
+  --lt-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239b958c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");
 
   --lt-tone-tint: 14%;
   --lt-tone-edge: 55%;
@@ -465,6 +477,87 @@
   border-color: var(--lt-color-primary);
 }
 textarea.lt-field { line-height: 1.55; resize: vertical; }
+
+/* A select is a field with a chevron. The browser's own arrow goes: it is
+   sized and placed by the browser rather than by the type, and on a pill
+   it sat hard against the curve (Patchwork, 2026-12-02). The chevron is
+   drawn in the right padding, which is the field's pad plus room for it,
+   so a select that wants to be tighter sets --lt-field-pad-x rather than
+   padding, and the chevron moves in with it. Likewise background-color,
+   not background, or the chevron goes with the shorthand. A listbox
+   (multiple, size) never opens a list, so it keeps the browser's look. */
+select.lt-field:not([multiple], [size]) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: calc(var(--lt-field-pad-x) + var(--lt-select-icon) + 0.35em);
+  background-image: var(--lt-select-chevron);
+  background-repeat: no-repeat;
+  background-position: right var(--lt-field-pad-x) center;
+  background-size: var(--lt-select-icon);
+  cursor: pointer;
+}
+
+/* Where the browser allows it (Chromium's customizable select), the open
+   list is drawn here rather than by the operating system: an .lt-popover
+   holding .lt-menu rows, the same list the combobox and menu() open, and
+   the chevron becomes a mask filled with the text colour. Only for a
+   fine pointer: on a phone the native picker is the better control, and
+   base-select would replace it. */
+@supports (appearance: base-select) {
+  @media (pointer: fine) {
+    select.lt-field:not([multiple], [size]),
+    select.lt-field:not([multiple], [size])::picker(select) {
+      appearance: base-select;
+    }
+    select.lt-field:not([multiple], [size]) {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35em;
+      padding-inline-end: var(--lt-field-pad-x);
+      background-image: none;
+    }
+    select.lt-field::picker-icon {
+      content: "";
+      flex: none;
+      width: var(--lt-select-icon);
+      height: var(--lt-select-icon);
+      margin-inline-start: auto;
+      background-color: currentColor;
+      -webkit-mask: var(--lt-select-chevron-mask) center / contain no-repeat;
+      mask: var(--lt-select-chevron-mask) center / contain no-repeat;
+    }
+    select.lt-field:open::picker-icon { rotate: 180deg; }
+    select.lt-field::picker(select) {
+      margin-block: 4px;
+      padding: 4px;
+      max-block-size: 320px;
+      border: 1px solid var(--lt-color-border);
+      border-radius: var(--lt-radius-panel);
+      background: var(--lt-color-raised);
+      box-shadow: 0 8px 28px var(--lt-color-shadow);
+      color: var(--lt-color-text);
+      font-size: var(--lt-text-sm);
+      font-weight: 400;
+    }
+    /* The rows are .lt-menu-item's: the overlay under the pointer, the
+       selected tint under the keyboard, and the current choice in the
+       primary colour, which says it without a checkmark column. */
+    select.lt-field:not([multiple], [size]) option {
+      min-height: var(--lt-target);
+      padding: var(--lt-item-pad-y) var(--lt-item-pad-x);
+      border-radius: 5px;
+      background: none;
+      color: var(--lt-color-text);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    select.lt-field:not([multiple], [size]) option::checkmark { display: none; }
+    select.lt-field:not([multiple], [size]) option:hover { background: var(--lt-color-overlay); }
+    select.lt-field:not([multiple], [size]) option:focus-visible { background: var(--lt-color-selected); outline: none; }
+    select.lt-field:not([multiple], [size]) option:checked { color: var(--lt-color-primary); font-weight: 600; }
+    select.lt-field:not([multiple], [size]) option:disabled { opacity: 0.5; cursor: default; }
+  }
+}
 
 /* ================================================================
    TAGS, KEYS
@@ -852,6 +945,11 @@ html:has(.lt-dialog:modal, .lt-drawer:modal, .lt-sheet:modal) { overflow: hidden
 .lt-table td {
   padding: var(--lt-cell-pad-y) var(--lt-cell-pad-x);
   text-align: left;
+  /* Baseline, not the browser's middle: one tall cell (a list, a field
+     that opened) otherwise floats every other cell in its row halfway
+     down, where it reads as the row below. Baseline also keeps a select's
+     text on the line of the plain text beside it, which top would not. */
+  vertical-align: baseline;
   border-bottom: 1px solid var(--lt-color-border);
 }
 .lt-table th {

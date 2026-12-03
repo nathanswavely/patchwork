@@ -93,9 +93,6 @@
   let hasBallots = $derived(
     (proposal?.approve_count || 0) + (proposal?.reject_count || 0) + (proposal?.abstain_count || 0) > 0
   );
-  // A sole voter on an advisory vote decides nothing early — the vote is
-  // not what decides — so the notice that says otherwise stays off.
-  let soleVoter = $derived(isVoting && canVote && !advisory && proposal?.eligible_voters === 1);
   // Where a tally is worth showing: any vote in progress, and any settled
   // proposal that was actually voted on. A request the maintainer decided
   // without asking anybody has no tally, and an empty one would read as a
@@ -278,7 +275,9 @@
     <div class="proposal-header">
       <h1>{proposal.title}</h1>
       <div class="proposal-meta">
-        {#if proposal.proposal_type && proposal.proposal_type !== 'other'}
+        {#if proposal.removal}
+          <span class="type-badge">{proposal.removal.kind === 'ban' ? 'ban' : 'removal'}</span>
+        {:else if proposal.proposal_type && proposal.proposal_type !== 'other'}
           <span class="type-badge">{proposal.proposal_type === 'amendment' ? 'Amendment' : proposal.proposal_type}</span>
         {/if}
         {#if proposal.target_doc}
@@ -322,7 +321,21 @@
         <!-- Who a nomination is about, and what passing it does (F-042).
              The page named nobody: a member standing for a seat, or put
              forward by an admin, was a title and an Approve button. -->
-        {#if proposal.proposal_type === 'membership' && proposal.target_user_id && proposal.target_user_name}
+        <!-- A removal is the other proposal about a person, and says what
+             it does instead (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md). -->
+        {#if proposal.removal && proposal.target_user_name}
+          <p class="nominee-line">
+            {#if proposal.removal.kind === 'ban'}
+              If this passes, {proposal.target_user_name} is banned from this patch{proposal.removal.ban_days ? ` for ${proposal.removal.ban_days} day${proposal.removal.ban_days === 1 ? '' : 's'}` : ''}, and can't join, follow or ask to join until the ban ends.
+            {:else}
+              If this passes, {proposal.target_user_name} is removed from this patch, and can come back the way anyone joins it.
+            {/if}
+            They don't vote on it.
+            {#if proposal.removal.interim_ban}
+              An admin banned them while the vote runs. If it doesn't pass, they are back as they were.
+            {/if}
+          </p>
+        {:else if proposal.proposal_type === 'membership' && proposal.target_user_id && proposal.target_user_name}
           <p class="nominee-line">
             {#if proposal.target_user_id === proposal.author_id}
               {proposal.target_user_name} is standing for admin.
@@ -395,9 +408,6 @@
         {#if !isElection && !isDirectChange && showsTally}
           <section class="proposal-section" bind:this={voteSectionEl}>
             <h2>{advisory ? 'Advisory vote' : 'Vote'}</h2>
-            {#if soleVoter}
-              <p class="sole-voter-note">You're the only eligible voter, so your vote decides this immediately.</p>
-            {/if}
             <VoteSection
               proposalId={proposal.id}
               approveCount={proposal.approve_count || 0}
@@ -410,6 +420,8 @@
               openedAt={proposal.created_at}
               userVote={proposal.my_vote}
               couldHaveVoted={proposal.could_have_voted === true}
+              closesOnTurnout={proposal.closes_on_turnout === true}
+              closingBallots={proposal.closing_ballots || []}
               votingEndsAt={proposal.voting_ends_at}
               showTimeLeft={false}
               state={effectiveState}
@@ -463,8 +475,11 @@
 <!-- Sticky vote bar — only on overview tab during voting, and never on an
      election: approve/reject on a slate is not a question anyone asked, and
      the bar posts to the ordinary vote endpoint, which would write a ballot
-     an election never counts (docs/adr/051). -->
-{#if proposal && !isElection && isVoting && canVote && activeTab === 'overview'}
+     an election never counts (docs/adr/051).
+     Nor where this viewer's ballot would close the vote: the bar shows only
+     once the panel has scrolled away, and the panel is where the warning is
+     (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md). -->
+{#if proposal && !isElection && isVoting && canVote && activeTab === 'overview' && !(proposal.closing_ballots?.length > 0)}
   <StickyVoteBar
     proposalId={proposal.id}
     approveCount={proposal.approve_count || 0}
@@ -587,12 +602,6 @@
     margin-bottom: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-  }
-
-  .sole-voter-note {
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-    margin-bottom: 0.75rem;
   }
 
   .ground-moved {

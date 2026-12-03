@@ -16,7 +16,11 @@ import "github.com/patchwork-toolkit/patchwork/internal/model"
 // rows).
 //
 // `status` is read before `role`: a pending row carries role='member', which
-// is what it would become, not what it is (docs/adr/088). A hidden membership
+// is what it would become, not what it is (docs/adr/088). A follower with a
+// request or an invitation open reports 'follower', because the request or
+// invitation sits beside the follow and the follow is the standing
+// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md,
+// docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md). A hidden membership
 // still reports its standing, because the switch hides a person from others
 // and this answers only the person themselves (docs/adr/006).
 //
