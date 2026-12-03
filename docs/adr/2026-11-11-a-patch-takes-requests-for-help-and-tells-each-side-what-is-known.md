@@ -55,8 +55,9 @@ What the codebase already said, and what bound the design:
 - **There are no patches inside patches.** A church's committees cannot be
   sub-patches.
 - **No anonymous caller writes content today.** Every route in `openToAnyone`
-  is a sign-in step, a token redemption or a federation inbox. A public
-  request form would be the first.
+  is a sign-in step, a token redemption, a federation inbox, or the governance
+  git fetch, a POST that only reads (docs/adr/110). A public request form
+  would be the first.
 - **Nothing sends a push notification.** The bell and email are the two
   channels, and email is optional.
 
