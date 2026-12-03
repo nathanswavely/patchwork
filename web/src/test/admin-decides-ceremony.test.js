@@ -44,7 +44,10 @@ describe('ProposalForm — ceremony follows the decision method', () => {
 
   it('asks for a voting duration only where a vote will run', () => {
     expect(src).toMatch(/asksDuration = \$derived\(!forDiscussion && \(!adminDecides \|\| advisoryVote\)\)/);
-    expect(src).toMatch(/\{#if asksDuration\}/);
+    // A removal's interim ban fixes its own window on the server
+    // (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
+    expect(src).toMatch(/\{#if asksDuration && !durationFixed\}/);
+    expect(src).toMatch(/durationFixed = \$derived\(proposalType === 'removal' && interimBan\)/);
     expect(src).toMatch(/if \(asksDuration\) payload\.duration_hours = durationHours/);
   });
 

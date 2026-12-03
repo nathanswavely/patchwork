@@ -64,6 +64,8 @@ func UserActivityFeed(db *database.DB) http.HandlerFunc {
 				JOIN memberships m ON m.node_id = p.node_id AND m.user_id = ? AND m.status = 'active'
 				LEFT JOIN users u ON u.id = p.author_id
 				WHERE ` + governanceRecordReadableSQL("m", "n") + `
+					-- A removal is the room's even on an open record.
+					AND (p.removal IS NULL OR m.role IN ('member','admin'))
 
 				UNION ALL
 
