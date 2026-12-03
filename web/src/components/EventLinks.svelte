@@ -95,7 +95,13 @@
   // needs the picker. A per-patch grant is enumerable — it is the list
   // above — so it gets buttons like an admin's own patches do.
   let reachesBeyondOwn = $derived(ownerAdmin || isTrustedContributor());
-  let canAct = $derived(reachesBeyondOwn || spokenForPatches.length > 0);
+  // Co-hosting is for public events
+  // (docs/adr/2026-10-19-co-hosts-read-as-equals-and-the-owner-can-share-the-pen.md):
+  // a confirmed link never widens who may read an event, so on a followers
+  // or members event the co-host's admins could not read what they host.
+  // The offer goes; links the event already has keep showing.
+  let isPublic = $derived((event?.visibility || 'public') === 'public');
+  let canAct = $derived(isPublic && (reachesBeyondOwn || spokenForPatches.length > 0));
 
   let adding = $state(false);
   let busy = $state(false);

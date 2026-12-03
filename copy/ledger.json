@@ -4205,7 +4205,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 744,
+          "line": 747,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -5405,7 +5405,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 865,
+          "line": 868,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -5907,14 +5907,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 738,
+          "line": 741,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 967,
+          "line": 970,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -7011,7 +7011,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 946,
+          "line": 949,
           "kind": "go-error-body",
           "raw": "event id required",
           "quote": null
@@ -7043,7 +7043,7 @@
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 388,
+          "line": 392,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -7092,14 +7092,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 959,
+          "line": 962,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 990,
+          "line": 993,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -10068,14 +10068,14 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 239,
+          "line": 243,
           "kind": "go-error-body",
           "raw": "only the linked patch's admins choose an event to absorb",
           "quote": null
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 409,
+          "line": 413,
           "kind": "go-error-body",
           "raw": "only the linked patch's admins choose an event to absorb",
           "quote": null
@@ -10093,14 +10093,14 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 243,
+          "line": 247,
           "kind": "go-error-body",
           "raw": "absorb_event_id must be an event on the linked patch",
           "quote": null
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 413,
+          "line": 417,
           "kind": "go-error-body",
           "raw": "absorb_event_id must be an event on the linked patch",
           "quote": null
@@ -10118,7 +10118,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 265,
+          "line": 269,
           "kind": "go-error-body",
           "raw": "link already exists",
           "quote": null
@@ -10136,21 +10136,21 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 378,
+          "line": 382,
           "kind": "go-error-body",
           "raw": "link not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 454,
+          "line": 458,
           "kind": "go-error-body",
           "raw": "link not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 505,
+          "line": 531,
           "kind": "go-error-body",
           "raw": "link not found",
           "quote": null
@@ -10168,7 +10168,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 382,
+          "line": 386,
           "kind": "go-error-body",
           "raw": "link is already confirmed",
           "quote": null
@@ -10186,7 +10186,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 398,
+          "line": 402,
           "kind": "go-error-body",
           "raw": "only the other patch's admins can confirm",
           "quote": null
@@ -10204,7 +10204,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 424,
+          "line": 428,
           "kind": "go-error-body",
           "raw": "failed to confirm link",
           "quote": null
@@ -10222,7 +10222,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 459,
+          "line": 463,
           "kind": "go-error-body",
           "raw": "only admins of either patch can remove a link",
           "quote": null
@@ -10240,7 +10240,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 464,
+          "line": 468,
           "kind": "go-error-body",
           "raw": "failed to remove link",
           "quote": null
@@ -10258,7 +10258,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 494,
+          "line": 520,
           "kind": "go-error-body",
           "raw": "can_edit is required",
           "quote": null
@@ -10276,7 +10276,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 509,
+          "line": 535,
           "kind": "go-error-body",
           "raw": "only the event's own patch can change edit rights",
           "quote": null
@@ -10294,7 +10294,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 517,
+          "line": 549,
           "kind": "go-error-body",
           "raw": "failed to change edit rights",
           "quote": null
@@ -10312,7 +10312,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 591,
+          "line": 623,
           "kind": "go-error-body",
           "raw": "mention not found",
           "quote": null
@@ -10330,7 +10330,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 595,
+          "line": 627,
           "kind": "go-error-body",
           "raw": "only this patch's admins can remove a mention",
           "quote": null
@@ -10893,7 +10893,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 880,
+          "line": 883,
           "kind": "go-error-body",
           "raw": "failed to update event",
           "quote": null
@@ -10911,14 +10911,14 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 978,
+          "line": 981,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 985,
+          "line": 988,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
@@ -21846,7 +21846,7 @@
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 226,
+          "line": 232,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -21854,7 +21854,7 @@
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 266,
+          "line": 272,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -22214,7 +22214,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 376,
+          "line": 397,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -22222,7 +22222,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 484,
+          "line": 505,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -22230,7 +22230,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 550,
+          "line": 571,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -23293,7 +23293,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 378,
+          "line": 399,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23301,7 +23301,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 537,
+          "line": 558,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -24072,7 +24072,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 711,
+          "line": 732,
           "kind": "markup",
           "raw": "Loading…",
           "quote": null
@@ -24835,21 +24835,21 @@
       "occurrences": [
         {
           "file": "web/src/components/CoHostPicker.svelte",
-          "line": 28,
+          "line": 29,
           "kind": "js-string",
           "raw": "Unclaimed patches",
           "quote": "'"
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 140,
+          "line": 146,
           "kind": "js-string",
           "raw": "Unclaimed patches",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 276,
+          "line": 269,
           "kind": "js-string",
           "raw": "Unclaimed patches",
           "quote": "'"
@@ -24867,7 +24867,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CoHostPicker.svelte",
-          "line": 53,
+          "line": 54,
           "kind": "js-string",
           "raw": "A patch on another quilt is added from the event page, as a mention",
           "quote": "'"
@@ -24885,7 +24885,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CoHostPicker.svelte",
-          "line": 58,
+          "line": 59,
           "kind": "js-string",
           "raw": "That is the hosting patch",
           "quote": "'"
@@ -24903,7 +24903,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CoHostPicker.svelte",
-          "line": 66,
+          "line": 67,
           "kind": "js-string",
           "raw": "No patch at that address",
           "quote": "'"
@@ -24921,7 +24921,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CoHostPicker.svelte",
-          "line": 81,
+          "line": 82,
           "kind": "js-string",
           "raw": "Waiting for them to confirm",
           "quote": "'"
@@ -24939,7 +24939,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CoHostPicker.svelte",
-          "line": 82,
+          "line": 83,
           "kind": "js-string",
           "raw": "Asked to co-host. Confirm on the event page.",
           "quote": "'"
@@ -24957,7 +24957,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CoHostPicker.svelte",
-          "line": 123,
+          "line": 124,
           "kind": "attr:placeholder",
           "raw": "Add a patch…",
           "quote": "\""
@@ -25125,7 +25125,7 @@
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 281,
+          "line": 287,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -25133,7 +25133,7 @@
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 291,
+          "line": 297,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -25309,7 +25309,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 367,
+          "line": 388,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -26942,7 +26942,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 168,
+          "line": 174,
           "kind": "js-string",
           "raw": "That is this event\\u2019s own patch",
           "quote": "'"
@@ -26960,7 +26960,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 175,
+          "line": 181,
           "kind": "js-string",
           "raw": "Only this patch\\u2019s admins can add a mention",
           "quote": "'"
@@ -26978,7 +26978,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 227,
+          "line": 233,
           "kind": "js-string",
           "raw": "Mention added",
           "quote": "'"
@@ -26996,7 +26996,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 227,
+          "line": 233,
           "kind": "js-string",
           "raw": "Co-host added",
           "quote": "'"
@@ -27014,7 +27014,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 227,
+          "line": 233,
           "kind": "js-string",
           "raw": "Request sent",
           "quote": "'"
@@ -27032,7 +27032,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 231,
+          "line": 237,
           "kind": "js-string",
           "raw": "Failed to request link",
           "quote": "'"
@@ -27050,7 +27050,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 273,
+          "line": 279,
           "kind": "js-string",
           "raw": "Failed to confirm link",
           "quote": "'"
@@ -27068,7 +27068,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 282,
+          "line": 288,
           "kind": "js-string",
           "raw": "Request removed",
           "quote": "'"
@@ -27086,7 +27086,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 285,
+          "line": 291,
           "kind": "js-string",
           "raw": "Failed to remove link",
           "quote": "'"
@@ -27111,7 +27111,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 294,
+          "line": 300,
           "kind": "js-string",
           "raw": "Failed to remove mention",
           "quote": "'"
@@ -27129,7 +27129,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 305,
+          "line": 311,
           "kind": "markup",
           "raw": "Hosted by",
           "quote": null
@@ -27147,7 +27147,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 312,
+          "line": 318,
           "kind": "attr:title",
           "raw": "Remove mention",
           "quote": "\""
@@ -27165,7 +27165,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 334,
+          "line": 340,
           "kind": "markup",
           "raw": "asked",
           "quote": null
@@ -27183,7 +27183,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 334,
+          "line": 340,
           "kind": "markup",
           "raw": "to co-host this event",
           "quote": null
@@ -27201,14 +27201,14 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 336,
+          "line": 342,
           "kind": "markup",
           "raw": "Waiting for",
           "quote": null
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 341,
+          "line": 347,
           "kind": "markup",
           "raw": "Waiting for",
           "quote": null
@@ -27226,7 +27226,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 336,
+          "line": 342,
           "kind": "markup",
           "raw": "to confirm as a co-host",
           "quote": null
@@ -27244,7 +27244,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 339,
+          "line": 345,
           "kind": "markup",
           "raw": "asked to co-host this event",
           "quote": null
@@ -27262,7 +27262,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 341,
+          "line": 347,
           "kind": "markup",
           "raw": "to confirm",
           "quote": null
@@ -27280,7 +27280,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 341,
+          "line": 347,
           "kind": "markup",
           "raw": "as a co-host",
           "quote": null
@@ -27298,14 +27298,14 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 348,
+          "line": 354,
           "kind": "markup",
           "raw": "Keep all my events",
           "quote": null
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 385,
+          "line": 391,
           "kind": "markup",
           "raw": "Keep all my events",
           "quote": null
@@ -27323,14 +27323,14 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 350,
+          "line": 356,
           "kind": "markup",
           "raw": "Replace \"{d.title}\"",
           "quote": null
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 387,
+          "line": 393,
           "kind": "markup",
           "raw": "Replace \"{d.title}\"",
           "quote": null
@@ -27348,7 +27348,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 355,
+          "line": 361,
           "kind": "markup",
           "raw": "Confirm",
           "quote": null
@@ -27394,14 +27394,14 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 379,
+          "line": 385,
           "kind": "attr:title",
           "raw": "Choose a different patch",
           "quote": "\""
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 725,
+          "line": 746,
           "kind": "attr:title",
           "raw": "Choose a different patch",
           "quote": "\""
@@ -27419,7 +27419,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 398,
+          "line": 404,
           "kind": "attr:placeholder",
           "raw": "Find a patch…",
           "quote": "\""
@@ -27433,7 +27433,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 738,
+          "line": 759,
           "kind": "attr:placeholder",
           "raw": "Find a patch…",
           "quote": "\""
@@ -27451,7 +27451,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 423,
+          "line": 429,
           "kind": "markup",
           "raw": "Cancel",
           "quote": null
@@ -27493,7 +27493,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 618,
+          "line": 639,
           "kind": "markup",
           "raw": "Cancel",
           "quote": null
@@ -27532,7 +27532,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 428,
+          "line": 434,
           "kind": "markup",
           "raw": "Add a co-host",
           "quote": null
@@ -27557,7 +27557,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 405,
+          "line": 426,
           "kind": "js-string",
           "raw": "Members only",
           "quote": "'"
@@ -27846,7 +27846,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 669,
+          "line": 690,
           "kind": "markup",
           "raw": "New",
           "quote": null
@@ -29337,7 +29337,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 666,
+          "line": 687,
           "kind": "markup",
           "raw": "Edit",
           "quote": null
@@ -35010,7 +35010,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 779,
+          "line": 788,
           "kind": "markup",
           "raw": "Follower Permissions",
           "quote": null
@@ -35847,7 +35847,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 590,
+          "line": 611,
           "kind": "attr:label",
           "raw": "Where",
           "quote": "\""
@@ -44605,7 +44605,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 563,
+          "line": 584,
           "kind": "js-string",
           "raw": "Something went wrong. Please try again.",
           "quote": "'"
@@ -50651,7 +50651,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 694,
+          "line": 715,
           "kind": "markup",
           "raw": "Description",
           "quote": null
@@ -50938,7 +50938,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 855,
+          "line": 883,
           "kind": "markup",
           "raw": "Timezone",
           "quote": null
@@ -53634,7 +53634,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 496,
+          "line": 517,
           "kind": "js-string",
           "raw": "Title is required",
           "quote": "'"
@@ -56148,7 +56148,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 193,
+          "line": 186,
           "kind": "js-string",
           "raw": "Failed to load event",
           "quote": "'"
@@ -56166,7 +56166,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 216,
+          "line": 209,
           "kind": "js-string",
           "raw": "Failed to load patch",
           "quote": "'"
@@ -56184,7 +56184,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 231,
+          "line": 224,
           "kind": "js-string",
           "raw": "admin,member",
           "quote": "'",
@@ -56203,7 +56203,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 489,
+          "line": 510,
           "kind": "js-string",
           "raw": "Failed to send that request",
           "quote": "'"
@@ -56221,7 +56221,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 497,
+          "line": 518,
           "kind": "js-string",
           "raw": "Please select a patch",
           "quote": "'"
@@ -56239,7 +56239,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 498,
+          "line": 519,
           "kind": "js-string",
           "raw": "Start date/time is required",
           "quote": "'"
@@ -56257,7 +56257,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 500,
+          "line": 521,
           "kind": "js-string",
           "raw": "Timezone must name a place, like America/New_York. A fixed-offset name like EST is an hour wrong for half the year.",
           "quote": "'"
@@ -56275,21 +56275,21 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 542,
+          "line": 563,
           "kind": "js-string",
           "raw": "Submitted for review",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 553,
+          "line": 574,
           "kind": "js-string",
           "raw": "Submitted for review",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 636,
+          "line": 657,
           "kind": "markup",
           "raw": "Submitted for review",
           "quote": null
@@ -56307,7 +56307,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 545,
+          "line": 566,
           "kind": "js-string",
           "raw": "Event updated",
           "quote": "'"
@@ -56325,7 +56325,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 556,
+          "line": 577,
           "kind": "js-string",
           "raw": "Event created",
           "quote": "'"
@@ -56343,7 +56343,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 562,
+          "line": 583,
           "kind": "js-string",
           "raw": "Failed to update event",
           "quote": "'"
@@ -56361,7 +56361,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 562,
+          "line": 583,
           "kind": "js-string",
           "raw": "Failed to create event",
           "quote": "'"
@@ -56379,7 +56379,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 581,
+          "line": 602,
           "kind": "markup",
           "raw": "Your request to be a trusted contributor is waiting for an admin.",
           "quote": null
@@ -56397,7 +56397,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 583,
+          "line": 604,
           "kind": "markup",
           "raw": "Your last request was declined. You can ask again on {formatDay(trustCanAskAgainAt)}.",
           "quote": null
@@ -56415,7 +56415,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 593,
+          "line": 614,
           "kind": "markup",
           "raw": "Why (optional)",
           "quote": null
@@ -56433,7 +56433,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 598,
+          "line": 619,
           "kind": "attr:placeholder",
           "raw": "I book shows at three venues here.",
           "quote": "\""
@@ -56451,7 +56451,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 623,
+          "line": 644,
           "kind": "markup",
           "raw": "An instance admin reviews events on unclaimed patches. Add them often?",
           "quote": null
@@ -56469,7 +56469,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 624,
+          "line": 645,
           "kind": "markup",
           "raw": "Ask to be a trusted contributor.",
           "quote": null
@@ -56487,7 +56487,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 638,
+          "line": 659,
           "kind": "markup",
           "raw": "The {pendingReviewers} will look at it. Your event will appear on\n            the calendar once it's approved.",
           "quote": null
@@ -56505,7 +56505,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 667,
+          "line": 688,
           "kind": "markup",
           "raw": "Update your event details.",
           "quote": null
@@ -56523,7 +56523,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 670,
+          "line": 691,
           "kind": "markup",
           "raw": "Loading patch...",
           "quote": null
@@ -56541,7 +56541,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 672,
+          "line": 693,
           "kind": "markup",
           "raw": "Suggest an",
           "quote": null
@@ -56559,7 +56559,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 674,
+          "line": 695,
           "kind": "markup",
           "raw": "Suggest an event{hostingPatch ? ` for ${hostingPatch.name}` : ''}. It will be reviewed before it appears.",
           "quote": null
@@ -56577,14 +56577,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 678,
+          "line": 699,
           "kind": "markup",
           "raw": "Create",
           "quote": null
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 683,
+          "line": 704,
           "kind": "markup",
           "raw": "Create",
           "quote": null
@@ -56602,7 +56602,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 680,
+          "line": 701,
           "kind": "markup",
           "raw": "Add an event for {hostingPatch?.name || 'this patch'}. It appears as soon as you save it.",
           "quote": null
@@ -56620,7 +56620,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 684,
+          "line": 705,
           "kind": "markup",
           "raw": "Schedule a new event for your community.",
           "quote": null
@@ -56638,7 +56638,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 689,
+          "line": 710,
           "kind": "markup",
           "raw": "Title",
           "quote": null
@@ -56691,7 +56691,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 705,
+          "line": 726,
           "kind": "markup",
           "raw": "Hosting Patch",
           "quote": null
@@ -56709,45 +56709,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 745,
+          "line": 766,
           "kind": "markup",
           "raw": "You aren't a member of this patch, so the {reviewers} will look\n              at your event before it appears.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "067f570fc437",
-      "text": "Co-hosts",
-      "words": 1,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/EventForm.svelte",
-          "line": 754,
-          "kind": "markup",
-          "raw": "Co-hosts",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "ce71e13b7b75",
-      "text": "A patch you don't run confirms before the event shows on its calendar. Can edit lets that patch's admins change everything here except who can see it.",
-      "words": 27,
-      "tier": "prose",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/EventForm.svelte",
-          "line": 757,
-          "kind": "markup",
-          "raw": "A patch you don't run confirms before the event shows on its\n              calendar. Can edit lets that patch's admins change everything\n              here except who can see it.",
           "quote": null
         }
       ]
@@ -56763,7 +56727,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 766,
+          "line": 775,
           "kind": "markup",
           "raw": "Who can see this",
           "quote": null
@@ -56781,9 +56745,63 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 774,
+          "line": 783,
           "kind": "markup",
           "raw": "Followers can't see this patch's non-public events. That is set\n                at the patch level, under",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "067f570fc437",
+      "text": "Co-hosts",
+      "words": 1,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 799,
+          "kind": "markup",
+          "raw": "Co-hosts",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "ce71e13b7b75",
+      "text": "A patch you don't run confirms before the event shows on its calendar. Can edit lets that patch's admins change everything here except who can see it.",
+      "words": 27,
+      "tier": "prose",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 802,
+          "kind": "markup",
+          "raw": "A patch you don't run confirms before the event shows on its\n              calendar. Can edit lets that patch's admins change everything\n              here except who can see it.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f3991c92250f",
+      "text": "Co-hosts are for public events.",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 809,
+          "kind": "markup",
+          "raw": "Co-hosts are for public events.",
           "quote": null
         }
       ]
@@ -56799,7 +56817,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 786,
+          "line": 814,
           "kind": "markup",
           "raw": "Location",
           "quote": null
@@ -56831,7 +56849,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 787,
+          "line": 815,
           "kind": "attr:placeholder",
           "raw": "Where is this happening?",
           "quote": "\""
@@ -56849,7 +56867,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 794,
+          "line": 822,
           "kind": "markup",
           "raw": "Event page",
           "quote": null
@@ -56867,14 +56885,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 795,
+          "line": 823,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 804,
+          "line": 832,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
@@ -56955,7 +56973,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 797,
+          "line": 825,
           "kind": "markup",
           "raw": "Where to buy tickets or read more, if this event has a page\n            somewhere else.",
           "quote": null
@@ -56973,7 +56991,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 803,
+          "line": 831,
           "kind": "markup",
           "raw": "Image address",
           "quote": null
@@ -57005,7 +57023,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 806,
+          "line": 834,
           "kind": "markup",
           "raw": "Link a flyer or photo you already have online. Patchwork points at\n            it and never keeps a copy.",
           "quote": null
@@ -57030,7 +57048,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 816,
+          "line": 844,
           "kind": "markup",
           "raw": "Describe the image",
           "quote": null
@@ -57069,7 +57087,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 817,
+          "line": 845,
           "kind": "attr:placeholder",
           "raw": "Flyer for the March show",
           "quote": "\""
@@ -57087,7 +57105,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 819,
+          "line": 847,
           "kind": "markup",
           "raw": "Read aloud by screen readers, and shown if the image stops\n              loading.",
           "quote": null
@@ -57105,7 +57123,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 832,
+          "line": 860,
           "kind": "markup",
           "raw": "Starts At",
           "quote": null
@@ -57123,7 +57141,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 836,
+          "line": 864,
           "kind": "markup",
           "raw": "Ends At",
           "quote": null
@@ -57141,7 +57159,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 849,
+          "line": 877,
           "kind": "markup",
           "raw": "Times are in {timezone.replace(/_/g, ' ')}{zoneOverridden ? '' : \", this patch's timezone\"}.",
           "quote": null
@@ -57159,7 +57177,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 865,
+          "line": 893,
           "kind": "markup",
           "raw": "An IANA name. Clear it to go back to\n              {patchTimezone ? patchTimezone.replace(/_/g, ' ') : \"the patch's timezone\"}.",
           "quote": null
@@ -57177,7 +57195,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 868,
+          "line": 896,
           "kind": "markup",
           "raw": "Not a place this quilt keeps time in. Try America/New_York.",
           "quote": null

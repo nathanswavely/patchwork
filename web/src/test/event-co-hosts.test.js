@@ -24,7 +24,8 @@ describe('EventForm chooses co-hosts', () => {
 
   it('mounts the picker only for someone who speaks for the hosting patch', () => {
     expect(src).toMatch(/import CoHostPicker from '\.\.\/components\/CoHostPicker\.svelte'/);
-    expect(src).toMatch(/\{#if canChooseCoHosts\}[\s\S]*?<CoHostPicker bind:rows=\{coHosts\}/);
+    expect(src).toMatch(/\{#if coHostsOffered\}[\s\S]*?<CoHostPicker bind:rows=\{coHosts\}/);
+    expect(src).toMatch(/let coHostsOffered = \$derived\(canChooseCoHosts && visibility === 'public'\);/);
     const gate = src.match(/let canChooseCoHosts = \$derived\(([\s\S]*?)\n  \);/)[1];
     expect(gate).toMatch(/!coEditing/);
     expect(gate).toMatch(/speaksFor\(hostingPatch\.slug, hostingPatch\.status, hostingViewerTrusted\)/);
@@ -51,8 +52,37 @@ describe('EventForm chooses co-hosts', () => {
     expect(fn).toMatch(/method: 'POST', body: \{ target: r\.slug, can_edit: r\.can_edit \}/);
     expect(fn).toMatch(/method: 'PATCH', body: \{ can_edit: r\.can_edit \}/);
     // Created: only once the event exists and published.
-    expect(src).toMatch(/canChooseCoHosts && coHosts\.length \? await applyCoHosts\(result\.id\) : \[\]/);
-    expect(src).toMatch(/canChooseCoHosts \? await applyCoHosts\(eventId\) : \[\]/);
+    expect(src).toMatch(/coHostsOffered && coHosts\.length \? await applyCoHosts\(result\.id\) : \[\]/);
+    expect(src).toMatch(/coHostsOffered \? await applyCoHosts\(eventId\) : \[\]/);
+  });
+
+  // Co-hosting is for public events: a link never widens who may read an
+  // event, and the server refuses edit rights on one that is not public.
+  describe('only while the event is public', () => {
+    it('shows the field only while who-can-see-this is Public, and says why otherwise', () => {
+      const block = src.match(/\{#if coHostsOffered\}([\s\S]*?)\{\/if\}\n\n/)[1];
+      expect(block).toMatch(/<CoHostPicker/);
+      expect(block).toMatch(/\{:else if canChooseCoHosts\}\s*<div class="field">\s*<p class="lt-hint image-hint">Co-hosts are for public events\.<\/p>/);
+    });
+
+    it('drops unsaved picks when the audience stops being public', () => {
+      expect(src).toMatch(/bind:value=\{visibility\} onchange=\{onTierChange\}/);
+      const fn = src.match(/function onTierChange\(e\) \{([\s\S]*?)\n  \}/)[1];
+      expect(fn).toMatch(/if \(e\.currentTarget\.value !== 'public'\) coHosts = savedCoHosts\(\);/);
+      // Saved rows are what the edit started from, so nothing is sent.
+      const saved = src.match(/function savedCoHosts\(\) \{([\s\S]*?)\n  \}/)[1];
+      expect(saved).toMatch(/initialLinks\.map/);
+      expect(saved).toMatch(/link: l,/);
+    });
+
+    it('sends no co-host changes for an event that is not public', () => {
+      expect(src).not.toMatch(/canChooseCoHosts \? await applyCoHosts/);
+      expect(src).not.toMatch(/canChooseCoHosts && coHosts\.length \? await applyCoHosts/);
+    });
+
+    it('puts the field after who-can-see-this, so switching it does not move the form above', () => {
+      expect(src.indexOf('id="event-visibility"')).toBeLessThan(src.indexOf('<CoHostPicker'));
+    });
   });
 
   it('drops a co-host that becomes the hosting patch', () => {
@@ -110,6 +140,20 @@ describe('EventLinks names every co-host as a host', () => {
   it('carries the page pills on the same line', () => {
     expect(src).toMatch(/let \{ event, onChanged, trailing \} = \$props\(\);/);
     expect(src).toMatch(/\{@render trailing\?\.\(\)\}/);
+  });
+
+  it('offers Add a co-host only on a public event, and keeps showing links it already has', () => {
+    expect(src).toMatch(/let isPublic = \$derived\(\(event\?\.visibility \|\| 'public'\) === 'public'\);/);
+    expect(src).toMatch(/let canAct = \$derived\(isPublic && \(reachesBeyondOwn \|\| spokenForPatches\.length > 0\)\);/);
+    expect(src).toMatch(/\{#if canAct\}[\s\S]*?Add a co-host/);
+    // The Hosted by line and the pending rows do not read isPublic.
+    const hosts = src.match(/let hosts = \$derived\(\[([\s\S]*?)\]\);/)[1];
+    expect(hosts).not.toMatch(/isPublic/);
+    expect(src).toMatch(/let confirmed = \$derived\(links\.filter\(\(l\) => l\.status === 'confirmed'\)\);/);
+  });
+
+  it('has no edit-rights control of its own; the form holds it', () => {
+    expect(src).not.toMatch(/can_edit/);
   });
 
   it('tells each side of a pending request where it stands', () => {

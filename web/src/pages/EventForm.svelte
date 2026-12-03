@@ -167,14 +167,7 @@
       eventStatus = event.status || '';
       coEditing = event.viewer_co_edits === true;
       initialLinks = event.links || [];
-      coHosts = initialLinks.map((l) => ({
-        id: l.node_id,
-        slug: l.node_slug,
-        name: l.node_name || l.node_slug,
-        status: l.node_status || '',
-        can_edit: l.can_edit === true,
-        link: l,
-      }));
+      coHosts = savedCoHosts();
       // Read in the event's zone, not the editor's: an organizer editing a
       // Lancaster show sees 8:00 PM whether they are in Lancaster or on
       // tour, because 8pm is the fact they are editing.
@@ -351,6 +344,34 @@
       speaksFor(hostingPatch.slug, hostingPatch.status, hostingViewerTrusted) &&
       (isEdit ? eventStatus === 'active' : !willReview)
   );
+
+  // Co-hosting is for public events
+  // (docs/adr/2026-10-19-co-hosts-read-as-equals-and-the-owner-can-share-the-pen.md):
+  // a confirmed link never widens who may read an event, so a co-host could
+  // not read a followers or members event it was named on, and the server
+  // refuses edit rights there. The field shows only while the event is
+  // public, and the save sends no co-host changes otherwise.
+  let coHostsOffered = $derived(canChooseCoHosts && visibility === 'public');
+
+  // The picker's rows as the saved links have them: what an edit starts
+  // from, and what is left when the audience stops being public.
+  function savedCoHosts() {
+    return initialLinks.map((l) => ({
+      id: l.node_id,
+      slug: l.node_slug,
+      name: l.node_name || l.node_slug,
+      status: l.node_status || '',
+      can_edit: l.can_edit === true,
+      link: l,
+    }));
+  }
+
+  // Leaving public drops whatever the picker held that was not saved, so
+  // picks made for a public event are not sent for a narrower one, nor
+  // brought back unasked if the audience is switched back.
+  function onTierChange(e) {
+    if (e.currentTarget.value !== 'public') coHosts = savedCoHosts();
+  }
 
   // Turns the picker's rows into link requests once the event is saved: a
   // new row is a request (carrying its edit rights, which only this side may
@@ -541,7 +562,7 @@
           pendingReviewers = reviewers;
           showToast('Submitted for review', 'success');
         } else {
-          const failed = canChooseCoHosts ? await applyCoHosts(eventId) : [];
+          const failed = coHostsOffered ? await applyCoHosts(eventId) : [];
           showToast('Event updated', 'success');
           reportCoHostFailures(failed);
           navigate(`/events/${eventId}`);
@@ -552,7 +573,7 @@
           pendingReviewers = reviewers;
           showToast('Submitted for review', 'success');
         } else {
-          const failed = canChooseCoHosts && coHosts.length ? await applyCoHosts(result.id) : [];
+          const failed = coHostsOffered && coHosts.length ? await applyCoHosts(result.id) : [];
           showToast('Event created', 'success');
           reportCoHostFailures(failed);
           navigate(`/events/${result.id}`);
@@ -749,22 +770,10 @@
           {/if}
         </div>
 
-        {#if canChooseCoHosts}
-          <div class="field">
-            <label class="lt-label" for="co-hosts">Co-hosts</label>
-            <CoHostPicker bind:rows={coHosts} hostSlug={hostingPatch.slug} disabled={submitting} />
-            <p class="lt-hint image-hint">
-              A patch you don't run confirms before the event shows on its
-              calendar. Can edit lets that patch's admins change everything
-              here except who can see it.
-            </p>
-          </div>
-        {/if}
-
         {#if showTierControl}
           <div class="field">
             <label class="lt-label" for="event-visibility">Who can see this</label>
-            <select class="lt-field" id="event-visibility" bind:value={visibility} disabled={submitting}>
+            <select class="lt-field" id="event-visibility" bind:value={visibility} onchange={onTierChange} disabled={submitting}>
               {#each tierOptions as tier (tier)}
                 <option value={tier}>{TIER_LABELS[tier]}</option>
               {/each}
@@ -779,6 +788,25 @@
                 >Follower Permissions</a>{:else}Follower Permissions{/if}.
               </p>
             {/if}
+          </div>
+        {/if}
+
+        <!-- After who can see this, because it depends on it: changing the
+             audience shows or hides this field below the select rather than
+             moving the form above it. -->
+        {#if coHostsOffered}
+          <div class="field">
+            <label class="lt-label" for="co-hosts">Co-hosts</label>
+            <CoHostPicker bind:rows={coHosts} hostSlug={hostingPatch.slug} disabled={submitting} />
+            <p class="lt-hint image-hint">
+              A patch you don't run confirms before the event shows on its
+              calendar. Can edit lets that patch's admins change everything
+              here except who can see it.
+            </p>
+          </div>
+        {:else if canChooseCoHosts}
+          <div class="field">
+            <p class="lt-hint image-hint">Co-hosts are for public events.</p>
           </div>
         {/if}
 

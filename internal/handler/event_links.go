@@ -220,6 +220,10 @@ func CreateEventLink(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			http.Error(w, `{"error":"only the event's own patch can grant edit rights"}`, http.StatusForbidden)
 			return
 		}
+		if req.CanEdit && !eventIsPublic(db, eventID) {
+			writeJSONError(w, http.StatusConflict, coHostEditNeedsPublic)
+			return
+		}
 
 		initiatedBy := "owner"
 		if !ownerSide {
@@ -471,6 +475,27 @@ func RemoveEventLink(db *database.DB) http.HandlerFunc {
 	}
 }
 
+// coHostEditNeedsPublic is the refusal for a grant of edit rights on an
+// event that is not public. Co-hosting is for public events
+// (docs/adr/2026-10-19-co-hosts-read-as-equals-and-the-owner-can-share-the-
+// pen.md): a confirmed link never widens who may read an event
+// (docs/adr/2026-09-19-an-event-says-who-it-is-for-within-what-the-patch-
+// allows.md), so on a followers or members event the co-host's admins
+// cannot read what they would be given the right to edit, and the grant
+// would be a dead one. UpdateEvent still pauses rights on an event narrowed
+// after they were granted; this stops them being granted there at all.
+const coHostEditNeedsPublic = "only a public event can share editing with a co-host"
+
+// eventIsPublic reports whether an event's stored audience is everyone.
+// A failed read answers false, which refuses the grant it guards.
+func eventIsPublic(db *database.DB, eventID string) bool {
+	var visibility string
+	if err := db.QueryRow(`SELECT visibility FROM events WHERE id = ?`, eventID).Scan(&visibility); err != nil {
+		return false
+	}
+	return visibility == "public"
+}
+
 // SetEventLinkEditRights handles PATCH /api/v1/events/{id}/links/{nodeId}.
 // Body: {"can_edit": true|false}.
 //
@@ -480,7 +505,8 @@ func RemoveEventLink(db *database.DB) http.HandlerFunc {
 // the link and is being given something rather than exposed to it, and not
 // another co-host holding the rights, because rights that pass one hop at a
 // time are rights nobody decided to give. A pending link may carry the
-// grant; it does nothing until the other side confirms.
+// grant; it does nothing until the other side confirms. Only a public event
+// takes a grant (coHostEditNeedsPublic); revoking is always allowed.
 func SetEventLinkEditRights(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
@@ -495,18 +521,24 @@ func SetEventLinkEditRights(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		var ownerNodeID string
+		var ownerNodeID, visibility string
 		err := db.QueryRow(
-			`SELECT e.node_id FROM event_links l JOIN events e ON e.id = l.event_id
+			`SELECT e.node_id, e.visibility FROM event_links l JOIN events e ON e.id = l.event_id
 			 WHERE l.event_id = ? AND l.node_id = ? AND e.removed_at IS NULL`,
 			eventID, linkedNodeID,
-		).Scan(&ownerNodeID)
+		).Scan(&ownerNodeID, &visibility)
 		if err != nil {
 			http.Error(w, `{"error":"link not found"}`, http.StatusNotFound)
 			return
 		}
 		if !userSpeaksForNode(db, user, ownerNodeID) {
 			http.Error(w, `{"error":"only the event's own patch can change edit rights"}`, http.StatusForbidden)
+			return
+		}
+		// Granting needs a public event; taking the rights back never does,
+		// so a grant made before the event was narrowed can always be undone.
+		if *req.CanEdit && visibility != "public" {
+			writeJSONError(w, http.StatusConflict, coHostEditNeedsPublic)
 			return
 		}
 

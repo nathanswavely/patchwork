@@ -337,3 +337,96 @@ func TestCoHostCannotEditAnEventItCannotRead(t *testing.T) {
 		t.Fatalf("co-host on a public event again: code=%d body=%s", w.Code, w.Body.String())
 	}
 }
+
+func linkCanEditInDB(t *testing.T, db *database.DB, eventID, nodeID string) bool {
+	t.Helper()
+	var n int
+	if err := db.QueryRow(`SELECT can_edit FROM event_links WHERE event_id = ? AND node_id = ?`, eventID, nodeID).Scan(&n); err != nil {
+		t.Fatalf("read can_edit: %v", err)
+	}
+	return n == 1
+}
+
+func wantPublicOnlyRefusal(t *testing.T, w *httptest.ResponseRecorder) {
+	t.Helper()
+	if w.Code != 409 {
+		t.Fatalf("code=%d body=%s, want 409", w.Code, w.Body.String())
+	}
+	var body struct {
+		Error string `json:"error"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil || body.Error != "only a public event can share editing with a co-host" {
+		t.Fatalf("refusal body=%s, want the public-only sentence", w.Body.String())
+	}
+}
+
+// Co-hosting is for public events: a grant of edit rights on a followers
+// or members event is refused, since the co-host's admins could not read
+// what they were given the right to edit. Both doors that grant refuse.
+func TestEditRightsAreGrantedOnlyOnAPublicEvent(t *testing.T) {
+	for _, tier := range []string{"followers", "members"} {
+		t.Run(tier, func(t *testing.T) {
+			db := setupTestDB(t)
+			f := newCoHostFixture(t, db)
+			if _, err := db.Exec(`UPDATE events SET visibility = ? WHERE id = ?`, tier, f.eventID); err != nil {
+				t.Fatal(err)
+			}
+
+			// The PATCH on an existing link.
+			w, _ := setEditRights(t, db, f.venueToken, f.eventID, f.bandID, true)
+			wantPublicOnlyRefusal(t, w)
+			if linkCanEditInDB(t, db, f.eventID, f.bandID) {
+				t.Fatal("a refused grant was stored")
+			}
+
+			// A new link request carrying the grant. Refused whole, the way
+			// the linked side's request for rights is: a request that asked
+			// for rights and quietly got a plain link would report success
+			// and store something else.
+			otherAdmin, _ := createTestUser(t, db, "other-admin", "member")
+			otherID := createTestNode(t, db, otherAdmin.ID, "Nick Cove", "nick-cove", "invite_only")
+			createTestMembership(t, db, otherAdmin.ID, otherID, "admin", "active")
+			wantPublicOnlyRefusal(t, requestLinkWithRights(t, db, f.venueToken, f.eventID, "nick-cove"))
+			if s := linkStatusInDB(t, db, f.eventID, otherID); s != "" {
+				t.Fatalf("a refused request left a link behind: status=%q", s)
+			}
+
+			// A plain link is not this rule's business (docs/adr/032).
+			if w, _ := requestLink(t, db, f.venueToken, f.eventID, "nick-cove", ""); w.Code != 201 {
+				t.Fatalf("plain link on a %s event: code=%d body=%s", tier, w.Code, w.Body.String())
+			}
+		})
+	}
+
+	t.Run("public", func(t *testing.T) {
+		db := setupTestDB(t)
+		f := newCoHostFixture(t, db)
+		if w, l := setEditRights(t, db, f.venueToken, f.eventID, f.bandID, true); w.Code != 200 || !l.CanEdit {
+			t.Fatalf("grant on a public event: code=%d body=%s", w.Code, w.Body.String())
+		}
+	})
+}
+
+// Taking rights back is always allowed, so a grant made before the event
+// was narrowed can be undone while the event is not public.
+func TestEditRightsCanAlwaysBeRevoked(t *testing.T) {
+	for _, tier := range []string{"followers", "members"} {
+		t.Run(tier, func(t *testing.T) {
+			db := setupTestDB(t)
+			f := newCoHostFixture(t, db)
+			if w, _ := setEditRights(t, db, f.venueToken, f.eventID, f.bandID, true); w.Code != 200 {
+				t.Fatalf("grant on the public event: code=%d", w.Code)
+			}
+			if w := editEvent(t, db, f.venueToken, f.eventID, map[string]any{"visibility": tier}); w.Code != 200 {
+				t.Fatalf("owner narrowed the event: code=%d body=%s", w.Code, w.Body.String())
+			}
+			w, l := setEditRights(t, db, f.venueToken, f.eventID, f.bandID, false)
+			if w.Code != 200 || l.CanEdit {
+				t.Fatalf("revoke on a %s event: code=%d body=%s", tier, w.Code, w.Body.String())
+			}
+			if linkCanEditInDB(t, db, f.eventID, f.bandID) {
+				t.Fatal("the revoke was not stored")
+			}
+		})
+	}
+}

@@ -5,7 +5,8 @@
   // is saved, through the same two-consent handshake the event page uses
   // (docs/adr/032), so until then these rows are a plan. A row that came
   // from an existing link carries it as `link`, which is how the form tells
-  // a new co-host from a changed one.
+  // a new co-host from a changed one. The form mounts this only while the
+  // event is public, because co-hosting is for public events.
   //   { id, slug, name, status, can_edit, link }
   import { X } from 'phosphor-svelte';
   import { api } from '../lib/api.js';

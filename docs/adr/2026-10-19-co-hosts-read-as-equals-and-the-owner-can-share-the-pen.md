@@ -47,6 +47,22 @@ consent exists to stop. The event page keeps its own control, because the
 other side of the handshake (a band asking onto a venue's event) does not
 get the form.
 
+**Co-hosting is for public events.** The co-hosts field appears on the form
+only while "Who can see this" is Public; switching to a narrower audience
+hides it and drops any co-hosts picked but not yet saved, and the field's
+place says co-hosts are for public events. The event page stops offering
+"Add a co-host" on an event that is not public. The server refuses to grant
+edit rights on one, in the link request and in the PATCH alike, with a 409
+that says so; taking them back is always allowed. Three reasons, and they
+point the same way. "Hosted by A and B" names an event on two patches'
+calendars, which is a public statement about both of them. A confirmed link
+never widens who may read an event
+(docs/adr/2026-09-19-an-event-says-who-it-is-for-within-what-the-patch-allows.md),
+so on a `followers` or `members` event a co-host's admins cannot read it, and
+edit rights there would be a dead grant. And letting a link widen reading
+instead would break the room boundary: a patch's members-only calendar would
+be readable by whoever its admins once linked.
+
 **The page names every confirmed co-host on one line.** "Hosted by A, B, C
 and D", the owner first, then the confirmed links in the order they were made,
 then cross-quilt mentions with their host. Which one is the owner is back-office
@@ -67,8 +83,10 @@ active or unclaimed, and it reaches whoever speaks for the linked patch
 unclaimed). It also stops where reading does: a confirmed link never widens
 who may read an event, so on a `followers` or `members` event an editor who
 could not read it cannot edit it either, since the edit's response carries
-the whole event. Nothing is revoked; the rights work again if the owner
-makes the event readable to them. It is not transitive. An editor cannot grant it to anyone else,
+the whole event. That pause is the backstop for an event narrowed after
+the rights were granted, since a grant is only ever made on a public one.
+Nothing is revoked; the rights work again if the owner makes the event
+public. It is not transitive. An editor cannot grant it to anyone else,
 because edit rights that spread one hop at a time are rights nobody decided
 to give.
 
@@ -89,9 +107,22 @@ the event: an editor sees the Edit button the next time they open it.
 
 **Edit rights travel with the link** in a seamrip, as one more column on a
 row that already travels, and they are visible in the API only to the two
-sides of that link, like `requested_by`.
+sides of that link, like `requested_by`. A member seamrip (docs/adr/089)
+follows the API: it carries `can_edit` and `requested_by` as they are only for
+an exporter who is an active admin of the event's own patch or of the linked
+patch. Anyone else carries the link with `can_edit` blanked to 0 and
+`requested_by` to the system user, since the column is NOT NULL and an import
+would otherwise drop the row.
 
 ## Considered and not done
+
+**Refusing every link request on an event that is not public.** The rule
+above refuses edit rights there and takes the offer out of the UI, but a plain
+link can still be requested through the API on a `followers` or `members`
+event, which is docs/adr/032's existing behaviour. Confirming one ends in a
+404 for a co-host who cannot read the event. Refusing the request itself
+would end that 404, and is deferred to a follow-up rather than folded into
+this change.
 
 **Role labels on links** ("headliner", "opener", "sponsor"). 032 kept links
 flat, the way patches are flat, and nothing here changes that. A label is a

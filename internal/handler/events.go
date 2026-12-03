@@ -721,6 +721,9 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 		// whose tier shuts them out: a confirmed link never widens who may
 		// read an event, and this handler answers with the whole stored
 		// event, so a door that let them write would also let them read.
+		// A grant is only made on a public event (coHostEditNeedsPublic), so
+		// this is the backstop for one narrowed afterwards: the rights pause
+		// rather than being revoked, and work again if it is made public.
 		coHost := !direct && eventStatus == "active" &&
 			canReadEvent(db, user, nodeID, storedVisibility) &&
 			userCoEditsEvent(db, user, eventID)
