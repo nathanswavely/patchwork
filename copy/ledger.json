@@ -6368,25 +6368,22 @@
       }
     },
     {
-      "id": "b4409a553f08",
-      "text": "The {quilt_name} server connects to other IPs for these reasons and no others:",
+      "id": "3f6b13d90075",
+      "text": "The {quilt_name} server connects to other servers for these reasons and no others:",
       "words": 13,
       "tier": "helper",
-      "status": "human",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "AI-drafted wording kept, edited by Nathan 2026-11-02",
+      "note": null,
       "occurrences": [
         {
           "file": "internal/handler/ai_defaults.go",
           "line": 38,
           "kind": "go-doc-block",
-          "raw": "The {quilt_name} server connects to other IPs for these reasons and no others:",
+          "raw": "The {quilt_name} server connects to other servers for these reasons and no others:",
           "quote": null
         }
-      ],
-      "authorship": {
-        "kind": "written"
-      }
+      ]
     },
     {
       "id": "1e28142d3a96",
@@ -6488,25 +6485,22 @@
       ]
     },
     {
-      "id": "fa19ebda4af4",
-      "text": "Yes. Patchwork's codebase was developed with help from AI coding tools. Mission, design, governance decisions, and features are human owned and human originated. All code (human or AI) is available in the open source repository for public evaluation. There are no \"agentic loops\" or simulated AI product managers designing or suggesting features or improvements.",
-      "words": 54,
+      "id": "0531fecf63ae",
+      "text": "Yes. Patchwork's code was written with help from AI coding tools. A person decides the mission, the design, how governance works, and which features exist. AI tools propose changes, write code, and review it. Simulated community members, played by AI, test the governance features and report what confused them. Nothing ships unless a person chooses to ship it. All code, whoever wrote it, is in the open source repository for anyone to evaluate.",
+      "words": 73,
       "tier": "prose",
-      "status": "human",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "Nathan edited the AI page, 2026-11-13",
+      "note": null,
       "occurrences": [
         {
           "file": "internal/handler/ai_defaults.go",
           "line": 56,
           "kind": "go-doc-block",
-          "raw": "Yes. Patchwork's codebase was developed with help from AI coding tools. Mission, design, governance decisions, and features are human owned and human originated. All code (human or AI) is available in the open source repository for public evaluation. There are no \"agentic loops\" or simulated AI product managers designing or suggesting features or improvements.",
+          "raw": "Yes. Patchwork's code was written with help from AI coding tools. A person decides the mission, the design, how governance works, and which features exist. AI tools propose changes, write code, and review it. Simulated community members, played by AI, test the governance features and report what confused them. Nothing ships unless a person chooses to ship it. All code, whoever wrote it, is in the open source repository for anyone to evaluate.",
           "quote": null
         }
-      ],
-      "authorship": {
-        "kind": "claimed"
-      }
+      ]
     },
     {
       "id": "d26b23d23002",
@@ -80052,6 +80046,48 @@
           "quote": "\""
         }
       ]
+    },
+    {
+      "id": "b4409a553f08",
+      "text": "The {quilt_name} server connects to other IPs for these reasons and no others:",
+      "words": 13,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
+      "note": "AI-drafted wording kept, edited by Nathan 2026-11-02",
+      "occurrences": [
+        {
+          "file": "internal/handler/ai_defaults.go",
+          "line": 38,
+          "kind": "go-doc-block",
+          "raw": "The {quilt_name} server connects to other IPs for these reasons and no others:",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "written"
+      }
+    },
+    {
+      "id": "fa19ebda4af4",
+      "text": "Yes. Patchwork's codebase was developed with help from AI coding tools. Mission, design, governance decisions, and features are human owned and human originated. All code (human or AI) is available in the open source repository for public evaluation. There are no \"agentic loops\" or simulated AI product managers designing or suggesting features or improvements.",
+      "words": 54,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": "Nathan edited the AI page, 2026-11-13",
+      "occurrences": [
+        {
+          "file": "internal/handler/ai_defaults.go",
+          "line": 56,
+          "kind": "go-doc-block",
+          "raw": "Yes. Patchwork's codebase was developed with help from AI coding tools. Mission, design, governance decisions, and features are human owned and human originated. All code (human or AI) is available in the open source repository for public evaluation. There are no \"agentic loops\" or simulated AI product managers designing or suggesting features or improvements.",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
     }
   ],
   "baseline": [

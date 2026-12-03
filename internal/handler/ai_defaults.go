@@ -35,7 +35,7 @@ const aiPageProject = `## Does AI touch anything users add, write, or share?
 
 Patchwork doesn't use AI to evaluate, train on, or compile any user behavior or attributes. Patchwork is designed to be a human-first product. People have been successfully building community for millennia without AI, and while there may be AI tools that promise to help with things like moderation, aggregation, etc., extra caution is applied in this regard because society has not effectively negotiated equitable use of the technology. Patchwork is open source, so if you truly believe there is a particular AI tool that aligns with the mission, you are free to suggest. However be warned that you will need to make a case that goes beyond just "convenience" and consider the ethical and community-impact externalities.
 
-The {quilt_name} server connects to other IPs for these reasons and no others:
+The {quilt_name} server connects to other servers for these reasons and no others:
 
 {outbound}
 
@@ -53,7 +53,7 @@ If you know of any others, or any more sophisticated ways of preventing this, pl
 
 ## Was this software built with AI?
 
-Yes. Patchwork's codebase was developed with help from AI coding tools. Mission, design, governance decisions, and features are human owned and human originated. All code (human or AI) is available in the open source repository for public evaluation. There are no "agentic loops" or simulated AI product managers designing or suggesting features or improvements.
+Yes. Patchwork's code was written with help from AI coding tools. A person decides the mission, the design, how governance works, and which features exist. AI tools propose changes, write code, and review it. Simulated community members, played by AI, test the governance features and report what confused them. Nothing ships unless a person chooses to ship it. All code, whoever wrote it, is in the open source repository for anyone to evaluate.
 
 The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of copy, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. If possible, these should be more critically examined, critiqued, and even rewritten by human experts on governance and community building. If you are interested in helping, please reach out or better yet, contribute to the project yourself.
 
