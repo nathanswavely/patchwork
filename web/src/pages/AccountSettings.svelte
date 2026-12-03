@@ -1070,8 +1070,11 @@
     gap: 0.5rem;
     flex-wrap: wrap;
   }
+  /* min-width fits "Handle": Chromium's styled select is as wide as the
+     choice showing, and the field beside it moved with each kind. */
   .contact-item-fields select {
     flex: 0 0 auto;
+    min-width: 6.25em;
   }
   .contact-item-fields input {
     flex: 1 1 12rem;
