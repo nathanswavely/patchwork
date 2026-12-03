@@ -92,11 +92,16 @@ export function getMembershipRoles() {
  * caller can ask for it: a surface offering "Follow" or "Become a member"
  * to someone already waiting on an answer is offering a control the server
  * refuses with a 409 (docs/adr/042 — an absent door beats a 403).
+ *
+ * Read from `requested`, not from status. A request sits beside a follow
+ * (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md): a follower who
+ * has asked is an active follower row with `requested: true`, so the same
+ * slug can be in this set and in getMembershipRoles() as 'follower'.
  */
 export function getPendingMembershipSlugs() {
   const set = new Set();
   for (const m of memberships) {
-    if (m.status === 'pending') set.add(m.node_slug);
+    if (m.requested) set.add(m.node_slug);
   }
   return set;
 }

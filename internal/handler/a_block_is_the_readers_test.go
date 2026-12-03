@@ -385,11 +385,11 @@ func TestAnInvitationFromABlockedAdminStillExistsButDoesNotRingTheBell(t *testin
 // The contact card.
 
 type cardFixture struct {
-	db                                 *database.DB
-	nodeSlug                           string
-	owner, blocked, fellow             string
-	ownerTok, blockedTok, fellowTok    string
-	ownerName, blockedName, fellowName string
+	db                              *database.DB
+	nodeSlug                        string
+	owner, blocked, fellow          string
+	ownerTok, blockedTok, fellowTok string
+	ownerName                       string
 }
 
 func newCardFixture(t *testing.T) *cardFixture {
