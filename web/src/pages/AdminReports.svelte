@@ -19,7 +19,7 @@
   let selectedAction = $state('dismiss');
 
   // What a report is about, in the UI's words rather than the table's.
-  const ENTITY_LABELS = { node: 'patch', event: 'event', proposal: 'proposal', user: 'person' };
+  const ENTITY_LABELS = { node: 'patch', event: 'event', proposal: 'proposal', user: 'person', comment: 'comment' };
 
   // Where the AI label can be applied
   // (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md, decision 7):
@@ -164,6 +164,9 @@
                   ><strong>{report.target_name}</strong></a>{:else}<strong>{report.target_name}</strong>{/if}</span>
               {/if}
             </div>
+            {#if report.entity_type === 'comment'}
+              <p class="report-details lt-muted">Sent to this patch's admins first. Nobody answered within 24 hours.</p>
+            {/if}
             <p class="report-reason">{reportReasonLabel(report.reason)}</p>
             {#if report.details}
               <p class="report-details lt-muted">{report.details}</p>
@@ -177,7 +180,9 @@
                   Action
                   <select class="lt-field" bind:value={selectedAction}>
                     <option value="dismiss">Dismiss</option>
-                    <option value="warn">Warn</option>
+                    {#if report.entity_type !== 'comment'}
+                      <option value="warn">Warn</option>
+                    {/if}
                     <option value="remove_content">Remove content</option>
                     {#if report.entity_type === 'node'}
                       <option value="reset_appearance">Reset appearance</option>
@@ -188,7 +193,9 @@
                     {#if IMAGE_LABELLABLE.has(report.entity_type)}
                       <option value="label_image">Label the image as made with AI</option>
                     {/if}
-                    <option value="suspend_user">Suspend user</option>
+                    {#if report.entity_type !== 'comment'}
+                      <option value="suspend_user">Suspend user</option>
+                    {/if}
                   </select>
                 </label>
                 <label class="form-label">

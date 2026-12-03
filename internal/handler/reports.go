@@ -37,9 +37,9 @@ func CreateReport(db *database.DB) http.HandlerFunc {
 
 		// Validate entity_type.
 		switch req.EntityType {
-		case "node", "event", "user", "notice", "reply", "proposal":
+		case "node", "event", "user", "notice", "reply", "proposal", "comment":
 		default:
-			http.Error(w, `{"error":"entity_type must be node, event, user, notice, reply, or proposal"}`, http.StatusBadRequest)
+			http.Error(w, `{"error":"entity_type must be node, event, user, notice, reply, proposal, or comment"}`, http.StatusBadRequest)
 			return
 		}
 
@@ -49,6 +49,9 @@ func CreateReport(db *database.DB) http.HandlerFunc {
 		// someone in the room can have seen the thing they are reporting.
 		var exists int
 		var roomNodeID string
+		// A comment is routed to its proposal's patch, like a notice, but is
+		// not a room's: it is readable by whoever may read the proposal.
+		var commentNodeID string
 		switch req.EntityType {
 		case "node":
 			db.QueryRow("SELECT COUNT(*) FROM nodes WHERE id = ?", req.EntityID).Scan(&exists)
@@ -71,6 +74,16 @@ func CreateReport(db *database.DB) http.HandlerFunc {
 				canReadGovernanceRecord(db, r, proposalNodeID) {
 				exists = 1
 			}
+		case "comment":
+			// A proposal's comment is public wherever the proposal is
+			// (docs/adr/2026-12-02-a-report-nobody-answers-goes-up-a-step.md,
+			// decision 1): the check is the proposal's own, not membership.
+			var nodeID string
+			if db.QueryRow("SELECT p.node_id FROM proposal_comments c JOIN proposals p ON p.id = c.proposal_id WHERE c.id = ?", req.EntityID).Scan(&nodeID) == nil &&
+				canReadGovernanceRecord(db, r, nodeID) {
+				exists = 1
+				commentNodeID = nodeID
+			}
 		}
 		if roomNodeID != "" && inRoom(db, user, roomNodeID) {
 			exists = 1
@@ -84,6 +97,8 @@ func CreateReport(db *database.DB) http.HandlerFunc {
 		var nodeIDArg interface{}
 		if roomNodeID != "" {
 			nodeIDArg = roomNodeID
+		} else if commentNodeID != "" {
+			nodeIDArg = commentNodeID
 		}
 		_, err := db.Exec(
 			`INSERT INTO content_reports (id, reporter_id, entity_type, entity_id, reason, details, node_id) VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -112,6 +127,39 @@ func CreateReport(db *database.DB) http.HandlerFunc {
 			})
 		}
 
+		if commentNodeID != "" {
+			var slug, name string
+			if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", commentNodeID).Scan(&slug, &name); err != nil {
+				log.Printf("reports: patch %s of a reported comment: %v", commentNodeID, err)
+			}
+			notify(notifications.Event{
+				Type:     notifications.CommentReported,
+				NodeID:   commentNodeID,
+				NodeSlug: slug,
+				NodeName: name,
+				ActorID:  user.ID,
+				EntityID: req.EntityID,
+				Title:    "A comment under a proposal was reported",
+				Body:     reportReasonText(req.Reason),
+				Link:     weblink.PatchNoticeboardReports(slug),
+			})
+		}
+
+		// A report with no room reaches the instance queue, and the
+		// stewards' bell rings for it as a room's rings for its admins
+		// (docs/adr/2026-12-02-a-report-nobody-answers-goes-up-a-step.md,
+		// decision 5). It names no reporter.
+		if roomNodeID == "" && commentNodeID == "" {
+			notify(notifications.Event{
+				Type:     notifications.AdminReport,
+				ActorID:  user.ID,
+				EntityID: id,
+				Title:    "Something was reported",
+				Body:     reportReasonText(req.Reason),
+				Link:     weblink.AdminReports(),
+			})
+		}
+
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
 		json.NewEncoder(w).Encode(map[string]string{"id": id, "status": "ok"})
@@ -127,6 +175,10 @@ type reportWithPreview struct {
 	// can look at it before deciding. Empty when there is nowhere to point:
 	// the target is gone, or it is a deleted account.
 	TargetLink string `json:"target_link,omitempty"`
+	// EscalatedAt is set on a comment report that went up from its patch's
+	// queue after a day unanswered; it is how such a row is in this list at
+	// all.
+	EscalatedAt *string `json:"escalated_at,omitempty"`
 }
 
 // ListReports handles GET /api/v1/admin/reports.
@@ -135,10 +187,12 @@ func ListReports(db *database.DB) http.HandlerFunc {
 		after, limit := parsePaginationParams(r)
 		status := r.URL.Query().Get("status")
 
-		query := `SELECT id, reporter_id, entity_type, entity_id, reason, details, status, reviewed_by, resolution_note, created_at, updated_at FROM content_reports`
+		query := `SELECT id, reporter_id, entity_type, entity_id, reason, details, status, reviewed_by, resolution_note, created_at, updated_at, escalated_at FROM content_reports`
 		// A report routed to a patch's admins is theirs, not the instance's
 		// (docs/adr/081): the instance panel cannot read the room it is about.
-		conditions := []string{"node_id IS NULL"}
+		// The one exception is a comment report that has waited a day
+		// (docs/adr/2026-12-02-a-report-nobody-answers-goes-up-a-step.md).
+		conditions := []string{"(node_id IS NULL OR " + escalatedCommentReport + ")"}
 		var args []interface{}
 
 		if status != "" {
@@ -171,7 +225,7 @@ func ListReports(db *database.DB) http.HandlerFunc {
 		var reports []reportWithPreview
 		for rows.Next() {
 			var rpt reportWithPreview
-			if err := rows.Scan(&rpt.ID, &rpt.ReporterID, &rpt.EntityType, &rpt.EntityID, &rpt.Reason, &rpt.Details, &rpt.Status, &rpt.ReviewedBy, &rpt.ResolutionNote, &rpt.CreatedAt, &rpt.UpdatedAt); err != nil {
+			if err := rows.Scan(&rpt.ID, &rpt.ReporterID, &rpt.EntityType, &rpt.EntityID, &rpt.Reason, &rpt.Details, &rpt.Status, &rpt.ReviewedBy, &rpt.ResolutionNote, &rpt.CreatedAt, &rpt.UpdatedAt, &rpt.EscalatedAt); err != nil {
 				continue
 			}
 
@@ -207,6 +261,11 @@ func ListReports(db *database.DB) http.HandlerFunc {
 			case "reply":
 				db.QueryRow("SELECT body FROM notice_replies WHERE id = ?", rpt.EntityID).Scan(&rpt.TargetName)
 				rpt.TargetName = excerpt(rpt.TargetName, 120)
+			case "comment":
+				if c, ok := loadReportedComment(db, rpt.EntityID); ok {
+					rpt.TargetName = excerpt(c.Body, 120)
+					rpt.TargetLink = weblink.Proposal(c.NodeSlug, c.ProposalID)
+				}
 			case "proposal":
 				var slug string
 				if db.QueryRow("SELECT p.title, n.slug FROM proposals p JOIN nodes n ON n.id = p.node_id WHERE p.id = ?", rpt.EntityID).Scan(&rpt.TargetName, &slug) == nil {
@@ -312,6 +371,35 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		// A comment report is the patch's first and the stewards' once it has
+		// gone up a step. The stewards' tools for it are the two the patch
+		// has, and whoever answers first settles it
+		// (docs/adr/2026-12-02-a-report-nobody-answers-goes-up-a-step.md).
+		if rpt.EntityType == "comment" {
+			var escalated bool
+			if err := db.QueryRow("SELECT escalated_at IS NOT NULL FROM content_reports WHERE id = ?", reportID).Scan(&escalated); err != nil || !escalated {
+				// Not the instance's yet: the patch's admins have it.
+				http.Error(w, `{"error":"report not found"}`, http.StatusNotFound)
+				return
+			}
+			if rpt.Status != "pending" {
+				http.Error(w, `{"error":"this report has already been reviewed"}`, http.StatusBadRequest)
+				return
+			}
+			if req.Action == nil || (*req.Action != "dismiss" && *req.Action != "remove_content") {
+				writeJSONError(w, http.StatusBadRequest, "action must be dismiss or remove_content for a comment")
+				return
+			}
+			// The action decides the status, as it does in the patch's queue,
+			// so a request that sends only an action cannot leave the report
+			// pending and still escalated.
+			status := "resolved"
+			if *req.Action == "dismiss" {
+				status = "dismissed"
+			}
+			req.Status = &status
+		}
+
 		// status is CHECK-constrained, so an unrecognized value is refused
 		// here rather than by the database — the constraint would reject it
 		// too, but as a 500 the caller cannot act on. The patch-side queue
@@ -408,6 +496,11 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 
 			case "remove_content":
 				switch rpt.EntityType {
+				case "comment":
+					if removeReportedComment(db, r, user.ID, rpt.EntityID, reportID) {
+						http.Error(w, `{"error":"the report was marked, but the comment could not be removed"}`, http.StatusInternalServerError)
+						return
+					}
 				case "node":
 					db.Exec(
 						`UPDATE nodes SET removed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,

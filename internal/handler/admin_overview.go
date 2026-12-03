@@ -122,15 +122,17 @@ func AdminOverview(db *database.DB, cfg *config.Config) http.HandlerFunc {
 
 		// The five decision queues, in the order the tabs run. Each predicate
 		// mirrors its tab's listing: reports routed to a patch are that
-		// patch's (docs/adr/081); event submissions are counted only on
-		// unclaimed patches (docs/adr/026); an approved claim awaiting its
+		// patch's (docs/adr/081), unless a comment report went up a step
+		// (docs/adr/2026-12-02-a-report-nobody-answers-goes-up-a-step.md);
+		// event submissions are counted only on unclaimed patches
+		// (docs/adr/026); an approved claim awaiting its
 		// claimant's setup is not counted, because it waits on them.
 		queues := []struct {
 			name  string
 			query string
 		}{
 			{"reports", `SELECT COUNT(*), MIN(created_at) FROM content_reports
-				WHERE status = 'pending' AND node_id IS NULL`},
+				WHERE status = 'pending' AND (node_id IS NULL OR `+escalatedCommentReport+`)`},
 			{"submissions", `SELECT COUNT(*), MIN(created_at) FROM nodes
 				WHERE status = 'pending_review' AND removed_at IS NULL`},
 			{"event_submissions", `SELECT COUNT(*), MIN(e.created_at) FROM events e

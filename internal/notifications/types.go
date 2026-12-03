@@ -261,6 +261,16 @@ const (
 	NoticePosted   NotificationType = "notice.posted"
 	NoticeReply    NotificationType = "notice.reply"
 	NoticeReported NotificationType = "notice.reported"
+
+	// A proposal's comment was reported, and a report reached the instance's
+	// stewards (docs/adr/2026-12-02-a-report-nobody-answers-goes-up-a-step.md).
+	// CommentReported rings the patch's admins, who hold the delete tool for
+	// comments; AdminReport rings the instance admins when a report has no
+	// room to go to; AdminReportEscalated rings them when a comment report
+	// has waited a day for the patch's admins. None names the reporter.
+	CommentReported      NotificationType = "comment.reported"
+	AdminReport          NotificationType = "admin.report"
+	AdminReportEscalated NotificationType = "admin.report_escalated"
 )
 
 // Priority determines default channel behavior.
@@ -370,6 +380,13 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	NoticeReply:    {CategoryNoticeboard, "Reply on a notice you're in", AudienceNoticeParticipants, PriorityNormal},
 	NoticeReported: {CategoryNoticeboard, "A notice or reply was reported", AudienceAdminsOnly, PriorityHigh},
 
+	// Proposals, not Noticeboard: the comment lives under a proposal, and the
+	// room's admins answer it as the people who run that patch's deliberation.
+	CommentReported: {CategoryProposals, "A comment under a proposal was reported", AudienceAdminsOnly, PriorityHigh},
+
+	AdminReport:          {CategoryAdmin, "Something was reported", AudienceSiteAdmins, PriorityHigh},
+	AdminReportEscalated: {CategoryAdmin, "A reported comment has waited a day", AudienceSiteAdmins, PriorityHigh},
+
 	AdminClaimRequest:     {CategoryAdmin, "New patch claim request", AudienceSiteAdmins, PriorityHigh},
 	AdminSubmission:       {CategoryAdmin, "New patch submission", AudienceSiteAdmins, PriorityNormal},
 	AdminTagSuggestion:    {CategoryAdmin, "A tag was suggested", AudienceSiteAdmins, PriorityNormal},
@@ -416,6 +433,10 @@ var selfNotifyingTypes = map[NotificationType]bool{
 	AdminEventSubmission:  true,
 	AdminEventLinkRequest: true,
 	AdminTrustRequest:     true,
+	// A steward who reports something is still a steward: the queue they
+	// just added to is theirs to answer, and a lone admin would otherwise
+	// hear nothing.
+	AdminReport: true,
 }
 
 // NotifiesSelf reports whether a type is delivered to its own actor.
@@ -469,6 +490,7 @@ func TypesForCategory(cat Category) []NotificationType {
 		ClaimApproved, ClaimSetupExpiring,
 		QuiltBulletin,
 		NoticePosted, NoticeReply, NoticeReported,
+		CommentReported, AdminReport, AdminReportEscalated,
 	}
 	for _, t := range allTypes {
 		if TypeRegistry[t].Category == cat {

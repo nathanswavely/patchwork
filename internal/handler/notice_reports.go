@@ -47,11 +47,15 @@ func patchAdminOnly(db *database.DB, w http.ResponseWriter, r *http.Request) str
 type patchReport struct {
 	model.ContentReport
 	ReporterName string `json:"reporter_name"`
-	// Target is what was reported: a notice's title or a reply's body.
+	// Target is what was reported: a notice's title, or a reply's or a
+	// proposal comment's body.
 	Target string `json:"target"`
 	// NoticeID is the notice the report is about, or the notice the
 	// reported reply sits under — the page the admin opens to see it.
 	NoticeID string `json:"notice_id"`
+	// ProposalID is the proposal a reported comment sits under — the page
+	// the admin opens to read it in place. Empty for a notice or a reply.
+	ProposalID string `json:"proposal_id,omitempty"`
 	// Gone is set when the reported thing no longer exists: its author took
 	// it down, or another admin did, before this report was reviewed.
 	Gone bool `json:"gone"`
@@ -103,6 +107,12 @@ func ListPatchReports(db *database.DB) http.HandlerFunc {
 				}
 			case "reply":
 				if db.QueryRow("SELECT notice_id, body FROM notice_replies WHERE id = ?", rpt.EntityID).Scan(&rpt.NoticeID, &rpt.Target) != nil {
+					rpt.Gone = true
+				}
+			case "comment":
+				if c, ok := loadReportedComment(db, rpt.EntityID); ok {
+					rpt.Target, rpt.ProposalID = c.Body, c.ProposalID
+				} else {
 					rpt.Gone = true
 				}
 			}
@@ -159,6 +169,14 @@ func UpdatePatchReport(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		// A comment has two tools, the two the instance's queue has for it
+		// (docs/adr/2026-12-02-a-report-nobody-answers-goes-up-a-step.md):
+		// it is not a notice to close replies on, and carries no AI answer.
+		if rpt.EntityType == "comment" && req.Action != "dismiss" && req.Action != "remove" {
+			http.Error(w, `{"error":"action must be dismiss or remove for a comment"}`, http.StatusBadRequest)
+			return
+		}
+
 		newStatus := "resolved"
 		switch req.Action {
 		case "dismiss":
@@ -173,6 +191,11 @@ func UpdatePatchReport(db *database.DB) http.HandlerFunc {
 				db.Exec("DELETE FROM notice_replies WHERE id = ? AND notice_id IN (SELECT id FROM notices WHERE node_id = ?)", rpt.EntityID, nodeID)
 				auth.LogAuditEventJSON(db, user.ID, "notice.reply_delete", "notice_reply", rpt.EntityID,
 					map[string]any{"node_id": nodeID, "report_id": reportID}, clientIP(r))
+			case "comment":
+				if removeReportedComment(db, r, user.ID, rpt.EntityID, reportID) {
+					http.Error(w, `{"error":"failed to remove comment"}`, http.StatusInternalServerError)
+					return
+				}
 			}
 		case "close_replies":
 			noticeID := rpt.EntityID

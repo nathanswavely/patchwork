@@ -258,6 +258,7 @@ func main() {
 		sweep := func() {
 			handler.SweepElections(db)
 			handler.SweepProposals(db)
+			handler.SweepReports(db)
 			// After the windows that closed have closed: the people a still-
 			// open vote is waiting on, told once each (docs/adr/093).
 			handler.SweepVoteNotices(db)

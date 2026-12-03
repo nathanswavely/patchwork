@@ -4,6 +4,7 @@
   import { showToast } from '../stores/toast.svelte.js';
   import { getUser } from '../stores/auth.svelte.js';
   import BlockButton from './BlockButton.svelte';
+  import ReportButton from './ReportButton.svelte';
   import HiddenByBlock from './HiddenByBlock.svelte';
 
   // `oncount` hears how many comments the thread holds each time it loads,
@@ -243,6 +244,7 @@
               </button>
             {/if}
             {#if !isMine(comment)}
+              <ReportButton entityType="comment" entityId={comment.id} entityName="this comment" />
               <BlockButton userId={comment.author_id} name={comment.author_name} onBlocked={loadComments} />
             {/if}
           </div>
@@ -319,6 +321,7 @@
                     <button class="action-link" onclick={() => startEdit(reply)}>Edit</button>
                   {/if}
                   {#if !isMine(reply)}
+                    <ReportButton entityType="comment" entityId={reply.id} entityName="this comment" />
                     <BlockButton userId={reply.author_id} name={reply.author_name} onBlocked={loadComments} />
                   {/if}
                 </div>
@@ -358,6 +361,7 @@
                       </div>
                       <div class="comment-actions">
                         {#if !isMine(nestedReply)}
+                          <ReportButton entityType="comment" entityId={nestedReply.id} entityName="this comment" />
                           <BlockButton userId={nestedReply.author_id} name={nestedReply.author_name} onBlocked={loadComments} />
                         {/if}
                       </div>
