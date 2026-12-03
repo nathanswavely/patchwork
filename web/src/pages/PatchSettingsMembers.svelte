@@ -174,6 +174,26 @@
     }
   }
 
+  // A follower is invited, never promoted (docs/adr/117), so their row
+  // carries the invitation itself. The invitation sits beside the follow
+  // (docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md): they keep
+  // following, and a decline or a rescind leaves them where they were.
+  let invitedIds = $derived(new Set(invited.map((p) => p.user_id)));
+
+  async function inviteFollower(username) {
+    if (inviting) return;
+    inviting = true;
+    try {
+      await api(`nodes/${slug}/invitations`, { method: 'POST', body: { username } });
+      showToast('Invitation sent', 'success');
+      await loadMembers();
+    } catch (err) {
+      showToast(err.message || 'Could not invite', 'error');
+    } finally {
+      inviting = false;
+    }
+  }
+
   async function rescindInvitation(userId) {
     try {
       await api(`nodes/${slug}/invitations/${userId}`, { method: 'DELETE' });
@@ -348,6 +368,13 @@
               <div class="lt-item-main member-info">
                 <span class="member-name">{member.display_name || member.username}</span>
                 <span class="lt-pill lt-tone-warning">pending</span>
+                <!-- A follower's request sits beside their follow
+                     (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
+                     Rejecting it leaves them following, which is worth
+                     knowing before answering. -->
+                {#if member.role === 'follower'}
+                  <span class="lt-pill" title="Already follows this patch. Rejecting the request leaves them following.">follows</span>
+                {/if}
               </div>
               <div class="lt-item-actions member-actions">
                 <ConfirmAction
@@ -500,8 +527,18 @@
           <li class="lt-item member-row">
             <div class="lt-item-main member-info">
               <span class="member-name">{follower.display_name || follower.username}</span>
+              {#if invitedIds.has(follower.user_id)}
+                <span class="lt-pill lt-tone-muted">invited</span>
+              {/if}
             </div>
             <div class="lt-item-actions member-actions">
+              {#if !invitedIds.has(follower.user_id) && follower.username}
+                <button
+                  class="lt-btn lt-btn-secondary lt-btn-sm"
+                  onclick={() => inviteFollower(follower.username)}
+                  disabled={inviting}
+                >Invite</button>
+              {/if}
               <ConfirmAction
                 label="Remove"
                 confirmLabel="Remove"

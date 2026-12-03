@@ -3,6 +3,7 @@ package handler
 import (
 	"database/sql"
 	"encoding/json"
+	"log"
 	"net/http"
 	"strings"
 
@@ -80,28 +81,43 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 
 		// Check for existing membership.
 		var existingID, existingStatus, existingRole string
-		err := db.QueryRow("SELECT id, status, role FROM memberships WHERE user_id = ? AND node_id = ?", user.ID, nodeID).Scan(&existingID, &existingStatus, &existingRole)
+		var existingRequested sql.NullString
+		var existingInvited bool
+		err := db.QueryRow("SELECT m.id, m.status, m.role, m.requested_at, "+openInvitation("m")+" FROM memberships m WHERE m.user_id = ? AND m.node_id = ?", user.ID, nodeID).Scan(&existingID, &existingStatus, &existingRole, &existingRequested, &existingInvited)
 
 		// An invited person pressing the ordinary button is accepting
-		// (docs/adr/098). Checked ahead of the policy gate on purpose: the
-		// patch is invite_only precisely when invitations are the door, and
-		// refusing the person who was asked in for having been asked in is
-		// the bug this route exists to close.
-		if err == nil && existingStatus == "invited" {
-			if isFollow {
-				// Following would overwrite the invitation with a lesser
-				// relationship, silently. The page never offers it here; the
-				// API says what the two answers are.
-				http.Error(w, `{"error":"you have been invited to join this patch: accept or decline the invitation"}`, http.StatusConflict)
+		// (docs/adr/098), from either shape: a follower's invitation sits
+		// beside their follow (docs/adr/2026-12-02-an-invitation-sits-
+		// beside-a-follow.md), and Become a member is the button their row
+		// offers. Checked ahead of the policy gate on purpose: the patch is
+		// invite_only precisely when invitations are the door, and refusing
+		// the person who was asked in for having been asked in is the bug
+		// this route exists to close.
+		if err == nil && existingInvited && existingStatus == "invited" && isFollow {
+			// Somebody invited without following, following now. The
+			// invitation stays and the follow is added beside it, as it is
+			// for a request: following is frictionless for anyone, and it
+			// no longer overwrites anything. invited_at is kept, falling
+			// back to joined_at for a row written before the column, which
+			// was the moment of inviting.
+			_, err = db.Exec(
+				"UPDATE memberships SET role = 'follower', status = 'active', invited_at = COALESCE(invited_at, joined_at), joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
+				existingID,
+			)
+			if err != nil {
+				http.Error(w, `{"error":"failed to follow"}`, http.StatusInternalServerError)
 				return
 			}
+			auth.LogAuditEvent(db, user.ID, "membership.follow", "membership", existingID, `{"invitation":"open"}`, clientIP(r))
+			writeJSONStatus(w, http.StatusCreated, map[string]interface{}{"status": "active", "membership_id": existingID})
+			return
+		}
+		if err == nil && existingInvited && !isFollow {
 			if err := acceptInvitedRow(db, r, user, existingID, nodeID); err != nil {
 				http.Error(w, `{"error":"failed to accept invitation"}`, http.StatusInternalServerError)
 				return
 			}
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]string{"status": "active", "membership_id": existingID})
+			writeJSONStatus(w, http.StatusCreated, map[string]interface{}{"status": "active", "membership_id": existingID})
 			return
 		}
 
@@ -126,59 +142,95 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 					http.Error(w, `{"error":"already a member"}`, http.StatusConflict)
 					return
 				}
-				if !isFollow && existingRole == "follower" {
-					// Follower upgrading to member — this is the "Become Member" flow.
-					newRole := "member"
-					newStatus := "active"
-					auditAction := "membership.join"
-					if !isFollow && membershipPolicy == "approval_required" {
-						newStatus = "pending"
-						auditAction = "membership.request"
-					}
-					// Store the join sheet message only on a pending request (docs/adr/040).
+				if !isFollow && existingRole == "follower" && existingRequested.Valid {
+					// Already asked, from beside the follow.
+					http.Error(w, `{"error":"membership request already pending"}`, http.StatusConflict)
+					return
+				}
+				if !isFollow && existingRole == "follower" && membershipPolicy == "approval_required" {
+					// A follower asking. The request sits beside the follow
+					// rather than replacing it (docs/adr/2026-12-02-a-request-
+					// sits-beside-a-follow.md): the row keeps role='follower'
+					// and status='active', so the person goes on following
+					// while they wait, and a withdrawal or a rejection only
+					// has to clear the request to leave them where they were.
+					// joined_at stays the day they followed.
 					var storedMessage interface{}
-					if newStatus == "pending" && joinMessage != "" {
+					if joinMessage != "" {
 						storedMessage = joinMessage
 					}
 					_, err = db.Exec(
-						"UPDATE memberships SET role = ?, status = ?, join_message = ?, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
-						newRole, newStatus, storedMessage, existingID,
+						"UPDATE memberships SET requested_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), join_message = ? WHERE id = ?",
+						storedMessage, existingID,
+					)
+					if err != nil {
+						http.Error(w, `{"error":"failed to request membership"}`, http.StatusInternalServerError)
+						return
+					}
+					auth.LogAuditEvent(db, user.ID, "membership.request", "membership", existingID, `{"from":"follower"}`, clientIP(r))
+
+					var nodeSlugN, nodeNameN string
+					if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN); err != nil {
+						log.Printf("membership request %s: reading patch for notification: %v", existingID, err)
+					}
+					notify(membershipRequestEvent(nodeID, nodeSlugN, nodeNameN, user, existingID))
+
+					writeJSONStatus(w, http.StatusCreated, map[string]interface{}{"status": "pending", "membership_id": existingID})
+					return
+				}
+				if !isFollow && existingRole == "follower" {
+					// Follower upgrading to member on a patch that takes
+					// members as they come — this is the "Become Member" flow.
+					// An approval_required patch never reaches here: a
+					// follower's request is handled above, beside the follow.
+					_, err = db.Exec(
+						"UPDATE memberships SET role = 'member', status = 'active', join_message = NULL, requested_at = NULL, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
+						existingID,
 					)
 					if err != nil {
 						http.Error(w, `{"error":"failed to upgrade membership"}`, http.StatusInternalServerError)
 						return
 					}
-					auth.LogAuditEvent(db, user.ID, auditAction, "membership", existingID, `{"from":"follower"}`, clientIP(r))
+					auth.LogAuditEvent(db, user.ID, "membership.join", "membership", existingID, `{"from":"follower"}`, clientIP(r))
 
 					var nodeSlugN, nodeNameN string
 					db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
-					// A follower asking on an approval-required patch has
-					// asked, not joined. This path used to announce "New
-					// member joined" for both, so the admin heard of a member
-					// who was not one and got no line to answer the request
-					// from.
-					if newStatus == "pending" {
-						notify(membershipRequestEvent(nodeID, nodeSlugN, nodeNameN, user, existingID))
-					} else {
-						notify(notifications.Event{
-							Type:     notifications.MembershipJoined,
-							NodeID:   nodeID,
-							NodeSlug: nodeSlugN,
-							NodeName: nodeNameN,
-							ActorID:  user.ID,
-							Title:    "New member joined " + nodeNameN,
-							Body:     personName(user) + " joined.",
-							Link:     weblink.PatchMembers(nodeSlugN),
-						})
-					}
+					notify(notifications.Event{
+						Type:     notifications.MembershipJoined,
+						NodeID:   nodeID,
+						NodeSlug: nodeSlugN,
+						NodeName: nodeNameN,
+						ActorID:  user.ID,
+						Title:    "New member joined " + nodeNameN,
+						Body:     personName(user) + " joined.",
+						Link:     weblink.PatchMembers(nodeSlugN),
+					})
 
-					w.Header().Set("Content-Type", "application/json")
-					w.WriteHeader(http.StatusCreated)
-					json.NewEncoder(w).Encode(map[string]string{"status": newStatus, "membership_id": existingID})
+					writeJSONStatus(w, http.StatusCreated, map[string]interface{}{"status": "active", "membership_id": existingID})
 					return
 				}
 				// Already an active member/admin trying to join again.
 				http.Error(w, `{"error":"already a member"}`, http.StatusConflict)
+				return
+			}
+			if existingStatus == "pending" && isFollow {
+				// Somebody who asked without following, following now. The
+				// request stays where it is and the follow is added beside
+				// it: following is frictionless for anyone, and a person
+				// waiting on an answer is the last one who should be refused
+				// it (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
+				// requested_at is kept, falling back to joined_at for a row
+				// written before the column, which was the moment of asking.
+				_, err = db.Exec(
+					"UPDATE memberships SET role = 'follower', status = 'active', requested_at = COALESCE(requested_at, joined_at), joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
+					existingID,
+				)
+				if err != nil {
+					http.Error(w, `{"error":"failed to follow"}`, http.StatusInternalServerError)
+					return
+				}
+				auth.LogAuditEvent(db, user.ID, "membership.follow", "membership", existingID, `{"request":"open"}`, clientIP(r))
+				writeJSONStatus(w, http.StatusCreated, map[string]interface{}{"status": "active", "membership_id": existingID})
 				return
 			}
 			if existingStatus == "pending" {
@@ -201,9 +253,11 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 			if newStatus == "pending" && joinMessage != "" {
 				storedMessage = joinMessage
 			}
+			// requested_at marks the request, and only a request
+			// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
 			_, err = db.Exec(
-				"UPDATE memberships SET status = ?, role = ?, join_message = ?, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
-				newStatus, newRole, storedMessage, existingID,
+				"UPDATE memberships SET status = ?, role = ?, join_message = ?, requested_at = CASE WHEN ? = 'pending' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') END, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
+				newStatus, newRole, storedMessage, newStatus, existingID,
 			)
 			if err != nil {
 				http.Error(w, `{"error":"failed to rejoin node"}`, http.StatusInternalServerError)
@@ -256,10 +310,13 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 			storedMessage = joinMessage
 		}
 
+		// requested_at marks the request, and only a request
+		// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
 		id := auth.NewUUIDv7()
 		_, err = db.Exec(
-			`INSERT INTO memberships (id, user_id, node_id, role, status, join_message) VALUES (?, ?, ?, ?, ?, ?)`,
-			id, user.ID, nodeID, role, newStatus, storedMessage,
+			`INSERT INTO memberships (id, user_id, node_id, role, status, join_message, requested_at)
+			 VALUES (?, ?, ?, ?, ?, ?, CASE WHEN ? = 'pending' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') END)`,
+			id, user.ID, nodeID, role, newStatus, storedMessage, newStatus,
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to join node"}`, http.StatusInternalServerError)
@@ -294,6 +351,27 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 	}
 }
 
+// openRequest is the one test for an unanswered membership request, given
+// the alias of a memberships row (docs/adr/2026-12-02-a-request-sits-beside-
+// a-follow.md). A request has two shapes because it sits beside whatever
+// standing the person already has: somebody with none is status='pending'
+// (docs/adr/088), and a follower keeps their active follower row and carries
+// the request in requested_at. The status is checked in both arms, so a stale
+// requested_at on a row that has since left or been banned never reads as a
+// request, and a pending row written before the column still does.
+func openRequest(alias string) string {
+	return "(" + alias + ".status = 'pending' OR (" + alias + ".status = 'active' AND " + alias + ".requested_at IS NOT NULL))"
+}
+
+// endRequestSQL closes a request on row ?, whichever shape it had: a
+// requester with no standing is left with none, and a follower stays a
+// follower. Shared by withdrawal and rejection, which end a request the
+// same way and differ only in who decided.
+const endRequestSQL = `UPDATE memberships SET
+	status = CASE WHEN status = 'pending' THEN 'left' ELSE status END,
+	requested_at = NULL, join_message = NULL
+	WHERE id = ?`
+
 // WithdrawMembershipRequest handles POST /api/v1/nodes/{slug}/withdraw.
 //
 // A requester rescinds their own unanswered membership request. Distinct
@@ -310,7 +388,9 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 // would have made both of those read as if they applied.
 //
 // join_message goes with the request, as it does on rejection: the intro
-// was written for a request that no longer exists.
+// was written for a request that no longer exists. A follower who withdraws
+// is still a follower: the request sat beside the follow and only the
+// request goes.
 func WithdrawMembershipRequest(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
@@ -325,21 +405,20 @@ func WithdrawMembershipRequest(db *database.DB) http.HandlerFunc {
 		// Scoped to this caller's own row: there is no admin path in here.
 		// An admin turning a request down is UpdateMember's reject, which
 		// is a decision and is logged as one.
-		var memID, status string
+		//
+		// An approved request has no requested_at, so a Withdraw from a
+		// stale page finds nothing here and changes nothing (docs/adr/088).
+		var memID string
 		err := db.QueryRow(
-			"SELECT id, status FROM memberships WHERE user_id = ? AND node_id = ?",
+			"SELECT m.id FROM memberships m WHERE m.user_id = ? AND m.node_id = ? AND "+openRequest("m"),
 			user.ID, nodeID,
-		).Scan(&memID, &status)
+		).Scan(&memID)
 		if err != nil {
 			http.Error(w, `{"error":"no membership request to withdraw"}`, http.StatusBadRequest)
 			return
 		}
-		if status != "pending" {
-			http.Error(w, `{"error":"no membership request to withdraw"}`, http.StatusBadRequest)
-			return
-		}
 
-		_, err = db.Exec("UPDATE memberships SET status = 'left', join_message = NULL WHERE id = ?", memID)
+		_, err = db.Exec(endRequestSQL, memID)
 		if err != nil {
 			http.Error(w, `{"error":"failed to withdraw request"}`, http.StatusInternalServerError)
 			return
@@ -400,7 +479,25 @@ func LeaveNode(db *database.DB) http.HandlerFunc {
 			}
 		}
 
-		_, err = db.Exec("UPDATE memberships SET status = 'left' WHERE user_id = ? AND node_id = ?", user.ID, nodeID)
+		// Unfollowing is not withdrawing, for the reason withdrawing is not
+		// leaving (docs/adr/088): each verb ends the one thing it names. A
+		// follower with a request open keeps the request, and the row falls
+		// back to the shape a request with no standing has
+		// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md). Only a
+		// follower can hold one: a member or admin has nothing to ask for.
+		//
+		// An invitation is the same, and unfollowing does not answer it
+		// either (docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md):
+		// the row falls back to 'invited', the shape an invitation to
+		// somebody with no standing has. A row never holds both, because
+		// inviting somebody who asked is refused and asking when invited
+		// accepts.
+		_, err = db.Exec(`UPDATE memberships SET
+			status = CASE WHEN role = 'follower' AND requested_at IS NOT NULL THEN 'pending'
+				WHEN role = 'follower' AND invited_at IS NOT NULL THEN 'invited'
+				ELSE 'left' END,
+			role = CASE WHEN role = 'follower' AND (requested_at IS NOT NULL OR invited_at IS NOT NULL) THEN 'member' ELSE role END
+			WHERE user_id = ? AND node_id = ?`, user.ID, nodeID)
 		if err != nil {
 			http.Error(w, `{"error":"failed to leave node"}`, http.StatusInternalServerError)
 			return
@@ -583,13 +680,24 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 		}
 		query := `SELECT ` + cols + `
 			FROM memberships m JOIN users u ON m.user_id = u.id
-			WHERE m.node_id = ? AND m.status = ?`
-		args := []interface{}{nodeID, statusFilter}
-		if roleFilter != "" {
-			query += " AND m.role = ?"
-			args = append(args, roleFilter)
+			WHERE m.node_id = ?`
+		args := []interface{}{nodeID}
+		if statusFilter == "pending" {
+			// The queue is every open request, whichever shape it has: a
+			// follower asking keeps role='follower' on an active row
+			// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md), so
+			// neither the status nor the role alone finds them. The role
+			// filter is a membership-listing idea and does not apply here.
+			query += " AND " + openRequest("m")
 		} else {
-			query += " AND m.role IN ('member','admin')"
+			query += " AND m.status = ?"
+			args = append(args, statusFilter)
+			if roleFilter != "" {
+				query += " AND m.role = ?"
+				args = append(args, roleFilter)
+			} else {
+				query += " AND m.role IN ('member','admin')"
+			}
 		}
 		if !insider {
 			query += " AND m.visible = 1 AND m.role IN ('member','admin')" + rosterClause
@@ -714,7 +822,18 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			FROM memberships m
 			WHERE m.node_id = ? AND m.status = ?`
 		var memberTotal, followerTotal int
-		if err := db.QueryRow(countQuery, nodeID, statusFilter).Scan(&memberTotal, &followerTotal); err != nil {
+		if statusFilter == "pending" {
+			// Every request is a request to be a member, so the queue's
+			// length is member_count and follower_count is nought, as it was
+			// when a request was always a role='member' row. A follower
+			// asking is counted once, here, and not as a follower: the
+			// Dashboard reads this number as "requests waiting on you".
+			countQuery = `SELECT COUNT(*) FROM memberships m WHERE m.node_id = ? AND ` + openRequest("m")
+			if err := db.QueryRow(countQuery, nodeID).Scan(&memberTotal); err != nil {
+				http.Error(w, `{"error":"failed to list members"}`, http.StatusInternalServerError)
+				return
+			}
+		} else if err := db.QueryRow(countQuery, nodeID, statusFilter).Scan(&memberTotal, &followerTotal); err != nil {
 			http.Error(w, `{"error":"failed to list members"}`, http.StatusInternalServerError)
 			return
 		}
@@ -759,6 +878,7 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 		// exists for — what does each patch know about me — without a request
 		// per row.
 		query := `SELECT m.id, m.user_id, m.node_id, m.role, m.status, m.visible, m.share_contact, m.joined_at,
+			` + openRequest("m") + `, m.requested_at,
 			n.name, n.slug, n.description, n.visibility, n.membership_policy, n.status,
 			(SELECT COUNT(*) FROM contact_item_shares s
 				JOIN contact_items ci ON ci.id = s.item_id
@@ -843,8 +963,18 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 			// every client then had to defend itself against its own
 			// server. Absent is the honest answer, and a loud one: a
 			// caller reading it gets undefined rather than a wrong role.
-			Role             string `json:"role,omitempty"`
-			Status           string `json:"status"`
+			Role   string `json:"role,omitempty"`
+			Status string `json:"status"`
+			// Requested says this person has an unanswered request to join.
+			// Not derivable from status since a follower's request sits on
+			// their active follower row
+			// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md): such a
+			// row is status 'active', role 'follower', requested true.
+			Requested bool `json:"requested"`
+			// RequestedAt is when they asked, set only while Requested.
+			// joined_at cannot say it for a follower: theirs is the day
+			// they followed.
+			RequestedAt      string `json:"requested_at,omitempty"`
 			Visible          bool   `json:"visible"`
 			ShareContact     bool   `json:"share_contact"`
 			JoinedAt         string `json:"joined_at"`
@@ -865,8 +995,9 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 		var memberships []membershipResponse
 		for rows.Next() {
 			var m membershipResponse
+			var requestedAt sql.NullString
 			if err := rows.Scan(&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.Visible, &m.ShareContact, &m.JoinedAt,
-				&m.NodeName, &m.NodeSlug, &m.NodeDescription, &m.NodeVisibility, &m.MembershipPolicy,
+				&m.Requested, &requestedAt, &m.NodeName, &m.NodeSlug, &m.NodeDescription, &m.NodeVisibility, &m.MembershipPolicy,
 				&m.NodeStatus, &m.ContactItemsShared); err != nil {
 				continue
 			}
@@ -874,6 +1005,14 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 			// only an active row has a role.
 			if m.Status != "active" {
 				m.Role = ""
+			}
+			if m.Requested {
+				// A pending row older than the column falls back to
+				// joined_at, which was written at the moment of asking.
+				m.RequestedAt = m.JoinedAt
+				if requestedAt.Valid {
+					m.RequestedAt = requestedAt.String
+				}
 			}
 			memberships = append(memberships, m)
 		}
@@ -916,10 +1055,11 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 
 		// Look up the target membership.
 		var memID, currentRole, currentStatus string
+		var hasRequest bool
 		err := db.QueryRow(
-			"SELECT id, role, status FROM memberships WHERE user_id = ? AND node_id = ?",
+			"SELECT m.id, m.role, m.status, "+openRequest("m")+" FROM memberships m WHERE m.user_id = ? AND m.node_id = ?",
 			targetUserID, nodeID,
-		).Scan(&memID, &currentRole, &currentStatus)
+		).Scan(&memID, &currentRole, &currentStatus, &hasRequest)
 		if err != nil {
 			http.Error(w, `{"error":"membership not found"}`, http.StatusNotFound)
 			return
@@ -938,12 +1078,21 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 		if req.Status != nil {
 			switch *req.Status {
 			case "active":
-				// Approve a pending member.
-				if currentStatus != "pending" {
+				// Approve a request, from either shape
+				// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
+				// A follower approved becomes a member on the same row; their
+				// joined_at moves to today, as it does when a follower joins
+				// an open patch, because it is the day they became a member.
+				// A pending row keeps the joined_at it was written with, the
+				// moment it asked, as it always has.
+				if !hasRequest {
 					http.Error(w, `{"error":"can only approve pending members"}`, http.StatusBadRequest)
 					return
 				}
-				_, err = db.Exec("UPDATE memberships SET status = 'active', join_message = NULL WHERE id = ?", memID)
+				_, err = db.Exec(`UPDATE memberships SET
+					joined_at = CASE WHEN status = 'active' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE joined_at END,
+					role = 'member', status = 'active', requested_at = NULL, join_message = NULL
+					WHERE id = ?`, memID)
 				if err != nil {
 					http.Error(w, `{"error":"failed to approve member"}`, http.StatusInternalServerError)
 					return
@@ -987,7 +1136,11 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 						return
 					}
 				}
-				_, err = db.Exec("UPDATE memberships SET status = 'banned' WHERE id = ?", memID)
+				// A follower banned with a request or an invitation open
+				// loses it with the follow: there is no answer left to give,
+				// and an invitation outliving a ban would be the quiet
+				// un-ban InviteMember refuses.
+				_, err = db.Exec("UPDATE memberships SET status = 'banned', requested_at = NULL, join_message = NULL, invited_at = NULL, invited_by = NULL WHERE id = ?", memID)
 				if err != nil {
 					http.Error(w, `{"error":"failed to ban member"}`, http.StatusInternalServerError)
 					return
@@ -995,6 +1148,9 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 				// A banned person is out of the room, so the room stops
 				// being able to reach them (docs/adr/083).
 				DropContactSharesFor(db, targetUserID, nodeID)
+				if hasRequest {
+					notifications.ClearMembershipRequest(db, memID)
+				}
 
 				auth.LogAuditEventJSON(db, user.ID, "membership.ban", "membership", memID,
 					map[string]any{"target_user_id": targetUserID}, clientIP(r))
@@ -1014,9 +1170,12 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 				})
 
 			case "left":
-				// Reject a pending member OR reinstate a banned member.
-				if currentStatus == "pending" {
-					_, err = db.Exec("UPDATE memberships SET status = 'left', join_message = NULL WHERE id = ?", memID)
+				// Reject a request OR reinstate a banned member. A follower
+				// whose request is turned down stays a follower: the answer
+				// was about the request, not the follow
+				// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
+				if hasRequest {
+					_, err = db.Exec(endRequestSQL, memID)
 					if err != nil {
 						http.Error(w, `{"error":"failed to reject member"}`, http.StatusInternalServerError)
 						return

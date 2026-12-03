@@ -133,9 +133,12 @@ describe('F-054 and F-055: the Dashboard splits what you owe from what is happen
   });
 
   it("tells a requester their request is waiting, and since when", () => {
-    expect(src).toContain("let ownRequests = $derived(memberships.filter((m) => m.status === 'pending'));");
+    // `requested`, not status: a follower's request sits on their active
+    // follower row (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md),
+    // and their joined_at is the day they followed, not the day they asked.
+    expect(src).toContain("let ownRequests = $derived(memberships.filter((m) => m.requested));");
     expect(src).toContain('Your request to join <strong>{m.node_name}</strong> is waiting on an admin.');
-    expect(src).toContain('Sent {formatDay(m.joined_at)}');
+    expect(src).toContain('Sent {formatDay(m.requested_at)}');
   });
 
   it('lists the invitations waiting on this person among what they owe', () => {

@@ -43,7 +43,9 @@ describe('My Patches: the member rung renders only where it can succeed', () => 
 
   it('renders the rung behind its own guard, not unconditionally', () => {
     const following = src.slice(src.indexOf('<h3 class="section-heading">Following</h3>'));
-    expect(following).toMatch(/\{#if rung\}[\s\S]{0,200}\{rung\}<\/button>/);
+    // And not while a request is open: the row is listed under Requested
+    // too, and the server refuses a second request with a 409.
+    expect(following).toMatch(/\{#if rung && !m\.requested\}[\s\S]{0,200}\{rung\}<\/button>/);
     expect(following).not.toMatch(/onclick=\{\(\) => handleBecomeMember/);
   });
 });
@@ -67,7 +69,9 @@ describe('My Patches: a pending request is filed as one', () => {
   it('partitions on membership status, not role alone', () => {
     expect(src).toMatch(/adminPatches = \$derived\(patches\.filter\(m => m\.role === 'admin' && m\.status === 'active'\)\)/);
     expect(src).toMatch(/memberPatches = \$derived\(patches\.filter\(m => m\.role === 'member' && m\.status === 'active'\)\)/);
-    expect(src).toMatch(/pendingPatches = \$derived\(patches\.filter\(m => m\.status === 'pending'\)\)/);
+    // A request is read from its own flag, because a follower's request
+    // sits on an active row (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
+    expect(src).toMatch(/pendingPatches = \$derived\(patches\.filter\(m => m\.requested\)\)/);
   });
 
   it('gives the request its own section and a way back out', () => {

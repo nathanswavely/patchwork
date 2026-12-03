@@ -71,18 +71,24 @@
   );
 
   /**
-   * A membership request nobody has answered yet. It is not standing —
-   * membershipRole is empty, because the server sets it only for an active
-   * row — so it gets its own resting state rather than a fourth entry in
-   * STANDING: there is nothing to exit, and the label reports a wait
-   * instead of a relationship.
+   * A membership request nobody has answered yet. It is not standing, so it
+   * gets its own control rather than a fourth entry in STANDING: there is
+   * nothing to exit, and the label reports a wait instead of a relationship.
    *
-   * Without it this row would offer Follow and Become a member to someone
-   * who has already asked, and the server refuses both with a 409
-   * ("membership request already pending"). The person who asked five
-   * minutes ago would see the same page they saw before asking.
+   * It sits beside standing rather than in place of it
+   * (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md). A follower who
+   * asks is still following, so they see Following and Membership requested
+   * side by side; somebody who asked without following sees Follow and
+   * Membership requested, and can follow while they wait. The request
+   * occupies the rung's place, because it is the rung, asked for.
+   *
+   * Without it this row would offer Become a member to someone who has
+   * already asked, and the server refuses that with a 409 ("membership
+   * request already pending"). The person who asked five minutes ago would
+   * see the same page they saw before asking.
    */
-  let awaiting = $derived(requestPending && !standing && !isBanned);
+  let awaiting = $derived(requestPending && !isBanned);
+  let requestMenuEl = $state(null);
 
   // The rung renders only where it can succeed (docs/adr/042). Unclaimed
   // patches take followers only, and invite_only rejects the request
@@ -104,8 +110,17 @@
    * — no role mark, nothing to exit — and gone the moment either is
    * pressed. Hidden on a moved patch for the reason the rungs are: accept
    * is a join, and the server declines those there.
+   *
+   * A follower can hold one, beside the follow
+   * (docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md), so it is
+   * withheld only from a member or admin, who has nothing to be asked into.
+   * A follower sees Following and the two answers side by side; Decline
+   * leaves them following. Somebody invited without following sees the
+   * answers where Follow would be, as before.
    */
-  let invitedHere = $derived(invited && !standing && !isBanned && !hasMoved);
+  let invitedHere = $derived(
+    invited && membershipRole !== 'member' && membershipRole !== 'admin' && !isBanned && !hasMoved
+  );
 
   // Who made the invitation, from the invitee's own list
   // (users/me/invitations). Blank for an invitation older than the record
@@ -271,28 +286,14 @@
           <button class="lt-menu-item" onclick={handleLeave} disabled={joining}>{standing.exit}</button>
         </div>
       </div>
-    {:else if awaiting}
-      <!-- Same shape as a standing control, and for the same reason: what
-           undoes this is one deliberate step behind a menu, not a button
-           sitting next to the thing it undoes. It is not standing, so it
-           wears no role mark and its own muted type. -->
-      <div class="standing-container">
-        <button
-          class="standing awaiting"
-          class:sm={size === 'sm'}
-          disabled={joining}
-          use:ltMenu={{ list: menuEl }}
-        >
-          <span>Membership requested</span>
-          <span class="standing-mark" aria-hidden="true"><CaretDown size={11} weight="bold" /></span>
-        </button>
-        <div class="lt-popover lt-menu standing-menu" bind:this={menuEl}>
-          <button class="lt-menu-item" onclick={handleWithdraw} disabled={joining}>Withdraw request</button>
-        </div>
-      </div>
-    {:else if invitedHere}
+    {:else if !invitedHere && !hasMoved}
+      <button class="lt-btn lt-btn-primary {btnSize}" onclick={handleFollow} disabled={joining}>Follow</button>
+    {/if}
+
+    {#if invitedHere}
       <!-- Waiting on this person, not on an admin: both answers in the
-           open, where Follow would otherwise be. -->
+           open, where Follow would otherwise be, or beside Following for a
+           follower, whose follow the answer does not touch. -->
       <div class="invited-row">
         <!-- Says who asked (F-044): "invited" with nobody behind it left
              the person guessing which admin, or whether anyone had. -->
@@ -300,8 +301,29 @@
         <button class="lt-btn lt-btn-primary {btnSize}" onclick={handleAccept} disabled={joining}>Accept</button>
         <button class="lt-btn lt-btn-secondary {btnSize}" onclick={handleDecline} disabled={joining}>Decline</button>
       </div>
-    {:else if !hasMoved}
-      <button class="lt-btn lt-btn-primary {btnSize}" onclick={handleFollow} disabled={joining}>Follow</button>
+    {/if}
+
+    {#if awaiting}
+      <!-- Same shape as a standing control, and for the same reason: what
+           undoes this is one deliberate step behind a menu, not a button
+           sitting next to the thing it undoes. It is not standing, so it
+           wears no role mark and its own muted type. It has its own menu
+           element, because a follower who asked has the standing menu
+           right beside it. -->
+      <div class="standing-container">
+        <button
+          class="standing awaiting"
+          class:sm={size === 'sm'}
+          disabled={joining}
+          use:ltMenu={{ list: requestMenuEl }}
+        >
+          <span>Membership requested</span>
+          <span class="standing-mark" aria-hidden="true"><CaretDown size={11} weight="bold" /></span>
+        </button>
+        <div class="lt-popover lt-menu standing-menu" bind:this={requestMenuEl}>
+          <button class="lt-menu-item" onclick={handleWithdraw} disabled={joining}>Withdraw request</button>
+        </div>
+      </div>
     {/if}
 
     {#if canBecomeMember}
