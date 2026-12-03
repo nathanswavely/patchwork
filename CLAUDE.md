@@ -248,8 +248,8 @@ tag outright through `POST /admin/tags`. In Patch Settings a suggestion is
 sent the moment it is made, not with Save tags. It used to wait for that
 save, so a suggestion nobody saved never reached the queue, though its chip
 looked like it had. The field appears only where the caller sends what is
-typed (`onSuggest` or `deferSuggestions`), so the listing-submission pages,
-which never suggest, do not show it.
+typed (`onSuggest` or `deferSuggestions`) or to an instance admin, so the
+listing-submission pages, which never suggest, show it to nobody else.
 
 ### Inferred Threads & Placement Affinity
 

@@ -4,6 +4,7 @@
   import { navigate } from '../stores/router.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
   import { loadMemberships } from '../stores/memberships.svelte.js';
+  import { isAdmin as isInstanceAdmin } from '../stores/auth.svelte.js';
   import { getSubmissionsEnabled, getAiDisclosure, getInstanceTimezone } from '../stores/quilt.svelte.js';
   import { isPlaceZone } from '../lib/datetime.js';
   import AIUseQuestion from '../components/AIUseQuestion.svelte';
@@ -648,8 +649,11 @@
           <p class="lt-hint field-hint">
             What kind of patch is this? Tags help people find you, and new
             patches are placed near others with the same tags on the quilt.
-            The first tag decides your default motif. Missing a word? Suggest
-            it, and an admin decides whether it joins the quilt's tags.
+            The first tag decides your default motif.
+            {#if !isInstanceAdmin()}
+              Missing a word? Suggest it, and an admin decides whether it
+              joins the quilt's tags.
+            {/if}
           </p>
           <TagPicker bind:selected={tags} bind:suggested={suggestTags} deferSuggestions disabled={submitting} />
         </div>
