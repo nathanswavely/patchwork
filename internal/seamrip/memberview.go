@@ -157,7 +157,7 @@ const sqlVisibleProposals = `SELECT vp.id FROM proposals vp
 const sqlVisibleSources = `SELECT vs.id FROM event_sources vs
 	WHERE vs.aggregator_id IS NULL AND vs.node_id IN (` + sqlAdminNodes + `)`
 
-// sqlLinkSide: this viewer speaks for one side of an event link — an
+// sqlLinkSide: this viewer speaks for one side of an event link: an
 // active admin of the event's own patch or of the patch it is linked to.
 // The membership half of the handler's userSpeaksForNode; the instance-wide
 // halves (an instance admin, a trusted contributor on an unclaimed patch)
