@@ -168,6 +168,7 @@ func applyZoneChange(db *database.DB, plan *zoneChange) error {
 	if err != nil {
 		return err
 	}
+	movedSeries := map[string]bool{}
 	for _, e := range plan.affected {
 		starts, ok := reanchorInstant(e.StartsAt, fromLoc, toLoc)
 		if !ok {
@@ -191,8 +192,38 @@ func applyZoneChange(db *database.DB, plan *zoneChange) error {
 			return err
 		}
 		plan.EventsMoved++
+		// A moved date of a repeating event takes its rule with it. The
+		// series holds its first start as an instant too, and the dates
+		// it has yet to produce are read off that instant in the patch's
+		// zone — so leaving it behind would have next month's rehearsals
+		// keep the old clock while this month's kept the new one.
+		if err := reanchorSeriesOf(db, e.ID, fromLoc, toLoc, movedSeries); err != nil {
+			return err
+		}
 	}
 	return nil
+}
+
+// reanchorSeriesOf re-anchors the series an event belongs to, once, if
+// that series inherits its zone.
+func reanchorSeriesOf(db *database.DB, eventID string, from, to *time.Location, done map[string]bool) error {
+	var seriesID, startsAt string
+	err := db.QueryRow(
+		`SELECT s.id, s.starts_at FROM event_series s JOIN events e ON e.series_id = s.id
+		 WHERE e.id = ? AND (s.timezone IS NULL OR s.timezone = '')`, eventID,
+	).Scan(&seriesID, &startsAt)
+	if err != nil || done[seriesID] {
+		return nil
+	}
+	done[seriesID] = true
+	moved, ok := reanchorInstant(startsAt, from, to)
+	if !ok {
+		return nil
+	}
+	_, err = db.Exec(
+		`UPDATE event_series SET starts_at = ?,
+		 updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`, moved, seriesID)
+	return err
 }
 
 // zoneReadingChanges reports whether an instant renders as a different

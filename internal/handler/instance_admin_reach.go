@@ -87,6 +87,11 @@ var instanceAdminReach = map[string]struct {
 	"aggregators.go:DecideAggregatorHold": {reachNone, 1, false,
 		"Deciding a hold on a claimed patch's feed is that patch's call."},
 
+	"event_series.go:seriesEditable": {reachCustodyUnclaimed, 1, true,
+		"Who may stand, change or end a repeating event's rule. Written after ADR 115 and to it: the " +
+			"comparison sits inside the `unclaimed` branch alone, so an instance admin holding no role " +
+			"on a patch with admins of its own reaches no series there."},
+
 	"comments.go:CreateComment": {reachSpeech, 2, true,
 		"Commenting on a proposal and the follower-permission gate around it. Kept: speech, not authority."},
 

@@ -4176,6 +4176,13 @@
           "quote": null
         },
         {
+          "file": "internal/handler/event_series.go",
+          "line": 315,
+          "kind": "go-error-body",
+          "raw": "invalid request body",
+          "quote": null
+        },
+        {
           "file": "internal/handler/event_sources.go",
           "line": 460,
           "kind": "go-error-body",
@@ -4198,14 +4205,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 511,
+          "line": 514,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 734,
+          "line": 775,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -4853,7 +4860,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 561,
+          "line": 564,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -5405,7 +5412,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 843,
+          "line": 884,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -5907,14 +5914,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 728,
+          "line": 769,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 922,
+          "line": 973,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -6300,7 +6307,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 623,
+          "line": 663,
           "kind": "go-error-body",
           "raw": "failed to create event",
           "quote": null
@@ -7004,14 +7011,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 376,
+          "line": 371,
           "kind": "go-error-body",
           "raw": "event id required",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 901,
+          "line": 952,
           "kind": "go-error-body",
           "raw": "event id required",
           "quote": null
@@ -7064,42 +7071,42 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 407,
+          "line": 405,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 421,
+          "line": 419,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 434,
+          "line": 432,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 689,
+          "line": 730,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 914,
+          "line": 965,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 945,
+          "line": 1005,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -10259,6 +10266,88 @@
       ]
     },
     {
+      "id": "0fda1889b9a1",
+      "text": "repeating event not found",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "internal/handler/event_series.go",
+          "line": 285,
+          "kind": "go-error-body",
+          "raw": "repeating event not found",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "511689c3b158",
+      "text": "failed to update repeating event",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "internal/handler/event_series.go",
+          "line": 430,
+          "kind": "go-error-body",
+          "raw": "failed to update repeating event",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/event_series.go",
+          "line": 443,
+          "kind": "go-error-body",
+          "raw": "failed to update repeating event",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/event_series.go",
+          "line": 454,
+          "kind": "go-error-body",
+          "raw": "failed to update repeating event",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "093497c5cc6f",
+      "text": "failed to end repeating event",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "internal/handler/event_series.go",
+          "line": 478,
+          "kind": "go-error-body",
+          "raw": "failed to end repeating event",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/event_series.go",
+          "line": 495,
+          "kind": "go-error-body",
+          "raw": "failed to end repeating event",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/event_series.go",
+          "line": 514,
+          "kind": "go-error-body",
+          "raw": "failed to end repeating event",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "c01fe41ea0d4",
       "text": "failed to list event sources",
       "words": 5,
@@ -10713,7 +10802,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 330,
+          "line": 325,
           "kind": "go-error-body",
           "raw": "failed to list events",
           "quote": null
@@ -10731,7 +10820,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 543,
+          "line": 546,
           "kind": "go-error-body",
           "raw": "node_id, title, and starts_at are required",
           "quote": null
@@ -10749,7 +10838,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 595,
+          "line": 598,
           "kind": "go-error-body",
           "raw": "community submissions are disabled on this instance",
           "quote": null
@@ -10774,7 +10863,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 599,
+          "line": 602,
           "kind": "go-error-body",
           "raw": "this patch does not accept event suggestions",
           "quote": null
@@ -10792,7 +10881,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 697,
+          "line": 738,
           "kind": "go-error-body",
           "raw": "this event comes from an event source. Edit it in the source calendar, or detach it first",
           "quote": null
@@ -10814,7 +10903,14 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 858,
+          "line": 899,
+          "kind": "go-error-body",
+          "raw": "failed to update event",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/events.go",
+          "line": 908,
           "kind": "go-error-body",
           "raw": "failed to update event",
           "quote": null
@@ -10832,14 +10928,21 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 933,
+          "line": 984,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 940,
+          "line": 993,
+          "kind": "go-error-body",
+          "raw": "failed to delete event",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/events.go",
+          "line": 1000,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
@@ -15877,7 +15980,7 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 351,
+          "line": 362,
           "kind": "go-error-body",
           "raw": "you have downloaded your data several times just now — try again in a few minutes",
           "quote": null
@@ -15895,14 +15998,14 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 365,
+          "line": 376,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
         },
         {
           "file": "internal/handler/personal_export.go",
-          "line": 377,
+          "line": 388,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
@@ -22135,7 +22238,7 @@
         },
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 87,
+          "line": 121,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -22143,7 +22246,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 396,
+          "line": 466,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -22151,7 +22254,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 460,
+          "line": 550,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -23214,7 +23317,15 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 449,
+          "line": 524,
+          "kind": "js-string",
+          "raw": "PATCH",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 539,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23993,7 +24104,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 619,
+          "line": 726,
           "kind": "markup",
           "raw": "Loading…",
           "quote": null
@@ -25082,7 +25193,15 @@
         },
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 100,
+          "line": 107,
+          "kind": "js-string",
+          "raw": "DELETE",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/pages/EventDetail.svelte",
+          "line": 134,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -26722,7 +26841,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 251,
+          "line": 302,
           "kind": "js-string",
           "raw": "Unclaimed patches",
           "quote": "'"
@@ -27127,7 +27246,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 633,
+          "line": 740,
           "kind": "attr:title",
           "raw": "Choose a different patch",
           "quote": "\""
@@ -27159,7 +27278,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 646,
+          "line": 753,
           "kind": "attr:placeholder",
           "raw": "Find a patch…",
           "quote": "\""
@@ -27219,7 +27338,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 526,
+          "line": 616,
           "kind": "markup",
           "raw": "Cancel",
           "quote": null
@@ -27283,7 +27402,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 317,
+          "line": 387,
           "kind": "js-string",
           "raw": "Members only",
           "quote": "'"
@@ -27572,7 +27691,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 577,
+          "line": 684,
           "kind": "markup",
           "raw": "New",
           "quote": null
@@ -29055,15 +29174,8 @@
           "quote": null
         },
         {
-          "file": "web/src/pages/EventDetail.svelte",
-          "line": 168,
-          "kind": "markup",
-          "raw": "Edit",
-          "quote": null
-        },
-        {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 574,
+          "line": 671,
           "kind": "markup",
           "raw": "Edit",
           "quote": null
@@ -30519,7 +30631,7 @@
         },
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 209,
+          "line": 259,
           "kind": "markup",
           "raw": "Community-submitted",
           "quote": null
@@ -34736,7 +34848,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 675,
+          "line": 782,
           "kind": "markup",
           "raw": "Follower Permissions",
           "quote": null
@@ -35609,7 +35721,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 498,
+          "line": 588,
           "kind": "attr:label",
           "raw": "Where",
           "quote": "\""
@@ -37913,6 +38025,14 @@
           "raw": "none",
           "quote": "'",
           "at": "value"
+        },
+        {
+          "file": "web/src/lib/repeat.js",
+          "line": 47,
+          "kind": "js-string",
+          "raw": "none",
+          "quote": "'",
+          "at": "id"
         }
       ]
     },
@@ -42735,6 +42855,80 @@
       ]
     },
     {
+      "id": "621d129ab80a",
+      "text": "Does not repeat",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/lib/repeat.js",
+          "line": 47,
+          "kind": "js-string",
+          "raw": "Does not repeat",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "8850eced986e",
+      "text": "weekly",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/lib/repeat.js",
+          "line": 50,
+          "kind": "js-string",
+          "raw": "weekly",
+          "quote": "'",
+          "at": "id"
+        }
+      ]
+    },
+    {
+      "id": "2975132481a7",
+      "text": "Weekly",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/lib/repeat.js",
+          "line": 50,
+          "kind": "js-string",
+          "raw": "Weekly",
+          "quote": "'",
+          "at": "label"
+        }
+      ]
+    },
+    {
+      "id": "0cecf7a6c187",
+      "text": "Repeats every day",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/lib/repeat.js",
+          "line": 121,
+          "kind": "js-string",
+          "raw": "Repeats every day",
+          "quote": "'"
+        }
+      ]
+    },
+    {
       "id": "a5431f4aefe2",
       "text": "Min Voting Tenure",
       "words": 3,
@@ -44367,7 +44561,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 471,
+          "line": 561,
           "kind": "js-string",
           "raw": "Something went wrong. Please try again.",
           "quote": "'"
@@ -47673,7 +47867,7 @@
         },
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 148,
+          "line": 182,
           "kind": "markup",
           "raw": "Awaiting review",
           "quote": null
@@ -50395,7 +50589,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 602,
+          "line": 709,
           "kind": "markup",
           "raw": "Description",
           "quote": null
@@ -50682,7 +50876,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 751,
+          "line": 919,
           "kind": "markup",
           "raw": "Timezone",
           "quote": null
@@ -53378,7 +53572,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 408,
+          "line": 478,
           "kind": "js-string",
           "raw": "Title is required",
           "quote": "'"
@@ -55561,17 +55755,53 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 49,
+          "line": 50,
           "kind": "js-string",
           "raw": "Event not found",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 137,
+          "line": 171,
           "kind": "markup",
           "raw": "Event not found",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e7234c799a2d",
+      "text": "Stopped repeating. 1 upcoming date was removed.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventDetail.svelte",
+          "line": 110,
+          "kind": "js-string",
+          "raw": "Stopped repeating. 1 upcoming date was removed.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "e9f14ab4b76c",
+      "text": "Failed to end the repeating event",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventDetail.svelte",
+          "line": 115,
+          "kind": "js-string",
+          "raw": "Failed to end the repeating event",
+          "quote": "'"
         }
       ]
     },
@@ -55586,7 +55816,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 88,
+          "line": 122,
           "kind": "js-string",
           "raw": "Detached. This is an ordinary event now.",
           "quote": "'"
@@ -55604,7 +55834,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 91,
+          "line": 125,
           "kind": "js-string",
           "raw": "Failed to detach event",
           "quote": "'"
@@ -55622,7 +55852,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 101,
+          "line": 135,
           "kind": "js-string",
           "raw": "Submission withdrawn",
           "quote": "'"
@@ -55640,7 +55870,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 101,
+          "line": 135,
           "kind": "js-string",
           "raw": "Event deleted",
           "quote": "'"
@@ -55658,7 +55888,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 104,
+          "line": 138,
           "kind": "js-string",
           "raw": "Failed to delete event",
           "quote": "'"
@@ -55676,7 +55906,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 125,
+          "line": 159,
           "kind": "js-string",
           "raw": "The organizer says this repeats daily",
           "quote": "'"
@@ -55694,7 +55924,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 126,
+          "line": 160,
           "kind": "js-string",
           "raw": "The organizer says this repeats weekly",
           "quote": "'"
@@ -55712,7 +55942,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 127,
+          "line": 161,
           "kind": "js-string",
           "raw": "The organizer says this repeats every two weeks",
           "quote": "'"
@@ -55730,7 +55960,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 128,
+          "line": 162,
           "kind": "js-string",
           "raw": "The organizer says this repeats monthly",
           "quote": "'"
@@ -55748,7 +55978,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 134,
+          "line": 168,
           "kind": "markup",
           "raw": "Loading event...",
           "quote": null
@@ -55766,10 +55996,53 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 150,
+          "line": 184,
           "kind": "markup",
           "raw": "The {event.node_status === 'unclaimed' ? 'quilt admins' : 'patch admins'}\n          will look at this event before it appears on the calendar. Only you\n          and the reviewers can see it for now.",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "76c5facfedae",
+      "text": "Edit every date",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventDetail.svelte",
+          "line": 212,
+          "kind": "markup",
+          "raw": "Edit every date",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 664,
+          "kind": "markup",
+          "raw": "Edit every date",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a146ef3b1a06",
+      "text": "Stop repeating",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventDetail.svelte",
+          "line": 215,
+          "kind": "attr:label",
+          "raw": "Stop repeating",
+          "quote": "\""
         }
       ]
     },
@@ -55784,7 +56057,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 173,
+          "line": 223,
           "kind": "attr:label",
           "raw": "Detach",
           "quote": "\""
@@ -55802,7 +56075,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 190,
+          "line": 240,
           "kind": "markup",
           "raw": "This event comes from one of",
           "quote": null
@@ -55820,7 +56093,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 195,
+          "line": 245,
           "kind": "markup",
           "raw": "this patch's event sources",
           "quote": null
@@ -55838,7 +56111,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 196,
+          "line": 246,
           "kind": "markup",
           "raw": "and updates with it. To change it, edit the source calendar, or\n        detach it to make it an ordinary event.",
           "quote": null
@@ -55856,7 +56129,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 242,
+          "line": 298,
           "kind": "markup",
           "raw": "Tickets &amp; details on {eventLinkHost}",
           "quote": null
@@ -55874,7 +56147,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 275,
+          "line": 331,
           "kind": "markup",
           "raw": "Add to calendar",
           "quote": null
@@ -55892,7 +56165,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 168,
+          "line": 219,
           "kind": "js-string",
           "raw": "Failed to load event",
           "quote": "'"
@@ -55910,7 +56183,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 191,
+          "line": 242,
           "kind": "js-string",
           "raw": "Failed to load patch",
           "quote": "'"
@@ -55928,7 +56201,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 206,
+          "line": 257,
           "kind": "js-string",
           "raw": "admin,member",
           "quote": "'",
@@ -55947,7 +56220,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 401,
+          "line": 471,
           "kind": "js-string",
           "raw": "Failed to send that request",
           "quote": "'"
@@ -55965,7 +56238,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 409,
+          "line": 479,
           "kind": "js-string",
           "raw": "Please select a patch",
           "quote": "'"
@@ -55983,9 +56256,63 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 410,
+          "line": 480,
           "kind": "js-string",
           "raw": "Start date/time is required",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "5541b6ff17ff",
+      "text": "Choose how this event repeats, or use Stop repeating on the event page.",
+      "words": 13,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 481,
+          "kind": "js-string",
+          "raw": "Choose how this event repeats, or use Stop repeating on the event page.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "aeab0320bd8d",
+      "text": "A repeating event has to end after it starts.",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 482,
+          "kind": "js-string",
+          "raw": "A repeating event has to end after it starts.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "40365a7dfbc0",
+      "text": "The last date cannot be before the first.",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 483,
+          "kind": "js-string",
+          "raw": "The last date cannot be before the first.",
           "quote": "'"
         }
       ]
@@ -56001,9 +56328,27 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 412,
+          "line": 485,
           "kind": "js-string",
           "raw": "Timezone must name a place, like America/New_York. A fixed-offset name like EST is an hour wrong for half the year.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "fe9a8a5b029f",
+      "text": "Every upcoming date updated",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 536,
+          "kind": "js-string",
+          "raw": "Every upcoming date updated",
           "quote": "'"
         }
       ]
@@ -56019,21 +56364,21 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 454,
-          "kind": "js-string",
-          "raw": "Submitted for review",
-          "quote": "'"
-        },
-        {
-          "file": "web/src/pages/EventForm.svelte",
-          "line": 463,
-          "kind": "js-string",
-          "raw": "Submitted for review",
-          "quote": "'"
-        },
-        {
-          "file": "web/src/pages/EventForm.svelte",
           "line": 544,
+          "kind": "js-string",
+          "raw": "Submitted for review",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 553,
+          "kind": "js-string",
+          "raw": "Submitted for review",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 634,
           "kind": "markup",
           "raw": "Submitted for review",
           "quote": null
@@ -56051,9 +56396,27 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 456,
+          "line": 546,
           "kind": "js-string",
           "raw": "Event updated",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "a394406a8907",
+      "text": "Repeating event created",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 555,
+          "kind": "js-string",
+          "raw": "Repeating event created",
           "quote": "'"
         }
       ]
@@ -56069,7 +56432,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 465,
+          "line": 555,
           "kind": "js-string",
           "raw": "Event created",
           "quote": "'"
@@ -56087,7 +56450,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 470,
+          "line": 560,
           "kind": "js-string",
           "raw": "Failed to update event",
           "quote": "'"
@@ -56105,7 +56468,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 470,
+          "line": 560,
           "kind": "js-string",
           "raw": "Failed to create event",
           "quote": "'"
@@ -56123,7 +56486,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 489,
+          "line": 579,
           "kind": "markup",
           "raw": "Your request to be a trusted contributor is waiting for an admin.",
           "quote": null
@@ -56141,7 +56504,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 491,
+          "line": 581,
           "kind": "markup",
           "raw": "Your last request was declined. You can ask again on {formatDay(trustCanAskAgainAt)}.",
           "quote": null
@@ -56159,7 +56522,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 501,
+          "line": 591,
           "kind": "markup",
           "raw": "Why (optional)",
           "quote": null
@@ -56177,7 +56540,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 506,
+          "line": 596,
           "kind": "attr:placeholder",
           "raw": "I book shows at three venues here.",
           "quote": "\""
@@ -56195,7 +56558,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 531,
+          "line": 621,
           "kind": "markup",
           "raw": "An instance admin reviews events on unclaimed patches. Add them often?",
           "quote": null
@@ -56213,7 +56576,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 532,
+          "line": 622,
           "kind": "markup",
           "raw": "Ask to be a trusted contributor.",
           "quote": null
@@ -56231,9 +56594,27 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 546,
+          "line": 636,
           "kind": "markup",
           "raw": "The {pendingReviewers} will look at it. Your event will appear on\n            the calendar once it's approved.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "86e35a4e89bd",
+      "text": "Changes here apply to every upcoming date of this repeating event. Dates that already happened, and any date that was edited on its own, stay as they are.",
+      "words": 28,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 666,
+          "kind": "markup",
+          "raw": "Changes here apply to every upcoming date of this repeating event.\n          Dates that already happened, and any date that was edited on its\n          own, stay as they are.",
           "quote": null
         }
       ]
@@ -56249,9 +56630,27 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 575,
+          "line": 672,
           "kind": "markup",
           "raw": "Update your event details.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "9d61b9348a3b",
+      "text": "This is one date of a repeating event. Saving here changes this date only, and it will no longer change with the others.",
+      "words": 23,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 675,
+          "kind": "markup",
+          "raw": "This is one date of a repeating event. Saving here changes this\n            date only, and it will no longer change with the others.",
           "quote": null
         }
       ]
@@ -56267,7 +56666,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 578,
+          "line": 685,
           "kind": "markup",
           "raw": "Loading patch...",
           "quote": null
@@ -56285,7 +56684,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 580,
+          "line": 687,
           "kind": "markup",
           "raw": "Suggest an",
           "quote": null
@@ -56303,7 +56702,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 582,
+          "line": 689,
           "kind": "markup",
           "raw": "Suggest an event{hostingPatch ? ` for ${hostingPatch.name}` : ''}. It will be reviewed before it appears.",
           "quote": null
@@ -56321,14 +56720,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 586,
+          "line": 693,
           "kind": "markup",
           "raw": "Create",
           "quote": null
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 591,
+          "line": 698,
           "kind": "markup",
           "raw": "Create",
           "quote": null
@@ -56346,7 +56745,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 588,
+          "line": 695,
           "kind": "markup",
           "raw": "Add an event for {hostingPatch?.name || 'this patch'}. It appears as soon as you save it.",
           "quote": null
@@ -56364,7 +56763,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 592,
+          "line": 699,
           "kind": "markup",
           "raw": "Schedule a new event for your community.",
           "quote": null
@@ -56382,7 +56781,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 597,
+          "line": 704,
           "kind": "markup",
           "raw": "Title",
           "quote": null
@@ -56435,7 +56834,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 613,
+          "line": 720,
           "kind": "markup",
           "raw": "Hosting Patch",
           "quote": null
@@ -56453,7 +56852,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 653,
+          "line": 760,
           "kind": "markup",
           "raw": "You aren't a member of this patch, so the {reviewers} will look\n              at your event before it appears.",
           "quote": null
@@ -56471,7 +56870,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 662,
+          "line": 769,
           "kind": "markup",
           "raw": "Who can see this",
           "quote": null
@@ -56489,7 +56888,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 670,
+          "line": 777,
           "kind": "markup",
           "raw": "Followers can't see this patch's non-public events. That is set\n                at the patch level, under",
           "quote": null
@@ -56507,7 +56906,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 682,
+          "line": 789,
           "kind": "markup",
           "raw": "Location",
           "quote": null
@@ -56539,7 +56938,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 683,
+          "line": 790,
           "kind": "attr:placeholder",
           "raw": "Where is this happening?",
           "quote": "\""
@@ -56557,7 +56956,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 690,
+          "line": 797,
           "kind": "markup",
           "raw": "Event page",
           "quote": null
@@ -56575,14 +56974,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 691,
+          "line": 798,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 700,
+          "line": 807,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
@@ -56663,7 +57062,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 693,
+          "line": 800,
           "kind": "markup",
           "raw": "Where to buy tickets or read more, if this event has a page\n            somewhere else.",
           "quote": null
@@ -56681,7 +57080,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 699,
+          "line": 806,
           "kind": "markup",
           "raw": "Image address",
           "quote": null
@@ -56713,7 +57112,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 702,
+          "line": 809,
           "kind": "markup",
           "raw": "Link a flyer or photo you already have online. Patchwork points at\n            it and never keeps a copy.",
           "quote": null
@@ -56738,7 +57137,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 712,
+          "line": 819,
           "kind": "markup",
           "raw": "Describe the image",
           "quote": null
@@ -56777,7 +57176,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 713,
+          "line": 820,
           "kind": "attr:placeholder",
           "raw": "Flyer for the March show",
           "quote": "\""
@@ -56795,7 +57194,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 715,
+          "line": 822,
           "kind": "markup",
           "raw": "Read aloud by screen readers, and shown if the image stops\n              loading.",
           "quote": null
@@ -56813,7 +57212,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 728,
+          "line": 835,
           "kind": "markup",
           "raw": "Starts At",
           "quote": null
@@ -56831,9 +57230,99 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 732,
+          "line": 839,
           "kind": "markup",
           "raw": "Ends At",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "92ee0233f013",
+      "text": "Repeats",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 846,
+          "kind": "markup",
+          "raw": "Repeats",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "790a30d091ae",
+      "text": "Pick a start date to choose how this repeats.",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 855,
+          "kind": "markup",
+          "raw": "Pick a start date to choose how this repeats.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "9b8617fdfbba",
+      "text": "Every",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 862,
+          "kind": "markup",
+          "raw": "Every",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "67c5a381ba8b",
+      "text": "Last date",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 870,
+          "kind": "markup",
+          "raw": "Last date",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "44a71199edd2",
+      "text": "Each date is added to the calendar as its own event, about three months ahead, and more are added as time passes. Leave the last date empty to keep going until you end it.",
+      "words": 34,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 898,
+          "kind": "markup",
+          "raw": "Each date is added to the calendar as its own event, about three\n              months ahead, and more are added as time passes. Leave the last\n              date empty to keep going until you end it.",
           "quote": null
         }
       ]
@@ -56849,7 +57338,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 745,
+          "line": 913,
           "kind": "markup",
           "raw": "Times are in {timezone.replace(/_/g, ' ')}{zoneOverridden ? '' : \", this patch's timezone\"}.",
           "quote": null
@@ -56867,7 +57356,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 761,
+          "line": 929,
           "kind": "markup",
           "raw": "An IANA name. Clear it to go back to\n              {patchTimezone ? patchTimezone.replace(/_/g, ' ') : \"the patch's timezone\"}.",
           "quote": null
@@ -56885,7 +57374,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 764,
+          "line": 932,
           "kind": "markup",
           "raw": "Not a place this quilt keeps time in. Try America/New_York.",
           "quote": null
@@ -74244,24 +74733,6 @@
           "line": 516,
           "kind": "markup",
           "raw": "Daily",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "2975132481a7",
-      "text": "Weekly",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/EventForm.svelte",
-          "line": 517,
-          "kind": "markup",
-          "raw": "Weekly",
           "quote": null
         }
       ]

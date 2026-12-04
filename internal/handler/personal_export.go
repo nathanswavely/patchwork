@@ -196,6 +196,17 @@ func personalExportSections() []personalExportSection {
 				WHERE e.created_by = ? ORDER BY e.starts_at`,
 		},
 		{
+			// The repeating events this person set up: the rule and what
+			// every date says. The dates themselves are in events_created.
+			Key: "event_series_created", Args: 1,
+			Query: `SELECT s.id, s.node_id, n.slug AS node_slug, s.rule, s.starts_at,
+				s.duration_seconds, s.timezone, s.title, s.description, s.location,
+				s.visibility, s.event_url, s.image_url, s.image_alt, s.ai_use, s.image_ai,
+				s.created_at, s.updated_at
+				FROM event_series s JOIN nodes n ON n.id = s.node_id
+				WHERE s.created_by = ? ORDER BY s.created_at`,
+		},
+		{
 			// Links they asked for between an event and another patch
 			// (docs/adr/032), confirmed or not: the request was theirs.
 			Key: "event_links_requested", Args: 1,

@@ -477,6 +477,10 @@ func (f *routeFixture) seed(t *testing.T) {
 	event := id("events")
 	f.exec(t, `INSERT INTO events (id, node_id, created_by, title, starts_at) VALUES (?, ?, ?, 'An event', ?)`,
 		event, node, owner, soon)
+	// A repeating event on the patch, so the three series routes find a
+	// rule and get as far as asking who is speaking.
+	f.exec(t, `INSERT INTO event_series (id, node_id, created_by, rule, starts_at, title) VALUES (?, ?, ?, '{"freq":"weekly","interval":1,"weekdays":["mo","tu","we","th","fr","sa","su"]}', ?, 'A weekly thing')`,
+		id("event-series"), node, owner, soon)
 	mention := auth.NewUUIDv7()
 	f.exec(t, `INSERT INTO event_mentions (id, event_id, host, slug, name) VALUES (?, ?, 'other.example', 'their-patch', 'Their Patch')`,
 		mention, event)

@@ -157,6 +157,14 @@ const sqlVisibleProposals = `SELECT vp.id FROM proposals vp
 const sqlVisibleSources = `SELECT vs.id FROM event_sources vs
 	WHERE vs.aggregator_id IS NULL AND vs.node_id IN (` + sqlAdminNodes + `)`
 
+// sqlVisibleSeries: the repeating events this viewer may carry. A series
+// holds a template for dates that do not exist yet, at whatever tier the
+// patch gave it, so it is read by the people who could edit it — the
+// patch's admins — and the dates already on the calendar travel on their
+// own under the events rule.
+const sqlVisibleSeries = `SELECT vr.id FROM event_series vr
+	WHERE vr.node_id IN (` + sqlAdminNodes + `)`
+
 // sqlVisibleDocs: the charters this viewer may read (docs/adr/036).
 const sqlVisibleDocs = `SELECT vd.id FROM governance_docs vd
 	WHERE vd.node_id IN (` + sqlVisibleNodes + `)
@@ -338,10 +346,24 @@ func memberViews() map[string]MemberView {
 			Rule:  "the skip list of a feed that travelled.",
 			Where: "source_id IN (" + sqlVisibleSources + ")",
 		},
+		"event_series": {
+			Rule:  "only on a patch the viewer administers: a rule is a template for dates not yet on the calendar, at a tier the patch chose, and the dates that exist travel as events.",
+			Where: "id IN (" + sqlVisibleSeries + ")",
+		},
+		"event_series_skips": {
+			Rule:  "the skipped dates of a series that travelled.",
+			Where: "series_id IN (" + sqlVisibleSeries + ")",
+		},
 		"events": {
 			Rule:  "on a patch that travelled: public events, plus members-only ones where the viewer is a member or admin of the event's own patch, plus followers ones where they follow it and its Follower Permissions still grant events.",
 			Where: "id IN (" + sqlVisibleEvents + ")",
 			Cols: map[string]string{
+				// A date whose rule stayed behind arrives as an ordinary
+				// event. Left pointing at a series the archive does not
+				// carry, the import would mint an id for nothing and the
+				// row would fail its foreign key.
+				"series_id":         "CASE WHEN series_id IN (" + sqlVisibleSeries + ") THEN series_id ELSE NULL END",
+				"series_occurrence": "CASE WHEN series_id IN (" + sqlVisibleSeries + ") THEN series_occurrence ELSE '' END",
 				// Provenance points at a feed row, and most viewers carry
 				// no feeds. Blanked rather than dropped: the event is the
 				// community's, the feed it came through is the admin's.

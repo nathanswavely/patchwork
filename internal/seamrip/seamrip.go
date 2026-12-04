@@ -395,12 +395,40 @@ func Tables() []Table {
 				c("created_at")),
 		},
 		{
+			// A repeating event's rule (docs/adr/2026-12-04-a-repeating-
+			// event-is-a-rule-that-makes-real-events.md). Ahead of events,
+			// which point at it. It travels for the reason seats do: the
+			// dates past the horizon exist nowhere but in this row, so a
+			// fork that left it behind would keep ninety days of a weekly
+			// rehearsal and then quietly stop having one.
+			File: "event_series.json",
+			Name: "event_series",
+			Query: `SELECT id, node_id, created_by, rule, starts_at, duration_seconds,
+				timezone, title, description, location, visibility, image_url, image_alt,
+				event_url, ai_use, image_ai, created_at, updated_at FROM event_series`,
+			Columns: cols(id("id"), id("node_id"), id("created_by"), c("rule"),
+				c("starts_at"), c("duration_seconds"), c("timezone"), c("title"),
+				c("description"), c("location"), c("visibility"), c("image_url"),
+				c("image_alt"), c("event_url"), c("ai_use"), c("image_ai"),
+				c("created_at"), c("updated_at")),
+		},
+		{
+			// The dates a series must not put back. Without it the fork's
+			// first hourly pass would re-create every date somebody
+			// deleted, and a second copy of every date somebody edited.
+			File:    "event_series_skips.json",
+			Name:    "event_series_skips",
+			Query:   `SELECT series_id, occurrence, created_at FROM event_series_skips`,
+			Columns: cols(id("series_id"), c("occurrence"), c("created_at")),
+		},
+		{
 			File: "events.json",
 			Name: "events",
 			Query: `SELECT id, node_id, created_by, title, description, location,
 				latitude, longitude, starts_at, ends_at, timezone, recurrence, visibility,
 				image_url, image_alt, event_url, ai_use, image_ai,
 				source_id, source_uid, source_occurrence,
+				series_id, series_occurrence,
 				created_at, updated_at FROM events
 				WHERE removed_at IS NULL AND status = 'active'`,
 			Columns: cols(id("id"), id("node_id"), id("created_by"), c("title"),
@@ -419,6 +447,10 @@ func Tables() []Table {
 				// patch's above.
 				def("ai_use", nil), def("image_ai", nil),
 				id("source_id"), c("source_uid"), def("source_occurrence", ""),
+				// Which series a date follows, and which of its dates it is.
+				// Both or neither: the pair is what stops the fork's first
+				// pass from adding a second row for a date it already has.
+				id("series_id"), def("series_occurrence", ""),
 				c("created_at"), c("updated_at")),
 		},
 		{

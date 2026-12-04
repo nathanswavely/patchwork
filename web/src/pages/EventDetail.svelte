@@ -11,6 +11,7 @@
   import MadeWithAI from '../components/MadeWithAI.svelte';
   import ReportButton from '../components/ReportButton.svelte';
   import { formatEventDateLong as formatDate, formatEventTime as formatTime } from '../lib/datetime.js';
+  import { describeRepeat } from '../lib/repeat.js';
 
   let { eventId = '' } = $props();
 
@@ -81,6 +82,39 @@
       )
     )
   );
+
+  // One date of a repeating event
+  // (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md).
+  // The rule is changed and ended by the people who could edit every one
+  // of its dates, which is the server's seriesEditable: an admin of the
+  // patch or the member who made it, and on an unclaimed patch an instance
+  // admin or the trusted contributor who made it. Narrower than canEdit on
+  // purpose: an instance admin holding no role on a patch with admins of
+  // its own edits a date, not the rule (docs/adr/115).
+  let repeatLine = $derived(
+    event?.repeat ? describeRepeat(event.repeat, event.starts_at, event.timezone) : ''
+  );
+  let canEditSeries = $derived.by(() => {
+    if (!event?.series_id || !getUser()) return false;
+    const mine = event.created_by === getUser().id;
+    if (event.node_status === 'unclaimed') return isAdmin() || (mine && event.viewer_trusted);
+    const role = getMembershipRoles().get(event.node_slug);
+    return role === 'admin' || (mine && role === 'member');
+  });
+
+  async function endSeries() {
+    try {
+      const res = await api(`event-series/${event.series_id}`, { method: 'DELETE' });
+      showToast(
+        res.removed === 1
+          ? 'Stopped repeating. 1 upcoming date was removed.'
+          : `Stopped repeating. ${res.removed} upcoming dates were removed.`
+      );
+      navigate(event.node_slug ? `/patches/${event.node_slug}/events` : '/events');
+    } catch (e) {
+      showToast(e.message || 'Failed to end the repeating event', 'error');
+    }
+  }
 
   async function detachEvent() {
     try {
@@ -165,8 +199,24 @@
               onclick={(e) => { e.preventDefault(); navigate(`/events/${event.id}/edit`); }}
             >
               <PencilSimple size={13} weight="duotone" />
-              Edit
+              {event.series_id ? 'Edit this date' : 'Edit'}
             </a>
+          {/if}
+          {#if canEditSeries}
+            <a
+              href="/events/{event.id}/edit?all=1"
+              class="lt-btn lt-btn-sm lt-btn-secondary edit-btn"
+              onclick={(e) => { e.preventDefault(); navigate(`/events/${event.id}/edit?all=1`); }}
+            >
+              <ArrowsClockwise size={13} weight="duotone" />
+              Edit every date
+            </a>
+            <ConfirmAction
+              label="Stop repeating"
+              confirmLabel="Yes, remove the upcoming dates"
+              variant="danger"
+              onConfirm={endSeries}
+            />
           {/if}
           {#if imported && canManage}
             <ConfirmAction
@@ -176,8 +226,8 @@
             />
           {/if}
           <ConfirmAction
-            label={event.status === 'pending_review' ? 'Withdraw' : 'Delete'}
-            confirmLabel={event.status === 'pending_review' ? 'Withdraw' : 'Delete'}
+            label={event.status === 'pending_review' ? 'Withdraw' : event.series_id ? 'Delete this date' : 'Delete'}
+            confirmLabel={event.status === 'pending_review' ? 'Withdraw' : event.series_id ? 'Delete this date' : 'Delete'}
             variant="danger"
             onConfirm={deleteEvent}
           />
@@ -223,6 +273,12 @@
         <div class="meta-row">
           <MapPin size={16} weight="duotone" />
           <span>{event.location}</span>
+        </div>
+      {/if}
+      {#if repeatLine}
+        <div class="meta-row">
+          <ArrowsClockwise size={16} weight="duotone" />
+          <span>{repeatLine}</span>
         </div>
       {/if}
       {#if event.recurrence && RECURRENCE_LABELS[event.recurrence]}

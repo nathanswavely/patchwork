@@ -13,6 +13,7 @@
   import { allMyMemberships } from '../lib/pages.js';
   import { getSubmissionsEnabled, getInstanceTimezone, getAiDisclosure } from '../stores/quilt.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
+  import { startParts, repeatChoices, buildRepeat, repeatState, WEEK_ORDER, DAY_SHORT, DAY_NAMES } from '../lib/repeat.js';
 
   let { eventId = '', nodeSlug = '' } = $props();
   let isEdit = $derived(!!eventId);
@@ -50,6 +51,38 @@
   // Public unless somebody says otherwise, which is what every event
   // created in the product was before the control existed.
   let visibility = $state('public');
+
+  // A repeating event
+  // (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md).
+  // Asked once, when the event is made. After that the rule has its own
+  // edit, reached from any of its dates as "Edit every date", which is
+  // this same form opened with ?all=1: `seriesId` is set and the save goes
+  // to the series instead of to the one date.
+  let seriesId = $state('');
+  let everyDate = $derived(getQuery().get('all') === '1');
+  // Set when the event being edited is one date of a series and this is
+  // NOT the every-date edit: the form says so, because saving takes the
+  // date out of the series.
+  let dateOfSeries = $state('');
+  let repeatChoice = $state('none');
+  let repeatInterval = $state(1);
+  let repeatDays = $state([]);
+  let repeatUntil = $state('');
+  let repeatParts = $derived(startParts(startsAt));
+  let repeatOptions = $derived(repeatChoices(repeatParts));
+  // A start moved off the last Tuesday can no longer be "the last
+  // Tuesday". Fall back to the plain monthly-by-weekday reading of the
+  // new date rather than keep a choice the menu no longer shows.
+  $effect(() => {
+    if (!repeatOptions.some((o) => o.id === repeatChoice)) {
+      repeatChoice = repeatChoice === 'monthly_last' || repeatChoice === 'monthly_weekday'
+        ? (repeatOptions.find((o) => o.id === 'monthly_weekday' || o.id === 'monthly_last')?.id || 'none')
+        : 'none';
+    }
+  });
+  function toggleRepeatDay(day) {
+    repeatDays = repeatDays.includes(day) ? repeatDays.filter((d) => d !== day) : [...repeatDays, day];
+  }
 
   // The patch this event is for: chosen in the picker, or fixed by the door
   // that was walked in through. { id, name, slug, status }.
@@ -126,7 +159,9 @@
 
   $effect(() => {
     if (isEdit) {
-      loadEvent();
+      // Read here so the form reloads when "Edit every date instead"
+      // changes only the query string.
+      loadEvent(everyDate);
     } else if (lockSlug) {
       loadLockedNode();
     } else {
@@ -135,10 +170,26 @@
     }
   });
 
-  async function loadEvent() {
+  async function loadEvent(wholeSeries) {
     loadingPatch = true;
+    seriesId = '';
+    dateOfSeries = '';
     try {
-      const event = await api(`events/${eventId}`);
+      let event = await api(`events/${eventId}`);
+      if (event.series_id && wholeSeries) {
+        // The every-date edit. The series answers in an event's shape,
+        // with the first date's times, so everything below reads it as is.
+        const series = await api(`event-series/${event.series_id}`);
+        seriesId = series.id;
+        const state = repeatState(series.repeat);
+        repeatChoice = state.choice;
+        repeatInterval = state.interval;
+        repeatDays = state.weekdays;
+        repeatUntil = state.until;
+        event = series;
+      } else {
+        dateOfSeries = event.series_id || '';
+      }
       title = event.title || '';
       description = event.description || '';
       nodeId = event.node_id || '';
@@ -300,6 +351,25 @@
   // the form does not offer a choice it cannot keep.
   let showTierControl = $derived(!!hostingPatch && !willReview);
 
+  // Who may make an event repeat, mirroring the server's seriesEditable:
+  // a member or admin of an active patch, and on an unclaimed one whoever
+  // the trusted-contributor grant reaches, or an instance admin. Narrower
+  // than who posts directly: an instance admin with no role on a patch
+  // that has its own admins can add a date to its calendar but not stand
+  // a rule on it (docs/adr/115). A suggestion is one date.
+  let canRepeat = $derived.by(() => {
+    if (!hostingPatch) return false;
+    if (hostingPatch.status === 'unclaimed') return isAdmin() || hostingViewerTrusted;
+    const role = activeRoles.get(hostingPatch.slug);
+    return role === 'member' || role === 'admin';
+  });
+  let showRepeat = $derived(!!seriesId || (!isEdit && canRepeat));
+  let repeatRule = $derived(
+    showRepeat
+      ? buildRepeat({ choice: repeatChoice, interval: repeatInterval, weekdays: repeatDays, until: repeatUntil }, repeatParts)
+      : null
+  );
+
   // What the patch allows. Where Follower Permissions has events switched
   // off, the followers tier is not offered — it would be read down to
   // members-only on every read path, and a control that promises otherwise
@@ -408,6 +478,9 @@
     if (!title.trim()) return 'Title is required';
     if (!nodeId) return 'Please select a patch';
     if (!startsAt) return 'Start date/time is required';
+    if (seriesId && !repeatRule) return 'Choose how this event repeats, or use Stop repeating on the event page.';
+    if (repeatRule && endsAt && endsAt <= startsAt) return 'A repeating event has to end after it starts.';
+    if (repeatRule?.until && repeatRule.until < startsAt.slice(0, 10)) return 'The last date cannot be before the first.';
     if (timezone && !isValidZone(timezone))
       return 'Timezone must name a place, like America/New_York. A fixed-offset name like EST is an hour wrong for half the year.';
     if (!imported) {
@@ -445,7 +518,24 @@
         // No image, no answer about one: a removed image takes its answer with it.
         image_ai: imported ? undefined : aiField(getAiDisclosure(), imageUrl.trim() ? imageAi : null),
       };
-      if (isEdit) {
+      if (seriesId) {
+        // The series holds its own zone, and "" hands it back to the patch.
+        const result = await api(`event-series/${seriesId}`, {
+          method: 'PATCH',
+          // Stated in full: a field left out is a field kept, and this
+          // form has no other way to empty a description or an end time.
+          body: {
+            ...body,
+            description: description.trim(),
+            location: location.trim(),
+            timezone: body.timezone || '',
+            ends_at: body.ends_at || '',
+            repeat: repeatRule,
+          },
+        });
+        showToast('Every upcoming date updated', 'success');
+        navigate(result.next_event_id ? `/events/${result.next_event_id}` : `/patches/${hostingPatch.slug}/events`);
+      } else if (isEdit) {
         const result = await api(`events/${eventId}`, { method: 'PATCH', body });
         if (result?.status === 'pending_review') {
           // A non-trusted creator's edit on an unclaimed patch goes back
@@ -457,12 +547,12 @@
           navigate(`/events/${eventId}`);
         }
       } else {
-        const result = await api('events', { method: 'POST', body });
+        const result = await api('events', { method: 'POST', body: repeatRule ? { ...body, repeat: repeatRule } : body });
         if (result?.status === 'pending_review') {
           pendingReviewers = reviewers;
           showToast('Submitted for review', 'success');
         } else {
-          showToast('Event created', 'success');
+          showToast(repeatRule ? 'Repeating event created' : 'Event created', 'success');
           navigate(`/events/${result.id}`);
         }
       }
@@ -570,9 +660,26 @@
            said "will be reviewed" was reading somebody else's sentence.
            `willReview` is false until the locked patch has loaded, so the
            heading waits for it rather than flipping mid-load. -->
-      {#if isEdit}
+      {#if seriesId}
+        <h1>Edit every date</h1>
+        <p class="lt-muted" style="margin-bottom: 1.5rem;">
+          Changes here apply to every upcoming date of this repeating event.
+          Dates that already happened, and any date that was edited on its
+          own, stay as they are.
+        </p>
+      {:else if isEdit}
         <h1>Edit <VocabLabel term="event" /></h1>
         <p class="lt-muted" style="margin-bottom: 1.5rem;">Update your event details.</p>
+        {#if dateOfSeries}
+          <p class="series-note">
+            This is one date of a repeating event. Saving here changes this
+            date only, and it will no longer change with the others.
+            <a
+              href="/events/{eventId}/edit?all=1"
+              onclick={(e) => { e.preventDefault(); navigate(`/events/${eventId}/edit?all=1`, { force: true }); }}
+            >Edit every date instead</a>
+          </p>
+        {/if}
       {:else if lockSlug && !hostingPatch && !error}
         <h1>New <VocabLabel term="event" /></h1>
         <p class="lt-muted" style="margin-bottom: 1.5rem;">Loading patch...</p>
@@ -734,6 +841,67 @@
           </div>
         </div>
 
+        {#if showRepeat}
+          <div class="field">
+            <label class="lt-label" for="event-repeat">Repeats</label>
+            <select class="lt-field" id="event-repeat" bind:value={repeatChoice} disabled={submitting || !repeatParts}>
+              {#each repeatOptions as option (option.id)}
+                {#if option.id !== 'none' || !seriesId}
+                  <option value={option.id}>{option.label}</option>
+                {/if}
+              {/each}
+            </select>
+            {#if !repeatParts}
+              <p class="lt-hint image-hint">Pick a start date to choose how this repeats.</p>
+            {/if}
+          </div>
+
+          {#if repeatChoice !== 'none' && repeatParts}
+            <div class="lt-field-row">
+              <div class="field">
+                <label class="lt-label" for="event-repeat-interval">Every</label>
+                <select class="lt-field" id="event-repeat-interval" bind:value={repeatInterval} disabled={submitting}>
+                  {#each (repeatChoice === 'weekly' ? [1, 2, 3, 4] : [1, 2, 3, 4, 6, 12]) as n (n)}
+                    <option value={n}>{n === 1 ? (repeatChoice === 'weekly' ? 'Week' : 'Month') : `${n} ${repeatChoice === 'weekly' ? 'weeks' : 'months'}`}</option>
+                  {/each}
+                </select>
+              </div>
+              <div class="field">
+                <label class="lt-label" for="event-repeat-until">Last date</label>
+                <input class="lt-field" id="event-repeat-until" type="date" bind:value={repeatUntil} min={startsAt.slice(0, 10)} disabled={submitting} />
+              </div>
+            </div>
+
+            {#if repeatChoice === 'weekly'}
+              <fieldset class="repeat-days">
+                <legend class="lt-label">On</legend>
+                <div class="repeat-day-row">
+                  {#each WEEK_ORDER as day (day)}
+                    <!-- The day the event starts on is always one of its
+                         days, so that box is stated rather than offered. -->
+                    <label class="repeat-day">
+                      <input
+                        type="checkbox"
+                        checked={day === repeatParts.weekday || repeatDays.includes(day)}
+                        disabled={submitting || day === repeatParts.weekday}
+                        onchange={() => toggleRepeatDay(day)}
+                        aria-label={DAY_NAMES[day]}
+                      />
+                      <span>{DAY_SHORT[day]}</span>
+                    </label>
+                  {/each}
+                </div>
+              </fieldset>
+            {/if}
+
+            <p class="lt-hint image-hint">
+              Each date is added to the calendar as its own event, about three
+              months ahead, and more are added as time passes. Leave the last
+              date empty to keep going until you end it.
+            </p>
+          {/if}
+        {/if}
+
         <!--
           The zone the boxes above are written in. Said out loud only when
           the editor is somewhere else, because an organizer posting a show
@@ -777,7 +945,7 @@
 
         <div class="lt-actions field-actions">
           <button type="submit" class="lt-btn lt-btn-primary" disabled={submitting || !nodeId}>
-            {submitting ? 'Saving...' : isEdit ? 'Save Changes' : willReview ? 'Suggest Event' : 'Create Event'}
+            {submitting ? 'Saving...' : seriesId ? 'Save Every Date' : isEdit ? 'Save Changes' : willReview ? 'Suggest Event' : 'Create Event'}
           </button>
           <button
             type="button"
@@ -824,6 +992,31 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     background: var(--color-surface);
+  }
+
+  .series-note {
+    margin: -0.75rem 0 1.5rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    font-size: 0.9rem;
+  }
+  .repeat-days {
+    border: none;
+    padding: 0;
+    margin: 0 0 0.75rem;
+  }
+  .repeat-day-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.9rem;
+  }
+  .repeat-day {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.9rem;
   }
 
   .zone-note {
