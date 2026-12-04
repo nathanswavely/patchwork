@@ -100,6 +100,9 @@ describe('#45: the map honours the quilt scope', () => {
     // cluster anchoring — was zero for every patch.
     expect(src).toMatch(/mapNodes\s*=\s*\$derived\(allPatches\.filter/);
     expect(src).not.toMatch(/api\(`nodes\?limit=500/);
-    expect(src).toMatch(/api\(`nodes\/tree\$\{quiltScope === 'my' \? '\?scope=my' : ''\}`\)/);
+    // The scope is captured before the request (the overtaken-load guard,
+    // see scope-load-race.test.js), so the fetch reads that copy.
+    expect(src).toMatch(/const scope = quiltScope;/);
+    expect(src).toMatch(/api\(`nodes\/tree\$\{scope === 'my' \? '\?scope=my' : ''\}`\)/);
   });
 });

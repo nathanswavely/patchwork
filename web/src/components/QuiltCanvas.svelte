@@ -692,13 +692,24 @@
   // around each (docs/adr/024).
   let groupsMeta = null;
 
+  // Which load is current. Two can be in flight at once: a signed-in cold
+  // load of `/` mounts the whole quilt and starts its request, then the
+  // start-on-My-Quilt redirect swaps the scope and starts a second one, and
+  // whichever answered last used to be what got drawn, so `/my` could show
+  // the whole quilt (docs/adr/2026-12-04-a-signed-in-person-starts-on-their-own-quilt.md).
+  // A load that has been overtaken drops its answer.
+  let loadSeq = 0;
+
   async function loadData() {
+    const seq = ++loadSeq;
+    const scope = quiltScope;
     loading = true;
     error = '';
     groupsMeta = null;
     firstBuild = true;
     try {
-      const resp = await api(`nodes/tree${quiltScope === 'my' ? '?scope=my' : ''}`);
+      const resp = await api(`nodes/tree${scope === 'my' ? '?scope=my' : ''}`);
+      if (seq !== loadSeq) return;
       if (resp.tree) {
         treeData = resp.tree;
         affinityData = resp.affinity || [];
@@ -707,7 +718,7 @@
         affinityData = [];
       }
 
-      if (quiltScope === 'my') {
+      if (scope === 'my') {
         const follows = getRemoteFollows();
         if (follows.length > 0) {
           const remoteGroups = await buildRemoteGroups(follows, {
@@ -715,9 +726,11 @@
             colorFor: colorForQuilt,
             onLiveNode: refreshFollowSnapshot,
           });
+          if (seq !== loadSeq) return;
           if (remoteGroups.length > 0) {
             const homeOrigin = window.location.origin;
             const homeInfo = await fetchQuiltInfo(homeOrigin);
+            if (seq !== loadSeq) return;
             groupsMeta = [
               {
                 key: 'home',
@@ -734,9 +747,9 @@
         }
       }
     } catch (e) {
-      error = e.message;
+      if (seq === loadSeq) error = e.message;
     } finally {
-      loading = false;
+      if (seq === loadSeq) loading = false;
     }
   }
 

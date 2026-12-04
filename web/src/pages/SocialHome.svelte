@@ -206,14 +206,21 @@
     inViewIds = null;
   });
 
+  // The canvas's race, on the list's side: a load overtaken by a scope
+  // change drops its answer rather than filling the list with the wrong quilt.
+  let loadSeq = 0;
+
   async function loadPatches() {
+    const seq = ++loadSeq;
+    const scope = quiltScope;
     loading = true;
     try {
-      const resp = await api(`nodes/tree${quiltScope === 'my' ? '?scope=my' : ''}`);
+      const resp = await api(`nodes/tree${scope === 'my' ? '?scope=my' : ''}`);
+      if (seq !== loadSeq) return;
       const tree = resp.tree || resp;
       allPatches = tree.children || [];
       affinityData = resp.affinity || [];
-      if (quiltScope === 'my') {
+      if (scope === 'my') {
         // Remote follows join the cards list from their stored snapshots,
         // marked by source; the canvas refreshes those snapshots on
         // successful live fetches.
@@ -237,10 +244,11 @@
         allPatches = [...allPatches, ...remote];
       }
     } catch {
+      if (seq !== loadSeq) return;
       allPatches = [];
       affinityData = [];
     } finally {
-      loading = false;
+      if (seq === loadSeq) loading = false;
     }
   }
 
