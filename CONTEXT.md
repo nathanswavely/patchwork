@@ -1919,6 +1919,15 @@ named traditional pattern (Pinwheel, Ohio Star, Log Cabin…) — or drafted
 by the patch's admins in the block drafter.
 _Avoid_: pattern (overloaded), design
 
+**Blocked person**:
+Someone a reader has chosen not to hear. The verb is "block", and it is the
+reader's own: it hides that person's notices, replies and proposal comments
+from the reader and nobody else, and quiets their words on the reader's bell.
+It hides no act (proposals, ballots and the Record are untouched), and the
+blocked person is not told. The list is private to the person who made it. Not
+the **Block** above, which is a quilt pattern; tables, routes and files say
+`blocked`. See docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md.
+
 **Starter block**:
 A traditional pattern offered as a draft to open and take apart rather
 than a fixed choice to pick between — how drafting the quilt icon begins

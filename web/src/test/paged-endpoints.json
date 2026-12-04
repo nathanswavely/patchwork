@@ -5,6 +5,7 @@
     "GET /api/v1/admin/audit-log",
     "GET /api/v1/admin/claims",
     "GET /api/v1/admin/event-submissions",
+    "GET /api/v1/admin/label/messages",
     "GET /api/v1/admin/nodes",
     "GET /api/v1/admin/reports",
     "GET /api/v1/admin/submissions",

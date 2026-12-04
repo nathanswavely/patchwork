@@ -109,6 +109,9 @@ func GetUserProfile(db *database.DB) http.HandlerFunc {
 			"created_at":  u.CreatedAt,
 			"memberships": memberships,
 			"contact":     contact,
+			// Whether the signed-in viewer has blocked this person; false for
+			// an anonymous reader (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md).
+			"blocked_by_viewer": viewer != nil && viewerHasBlocked(db, viewer.ID, u.ID),
 		})
 	}
 }

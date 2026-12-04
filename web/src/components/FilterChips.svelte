@@ -445,6 +445,22 @@
     --chips-lift: 8px;
   }
 
+  /* The sheet bounds its height and TagFinder scrolls its tags inside that
+     bound, which only reaches it if this box between them passes it on. As
+     a plain block it grew to the whole vocabulary and the sheet clipped it,
+     so nothing overflowed and a drag on the tags moved nothing. */
+  .chips-sheet {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .chips-sheet > .chips-row {
+    flex-shrink: 0;
+  }
+
   .chips-row {
     display: flex;
     flex-wrap: wrap;
