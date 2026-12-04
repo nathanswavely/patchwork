@@ -21004,7 +21004,7 @@
       "text": "failed to save the invitation setting",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -47718,7 +47718,7 @@
       "text": "New accounts on {instanceName} are by invitation.",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -54783,7 +54783,7 @@
       "text": "Accounts",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -54801,7 +54801,7 @@
       "text": "Who can create an account on this quilt. Each patch still decides who can join it.",
       "words": 16,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -54819,7 +54819,7 @@
       "text": "New accounts by invitation only",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -54837,7 +54837,7 @@
       "text": "Only someone with an invite link from Users can create an account. Existing accounts sign in as before.",
       "words": 18,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -64747,7 +64747,7 @@
       "text": "No account for this address",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -64772,7 +64772,7 @@
       "text": "New accounts on {instanceName} are by invitation. To create one, open the invite link you were sent.",
       "words": 16,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
