@@ -6389,21 +6389,21 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 240,
+          "line": 250,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 330,
+          "line": 340,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 455,
+          "line": 465,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -8112,7 +8112,7 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 384,
+          "line": 394,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -9450,14 +9450,14 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 198,
+          "line": 208,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 231,
+          "line": 241,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
@@ -11460,21 +11460,21 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 211,
+          "line": 221,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 439,
+          "line": 449,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 497,
+          "line": 507,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
@@ -11499,21 +11499,21 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 226,
+          "line": 236,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 443,
+          "line": 453,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 501,
+          "line": 511,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
@@ -11531,14 +11531,14 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 244,
+          "line": 254,
           "kind": "go-error-body",
           "raw": "body is required",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 334,
+          "line": 344,
           "kind": "go-error-body",
           "raw": "body is required",
           "quote": null
@@ -11563,7 +11563,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 253,
+          "line": 263,
           "kind": "go-error-body",
           "raw": "parent comment not found or belongs to different proposal",
           "quote": null
@@ -11581,7 +11581,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 264,
+          "line": 274,
           "kind": "go-error-body",
           "raw": "failed to create comment",
           "quote": null
@@ -11599,42 +11599,42 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 317,
+          "line": 327,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 372,
+          "line": 382,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 430,
+          "line": 440,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 447,
+          "line": 457,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 493,
+          "line": 503,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 505,
+          "line": 515,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
@@ -11652,7 +11652,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 322,
+          "line": 332,
           "kind": "go-error-body",
           "raw": "only the author can edit this comment",
           "quote": null
@@ -11670,7 +11670,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 343,
+          "line": 353,
           "kind": "go-error-body",
           "raw": "failed to update comment",
           "quote": null
@@ -11688,14 +11688,14 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 391,
+          "line": 401,
           "kind": "go-error-body",
           "raw": "failed to delete comment",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 396,
+          "line": 406,
           "kind": "go-error-body",
           "raw": "failed to delete comment",
           "quote": null
@@ -11713,7 +11713,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 459,
+          "line": 469,
           "kind": "go-error-body",
           "raw": "invalid emoji",
           "quote": null
@@ -11731,7 +11731,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 470,
+          "line": 480,
           "kind": "go-error-body",
           "raw": "failed to add reaction",
           "quote": null
@@ -11749,7 +11749,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 514,
+          "line": 524,
           "kind": "go-error-body",
           "raw": "failed to remove reaction",
           "quote": null
@@ -28596,6 +28596,24 @@
       ]
     },
     {
+      "id": "de9ef972e7ec",
+      "text": "Write a reply...",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/CommentThread.svelte",
+          "line": 193,
+          "kind": "attr:placeholder",
+          "raw": "Write a reply...",
+          "quote": "\""
+        }
+      ]
+    },
+    {
       "id": "b3ebb3879f1b",
       "text": "Loading comments...",
       "words": 2,
@@ -28606,7 +28624,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 184,
+          "line": 206,
           "kind": "markup",
           "raw": "Loading comments...",
           "quote": null
@@ -28624,28 +28642,10 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 189,
+          "line": 211,
           "kind": "markup",
           "raw": "No comments yet.",
           "quote": null
-        }
-      ]
-    },
-    {
-      "id": "de9ef972e7ec",
-      "text": "Write a reply...",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/CommentThread.svelte",
-          "line": 274,
-          "kind": "attr:placeholder",
-          "raw": "Write a reply...",
-          "quote": "\""
         }
       ]
     },
@@ -28660,7 +28660,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 414,
+          "line": 450,
           "kind": "attr:placeholder",
           "raw": "Add a comment...",
           "quote": "\""
