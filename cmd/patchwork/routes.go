@@ -211,6 +211,12 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/nodes/{slug}/events.ics", handler.NodeICSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/nodes/{slug}/events.rss", handler.NodeRSSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/feeds/{secret}/events.ics", rl(handler.PersonalICSFeed(d.db, d.cfg)))
+	// The whole quilt's and one tag's, as a signed-out reader lists them
+	// (docs/adr/2026-12-04-a-tag-and-the-quilt-keep-a-calendar.md).
+	t.handleFunc("GET /api/v1/events.ics", handler.QuiltICSFeed(d.db, d.cfg))
+	t.handleFunc("GET /api/v1/events.rss", handler.QuiltRSSFeed(d.db, d.cfg))
+	t.handleFunc("GET /api/v1/tags/{name}/events.ics", handler.TagICSFeed(d.db, d.cfg))
+	t.handleFunc("GET /api/v1/tags/{name}/events.rss", handler.TagRSSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/users/me/feed-secret", middleware.AuthRequired(d.db, handler.FeedSecretStatus(d.db)))
 	t.handleFunc("POST /api/v1/users/me/feed-secret", middleware.AuthRequired(d.db, handler.GenerateFeedSecret(d.db, d.cfg)))
 	t.handleFunc("DELETE /api/v1/users/me/feed-secret", middleware.AuthRequired(d.db, handler.DeleteFeedSecret(d.db)))

@@ -45,7 +45,7 @@ func NodeLiningStatuses(db *database.DB) map[string]string {
 // (instance setting) hides for everyone including signed-out visitors; the
 // per-user switch can hide when policy shows, never the reverse.
 func hideAmendedLinings(db *database.DB, r *http.Request) bool {
-	if v, ok := settings.Get(db, settings.KeyHideAmendedLinings); ok && v == "true" {
+	if quiltHidesAmendedLinings(db) {
 		return true
 	}
 	if user := middleware.UserFromContext(r.Context()); user != nil {
@@ -54,6 +54,13 @@ func hideAmendedLinings(db *database.DB, r *http.Request) bool {
 		return hide == 1
 	}
 	return false
+}
+
+// quiltHidesAmendedLinings is the quilt-policy half of hideAmendedLinings,
+// for a surface with no viewer to ask about, such as a subscribed feed.
+func quiltHidesAmendedLinings(db *database.DB) bool {
+	v, ok := settings.Get(db, settings.KeyHideAmendedLinings)
+	return ok && v == "true"
 }
 
 // GetInstanceLining handles GET /api/v1/instance/lining — the current shipped
