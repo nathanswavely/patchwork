@@ -560,7 +560,8 @@ func SetEventLinkEditRights(db *database.DB) http.HandlerFunc {
 		// Granting and revoking notify nobody (docs/adr/093): the grant
 		// shows on the event, as an Edit button the co-host's admins see.
 		auth.LogAuditEventJSON(db, user.ID, "event.link_edit_rights", "event", eventID,
-			map[string]any{"node_id": linkedNodeID, "can_edit": *req.CanEdit}, clientIP(r))
+			reachDetail(map[string]any{"node_id": linkedNodeID, "can_edit": *req.CanEdit},
+				actingWithoutRoleOrGrant(db, user, ownerNodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
 		if err := json.NewEncoder(w).Encode(loadEventLink(db, eventID, linkedNodeID)); err != nil {
