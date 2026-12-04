@@ -39,6 +39,9 @@ let instanceAiDisclosure = $state('optional');
 // toggles, the search dropdown's "Show matches on the quilt" row), announced
 // by the on-surface filter chips wherever it bites, and survives navigation.
 // Reload is the only reset: module state, deliberately not persisted.
+// The events page is the one surface that also writes it into its URL, so a
+// filtered list can be linked (#507, lib/eventsUrl.js); a link that names a
+// filter sets it on arrival, and a bare /events leaves it as it stands.
 
 let allTags = $state([]);
 // Full vocabulary rows [{id, name, motif, node_count}] — the tag pickers

@@ -1,8 +1,20 @@
 <script>
+  import { untrack } from 'svelte';
   import { CalendarBlank, CaretDown } from 'phosphor-svelte';
   import { api } from '../lib/api.js';
-  import { navigate } from '../stores/router.svelte.js';
-  import { getSelectedTags, getSearchQuery, resetFilters } from '../stores/quilt.svelte.js';
+  import { allPages } from '../lib/pages.js';
+  import { navigate, getQuery, replaceRoute } from '../stores/router.svelte.js';
+  import {
+    getSelectedTags,
+    setSelectedTags,
+    getSearchQuery,
+    setSearchQuery,
+    resetFilters,
+    getAllTags,
+    areTagsLoaded,
+  } from '../stores/quilt.svelte.js';
+  import { scopedPath } from '../lib/scope.js';
+  import { parseEventsQuery, eventsQueryString, hasEventsParams } from '../lib/eventsUrl.js';
   import FilterChips from '../components/FilterChips.svelte';
   import EventTierChip from '../components/EventTierChip.svelte';
   import MadeWithAI from '../components/MadeWithAI.svelte';
@@ -35,7 +47,63 @@
   let datePreset = $state('any'); // 'any','today','tomorrow','weekend','week','nextweek','month','custom'
   let customFrom = $state('');
   let customTo = $state('');
+  // What the custom picker's inputs hold until Apply. Bound straight to
+  // customFrom/customTo, every keystroke in a date field moved the range,
+  // refetched the list and rewrote the URL before anyone pressed Apply.
+  let draftFrom = $state('');
+  let draftTo = $state('');
   let showCustomPicker = $state(false);
+
+  // The view travels in the URL (#507, lib/eventsUrl.js). A link that names
+  // any of it is the whole view: what it leaves out is off, so the sender
+  // and the reader see the same list. A bare /events (the nav link) keeps the
+  // standing filter instead, which survives navigation (docs/adr/033).
+  {
+    const query = getQuery();
+    if (hasEventsParams(query)) {
+      const view = parseEventsQuery(query);
+      datePreset = view.datePreset;
+      customFrom = view.customFrom;
+      customTo = view.customTo;
+      setSelectedTags(view.tags);
+      setSearchQuery(view.q);
+    }
+  }
+
+  // A tag the vocabulary does not have (renamed, retired, or typed into a
+  // link) draws no chip, so it could be neither seen nor cleared, and it
+  // matched nothing. Dropped once the vocabulary is known.
+  $effect(() => {
+    // An empty vocabulary is also what a failed fetch leaves, so it erases
+    // nothing.
+    if (!areTagsLoaded() || getAllTags().length === 0) return;
+    const known = new Set(getAllTags());
+    const tags = getSelectedTags();
+    if (tags.some((t) => !known.has(t))) {
+      untrack(() => setSelectedTags(tags.filter((t) => known.has(t))));
+    }
+  });
+
+  // Written with replaceState, never a history entry per click: Back leaves
+  // the page rather than stepping through every filter tried on it. The path
+  // comes from the scope prop rather than the router, so it re-runs when the
+  // scope switcher moves to /events/my (which drops the query) and never
+  // writes this page's query onto a page being navigated to.
+  $effect(() => {
+    const qs = eventsQueryString({
+      datePreset,
+      customFrom,
+      customTo,
+      tags: getSelectedTags(),
+      q: getSearchQuery(),
+    });
+    const path = scopedPath('events', quiltScope);
+    const want = qs ? `${path}?${qs}` : path;
+    untrack(() => {
+      if (window.location.pathname !== path) return;
+      if (window.location.pathname + window.location.search !== want) replaceRoute(want);
+    });
+  });
 
   // The bounds are instants, not bare dates — see eventDateRange. They also
   // travel to other quilts on the My Quilt path below, where a date string
@@ -58,18 +126,30 @@
     return 'Any date';
   });
 
+  // Neither of these loads anything itself: the range is a dependency of
+  // the load effect below, and calling loadData here as well fetched the
+  // list twice per pick.
   function selectPreset(preset) {
     datePreset = preset;
     showCustomPicker = false;
     dateFilterOpen = false;
-    loadData();
+  }
+
+  function openCustomPicker() {
+    draftFrom = customFrom;
+    draftTo = customTo;
+    showCustomPicker = true;
   }
 
   function applyCustomRange() {
+    // Typed backwards, the range is put the right way round rather than
+    // asking the server for a window that ends before it starts.
+    const [f, t] = draftTo && draftTo < draftFrom ? [draftTo, draftFrom] : [draftFrom, draftTo];
+    customFrom = f;
+    customTo = t;
     datePreset = 'custom';
     showCustomPicker = false;
     dateFilterOpen = false;
-    loadData();
   }
 
   function handleWindowClick(e) {
@@ -79,17 +159,31 @@
     }
   }
 
+  // The tag and search filter runs here in the browser, through each
+  // event's patch, so it can only find rows that have been loaded. While it
+  // is on, the list is every page for the range rather than the first one:
+  // a filter over page one found only page one's matches, and said "No
+  // events match" when the next page had them.
+  let filterActive = $derived(getSelectedTags().length > 0 || !!getSearchQuery().trim());
+
   $effect(() => {
     void quiltScope;
+    void dateRange;
+    void filterActive;
     // Remote follows are a dependency only where they are an ingredient: on
     // My Quilt, where they merge into the feed below. The whole-quilt list
     // has nothing to do with them, and tracking them there re-ran this
     // effect — and refetched the whole list — the moment the store resolved.
     if (quiltScope === 'my') void getRemoteFollows().length;
-    loadData();
+    untrack(loadData);
   });
 
+  // A load superseded by a newer one (the range or the filter changed while
+  // it was in flight) drops its answer rather than overwrite the newer list.
+  let loadSeq = 0;
+
   async function loadData() {
+    const seq = ++loadSeq;
     loading = true;
     try {
       const { from, to } = dateRange;
@@ -118,10 +212,21 @@
         patchMapScope = quiltScope;
       }
 
-      const data = await api(`events${localParams}`);
-      let events = data.items || [];
-      listCursor = data.next_cursor || '';
-      hasMore = !!data.next_cursor;
+      let events;
+      let cursor = '';
+      if (filterActive) {
+        const query = { from };
+        if (to) query.to = to;
+        if (quiltScope === 'my') query.scope = 'my';
+        events = await allPages('events', query);
+      } else {
+        const data = await api(`events${localParams}`);
+        events = data.items || [];
+        cursor = data.next_cursor || '';
+      }
+      if (seq !== loadSeq) return;
+      listCursor = cursor;
+      hasMore = !!cursor;
 
       // My Quilt merges events from remote followed patches, date-sorted,
       // each carrying its source quilt (docs/adr/024). Unreachable quilts
@@ -155,11 +260,12 @@
         // The merged feed reads soonest-first like the local list.
         events.reverse();
       }
+      if (seq !== loadSeq) return;
       allEvents = events;
     } catch {
-      allEvents = [];
+      if (seq === loadSeq) allEvents = [];
     } finally {
-      loading = false;
+      if (seq === loadSeq) loading = false;
     }
   }
 
@@ -262,13 +368,13 @@
           <div class="custom-range">
             <label class="range-field">
               <span>From</span>
-              <input class="lt-field" data-density="compact" type="date" bind:value={customFrom} />
+              <input class="lt-field" data-density="compact" type="date" bind:value={draftFrom} />
             </label>
             <label class="range-field">
               <span>To</span>
-              <input class="lt-field" data-density="compact" type="date" bind:value={customTo} />
+              <input class="lt-field" data-density="compact" type="date" bind:value={draftTo} />
             </label>
-            <button class="apply-btn" onclick={applyCustomRange} disabled={!customFrom}>Apply</button>
+            <button class="apply-btn" onclick={applyCustomRange} disabled={!draftFrom}>Apply</button>
           </div>
         {:else}
           <!-- Preset list -->
@@ -279,7 +385,7 @@
             </button>
           {/each}
           <div class="dropdown-divider"></div>
-          <button class="dropdown-option custom-option" onclick={() => { showCustomPicker = true; }}>
+          <button class="dropdown-option custom-option" onclick={openCustomPicker}>
             <span>Custom date range</span>
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
               <path d="M4.5 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>

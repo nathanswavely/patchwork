@@ -40,10 +40,10 @@ gazetteer:
 	go run ./cmd/gazetteer/ -in $(IN)
 
 seed:
-	go run ./cmd/seed/
+	go run ./cmd/seed/ -dev-sessions
 
 seed-force:
-	go run ./cmd/seed/ -force
+	go run ./cmd/seed/ -force -dev-sessions
 
 export:
 	go run ./cmd/export/ -db data/patchwork.db -out ./export
