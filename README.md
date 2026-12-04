@@ -80,7 +80,7 @@ proposals mid-vote, unclaimed venues awaiting claim. Every person and
 organization in it is invented; only the geography is real
 (docs/adr/009). It exists for local dev, the e2e suite, and evaluating
 Patchwork. Never seed a real instance (the seeder refuses if it sees a
-database with real users). A seeded quilt says all this on its own Label.
+database with real users).
 
 `make seed` also creates long-lived dev sessions so you can experience the
 instance from any rung of the contributor ladder. Their tokens are the
