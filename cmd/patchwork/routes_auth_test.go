@@ -57,6 +57,7 @@ var openToAnyone = map[string]string{
 	"POST /api/v1/auth/recovery":                               "redeeming a recovery code, which is the way back in when the passkey is gone",
 	"POST /api/v1/auth/webauthn/login/begin":                   "the passkey sign-in ceremony starts before there is a session",
 	"POST /api/v1/auth/webauthn/login/finish":                  "same ceremony, second leg: the assertion is the credential",
+	"POST /api/v1/label/message":                               "writing to the people who run the quilt (docs/adr/2026-12-02-the-label-takes-a-message.md): the people who most need it may be locked out, so no account is asked for; rate limited per address and instance-wide, and a field a person never sees catches the scripts",
 	"POST /api/v1/claims/verify-email":                         "the email-claim landing (docs/adr/030): possessing the token is the proof",
 	"POST /ap/users/{id}/inbox":                                "ActivityPub inbox: remote callers have no local session, and the HTTP signature is the check",
 	"POST /ap/nodes/{id}/inbox":                                "ActivityPub inbox, same as above",
@@ -97,6 +98,8 @@ var openToAnySignedInUser = map[string]string{
 	"DELETE /api/v1/users/me/steward":                   "same",
 	"POST /api/v1/users/me/trust-request":               "asking for trust is exactly the act of someone who holds nothing yet",
 	"PATCH /api/v1/users/me/memberships/{nodeId}":       "the one switch a member owns on their own membership (docs/adr/006); a non-member has no row to hit",
+	"PUT /api/v1/users/me/blocked/{userId}":             "your own block list: a private preference about another account, scoped to the caller's own rows (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md)",
+	"DELETE /api/v1/users/me/blocked/{userId}":          "same",
 	"PUT /api/v1/notifications/preferences":             "your own notification settings",
 	"POST /api/v1/notifications/read-all":               "your own notifications",
 	"PATCH /api/v1/notifications/{id}/read":             "same, scoped to the caller's rows",
@@ -550,6 +553,9 @@ func (f *routeFixture) seed(t *testing.T) {
 	report := id("reports")
 	f.exec(t, `INSERT INTO content_reports (id, reporter_id, entity_type, entity_id, reason, node_id) VALUES (?, ?, 'notice', ?, 'spam', ?)`,
 		report, owner, notice, node)
+
+	message := id("messages")
+	f.exec(t, `INSERT INTO label_messages (id, topic, body) VALUES (?, 'other', 'hello')`, message)
 
 	notification := id("notifications")
 	f.exec(t, `INSERT INTO notifications (id, user_id, type, title) VALUES (?, ?, 'proposal.created', 'Something happened')`,

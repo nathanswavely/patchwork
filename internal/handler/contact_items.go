@@ -424,6 +424,11 @@ func DropContactSharesFor(db *database.DB, userID, nodeID string) {
 // DISTINCT because two shared patches yield the same item twice, and the
 // profile must not hint at how many rooms the viewer and the owner have in
 // common.
+//
+// An owner who has blocked the viewer shares nothing with them
+// (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md, decision 6):
+// the one place a block changes what the blocked person sees, and
+// indistinguishable from the owner having unshared the item.
 func sharedContactItemsFor(db *database.DB, ownerID, viewerID string) []model.ContactItem {
 	items := []model.ContactItem{}
 	if ownerID == "" || viewerID == "" {
@@ -437,7 +442,9 @@ func sharedContactItemsFor(db *database.DB, ownerID, viewerID string) []model.Co
 		JOIN memberships om ON om.node_id = s.node_id AND om.user_id = ci.user_id
 			AND om.status = 'active' AND om.role IN ('member','admin')
 		WHERE ci.user_id = ?
-		ORDER BY ci.position ASC, ci.id ASC`, viewerID, ownerID)
+		  AND NOT EXISTS (SELECT 1 FROM blocked_people b
+		                   WHERE b.blocker_id = ci.user_id AND b.blocked_id = ?)
+		ORDER BY ci.position ASC, ci.id ASC`, viewerID, ownerID, viewerID)
 	if err != nil {
 		return items
 	}
@@ -462,16 +469,18 @@ func sharedContactItemsFor(db *database.DB, ownerID, viewerID string) []model.Co
 //
 // The owner's own membership is re-checked here for the same reason
 // sharedContactItemsFor checks it — a share row that somehow outlived its
-// membership must grant nothing. The *viewer's* standing is not checked here:
+// membership must grant nothing. An owner who has blocked `viewerID` shares
+// nothing with them (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md,
+// decision 6). The *viewer's* standing is not checked here:
 // the caller has already established it (`inRoom`), and duplicating that gate
 // in two places is how the two drift apart.
-func sharedContactItemsForNode(db *database.DB, nodeID string, userIDs []string) map[string][]model.ContactItem {
+func sharedContactItemsForNode(db *database.DB, nodeID, viewerID string, userIDs []string) map[string][]model.ContactItem {
 	out := map[string][]model.ContactItem{}
 	if nodeID == "" || len(userIDs) == 0 {
 		return out
 	}
 	placeholders := strings.TrimSuffix(strings.Repeat("?,", len(userIDs)), ",")
-	args := []interface{}{nodeID, nodeID}
+	args := []interface{}{nodeID, nodeID, viewerID}
 	for _, id := range userIDs {
 		args = append(args, id)
 	}
@@ -480,7 +489,9 @@ func sharedContactItemsForNode(db *database.DB, nodeID string, userIDs []string)
 		JOIN contact_item_shares s ON s.item_id = ci.id AND s.node_id = ?
 		JOIN memberships om ON om.user_id = ci.user_id AND om.node_id = ?
 			AND om.status = 'active' AND om.role IN ('member','admin')
-		WHERE ci.user_id IN (`+placeholders+`)
+		WHERE NOT EXISTS (SELECT 1 FROM blocked_people b
+		                   WHERE b.blocker_id = ci.user_id AND b.blocked_id = ?)
+		  AND ci.user_id IN (`+placeholders+`)
 		ORDER BY ci.position ASC, ci.id ASC`, args...)
 	if err != nil {
 		return out
