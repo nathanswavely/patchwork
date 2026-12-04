@@ -15358,7 +15358,7 @@
       "text": "this report is about your own comment, so another admin answers it",
       "words": 12,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -17788,7 +17788,7 @@
       "text": "the comment could not be removed",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -68160,7 +68160,7 @@
       "text": "This is about your comment. Another admin answers it, or the instance admins if nobody does within a day.",
       "words": 19,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
