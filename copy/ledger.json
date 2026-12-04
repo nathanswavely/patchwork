@@ -1389,7 +1389,7 @@
       "text": "- When a proposal is raised here, an admin who has not voted on, made or commented on a proposal in the 90 days since is reminded. At 180 days their admin role ends, and they stay on as a member. With no proposals, nobody is reminded.\n- If that leaves the patch with no admin, the successor an admin named takes over. With nobody named, up to three members who are still active here are asked, longest-standing first, whether they will step in. Each who says yes becomes an admin.",
       "words": 91,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -1720,7 +1720,7 @@
       "text": "- Who can join is set in this patch's governance rules.\n- Members who haven't taken part in 60 days may be contacted about their status.\n- When a proposal is raised here, an admin who has not voted on, made or commented on a proposal in the 60 days since is reminded. At 120 days their admin role ends, and they stay on as a member. With no proposals, nobody is reminded.",
       "words": 73,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -3738,7 +3738,7 @@
       "text": "### Detection\nA council member is inactive when a proposal is raised and they have not voted on, made or commented on a proposal in the 30 days since. A council with no proposals before it has no inactive members.",
       "words": 40,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -3756,7 +3756,7 @@
       "text": "### Process\nDays are counted from the proposal the member let pass.\n- Day 30: Notification sent to the inactive council member.\n- Day 45: If no response, the council discusses the situation.\n- Day 60: If still inactive, the seat is declared vacant and the steps above apply.",
       "words": 49,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19895,7 +19895,7 @@
       "text": "A reminder about your admin role in",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19931,7 +19931,7 @@
       "text": "It ended for inactivity. You stay on as a member and can take part again at any time.",
       "words": 18,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19949,7 +19949,7 @@
       "text": "It ended for inactivity, and your seat on the council is open. You stay on as a member and can take part again at any time.",
       "words": 26,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19967,7 +19967,7 @@
       "text": "Your admin role in",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -20003,7 +20003,7 @@
       "text": "Every admin's role ended for inactivity, and this patch decides its leadership elsewhere, so Patchwork appointed nobody.",
       "words": 17,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -20075,7 +20075,7 @@
       "text": "Every admin's role ended for inactivity, so this patch has no admins. Here a new admin is nominated by an admin and ratified by the members, so an instance admin has been told.",
       "words": 33,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -20093,7 +20093,7 @@
       "text": "Every admin's role ended for inactivity. Here admins are nominated by an admin and ratified by the members, so with none left nobody can start one.",
       "words": 26,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -20129,7 +20129,7 @@
       "text": "Its last admin's role ended for inactivity, and you were named as the successor. You can hand the patch on, or step down, from Settings.",
       "words": 25,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -20147,7 +20147,7 @@
       "text": "Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks an instance admin to step in, and one has been told.",
       "words": 28,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -20165,7 +20165,7 @@
       "text": "Every admin's role ended for inactivity, and its succession policy asks an instance admin to step in.",
       "words": 17,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -20183,7 +20183,7 @@
       "text": "Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy is to stop rather than hand the patch to somebody else, so nobody has been appointed.",
       "words": 32,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -20201,7 +20201,7 @@
       "text": "Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and they have been asked.",
       "words": 29,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -20219,7 +20219,7 @@
       "text": "Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and nobody here has taken part recently enough to be asked. An instance admin has been told.",
       "words": 41,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -20237,7 +20237,7 @@
       "text": "Every admin's role ended for inactivity, and nobody in the patch has taken part recently enough to be asked to step in.",
       "words": 22,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -20705,7 +20705,7 @@
       "text": "A reminder about your admin role",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -29541,7 +29541,7 @@
       "text": "{' '}Inactivity is the only thing that empties a held seat early, and it is the reminder in the bell rather than anything on this calendar.",
       "words": 25,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -30177,7 +30177,7 @@
       "text": "This patch has had no admins since every admin's role ended for inactivity, and its succession policy asks its longest-standing active members. Nothing changes unless you accept.",
       "words": 27,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41483,7 +41483,7 @@
       "text": "Members who have taken part recently are asked to step in, longest-standing first. Each who accepts becomes an admin. If nobody accepts, an instance admin is told.",
       "words": 27,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41539,7 +41539,7 @@
       "text": "On a meritocratic patch, an instance admin is told, since only an admin can nominate. On a maintainer patch, members who have taken part recently are asked to step in, and if nobody accepts, an instance admin is told.",
       "words": 39,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41595,7 +41595,7 @@
       "text": "On an elected patch, the election opens shortly and any member may stand. On a maintainer patch, members who have taken part recently are asked to step in, and if nobody accepts, an instance admin is told.",
       "words": 37,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -42425,7 +42425,7 @@
       "text": "If no admin is left",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -60331,7 +60331,7 @@
       "text": "Their admin role ended: they had taken no part in governance here for the patch’s inactivity period.",
       "words": 17,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
