@@ -7,6 +7,7 @@
 package settings
 
 import (
+	"database/sql"
 	"strings"
 	"sync/atomic"
 
@@ -73,6 +74,13 @@ const (
 	// "optional" or "required". Absent means optional, which is what the
 	// software ships: the question costs little and blocks nothing.
 	KeyAIDisclosure = "ai_disclosure"
+
+	// New accounts by invitation only
+	// (docs/adr/2026-12-04-a-quilt-can-take-new-accounts-by-invitation-only.md):
+	// "true" means an address with no account cannot finish signup by link
+	// or code, and an invite link is the only way to a new account. Absent
+	// or anything else means open, which is what the software ships.
+	KeyInviteOnly = "invite_only"
 )
 
 // The three AI disclosure modes. Optional is the default.
@@ -103,6 +111,23 @@ func AIDisclosure(db *database.DB) string {
 func OutreachEnabled(db *database.DB) bool {
 	v, ok := Get(db, KeyOutreachEnabled)
 	return !ok || v != "false"
+}
+
+// rowQuerier is satisfied by *database.DB and *sql.Tx, so a setting that
+// gates a write can be read inside the transaction that does it.
+type rowQuerier interface {
+	QueryRow(query string, args ...any) *sql.Row
+}
+
+// InviteOnly reports whether this quilt takes new accounts by invitation
+// only. It says what the switch says; the first account on a fresh quilt is
+// exempt, and auth applies that rule rather than this function.
+func InviteOnly(q rowQuerier) bool {
+	var v string
+	if err := q.QueryRow(`SELECT value FROM instance_settings WHERE key = ?`, KeyInviteOnly).Scan(&v); err != nil {
+		return false
+	}
+	return v == "true"
 }
 
 // UsageStatsEnabled reports whether the admin has turned visitor counting on.

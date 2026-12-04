@@ -28,7 +28,7 @@
   import { isLoggedIn, isAuthChecked } from '../stores/auth.svelte.js';
   import {
     getInstanceName, getInstanceDescription, getInstanceIconUrl,
-    getInstanceStats, isInstanceLoaded,
+    getInstanceStats, isInstanceLoaded, getInviteOnly,
   } from '../stores/quilt.svelte.js';
   import QuiltCanvas from '../components/QuiltCanvas.svelte';
   import LabelGist from '../components/LabelGist.svelte';
@@ -42,6 +42,9 @@
   let instanceDescription = $derived(getInstanceDescription());
   let statsLoaded = $derived(isInstanceLoaded());
   let hasPatches = $derived((getInstanceStats().node_count || 0) > 0);
+  // A quilt that takes new accounts by invitation only offers sign-in, not
+  // signup (docs/adr/2026-12-04-a-quilt-can-take-new-accounts-by-invitation-only.md).
+  let inviteOnly = $derived(getInviteOnly());
 
   function goLogin(e) {
     e.preventDefault();
@@ -194,7 +197,12 @@
 
   {#if isAuthChecked() && !isLoggedIn()}
     <section class="about-join">
-      <a href="/login" class="lt-btn lt-btn-primary" onclick={goLogin}>Join {instanceName}</a>
+      {#if inviteOnly}
+        <p class="lt-muted">New accounts on {instanceName} are by invitation.</p>
+        <a href="/login" class="lt-btn lt-btn-secondary" onclick={goLogin}>Sign in</a>
+      {:else}
+        <a href="/login" class="lt-btn lt-btn-primary" onclick={goLogin}>Join {instanceName}</a>
+      {/if}
     </section>
   {/if}
 

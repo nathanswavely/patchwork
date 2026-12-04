@@ -8,10 +8,12 @@
   import { api } from '../lib/api.js';
   import { login } from '../stores/auth.svelte.js';
   import { getParams, navigate, isSafeRedirectPath } from '../stores/router.svelte.js';
+  import { getInstanceName } from '../stores/quilt.svelte.js';
 
   let token = $derived(getParams().token || '');
 
-  let phase = $state('loading'); // loading | code | error
+  let phase = $state('loading'); // loading | code | invite | error
+  let instanceName = $derived(getInstanceName());
   let email = $state('');
   let code = $state('');
   let signingInHere = $state(false);
@@ -34,6 +36,14 @@
         return;
       }
       phase = 'error';
+      return;
+    }
+
+    // An address with no account on a quilt that takes new accounts by
+    // invitation only (docs/adr/2026-12-04-a-quilt-can-take-new-accounts-
+    // by-invitation-only.md). The link is spent.
+    if (res?.status === 'invite_required') {
+      phase = 'invite';
       return;
     }
 
@@ -105,6 +115,10 @@
           <p class="lt-error-text">{hereError}</p>
         {/if}
       </div>
+
+    {:else if phase === 'invite'}
+      <h1>No account for this address</h1>
+      <p>New accounts on {instanceName} are by invitation. To create one, open the invite link you were sent.</p>
 
     {:else}
       <h1>This link no longer works</h1>

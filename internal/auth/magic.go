@@ -6,6 +6,7 @@ import (
 	"crypto/subtle"
 	"database/sql"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"math/big"
 	"strings"
@@ -236,6 +237,9 @@ func OpenMagicLink(db *database.DB, rawToken, nonce string, here bool) (*LinkOpe
 	// redeemed between the read above and this call still wins and this
 	// open answers as a spent link.
 	user, signupToken, err := VerifyMagicLink(db, rawToken)
+	if errors.Is(err, ErrInviteRequired) {
+		return nil, err
+	}
 	if err != nil {
 		return nil, ErrInvalidMagicLink
 	}
@@ -307,6 +311,16 @@ func VerifyMagicLink(db *database.DB, rawToken string) (*model.User, string, err
 	).Scan(&user.ID, &user.Email, &user.Username, &user.DisplayName, &user.Bio, &user.AvatarURL, &user.Role, &user.CreatedAt, &user.UpdatedAt)
 
 	if err == sql.ErrNoRows {
+		// A quilt that takes new accounts by invitation only answers here,
+		// with the row spent: the address is proven, and the person holding
+		// it is told what username_required would have told them, that it
+		// has no account (docs/adr/2026-12-04-a-quilt-can-take-new-accounts-by-invitation-only.md).
+		if registrationClosed(tx) {
+			if err := tx.Commit(); err != nil {
+				return nil, "", fmt.Errorf("commit: %w", err)
+			}
+			return nil, "", ErrInviteRequired
+		}
 		// New email: issue a signup token instead of creating a user.
 		// The account is created in CompleteSignup once the person has
 		// chosen their permanent username.
@@ -339,7 +353,9 @@ func VerifyMagicLink(db *database.DB, rawToken string) (*model.User, string, err
 // Every failure is ErrInvalidMagicCode and nothing else. Wrong digits, a
 // spent row, an expired one, a row minted before codes existed, and an
 // address nobody ever asked about are one answer, so the endpoint cannot be
-// asked whether an address has ever been used here.
+// asked whether an address has ever been used here. The one other answer,
+// ErrInviteRequired, comes only after the right code, from somebody who has
+// proven they hold the address.
 func VerifyMagicCode(db *database.DB, email, code string) (*model.User, string, error) {
 	email, err := NormalizeEmail(email)
 	if err != nil {
@@ -425,6 +441,15 @@ func VerifyMagicCode(db *database.DB, email, code string) (*model.User, string, 
 	).Scan(&user.ID, &user.Email, &user.Username, &user.DisplayName, &user.Bio, &user.AvatarURL, &user.Role, &user.CreatedAt, &user.UpdatedAt)
 
 	if err == sql.ErrNoRows {
+		// The right code proves the address, so the invitation-only answer
+		// is the code's as much as the link's, and spends the row the same
+		// way.
+		if registrationClosed(tx) {
+			if err := tx.Commit(); err != nil {
+				return nil, "", fmt.Errorf("commit: %w", err)
+			}
+			return nil, "", ErrInviteRequired
+		}
 		// New address: a signup token, not an account — the username is
 		// chosen, never derived (docs/adr/013), exactly as the link does it.
 		rawSignup, err := createSignupToken(tx, email)

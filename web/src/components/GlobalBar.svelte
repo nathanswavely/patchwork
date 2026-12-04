@@ -17,6 +17,7 @@
   import { navigate, getPath } from '../stores/router.svelte.js';
   import { isHandheld } from '../stores/viewport.svelte.js';
   import { isLoggedIn, isAdmin as isGlobalAdmin, getUser, logout } from '../stores/auth.svelte.js';
+  import { getInviteOnly } from '../stores/quilt.svelte.js';
   import { Plus, Sliders } from 'phosphor-svelte';
   import DisplayMenu from './DisplayMenu.svelte';
   import { ltMenu } from '../lib/lt.js';
@@ -182,8 +183,16 @@
           </div>
         {/if}
       </div>
-      <a href="/login?mode=signin" class="bar-login" onclick={(e) => handleNav(e, '/login?mode=signin')}>Log In</a>
-      <a href="/login" class="lt-btn lt-btn-primary bar-signup" onclick={(e) => handleNav(e, '/login')}>Sign Up</a>
+      <!-- A quilt that takes new accounts by invitation only has no signup
+           to offer (docs/adr/2026-12-04-a-quilt-can-take-new-accounts-by-
+           invitation-only.md), so Log In takes Sign Up's place and stays
+           at every width. -->
+      {#if getInviteOnly()}
+        <a href="/login?mode=signin" class="lt-btn lt-btn-primary bar-signup" onclick={(e) => handleNav(e, '/login?mode=signin')}>Log In</a>
+      {:else}
+        <a href="/login?mode=signin" class="bar-login" onclick={(e) => handleNav(e, '/login?mode=signin')}>Log In</a>
+        <a href="/login" class="lt-btn lt-btn-primary bar-signup" onclick={(e) => handleNav(e, '/login')}>Sign Up</a>
+      {/if}
     {/if}
   </div>
 </header>
