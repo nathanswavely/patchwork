@@ -12685,7 +12685,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 631,
+          "line": 632,
           "kind": "go-error-body",
           "raw": "mention not found",
           "quote": null
@@ -12703,7 +12703,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 635,
+          "line": 636,
           "kind": "go-error-body",
           "raw": "only this patch's admins can remove a mention",
           "quote": null
@@ -13309,14 +13309,14 @@
       "occurrences": [
         {
           "file": "internal/handler/feeds.go",
-          "line": 419,
+          "line": 579,
           "kind": "go-error-body",
           "raw": "failed to generate feed secret",
           "quote": null
         },
         {
           "file": "internal/handler/feeds.go",
-          "line": 424,
+          "line": 584,
           "kind": "go-error-body",
           "raw": "failed to generate feed secret",
           "quote": null
@@ -13334,7 +13334,7 @@
       "occurrences": [
         {
           "file": "internal/handler/feeds.go",
-          "line": 441,
+          "line": 601,
           "kind": "go-error-body",
           "raw": "failed to disable feed",
           "quote": null
@@ -33205,7 +33205,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 257,
+          "line": 264,
           "kind": "markup",
           "raw": "From",
           "quote": null
@@ -34126,7 +34126,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 231,
+          "line": 238,
           "kind": "markup",
           "raw": "Events",
           "quote": null
@@ -34158,7 +34158,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 339,
+          "line": 346,
           "kind": "markup",
           "raw": "Community-submitted",
           "quote": null
@@ -36197,7 +36197,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 299,
+          "line": 306,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -36890,7 +36890,7 @@
         },
         {
           "file": "web/src/components/SubscribeFeeds.svelte",
-          "line": 46,
+          "line": 58,
           "kind": "js-string",
           "raw": "Copy failed. The address is selected for you to copy.",
           "quote": "'"
@@ -38426,7 +38426,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SubscribeFeeds.svelte",
-          "line": 52,
+          "line": 64,
           "kind": "markup",
           "raw": "Calendar (ICS)",
           "quote": null
@@ -38444,7 +38444,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SubscribeFeeds.svelte",
-          "line": 57,
+          "line": 69,
           "kind": "markup",
           "raw": "RSS",
           "quote": null
@@ -38462,7 +38462,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SubscribeFeeds.svelte",
-          "line": 63,
+          "line": 75,
           "kind": "markup",
           "raw": "Mastodon",
           "quote": null
@@ -38480,9 +38480,45 @@
       "occurrences": [
         {
           "file": "web/src/components/SubscribeFeeds.svelte",
-          "line": 68,
+          "line": 81,
           "kind": "markup",
           "raw": "Paste the calendar address into your calendar app to follow this patch's events.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "78ea20478076",
+      "text": "Paste the calendar address into your calendar app to follow public events from patches tagged {tag}.",
+      "words": 15,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/SubscribeFeeds.svelte",
+          "line": 83,
+          "kind": "markup",
+          "raw": "Paste the calendar address into your calendar app to follow public events from patches tagged {tag}.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "13267380f1b5",
+      "text": "Paste the calendar address into your calendar app to follow every public event on {getInstanceName()}.",
+      "words": 14,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/SubscribeFeeds.svelte",
+          "line": 85,
+          "kind": "markup",
+          "raw": "Paste the calendar address into your calendar app to follow every public event on {getInstanceName()}.",
           "quote": null
         }
       ]
@@ -38498,7 +38534,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SubscribeFeeds.svelte",
-          "line": 71,
+          "line": 89,
           "kind": "markup",
           "raw": "Search the handle in Mastodon to follow new events there. Replies don't\n    reach the patch. The address belongs to {getInstanceName()}, so it\n    doesn't travel if this community moves to another quilt.",
           "quote": null
@@ -60832,21 +60868,21 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 45,
+          "line": 46,
           "kind": "js-string",
           "raw": "Any date",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 57,
+          "line": 58,
           "kind": "js-string",
           "raw": "Any date",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 213,
+          "line": 220,
           "kind": "js-string",
           "raw": "Any date",
           "quote": "'"
@@ -60864,14 +60900,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 48,
+          "line": 49,
           "kind": "js-string",
           "raw": "This weekend",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 216,
+          "line": 223,
           "kind": "js-string",
           "raw": "This weekend",
           "quote": "'"
@@ -60889,14 +60925,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 49,
+          "line": 50,
           "kind": "js-string",
           "raw": "This week",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 217,
+          "line": 224,
           "kind": "js-string",
           "raw": "This week",
           "quote": "'"
@@ -60914,14 +60950,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 50,
+          "line": 51,
           "kind": "js-string",
           "raw": "Next week",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 218,
+          "line": 225,
           "kind": "js-string",
           "raw": "Next week",
           "quote": "'"
@@ -60939,14 +60975,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 51,
+          "line": 52,
           "kind": "js-string",
           "raw": "This month",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 219,
+          "line": 226,
           "kind": "js-string",
           "raw": "This month",
           "quote": "'"
@@ -60971,7 +61007,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 55,
+          "line": 56,
           "kind": "js-string",
           "raw": "Custom range",
           "quote": "'"
@@ -60989,7 +61025,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 213,
+          "line": 220,
           "kind": "js-string",
           "raw": "any",
           "quote": "'",
@@ -61008,7 +61044,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 214,
+          "line": 221,
           "kind": "js-string",
           "raw": "today",
           "quote": "'",
@@ -61027,7 +61063,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 214,
+          "line": 221,
           "kind": "js-string",
           "raw": "Today",
           "quote": "'",
@@ -61046,7 +61082,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 215,
+          "line": 222,
           "kind": "js-string",
           "raw": "tomorrow",
           "quote": "'",
@@ -61065,7 +61101,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 215,
+          "line": 222,
           "kind": "js-string",
           "raw": "Tomorrow",
           "quote": "'",
@@ -61084,7 +61120,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 216,
+          "line": 223,
           "kind": "js-string",
           "raw": "weekend",
           "quote": "'",
@@ -61103,7 +61139,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 217,
+          "line": 224,
           "kind": "js-string",
           "raw": "week",
           "quote": "'",
@@ -61122,7 +61158,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 218,
+          "line": 225,
           "kind": "js-string",
           "raw": "nextweek",
           "quote": "'",
@@ -61141,7 +61177,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 219,
+          "line": 226,
           "kind": "js-string",
           "raw": "month",
           "quote": "'",
@@ -61160,14 +61196,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 253,
+          "line": 260,
           "kind": "markup",
           "raw": "Custom date range",
           "quote": null
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 276,
+          "line": 283,
           "kind": "markup",
           "raw": "Custom date range",
           "quote": null
@@ -61185,7 +61221,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 264,
+          "line": 271,
           "kind": "markup",
           "raw": "Apply",
           "quote": null
@@ -61203,7 +61239,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 289,
+          "line": 296,
           "kind": "markup",
           "raw": "Loading events...",
           "quote": null
@@ -61228,7 +61264,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 297,
+          "line": 304,
           "kind": "markup",
           "raw": "No events match your filter{datePreset !== 'any' ? ' for this date range' : ''}.",
           "quote": null
@@ -61246,7 +61282,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 301,
+          "line": 308,
           "kind": "markup",
           "raw": "No upcoming events{datePreset !== 'any' ? ' for this date range' : ''}.",
           "quote": null
@@ -61264,7 +61300,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 349,
+          "line": 356,
           "kind": "markup",
           "raw": "Load more events",
           "quote": null
