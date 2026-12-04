@@ -68,7 +68,9 @@ applies.
 **6. It is said in public, before anybody types an address.**
 `GET /api/v1/instance` carries `invite_only`. The sign-in page opens on
 sign-in rather than on "Join", drops "Create an account", and says new
-accounts on the quilt are by invitation. The link's page and the code form
+accounts on the quilt are by invitation. The global bar offers Log In in
+place of Sign Up, and the About page says what the sign-in page says. The
+link's page and the code form
 say the same thing when they meet an address with no account.
 
 **7. The words keep it apart from patch doors.** A patch's
