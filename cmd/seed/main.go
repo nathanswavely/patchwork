@@ -24,10 +24,49 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/weblink"
 )
 
+// options are the seeder's flags, parsed by parseOptions so a test can ask
+// what a bare invocation means without running one.
+type options struct {
+	dbPath string
+	force  bool
+	// devSessions writes devSessionTokens. Off unless asked for: the tokens
+	// are constants in this file and printed in the README, so on any seeded
+	// instance a stranger can reach, a session written by default is
+	// instance admin for the price of one cookie. `make seed`, `make
+	// seed-force` and the e2e global setup ask for them; a hosted example
+	// quilt never does.
+	devSessions bool
+}
+
+func parseOptions(args []string) (options, error) {
+	var o options
+	fs := flag.NewFlagSet("seed", flag.ContinueOnError)
+	fs.StringVar(&o.dbPath, "db", "data/patchwork.db", "path to SQLite database")
+	fs.BoolVar(&o.force, "force", false, "wipe existing seed data and re-seed")
+	fs.BoolVar(&o.devSessions, "dev-sessions", false,
+		"also write the role-ladder dev sessions (dev-admin-token and the rest). Their tokens are public: local development and e2e only")
+	err := fs.Parse(args)
+	return o, err
+}
+
+// devSessionTokens are the role-ladder sessions the e2e suite and local
+// development sign in with. The tokens are published, which is why
+// writing them is opt-in (see options.devSessions).
+var devSessionTokens = []struct{ email, token string }{
+	{"admin@localhost", "dev-admin-token"},
+	{"organizer@localhost", "dev-organizer-token"},
+	{"active@localhost", "dev-active-token"},
+	{"lurker@localhost", "dev-lurker-token"},
+	{"new@localhost", "dev-new-token"},
+	{"joiner@localhost", "dev-joiner-token"},
+}
+
 func main() {
-	dbPath := flag.String("db", "data/patchwork.db", "path to SQLite database")
-	force := flag.Bool("force", false, "wipe existing seed data and re-seed")
-	flag.Parse()
+	opts, err := parseOptions(os.Args[1:])
+	if err != nil {
+		os.Exit(2)
+	}
+	dbPath, force := &opts.dbPath, &opts.force
 
 	profile := artsProfile()
 
@@ -84,31 +123,13 @@ func main() {
 	s := newSeeder(db, dataDir, profile)
 	s.run()
 
-	// Create dev sessions for all test users so E2E tests can authenticate as different roles.
-	devUsers := []struct{ email, token string }{
-		{"admin@localhost", "dev-admin-token"},
-		{"organizer@localhost", "dev-organizer-token"},
-		{"active@localhost", "dev-active-token"},
-		{"lurker@localhost", "dev-lurker-token"},
-		{"new@localhost", "dev-new-token"},
-		{"joiner@localhost", "dev-joiner-token"},
+	// The Label says the quilt is a fixture (docs/adr/009, docs/adr/023).
+	if err := seedLabel(db); err != nil {
+		log.Fatalf("seed label: %v", err)
 	}
-	expiresAt := clock.Format(time.Now().Add(365 * 24 * time.Hour))
-	for _, u := range devUsers {
-		var userID string
-		if err := db.QueryRow("SELECT id FROM users WHERE email = ?", u.email).Scan(&userID); err != nil {
-			log.Printf("warning: could not find %s for dev session: %v", u.email, err)
-			continue
-		}
-		// The cookie value stays the fixed dev token; only its hash is stored.
-		tokenHash := auth.HashToken(u.token)
-		db.Exec("DELETE FROM sessions WHERE token = ?", tokenHash)
-		if _, err := db.Exec(
-			"INSERT INTO sessions (id, user_id, token, expires_at, ip_address) VALUES (?, ?, ?, ?, ?)",
-			auth.NewUUIDv7(), userID, tokenHash, expiresAt, "127.0.0.1",
-		); err != nil {
-			log.Printf("warning: could not create dev session for %s: %v", u.email, err)
-		}
+
+	if opts.devSessions {
+		writeDevSessions(db)
 	}
 
 	fmt.Printf(`
@@ -126,10 +147,6 @@ Seed complete:
   Notifications: %d
   AP Followers:  %d
   Gov Configs:   set on all %d nodes
-
-  Dev admin session token: dev-admin-token
-  To use in browser console:
-    document.cookie = "patchwork_session=dev-admin-token; path=/; max-age=31536000"
 `,
 		s.stats.users,
 		s.stats.nodes,
@@ -145,6 +162,44 @@ Seed complete:
 		s.stats.apFollowers,
 		s.stats.nodes,
 	)
+	if opts.devSessions {
+		fmt.Print(`
+  Dev sessions written. Their tokens are public: never serve this database
+  where anyone else can reach it. Dev admin session token: dev-admin-token
+  To use in browser console:
+    document.cookie = "patchwork_session=dev-admin-token; path=/; max-age=31536000"
+`)
+	} else {
+		fmt.Print(`
+  No dev sessions written. Pass -dev-sessions (make seed does) to sign in
+  with the dev-*-token cookies on a local instance.
+`)
+	}
+}
+
+// writeDevSessions creates a year-long session for each devSessionTokens
+// user so the e2e suite and local development can act as any rung of the
+// contributor ladder. Only the token's hash is stored, as for any session;
+// the cookie value is the fixed token.
+func writeDevSessions(db *database.DB) {
+	expiresAt := clock.Format(time.Now().Add(365 * 24 * time.Hour))
+	for _, u := range devSessionTokens {
+		var userID string
+		if err := db.QueryRow("SELECT id FROM users WHERE email = ?", u.email).Scan(&userID); err != nil {
+			log.Printf("warning: could not find %s for dev session: %v", u.email, err)
+			continue
+		}
+		tokenHash := auth.HashToken(u.token)
+		if _, err := db.Exec("DELETE FROM sessions WHERE token = ?", tokenHash); err != nil {
+			log.Printf("warning: could not clear dev session for %s: %v", u.email, err)
+		}
+		if _, err := db.Exec(
+			"INSERT INTO sessions (id, user_id, token, expires_at, ip_address) VALUES (?, ?, ?, ?, ?)",
+			auth.NewUUIDv7(), userID, tokenHash, expiresAt, "127.0.0.1",
+		); err != nil {
+			log.Printf("warning: could not create dev session for %s: %v", u.email, err)
+		}
+	}
 }
 
 func wipe(db *database.DB, dataDir string) {
@@ -155,6 +210,7 @@ func wipe(db *database.DB, dataDir string) {
 		"notifications", "votes", "content_reports", "audit_log",
 		"governance_docs", "proposals", "events", "memberships",
 		"node_tags", "tags", "nodes",
+		"label_stewards", "label_cost_items", "label",
 		"sessions", "credentials", "magic_links", "invite_links",
 		"users",
 	}
@@ -250,7 +306,8 @@ func (s *seeder) pick(items []string) string {
 // Seed profiles — pluggable data tables. The seeding machinery below (all
 // the seedXxx methods) is profile-agnostic; only these data tables differ
 // between "arts" (default) and "music". Dev tokens (dev-admin-token etc.)
-// are created in main() from fixed emails and are identical across profiles.
+// are written by writeDevSessions, only under -dev-sessions, from fixed
+// emails, and are identical across profiles.
 // ---------------------------------------------------------------------------
 
 // profileData holds every hand-authored data table a profile contributes.

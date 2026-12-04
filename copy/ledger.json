@@ -3,6 +3,96 @@
   "strict": false,
   "entries": [
     {
+      "id": "f4b7c6462cbf",
+      "text": "This quilt is loaded with Patchwork's seed data, a fixture for development, tests and evaluation.",
+      "words": 15,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "cmd/seed/label.go",
+          "line": 19,
+          "kind": "go-doc-block",
+          "raw": "This quilt is loaded with Patchwork's seed data, a fixture for development, tests and evaluation.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3b44e28bca7b",
+      "text": "Every person and organization here is invented. Only the geography is real.",
+      "words": 12,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "cmd/seed/label.go",
+          "line": 21,
+          "kind": "go-doc-block",
+          "raw": "Every person and organization here is invented. Only the geography is real.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "acbebf29503c",
+      "text": "The steward listed here is invented too, and none of this costs anything to run.",
+      "words": 15,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "cmd/seed/label.go",
+          "line": 23,
+          "kind": "go-doc-block",
+          "raw": "The steward listed here is invented too, and none of this costs anything to run.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "48093ea57d9c",
+      "text": "The seed and the software are at [github.com/nathanswavely/patchwork](https://github.com/nathanswavely/patchwork).",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "cmd/seed/label.go",
+          "line": 25,
+          "kind": "go-doc-block",
+          "raw": "The seed and the software are at [github.com/nathanswavely/patchwork](https://github.com/nathanswavely/patchwork).",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4b3556ed047e",
+      "text": "A seed account. Not a real person.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "cmd/seed/label.go",
+          "line": 30,
+          "kind": "go-string",
+          "raw": "A seed account. Not a real person.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
       "id": "5b4bd34f4642",
       "text": "Contributing to Patchwork",
       "words": 3,
@@ -23985,11 +24075,11 @@
       }
     },
     {
-      "id": "83d11af956d1",
-      "text": "The seed also creates long-lived dev sessions so you can experience the\ninstance from any rung of the contributor ladder. Paste one of these in\nyour browser console, then reload:",
-      "words": 30,
+      "id": "53bd82de7869",
+      "text": "`make seed` also creates long-lived dev sessions so you can experience the\ninstance from any rung of the contributor ladder. Their tokens are the\npublic ones below, so anyone who can reach a seeded instance can sign in\nas its admin: keep it on your own machine. The seeder writes them only\nwhen asked (`go run ./cmd/seed/ -dev-sessions`, which `make seed` passes).\nPaste one of these in your browser console, then reload:",
+      "words": 72,
       "tier": "prose",
-      "status": "human",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -23997,13 +24087,10 @@
           "file": "README.md",
           "line": 85,
           "kind": "md-block",
-          "raw": "The seed also creates long-lived dev sessions so you can experience the\ninstance from any rung of the contributor ladder. Paste one of these in\nyour browser console, then reload:",
+          "raw": "`make seed` also creates long-lived dev sessions so you can experience the\ninstance from any rung of the contributor ladder. Their tokens are the\npublic ones below, so anyone who can reach a seeded instance can sign in\nas its admin: keep it on your own machine. The seeder writes them only\nwhen asked (`go run ./cmd/seed/ -dev-sessions`, which `make seed` passes).\nPaste one of these in your browser console, then reload:",
           "quote": null
         }
-      ],
-      "authorship": {
-        "kind": "claimed"
-      }
+      ]
     },
     {
       "id": "0a095b19778d",
@@ -24016,7 +24103,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 97,
+          "line": 100,
           "kind": "md-block",
           "raw": "Or with Docker Compose (includes Caddy for automatic HTTPS):",
           "quote": null
@@ -24034,7 +24121,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 103,
+          "line": 106,
           "kind": "md-block",
           "raw": "Everything lives in one SQLite file (`data/patchwork.db`) plus a `data/`\ndirectory of governance git repos. Back those up and you've backed up the\ncommunity.",
           "quote": null
@@ -24055,7 +24142,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 107,
+          "line": 110,
           "kind": "md-heading",
           "raw": "Configuration",
           "quote": null
@@ -24073,7 +24160,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 109,
+          "line": 112,
           "kind": "md-block",
           "raw": "One file: `patchwork.yaml`. Instance identity, geography for the map, SMTP\n(optional: invite links and passkeys work without it), feature-module hints,\ncommunity submissions, multi-quilt CORS, and the federation toggle. See\n`patchwork.yaml.example` for the annotated version.",
           "quote": null
@@ -24094,7 +24181,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 114,
+          "line": 117,
           "kind": "md-heading",
           "raw": "Seamrip: export & import",
           "quote": null
@@ -24112,7 +24199,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 121,
+          "line": 124,
           "kind": "md-block",
           "raw": "Admins can also download the archive from the dashboard\n(`GET /api/v1/admin/export`). What travels and what deliberately doesn't\n(credentials, keys, federation identity) is documented in\n`docs/adr/002-seamrip-boundary.md`.",
           "quote": null
@@ -24133,7 +24220,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 126,
+          "line": 129,
           "kind": "md-heading",
           "raw": "Principles",
           "quote": null
@@ -24151,7 +24238,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 128,
+          "line": 131,
           "kind": "md-block",
           "raw": "- Single process, single binary, no external services. Runs on a Pi 4.\n- SQLite with WAL. Cursor pagination. UUIDv7 IDs.\n- Config over code. Communities customize via `patchwork.yaml`.\n- Flat patches, no hierarchies. Connections are inferred, never drawn.\n- Governance is a spectrum, not a type.\n- Antifascist by design: the default lining includes an anti-discrimination\n  baseline.\n- The exit is part of the product (seamrip).",
           "quote": null
@@ -24172,7 +24259,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 137,
+          "line": 140,
           "kind": "md-heading",
           "raw": "Project status",
           "quote": null
@@ -24190,7 +24277,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 139,
+          "line": 142,
           "kind": "md-block",
           "raw": "Beta. Backend and frontend test suites are green (Go tests, 55 unit tests,\n213 Playwright e2e tests). Design decisions are recorded in `docs/adr/`\n(`docs/adr/README.md` is the index).",
           "quote": null
@@ -24211,7 +24298,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 143,
+          "line": 146,
           "kind": "md-heading",
           "raw": "Development",
           "quote": null
@@ -24229,7 +24316,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 151,
+          "line": 154,
           "kind": "md-block",
           "raw": "Backend vocabulary is generic (nodes, events, proposals). The UI speaks\ntextile (patches, quilts, charters). The mapping lives in\n`CONTEXT.md`; design decisions live in `docs/adr/`; `CLAUDE.md` orients\ncoding agents.",
           "quote": null
@@ -24250,7 +24337,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 156,
+          "line": 159,
           "kind": "md-heading",
           "raw": "How it's built",
           "quote": null
@@ -24268,7 +24355,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 158,
+          "line": 161,
           "kind": "md-block",
           "raw": "Patchwork has one maintainer, working heavily with Claude Code. AI-assisted \ncommits say so in their trailers, and every change is reviewed\nbefore merge. The test suites and the ADR record in `docs/adr/` are what\nkeep that workflow honest, and they apply to human and AI-written code\nalike.",
           "quote": null
@@ -24290,7 +24377,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 164,
+          "line": 167,
           "kind": "md-heading",
           "raw": "Contributing",
           "quote": null
@@ -24308,7 +24395,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 166,
+          "line": 169,
           "kind": "md-block",
           "raw": "Issues and pull requests are welcome — [CONTRIBUTING.md](CONTRIBUTING.md)\nhas the dev setup and conventions. The project follows a\n[code of conduct](CODE_OF_CONDUCT.md). Security issues go through\n[SECURITY.md](SECURITY.md), never the public tracker.",
           "quote": null
@@ -24329,7 +24416,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 171,
+          "line": 174,
           "kind": "md-heading",
           "raw": "License",
           "quote": null
@@ -24347,7 +24434,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 173,
+          "line": 176,
           "kind": "md-block",
           "raw": "Patchwork is free software under the [GNU Affero General Public License\nv3.0](LICENSE) (AGPL-3.0). The license fits the project's ethos. Anyone can\nself-host, study, and seamrip (fork) it, and anyone who runs a modified\nPatchwork as a service has to offer their changes back to the communities\nusing it.",
           "quote": null
@@ -84957,6 +85044,27 @@
           "quote": "\""
         }
       ]
+    },
+    {
+      "id": "83d11af956d1",
+      "text": "The seed also creates long-lived dev sessions so you can experience the\ninstance from any rung of the contributor ladder. Paste one of these in\nyour browser console, then reload:",
+      "words": 30,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "README.md",
+          "line": 85,
+          "kind": "md-block",
+          "raw": "The seed also creates long-lived dev sessions so you can experience the\ninstance from any rung of the contributor ladder. Paste one of these in\nyour browser console, then reload:",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
     }
   ],
   "baseline": [
