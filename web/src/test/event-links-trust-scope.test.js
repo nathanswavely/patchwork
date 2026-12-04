@@ -72,7 +72,7 @@ describe('EventLinks.svelte decides standing at either scope', () => {
     expect(src).toMatch(/m\.role === 'admin' && m\.status === 'active' && m\.node_slug !== event\?\.node_slug/);
     expect(src).toMatch(/for \(const p of getTrustedPatches\(\)\) \{\n\s*if \(p\.slug !== event\?\.node_slug && !seen\.has\(p\.slug\)\)/);
     expect(src).toMatch(/\{#each spokenForPatches as patch \(patch\.slug\)\}/);
-    expect(src).toMatch(/canAct = \$derived\(reachesBeyondOwn \|\| spokenForPatches\.length > 0\)/);
+    expect(src).toMatch(/canAct = \$derived\(isPublic && \(reachesBeyondOwn \|\| spokenForPatches\.length > 0\)\)/);
   });
 
   it('only the quilt-wide grant opens the picker; a per-patch one is enumerable', () => {
