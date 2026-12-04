@@ -1502,6 +1502,25 @@ longer synced — and the source ignores it from then on. The escape hatch
 that lets imported events stay read-only without trapping admins.
 _Avoid_: unlink, unsync, override
 
+**Repeating event**:
+An event a patch's own members or admins said repeats: weekly on chosen
+days, or monthly by date or by nth weekday. Behind it is a rule (backend:
+an `event_series` row), and in front of it are ordinary events, one per
+date, added to the calendar about three months ahead and topped up
+hourly. Nothing in the product treats a date of one differently from any
+other event, which is the point. Editing or deleting **one date** takes it
+out of the series; **Edit every date** changes the rule and every upcoming
+date still following it; **this date and later ones** changes the rule
+from one date on and leaves the earlier dates as they were; **Stop
+repeating** ends it and keeps what already
+happened (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md).
+An imported calendar's repeating entries are not this: they follow their
+event source.
+_Avoid_: recurring event and recurrence (the retired label that never put
+more than one date on the calendar, docs/adr/101), series in the UI (it is
+the backend's word, and a **program** already warns against it), instance
+or occurrence in the UI (say "date")
+
 **Aggregator**:
 An instance-level feed that lists events it does not own — a city tourism
 calendar, a chamber of commerce, an alt-weekly, a county parks

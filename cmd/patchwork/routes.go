@@ -421,6 +421,11 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("POST /api/v1/events", middleware.AuthRequired(d.db, handler.CreateEvent(d.db, d.cfg)))
 	t.handleFunc("PATCH /api/v1/events/{id}", middleware.AuthRequired(d.db, handler.UpdateEvent(d.db)))
 	t.handleFunc("DELETE /api/v1/events/{id}", middleware.AuthRequired(d.db, handler.DeleteEvent(d.db)))
+	// Repeating events: the rule behind a run of dates. A series is made
+	// by POST /api/v1/events with a `repeat`; these read, change and end it.
+	t.handleFunc("GET /api/v1/event-series/{id}", middleware.AuthRequired(d.db, handler.GetEventSeries(d.db)))
+	t.handleFunc("PATCH /api/v1/event-series/{id}", middleware.AuthRequired(d.db, handler.UpdateEventSeries(d.db)))
+	t.handleFunc("DELETE /api/v1/event-series/{id}", middleware.AuthRequired(d.db, handler.EndEventSeries(d.db)))
 	t.handleFunc("PATCH /api/v1/events/{id}/review", middleware.AuthRequired(d.db, handler.ReviewEventSubmission(d.db)))
 	// Event links (docs/adr/032): one owner, two consents.
 	t.handleFunc("POST /api/v1/events/{id}/links", middleware.AuthRequired(d.db, handler.CreateEventLink(d.db, d.cfg)))

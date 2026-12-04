@@ -25,7 +25,9 @@ describe('EventForm chooses co-hosts', () => {
   it('mounts the picker only for someone who speaks for the hosting patch', () => {
     expect(src).toMatch(/import CoHostPicker from '\.\.\/components\/CoHostPicker\.svelte'/);
     expect(src).toMatch(/\{#if coHostsOffered\}[\s\S]*?<CoHostPicker bind:rows=\{coHosts\}/);
-    expect(src).toMatch(/let coHostsOffered = \$derived\(canChooseCoHosts && visibility === 'public'\);/);
+    // Public events only, and not a repeating one: a link is made to one
+    // event, so a co-host named here would be on the first date alone.
+    expect(src).toMatch(/let coHostsOffered = \$derived\(canChooseCoHosts && visibility === 'public' && !repeatRule && !seriesId\);/);
     const gate = src.match(/let canChooseCoHosts = \$derived\(([\s\S]*?)\n  \);/)[1];
     expect(gate).toMatch(/!coEditing/);
     expect(gate).toMatch(/speaksFor\(hostingPatch\.slug, hostingPatch\.status, hostingViewerTrusted\)/);
