@@ -135,3 +135,42 @@ func TestARuleItsOwnStartDoesNotFitIsRefused(t *testing.T) {
 		t.Errorf("a bare weekly rule = %+v, %v; want every week on tu", got, err)
 	}
 }
+
+// The night the clocks go forward has no 2:30am, and the night they go
+// back has two 1:30ams. A rule at either hour still puts exactly one
+// event on each of those dates: the missing half hour lands at 3:30, and
+// the doubled one takes the first.
+func TestATimeThatDoesNotExistOrHappensTwiceStillGetsOneDate(t *testing.T) {
+	ny := mustZone(t, "America/New_York")
+
+	spring := time.Date(2027, 3, 7, 2, 30, 0, 0, ny) // a Sunday; clocks go forward on the 14th
+	occs := expandKeys(t, Rule{Freq: "weekly"}, spring, 14)
+	if len(occs) != 3 {
+		t.Fatalf("spring: got %d occurrences, want 3: %v", len(occs), occs)
+	}
+	if gap := occs[1]; gap.Key != "2027-03-14" || gap.Start.Hour() != 3 || gap.Start.Minute() != 30 {
+		t.Errorf("the missing 2:30 is %s %s, want 2027-03-14 03:30", gap.Key, gap.Start.Format("15:04"))
+	}
+	if next := occs[2]; next.Start.Hour() != 2 || next.Start.Minute() != 30 {
+		t.Errorf("the week after is %s, want back at 02:30", next.Start.Format("15:04"))
+	}
+
+	autumn := time.Date(2026, 10, 25, 1, 30, 0, 0, ny) // a Sunday; clocks go back on Nov 1
+	occs = expandKeys(t, Rule{Freq: "weekly"}, autumn, 14)
+	if len(occs) != 3 {
+		t.Fatalf("autumn: got %d occurrences, want 3: %v", len(occs), occs)
+	}
+	seen := map[string]bool{}
+	for _, o := range occs {
+		if seen[o.Key] {
+			t.Errorf("%s appears twice", o.Key)
+		}
+		seen[o.Key] = true
+		if o.Start.Hour() != 1 || o.Start.Minute() != 30 {
+			t.Errorf("%s is %s, want 01:30", o.Key, o.Start.Format("15:04"))
+		}
+	}
+	if _, offset := occs[1].Start.Zone(); offset != -4*3600 {
+		t.Errorf("the doubled 1:30 took offset %d, want the first one (EDT, -4h)", offset)
+	}
+}

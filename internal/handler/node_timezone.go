@@ -149,7 +149,7 @@ func zoneLocations(from, to string) (*time.Location, *time.Location, error) {
 }
 
 // applyZoneChange rewrites the affected instants under keep_clock and
-// touches nothing under keep_instant, setting EventsMoved either way.
+// moves none under keep_instant, setting EventsMoved either way.
 //
 // Called after the patch's own row is updated, not before: the two writes
 // are not in one transaction, and of the two half-states the survivable
@@ -157,9 +157,6 @@ func zoneLocations(from, to string) (*time.Location, *time.Location, error) {
 // re-anchored to a zone the patch does not have — is a calendar nobody
 // can reason about.
 func applyZoneChange(db *database.DB, plan *zoneChange) error {
-	if plan.Mode != zoneKeepClock {
-		return nil
-	}
 	fromLoc, err := time.LoadLocation(plan.From)
 	if err != nil {
 		return err
@@ -167,6 +164,17 @@ func applyZoneChange(db *database.DB, plan *zoneChange) error {
 	toLoc, err := time.LoadLocation(plan.To)
 	if err != nil {
 		return err
+	}
+	if plan.Mode != zoneKeepClock {
+		// The instants stay. A repeating event keeps its zone with them;
+		// see pinSeriesOf for why it cannot do one without the other.
+		pinned := map[string]bool{}
+		for _, e := range plan.affected {
+			if err := pinSeriesOf(db, e.ID, plan.From, pinned); err != nil {
+				return err
+			}
+		}
+		return nil
 	}
 	movedSeries := map[string]bool{}
 	for _, e := range plan.affected {
@@ -223,6 +231,40 @@ func reanchorSeriesOf(db *database.DB, eventID string, from, to *time.Location, 
 	_, err = db.Exec(
 		`UPDATE event_series SET starts_at = ?,
 		 updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`, moved, seriesID)
+	return err
+}
+
+// pinSeriesOf gives the series an event belongs to, and the dates still
+// following it, the zone they were written in, once per series and only
+// where the series was inheriting.
+//
+// A rule is a fact on a wall clock: "Tuesdays at 7pm" names a weekday and
+// an hour, and both are New York's. Read from Tokyo the same instants are
+// Wednesday mornings, so a rule left to inherit the new zone would stop
+// describing its own dates, and the next pass would add the Tuesdays it
+// now thinks are missing beside the ones already there. Keeping the
+// instants of a repeating event therefore means keeping its zone. The
+// rule goes on producing exactly the instants it would have, its dates
+// say which clock they are on, and somebody who wants it on the new clock
+// edits the event and picks a time there.
+func pinSeriesOf(db *database.DB, eventID, zone string, done map[string]bool) error {
+	var seriesID string
+	err := db.QueryRow(
+		`SELECT s.id FROM event_series s JOIN events e ON e.series_id = s.id
+		 WHERE e.id = ? AND (s.timezone IS NULL OR s.timezone = '')`, eventID,
+	).Scan(&seriesID)
+	if err != nil || done[seriesID] {
+		return nil
+	}
+	done[seriesID] = true
+	if _, err := db.Exec(
+		`UPDATE event_series SET timezone = ?,
+		 updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`, zone, seriesID); err != nil {
+		return err
+	}
+	_, err = db.Exec(
+		`UPDATE events SET timezone = ? WHERE series_id = ? AND (timezone IS NULL OR timezone = '')`,
+		zone, seriesID)
 	return err
 }
 

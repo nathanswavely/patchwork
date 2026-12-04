@@ -74,7 +74,9 @@ func rehearsalSeries(t *testing.T) seriesFixture {
 		SeriesID string `json:"series_id"`
 		StartsAt string `json:"starts_at"`
 	}
-	json.NewDecoder(w.Body).Decode(&first)
+	if err := json.NewDecoder(w.Body).Decode(&first); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
 	if first.SeriesID == "" || first.StartsAt != clock.Format(start) {
 		t.Fatalf("first date = %+v, want a series_id and the start that was asked for", first)
 	}
@@ -101,11 +103,13 @@ func seriesRows(t *testing.T, db *database.DB, seriesID string) []seriesRow {
 	if err != nil {
 		t.Fatalf("list occurrences: %v", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []seriesRow
 	for rows.Next() {
 		var r seriesRow
-		rows.Scan(&r.id, &r.key, &r.title, &r.startsAt)
+		if err := rows.Scan(&r.id, &r.key, &r.title, &r.startsAt); err != nil {
+			t.Fatalf("scan: %v", err)
+		}
 		out = append(out, r)
 	}
 	return out
@@ -136,7 +140,9 @@ func TestARepeatingEventIsEveryDateOnTheCalendar(t *testing.T) {
 
 	// Each one ends two hours after it starts, and reads as an event.
 	var ends string
-	f.db.QueryRow(`SELECT ends_at FROM events WHERE id = ?`, rows[3].id).Scan(&ends)
+	if err := f.db.QueryRow(`SELECT ends_at FROM events WHERE id = ?`, rows[3].id).Scan(&ends); err != nil {
+		t.Fatalf("read: %v", err)
+	}
 	start, _ := clock.Parse(rows[3].startsAt)
 	if end, _ := clock.Parse(ends); end.Sub(start) != 2*time.Hour {
 		t.Errorf("fourth date lasts %s, want 2h", end.Sub(start))
@@ -149,7 +155,9 @@ func TestARepeatingEventIsEveryDateOnTheCalendar(t *testing.T) {
 	var listed struct {
 		Items []map[string]interface{} `json:"items"`
 	}
-	json.NewDecoder(w.Body).Decode(&listed)
+	if err := json.NewDecoder(w.Body).Decode(&listed); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
 	if len(listed.Items) != len(rows) {
 		t.Errorf("the events list shows %d, the series holds %d", len(listed.Items), len(rows))
 	}
@@ -161,7 +169,9 @@ func TestARepeatingEventIsEveryDateOnTheCalendar(t *testing.T) {
 		SeriesID string            `json:"series_id"`
 		Repeat   *eventsource.Rule `json:"repeat"`
 	}
-	json.NewDecoder(w.Body).Decode(&detail)
+	if err := json.NewDecoder(w.Body).Decode(&detail); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
 	if detail.SeriesID != f.series || detail.Repeat == nil || detail.Repeat.Freq != "weekly" ||
 		len(detail.Repeat.Weekdays) != 1 || detail.Repeat.Weekdays[0] != "tu" {
 		t.Errorf("event page payload = %+v / %+v, want the weekly-on-tu rule", detail.SeriesID, detail.Repeat)
@@ -219,7 +229,9 @@ func TestOnlyThePatchsOwnPeopleMakeAnEventRepeat(t *testing.T) {
 		}
 	}
 	var n int
-	f.db.QueryRow(`SELECT COUNT(*) FROM event_series`).Scan(&n)
+	if err := f.db.QueryRow(`SELECT COUNT(*) FROM event_series`).Scan(&n); err != nil {
+		t.Fatalf("read: %v", err)
+	}
 	if n != 1 {
 		t.Errorf("there are %d series, want the one the admin made", n)
 	}
@@ -253,8 +265,12 @@ func TestARuleThatPutsNothingOnTheCalendarIsRefused(t *testing.T) {
 		}
 	}
 	var series, events int
-	f.db.QueryRow(`SELECT COUNT(*) FROM event_series`).Scan(&series)
-	f.db.QueryRow(`SELECT COUNT(*) FROM events WHERE title = 'Never'`).Scan(&events)
+	if err := f.db.QueryRow(`SELECT COUNT(*) FROM event_series`).Scan(&series); err != nil {
+		t.Fatalf("read: %v", err)
+	}
+	if err := f.db.QueryRow(`SELECT COUNT(*) FROM events WHERE title = 'Never'`).Scan(&events); err != nil {
+		t.Fatalf("read: %v", err)
+	}
 	if series != 1 || events != 0 {
 		t.Errorf("a refused rule left %d series and %d events behind", series, events)
 	}
@@ -273,7 +289,9 @@ func TestEditingOneDateTakesItOutOfTheSeries(t *testing.T) {
 		t.Fatalf("edit one date: %d — %s", w.Code, w.Body.String())
 	}
 	var seriesID *string
-	f.db.QueryRow(`SELECT series_id FROM events WHERE id = ?`, moved.id).Scan(&seriesID)
+	if err := f.db.QueryRow(`SELECT series_id FROM events WHERE id = ?`, moved.id).Scan(&seriesID); err != nil {
+		t.Fatalf("read: %v", err)
+	}
 	if seriesID != nil {
 		t.Fatalf("the edited date still follows the series")
 	}
@@ -296,7 +314,9 @@ func TestEditingOneDateTakesItOutOfTheSeries(t *testing.T) {
 		}
 	}
 	var title string
-	f.db.QueryRow(`SELECT title FROM events WHERE id = ?`, moved.id).Scan(&title)
+	if err := f.db.QueryRow(`SELECT title FROM events WHERE id = ?`, moved.id).Scan(&title); err != nil {
+		t.Fatalf("read: %v", err)
+	}
 	if title != "Rehearsal (church hall)" {
 		t.Errorf("the hand-edited date was renamed to %q", title)
 	}
@@ -347,7 +367,9 @@ func TestChangingTheTimeKeepsEveryDatesAddress(t *testing.T) {
 	}
 	// The two-hour length was not sent, so it was not changed.
 	var ends string
-	f.db.QueryRow(`SELECT ends_at FROM events WHERE id = ?`, after[0].id).Scan(&ends)
+	if err := f.db.QueryRow(`SELECT ends_at FROM events WHERE id = ?`, after[0].id).Scan(&ends); err != nil {
+		t.Fatalf("read: %v", err)
+	}
 	start, _ := clock.Parse(after[0].startsAt)
 	if end, _ := clock.Parse(ends); end.Sub(start) != 2*time.Hour {
 		t.Errorf("the dates now last %s, want the 2h they had", end.Sub(start))
@@ -407,21 +429,31 @@ func TestEndingASeriesKeepsWhatAlreadyHappened(t *testing.T) {
 	var resp struct {
 		Removed int `json:"removed"`
 	}
-	json.NewDecoder(w.Body).Decode(&resp)
+	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
 	if resp.Removed != upcoming {
 		t.Errorf("removed %d, want the %d upcoming dates", resp.Removed, upcoming)
 	}
 	var left, series int
 	var seriesID *string
-	f.db.QueryRow(`SELECT COUNT(*) FROM events WHERE node_id = ?`, f.nodeID).Scan(&left)
-	f.db.QueryRow(`SELECT COUNT(*) FROM event_series`).Scan(&series)
-	f.db.QueryRow(`SELECT series_id FROM events WHERE id = ?`, held).Scan(&seriesID)
+	if err := f.db.QueryRow(`SELECT COUNT(*) FROM events WHERE node_id = ?`, f.nodeID).Scan(&left); err != nil {
+		t.Fatalf("read: %v", err)
+	}
+	if err := f.db.QueryRow(`SELECT COUNT(*) FROM event_series`).Scan(&series); err != nil {
+		t.Fatalf("read: %v", err)
+	}
+	if err := f.db.QueryRow(`SELECT series_id FROM events WHERE id = ?`, held).Scan(&seriesID); err != nil {
+		t.Fatalf("read: %v", err)
+	}
 	if left != 1 || series != 0 || seriesID != nil {
 		t.Errorf("after ending: %d events, %d series, held date's series %v; want 1, 0, none", left, series, seriesID)
 	}
 	// Nothing is left for the hourly pass to revive.
 	eventsource.MaterializeAllSeries(f.db, time.Now())
-	f.db.QueryRow(`SELECT COUNT(*) FROM events WHERE node_id = ?`, f.nodeID).Scan(&left)
+	if err := f.db.QueryRow(`SELECT COUNT(*) FROM events WHERE node_id = ?`, f.nodeID).Scan(&left); err != nil {
+		t.Fatalf("read: %v", err)
+	}
 	if left != 1 {
 		t.Errorf("the hourly pass revived an ended series: %d events", left)
 	}
@@ -472,8 +504,173 @@ func TestTheRetiredRecurrenceWordPointsAtRepeat(t *testing.T) {
 	var resp struct {
 		Error string `json:"error"`
 	}
-	json.NewDecoder(w.Body).Decode(&resp)
+	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
 	if !strings.Contains(resp.Error, "repeat") {
 		t.Errorf("the refusal does not name repeat: %s", resp.Error)
+	}
+}
+
+// Two passes over the same calendar add nothing the second time. The
+// hourly pass and a save can land together, and a rule holds one event a
+// date however many times it is asked.
+func TestASecondPassAddsNothing(t *testing.T) {
+	f := rehearsalSeries(t)
+	before := len(seriesRows(t, f.db, f.series))
+	now := time.Now()
+	eventsource.MaterializeAllSeries(f.db, now)
+	eventsource.MaterializeAllSeries(f.db, now)
+	if after := len(seriesRows(t, f.db, f.series)); after != before {
+		t.Errorf("a repeated pass changed %d dates into %d", before, after)
+	}
+	// And the index refuses a second event for a date outright, whoever asks.
+	rows := seriesRows(t, f.db, f.series)
+	_, err := f.db.Exec(
+		`INSERT INTO events (id, node_id, created_by, title, starts_at, status, ap_id, series_id, series_occurrence)
+		 SELECT 'dup-1', node_id, created_by, title, starts_at, status, 'dup-1', series_id, series_occurrence
+		 FROM events WHERE id = ?`, rows[0].id)
+	if err == nil {
+		t.Error("a second event was accepted for a date the series already holds")
+	}
+}
+
+// A date still following its series has no time of its own, so when it
+// is found sitting somewhere the rule does not put it (the zone's own
+// rules changed under it), the hourly pass moves it back. A date that
+// left the series keeps whatever time it was given.
+func TestTheHourlyPassPutsADriftedDateBackOnTheRulesClock(t *testing.T) {
+	f := rehearsalSeries(t)
+	rows := seriesRows(t, f.db, f.series)
+	drifted, right := rows[2], rows[2].startsAt
+	at, _ := clock.Parse(right)
+	if _, err := f.db.Exec(`UPDATE events SET starts_at = ? WHERE id = ?`, clock.Format(at.Add(time.Hour)), drifted.id); err != nil {
+		t.Fatalf("drift: %v", err)
+	}
+	eventsource.MaterializeAllSeries(f.db, time.Now())
+	var got string
+	if err := f.db.QueryRow(`SELECT starts_at FROM events WHERE id = ?`, drifted.id).Scan(&got); err != nil {
+		t.Fatalf("read back: %v", err)
+	}
+	if got != right {
+		t.Errorf("the drifted date reads %s, want %s", got, right)
+	}
+}
+
+// "This and every later date": the dates before keep what they said, the
+// ones from that day on take the change, and nobody's link breaks.
+func TestChangingThisAndLaterDatesLeavesTheEarlierOnesAlone(t *testing.T) {
+	f := rehearsalSeries(t)
+	before := seriesRows(t, f.db, f.series)
+	from := before[4]
+	fromAt, _ := clock.Parse(from.startsAt)
+
+	// A date removed on each side of the line stays removed.
+	for _, r := range []seriesRow{before[1], before[6]} {
+		req := authedRequest("DELETE", "/api/v1/events/"+r.id, nil, f.token)
+		if w := serveMux(t, f.db, "DELETE", "/api/v1/events/{id}", handler.DeleteEvent(f.db), req); w.Code != http.StatusOK {
+			t.Fatalf("delete one date: got %d — %s", w.Code, w.Body.String())
+		}
+	}
+
+	w := patchSeries(t, f, f.token, map[string]interface{}{
+		"from": from.key, "location": "The new hall",
+		"starts_at": clock.Format(fromAt.Add(time.Hour)), "ends_at": clock.Format(fromAt.Add(3 * time.Hour)),
+	})
+	if w.Code != http.StatusOK {
+		t.Fatalf("change this and later: got %d — %s", w.Code, w.Body.String())
+	}
+	var made struct {
+		ID string `json:"id"`
+	}
+	if err := json.NewDecoder(w.Body).Decode(&made); err != nil || made.ID == "" || made.ID == f.series {
+		t.Fatalf("the answer names series %q, want a new one", made.ID)
+	}
+
+	earlier, later := seriesRows(t, f.db, f.series), seriesRows(t, f.db, made.ID)
+	if len(earlier) != 3 {
+		t.Errorf("the old rule keeps %d dates, want the 3 before the line that were not removed", len(earlier))
+	}
+	for _, r := range earlier {
+		if r.key >= from.key {
+			t.Errorf("%s is still on the old rule", r.key)
+		}
+		var location string
+		if err := f.db.QueryRow(`SELECT location FROM events WHERE id = ?`, r.id).Scan(&location); err != nil || location != "" {
+			t.Errorf("%s reads %q, want it left alone (%v)", r.key, location, err)
+		}
+	}
+	if len(later) == 0 || later[0].id != from.id {
+		t.Fatalf("the first later date is not the event it was: %+v", later)
+	}
+	ids := map[string]string{}
+	for _, r := range before {
+		ids[r.key] = r.id
+	}
+	for _, r := range later {
+		if r.key == before[6].key {
+			t.Errorf("%s was removed and came back", r.key)
+		}
+		if was, ok := ids[r.key]; ok && was != r.id {
+			t.Errorf("%s changed address", r.key)
+		}
+		at, _ := clock.Parse(r.startsAt)
+		if at.In(f.start.Location()).Hour() != 20 {
+			t.Errorf("%s is at %02d:00, want 20:00", r.key, at.In(f.start.Location()).Hour())
+		}
+	}
+
+	// The old rule has a last date now, so no later pass brings its
+	// dates back beside the new ones.
+	eventsource.MaterializeAllSeries(f.db, time.Now().AddDate(0, 0, 14))
+	if again := seriesRows(t, f.db, f.series); len(again) != len(earlier) {
+		t.Errorf("a later pass grew the old rule from %d dates to %d", len(earlier), len(again))
+	}
+	var onTheDay int
+	if err := f.db.QueryRow(`SELECT COUNT(*) FROM events WHERE node_id = ? AND substr(starts_at, 1, 10) = substr(?, 1, 10)`,
+		f.nodeID, later[1].startsAt).Scan(&onTheDay); err != nil || onTheDay != 1 {
+		t.Errorf("%d events on one later date, want 1 (%v)", onTheDay, err)
+	}
+}
+
+// A patch that changes zone and keeps its instants still has one
+// rehearsal a week, at the instants it had. Read from Tokyo, 7pm Tuesday
+// in New York is Wednesday morning, so a rule that simply inherited the
+// new zone would stop describing its own dates and the next pass would
+// add a second set. The rule keeps the zone it was written in instead.
+func TestKeepInstantDoesNotDoubleTheCalendar(t *testing.T) {
+	f := rehearsalSeries(t)
+	before := seriesRows(t, f.db, f.series)
+
+	w := patchNodeZone(t, f.db, "series-choir", f.token, map[string]interface{}{
+		"timezone": "Asia/Tokyo", "timezone_events": "keep_instant",
+	})
+	if w.Code != http.StatusOK {
+		t.Fatalf("keep_instant: got %d — %s", w.Code, w.Body.String())
+	}
+	// Far enough on to bring in dates that did not exist at the move.
+	eventsource.MaterializeAllSeries(f.db, time.Now().AddDate(0, 0, 21))
+
+	after := seriesRows(t, f.db, f.series)
+	if len(after) != len(before)+3 {
+		t.Fatalf("%d dates after the move and three more weeks, want %d", len(after), len(before)+3)
+	}
+	ny, _ := time.LoadLocation("America/New_York")
+	was := map[string]string{}
+	for _, r := range before {
+		was[r.id] = r.startsAt
+	}
+	for _, r := range after {
+		if old, ok := was[r.id]; ok && old != r.startsAt {
+			t.Errorf("%s moved from %s to %s", r.key, old, r.startsAt)
+		}
+		at, _ := clock.Parse(r.startsAt)
+		if local := at.In(ny); local.Hour() != 19 || local.Weekday() != time.Tuesday {
+			t.Errorf("%s is %s %02d:00 in New York, want Tuesday 19:00", r.key, local.Weekday(), local.Hour())
+		}
+		var zone string
+		if err := f.db.QueryRow(`SELECT COALESCE(timezone,'') FROM events WHERE id = ?`, r.id).Scan(&zone); err != nil || zone != "America/New_York" {
+			t.Errorf("%s says it is on %q, want the clock its rule was written on (%v)", r.key, zone, err)
+		}
 	}
 }

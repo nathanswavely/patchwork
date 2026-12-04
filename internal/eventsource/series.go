@@ -208,13 +208,34 @@ func (r Rule) Expand(start, from, to time.Time) ([]SeriesOccurrence, error) {
 	}
 	var out []SeriesOccurrence
 	for _, t := range rule.Between(from, to, true) {
-		t = t.In(loc)
+		t = onWallClock(t.In(loc), start)
 		out = append(out, SeriesOccurrence{Key: t.Format(seriesDateLayout), Start: t})
 		if len(out) >= MaxSeriesOccurrences {
 			break
 		}
 	}
 	return out, nil
+}
+
+// onWallClock puts an occurrence's date at the series' own time of day.
+// It differs from what it is handed on one night a year: the one whose
+// clocks go forward, when a 2:30am does not exist. iCalendar's answer
+// (RFC 5545 3.3.5) is to read the missing time with the offset from
+// before the change, which lands it at 3:30, an hour late on the clock
+// and exactly on time by the count of hours since last week. Left to the
+// zone database alone it came out at 1:30, an hour before anyone is due.
+//
+// The night the clocks go back has the time twice, and takes the first.
+func onWallClock(t, start time.Time) time.Time {
+	loc := start.Location()
+	h, m, sec := start.Clock()
+	want := time.Date(t.Year(), t.Month(), t.Day(), h, m, sec, 0, loc)
+	if wh, wm, _ := want.Clock(); wh == h && wm == m {
+		return want
+	}
+	_, before := want.Add(-3 * time.Hour).Zone()
+	return time.Date(t.Year(), t.Month(), t.Day(), h, m, sec, 0, time.UTC).
+		Add(-time.Duration(before) * time.Second).In(loc)
 }
 
 // Series is one event_series row with its zone resolved.
@@ -296,18 +317,17 @@ func (s *Series) desired(q querier, now time.Time) ([]SeriesOccurrence, error) {
 	if err != nil {
 		return nil, err
 	}
-	skipped := map[string]bool{}
-	rows, err := q.Query(`SELECT occurrence FROM event_series_skips WHERE series_id = ?`, s.ID)
+	// A skip list read in part is worse than one not read at all: every
+	// date missing from it is a date somebody removed that the rule would
+	// put back. So a failed read stops the pass.
+	keys, err := stringColumn(q, `SELECT occurrence FROM event_series_skips WHERE series_id = ?`, s.ID)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("series %s skips: %w", s.ID, err)
 	}
-	for rows.Next() {
-		var k string
-		if err := rows.Scan(&k); err == nil {
-			skipped[k] = true
-		}
+	skipped := map[string]bool{}
+	for _, k := range keys {
+		skipped[k] = true
 	}
-	rows.Close()
 	out := occs[:0]
 	for _, o := range occs {
 		if !skipped[o.Key] {
@@ -325,10 +345,34 @@ func (s *Series) times(o SeriesOccurrence) (string, any) {
 	return starts, clock.Format(o.Start.Add(s.Duration))
 }
 
+// stringColumn reads a one-column result whole, or not at all.
+func stringColumn(q querier, query string, args ...any) ([]string, error) {
+	rows, err := q.Query(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	var out []string
+	for rows.Next() {
+		var v string
+		if err := rows.Scan(&v); err != nil {
+			return nil, err
+		}
+		out = append(out, v)
+	}
+	return out, rows.Err()
+}
+
 // Materialize inserts the occurrences the rule wants and the calendar
-// does not have yet, and returns how many it added. It never edits or
-// removes a row: an occurrence that exists is left exactly as it stands,
-// including one a moderator removed, which must not be put back.
+// does not have yet, and returns how many it added. It never removes a
+// row, and one a moderator removed is never put back.
+//
+// The one thing it changes on a row that exists is the instant of a date
+// that has not started and no longer sits where the rule puts it. A date
+// still following its series has no time of its own, only the rule's wall
+// clock, so when the zone's own rules move (a government changes when its
+// clocks change) the stored instant is what is wrong. Nothing else on the
+// row is touched here; that is Reconcile's, after an edit.
 //
 // Silent by design, like the CSV door: no notification (docs/adr/093) and
 // no ActivityPub delivery per occurrence. The first date is announced by
@@ -338,22 +382,42 @@ func (s *Series) Materialize(q querier, now time.Time) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	have := map[string]bool{}
-	rows, err := q.Query(`SELECT series_occurrence FROM events WHERE series_id = ?`, s.ID)
+	type held struct {
+		id, startsAt string
+		removed      bool
+	}
+	have := map[string]held{}
+	rows, err := q.Query(
+		`SELECT id, series_occurrence, starts_at, removed_at IS NOT NULL FROM events WHERE series_id = ?`, s.ID)
 	if err != nil {
 		return 0, err
 	}
 	for rows.Next() {
+		var h held
 		var k string
-		if err := rows.Scan(&k); err == nil {
-			have[k] = true
+		if err := rows.Scan(&h.id, &k, &h.startsAt, &h.removed); err != nil {
+			_ = rows.Close()
+			return 0, err
 		}
+		have[k] = h
 	}
-	rows.Close()
+	if err := rows.Err(); err != nil {
+		_ = rows.Close()
+		return 0, err
+	}
+	_ = rows.Close()
 
 	added := 0
 	for _, o := range want {
-		if have[o.Key] {
+		if h, ok := have[o.Key]; ok {
+			at, err := clock.Parse(h.startsAt)
+			if h.removed || err != nil || !at.After(now) || at.Equal(o.Start) {
+				continue
+			}
+			starts, ends := s.times(o)
+			if _, err := q.Exec(`UPDATE events SET starts_at = ?, ends_at = ? WHERE id = ?`, starts, ends, h.id); err != nil {
+				return added, fmt.Errorf("move occurrence %s: %w", o.Key, err)
+			}
 			continue
 		}
 		id := auth.NewUUIDv7()
@@ -411,14 +475,19 @@ func (s *Series) Reconcile(q querier, now time.Time) error {
 	for rows.Next() {
 		var r row
 		if err := rows.Scan(&r.id, &r.key, &r.startsAt); err != nil {
-			continue
+			_ = rows.Close()
+			return err
 		}
 		if t, err := clock.Parse(r.startsAt); err != nil || !t.After(now) {
 			continue
 		}
 		upcoming = append(upcoming, r)
 	}
-	rows.Close()
+	if err := rows.Err(); err != nil {
+		_ = rows.Close()
+		return err
+	}
+	_ = rows.Close()
 
 	for _, r := range upcoming {
 		o, ok := byKey[r.key]
@@ -459,7 +528,7 @@ func (s *Series) OccurrenceKey(t time.Time) string {
 // pass. A series on an archived or removed patch lies dormant, as a feed
 // does, and resumes when the patch does.
 func MaterializeAllSeries(db *database.DB, now time.Time) {
-	rows, err := db.Query(
+	ids, err := stringColumn(db,
 		`SELECT s.id FROM event_series s
 		 JOIN nodes n ON n.id = s.node_id
 			AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`)
@@ -467,14 +536,6 @@ func MaterializeAllSeries(db *database.DB, now time.Time) {
 		log.Printf("eventsource: list series: %v", err)
 		return
 	}
-	var ids []string
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err == nil {
-			ids = append(ids, id)
-		}
-	}
-	rows.Close()
 
 	zone := settings.EffectiveTimezone(db)
 	for _, id := range ids {

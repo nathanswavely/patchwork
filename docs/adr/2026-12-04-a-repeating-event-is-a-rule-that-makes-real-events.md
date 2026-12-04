@@ -61,9 +61,24 @@ creating one is a 400 and nothing is stored.
 **5. The rule repeats on the patch's clock.** The series stores its first
 start as an instant, like an event, and its zone as NULL-means-inherit
 (docs/adr/045). Occurrences are produced on that wall clock in the resolved
-zone, so 7pm stays 7pm across a daylight-saving change (docs/adr/065). A
-patch that changes zone and keeps the clock moves the series with its
-dates.
+zone, so 7pm stays 7pm across a daylight-saving change (docs/adr/065).
+
+A time of day the clocks skip (2:30am on the night they go forward) is read
+with the offset from before the change, as iCalendar reads it, so that one
+date is at 3:30. A time the clocks repeat takes the first. Each still gets
+exactly one event.
+
+A date still following its series has no time of its own, so the hourly
+pass moves one that has not started and is not where the rule puts it. That
+is what keeps the calendar right when a zone's own rules change.
+
+A patch that changes zone and keeps the clock moves the series with its
+dates. One that keeps the instants pins the series, and the dates still
+following it, to the zone the rule was written in. "Tuesdays at 7pm" names
+a weekday and an hour and both are the old zone's: read from far enough
+away the same instants fall on Wednesday, so a rule left to inherit the new
+zone would stop describing its own dates and the next pass would add a
+second set beside them.
 
 **6. An occurrence is keyed by its local date.** A rule produces at most
 one date a day, so the date identifies it. Moving a series from 7pm to 8pm
@@ -82,6 +97,14 @@ started.** A date somebody edited on its own left the series when they did,
 so a series edit never overwrites a hand-made change. A date that already
 happened is the record. Dates the new rule no longer means are deleted;
 missing ones are added.
+
+**8a. A change can start from one date.** A series edit carrying `from`
+changes that date and the later ones and leaves the earlier ones as they
+were. The rule as it stood is given a last date, the day before, and a new
+rule takes over. The dates from that day on are handed to the new rule and
+rewritten in place, with their part of the skip list, so their addresses
+survive exactly as they do in an edit of the whole series. A `from` at or
+before the first date is the whole series and is treated as that.
 
 **9. Ending a series removes the dates that have not started and keeps the
 rest** as ordinary events. Nothing is left for the hourly pass to revive.
@@ -129,6 +152,10 @@ ordinary events.
   it, as above. A client that edits a date should say so first.
 - `GET | PATCH | DELETE /api/v1/event-series/{id}` read, change and end the
   rule. `PATCH` keeps what it is not sent.
+- `PATCH` with `from` (a local date, `YYYY-MM-DD`) changes that date and
+  the later ones only. The response is then a **new** series with a new
+  id; the dates before `from` stay on the old one. `starts_at`, if sent,
+  is the new first date and cannot be earlier than `from`.
 
 ## Consequences
 
@@ -142,6 +169,8 @@ ordinary events.
   control is offered at creation only.
 - Old rows still carrying a `recurrence` word are untouched and keep their
   caveat on the event page.
-- A patch zone change that keeps the instant can move a late-evening
-  series across midnight, which shifts its local-date keys. The next series
-  edit would then re-create those dates rather than rewrite them.
+- After a zone change that keeps the instants, a repeating event shows the
+  zone it was written in while the patch's other events read in the new
+  one. Editing every date and picking a time in the new zone moves it over.
+- Calendar subscribers get one entry per date, not one repeating entry, and
+  nothing past the horizon (decision 12).

@@ -4177,7 +4177,7 @@
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 315,
+          "line": 321,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -4212,7 +4212,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 775,
+          "line": 779,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -5412,7 +5412,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 884,
+          "line": 888,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -5914,14 +5914,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 769,
+          "line": 773,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 973,
+          "line": 977,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -6307,7 +6307,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 663,
+          "line": 667,
           "kind": "go-error-body",
           "raw": "failed to create event",
           "quote": null
@@ -7018,7 +7018,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 952,
+          "line": 956,
           "kind": "go-error-body",
           "raw": "event id required",
           "quote": null
@@ -7092,21 +7092,21 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 730,
+          "line": 734,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 965,
+          "line": 969,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1005,
+          "line": 1009,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -10276,7 +10276,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_series.go",
-          "line": 285,
+          "line": 291,
           "kind": "go-error-body",
           "raw": "repeating event not found",
           "quote": null
@@ -10294,21 +10294,28 @@
       "occurrences": [
         {
           "file": "internal/handler/event_series.go",
-          "line": 430,
+          "line": 466,
           "kind": "go-error-body",
           "raw": "failed to update repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 443,
+          "line": 483,
           "kind": "go-error-body",
           "raw": "failed to update repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 454,
+          "line": 494,
+          "kind": "go-error-body",
+          "raw": "failed to update repeating event",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/event_series.go",
+          "line": 517,
           "kind": "go-error-body",
           "raw": "failed to update repeating event",
           "quote": null
@@ -10326,21 +10333,35 @@
       "occurrences": [
         {
           "file": "internal/handler/event_series.go",
-          "line": 478,
+          "line": 602,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 495,
+          "line": 610,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 514,
+          "line": 620,
+          "kind": "go-error-body",
+          "raw": "failed to end repeating event",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/event_series.go",
+          "line": 626,
+          "kind": "go-error-body",
+          "raw": "failed to end repeating event",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/event_series.go",
+          "line": 645,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
@@ -10871,6 +10892,24 @@
       ]
     },
     {
+      "id": "3ae94d91c072",
+      "text": "the event was created but could not be read back",
+      "words": 10,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "internal/handler/events.go",
+          "line": 649,
+          "kind": "go-error-body",
+          "raw": "the event was created but could not be read back",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "d6b552b304ce",
       "text": "this event comes from an event source. Edit it in the source calendar, or detach it first",
       "words": 17,
@@ -10881,7 +10920,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 738,
+          "line": 742,
           "kind": "go-error-body",
           "raw": "this event comes from an event source. Edit it in the source calendar, or detach it first",
           "quote": null
@@ -10903,14 +10942,14 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 899,
+          "line": 903,
           "kind": "go-error-body",
           "raw": "failed to update event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 908,
+          "line": 912,
           "kind": "go-error-body",
           "raw": "failed to update event",
           "quote": null
@@ -10928,21 +10967,21 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 984,
+          "line": 988,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 993,
+          "line": 997,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1000,
+          "line": 1004,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
@@ -22246,7 +22285,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 466,
+          "line": 496,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -22254,7 +22293,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 550,
+          "line": 581,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -23317,7 +23356,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 524,
+          "line": 554,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -23325,7 +23364,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 539,
+          "line": 570,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -24104,7 +24143,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 726,
+          "line": 776,
           "kind": "markup",
           "raw": "Loading…",
           "quote": null
@@ -26841,7 +26880,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 302,
+          "line": 332,
           "kind": "js-string",
           "raw": "Unclaimed patches",
           "quote": "'"
@@ -27246,7 +27285,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 740,
+          "line": 790,
           "kind": "attr:title",
           "raw": "Choose a different patch",
           "quote": "\""
@@ -27278,7 +27317,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 753,
+          "line": 803,
           "kind": "attr:placeholder",
           "raw": "Find a patch…",
           "quote": "\""
@@ -27338,7 +27377,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 616,
+          "line": 647,
           "kind": "markup",
           "raw": "Cancel",
           "quote": null
@@ -27402,7 +27441,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 387,
+          "line": 417,
           "kind": "js-string",
           "raw": "Members only",
           "quote": "'"
@@ -27691,7 +27730,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 684,
+          "line": 734,
           "kind": "markup",
           "raw": "New",
           "quote": null
@@ -29175,7 +29214,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 671,
+          "line": 716,
           "kind": "markup",
           "raw": "Edit",
           "quote": null
@@ -34848,7 +34887,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 782,
+          "line": 832,
           "kind": "markup",
           "raw": "Follower Permissions",
           "quote": null
@@ -35721,7 +35760,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 588,
+          "line": 619,
           "kind": "attr:label",
           "raw": "Where",
           "quote": "\""
@@ -44561,7 +44600,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 561,
+          "line": 592,
           "kind": "js-string",
           "raw": "Something went wrong. Please try again.",
           "quote": "'"
@@ -50589,7 +50628,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 709,
+          "line": 759,
           "kind": "markup",
           "raw": "Description",
           "quote": null
@@ -50876,7 +50915,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 919,
+          "line": 969,
           "kind": "markup",
           "raw": "Timezone",
           "quote": null
@@ -53572,7 +53611,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 478,
+          "line": 508,
           "kind": "js-string",
           "raw": "Title is required",
           "quote": "'"
@@ -56021,7 +56060,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 664,
+          "line": 705,
           "kind": "markup",
           "raw": "Edit every date",
           "quote": null
@@ -56165,7 +56204,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 219,
+          "line": 249,
           "kind": "js-string",
           "raw": "Failed to load event",
           "quote": "'"
@@ -56183,7 +56222,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 242,
+          "line": 272,
           "kind": "js-string",
           "raw": "Failed to load patch",
           "quote": "'"
@@ -56201,7 +56240,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 257,
+          "line": 287,
           "kind": "js-string",
           "raw": "admin,member",
           "quote": "'",
@@ -56220,7 +56259,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 471,
+          "line": 501,
           "kind": "js-string",
           "raw": "Failed to send that request",
           "quote": "'"
@@ -56238,7 +56277,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 479,
+          "line": 509,
           "kind": "js-string",
           "raw": "Please select a patch",
           "quote": "'"
@@ -56256,7 +56295,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 480,
+          "line": 510,
           "kind": "js-string",
           "raw": "Start date/time is required",
           "quote": "'"
@@ -56274,7 +56313,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 481,
+          "line": 511,
           "kind": "js-string",
           "raw": "Choose how this event repeats, or use Stop repeating on the event page.",
           "quote": "'"
@@ -56292,7 +56331,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 482,
+          "line": 512,
           "kind": "js-string",
           "raw": "A repeating event has to end after it starts.",
           "quote": "'"
@@ -56310,7 +56349,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 483,
+          "line": 513,
           "kind": "js-string",
           "raw": "The last date cannot be before the first.",
           "quote": "'"
@@ -56328,9 +56367,27 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 485,
+          "line": 515,
           "kind": "js-string",
           "raw": "Timezone must name a place, like America/New_York. A fixed-offset name like EST is an hour wrong for half the year.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "b452b977eea7",
+      "text": "This date and later ones updated",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 567,
+          "kind": "js-string",
+          "raw": "This date and later ones updated",
           "quote": "'"
         }
       ]
@@ -56346,7 +56403,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 536,
+          "line": 567,
           "kind": "js-string",
           "raw": "Every upcoming date updated",
           "quote": "'"
@@ -56364,21 +56421,21 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 544,
+          "line": 575,
           "kind": "js-string",
           "raw": "Submitted for review",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 553,
+          "line": 584,
           "kind": "js-string",
           "raw": "Submitted for review",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 634,
+          "line": 665,
           "kind": "markup",
           "raw": "Submitted for review",
           "quote": null
@@ -56396,7 +56453,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 546,
+          "line": 577,
           "kind": "js-string",
           "raw": "Event updated",
           "quote": "'"
@@ -56414,7 +56471,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 555,
+          "line": 586,
           "kind": "js-string",
           "raw": "Repeating event created",
           "quote": "'"
@@ -56432,7 +56489,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 555,
+          "line": 586,
           "kind": "js-string",
           "raw": "Event created",
           "quote": "'"
@@ -56450,7 +56507,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 560,
+          "line": 591,
           "kind": "js-string",
           "raw": "Failed to update event",
           "quote": "'"
@@ -56468,7 +56525,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 560,
+          "line": 591,
           "kind": "js-string",
           "raw": "Failed to create event",
           "quote": "'"
@@ -56486,7 +56543,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 579,
+          "line": 610,
           "kind": "markup",
           "raw": "Your request to be a trusted contributor is waiting for an admin.",
           "quote": null
@@ -56504,7 +56561,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 581,
+          "line": 612,
           "kind": "markup",
           "raw": "Your last request was declined. You can ask again on {formatDay(trustCanAskAgainAt)}.",
           "quote": null
@@ -56522,7 +56579,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 591,
+          "line": 622,
           "kind": "markup",
           "raw": "Why (optional)",
           "quote": null
@@ -56540,7 +56597,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 596,
+          "line": 627,
           "kind": "attr:placeholder",
           "raw": "I book shows at three venues here.",
           "quote": "\""
@@ -56558,7 +56615,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 621,
+          "line": 652,
           "kind": "markup",
           "raw": "An instance admin reviews events on unclaimed patches. Add them often?",
           "quote": null
@@ -56576,7 +56633,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 622,
+          "line": 653,
           "kind": "markup",
           "raw": "Ask to be a trusted contributor.",
           "quote": null
@@ -56594,9 +56651,45 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 636,
+          "line": 667,
           "kind": "markup",
           "raw": "The {pendingReviewers} will look at it. Your event will appear on\n            the calendar once it's approved.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e1ebc2939975",
+      "text": "Edit this date and later ones",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 695,
+          "kind": "markup",
+          "raw": "Edit this date and later ones",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "dae6a703f3ba",
+      "text": "Changes here apply from this date on. Earlier dates, and any date that was edited on its own, stay as they are.",
+      "words": 22,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 697,
+          "kind": "markup",
+          "raw": "Changes here apply from this date on. Earlier dates, and any date\n          that was edited on its own, stay as they are.",
           "quote": null
         }
       ]
@@ -56612,7 +56705,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 666,
+          "line": 707,
           "kind": "markup",
           "raw": "Changes here apply to every upcoming date of this repeating event.\n          Dates that already happened, and any date that was edited on its\n          own, stay as they are.",
           "quote": null
@@ -56630,7 +56723,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 672,
+          "line": 717,
           "kind": "markup",
           "raw": "Update your event details.",
           "quote": null
@@ -56648,7 +56741,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 675,
+          "line": 720,
           "kind": "markup",
           "raw": "This is one date of a repeating event. Saving here changes this\n            date only, and it will no longer change with the others.",
           "quote": null
@@ -56666,7 +56759,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 685,
+          "line": 735,
           "kind": "markup",
           "raw": "Loading patch...",
           "quote": null
@@ -56684,7 +56777,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 687,
+          "line": 737,
           "kind": "markup",
           "raw": "Suggest an",
           "quote": null
@@ -56702,7 +56795,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 689,
+          "line": 739,
           "kind": "markup",
           "raw": "Suggest an event{hostingPatch ? ` for ${hostingPatch.name}` : ''}. It will be reviewed before it appears.",
           "quote": null
@@ -56720,14 +56813,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 693,
+          "line": 743,
           "kind": "markup",
           "raw": "Create",
           "quote": null
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 698,
+          "line": 748,
           "kind": "markup",
           "raw": "Create",
           "quote": null
@@ -56745,7 +56838,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 695,
+          "line": 745,
           "kind": "markup",
           "raw": "Add an event for {hostingPatch?.name || 'this patch'}. It appears as soon as you save it.",
           "quote": null
@@ -56763,7 +56856,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 699,
+          "line": 749,
           "kind": "markup",
           "raw": "Schedule a new event for your community.",
           "quote": null
@@ -56781,7 +56874,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 704,
+          "line": 754,
           "kind": "markup",
           "raw": "Title",
           "quote": null
@@ -56834,7 +56927,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 720,
+          "line": 770,
           "kind": "markup",
           "raw": "Hosting Patch",
           "quote": null
@@ -56852,7 +56945,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 760,
+          "line": 810,
           "kind": "markup",
           "raw": "You aren't a member of this patch, so the {reviewers} will look\n              at your event before it appears.",
           "quote": null
@@ -56870,7 +56963,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 769,
+          "line": 819,
           "kind": "markup",
           "raw": "Who can see this",
           "quote": null
@@ -56888,7 +56981,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 777,
+          "line": 827,
           "kind": "markup",
           "raw": "Followers can't see this patch's non-public events. That is set\n                at the patch level, under",
           "quote": null
@@ -56906,7 +56999,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 789,
+          "line": 839,
           "kind": "markup",
           "raw": "Location",
           "quote": null
@@ -56938,7 +57031,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 790,
+          "line": 840,
           "kind": "attr:placeholder",
           "raw": "Where is this happening?",
           "quote": "\""
@@ -56956,7 +57049,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 797,
+          "line": 847,
           "kind": "markup",
           "raw": "Event page",
           "quote": null
@@ -56974,14 +57067,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 798,
+          "line": 848,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 807,
+          "line": 857,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
@@ -57062,7 +57155,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 800,
+          "line": 850,
           "kind": "markup",
           "raw": "Where to buy tickets or read more, if this event has a page\n            somewhere else.",
           "quote": null
@@ -57080,7 +57173,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 806,
+          "line": 856,
           "kind": "markup",
           "raw": "Image address",
           "quote": null
@@ -57112,7 +57205,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 809,
+          "line": 859,
           "kind": "markup",
           "raw": "Link a flyer or photo you already have online. Patchwork points at\n            it and never keeps a copy.",
           "quote": null
@@ -57137,7 +57230,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 819,
+          "line": 869,
           "kind": "markup",
           "raw": "Describe the image",
           "quote": null
@@ -57176,7 +57269,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 820,
+          "line": 870,
           "kind": "attr:placeholder",
           "raw": "Flyer for the March show",
           "quote": "\""
@@ -57194,7 +57287,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 822,
+          "line": 872,
           "kind": "markup",
           "raw": "Read aloud by screen readers, and shown if the image stops\n              loading.",
           "quote": null
@@ -57212,7 +57305,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 835,
+          "line": 885,
           "kind": "markup",
           "raw": "Starts At",
           "quote": null
@@ -57230,7 +57323,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 839,
+          "line": 889,
           "kind": "markup",
           "raw": "Ends At",
           "quote": null
@@ -57248,7 +57341,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 846,
+          "line": 896,
           "kind": "markup",
           "raw": "Repeats",
           "quote": null
@@ -57266,7 +57359,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 855,
+          "line": 905,
           "kind": "markup",
           "raw": "Pick a start date to choose how this repeats.",
           "quote": null
@@ -57284,7 +57377,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 862,
+          "line": 912,
           "kind": "markup",
           "raw": "Every",
           "quote": null
@@ -57302,7 +57395,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 870,
+          "line": 920,
           "kind": "markup",
           "raw": "Last date",
           "quote": null
@@ -57320,7 +57413,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 898,
+          "line": 948,
           "kind": "markup",
           "raw": "Each date is added to the calendar as its own event, about three\n              months ahead, and more are added as time passes. Leave the last\n              date empty to keep going until you end it.",
           "quote": null
@@ -57338,7 +57431,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 913,
+          "line": 963,
           "kind": "markup",
           "raw": "Times are in {timezone.replace(/_/g, ' ')}{zoneOverridden ? '' : \", this patch's timezone\"}.",
           "quote": null
@@ -57356,7 +57449,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 929,
+          "line": 979,
           "kind": "markup",
           "raw": "An IANA name. Clear it to go back to\n              {patchTimezone ? patchTimezone.replace(/_/g, ' ') : \"the patch's timezone\"}.",
           "quote": null
@@ -57374,9 +57467,27 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 932,
+          "line": 982,
           "kind": "markup",
           "raw": "Not a place this quilt keeps time in. Try America/New_York.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3768ef8c02ae",
+      "text": "This changes which days the event falls on. Upcoming dates on the old days will be removed and new ones added, so links to the old dates will stop working.",
+      "words": 30,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 994,
+          "kind": "markup",
+          "raw": "This changes which days the event falls on. Upcoming dates on\n            the old days will be removed and new ones added, so links to\n            the old dates will stop working.",
           "quote": null
         }
       ]

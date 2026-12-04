@@ -644,11 +644,15 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			}
 			// The first date is announced the way a single event is.
 			// The rest are not: a series does not federate a burst.
-			first := loadEventRow(db, firstID)
+			first, err := loadEventRow(db, firstID)
+			if err != nil {
+				http.Error(w, `{"error":"the event was created but could not be read back"}`, http.StatusInternalServerError)
+				return
+			}
 			broadcastEventCreate(db, first, req.NodeID)
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(first)
+			_ = json.NewEncoder(w).Encode(first)
 			return
 		}
 

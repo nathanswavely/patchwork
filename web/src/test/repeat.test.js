@@ -82,6 +82,17 @@ describe('the pages wire the repeat control to its two edits', () => {
     expect(form).toMatch(/Saving here changes this\s+date only, and it will no longer change with the others/);
   });
 
+  it('sends the date a this-and-later edit starts from, and only then', () => {
+    expect(form).toMatch(/from: fromDate \|\| undefined/);
+    // Read once at load, so moving the start does not move the line.
+    expect(form).toMatch(/if \(wholeSeries === 'from'\) fromDate = startsAt\.slice\(0, 10\)/);
+  });
+
+  it('warns before a save that changes which days the event falls on', () => {
+    expect(form).toMatch(/daysOf\(repeatRule, startsAt\) !== loadedDays/);
+    expect(form).toMatch(/links to\s+the old dates will stop working/);
+  });
+
   it('offers the rule only to the people the server lets change it', () => {
     expect(detail).toMatch(/\{#if canEditSeries\}/);
     expect(detail).toMatch(/Stop repeating/);

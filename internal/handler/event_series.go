@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"strings"
@@ -57,7 +58,9 @@ type seriesInput struct {
 func seriesZone(db *database.DB, nodeID, own string) *time.Location {
 	name := strings.TrimSpace(own)
 	if name == "" {
-		db.QueryRow(`SELECT COALESCE(NULLIF(timezone,''), '') FROM nodes WHERE id = ?`, nodeID).Scan(&name)
+		// A patch that cannot be read falls through to the instance's
+		// zone, which is where an unset one lands anyway.
+		_ = db.QueryRow(`SELECT COALESCE(NULLIF(timezone,''), '') FROM nodes WHERE id = ?`, nodeID).Scan(&name)
 	}
 	if name == "" {
 		name = settings.EffectiveTimezone(db)
@@ -113,7 +116,7 @@ func createEventSeries(db *database.DB, user *model.User, in seriesInput) (first
 	if err != nil {
 		return "", http.StatusInternalServerError, "failed to create event"
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }()
 
 	id := auth.NewUUIDv7()
 	if _, err := tx.Exec(
@@ -152,13 +155,13 @@ func createEventSeries(db *database.DB, user *model.User, in seriesInput) (first
 }
 
 // loadEventRow reads one event as the write paths answer with it.
-func loadEventRow(db *database.DB, id string) model.Event {
+func loadEventRow(db *database.DB, id string) (model.Event, error) {
 	var e model.Event
-	db.QueryRow(
+	err := db.QueryRow(
 		`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.status, e.series_id, e.created_at, e.updated_at
 		 FROM events e JOIN nodes n ON e.node_id = n.id WHERE e.id = ?`, settings.EffectiveTimezone(db), id,
 	).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Status, &e.SeriesID, &e.CreatedAt, &e.UpdatedAt)
-	return e
+	return e, err
 }
 
 // eventRepeat is the rule behind an event, for the event page to say
@@ -169,11 +172,10 @@ func loadEventRow(db *database.DB, id string) model.Event {
 func eventRepeat(db *database.DB, eventID string) (*string, *eventsource.Rule) {
 	var seriesID *string
 	var ruleJSON *string
-	db.QueryRow(
+	if err := db.QueryRow(
 		`SELECT e.series_id, s.rule FROM events e LEFT JOIN event_series s ON s.id = e.series_id WHERE e.id = ?`,
 		eventID,
-	).Scan(&seriesID, &ruleJSON)
-	if seriesID == nil || ruleJSON == nil {
+	).Scan(&seriesID, &ruleJSON); err != nil || seriesID == nil || ruleJSON == nil {
 		return nil, nil
 	}
 	var rule eventsource.Rule
@@ -214,7 +216,9 @@ func leaveSeries(db *database.DB, eventID, seriesID, occurrence string, detach b
 // door either: a suggestion is never a series.
 func seriesEditable(db *database.DB, user *model.User, nodeID, createdBy string) bool {
 	var nodeStatus string
-	db.QueryRow("SELECT status FROM nodes WHERE id = ?", nodeID).Scan(&nodeStatus)
+	if err := db.QueryRow("SELECT status FROM nodes WHERE id = ?", nodeID).Scan(&nodeStatus); err != nil {
+		return false
+	}
 	isCreator := user.ID == createdBy
 	switch nodeStatus {
 	case "active":
@@ -267,8 +271,10 @@ func buildSeriesPayload(db *database.DB, s *eventsource.Series) seriesPayload {
 			p.EndsAt = &end
 		}
 	}
-	db.QueryRow(`SELECT slug, name, status FROM nodes WHERE id = ?`, s.NodeID).Scan(&p.NodeSlug, &p.NodeName, &p.NodeStatus)
-	db.QueryRow(
+	// Both are for the form's convenience: where to go back to, and what
+	// to call it. A save that worked is not failed over either.
+	_ = db.QueryRow(`SELECT slug, name, status FROM nodes WHERE id = ?`, s.NodeID).Scan(&p.NodeSlug, &p.NodeName, &p.NodeStatus)
+	_ = db.QueryRow(
 		`SELECT id FROM events WHERE series_id = ? AND removed_at IS NULL AND starts_at >= ?
 		 ORDER BY starts_at LIMIT 1`, s.ID, time.Now().UTC().Format(time.RFC3339),
 	).Scan(&p.NextEventID)
@@ -296,7 +302,7 @@ func GetEventSeries(db *database.DB) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(buildSeriesPayload(db, s))
+		_ = json.NewEncoder(w).Encode(buildSeriesPayload(db, s))
 	}
 }
 
@@ -395,7 +401,37 @@ func UpdateEventSeries(db *database.DB) http.HandlerFunc {
 				endsAt = &v
 			}
 		}
+		// `from` is "this and every later date": the rule as it stands
+		// keeps the dates before it, and a new rule takes over from there.
+		// A `from` at or before the first date is the whole series, so it
+		// is treated as the ordinary edit it amounts to.
+		fromKey := ""
+		if raw, present := req["from"]; present {
+			v, _ := raw.(string)
+			v = strings.TrimSpace(v)
+			day, err := time.ParseInLocation(time.DateOnly, v, zone)
+			if err != nil {
+				writeJSONError(w, http.StatusBadRequest, "from must be a date, like 2027-06-30")
+				return
+			}
+			if v < time.Now().In(zone).Format(time.DateOnly) {
+				writeJSONError(w, http.StatusBadRequest, "from cannot be a date that has passed")
+				return
+			}
+			if first, err := clock.Parse(s.StartsAt); err == nil && v > s.OccurrenceKey(first) {
+				fromKey = v
+				if _, sent := req["starts_at"]; !sent {
+					// No new time: the rule's own clock, on that date.
+					wall := first.In(zone)
+					startsAt = clock.Format(time.Date(day.Year(), day.Month(), day.Day(),
+						wall.Hour(), wall.Minute(), wall.Second(), 0, zone))
+				}
+			}
+		}
 		start, duration, bad := seriesTimes(startsAt, endsAt, zone)
+		if bad == "" && fromKey != "" && start.Format(time.DateOnly) < fromKey {
+			bad = "the new first date cannot be before the date the change starts from"
+		}
 		if bad != "" {
 			writeJSONError(w, http.StatusBadRequest, bad)
 			return
@@ -430,7 +466,11 @@ func UpdateEventSeries(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"failed to update repeating event"}`, http.StatusInternalServerError)
 			return
 		}
-		defer tx.Rollback()
+		defer func() { _ = tx.Rollback() }()
+		if fromKey != "" {
+			splitEventSeries(w, r, db, tx, s, user, fromKey, string(ruleJSON), start, duration)
+			return
+		}
 		if _, err := tx.Exec(
 			`UPDATE event_series SET rule = ?, starts_at = ?, duration_seconds = ?, timezone = ?,
 			 title = ?, description = ?, location = ?, visibility = ?, image_url = ?, image_alt = ?,
@@ -457,8 +497,92 @@ func UpdateEventSeries(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEvent(db, user.ID, "event_series.update", "event_series", s.ID, "{}", clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(buildSeriesPayload(db, updated))
+		_ = json.NewEncoder(w).Encode(buildSeriesPayload(db, updated))
 	}
+}
+
+// splitEventSeries is the `from` half of a series edit. s carries the
+// edited fields; the stored series is untouched until here.
+//
+// The dates from that day on are handed to a new series rather than
+// deleted and made again, so an edit that changes the room from March
+// keeps March's addresses, exactly as an edit of the whole series does.
+// The skip list from that day on goes with them, so a date somebody
+// removed stays removed. The old rule is given a last date, the day
+// before, and is otherwise left as it was: what it says about the dates
+// it keeps has not changed.
+func splitEventSeries(w http.ResponseWriter, r *http.Request, db *database.DB, tx *sql.Tx,
+	s *eventsource.Series, user *model.User, fromKey, ruleJSON string, start time.Time, duration time.Duration) {
+	fail := func() {
+		http.Error(w, `{"error":"failed to update repeating event"}`, http.StatusInternalServerError)
+	}
+	var oldRuleJSON string
+	if err := tx.QueryRow(`SELECT rule FROM event_series WHERE id = ?`, s.ID).Scan(&oldRuleJSON); err != nil {
+		fail()
+		return
+	}
+	var oldRule eventsource.Rule
+	if err := json.Unmarshal([]byte(oldRuleJSON), &oldRule); err != nil {
+		fail()
+		return
+	}
+	day, err := time.Parse(time.DateOnly, fromKey)
+	if err != nil {
+		fail()
+		return
+	}
+	oldRule.Until = day.AddDate(0, 0, -1).Format(time.DateOnly)
+	endedJSON, _ := json.Marshal(oldRule)
+
+	newID := auth.NewUUIDv7()
+	steps := []struct {
+		query string
+		args  []any
+	}{
+		{`INSERT INTO event_series (id, node_id, created_by, rule, starts_at, duration_seconds, timezone,
+		   title, description, location, visibility, image_url, image_alt, event_url, ai_use, image_ai)
+		  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			[]any{newID, s.NodeID, s.CreatedBy, ruleJSON, clock.Format(start), int64(duration / time.Second),
+				nullableZone(s.Timezone), s.Title, s.Description, s.Location, s.Visibility,
+				s.ImageURL, s.ImageAlt, s.EventURL, s.AIUse, s.ImageAI}},
+		{`UPDATE events SET series_id = ? WHERE series_id = ? AND series_occurrence >= ?`,
+			[]any{newID, s.ID, fromKey}},
+		{`UPDATE event_series_skips SET series_id = ? WHERE series_id = ? AND occurrence >= ?`,
+			[]any{newID, s.ID, fromKey}},
+		{`UPDATE event_series SET rule = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
+			[]any{string(endedJSON), s.ID}},
+	}
+	for _, step := range steps {
+		if _, err := tx.Exec(step.query, step.args...); err != nil {
+			fail()
+			return
+		}
+	}
+	made, err := eventsource.LoadSeries(tx, newID, settings.EffectiveTimezone(db))
+	if err == nil {
+		err = made.Reconcile(tx, time.Now())
+	}
+	var dates int
+	if err == nil {
+		err = tx.QueryRow(`SELECT COUNT(*) FROM events WHERE series_id = ? AND removed_at IS NULL`, newID).Scan(&dates)
+	}
+	if err != nil {
+		fail()
+		return
+	}
+	if dates == 0 {
+		writeJSONError(w, http.StatusBadRequest, "that would put nothing on the calendar in the next 90 days. Check the first and last dates")
+		return
+	}
+	if err := tx.Commit(); err != nil {
+		fail()
+		return
+	}
+	auth.LogAuditEventJSON(db, user.ID, "event_series.split", "event_series", newID,
+		map[string]any{"from": fromKey, "continues": s.ID}, clientIP(r))
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(buildSeriesPayload(db, made))
 }
 
 // EndEventSeries handles DELETE /api/v1/event-series/{id}: the event
@@ -481,21 +605,28 @@ func EndEventSeries(db *database.DB) http.HandlerFunc {
 		var upcoming []string
 		for rows.Next() {
 			var id, startsAt string
-			if rows.Scan(&id, &startsAt) != nil {
-				continue
+			if err := rows.Scan(&id, &startsAt); err != nil {
+				_ = rows.Close()
+				http.Error(w, `{"error":"failed to end repeating event"}`, http.StatusInternalServerError)
+				return
 			}
 			if t, err := clock.Parse(startsAt); err == nil && t.After(now) {
 				upcoming = append(upcoming, id)
 			}
 		}
-		rows.Close()
+		scanErr := rows.Err()
+		_ = rows.Close()
+		if scanErr != nil {
+			http.Error(w, `{"error":"failed to end repeating event"}`, http.StatusInternalServerError)
+			return
+		}
 
 		tx, err := db.Begin()
 		if err != nil {
 			http.Error(w, `{"error":"failed to end repeating event"}`, http.StatusInternalServerError)
 			return
 		}
-		defer tx.Rollback()
+		defer func() { _ = tx.Rollback() }()
 		for _, id := range upcoming {
 			if _, err = tx.Exec(`DELETE FROM events WHERE id = ?`, id); err != nil {
 				break
@@ -518,6 +649,6 @@ func EndEventSeries(db *database.DB) http.HandlerFunc {
 			map[string]any{"removed": len(upcoming)}, clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{"status": "ok", "removed": len(upcoming)})
+		_ = json.NewEncoder(w).Encode(map[string]any{"status": "ok", "removed": len(upcoming)})
 	}
 }

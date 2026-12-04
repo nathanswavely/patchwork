@@ -1415,7 +1415,9 @@ date, added to the calendar about three months ahead and topped up
 hourly. Nothing in the product treats a date of one differently from any
 other event, which is the point. Editing or deleting **one date** takes it
 out of the series; **Edit every date** changes the rule and every upcoming
-date still following it; **Stop repeating** ends it and keeps what already
+date still following it; **this date and later ones** changes the rule
+from one date on and leaves the earlier dates as they were; **Stop
+repeating** ends it and keeps what already
 happened (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md).
 An imported calendar's repeating entries are not this: they follow their
 event source.
