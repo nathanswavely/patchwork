@@ -18,6 +18,7 @@
   import FilterChips from '../components/FilterChips.svelte';
   import EventTierChip from '../components/EventTierChip.svelte';
   import MadeWithAI from '../components/MadeWithAI.svelte';
+  import SubscribeFeeds from '../components/SubscribeFeeds.svelte';
   import { listAiValue } from '../lib/aiUse.js';
   import { getRemoteFollows } from '../stores/multiQuilt.svelte.js';
   import { sortByDate } from '../lib/multiQuilt.js';
@@ -315,6 +316,12 @@
     });
   });
 
+  // The feeds offered here are the quilt's, not a person's: a tag's when the
+  // filter names tags, the whole quilt's otherwise. My Quilt has its own
+  // private calendar in Account settings, so nothing is offered there.
+  let showSubscribe = $state(false);
+  let feedTags = $derived(getSelectedTags());
+
   const presets = [
     { id: 'any', label: 'Any date' },
     { id: 'today', label: 'Today' },
@@ -454,6 +461,22 @@
     {#if hasMore}
       <button class="load-more" onclick={loadMore}>Load more events</button>
     {/if}
+  {/if}
+
+  {#if quiltScope !== 'my'}
+    <div class="subscribe">
+      <button class="lt-btn lt-btn-ghost lt-btn-sm" aria-expanded={showSubscribe} onclick={() => (showSubscribe = !showSubscribe)}>Subscribe</button>
+      {#if showSubscribe}
+        <div class="subscribe-panel">
+          {#each feedTags as tag (tag)}
+            {#if feedTags.length > 1}<h2 class="feed-tag">{tag}</h2>{/if}
+            <SubscribeFeeds {tag} />
+          {:else}
+            <SubscribeFeeds />
+          {/each}
+        </div>
+      {/if}
+    </div>
   {/if}
 </div>
 
@@ -786,6 +809,27 @@
     font-size: 0.85rem;
     cursor: pointer;
     transition: border-color 150ms ease, color 150ms ease;
+  }
+
+  .subscribe {
+    margin-top: 1.5rem;
+  }
+
+  .subscribe-panel {
+    margin-top: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .feed-tag {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin: 0.75rem 0 0;
+  }
+
+  .feed-tag:first-child {
+    margin-top: 0;
   }
 
   .load-more:hover {

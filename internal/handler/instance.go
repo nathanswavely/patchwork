@@ -31,6 +31,11 @@ type InstanceResponse struct {
 	// (docs/adr/071) — and the sign-in page to decide whether offering to
 	// email a link is honest. It says nothing about who the mail server is.
 	EmailEnabled bool `json:"email_enabled"`
+	// Whether a new account needs an invite link
+	// (docs/adr/2026-12-04-a-quilt-can-take-new-accounts-by-invitation-only.md).
+	// Public so a visitor learns it before typing an address. It is about
+	// accounts on the quilt, never about joining a patch.
+	InviteOnly bool `json:"invite_only"`
 	// Neighbor quilts are the instance's public statement of adjacency
 	// (docs/adr/024) — visible to every visitor, anonymous included.
 	NeighborQuilts []NeighborQuiltPublic `json:"neighbor_quilts"`
@@ -126,6 +131,7 @@ func Instance(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			Stats:        stats,
 			Tags:         tags,
 			EmailEnabled: cfg.SMTP.Configured(),
+			InviteOnly:   settings.InviteOnly(db),
 			Version:      Version,
 			MultiQuilt:   cfg.MultiQuilt,
 			Federation:   cfg.Federation.Enabled,

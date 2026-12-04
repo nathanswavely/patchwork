@@ -332,7 +332,9 @@ func MagicLinkRedirect() http.HandlerFunc {
 //   - anywhere else: {"status":"code"} with the code to type where sign-in
 //     was asked for, and nothing spent;
 //   - here: true, the "Sign in on this device" button: signed in, and the row
-//     spent, so the code stops working.
+//     spent, so the code stops working;
+//   - a new address on a quilt that takes new accounts by invitation only:
+//     {"status":"invite_required"} in place of username_required, row spent.
 //
 // Unknown, spent and expired links are one refusal.
 func OpenMagicLink(db *database.DB) http.HandlerFunc {
@@ -352,6 +354,10 @@ func OpenMagicLink(db *database.DB) http.HandlerFunc {
 		}
 
 		opening, err := auth.OpenMagicLink(db, req.Token, nonce, req.Here)
+		if errors.Is(err, auth.ErrInviteRequired) {
+			writeInviteRequired(w)
+			return
+		}
 		if err != nil {
 			if !errors.Is(err, auth.ErrInvalidMagicLink) {
 				log.Printf("magic link: open failed: %v", err)
@@ -393,6 +399,17 @@ func OpenMagicLink(db *database.DB) http.HandlerFunc {
 	}
 }
 
+// writeInviteRequired is what the link's page and the code form get for an
+// address with no account on a quilt that takes new accounts by invitation
+// only (docs/adr/2026-12-04-a-quilt-can-take-new-accounts-by-invitation-only.md).
+// A 200 with a status, like username_required beside it: it is the answer to
+// a proven address, not a failure, and the client branches on status.
+func writeInviteRequired(w http.ResponseWriter) {
+	writeJSONStatus(w, http.StatusOK, map[string]interface{}{
+		"status": "invite_required",
+	})
+}
+
 // VerifyMagicCode handles POST /api/v1/auth/magic-link/verify with
 // {email, code}. It is the same sign-in as the emailed link, for a client
 // that cannot receive that link in its own session — a native app, a CLI,
@@ -427,6 +444,10 @@ func VerifyMagicCode(db *database.DB) http.HandlerFunc {
 		}
 
 		user, signupToken, err := auth.VerifyMagicCode(db, req.Email, req.Code)
+		if errors.Is(err, auth.ErrInviteRequired) {
+			writeInviteRequired(w)
+			return
+		}
 		if err != nil {
 			writeJSONError(w, http.StatusBadRequest, "invalid or expired code")
 			return
@@ -514,6 +535,13 @@ func CompleteSignup(db *database.DB) http.HandlerFunc {
 		}
 
 		user, err := auth.CompleteSignup(db, req.Token, req.Username, req.DisplayName, req.BootstrapToken)
+		if errors.Is(err, auth.ErrInviteRequired) {
+			writeJSONStatus(w, http.StatusForbidden, map[string]interface{}{
+				"error": auth.ErrInviteRequired.Error(),
+				"code":  "invite_required",
+			})
+			return
+		}
 		if err != nil {
 			http.Error(w, `{"error":"`+err.Error()+`"}`, http.StatusBadRequest)
 			return
