@@ -314,10 +314,10 @@
   });
 
   // The in-view lens is available only where both panes are on screen at
-  // once. Below the breakpoint the panes *toggle* (mobileView) and the cards
-  // header is display:none, so there would be neither a control to set the
-  // lens nor a canvas to see it working — narrowing a list from a viewport
-  // nobody can see is the silent-lens failure docs/adr/022 exists to prevent.
+  // once. Below the breakpoint the panes *toggle* (mobileView), so there
+  // would be no canvas beside the list to see the lens working — narrowing
+  // a list from a viewport nobody can see is the silent-lens failure
+  // docs/adr/022 exists to prevent.
   // This is an absence, not a second behaviour: the lens needs two visible
   // panes, and mobile has one.
   //
@@ -1512,8 +1512,21 @@
       padding: 12px 16px calc(124px + env(safe-area-inset-bottom, 0px));
     }
 
+    /* The list's header stays on a phone: the order is the list's own
+       control and the count is how a filter reports what it did, and with
+       the header hidden a phone had neither. It lines up with the cards
+       below it, and the select takes a thumb's height. The in-view lens
+       and the show/hide control are absent by their own rules. */
     .cards-header {
-      display: none;
+      align-items: center;
+      padding: 4px 16px 8px;
+      border-bottom: none;
+    }
+
+    .list-order {
+      --lt-field-pad-y: 8px;
+      --lt-field-pad-x: 12px;
+      font-size: 0.8rem;
     }
 
     /* The list fills the screen here and the pane is opaque already, so

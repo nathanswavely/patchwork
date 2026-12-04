@@ -158,10 +158,20 @@ describe('discovery control placement', () => {
   });
 
   it('withholds the lens where only one pane is on screen', () => {
-    // Below the breakpoint the panes toggle and the cards header is hidden,
-    // so a lens set there would narrow a list from a viewport nobody can see.
+    // Below the breakpoint the panes toggle, so a lens set there would
+    // narrow a list from a viewport nobody can see.
     const src = source('pages/SocialHome.svelte');
     expect(src).toContain('lensAvailable');
     expect(src).toContain('winW > 768');
+  });
+
+  it('keeps the order and the count on a phone', () => {
+    // The whole header used to be display:none below the breakpoint, which
+    // took the one control a phone can use (the order) and the result count
+    // away with the two it cannot.
+    const src = source('pages/SocialHome.svelte');
+    const mobile = src.slice(src.lastIndexOf('@media (max-width: 768px)'));
+    const header = mobile.slice(mobile.indexOf('.cards-header {'));
+    expect(header.slice(0, header.indexOf('}'))).not.toContain('display: none');
   });
 });
