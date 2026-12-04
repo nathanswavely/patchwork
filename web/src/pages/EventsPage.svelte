@@ -227,6 +227,10 @@
     <h1>Events</h1>
   </div>
 
+  <!-- On a phone the two filters share a line while the chips are hidden:
+       date on the left, the funnel on the right. Shown, the chips take the
+       line below. -->
+  <div class="events-filters">
   <!-- The filter chips: the page's own top-of-flow home (docs/adr/033). -->
   <FilterChips variant="flow" />
 
@@ -277,6 +281,7 @@
         {/if}
       </div>
     {/if}
+  </div>
   </div>
 
   {#if loading}
@@ -379,6 +384,32 @@
   .date-filter {
     position: relative;
     margin-bottom: 1.5rem;
+  }
+
+  @media (max-width: 768px) {
+    .events-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .events-filters .date-filter {
+      margin-bottom: 0;
+    }
+
+    /* The chips come first in the source and second on the line. */
+    .events-filters :global(.chips) {
+      order: 2;
+      width: 100%;
+      margin-bottom: 0;
+    }
+
+    .events-filters :global(.chips.collapsed) {
+      width: auto;
+    }
   }
 
   .date-filter-btn {
