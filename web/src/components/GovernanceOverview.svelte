@@ -424,8 +424,15 @@
     // co-op's only admin held that sentence against the warning in his bell
     // and the absolute in the council block below, and could not tell which
     // of the three was true of him.
+    //
+    // Counted from a proposal, not from the calendar: a patch that raises
+    // none has nobody to remind (docs/adr/2026-10-19-you-cannot-miss-a-meeting-that-never-happened.md).
+    //
+    // The admin role, not a seat: this runs on maintainer and meritocratic
+    // patches too, which have no seats, and the words match the shipped
+    // templates' "reminded" and "their admin role ends".
     if (rules.inactivity_days > 0) {
-      desc += ` An admin who does not vote, propose or comment here for ${rules.inactivity_days} days is warned, and the seat is declared vacant at ${rules.inactivity_days * 2} days.`;
+      desc += ` When a proposal is raised here, an admin who takes no part in governance for ${rules.inactivity_days} days after it is reminded. At ${rules.inactivity_days * 2} days their admin role ends, and they stay on as a member. With no proposals, nobody is reminded.`;
     }
 
     return desc;
@@ -726,7 +733,7 @@
               A seat's term end is this patch's election calendar. A vacant seat takes any future date; a held one can only be brought
               forward, because pushing it back would extend a term nobody voted for. A term ending takes nobody's seat away: the
               holder serves until a successor is elected.{#if inactivityDays > 0}{' '}Inactivity is the only thing that empties a held
-              seat early, and it is the warning in the bell rather than anything on this calendar.{/if}
+              seat early, and it is the reminder in the bell rather than anything on this calendar.{/if}
             </p>
             {#if seatError}
               <p class="successor-error">{seatError}</p>

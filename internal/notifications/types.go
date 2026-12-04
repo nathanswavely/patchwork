@@ -127,9 +127,9 @@ const (
 	// the rules is the members' business, and on an admin-less patch they are
 	// the only people who can start putting it back.
 	GovernanceFollowerChartersClosed NotificationType = "governance.follower_charters_closed"
-	// GovernanceInactivityWarning tells an admin their seat is at risk before
-	// it goes, which is the whole point of the warning: the shipped succession
-	// plan gives them the gap between day 30 and day 60 to answer.
+	// GovernanceInactivityWarning reminds an admin their admin role is at risk
+	// before it ends, which is the whole point of the reminder: the shipped
+	// succession plan gives them the gap between day 30 and day 60 to answer.
 	GovernanceInactivityWarning NotificationType = "governance.inactivity_warning"
 	// GovernanceSeatUnavailable reaches an elected patch's admins when a
 	// ratified nomination could not be seated — the members approved
@@ -267,6 +267,21 @@ const (
 	NoticePosted   NotificationType = "notice.posted"
 	NoticeReply    NotificationType = "notice.reply"
 	NoticeReported NotificationType = "notice.reported"
+
+	// A proposal's comment was reported, and a report reached the instance's
+	// stewards (docs/adr/2026-12-02-a-report-nobody-answers-goes-up-a-step.md).
+	// CommentReported rings the patch's admins, who hold the delete tool for
+	// comments; AdminReport rings the instance admins when a report has no
+	// room to go to; AdminReportEscalated rings them when a comment report
+	// has waited a day for the patch's admins. None names the reporter.
+	CommentReported      NotificationType = "comment.reported"
+	AdminReport          NotificationType = "admin.report"
+	AdminReportEscalated NotificationType = "admin.report_escalated"
+
+	// Someone wrote to the people who run the quilt, through the Label's form
+	// (docs/adr/2026-12-02-the-label-takes-a-message.md). Rings the instance
+	// admins, and never carries the text, the sender or the address.
+	AdminLabelMessage NotificationType = "admin.label_message"
 )
 
 // Priority determines default channel behavior.
@@ -338,7 +353,7 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	// charters, it happened without anybody asking, and an admin who disagrees
 	// should hear rather than find out.
 	GovernanceFollowerChartersClosed: {CategoryGovernance, "Followers can no longer read members-only charters", AudienceAllMembers, PriorityHigh},
-	GovernanceInactivityWarning:      {CategoryGovernance, "Your admin seat is inactive", AudienceSpecificUser, PriorityHigh},
+	GovernanceInactivityWarning:      {CategoryGovernance, "A reminder about your admin role", AudienceSpecificUser, PriorityHigh},
 	GovernanceSeatUnavailable:        {CategoryGovernance, "A ratified nomination had no seat", AudienceAdminsOnly, PriorityHigh},
 	GovernanceCouncilEmpty:           {CategoryGovernance, "This patch has no admins", AudienceAllMembers, PriorityHigh},
 	GovernanceSuccessionNeeded:       {CategoryAdmin, "A patch has no admins left", AudienceSiteAdmins, PriorityHigh},
@@ -376,6 +391,14 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	NoticePosted:   {CategoryNoticeboard, "A notice for your patch", AudienceAllMembers, PriorityNormal},
 	NoticeReply:    {CategoryNoticeboard, "Reply on a notice you're in", AudienceNoticeParticipants, PriorityNormal},
 	NoticeReported: {CategoryNoticeboard, "A notice or reply was reported", AudienceAdminsOnly, PriorityHigh},
+
+	// Proposals, not Noticeboard: the comment lives under a proposal, and the
+	// room's admins answer it as the people who run that patch's deliberation.
+	CommentReported: {CategoryProposals, "A comment under a proposal was reported", AudienceAdminsOnly, PriorityHigh},
+
+	AdminReport:          {CategoryAdmin, "Something was reported", AudienceSiteAdmins, PriorityHigh},
+	AdminReportEscalated: {CategoryAdmin, "A reported comment has waited a day", AudienceSiteAdmins, PriorityHigh},
+	AdminLabelMessage:    {CategoryAdmin, "Someone wrote to the people who run this quilt", AudienceSiteAdmins, PriorityHigh},
 
 	AdminClaimRequest:     {CategoryAdmin, "New patch claim request", AudienceSiteAdmins, PriorityHigh},
 	AdminSubmission:       {CategoryAdmin, "New patch submission", AudienceSiteAdmins, PriorityNormal},
@@ -423,6 +446,13 @@ var selfNotifyingTypes = map[NotificationType]bool{
 	AdminEventSubmission:  true,
 	AdminEventLinkRequest: true,
 	AdminTrustRequest:     true,
+	// A steward who reports something is still a steward: the queue they
+	// just added to is theirs to answer, and a lone admin would otherwise
+	// hear nothing.
+	AdminReport: true,
+	// Same for a message to the quilt: an admin who writes through the form
+	// to test it, or the only admin there is, still hears the bell.
+	AdminLabelMessage: true,
 }
 
 // NotifiesSelf reports whether a type is delivered to its own actor.
@@ -476,6 +506,7 @@ func TypesForCategory(cat Category) []NotificationType {
 		ClaimApproved, ClaimSetupExpiring,
 		QuiltBulletin,
 		NoticePosted, NoticeReply, NoticeReported,
+		CommentReported, AdminReport, AdminReportEscalated, AdminLabelMessage,
 	}
 	for _, t := range allTypes {
 		if TypeRegistry[t].Category == cat {
