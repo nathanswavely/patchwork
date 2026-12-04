@@ -12,6 +12,7 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/clock"
 	"github.com/patchwork-toolkit/patchwork/internal/config"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
+	"github.com/patchwork-toolkit/patchwork/internal/eventsource"
 	"github.com/patchwork-toolkit/patchwork/internal/governance"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
 	"github.com/patchwork-toolkit/patchwork/internal/model"
@@ -70,32 +71,6 @@ func nullableZone(tz string) any {
 // event that inherits should inherit whether its zone is NULL or blank.
 const eventZoneSQL = `COALESCE(NULLIF(e.timezone,''), NULLIF(n.timezone,''), ?)`
 
-// validateRecurrence refuses a word the product cannot keep.
-//
-// `events.recurrence` has been a stored label since migration 001 and
-// nothing has ever expanded it. One row said "Repeats weekly" and showed
-// one date; the ICS feed carried no RRULE, so a subscriber got one
-// occurrence; every list counted it once. The label was the only part of
-// a recurring event that existed.
-//
-// The control is withdrawn rather than implemented, and the trade is
-// worth stating. Expansion is not a feature, it is a data model: real
-// occurrences or a virtual expander, an RRULE in feeds.go, an exception
-// model for the week a rehearsal moves, a diff in the ADR 031 reconciler
-// that already keys imported occurrences by start instant, and a decision
-// on every list, count, cursor and reminder about which of the four
-// Tuesdays it means. Against that, the honest alternative already ships
-// twice over: four events is four events, and a community that keeps its
-// series in Google Calendar attaches it as an event source
-// (docs/adr/031), where an RRULE *is* expanded, in the calendar's own
-// zone (docs/adr/065 decision 4), into rows every surface already
-// understands. docs/adr/049 is the rule being applied — Patchwork states
-// only what it enforces.
-//
-// Rows already carrying a word keep it: the column stays, it still
-// travels in a seamrip, and the event page renders it with the caveat it
-// always needed. What ends here is *new* ones, including from a client
-// that never saw the form.
 // validEventVisibility reports whether v is an event visibility the API
 // accepts. Mirrors the CHECK constraint in
 // migrations/20260919T155435_event_visibility_tiers.sql. Empty is not
@@ -113,11 +88,31 @@ const badVisibilityMessage = "visibility must be public, followers, or members"
 // canReadEvent for a single row, eventVisibleSQL and
 // eventVisibleToMatchedMembership for the listings.
 
+// validateRecurrence refuses the retired `recurrence` label.
+//
+// `events.recurrence` was a stored word from migration 001 that nothing
+// ever expanded. One row said "Repeats weekly" and showed one date; the
+// ICS feed carried no RRULE, so a subscriber got one occurrence; every
+// list counted it once. docs/adr/101 withdrew the control, because
+// Patchwork states only what it enforces (docs/adr/049).
+//
+// What replaced it is `repeat`, which is not a label: it makes a series
+// whose every date is a real row
+// (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md).
+// The old field keeps being refused rather than quietly mapped onto the
+// new one. Its values never carried a weekday or an end, and a client
+// still sending "weekly" was written against a promise that put one date
+// on the calendar; turning that into thirteen without being asked is its
+// own silent move.
+//
+// Rows already carrying a word keep it: the column stays, it still
+// travels in a seamrip, and the event page renders it with the caveat it
+// always needed. An edit may clear it and may not set it.
 func validateRecurrence(v string) string {
 	if strings.TrimSpace(v) == "" {
 		return ""
 	}
-	return "this quilt does not expand recurring events — add each date as its own event, or attach the calendar as an event source in the patch's settings"
+	return "recurrence is a retired label that never put more than one date on the calendar. Send repeat to make a repeating event, add each date as its own event, or attach the calendar as an event source in the patch's settings"
 }
 
 func ListEvents(db *database.DB) http.HandlerFunc {
@@ -394,6 +389,9 @@ func GetEvent(db *database.DB) http.HandlerFunc {
 			// make to read one bit. Always stated, never absent; false on
 			// an active patch, where either scope is worth nothing.
 			ViewerTrusted bool `json:"viewer_trusted"`
+			// Repeat is the rule behind a date of a repeating event, with
+			// series_id beside it; absent on an ordinary event.
+			Repeat *eventsource.Rule `json:"repeat,omitempty"`
 			// ViewerCoEdits: this viewer edits the event only as a co-host
 			// the owner granted edit rights to (docs/adr/2026-10-19-co-hosts-
 			// read-as-equals-and-the-owner-can-share-the-pen.md), answered by
@@ -448,6 +446,7 @@ func GetEvent(db *database.DB) http.HandlerFunc {
 		// admins who could act on them.
 		e.Links = eventLinksForViewer(db, user, e.ID, e.NodeID)
 		e.Mentions = eventMentions(db, e.ID)
+		e.SeriesID, e.Repeat = eventRepeat(db, e.ID)
 		e.ViewerTrusted = e.NodeStatus == "unclaimed" && userTrustedOn(db, user, e.NodeID)
 		e.ViewerCoEdits = user != nil && e.Status == "active" &&
 			!eventDirectEditor(db, user, e.NodeID, e.NodeStatus, e.CreatedBy) &&
@@ -517,6 +516,10 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md).
 			AIUse   *string `json:"ai_use"`
 			ImageAI *string `json:"image_ai"`
+			// How the event repeats, if it does
+			// (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md).
+			// Not `recurrence`: that is the retired label, still refused.
+			Repeat *eventsource.Rule `json:"repeat"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
@@ -621,6 +624,47 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			// surfaces their members read. The patch can retier it after
 			// review like any other event of its own.
 			req.Visibility = "public"
+
+			// And it is one date. A series is standing machinery on the
+			// patch's calendar, and a reviewer approving one listing would
+			// be approving every date the rule ever produces.
+			if req.Repeat != nil {
+				writeJSONError(w, http.StatusForbidden, suggestionRepeatsMessage)
+				return
+			}
+		}
+
+		// Posting one event to a patch and standing a rule on its calendar
+		// are different reaches (docs/adr/115): the second is for people
+		// who hold a role there, or for whoever keeps an unclaimed patch.
+		if req.Repeat != nil && !seriesEditable(db, user, req.NodeID, user.ID) {
+			writeJSONError(w, http.StatusForbidden, suggestionRepeatsMessage)
+			return
+		}
+		if req.Repeat != nil {
+			firstID, code, msg := createEventSeries(db, user, seriesInput{
+				NodeID: req.NodeID, Title: req.Title, Description: req.Description,
+				Location: req.Location, StartsAt: req.StartsAt, EndsAt: req.EndsAt,
+				Timezone: req.Timezone, Visibility: req.Visibility, ImageURL: req.ImageURL,
+				ImageAlt: req.ImageAlt, EventURL: req.EventURL,
+				AIUse: aiAnswerValue(req.AIUse), ImageAI: imageAI, Rule: *req.Repeat,
+			})
+			if msg != "" {
+				writeJSONError(w, code, msg)
+				return
+			}
+			// The first date is announced the way a single event is.
+			// The rest are not: a series does not federate a burst.
+			first, err := loadEventRow(db, firstID)
+			if err != nil {
+				http.Error(w, `{"error":"the event was created but could not be read back"}`, http.StatusInternalServerError)
+				return
+			}
+			broadcastEventCreate(db, first, req.NodeID)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusCreated)
+			_ = json.NewEncoder(w).Encode(first)
+			return
 		}
 
 		id := auth.NewUUIDv7()
@@ -695,8 +739,9 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 
 		// Get event to check permissions.
 		var nodeID, createdBy, eventStatus, storedVisibility string
-		var sourceID *string
-		err := db.QueryRow("SELECT node_id, created_by, status, source_id, visibility FROM events WHERE id = ?", eventID).Scan(&nodeID, &createdBy, &eventStatus, &sourceID, &storedVisibility)
+		var sourceID, seriesID *string
+		var seriesOccurrence string
+		err := db.QueryRow("SELECT node_id, created_by, status, source_id, visibility, series_id, series_occurrence FROM events WHERE id = ?", eventID).Scan(&nodeID, &createdBy, &eventStatus, &sourceID, &storedVisibility, &seriesID, &seriesOccurrence)
 		if err != nil {
 			http.Error(w, `{"error":"event not found"}`, http.StatusNotFound)
 			return
@@ -901,6 +946,16 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		// One date of a repeating event, edited on its own, stops following
+		// the rule: it is an ordinary event from here, and a later change
+		// to the series leaves it as this person left it.
+		if seriesID != nil {
+			if err := leaveSeries(db, eventID, *seriesID, seriesOccurrence, true); err != nil {
+				http.Error(w, `{"error":"failed to update event"}`, http.StatusInternalServerError)
+				return
+			}
+		}
+
 		auth.LogAuditEventJSON(db, user.ID, "event.update", "event", eventID,
 			reachDetail(nil, without), clientIP(r))
 
@@ -972,10 +1027,10 @@ func DeleteEvent(db *database.DB) http.HandlerFunc {
 		// Title and status used to be read here for the cancellation
 		// notice; nothing announces a deletion now (docs/adr/093).
 		var nodeID, createdBy string
-		var sourceID, sourceUID *string
-		var sourceOccurrence string
-		err := db.QueryRow("SELECT node_id, created_by, source_id, source_uid, source_occurrence FROM events WHERE id = ?", eventID).
-			Scan(&nodeID, &createdBy, &sourceID, &sourceUID, &sourceOccurrence)
+		var sourceID, sourceUID, seriesID *string
+		var sourceOccurrence, seriesOccurrence string
+		err := db.QueryRow("SELECT node_id, created_by, source_id, source_uid, source_occurrence, series_id, series_occurrence FROM events WHERE id = ?", eventID).
+			Scan(&nodeID, &createdBy, &sourceID, &sourceUID, &sourceOccurrence, &seriesID, &seriesOccurrence)
 		if err != nil {
 			http.Error(w, `{"error":"event not found"}`, http.StatusNotFound)
 			return
@@ -996,6 +1051,15 @@ func DeleteEvent(db *database.DB) http.HandlerFunc {
 				`INSERT OR IGNORE INTO event_source_skips (source_id, uid, occurrence) VALUES (?, ?, ?)`,
 				*sourceID, *sourceUID, sourceOccurrence,
 			); err != nil {
+				http.Error(w, `{"error":"failed to delete event"}`, http.StatusInternalServerError)
+				return
+			}
+		}
+
+		// Deleting one date of a repeating event skips that date, for the
+		// same reason: the hourly pass would otherwise put it back.
+		if seriesID != nil {
+			if err := leaveSeries(db, eventID, *seriesID, seriesOccurrence, false); err != nil {
 				http.Error(w, `{"error":"failed to delete event"}`, http.StatusInternalServerError)
 				return
 			}

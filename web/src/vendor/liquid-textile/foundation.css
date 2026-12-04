@@ -1080,6 +1080,115 @@ html:has(.lt-dialog:modal, .lt-drawer:modal, .lt-sheet:modal) { overflow: hidden
 }
 
 /* ================================================================
+   STEPS: where someone is in a form that runs over several screens
+   <ol class="lt-steps"> of <li>, each holding one .lt-step: an <a> or
+   <button> for a step that can be gone back to, a <span> for one that
+   cannot, and aria-current="step" on the step being filled in. That
+   attribute is the whole state. A step before it shows as passed and
+   a step after it as ahead, so no second class has to be kept in step
+   with it. Whether a step can be revisited is the element's to say:
+   a link or a button is reachable, a span is not.
+
+   The page owns which step is current; there is no behaviour here.
+   When the step changes, move focus to the new step's heading so a
+   screen reader hears where it landed. The list reads as a list of N
+   items with the current one announced as the current step. Put it in
+   a <nav> with a label when its passed steps are links.
+
+   The bar over each label is the progress: the accent through the
+   current step (5.1:1 light, 5.4:1 dark against the surface, so the
+   bar holds up as a graphic without its words, WCAG 1.4.11), the
+   border color after it. The number comes from the list's own count,
+   so the component carries no words of its own.
+
+   Narrow is the list's own width, not a breakpoint (under 32rem, so it
+   behaves the same in a side panel as on a phone). The passed and
+   ahead steps keep their bars and their targets and drop their words;
+   the current step takes the width its label needs. The words stay in
+   the accessibility tree, and a passed step is still a link a finger
+   can hit.
+   ================================================================ */
+
+.lt-steps {
+  container-type: inline-size;
+  width: 100%; /* a size container in a column flexbox needs a definite width */
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: lt-step;
+}
+.lt-steps > li {
+  flex: 1 1 0;
+  min-width: 1.5rem;
+  display: flex;
+  counter-increment: lt-step;
+}
+.lt-step {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  min-width: 0;
+  min-height: var(--lt-target);
+  padding: 0.45rem 0.25rem 0.2rem 0;
+  border: 0;
+  border-top: 3px solid var(--lt-color-border);
+  border-radius: 0;
+  background: none;
+  color: var(--lt-color-text-muted);
+  font: inherit;
+  font-size: var(--lt-text-sm);
+  line-height: 1.3;
+  text-align: left;
+  text-decoration: none;
+  transition: color var(--lt-quick) ease, border-color var(--lt-quick) ease;
+}
+.lt-step::before {
+  content: counter(lt-step);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+/* Passed: every step before the current one. */
+.lt-steps > li:has(~ li > [aria-current="step"]) > .lt-step {
+  border-top-color: var(--lt-color-accent);
+  color: var(--lt-color-text);
+}
+.lt-step[aria-current="step"] {
+  border-top-color: var(--lt-color-accent);
+  color: var(--lt-color-text);
+  font-weight: 600;
+}
+:is(a, button).lt-step { cursor: pointer; }
+:is(a, button).lt-step:hover {
+  color: var(--lt-color-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.lt-step:focus-visible { outline: 2px solid var(--lt-color-primary); outline-offset: 2px; }
+
+@container (max-width: 32rem) {
+  /* Its label's width plus the same share as the rest, so its bar is the
+     longest rather than looking half done; it shrinks to an ellipsis
+     before it pushes another step under its minimum. */
+  .lt-steps > li:has(> [aria-current="step"]) { flex: 1 1 auto; min-width: 0; }
+  .lt-step { white-space: nowrap; overflow: hidden; }
+  .lt-step[aria-current="step"] { text-overflow: ellipsis; }
+  /* Both selectors, because the passed one outranks the first. */
+  .lt-steps > li > .lt-step:not([aria-current="step"]),
+  .lt-steps > li:has(~ li > [aria-current="step"]) > .lt-step { color: transparent; }
+}
+
+/* Forced colors paint every border the same, so the bar would stop
+   saying how far along this is. The passed and current bars take the
+   system highlight instead. */
+@media (forced-colors: active) {
+  .lt-steps > li:has(~ li > [aria-current="step"]) > .lt-step,
+  .lt-step[aria-current="step"] { border-top-color: Highlight; }
+}
+
+/* ================================================================
    SWITCH — an on/off setting that applies at once
    <input type="checkbox" role="switch" class="lt-switch">. No script:
    the checkbox is the state. Use a checkbox, not a switch, for a choice

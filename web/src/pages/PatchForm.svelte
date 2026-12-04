@@ -1,7 +1,8 @@
 <script>
-  import * as d3 from 'd3';
+  import { tick } from 'svelte';
   import { api } from '../lib/api.js';
-  import { navigate } from '../stores/router.svelte.js';
+  import { navigate, replaceRoute, getPath, getQuery } from '../stores/router.svelte.js';
+  import { isNarrow } from '../stores/viewport.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
   import { loadMemberships } from '../stores/memberships.svelte.js';
   import { isAdmin as isInstanceAdmin } from '../stores/auth.svelte.js';
@@ -16,11 +17,13 @@
   import MapLocationPicker from '../components/MapLocationPicker.svelte';
   import { suggestPlace, worthLookingUp } from '../lib/placeSuggestion.js';
   import { hasMapLocation } from '../lib/mapLocation.js';
-  import { MOTIFS, MOTIF_KEYS } from '../lib/patchIcons.js';
-  import { PALETTES, PALETTE_KEYS, paletteForPatch } from '../lib/quiltTheme.js';
+  import { MOTIFS } from '../lib/patchIcons.js';
+  import { PALETTE_KEYS, paletteForPatch } from '../lib/quiltTheme.js';
   import { BLOCKS, getBlockIndex, getRotation } from '../lib/quiltBlocks.js';
+  import { appearanceFor, tileBlock, tilePalette } from '../lib/tileChoice.js';
+  import TileChooser from '../components/TileChooser.svelte';
+  import TilePreview from '../components/TilePreview.svelte';
   import { templateMembershipPolicy } from '../lib/governanceTemplates.js';
-  import { ltFold } from '../lib/lt.js';
   import { findSameNamed, worthChecking } from '../lib/sameNamedPatch.js';
 
   // Patch setup (docs/adr/039) reuses this exact form: a claim is creation
@@ -41,9 +44,75 @@
   // ordinary creation opens on "Is this your patch to run?" before any
   // field, so nothing promises admin of a place nobody has admitted the
   // visitor to. Claim setup skips it — a claimant has already answered by
-  // claiming. Answered in component state only, never persisted: it is a
-  // question about this visit, not a standing preference.
-  let readyToCreate = $state(mode === 'setup');
+  // claiming. Answered by entering the steps, never persisted: it is a
+  // question about this visit, not a standing preference, and going back
+  // from the first step returns to it.
+  let readyToCreate = $derived(mode === 'setup' || getQuery().has('step'));
+
+  // The form runs over four steps. Nothing is sent until the last one: a
+  // patch is created by one request, so stopping halfway leaves nothing
+  // half made. Each step is in the browser history (?step=N), because on a
+  // phone the back gesture is how people go back, and without an entry it
+  // would leave the page and lose everything typed. Nothing is stored, so
+  // a reload or a pasted step address starts again at the first step.
+  const STEPS = ['About', 'Where', 'Appearance', "How it's run"];
+  let reached = $state(1);
+  let step = $derived.by(() => {
+    const n = parseInt(getQuery().get('step') || '1', 10);
+    return Number.isInteger(n) ? Math.min(Math.max(n, 1), reached) : 1;
+  });
+  let stepHeading = $state(null);
+
+  // The address says the step it is showing, not one this visit never
+  // reached.
+  $effect(() => {
+    const asked = getQuery().get('step');
+    if (readyToCreate && asked !== null && asked !== String(step)) {
+      replaceRoute(`${getPath()}?step=${step}`);
+    }
+  });
+
+  async function go(n) {
+    error = '';
+    reached = Math.max(reached, n);
+    navigate(`${getPath()}?step=${n}`, { force: true });
+    window.scrollTo(0, 0);
+    // The new step's heading takes focus, so a screen reader hears where
+    // it landed rather than staying on a button that is gone.
+    await tick();
+    stepHeading?.focus();
+  }
+
+  async function next() {
+    const problem = checkStep(step);
+    if (problem) {
+      error = problem;
+      return;
+    }
+    const from = step;
+    await go(step + 1);
+    // Back returns through history when this entry came from the step
+    // before it, so Back and the back gesture do the same thing.
+    window.history.replaceState({ ...window.history.state, patchStepFrom: from }, '');
+  }
+
+  function back() {
+    if (window.history.state?.patchStepFrom === step - 1) {
+      window.history.back();
+      tick().then(() => stepHeading?.focus());
+      return;
+    }
+    go(step - 1);
+  }
+
+  function cancel() {
+    navigate(mode === 'setup' ? `/patches/${setupSlug}` : '/dashboard');
+  }
+
+  function onFormSubmit() {
+    if (step < STEPS.length) next();
+    else handleSubmit();
+  }
 
   let name = $state(initial?.name || '');
   let description = $state(initial?.description || '');
@@ -274,66 +343,44 @@
   let aiUse = $state(initial?.ai_use ?? null);
   let aiWork = $state(null);
 
-  // Tile appearance. At creation the form always shows a concrete pick —
-  // seeded randomly so every new patch starts somewhere real — and
-  // creation pins it. In setup mode it instead seeds from the listing's
-  // current effective appearance (chosen or hash-assigned) so the
-  // claimant sees what's already there rather than a reroll. Motif stays
-  // '' (auto-derived from tags) unless the listing has an explicit pick.
-  // Drafting your own block and swapping fabrics live in Patch Settings →
-  // Appearance after creation/setup.
-  const seededAppearance = (() => {
+  // Tile appearance (the Appearance step, TileChooser). At creation it
+  // starts on a preset seeded at random, so every new patch starts
+  // somewhere real and someone who skips the step still gets a chosen tile;
+  // creation pins it. In setup mode it seeds from the listing's current
+  // effective appearance (chosen or hash-assigned) so the claimant sees
+  // what's already there rather than a reroll, including a drafted block.
+  // Motif stays '' (auto-derived from tags) unless the listing has an
+  // explicit pick. A drafted block is inline data on `appearance`
+  // (docs/adr/029), so it is created by the same one request.
+  const seededTile = (() => {
+    const blank = { grid: 3, seams: [], colors: {} };
     if (mode !== 'setup' || !initial) {
       return {
+        mode: 'preset',
         palette: PALETTE_KEYS[Math.floor(Math.random() * PALETTE_KEYS.length)],
-        blockKey: BLOCKS[Math.floor(Math.random() * BLOCKS.length)].key,
+        block: BLOCKS[Math.floor(Math.random() * BLOCKS.length)].key,
+        draftBlock: blank,
+        bundle: [],
         rotation: [0, 90, 180, 270][Math.floor(Math.random() * 4)],
-        motif: '',
+        icon: '',
       };
     }
     const ap = initial.appearance || null;
     // raw: see PatchSettingsAppearance — a fabric picker shows real fabric,
     // whatever register the viewer reads the quilt in (docs/adr/112).
     const pal = paletteForPatch(initial.id, ap, { raw: true });
+    const drafted = !!ap?.block && typeof ap.block === 'object';
     return {
+      mode: drafted ? 'draft' : 'preset',
       palette: pal.paletteKey || PALETTE_KEYS[0],
-      blockKey: BLOCKS[getBlockIndex(initial.id, ap)].key,
+      block: drafted ? BLOCKS[0].key : BLOCKS[getBlockIndex(initial.id, ap)].key,
+      draftBlock: drafted ? JSON.parse(JSON.stringify({ ...blank, ...ap.block })) : blank,
+      bundle: drafted ? (Array.isArray(ap.bundle) && ap.bundle.length ? [...ap.bundle] : [...pal.slots]) : [],
       rotation: getRotation(initial.id, ap),
-      motif: ap?.icon && MOTIFS[ap.icon] ? ap.icon : '',
+      icon: ap?.icon && MOTIFS[ap.icon] ? ap.icon : '',
     };
   })();
-  // Motif is optional: '' means it is derived from the first motif-bearing
-  // tag, falling back to the quilt mark.
-  let motif = $state(seededAppearance.motif);
-  let palette = $state(seededAppearance.palette);
-  let blockKey = $state(seededAppearance.blockKey);
-  let rotation = $state(seededAppearance.rotation);
-
-  const PREVIEW_SIZE = 84;
-  const THUMB_SIZE = 40;
-  let previewEl = $state(null);
-  let thumbEls = $state({});
-
-  function drawBlock(svgEl, size, key, pal, rot) {
-    const svg = d3.select(svgEl);
-    svg.selectAll('*').remove();
-    const g = svg.append('g');
-    if (rot) g.attr('transform', `rotate(${rot}, ${size / 2}, ${size / 2})`);
-    const block = BLOCKS.find(b => b.key === key) || BLOCKS[0];
-    block.render(g, size, { primary: pal.primary, secondary: pal.secondary, bg: pal.bg });
-  }
-
-  $effect(() => {
-    if (previewEl) drawBlock(previewEl, PREVIEW_SIZE, blockKey, PALETTES[palette], rotation);
-  });
-
-  $effect(() => {
-    const pal = PALETTES[palette];
-    for (const b of BLOCKS) {
-      const el = thumbEls[b.key];
-      if (el) drawBlock(el, THUMB_SIZE, b.key, pal, 0);
-    }
-  });
+  let tile = $state(seededTile);
 
   let submitting = $state(false);
   // The lining (docs/adr/037): shown at creation because adoption should
@@ -366,15 +413,20 @@
     { id: 'formal', name: 'Formal', desc: 'Members elect a council for one-year terms. A proposal needs half the members to vote, and fails if anyone rejects it.', leadership: 'Elected council', bestFor: 'Boards, coalitions, arts districts, mutual aid networks' },
   ];
 
-  function validate() {
-    if (!name.trim()) return 'Name is required';
-    if (!membershipPolicy) return 'Choose a membership policy';
-    if (mode !== 'setup' && chosenZone && !isPlaceZone(chosenZone)) {
+  // Each step checks its own fields on Next. Create checks them all again,
+  // in order, because the back gesture can leave a step after its field
+  // was emptied; a problem returns the person to the step that holds it.
+  function checkStep(n) {
+    if (n === 1) {
+      if (!name.trim()) return 'Name is required';
+      const aiMissing = aiAnswerMissing(getAiDisclosure(), aiUse);
+      if (aiMissing) return aiMissing;
+    }
+    if (n === 2 && mode !== 'setup' && chosenZone && !isPlaceZone(chosenZone)) {
       otherZoneLeft = true;
       return 'That is not a place this quilt keeps time in. Try America/New_York.';
     }
-    const aiMissing = aiAnswerMissing(getAiDisclosure(), aiUse);
-    if (aiMissing) return aiMissing;
+    if (n === 4 && !membershipPolicy) return 'Choose a membership policy';
     return '';
   }
 
@@ -384,21 +436,19 @@
   }
 
   async function handleSubmit() {
-    const validationError = validate();
-    if (validationError) {
-      error = validationError;
-      return;
+    for (let n = 1; n <= STEPS.length; n++) {
+      const problem = checkStep(n);
+      if (problem) {
+        if (n !== step) await go(n);
+        error = problem;
+        return;
+      }
     }
 
     error = '';
     submitting = true;
 
-    const appearance = {
-      palette,
-      block: blockKey,
-      rotation,
-      ...(motif ? { icon: motif } : {}),
-    };
+    const appearance = appearanceFor(tile);
 
     if (mode === 'setup') {
       // Setup submit is the creation moment (docs/adr/039): the claim's
@@ -502,14 +552,14 @@
   }
 </script>
 
-<div class="lt-fade-in">
+<div class="lt-fade-in" class:has-step-bar={readyToCreate && isNarrow()}>
   <div class="container-narrow">
     <div>
       {#if mode === 'create' && !readyToCreate}
         <h1>Add a patch</h1>
         <p class="fork-question">Is this your patch to run?</p>
         <div class="fork-cards">
-          <button type="button" class="fork-card" onclick={() => { readyToCreate = true; }}>
+          <button type="button" class="fork-card" onclick={() => go(1)}>
             <strong>I run this patch</strong>
             <span>You become its admin. Members, events and settings are yours from the start.</span>
           </button>
@@ -527,361 +577,296 @@
         {/if}
       {:else}
         <h1>Create Patch</h1>
-        <p class="lt-muted" style="margin-bottom: 1.5rem;">Start a new community, collective, venue, or group.</p>
-        {#if getSubmissionsEnabled()}
-          <p class="lt-muted" style="margin-bottom: 1.5rem;">Not yours to run? <a href="/submit" class="suggest-link" onclick={(e) => { e.preventDefault(); navigate('/submit'); }}>Suggest it instead</a></p>
+        {#if step === 1}
+          <p class="lt-muted" style="margin-bottom: 1.5rem;">Start a new community, collective, venue, or group.</p>
+          {#if getSubmissionsEnabled()}
+            <p class="lt-muted" style="margin-bottom: 1.5rem;">Not yours to run? <a href="/submit" class="suggest-link" onclick={(e) => { e.preventDefault(); navigate('/submit'); }}>Suggest it instead</a></p>
+          {/if}
         {/if}
       {/if}
 
-      <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
-        {#if mode === 'setup'}
-          <div class="field">
-            <label class="lt-label" for="setup-slug">Address</label>
-            <input class="lt-field" id="setup-slug" type="text" value={setupSlug} disabled readonly />
-            <span class="lt-hint field-hint">This is the patch's existing address.</span>
-          </div>
-        {/if}
 
-        <div class="field">
-          <label class="lt-label" for="name"><span>Name <span class="lt-required">*</span></span></label>
-          <input class="lt-field" id="name" type="text" bind:value={name} disabled={submitting} required placeholder="e.g. Gallery Row, Lancaster Beats Lab" />
-          {#if mode === 'create' && sameNamed}
-            <!-- Opens in a new tab so the half-filled form survives the look. -->
-            <!-- One sentence whether or not the match is the founder's own:
-                 scope=my includes a patch they only follow, so "you already
-                 have this" would overclaim. Theirs is still the one linked. -->
-            <p class="lt-hint field-hint same-named" role="status">
-              {#if sameNamed.status === 'unclaimed'}
-                {sameNamed.name} is already listed on this quilt and not yet claimed. If it's yours, claim it rather than adding another.
+      <!-- Where this is in the four steps: Liquid Textile's steps. A passed
+           step is a link back; aria-current="step" is the only state. -->
+      <nav class="step-nav" aria-label="Steps">
+        <ol class="lt-steps">
+          {#each STEPS as label, i (label)}
+            <li>
+              {#if i + 1 < step}
+                <a class="lt-step" href="{getPath()}?step={i + 1}" onclick={(e) => { e.preventDefault(); go(i + 1); }}>{label}</a>
               {:else}
-                There's already a patch called {sameNamed.name} on this quilt.
+                <span class="lt-step" aria-current={i + 1 === step ? 'step' : undefined}>{label}</span>
               {/if}
-              <a href="/patches/{sameNamed.slug}" target="_blank" rel="noopener">Open it</a>
-            </p>
+            </li>
+          {/each}
+        </ol>
+      </nav>
+
+      <form onsubmit={(e) => { e.preventDefault(); onFormSubmit(); }}>
+        <h2 class="step-title" tabindex="-1" bind:this={stepHeading}>{STEPS[step - 1]}</h2>
+
+        {#if step === 1}
+          {#if mode === 'setup'}
+            <div class="field">
+              <label class="lt-label" for="setup-slug">Address</label>
+              <input class="lt-field" id="setup-slug" type="text" value={setupSlug} disabled readonly />
+              <span class="lt-hint field-hint">This is the patch's existing address.</span>
+            </div>
           {/if}
-        </div>
 
-        <div class="field">
-          <label class="lt-label" for="description">Description</label>
-          <textarea class="lt-field" id="description" bind:value={description} rows="4" disabled={submitting} placeholder="What is this patch about?"></textarea>
-        </div>
-
-        {#if getAiDisclosure() !== 'off'}
           <div class="field">
-            <AIUseQuestion bind:value={aiUse} disabled={submitting} />
-          </div>
-        {/if}
-
-        <div class="field">
-          <!-- "Location" names an event's venue and never this field
-               (CONTEXT.md, docs/adr/046). The patch's own prose field is
-               the Address, which is what Patch Settings calls it too. -->
-          <label class="lt-label" for="address">Address</label>
-          <input
-            class="lt-field"
-            id="address"
-            type="text"
-            bind:value={address}
-            disabled={submitting}
-            placeholder="Where is this based?"
-            onblur={addressSettled}
-          />
-
-          {#if placed}
-            <p class="place-state">
-              On the map. <button type="button" class="link-btn" onclick={clearPlacement}>Remove</button>
-            </p>
-          {:else if lookingUp}
-            <p class="place-state lt-muted">Looking for this address...</p>
-          {/if}
-
-          {#if showPicker && !placed}
-            <MapLocationPicker
-              lat={latitude}
-              lng={longitude}
-              center={mapCenter}
-              {suggestion}
-              onSave={confirmPlacement}
-              onCancel={clearPlacement}
-            />
-          {/if}
-        </div>
-
-        {#if mode !== 'setup'}
-          <div class="field">
-            <label class="lt-label" for="patch-timezone">Timezone</label>
-            <p class="lt-hint field-hint">The clock this patch's events are listed in.</p>
-            <select class="lt-field" id="patch-timezone" bind:value={zoneChoice} disabled={submitting}>
-              {#each zoneOptions as opt (opt.value)}
-                <option value={opt.value}>{opt.label}</option>
-              {/each}
-            </select>
-            {#if zoneChoice === 'other'}
-              <input
-                class="lt-field other-zone"
-                id="patch-timezone-other"
-                type="text"
-                aria-label="Other timezone"
-                bind:value={otherZone}
-                disabled={submitting}
-                placeholder="America/New_York"
-                aria-invalid={otherZoneBad}
-                onblur={() => { otherZoneLeft = true; }}
-              />
-              {#if otherZoneBad}
-                <p class="lt-error-text">That is not a place this quilt keeps time in. Try America/New_York.</p>
-              {/if}
-              <p class="lt-hint field-hint">
-                A place name like Europe/Berlin. Leave it empty to follow the
-                quilt's clock, {zoneName(quiltZone || 'UTC')}.
+            <label class="lt-label" for="name"><span>Name <span class="lt-required">*</span></span></label>
+            <input class="lt-field" id="name" type="text" bind:value={name} disabled={submitting} required placeholder="e.g. Gallery Row, Lancaster Beats Lab" />
+            {#if mode === 'create' && sameNamed}
+              <!-- Opens in a new tab so the half-filled form survives the look. -->
+              <!-- One sentence whether or not the match is the founder's own:
+                   scope=my includes a patch they only follow, so "you already
+                   have this" would overclaim. Theirs is still the one linked. -->
+              <p class="lt-hint field-hint same-named" role="status">
+                {#if sameNamed.status === 'unclaimed'}
+                  {sameNamed.name} is already listed on this quilt and not yet claimed. If it's yours, claim it rather than adding another.
+                {:else}
+                  There's already a patch called {sameNamed.name} on this quilt.
+                {/if}
+                <a href="/patches/{sameNamed.slug}" target="_blank" rel="noopener">Open it</a>
               </p>
             {/if}
           </div>
-        {/if}
 
-        <div class="field">
-          <label class="lt-label" for="website">Website</label>
-          <input class="lt-field" id="website" type="url" bind:value={website} disabled={submitting} placeholder="https://..." />
-        </div>
+          <div class="field">
+            <label class="lt-label" for="description">Description</label>
+            <textarea class="lt-field" id="description" bind:value={description} rows="4" disabled={submitting} placeholder="What is this patch about?"></textarea>
+          </div>
 
-        <div class="field">
-          <label class="lt-label">Tags</label>
-          <p class="lt-hint field-hint">
-            What kind of patch is this? Tags help people find you, and new
-            patches are placed near others with the same tags on the quilt.
-            The first tag decides your default motif.
-            {#if !isInstanceAdmin()}
-              Missing a word? Suggest it, and an admin decides whether it
-              joins the quilt's tags.
+          {#if getAiDisclosure() !== 'off'}
+            <div class="field">
+              <AIUseQuestion bind:value={aiUse} disabled={submitting} />
+            </div>
+          {/if}
+
+          <div class="field">
+            <label class="lt-label" for="website">Website</label>
+            <input class="lt-field" id="website" type="url" bind:value={website} disabled={submitting} placeholder="https://..." />
+          </div>
+
+          <div class="field">
+            <label class="lt-label">Tags</label>
+            <p class="lt-hint field-hint">
+              What kind of patch is this? Tags help people find you, and new
+              patches are placed near others with the same tags on the quilt.
+              The first tag decides your default motif.
+              {#if !isInstanceAdmin()}
+                Missing a word? Suggest it, and an admin decides whether it
+                joins the quilt's tags.
+              {/if}
+            </p>
+            <TagPicker bind:selected={tags} bind:suggested={suggestTags} deferSuggestions disabled={submitting} />
+          </div>
+
+          <label class="lt-check">
+            <input type="checkbox" bind:checked={nonprofit} disabled={submitting} />
+            <span>This is a nonprofit organisation</span>
+          </label>
+
+          <div class="field">
+            <AIWorkQuestion bind:value={aiWork} disabled={submitting} />
+          </div>
+
+        {:else if step === 2}
+          <div class="field">
+            <!-- "Location" names an event's venue and never this field
+                 (CONTEXT.md, docs/adr/046). The patch's own prose field is
+                 the Address, which is what Patch Settings calls it too. -->
+            <label class="lt-label" for="address">Address</label>
+            <input
+              class="lt-field"
+              id="address"
+              type="text"
+              bind:value={address}
+              disabled={submitting}
+              placeholder="Where is this based?"
+              onblur={addressSettled}
+            />
+
+            {#if placed}
+              <p class="place-state">
+                On the map. <button type="button" class="link-btn" onclick={clearPlacement}>Remove</button>
+              </p>
+            {:else if lookingUp}
+              <p class="place-state lt-muted">Looking for this address...</p>
             {/if}
-          </p>
-          <TagPicker bind:selected={tags} bind:suggested={suggestTags} deferSuggestions disabled={submitting} />
-        </div>
 
-        <label class="lt-check">
-          <input type="checkbox" bind:checked={nonprofit} disabled={submitting} />
-          <span>This is a nonprofit organisation</span>
-        </label>
-
-        <div class="field">
-          <AIWorkQuestion bind:value={aiWork} disabled={submitting} />
-        </div>
-
-        <!-- The tile and its motif are optional here and editable later in
-             Patch Settings; on a phone, with the fabric wall and blocks, they
-             were a screen and a half of a form that is only asking who this
-             patch is. Folded there, open and unlabelled on a wide screen. -->
-        <details class="lt-fold appearance-fold" use:ltFold>
-          <summary>Appearance (optional)</summary>
-          <div class="field">
-            <label class="lt-label">Tile</label>
-            <p class="lt-hint field-hint">
-              How this patch looks on the quilt. The one shown is a random
-              starting point. You can change it anytime in Patch Settings →
-              Appearance, and draft your own block there too.
-            </p>
-            <div class="tile-picker">
-              <div class="tile-preview-col">
-                <svg
-                  bind:this={previewEl}
-                  class="tile-preview"
-                  viewBox="0 0 {PREVIEW_SIZE} {PREVIEW_SIZE}"
-                  width={PREVIEW_SIZE}
-                  height={PREVIEW_SIZE}
-                  role="img"
-                  aria-label="Tile preview"
-                ></svg>
-                <button
-                  type="button"
-                  class="lt-btn lt-btn-secondary lt-btn-sm"
-                  onclick={() => { rotation = (rotation + 90) % 360; }}
-                  disabled={submitting}
-                  title="Rotate 90°"
-                >
-                  Rotate
-                </button>
-              </div>
-              <div class="tile-choices">
-                <div class="palette-row" role="group" aria-label="Palette">
-                  {#each PALETTE_KEYS as key (key)}
-                    {@const p = PALETTES[key]}
-                    <button
-                      type="button"
-                      class="palette-chip"
-                      class:selected={palette === key}
-                      onclick={() => { palette = key; }}
-                      disabled={submitting}
-                      title="{p.name}: {p.subtitle}"
-                      aria-label={p.name}
-                      aria-pressed={palette === key}
-                    >
-                      <span style="background: {p.primary}"></span>
-                      <span style="background: {p.secondary}"></span>
-                      <span style="background: {p.bg}"></span>
-                    </button>
-                  {/each}
-                </div>
-                <div class="block-row" role="group" aria-label="Block">
-                  {#each BLOCKS as block (block.key)}
-                    <button
-                      type="button"
-                      class="block-chip"
-                      class:selected={blockKey === block.key}
-                      onclick={() => { blockKey = block.key; }}
-                      disabled={submitting}
-                      title={block.name}
-                      aria-label={block.name}
-                      aria-pressed={blockKey === block.key}
-                    >
-                      <svg
-                        bind:this={thumbEls[block.key]}
-                        viewBox="0 0 {THUMB_SIZE} {THUMB_SIZE}"
-                        width={THUMB_SIZE}
-                        height={THUMB_SIZE}
-                        role="img"
-                        aria-label={block.name}
-                      ></svg>
-                    </button>
-                  {/each}
-                </div>
-              </div>
-            </div>
+            {#if showPicker && !placed}
+              <MapLocationPicker
+                lat={latitude}
+                lng={longitude}
+                center={mapCenter}
+                {suggestion}
+                onSave={confirmPlacement}
+                onCancel={clearPlacement}
+              />
+            {/if}
           </div>
 
-          <div class="field">
-            <label class="lt-label">Motif</label>
-            <p class="lt-hint field-hint">
-              Optional. The mark that appears beside the name on the quilt.
-              Unset, it follows your first tag. You can change it later in
-              Patch Settings.
-            </p>
-            <div class="motif-grid">
-              {#each MOTIF_KEYS as key (key)}
-                {@const m = MOTIFS[key]}
-                {@const MotifIcon = m.component}
-                <button
-                  type="button"
-                  class="motif-swatch"
-                  class:selected={motif === key}
-                  onclick={() => { motif = motif === key ? '' : key; }}
+          {#if mode !== 'setup'}
+            <div class="field">
+              <label class="lt-label" for="patch-timezone">Timezone</label>
+              <p class="lt-hint field-hint">The clock this patch's events are listed in.</p>
+              <select class="lt-field" id="patch-timezone" bind:value={zoneChoice} disabled={submitting}>
+                {#each zoneOptions as opt (opt.value)}
+                  <option value={opt.value}>{opt.label}</option>
+                {/each}
+              </select>
+              {#if zoneChoice === 'other'}
+                <input
+                  class="lt-field other-zone"
+                  id="patch-timezone-other"
+                  type="text"
+                  aria-label="Other timezone"
+                  bind:value={otherZone}
                   disabled={submitting}
-                  title={m.name}
-                  aria-pressed={motif === key}
-                  aria-label={m.name}
-                >
-                  <MotifIcon size={18} weight="fill" />
-                </button>
-              {/each}
-            </div>
-          </div>
-        </details>
-
-        <div class="field">
-          <label class="lt-label">The lining</label>
-          <p class="lt-hint field-hint">
-            Every patch starts with a shared community standards called the lining. It is always public, and if your patch amends it, the changes are public and the patch is marked as having amended the lining.
-          </p>
-          <button type="button" class="lining-toggle" onclick={toggleLining}>
-            {liningOpen ? 'Hide the lining' : 'Read the lining'}
-          </button>
-          {#if liningOpen}
-            <div class="lining-text">
-              {#if lining}
-                <MarkdownRenderer content={lining.body} />
-              {:else}
-                <span class="lt-muted">Loading...</span>
+                  placeholder="America/New_York"
+                  aria-invalid={otherZoneBad}
+                  onblur={() => { otherZoneLeft = true; }}
+                />
+                {#if otherZoneBad}
+                  <p class="lt-error-text">That is not a place this quilt keeps time in. Try America/New_York.</p>
+                {/if}
+                <p class="lt-hint field-hint">
+                  A place name like Europe/Berlin. Leave it empty to follow the
+                  quilt's clock, {zoneName(quiltZone || 'UTC')}.
+                </p>
               {/if}
             </div>
           {/if}
-        </div>
 
-        <!-- One sentence, not a section
-             (docs/adr/2026-09-18-the-default-should-match-the-assumption.md
-             decision 10). docs/adr/037 earned the lining its own block above
-             because adopting it is a standing commitment a patch cannot undo;
-             a default that Patch Settings can flip does not deserve equal
-             weight, and this form is already long. It is here at all because
-             admins formed the opposite belief in silence, and a default
-             nobody is told about is how that happened the first time. -->
-        <div class="field">
-          <label class="lt-label">Members and governance</label>
-          <p class="lt-hint field-hint">
-            Your member list and your proposals start out visible to members only. Events, your description and your tile are public. You can publish either one later in Patch Settings.
+        {:else if step === 3}
+          <p class="lt-hint step-hint">
+            How this patch looks on the quilt.
+            {#if mode !== 'setup'}The preset shown was picked at random.{/if}
+            You can change it later in Patch Settings.
           </p>
-        </div>
-
-        <fieldset class="field policy-field">
-          <legend class="lt-label"><span>Membership Policy <span class="lt-required">*</span></span></legend>
-          <!-- The distinction the form otherwise never mentions. Joining and
-               following are different relationships, and only one of them is
-               what this setting governs — so somebody can pick Open reasoning
-               that people need it to see the patch at all, which is the one
-               thing it has nothing to do with. -->
-          <p class="lt-hint field-hint">
-            Members vote on proposals and appear in the patch's member list.
-            Following is separate and always open: anyone can follow a public
-            patch and see its events.
-          </p>
-          {#if policySeeded}
-            <!-- What the control cannot show: that this answer came from the
-                 template below and will keep following it until it is
-                 answered here. Without the line, picking a template silently
-                 moves an answer further up the page. -->
-            <p class="lt-hint field-hint">Set by the {templates.find((t) => t.id === template)?.name || template} template. Change it if that is not this patch.</p>
-          {/if}
-          <div class="policy-grid">
-            {#each membershipPolicies as p (p.id)}
-              <label class="policy-card" class:selected={membershipPolicy === p.id}>
-                <input type="radio" name="membership_policy" value={p.id} bind:group={membershipPolicy} onchange={() => policyAnswered = true} disabled={submitting} required />
-                <span class="policy-info">
-                  <strong>{p.name}</strong>
-                  <span class="policy-desc">{p.desc}</span>
-                </span>
-              </label>
-            {/each}
-          </div>
-        </fieldset>
-
-        <div class="field">
-          <label class="lt-label">Governance Template</label>
-          <p class="lt-hint field-hint">How should this patch be organized? You can change this later.</p>
-          <div class="template-grid">
-            {#each templates as t}
-              <label class="template-card" class:selected={template === t.id}>
-                <input type="radio" name="template" value={t.id} bind:group={template} disabled={submitting} />
-                <div class="template-info">
-                  <div class="template-top">
-                    <strong>{t.name}</strong>
-                    <button type="button" class="preview-link" onclick={(e) => { e.preventDefault(); e.stopPropagation(); previewTemplate = t.id; }}>Preview</button>
+          <TileChooser bind:tile disabled={submitting} />
+        {:else}
+          <div class="field">
+            <label class="lt-label">Governance Template</label>
+            <p class="lt-hint field-hint">How should this patch be organized? You can change this later.</p>
+            <div class="template-grid">
+              {#each templates as t}
+                <label class="template-card" class:selected={template === t.id}>
+                  <input type="radio" name="template" value={t.id} bind:group={template} disabled={submitting} />
+                  <div class="template-info">
+                    <div class="template-top">
+                      <strong>{t.name}</strong>
+                      <button type="button" class="preview-link" onclick={(e) => { e.preventDefault(); e.stopPropagation(); previewTemplate = t.id; }}>Preview</button>
+                    </div>
+                    <span class="template-desc">{t.desc}</span>
+                    <span class="template-meta">{t.leadership} · {t.bestFor}</span>
+                    <span class="template-meta">{elsewhereLine}</span>
                   </div>
-                  <span class="template-desc">{t.desc}</span>
-                  <span class="template-meta">{t.leadership} · {t.bestFor}</span>
-                  <span class="template-meta">{elsewhereLine}</span>
-                </div>
-              </label>
-            {/each}
+                </label>
+              {/each}
+            </div>
           </div>
-        </div>
+
+          <fieldset class="field policy-field">
+            <legend class="lt-label"><span>Membership Policy <span class="lt-required">*</span></span></legend>
+            <!-- The distinction the form otherwise never mentions. Joining and
+                 following are different relationships, and only one of them is
+                 what this setting governs — so somebody can pick Open reasoning
+                 that people need it to see the patch at all, which is the one
+                 thing it has nothing to do with. -->
+            <p class="lt-hint field-hint">
+              Members vote on proposals and appear in the patch's member list.
+              Following is separate and always open: anyone can follow a public
+              patch and see its events.
+            </p>
+            {#if policySeeded}
+              <!-- What the control cannot show: that this answer came from the
+                   template below and will keep following it until it is
+                   answered here. Without the line, picking a template silently
+                   moves an answer further up the page. -->
+              <p class="lt-hint field-hint">Set by the {templates.find((t) => t.id === template)?.name || template} template. Change it if that is not this patch.</p>
+            {/if}
+            <div class="policy-grid">
+              {#each membershipPolicies as p (p.id)}
+                <label class="policy-card" class:selected={membershipPolicy === p.id}>
+                  <input type="radio" name="membership_policy" value={p.id} bind:group={membershipPolicy} onchange={() => policyAnswered = true} disabled={submitting} required />
+                  <span class="policy-info">
+                    <strong>{p.name}</strong>
+                    <span class="policy-desc">{p.desc}</span>
+                  </span>
+                </label>
+              {/each}
+            </div>
+          </fieldset>
+
+          <!-- One sentence, not a section
+               (docs/adr/2026-09-18-the-default-should-match-the-assumption.md
+               decision 10). docs/adr/037 earned the lining its own block above
+               because adopting it is a standing commitment a patch cannot undo;
+               a default that Patch Settings can flip does not deserve equal
+               weight, and this form is already long. It is here at all because
+               admins formed the opposite belief in silence, and a default
+               nobody is told about is how that happened the first time. -->
+          <div class="field">
+            <label class="lt-label">Members and governance</label>
+            <p class="lt-hint field-hint">
+              Your member list and your proposals start out visible to members only. Events, your description and your tile are public. You can publish either one later in Patch Settings.
+            </p>
+          </div>
+
+          <div class="field">
+            <label class="lt-label">The lining</label>
+            <p class="lt-hint field-hint">
+              Every patch starts with a shared community standards called the lining. It is always public, and if your patch amends it, the changes are public and the patch is marked as having amended the lining.
+            </p>
+            <button type="button" class="lining-toggle" onclick={toggleLining}>
+              {liningOpen ? 'Hide the lining' : 'Read the lining'}
+            </button>
+            {#if liningOpen}
+              <div class="lining-text">
+                {#if lining}
+                  <MarkdownRenderer content={lining.body} />
+                {:else}
+                  <span class="lt-muted">Loading...</span>
+                {/if}
+              </div>
+            {/if}
+          </div>
+
+        {/if}
 
         {#if error}
           <p class="lt-error-text">{error}</p>
         {/if}
 
-        <div class="lt-actions field-actions">
-          <button type="submit" class="lt-btn lt-btn-primary" disabled={submitting}>
-            {#if mode === 'setup'}
-              {submitting ? 'Finishing...' : 'Finish setup'}
-            {:else}
-              {submitting ? 'Creating...' : 'Create Patch'}
-            {/if}
-          </button>
-          <button
-            type="button"
-            class="lt-btn lt-btn-secondary"
-            onclick={() => navigate(mode === 'setup' ? `/patches/${setupSlug}` : '/dashboard')}
-          >
-            Cancel
-          </button>
+        <!-- On a phone the buttons ride in the action bar at the foot of the
+             screen, so Next is never a long scroll from the field it
+             follows. On the Appearance step the bar carries the tile, so a
+             fabric picked off the wall shows where it was picked. -->
+        <div class={isNarrow() ? 'lt-action-bar step-bar' : 'step-actions'}>
+          {#if step === 1}
+            <button type="button" class="lt-btn lt-btn-secondary" onclick={cancel}>Cancel</button>
+          {:else}
+            <button type="button" class="lt-btn lt-btn-secondary" onclick={back} disabled={submitting}>Back</button>
+          {/if}
+          {#if step === 3 && isNarrow()}
+            <span class="bar-tile">
+              <TilePreview block={tileBlock(tile)} palette={tilePalette(tile)} rotation={tile.rotation} size={36} />
+            </span>
+          {/if}
+          {#if step < STEPS.length}
+            <button type="submit" class="lt-btn lt-btn-primary">Next</button>
+          {:else}
+            <button type="submit" class="lt-btn lt-btn-primary" disabled={submitting}>
+              {#if mode === 'setup'}
+                {submitting ? 'Finishing...' : 'Finish setup'}
+              {:else}
+                {submitting ? 'Creating...' : 'Create Patch'}
+              {/if}
+            </button>
+          {/if}
         </div>
       </form>
       {/if}
@@ -992,127 +977,6 @@
 
   .field-hint {
     margin-bottom: 0.5rem;
-  }
-
-  .tile-picker {
-    display: flex;
-    gap: 0.85rem;
-    align-items: flex-start;
-  }
-
-  .tile-preview-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.35rem;
-    flex-shrink: 0;
-  }
-
-  .tile-preview {
-    border-radius: 4px;
-    border: 2px solid var(--lt-thread, var(--color-border));
-    display: block;
-  }
-
-  .tile-choices {
-    min-width: 0;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .palette-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-
-  .palette-chip {
-    display: flex;
-    width: 44px;
-    height: 26px;
-    border: 2px solid var(--color-border);
-    border-radius: 4px;
-    overflow: hidden;
-    padding: 0;
-    cursor: pointer;
-    transition: border-color 120ms ease;
-  }
-
-  .palette-chip span {
-    flex: 1;
-  }
-
-  .palette-chip:hover {
-    border-color: var(--color-text-muted);
-  }
-
-  .palette-chip.selected {
-    border-color: var(--color-primary);
-  }
-
-  .block-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-
-  .block-chip {
-    display: flex;
-    padding: 2px;
-    border: 2px solid var(--color-border);
-    border-radius: 4px;
-    background: var(--color-surface);
-    cursor: pointer;
-    transition: border-color 120ms ease;
-  }
-
-  .block-chip svg {
-    border-radius: 2px;
-    display: block;
-  }
-
-  .block-chip:hover {
-    border-color: var(--color-text-muted);
-  }
-
-  .block-chip.selected {
-    border-color: var(--color-primary);
-  }
-
-  @media (max-width: 640px) {
-    .tile-picker {
-      flex-direction: column;
-    }
-  }
-
-  .motif-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
-    gap: 0.35rem;
-  }
-
-  .motif-swatch {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.45rem;
-    border: 2px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    color: var(--color-text);
-    cursor: pointer;
-    transition: border-color 120ms ease;
-  }
-
-  .motif-swatch:hover {
-    border-color: var(--color-text-muted);
-  }
-
-  .motif-swatch.selected {
-    border-color: var(--color-primary);
-    background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
   }
 
   .policy-field {
@@ -1251,10 +1115,6 @@
     margin-top: 0.15rem;
   }
 
-  .field-actions {
-    padding-top: 0.5rem;
-  }
-
   .other-zone {
     margin-top: 0.5rem;
   }
@@ -1293,17 +1153,43 @@
   }
 
 
-  .appearance-fold > summary {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    margin-bottom: 0.5rem;
-    font-weight: 500;
-    cursor: pointer;
+  .step-nav {
+    margin-bottom: 1.25rem;
   }
 
-  /* Held open on a wide screen (ltFold), where the words are just there. */
-  .appearance-fold:global([data-held]) > summary {
-    display: none;
+  .step-title {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+
+  .step-title:focus {
+    outline: none;
+  }
+
+  .step-hint {
+    margin: -0.5rem 0 0;
+  }
+
+  .step-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+  }
+
+  .step-bar {
+    flex-wrap: nowrap;
+  }
+
+  .bar-tile {
+    display: flex;
+    border: 1px solid var(--color-border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  /* Room to scroll the last field clear of the action bar. */
+  .has-step-bar {
+    padding-bottom: 5rem;
   }
 </style>

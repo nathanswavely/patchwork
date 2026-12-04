@@ -106,7 +106,7 @@ describe('a hidden row shows the placeholder and not the body', () => {
     const open = src.indexOf('{#if comment.hidden_by_block}');
     const replies = src.indexOf('{#if comment.replies && comment.replies.length > 0}');
     expect(replies).toBeGreaterThan(open);
-    expect(src.slice(open, replies)).toContain('{/if}\n        {/if}');
+    expect(src.slice(open, replies)).toContain('{@render replyForm(comment.id, comment.id)}\n        {/if}');
   });
 
   // The row keeps a way into the thread (decision 2): other people's replies

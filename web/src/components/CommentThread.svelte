@@ -179,6 +179,28 @@
   }
 </script>
 
+<!-- The reply box opens under whichever comment's Reply was pressed
+     (`openOn`) and posts to `parentId`. They differ on a reply to a reply:
+     the thread draws three levels, so answering one joins its parent's
+     replies rather than making a fourth level nothing would show. -->
+{#snippet replyForm(openOn, parentId)}
+  {#if replyingTo === openOn}
+    <div class="reply-form">
+      <textarea
+        class="lt-field"
+        bind:value={replyText}
+        rows="2"
+        placeholder="Write a reply..."
+        disabled={submitting}
+      ></textarea>
+      <div class="reply-form-actions">
+        <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => postReply(parentId)} disabled={submitting || !replyText.trim()}>Reply</button>
+        <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { replyingTo = null; replyText = ''; }}>Cancel</button>
+      </div>
+    </div>
+  {/if}
+{/snippet}
+
 <div class="comment-thread">
   {#if loading}
     <p class="lt-muted">Loading comments...</p>
@@ -265,21 +287,7 @@
           </div>
         </div>
 
-        {#if replyingTo === comment.id}
-          <div class="reply-form">
-            <textarea
-              class="lt-field"
-              bind:value={replyText}
-              rows="2"
-              placeholder="Write a reply..."
-              disabled={submitting}
-            ></textarea>
-            <div class="reply-form-actions">
-              <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => postReply(comment.id)} disabled={submitting || !replyText.trim()}>Reply</button>
-              <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { replyingTo = null; replyText = ''; }}>Cancel</button>
-            </div>
-          </div>
-        {/if}
+        {@render replyForm(comment.id, comment.id)}
         {/if}
 
         {#if comment.replies && comment.replies.length > 0}
@@ -337,6 +345,9 @@
                   {/each}
                 </div>
                 <div class="comment-actions">
+                  {#if isMember}
+                    <button class="action-link" onclick={() => startReply(reply.id)}>Reply</button>
+                  {/if}
                   {#if isMine(reply) || isAdmin}
                     <button class="action-link danger" onclick={() => deleteComment(reply.id)} disabled={submitting}>
                       {deletingId === reply.id ? 'Confirm delete?' : 'Delete'}
@@ -353,6 +364,8 @@
                   {/if}
                 </div>
               </div>
+
+              {@render replyForm(reply.id, reply.id)}
               {/if}
 
               {#if reply.replies && reply.replies.length > 0}
@@ -365,9 +378,19 @@
                       <span class="comment-author">{nestedReply.author_name || 'Anonymous'}</span>
                       <span class="comment-time">{timeAgo(nestedReply.created_at)}</span>
                     </div>
-                    <div class="comment-body">
-                      <MarkdownRenderer content={nestedReply.body} />
-                    </div>
+                    {#if editingId === nestedReply.id}
+                      <div class="comment-edit">
+                        <textarea class="lt-field" bind:value={editText} rows="2" disabled={submitting}></textarea>
+                        <div class="comment-edit-actions">
+                          <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => saveEdit(nestedReply.id)} disabled={submitting}>Save</button>
+                          <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { editingId = null; editText = ''; }}>Cancel</button>
+                        </div>
+                      </div>
+                    {:else}
+                      <div class="comment-body">
+                        <MarkdownRenderer content={nestedReply.body} />
+                      </div>
+                    {/if}
                     <div class="comment-footer">
                       <div class="reaction-bar">
                         {#each REACTION_EMOJIS as emoji}
@@ -387,6 +410,17 @@
                         {/each}
                       </div>
                       <div class="comment-actions">
+                        {#if isMember}
+                          <button class="action-link" onclick={() => startReply(nestedReply.id)}>Reply</button>
+                        {/if}
+                        {#if isMine(nestedReply)}
+                          <button class="action-link" onclick={() => startEdit(nestedReply)}>Edit</button>
+                        {/if}
+                        {#if isMine(nestedReply) || isAdmin}
+                          <button class="action-link danger" onclick={() => deleteComment(nestedReply.id)} disabled={submitting}>
+                            {deletingId === nestedReply.id ? 'Confirm delete?' : 'Delete'}
+                          </button>
+                        {/if}
                         {#if !isMine(nestedReply)}
                           <ReportButton entityType="comment" entityId={nestedReply.id} entityName="this comment" />
                         {/if}
@@ -395,6 +429,8 @@
                         {/if}
                       </div>
                     </div>
+
+                    {@render replyForm(nestedReply.id, reply.id)}
                     {/if}
                   </div>
                 {/each}
