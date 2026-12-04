@@ -1,5 +1,5 @@
 <script>
-  import { Heart, Wrench, UsersThree, LinkBreak, FrameCorners, SidebarSimple } from 'phosphor-svelte';
+  import { Heart, Wrench, UsersThree, LinkBreak, FrameCorners, SidebarSimple, Plus } from 'phosphor-svelte';
   import { api } from '../lib/api.js';
   import { navigate, replaceRoute } from '../stores/router.svelte.js';
   import { scopedPath, surfaceForRoute } from '../lib/scope.js';
@@ -9,6 +9,7 @@
   import { textMatches } from '../lib/textMatch.js';
   import { motifComponentForPatch } from '../lib/patchIcons.js';
   import { quiltOrder } from '../lib/quiltLayout.js';
+  import { showsOpenSquare, OPEN_SQUARE_HREF } from '../lib/openSquare.js';
   import { isLoggedIn } from '../stores/auth.svelte.js';
   import { loadMemberships } from '../stores/memberships.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
@@ -342,6 +343,13 @@
     const ids = inViewIds;
     return ordered.filter(p => ids.has(p.id));
   });
+
+  // The open square's card (lib/openSquare.js): the list's half of the
+  // square the quilt lays beside a thin My Quilt. Only while nothing narrows
+  // the list, the same rule the canvas keeps, so the two panes agree.
+  let showOpenCard = $derived(
+    showsOpenSquare(quiltScope, allPatches.length) && filtered.length === allPatches.length
+  );
 
   function remoteHost(source) {
     return source.replace(/^https?:\/\//, '');
@@ -685,6 +693,7 @@
         onBackgroundClick={backgroundClick}
         onInViewChange={reportInView}
         focusPatchId={hoveredCardId}
+        onOpenSquareClick={() => navigate(OPEN_SQUARE_HREF)}
       />
     {/if}
 
@@ -805,6 +814,15 @@
                 <button class="lt-btn lt-btn-secondary" onclick={() => navigate(`/submit?name=${encodeURIComponent(getSearchQuery().trim())}`)}>Suggest a patch</button>
               {/if}
             </div>
+          {:else if quiltScope === 'my'}
+            <!-- An empty My Quilt (docs/adr/2026-12-04-a-signed-in-person-
+                 starts-on-their-own-quilt.md): someone who has followed
+                 nothing yet, so the list names the two ways out. -->
+            <p class="lt-muted">Patches you follow and join are listed here.</p>
+            <div class="empty-actions">
+              <button class="lt-btn lt-btn-primary" onclick={() => navigate(OPEN_SQUARE_HREF)}>Find patches</button>
+              <button class="lt-btn lt-btn-secondary" onclick={() => navigate(scopedPath(surfaceForRoute(routeName) || 'quilt', 'local'))}>Browse the whole quilt</button>
+            </div>
           {:else}
             <p class="lt-muted">No patches here yet.</p>
             {#if getSubmissionsEnabled()}
@@ -817,6 +835,21 @@
           {#each filtered as patch (patch.id)}
             {@render patchCard(patch)}
           {/each}
+          {#if showOpenCard}
+            <a
+              class="patch-card open-card"
+              href={OPEN_SQUARE_HREF}
+              onclick={(e) => { e.preventDefault(); navigate(OPEN_SQUARE_HREF); }}
+            >
+              <div class="card-image open-card-image" aria-hidden="true">
+                <Plus size={24} weight="bold" />
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">Find more patches</h3>
+                <p class="card-stats">Your quilt fills in as you follow and join.</p>
+              </div>
+            </a>
+          {/if}
         </div>
         {#if getSubmissionsEnabled()}
           <div class="cards-footer">
@@ -1197,6 +1230,24 @@
   .patch-card:hover {
     border-color: var(--color-primary);
     box-shadow: 0 4px 16px var(--color-shadow);
+  }
+
+  /* The open square's card: unsewn, like the square on the quilt — no
+     fabric, a basting line, and the same tokens so it holds in both themes. */
+  .open-card {
+    color: inherit;
+    text-decoration: none;
+    border-style: dashed;
+    box-shadow: none;
+  }
+  .open-card-image {
+    color: var(--color-text-muted);
+    background: color-mix(in srgb, var(--color-surface) 60%, var(--color-bg));
+    transition: color 150ms ease;
+  }
+  .open-card:hover .open-card-image,
+  .open-card:focus-visible .open-card-image {
+    color: var(--color-primary);
   }
 
   .card-image {

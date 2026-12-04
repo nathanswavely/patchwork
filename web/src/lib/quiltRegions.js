@@ -87,9 +87,13 @@ const REGION_GAP_COLS = 2;
  * layout-shaped object ({tiles, minCol, minRow, maxCol, maxRow}) plus
  * per-group grid bounds for sashing. Groups are vertically centered
  * against the tallest region. */
-export function composeGroupLayouts(groups, affinityByGroup = new Map(), fixedSizes = null) {
+export function composeGroupLayouts(groups, affinityByGroup = new Map(), fixedSizes = null, opts = {}) {
   const packed = groups.map((g) => {
-    const layout = quiltLayout(g.children, affinityByGroup.get(g.key) || [], fixedSizes || undefined);
+    // The open square belongs to this quilt's own region: it leads to this
+    // quilt's discovery, and a remote region is a doorway, never a place to
+    // add to (docs/adr/024).
+    const layout = quiltLayout(g.children, affinityByGroup.get(g.key) || [], fixedSizes || undefined,
+      { openSquare: !!opts.openSquare && !!g.home });
     return { group: g, layout, cols: layout.maxCol - layout.minCol, rows: layout.maxRow - layout.minRow };
   });
 
