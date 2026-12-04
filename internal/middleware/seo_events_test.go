@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -73,21 +73,16 @@ func TestEventsListPreviewTitlesOnlyWhatTheServerVouchesFor(t *testing.T) {
 }
 
 func TestSEOTitlesAFilteredEventsLink(t *testing.T) {
-	tmp, err := os.CreateTemp("", "patchwork-seo-test-*.db")
-	if err != nil {
-		t.Fatal(err)
-	}
-	tmp.Close()
-	t.Cleanup(func() { os.Remove(tmp.Name()) })
+	path := filepath.Join(t.TempDir(), "seo.db")
 	migrations, err := fs.Sub(patchwork.MigrationsFS, "migrations")
 	if err != nil {
 		t.Fatal(err)
 	}
-	db, err := database.Open(tmp.Name(), migrations)
+	db, err := database.Open(path, migrations)
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { db.Close() })
+	t.Cleanup(func() { _ = db.Close() })
 
 	if _, err := db.Exec(`INSERT INTO tags (id, name, status) VALUES ('t1', 'live-music', 'approved'), ('t2', 'pending-word', 'pending')`); err != nil {
 		t.Fatal(err)
