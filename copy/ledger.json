@@ -76308,7 +76308,7 @@
       "text": "{patch.upcoming_event_count} upcoming",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -76326,7 +76326,7 @@
       "text": "{patch.event_count || 0} event{patch.event_count === 1 ? '' : 's'}",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
