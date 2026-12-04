@@ -26,6 +26,11 @@ func User(username string) string {
 	return "/users/" + username
 }
 
+// Events is the quilt's events list, SPA route /events.
+func Events() string {
+	return "/events"
+}
+
 // PatchEvents is a patch's workspace events tab — /patches/:slug/events.
 func PatchEvents(slug string) string {
 	return Patch(slug) + "/events"

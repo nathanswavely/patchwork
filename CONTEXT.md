@@ -1805,11 +1805,23 @@ _Avoid_: directory, index, federation list
 
 **Seed**:
 The single fictional dataset loaded by the seeder for local development,
-E2E tests, and evaluation demos. A fixture, never production content — it
-must not bootstrap a real instance, and the seeder refuses databases that
-hold real users.
-_Avoid_: seed profile (the multi-profile mechanism is gone — docs/adr/010),
-sample deployment, demo instance (both suggest something deployable)
+E2E tests, and evaluation demos. A fixture, never production content: it
+must never become the starting content of a real community, and the seeder
+refuses databases that hold real users. Serving the seed and nothing else
+is allowed (that is an **example quilt**), because nobody's community is
+being started on it.
+_Avoid_: seed profile (the multi-profile mechanism is gone, docs/adr/010),
+sample deployment, demo instance (both name the dataset as if it were a
+deployment; the hosted thing is an example quilt)
+
+**Example quilt**:
+A hosted instance holding only the seed, which docs/adr/009 calls a
+hosted showcase. Two things make it one rather than a real instance
+bootstrapped from fiction: it has no real users, and it says it is
+fiction. The seed's own Label says so, and the seeder writes the
+dev sessions, whose tokens are public, only when asked (`-dev-sessions`),
+so a plain seed leaves no published way in.
+_Avoid_: demo, sandbox (both promise something a visitor can try)
 
 **Real places, fictional actors**:
 The rule for real-world references in seed profiles. Real geography —

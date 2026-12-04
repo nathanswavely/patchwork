@@ -9,7 +9,10 @@ export default function globalSetup() {
   // webServer before globalSetup.
   console.log(`Seeding test database (${DB_PATH})...`);
   try {
-    execSync(`${seedCommand()} -force -db ${DB_PATH}`, {
+    // -dev-sessions writes the dev-*-token sessions e2e/setup.js signs in
+    // with. The seeder leaves them out unless asked, because their tokens
+    // are public (cmd/seed's options.devSessions).
+    execSync(`${seedCommand()} -force -dev-sessions -db ${DB_PATH}`, {
       cwd: REPO_ROOT, stdio: 'pipe', timeout: 30000,
     });
     console.log('Database seeded successfully.');

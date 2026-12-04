@@ -3,6 +3,96 @@
   "strict": false,
   "entries": [
     {
+      "id": "f4b7c6462cbf",
+      "text": "This quilt is loaded with Patchwork's seed data, a fixture for development, tests and evaluation.",
+      "words": 15,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "cmd/seed/label.go",
+          "line": 19,
+          "kind": "go-doc-block",
+          "raw": "This quilt is loaded with Patchwork's seed data, a fixture for development, tests and evaluation.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3b44e28bca7b",
+      "text": "Every person and organization here is invented. Only the geography is real.",
+      "words": 12,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "cmd/seed/label.go",
+          "line": 21,
+          "kind": "go-doc-block",
+          "raw": "Every person and organization here is invented. Only the geography is real.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "acbebf29503c",
+      "text": "The steward listed here is invented too, and none of this costs anything to run.",
+      "words": 15,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "cmd/seed/label.go",
+          "line": 23,
+          "kind": "go-doc-block",
+          "raw": "The steward listed here is invented too, and none of this costs anything to run.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "48093ea57d9c",
+      "text": "The seed and the software are at [github.com/nathanswavely/patchwork](https://github.com/nathanswavely/patchwork).",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "cmd/seed/label.go",
+          "line": 25,
+          "kind": "go-doc-block",
+          "raw": "The seed and the software are at [github.com/nathanswavely/patchwork](https://github.com/nathanswavely/patchwork).",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4b3556ed047e",
+      "text": "A seed account. Not a real person.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "cmd/seed/label.go",
+          "line": 30,
+          "kind": "go-string",
+          "raw": "A seed account. Not a real person.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
       "id": "5b4bd34f4642",
       "text": "Contributing to Patchwork",
       "words": 3,
@@ -6333,21 +6423,21 @@
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 508,
+          "line": 529,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 906,
+          "line": 934,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 1075,
+          "line": 1103,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6389,21 +6479,21 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 240,
+          "line": 250,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 330,
+          "line": 340,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 455,
+          "line": 465,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6718,14 +6808,14 @@
         },
         {
           "file": "internal/handler/settings.go",
-          "line": 130,
+          "line": 137,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/settings.go",
-          "line": 390,
+          "line": 409,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -8119,7 +8209,7 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 384,
+          "line": 394,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -9457,14 +9547,14 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 198,
+          "line": 208,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 231,
+          "line": 241,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
@@ -10211,7 +10301,7 @@
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 470,
+          "line": 491,
           "kind": "go-error-body",
           "raw": "token required",
           "quote": null
@@ -10236,7 +10326,7 @@
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 512,
+          "line": 533,
           "kind": "go-error-body",
           "raw": "token and username are required",
           "quote": null
@@ -10279,14 +10369,14 @@
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 526,
+          "line": 554,
           "kind": "go-error-body",
           "raw": "failed to create session",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 807,
+          "line": 835,
           "kind": "go-error-body",
           "raw": "failed to create session",
           "quote": null
@@ -10311,7 +10401,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 552,
+          "line": 580,
           "kind": "go-error-body",
           "raw": "failed to begin registration",
           "quote": null
@@ -10329,14 +10419,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 571,
+          "line": 599,
           "kind": "go-error-body",
           "raw": "invalid credential response",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 582,
+          "line": 610,
           "kind": "go-error-body",
           "raw": "invalid credential response",
           "quote": null
@@ -10354,7 +10444,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 648,
+          "line": 676,
           "kind": "go-error-body",
           "raw": "failed to begin step-up",
           "quote": null
@@ -10372,14 +10462,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 665,
+          "line": 693,
           "kind": "go-error-body",
           "raw": "invalid assertion response",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 793,
+          "line": 821,
           "kind": "go-error-body",
           "raw": "invalid assertion response",
           "quote": null
@@ -10397,14 +10487,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 678,
+          "line": 706,
           "kind": "go-error-body",
           "raw": "no session",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 731,
+          "line": 759,
           "kind": "go-error-body",
           "raw": "no session",
           "quote": null
@@ -10429,14 +10519,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 683,
+          "line": 711,
           "kind": "go-error-body",
           "raw": "failed to open confirmation window",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 757,
+          "line": 785,
           "kind": "go-error-body",
           "raw": "failed to open confirmation window",
           "quote": null
@@ -10454,7 +10544,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 715,
+          "line": 743,
           "kind": "go-error-body",
           "raw": "a recovery code is required",
           "quote": null
@@ -10472,7 +10562,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 725,
+          "line": 753,
           "kind": "go-error-body",
           "raw": "too many attempts. Wait a couple of minutes",
           "quote": null
@@ -10501,7 +10591,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 746,
+          "line": 774,
           "kind": "go-error-body",
           "raw": "failed to check that code",
           "quote": null
@@ -10519,7 +10609,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 779,
+          "line": 807,
           "kind": "go-error-body",
           "raw": "failed to begin login",
           "quote": null
@@ -10537,7 +10627,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 926,
+          "line": 954,
           "kind": "go-error-body",
           "raw": "failed to update where you moved to",
           "quote": null
@@ -10555,7 +10645,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 935,
+          "line": 963,
           "kind": "go-error-body",
           "raw": "failed to update display name",
           "quote": null
@@ -10573,7 +10663,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 945,
+          "line": 973,
           "kind": "go-error-body",
           "raw": "failed to update bio",
           "quote": null
@@ -10591,7 +10681,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 956,
+          "line": 984,
           "kind": "go-error-body",
           "raw": "failed to update links",
           "quote": null
@@ -10609,7 +10699,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 964,
+          "line": 992,
           "kind": "go-error-body",
           "raw": "failed to update landing preference",
           "quote": null
@@ -10627,14 +10717,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 978,
+          "line": 1006,
           "kind": "go-error-body",
           "raw": "failed to update setting",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 985,
+          "line": 1013,
           "kind": "go-error-body",
           "raw": "failed to update setting",
           "quote": null
@@ -10652,7 +10742,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1031,
+          "line": 1059,
           "kind": "go-error-body",
           "raw": "failed to list credentials",
           "quote": null
@@ -10670,14 +10760,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1067,
+          "line": 1095,
           "kind": "go-error-body",
           "raw": "credential id required",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 1108,
+          "line": 1136,
           "kind": "go-error-body",
           "raw": "credential id required",
           "quote": null
@@ -10695,7 +10785,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1087,
+          "line": 1115,
           "kind": "go-error-body",
           "raw": "failed to rename credential",
           "quote": null
@@ -10713,14 +10803,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1091,
+          "line": 1119,
           "kind": "go-error-body",
           "raw": "credential not found",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 1122,
+          "line": 1150,
           "kind": "go-error-body",
           "raw": "credential not found",
           "quote": null
@@ -10738,7 +10828,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1117,
+          "line": 1145,
           "kind": "go-error-body",
           "raw": "failed to delete credential",
           "quote": null
@@ -11467,21 +11557,21 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 211,
+          "line": 221,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 439,
+          "line": 449,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 497,
+          "line": 507,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
@@ -11506,21 +11596,21 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 226,
+          "line": 236,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 443,
+          "line": 453,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 501,
+          "line": 511,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
@@ -11538,14 +11628,14 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 244,
+          "line": 254,
           "kind": "go-error-body",
           "raw": "body is required",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 334,
+          "line": 344,
           "kind": "go-error-body",
           "raw": "body is required",
           "quote": null
@@ -11570,7 +11660,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 253,
+          "line": 263,
           "kind": "go-error-body",
           "raw": "parent comment not found or belongs to different proposal",
           "quote": null
@@ -11588,7 +11678,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 264,
+          "line": 274,
           "kind": "go-error-body",
           "raw": "failed to create comment",
           "quote": null
@@ -11606,42 +11696,42 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 317,
+          "line": 327,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 372,
+          "line": 382,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 430,
+          "line": 440,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 447,
+          "line": 457,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 493,
+          "line": 503,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 505,
+          "line": 515,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
@@ -11659,7 +11749,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 322,
+          "line": 332,
           "kind": "go-error-body",
           "raw": "only the author can edit this comment",
           "quote": null
@@ -11677,7 +11767,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 343,
+          "line": 353,
           "kind": "go-error-body",
           "raw": "failed to update comment",
           "quote": null
@@ -11695,14 +11785,14 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 391,
+          "line": 401,
           "kind": "go-error-body",
           "raw": "failed to delete comment",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 396,
+          "line": 406,
           "kind": "go-error-body",
           "raw": "failed to delete comment",
           "quote": null
@@ -11720,7 +11810,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 459,
+          "line": 469,
           "kind": "go-error-body",
           "raw": "invalid emoji",
           "quote": null
@@ -11738,7 +11828,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 470,
+          "line": 480,
           "kind": "go-error-body",
           "raw": "failed to add reaction",
           "quote": null
@@ -11756,7 +11846,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 514,
+          "line": 524,
           "kind": "go-error-body",
           "raw": "failed to remove reaction",
           "quote": null
@@ -13451,14 +13541,14 @@
       "occurrences": [
         {
           "file": "internal/handler/feeds.go",
-          "line": 419,
+          "line": 579,
           "kind": "go-error-body",
           "raw": "failed to generate feed secret",
           "quote": null
         },
         {
           "file": "internal/handler/feeds.go",
-          "line": 424,
+          "line": 584,
           "kind": "go-error-body",
           "raw": "failed to generate feed secret",
           "quote": null
@@ -13476,7 +13566,7 @@
       "occurrences": [
         {
           "file": "internal/handler/feeds.go",
-          "line": 441,
+          "line": 601,
           "kind": "go-error-body",
           "raw": "failed to disable feed",
           "quote": null
@@ -20702,7 +20792,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 136,
+          "line": 143,
           "kind": "go-error-body",
           "raw": "ai_disclosure must be off, optional or required",
           "quote": null
@@ -20720,7 +20810,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 143,
+          "line": 150,
           "kind": "go-error-body",
           "raw": "failed to reset the name",
           "quote": null
@@ -20738,7 +20828,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 149,
+          "line": 156,
           "kind": "go-error-body",
           "raw": "invalid name",
           "quote": null
@@ -20756,7 +20846,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 154,
+          "line": 161,
           "kind": "go-error-body",
           "raw": "name cannot be empty",
           "quote": null
@@ -20774,7 +20864,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 158,
+          "line": 165,
           "kind": "go-error-body",
           "raw": "name must be 100 characters or fewer",
           "quote": null
@@ -20792,7 +20882,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 162,
+          "line": 169,
           "kind": "go-error-body",
           "raw": "failed to save name",
           "quote": null
@@ -20810,7 +20900,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 176,
+          "line": 183,
           "kind": "go-error-body",
           "raw": "invalid description",
           "quote": null
@@ -20828,7 +20918,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 182,
+          "line": 189,
           "kind": "go-error-body",
           "raw": "description must be 500 characters or fewer",
           "quote": null
@@ -20846,7 +20936,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 187,
+          "line": 194,
           "kind": "go-error-body",
           "raw": "failed to reset the description",
           "quote": null
@@ -20864,7 +20954,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 191,
+          "line": 198,
           "kind": "go-error-body",
           "raw": "failed to save description",
           "quote": null
@@ -20882,7 +20972,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 214,
+          "line": 221,
           "kind": "go-error-body",
           "raw": "failed to read this quilt's calendars",
           "quote": null
@@ -20900,7 +20990,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 245,
+          "line": 252,
           "kind": "go-error-body",
           "raw": "failed to clear the timezone",
           "quote": null
@@ -20918,7 +21008,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 249,
+          "line": 256,
           "kind": "go-error-body",
           "raw": "failed to save the timezone",
           "quote": null
@@ -20936,7 +21026,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 259,
+          "line": 266,
           "kind": "go-error-body",
           "raw": "the timezone was saved but its events could not all be moved",
           "quote": null
@@ -20954,7 +21044,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 277,
+          "line": 284,
           "kind": "go-error-body",
           "raw": "invalid icon_design",
           "quote": null
@@ -20972,7 +21062,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 282,
+          "line": 289,
           "kind": "go-error-body",
           "raw": "failed to clear the icon",
           "quote": null
@@ -20990,7 +21080,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 292,
+          "line": 299,
           "kind": "go-error-body",
           "raw": "failed to save the icon",
           "quote": null
@@ -21008,7 +21098,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 304,
+          "line": 311,
           "kind": "go-error-body",
           "raw": "failed to save policy",
           "quote": null
@@ -21026,7 +21116,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 315,
+          "line": 322,
           "kind": "go-error-body",
           "raw": "failed to save usage setting",
           "quote": null
@@ -21044,9 +21134,27 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 323,
+          "line": 330,
           "kind": "go-error-body",
           "raw": "failed to save the AI disclosure setting",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b58d16e33f3b",
+      "text": "failed to save the invitation setting",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/settings.go",
+          "line": 343,
+          "kind": "go-error-body",
+          "raw": "failed to save the invitation setting",
           "quote": null
         }
       ]
@@ -21062,7 +21170,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 396,
+          "line": 415,
           "kind": "go-error-body",
           "raw": "confirmation name does not match the quilt name",
           "quote": null
@@ -21080,7 +21188,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 407,
+          "line": 426,
           "kind": "go-error-body",
           "raw": "wipe failed, no data was deleted",
           "quote": null
@@ -24127,11 +24235,11 @@
       }
     },
     {
-      "id": "83d11af956d1",
-      "text": "The seed also creates long-lived dev sessions so you can experience the\ninstance from any rung of the contributor ladder. Paste one of these in\nyour browser console, then reload:",
-      "words": 30,
+      "id": "53bd82de7869",
+      "text": "`make seed` also creates long-lived dev sessions so you can experience the\ninstance from any rung of the contributor ladder. Their tokens are the\npublic ones below, so anyone who can reach a seeded instance can sign in\nas its admin: keep it on your own machine. The seeder writes them only\nwhen asked (`go run ./cmd/seed/ -dev-sessions`, which `make seed` passes).\nPaste one of these in your browser console, then reload:",
+      "words": 72,
       "tier": "prose",
-      "status": "human",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -24139,13 +24247,10 @@
           "file": "README.md",
           "line": 85,
           "kind": "md-block",
-          "raw": "The seed also creates long-lived dev sessions so you can experience the\ninstance from any rung of the contributor ladder. Paste one of these in\nyour browser console, then reload:",
+          "raw": "`make seed` also creates long-lived dev sessions so you can experience the\ninstance from any rung of the contributor ladder. Their tokens are the\npublic ones below, so anyone who can reach a seeded instance can sign in\nas its admin: keep it on your own machine. The seeder writes them only\nwhen asked (`go run ./cmd/seed/ -dev-sessions`, which `make seed` passes).\nPaste one of these in your browser console, then reload:",
           "quote": null
         }
-      ],
-      "authorship": {
-        "kind": "claimed"
-      }
+      ]
     },
     {
       "id": "0a095b19778d",
@@ -24158,7 +24263,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 97,
+          "line": 100,
           "kind": "md-block",
           "raw": "Or with Docker Compose (includes Caddy for automatic HTTPS):",
           "quote": null
@@ -24176,7 +24281,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 103,
+          "line": 106,
           "kind": "md-block",
           "raw": "Everything lives in one SQLite file (`data/patchwork.db`) plus a `data/`\ndirectory of governance git repos. Back those up and you've backed up the\ncommunity.",
           "quote": null
@@ -24197,7 +24302,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 107,
+          "line": 110,
           "kind": "md-heading",
           "raw": "Configuration",
           "quote": null
@@ -24215,7 +24320,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 109,
+          "line": 112,
           "kind": "md-block",
           "raw": "One file: `patchwork.yaml`. Instance identity, geography for the map, SMTP\n(optional: invite links and passkeys work without it), feature-module hints,\ncommunity submissions, multi-quilt CORS, and the federation toggle. See\n`patchwork.yaml.example` for the annotated version.",
           "quote": null
@@ -24236,7 +24341,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 114,
+          "line": 117,
           "kind": "md-heading",
           "raw": "Seamrip: export & import",
           "quote": null
@@ -24254,7 +24359,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 121,
+          "line": 124,
           "kind": "md-block",
           "raw": "Admins can also download the archive from the dashboard\n(`GET /api/v1/admin/export`). What travels and what deliberately doesn't\n(credentials, keys, federation identity) is documented in\n`docs/adr/002-seamrip-boundary.md`.",
           "quote": null
@@ -24275,7 +24380,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 126,
+          "line": 129,
           "kind": "md-heading",
           "raw": "Principles",
           "quote": null
@@ -24293,7 +24398,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 128,
+          "line": 131,
           "kind": "md-block",
           "raw": "- Single process, single binary, no external services. Runs on a Pi 4.\n- SQLite with WAL. Cursor pagination. UUIDv7 IDs.\n- Config over code. Communities customize via `patchwork.yaml`.\n- Flat patches, no hierarchies. Connections are inferred, never drawn.\n- Governance is a spectrum, not a type.\n- Antifascist by design: the default lining includes an anti-discrimination\n  baseline.\n- The exit is part of the product (seamrip).",
           "quote": null
@@ -24314,7 +24419,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 137,
+          "line": 140,
           "kind": "md-heading",
           "raw": "Project status",
           "quote": null
@@ -24332,7 +24437,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 139,
+          "line": 142,
           "kind": "md-block",
           "raw": "Beta. Backend and frontend test suites are green (Go tests, 55 unit tests,\n213 Playwright e2e tests). Design decisions are recorded in `docs/adr/`\n(`docs/adr/README.md` is the index).",
           "quote": null
@@ -24353,7 +24458,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 143,
+          "line": 146,
           "kind": "md-heading",
           "raw": "Development",
           "quote": null
@@ -24371,7 +24476,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 151,
+          "line": 154,
           "kind": "md-block",
           "raw": "Backend vocabulary is generic (nodes, events, proposals). The UI speaks\ntextile (patches, quilts, charters). The mapping lives in\n`CONTEXT.md`; design decisions live in `docs/adr/`; `CLAUDE.md` orients\ncoding agents.",
           "quote": null
@@ -24392,7 +24497,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 156,
+          "line": 159,
           "kind": "md-heading",
           "raw": "How it's built",
           "quote": null
@@ -24410,7 +24515,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 158,
+          "line": 161,
           "kind": "md-block",
           "raw": "Patchwork has one maintainer, working heavily with Claude Code. AI-assisted \ncommits say so in their trailers, and every change is reviewed\nbefore merge. The test suites and the ADR record in `docs/adr/` are what\nkeep that workflow honest, and they apply to human and AI-written code\nalike.",
           "quote": null
@@ -24432,7 +24537,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 164,
+          "line": 167,
           "kind": "md-heading",
           "raw": "Contributing",
           "quote": null
@@ -24450,7 +24555,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 166,
+          "line": 169,
           "kind": "md-block",
           "raw": "Issues and pull requests are welcome — [CONTRIBUTING.md](CONTRIBUTING.md)\nhas the dev setup and conventions. The project follows a\n[code of conduct](CODE_OF_CONDUCT.md). Security issues go through\n[SECURITY.md](SECURITY.md), never the public tracker.",
           "quote": null
@@ -24471,7 +24576,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 171,
+          "line": 174,
           "kind": "md-heading",
           "raw": "License",
           "quote": null
@@ -24489,7 +24594,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 173,
+          "line": 176,
           "kind": "md-block",
           "raw": "Patchwork is free software under the [GNU Affero General Public License\nv3.0](LICENSE) (AGPL-3.0). The license fits the project's ethos. Anyone can\nself-host, study, and seamrip (fork) it, and anyone who runs a modified\nPatchwork as a service has to offer their changes back to the communities\nusing it.",
           "quote": null
@@ -25093,7 +25198,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 347,
+          "line": 365,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25269,7 +25374,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 61,
+          "line": 67,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25277,7 +25382,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 77,
+          "line": 83,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25285,7 +25390,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 103,
+          "line": 113,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25293,7 +25398,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 122,
+          "line": 132,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25301,7 +25406,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 129,
+          "line": 139,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25485,7 +25590,7 @@
         },
         {
           "file": "web/src/pages/SignInLink.svelte",
-          "line": 30,
+          "line": 32,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -26164,7 +26269,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 71,
+          "line": 73,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -26172,7 +26277,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 89,
+          "line": 91,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -26180,7 +26285,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 112,
+          "line": 114,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -26188,7 +26293,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 125,
+          "line": 127,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -26196,7 +26301,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 196,
+          "line": 142,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -26204,7 +26309,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 217,
+          "line": 214,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -26212,7 +26317,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 283,
+          "line": 235,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -26220,7 +26325,15 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 299,
+          "line": 301,
+          "kind": "js-string",
+          "raw": "PATCH",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 317,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -26692,35 +26805,42 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 80,
+          "line": 82,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 103,
+          "line": 105,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 116,
+          "line": 118,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 130,
+          "line": 132,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 202,
+          "line": 147,
+          "kind": "js-string",
+          "raw": "Failed to save",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 220,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
@@ -28754,6 +28874,24 @@
       ]
     },
     {
+      "id": "de9ef972e7ec",
+      "text": "Write a reply...",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/CommentThread.svelte",
+          "line": 193,
+          "kind": "attr:placeholder",
+          "raw": "Write a reply...",
+          "quote": "\""
+        }
+      ]
+    },
+    {
       "id": "b3ebb3879f1b",
       "text": "Loading comments...",
       "words": 2,
@@ -28764,7 +28902,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 184,
+          "line": 206,
           "kind": "markup",
           "raw": "Loading comments...",
           "quote": null
@@ -28782,28 +28920,10 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 189,
+          "line": 211,
           "kind": "markup",
           "raw": "No comments yet.",
           "quote": null
-        }
-      ]
-    },
-    {
-      "id": "de9ef972e7ec",
-      "text": "Write a reply...",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/CommentThread.svelte",
-          "line": 274,
-          "kind": "attr:placeholder",
-          "raw": "Write a reply...",
-          "quote": "\""
         }
       ]
     },
@@ -28818,7 +28938,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 414,
+          "line": 450,
           "kind": "attr:placeholder",
           "raw": "Add a comment...",
           "quote": "\""
@@ -30976,7 +31096,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GlobalBar.svelte",
-          "line": 105,
+          "line": 106,
           "kind": "attr:aria-label",
           "raw": "Create new",
           "quote": "\""
@@ -30994,7 +31114,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GlobalBar.svelte",
-          "line": 109,
+          "line": 110,
           "kind": "markup",
           "raw": "New",
           "quote": null
@@ -31019,7 +31139,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GlobalBar.svelte",
-          "line": 143,
+          "line": 144,
           "kind": "markup",
           "raw": "Instance admin",
           "quote": null
@@ -31037,7 +31157,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GlobalBar.svelte",
-          "line": 155,
+          "line": 156,
           "kind": "markup",
           "raw": "Log Out",
           "quote": null
@@ -31055,7 +31175,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GlobalBar.svelte",
-          "line": 173,
+          "line": 174,
           "kind": "attr:aria-label",
           "raw": "Display",
           "quote": "\""
@@ -33356,7 +33476,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 257,
+          "line": 370,
           "kind": "markup",
           "raw": "From",
           "quote": null
@@ -34277,7 +34397,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 231,
+          "line": 344,
           "kind": "markup",
           "raw": "Events",
           "quote": null
@@ -34309,7 +34429,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 339,
+          "line": 452,
           "kind": "markup",
           "raw": "Community-submitted",
           "quote": null
@@ -36348,7 +36468,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 299,
+          "line": 412,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -37041,7 +37161,7 @@
         },
         {
           "file": "web/src/components/SubscribeFeeds.svelte",
-          "line": 46,
+          "line": 58,
           "kind": "js-string",
           "raw": "Copy failed. The address is selected for you to copy.",
           "quote": "'"
@@ -37783,7 +37903,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 268,
+          "line": 287,
           "kind": "markup",
           "raw": "Recovery code",
           "quote": null
@@ -37808,7 +37928,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 288,
+          "line": 307,
           "kind": "attr:placeholder",
           "raw": "xxxx-xxxx-xxxx",
           "quote": "\""
@@ -38577,7 +38697,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SubscribeFeeds.svelte",
-          "line": 52,
+          "line": 64,
           "kind": "markup",
           "raw": "Calendar (ICS)",
           "quote": null
@@ -38595,7 +38715,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SubscribeFeeds.svelte",
-          "line": 57,
+          "line": 69,
           "kind": "markup",
           "raw": "RSS",
           "quote": null
@@ -38613,7 +38733,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SubscribeFeeds.svelte",
-          "line": 63,
+          "line": 75,
           "kind": "markup",
           "raw": "Mastodon",
           "quote": null
@@ -38631,9 +38751,45 @@
       "occurrences": [
         {
           "file": "web/src/components/SubscribeFeeds.svelte",
-          "line": 68,
+          "line": 81,
           "kind": "markup",
           "raw": "Paste the calendar address into your calendar app to follow this patch's events.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "78ea20478076",
+      "text": "Paste the calendar address into your calendar app to follow public events from patches tagged {tag}.",
+      "words": 15,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/SubscribeFeeds.svelte",
+          "line": 83,
+          "kind": "markup",
+          "raw": "Paste the calendar address into your calendar app to follow public events from patches tagged {tag}.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "13267380f1b5",
+      "text": "Paste the calendar address into your calendar app to follow every public event on {getInstanceName()}.",
+      "words": 14,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/SubscribeFeeds.svelte",
+          "line": 85,
+          "kind": "markup",
+          "raw": "Paste the calendar address into your calendar app to follow every public event on {getInstanceName()}.",
           "quote": null
         }
       ]
@@ -38649,7 +38805,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SubscribeFeeds.svelte",
-          "line": 71,
+          "line": 89,
           "kind": "markup",
           "raw": "Search the handle in Mastodon to follow new events there. Replies don't\n    reach the patch. The address belongs to {getInstanceName()}, so it\n    doesn't travel if this community moves to another quilt.",
           "quote": null
@@ -39828,7 +39984,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 245,
+          "line": 264,
           "kind": "markup",
           "raw": "Email",
           "quote": null
@@ -43209,7 +43365,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 364,
+          "line": 382,
           "kind": "markup",
           "raw": "Quilt Settings",
           "quote": null
@@ -46053,7 +46209,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 642,
+          "line": 682,
           "kind": "markup",
           "raw": "Danger Zone",
           "quote": null
@@ -47186,7 +47342,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 126,
+          "line": 136,
           "kind": "js-string",
           "raw": "Passkey prompt was closed.",
           "quote": "'"
@@ -47222,7 +47378,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 65,
+          "line": 68,
           "kind": "markup",
           "raw": "About | {instanceName}",
           "quote": null
@@ -47243,7 +47399,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 93,
+          "line": 96,
           "kind": "markup",
           "raw": "What is {instanceName}?",
           "quote": null
@@ -47264,7 +47420,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 97,
+          "line": 100,
           "kind": "markup",
           "raw": "What is this?",
           "quote": null
@@ -47285,7 +47441,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 99,
+          "line": 102,
           "kind": "markup",
           "raw": "A Patchwork is a hyper-local-by-design platform built to enable\n      discovery, connection, and community building without relying on\n      billionaire owned, algorithm powered, attention-economy-buttressed\n      apps and social media sites. Patchwork is an open source codebase\n      that can be hosted by anyone. No ads and no monetization strategy.",
           "quote": null
@@ -47306,7 +47462,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 111,
+          "line": 114,
           "kind": "markup",
           "raw": "This instance describes itself as:",
           "quote": null
@@ -47327,7 +47483,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 117,
+          "line": 120,
           "kind": "markup",
           "raw": "How does it work?",
           "quote": null
@@ -47348,7 +47504,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 119,
+          "line": 122,
           "kind": "markup",
           "raw": "Every community, group, or entity on the \"quilt\" is a patch. It\n      could be a music venue, a food bank, a local union chapter, an\n      artist, a coalition, a band... you get the picture. Every patch is\n      equal in ability to use the features of the platform and its\n      discoverability, though some patches may grow or move depending on\n      their activity or relationships to other patches.",
           "quote": null
@@ -47369,7 +47525,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 126,
+          "line": 129,
           "kind": "markup",
           "raw": "You can interact with patches in a few ways:",
           "quote": null
@@ -47390,7 +47546,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 128,
+          "line": 131,
           "kind": "markup",
           "raw": "Follow a patch to see events and public notifications from it in your own personal quilt.",
           "quote": null
@@ -47411,7 +47567,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 129,
+          "line": 132,
           "kind": "markup",
           "raw": "Join a patch as a member to be involved in non-public activities.",
           "quote": null
@@ -47432,7 +47588,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 130,
+          "line": 133,
           "kind": "markup",
           "raw": "Create or manage a patch to update members, document policies, and even run internal elections and governance.",
           "quote": null
@@ -47453,7 +47609,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 133,
+          "line": 136,
           "kind": "markup",
           "raw": "Patches are arranged on the quilt near other patches that share\n      members, followers, and events. Patchwork also has a robust\n      governance system that allows patches to elect leaders, vote on\n      policies, and attest to shared values. If you're interested in\n      transparent, open-source governance through Patchwork,",
           "quote": null
@@ -47474,7 +47630,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 138,
+          "line": 141,
           "kind": "markup",
           "raw": "read more here",
           "quote": null
@@ -47495,7 +47651,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 143,
+          "line": 146,
           "kind": "markup",
           "raw": "Where do patches come from?",
           "quote": null
@@ -47516,7 +47672,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 145,
+          "line": 148,
           "kind": "markup",
           "raw": "Patches are created either by their owner or as \"unclaimed\" by an\n      admin or a community suggestion. Unclaimed patches can be acquired\n      and verified by their owners. However, any claimed patch must make a\n      choice: adopt",
           "quote": null
@@ -47537,14 +47693,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 148,
+          "line": 151,
           "kind": "markup",
           "raw": "the lining",
           "quote": null
         },
         {
           "file": "web/src/pages/About.svelte",
-          "line": 178,
+          "line": 181,
           "kind": "markup",
           "raw": "the lining",
           "quote": null
@@ -47576,7 +47732,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 148,
+          "line": 151,
           "kind": "markup",
           "raw": ",\n      or adopt and then publicly dissent. The lining is the \"baseline\"\n      commitment that Patchwork expects, and any dissent or modifications\n      thereof will not result in a ban, but instead a brand. Patchwork was\n      designed to be a community building tool, and therefore has\n      intentional biases towards fostering community according to values\n      held by the contributors. Neighbors with differing values are\n      welcome to use the tools, as they are welcome to participate in\n      society and use shared public infrastructure, but the admin(s) will\n      take steps to enforce rules or remove individuals and entities if\n      significant breach occurs.",
           "quote": null
@@ -47597,7 +47753,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 161,
+          "line": 164,
           "kind": "markup",
           "raw": "Patch presence on this quilt does not indicate an endorsement by this\n      Patchwork or the people who run it. It only means the person, place,\n      or group exists and that somebody recorded it, like a modern phone\n      book. Nothing reaches your personal quilt except the patches you\n      choose to follow, and anything that has no business being here at all\n      can be reported to the admins.",
           "quote": null
@@ -47618,7 +47774,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 171,
+          "line": 174,
           "kind": "markup",
           "raw": "What makes Patchwork different",
           "quote": null
@@ -47639,7 +47795,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 173,
+          "line": 176,
           "kind": "markup",
           "raw": "No ads, and no data collection beyond what the platform needs to function.",
           "quote": null
@@ -47660,7 +47816,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 174,
+          "line": 177,
           "kind": "markup",
           "raw": "No algorithm that decides what you should see.",
           "quote": null
@@ -47681,7 +47837,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 175,
+          "line": 178,
           "kind": "markup",
           "raw": "Run by community members.",
           "quote": null
@@ -47702,7 +47858,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 177,
+          "line": 180,
           "kind": "markup",
           "raw": "Creating a patch requires adopting",
           "quote": null
@@ -47723,7 +47879,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 178,
+          "line": 181,
           "kind": "markup",
           "raw": ", and\n        amendments to it for your community are public.",
           "quote": null
@@ -47744,7 +47900,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 182,
+          "line": 185,
           "kind": "markup",
           "raw": "Leaving is made intentionally easy. If this place is not for you,\n        but you like some of it, take it with you and start another quilt.\n        It's open source, and this quilt's data can be exported whole and\n        stood up somewhere else.",
           "quote": null
@@ -47765,7 +47921,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 188,
+          "line": 191,
           "kind": "markup",
           "raw": "Where AI is used here",
           "quote": null
@@ -47783,9 +47939,52 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 188,
+          "line": 191,
           "kind": "markup",
           "raw": ", and how posts made with it are labelled.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "fdc4d5eaecc6",
+      "text": "New accounts on {instanceName} are by invitation.",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/About.svelte",
+          "line": 201,
+          "kind": "markup",
+          "raw": "New accounts on {instanceName} are by invitation.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "bfd402b2f6f3",
+      "text": "Sign in",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Sign-in link page (docs/adr/2026-09-28); Nathan approved as drafted",
+      "occurrences": [
+        {
+          "file": "web/src/pages/About.svelte",
+          "line": 202,
+          "kind": "markup",
+          "raw": "Sign in",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/SignInLink.svelte",
+          "line": 103,
+          "kind": "markup",
+          "raw": "Sign in",
           "quote": null
         }
       ]
@@ -47801,14 +48000,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 197,
+          "line": 204,
           "kind": "markup",
           "raw": "Join {instanceName}",
           "quote": null
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 185,
+          "line": 204,
           "kind": "markup",
           "raw": "Join {instanceName}",
           "quote": null
@@ -47826,7 +48025,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 203,
+          "line": 211,
           "kind": "markup",
           "raw": "Patchwork is open source. Start your own quilt &rarr;",
           "quote": null
@@ -49103,7 +49302,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 591,
+          "line": 631,
           "kind": "markup",
           "raw": "Hide patches that amended the lining",
           "quote": null
@@ -52538,7 +52737,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 278,
+          "line": 297,
           "kind": "attr:placeholder",
           "raw": "username",
           "quote": "\""
@@ -54033,7 +54232,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 66,
+          "line": 68,
           "kind": "js-string",
           "raw": "That is not a place this quilt can keep time in. Try America/New_York.",
           "quote": "'"
@@ -54051,7 +54250,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 73,
+          "line": 75,
           "kind": "js-string",
           "raw": "Timezone saved",
           "quote": "'"
@@ -54069,7 +54268,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 73,
+          "line": 75,
           "kind": "js-string",
           "raw": "Timezone reset to the configured default",
           "quote": "'"
@@ -54087,14 +54286,21 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 114,
+          "line": 116,
           "kind": "js-string",
           "raw": "Policy saved",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 127,
+          "line": 129,
+          "kind": "js-string",
+          "raw": "Policy saved",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 145,
           "kind": "js-string",
           "raw": "Policy saved",
           "quote": "'"
@@ -54112,7 +54318,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 200,
+          "line": 218,
           "kind": "js-string",
           "raw": "Quilt identity saved",
           "quote": "'"
@@ -54130,7 +54336,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 219,
+          "line": 237,
           "kind": "js-string",
           "raw": "Quilt name reset to the deployment default",
           "quote": "'"
@@ -54148,7 +54354,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 219,
+          "line": 237,
           "kind": "js-string",
           "raw": "Description reset to the deployment default",
           "quote": "'"
@@ -54166,7 +54372,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 221,
+          "line": 239,
           "kind": "js-string",
           "raw": "Failed to reset",
           "quote": "'"
@@ -54184,7 +54390,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 289,
+          "line": 307,
           "kind": "js-string",
           "raw": "Quilt icon saved",
           "quote": "'"
@@ -54202,7 +54408,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 291,
+          "line": 309,
           "kind": "js-string",
           "raw": "Failed to save the icon",
           "quote": "'"
@@ -54220,7 +54426,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 303,
+          "line": 321,
           "kind": "js-string",
           "raw": "Quilt icon reset",
           "quote": "'"
@@ -54238,7 +54444,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 305,
+          "line": 323,
           "kind": "js-string",
           "raw": "Failed to reset the icon",
           "quote": "'"
@@ -54256,7 +54462,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 338,
+          "line": 356,
           "kind": "js-string",
           "raw": "Export failed",
           "quote": "'"
@@ -54274,7 +54480,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 355,
+          "line": 373,
           "kind": "js-string",
           "raw": "Wipe failed",
           "quote": "'"
@@ -54292,7 +54498,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 365,
+          "line": 383,
           "kind": "markup",
           "raw": "How this quilt presents itself, here and on other quilts.",
           "quote": null
@@ -54310,7 +54516,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 375,
+          "line": 393,
           "kind": "markup",
           "raw": "Identity",
           "quote": null
@@ -54328,7 +54534,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 378,
+          "line": 396,
           "kind": "markup",
           "raw": "Quilt name",
           "quote": null
@@ -54346,7 +54552,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 382,
+          "line": 400,
           "kind": "markup",
           "raw": "Set here in the admin panel. Overrides the name in patchwork.yaml.",
           "quote": null
@@ -54364,7 +54570,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 390,
+          "line": 408,
           "kind": "markup",
           "raw": "Description",
           "quote": null
@@ -54417,7 +54623,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 394,
+          "line": 412,
           "kind": "markup",
           "raw": "Set here in the admin panel. Overrides the description in patchwork.yaml.",
           "quote": null
@@ -54435,7 +54641,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 402,
+          "line": 420,
           "kind": "markup",
           "raw": "Domain",
           "quote": null
@@ -54453,7 +54659,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 404,
+          "line": 422,
           "kind": "markup",
           "raw": "The domain is deployment configuration (patchwork.yaml) and cannot be changed here. Federation identities minted with it are permanent.",
           "quote": null
@@ -54471,7 +54677,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 416,
+          "line": 434,
           "kind": "markup",
           "raw": "Quilt Icon",
           "quote": null
@@ -54489,7 +54695,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 419,
+          "line": 437,
           "kind": "markup",
           "raw": "Represents this quilt in the quilt switcher and in other people's Connected Quilts.\n          Draft it here, in the same drafter patches use for their tiles.",
           "quote": null
@@ -54507,7 +54713,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 431,
+          "line": 449,
           "kind": "attr:aria-label",
           "raw": "Quilt icon preview",
           "quote": "\""
@@ -54525,7 +54731,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 436,
+          "line": 454,
           "kind": "markup",
           "raw": "Drafted for this quilt.",
           "quote": null
@@ -54543,7 +54749,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 438,
+          "line": 456,
           "kind": "markup",
           "raw": "Assigned from the quilt's name. Draft your own below.",
           "quote": null
@@ -54561,7 +54767,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 447,
+          "line": 465,
           "kind": "markup",
           "raw": "Reset icon",
           "quote": null
@@ -54579,7 +54785,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 455,
+          "line": 473,
           "kind": "markup",
           "raw": "Start from a block",
           "quote": null
@@ -54597,7 +54803,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 471,
+          "line": 489,
           "kind": "markup",
           "raw": "Starting over replaces what's on the canvas. Nothing is saved until you save.",
           "quote": null
@@ -54615,7 +54821,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 490,
+          "line": 508,
           "kind": "markup",
           "raw": "Timekeeping",
           "quote": null
@@ -54633,7 +54839,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 492,
+          "line": 510,
           "kind": "markup",
           "raw": "Where this quilt keeps time. An event shows the wall clock of the place\n        it happens, so this is what a patch falls back to when it has not named\n        a timezone of its own, and what a calendar feed's zoneless times mean\n        when it is imported. Everyone reading from elsewhere sees the event's\n        own clock, with the zone named next to it.",
           "quote": null
@@ -54651,7 +54857,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 499,
+          "line": 517,
           "kind": "markup",
           "raw": "Timezone",
           "quote": null
@@ -54690,7 +54896,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 509,
+          "line": 527,
           "kind": "markup",
           "raw": "An IANA name, like America/New_York or Europe/Berlin.",
           "quote": null
@@ -54708,7 +54914,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 511,
+          "line": 529,
           "kind": "markup",
           "raw": "Clear it to go back to {timezoneConfigured.replace(/_/g, ' ')} from patchwork.yaml.",
           "quote": null
@@ -54726,7 +54932,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 514,
+          "line": 532,
           "kind": "markup",
           "raw": "Not a place this quilt can keep time in.",
           "quote": null
@@ -54744,7 +54950,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 529,
+          "line": 547,
           "kind": "markup",
           "raw": "{zoneChoice.events_affected} event{zoneChoice.events_affected === 1 ? '' : 's'}",
           "quote": null
@@ -54762,7 +54968,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 531,
+          "line": 549,
           "kind": "markup",
           "raw": "across {zoneChoice.patches_affected} patch{zoneChoice.patches_affected === 1 ? '' : 'es'}",
           "quote": null
@@ -54780,7 +54986,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 533,
+          "line": 551,
           "kind": "markup",
           "raw": "inherit{zoneChoice.events_affected === 1 ? 's' : ''} this quilt's timezone.\n              Moving from {zoneChoice.from.replace(/_/g, ' ')} to {zoneChoice.to.replace(/_/g, ' ')}\n              changes what time {zoneChoice.events_affected === 1 ? 'it reads' : 'they read'} as.",
           "quote": null
@@ -54798,9 +55004,81 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 566,
+          "line": 584,
           "kind": "markup",
           "raw": "Keeping listed times moves each event to the new zone, so 7pm stays 7pm.\n              Leaving them where they are keeps the exact moment and changes the clock time shown.\n              Patches with a timezone of their own, events with one, and events from\n              a calendar feed are not touched.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8a7c8b67fe8b",
+      "text": "Accounts",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 595,
+          "kind": "markup",
+          "raw": "Accounts",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1c3c19b20f91",
+      "text": "Who can create an account on this quilt. Each patch still decides who can join it.",
+      "words": 16,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 597,
+          "kind": "markup",
+          "raw": "Who can create an account on this quilt. Each patch still decides who\n        can join it.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "fdb15486759a",
+      "text": "New accounts by invitation only",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 607,
+          "kind": "markup",
+          "raw": "New accounts by invitation only",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "16004520c9b7",
+      "text": "Only someone with an invite link from Users can create an account. Existing accounts sign in as before.",
+      "words": 18,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 611,
+          "kind": "markup",
+          "raw": "Only someone with an invite link from Users can create an account. Existing accounts sign in as before.",
           "quote": null
         }
       ]
@@ -54816,7 +55094,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 577,
+          "line": 617,
           "kind": "markup",
           "raw": "The Lining",
           "quote": null
@@ -54834,7 +55112,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 579,
+          "line": 619,
           "kind": "markup",
           "raw": "Every patch starts with the lining and can amend its copy by proposal.\n        Amended patches always wear a public badge; this policy also keeps them\n        out of the quilt, search, the map, and public feeds for everyone.\n        Direct links still work.",
           "quote": null
@@ -54852,7 +55130,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 596,
+          "line": 636,
           "kind": "markup",
           "raw": "AI Labels",
           "quote": null
@@ -54870,7 +55148,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 598,
+          "line": 638,
           "kind": "markup",
           "raw": "Whether forms ask if AI was used to make a description, image, proposal\n        or notice. Only \"AI made this\" is shown to readers.",
           "quote": null
@@ -54888,7 +55166,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 602,
+          "line": 642,
           "kind": "attr:label",
           "raw": "Ask about AI use",
           "quote": "\""
@@ -54906,7 +55184,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 613,
+          "line": 653,
           "kind": "markup",
           "raw": "The question is not asked anywhere.",
           "quote": null
@@ -54924,7 +55202,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 615,
+          "line": 655,
           "kind": "markup",
           "raw": "The question is asked and must be answered before posting.",
           "quote": null
@@ -54942,7 +55220,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 617,
+          "line": 657,
           "kind": "markup",
           "raw": "The question is asked and may be left unanswered.",
           "quote": null
@@ -54960,7 +55238,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 623,
+          "line": 663,
           "kind": "markup",
           "raw": "Data Export (Seamrip)",
           "quote": null
@@ -54978,7 +55256,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 631,
+          "line": 671,
           "kind": "markup",
           "raw": "Download this quilt's portable community data as a zip: patches, people, memberships, events, proposals with votes, and governance records. Credentials, sessions, and federation keys deliberately stay behind, as do followers from other sites, since the addresses they follow belong to this quilt rather than to the patches. For a full backup of the deployment itself, back up the server's data directory.",
           "quote": null
@@ -55000,7 +55278,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 644,
+          "line": 684,
           "kind": "markup",
           "raw": "Wipe this quilt",
           "quote": null
@@ -55018,7 +55296,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 647,
+          "line": 687,
           "kind": "markup",
           "raw": "Erases",
           "quote": null
@@ -55036,7 +55314,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 647,
+          "line": 687,
           "kind": "markup",
           "raw": "all community data",
           "quote": null
@@ -55054,7 +55332,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 647,
+          "line": 687,
           "kind": "markup",
           "raw": ": every patch, person, event,\n          proposal, and governance record. The deployment returns to first-run.\n          The server, domain, and configuration survive. The community's data\n          does not. This cannot be undone. Download an export first.",
           "quote": null
@@ -55075,7 +55353,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 653,
+          "line": 693,
           "kind": "markup",
           "raw": "Type the quilt name to confirm:",
           "quote": null
@@ -55093,7 +55371,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 673,
+          "line": 713,
           "kind": "markup",
           "raw": "Really erase everything? You will be signed out.",
           "quote": null
@@ -61432,21 +61710,21 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 45,
+          "line": 114,
           "kind": "js-string",
           "raw": "Any date",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 57,
+          "line": 126,
           "kind": "js-string",
           "raw": "Any date",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 213,
+          "line": 326,
           "kind": "js-string",
           "raw": "Any date",
           "quote": "'"
@@ -61464,14 +61742,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 48,
+          "line": 117,
           "kind": "js-string",
           "raw": "This weekend",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 216,
+          "line": 329,
           "kind": "js-string",
           "raw": "This weekend",
           "quote": "'"
@@ -61489,14 +61767,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 49,
+          "line": 118,
           "kind": "js-string",
           "raw": "This week",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 217,
+          "line": 330,
           "kind": "js-string",
           "raw": "This week",
           "quote": "'"
@@ -61514,14 +61792,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 50,
+          "line": 119,
           "kind": "js-string",
           "raw": "Next week",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 218,
+          "line": 331,
           "kind": "js-string",
           "raw": "Next week",
           "quote": "'"
@@ -61539,14 +61817,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 51,
+          "line": 120,
           "kind": "js-string",
           "raw": "This month",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 219,
+          "line": 332,
           "kind": "js-string",
           "raw": "This month",
           "quote": "'"
@@ -61571,7 +61849,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 55,
+          "line": 124,
           "kind": "js-string",
           "raw": "Custom range",
           "quote": "'"
@@ -61589,7 +61867,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 213,
+          "line": 326,
           "kind": "js-string",
           "raw": "any",
           "quote": "'",
@@ -61608,7 +61886,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 214,
+          "line": 327,
           "kind": "js-string",
           "raw": "today",
           "quote": "'",
@@ -61627,7 +61905,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 214,
+          "line": 327,
           "kind": "js-string",
           "raw": "Today",
           "quote": "'",
@@ -61646,7 +61924,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 215,
+          "line": 328,
           "kind": "js-string",
           "raw": "tomorrow",
           "quote": "'",
@@ -61665,7 +61943,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 215,
+          "line": 328,
           "kind": "js-string",
           "raw": "Tomorrow",
           "quote": "'",
@@ -61684,7 +61962,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 216,
+          "line": 329,
           "kind": "js-string",
           "raw": "weekend",
           "quote": "'",
@@ -61703,7 +61981,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 217,
+          "line": 330,
           "kind": "js-string",
           "raw": "week",
           "quote": "'",
@@ -61722,7 +62000,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 218,
+          "line": 331,
           "kind": "js-string",
           "raw": "nextweek",
           "quote": "'",
@@ -61741,7 +62019,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 219,
+          "line": 332,
           "kind": "js-string",
           "raw": "month",
           "quote": "'",
@@ -61760,14 +62038,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 253,
+          "line": 366,
           "kind": "markup",
           "raw": "Custom date range",
           "quote": null
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 276,
+          "line": 389,
           "kind": "markup",
           "raw": "Custom date range",
           "quote": null
@@ -61785,7 +62063,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 264,
+          "line": 377,
           "kind": "markup",
           "raw": "Apply",
           "quote": null
@@ -61803,7 +62081,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 289,
+          "line": 402,
           "kind": "markup",
           "raw": "Loading events...",
           "quote": null
@@ -61828,7 +62106,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 297,
+          "line": 410,
           "kind": "markup",
           "raw": "No events match your filter{datePreset !== 'any' ? ' for this date range' : ''}.",
           "quote": null
@@ -61846,7 +62124,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 301,
+          "line": 414,
           "kind": "markup",
           "raw": "No upcoming events{datePreset !== 'any' ? ' for this date range' : ''}.",
           "quote": null
@@ -61864,7 +62142,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 349,
+          "line": 462,
           "kind": "markup",
           "raw": "Load more events",
           "quote": null
@@ -64089,14 +64367,14 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 196,
+          "line": 215,
           "kind": "attr:placeholder",
           "raw": "you@example.com",
           "quote": "\""
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 252,
+          "line": 271,
           "kind": "attr:placeholder",
           "raw": "you@example.com",
           "quote": "\""
@@ -65021,7 +65299,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 66,
+          "line": 72,
           "kind": "js-string",
           "raw": "Failed to send link",
           "quote": "'"
@@ -65039,7 +65317,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 92,
+          "line": 102,
           "kind": "js-string",
           "raw": "That code did not work",
           "quote": "'"
@@ -65057,10 +65335,67 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 111,
+          "line": 121,
           "kind": "js-string",
           "raw": "Recovery failed",
           "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "cf7f97772b7a",
+      "text": "No account for this address",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Login.svelte",
+          "line": 157,
+          "kind": "markup",
+          "raw": "No account for this address",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/SignInLink.svelte",
+          "line": 120,
+          "kind": "markup",
+          "raw": "No account for this address",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e819b65c7541",
+      "text": "New accounts on {instanceName} are by invitation. To create one, open the invite link you were sent.",
+      "words": 16,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Login.svelte",
+          "line": 158,
+          "kind": "markup",
+          "raw": "New accounts on {instanceName} are by invitation. To create one, open the invite link you were sent.",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/Login.svelte",
+          "line": 335,
+          "kind": "markup",
+          "raw": "New accounts on {instanceName} are by invitation. To create one, open the invite link you were sent.",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/SignInLink.svelte",
+          "line": 121,
+          "kind": "markup",
+          "raw": "New accounts on {instanceName} are by invitation. To create one, open the invite link you were sent.",
+          "quote": null
         }
       ]
     },
@@ -65075,7 +65410,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 148,
+          "line": 167,
           "kind": "markup",
           "raw": "Check your email",
           "quote": null
@@ -65093,7 +65428,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 149,
+          "line": 168,
           "kind": "markup",
           "raw": "We sent a sign-in link to",
           "quote": null
@@ -65111,7 +65446,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 150,
+          "line": 169,
           "kind": "markup",
           "raw": "It should arrive within a minute or two. Open the link to continue.",
           "quote": null
@@ -65129,7 +65464,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 153,
+          "line": 172,
           "kind": "markup",
           "raw": "Opened the link on another device? Enter the code it shows",
           "quote": null
@@ -65147,7 +65482,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 182,
+          "line": 201,
           "kind": "markup",
           "raw": "Create your account",
           "quote": null
@@ -65165,7 +65500,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 183,
+          "line": 202,
           "kind": "markup",
           "raw": "Set up your account to claim and manage your patch on {instanceName}.",
           "quote": null
@@ -65183,7 +65518,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 186,
+          "line": 205,
           "kind": "markup",
           "raw": "Enter your email and we'll send you a sign-in link. No password needed.",
           "quote": null
@@ -65201,7 +65536,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 190,
+          "line": 209,
           "kind": "markup",
           "raw": "Email address",
           "quote": null
@@ -65226,7 +65561,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 209,
+          "line": 228,
           "kind": "markup",
           "raw": "Already have an account?",
           "quote": null
@@ -65244,7 +65579,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 215,
+          "line": 234,
           "kind": "markup",
           "raw": "Welcome back",
           "quote": null
@@ -65262,7 +65597,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 216,
+          "line": 235,
           "kind": "markup",
           "raw": "Sign in to {instanceName}.",
           "quote": null
@@ -65280,7 +65615,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 220,
+          "line": 239,
           "kind": "markup",
           "raw": "Passkey",
           "quote": null
@@ -65305,7 +65640,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 223,
+          "line": 242,
           "kind": "markup",
           "raw": "This browser cannot use passkeys. Sign in with an email link below.",
           "quote": null
@@ -65323,7 +65658,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 226,
+          "line": 245,
           "kind": "markup",
           "raw": "The quickest way in. Your key stays on your device.",
           "quote": null
@@ -65341,7 +65676,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 246,
+          "line": 265,
           "kind": "markup",
           "raw": "On a device without your passkey? We'll send you a sign-in link.",
           "quote": null
@@ -65359,7 +65694,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 270,
+          "line": 289,
           "kind": "markup",
           "raw": "Enter your username and one of your saved recovery codes. Each\n            code works once.",
           "quote": null
@@ -65377,7 +65712,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 315,
+          "line": 339,
           "kind": "markup",
           "raw": "New here?",
           "quote": null
@@ -75331,7 +75666,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignInLink.svelte",
-          "line": 33,
+          "line": 35,
           "kind": "js-string",
           "raw": "This link has expired or has already been used.",
           "quote": "'"
@@ -75349,7 +75684,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignInLink.svelte",
-          "line": 84,
+          "line": 94,
           "kind": "markup",
           "raw": "Signing in...",
           "quote": null
@@ -75367,7 +75702,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignInLink.svelte",
-          "line": 88,
+          "line": 98,
           "kind": "markup",
           "raw": "Your sign-in code",
           "quote": null
@@ -75385,7 +75720,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignInLink.svelte",
-          "line": 89,
+          "line": 99,
           "kind": "markup",
           "raw": "Enter this code where you asked to sign in",
           "quote": null
@@ -75403,27 +75738,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignInLink.svelte",
-          "line": 91,
+          "line": 101,
           "kind": "markup",
           "raw": "It works once and expires 15 minutes after you asked. Do not share it with anyone.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "bfd402b2f6f3",
-      "text": "Sign in",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Sign-in link page (docs/adr/2026-09-28); Nathan approved as drafted",
-      "occurrences": [
-        {
-          "file": "web/src/pages/SignInLink.svelte",
-          "line": 93,
-          "kind": "markup",
-          "raw": "Sign in",
           "quote": null
         }
       ]
@@ -75439,7 +75756,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignInLink.svelte",
-          "line": 94,
+          "line": 104,
           "kind": "markup",
           "raw": "This link was sent before sign-in codes were shown here.",
           "quote": null
@@ -75457,7 +75774,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignInLink.svelte",
-          "line": 102,
+          "line": 112,
           "kind": "markup",
           "raw": "The code stops working if you sign in here.",
           "quote": null
@@ -75475,7 +75792,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignInLink.svelte",
-          "line": 110,
+          "line": 124,
           "kind": "markup",
           "raw": "This link no longer works",
           "quote": null
@@ -75493,7 +75810,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignInLink.svelte",
-          "line": 111,
+          "line": 125,
           "kind": "markup",
           "raw": "This sign-in link has expired or has already been used.",
           "quote": null
@@ -85539,6 +85856,27 @@
           "quote": "\""
         }
       ]
+    },
+    {
+      "id": "83d11af956d1",
+      "text": "The seed also creates long-lived dev sessions so you can experience the\ninstance from any rung of the contributor ladder. Paste one of these in\nyour browser console, then reload:",
+      "words": 30,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "README.md",
+          "line": 85,
+          "kind": "md-block",
+          "raw": "The seed also creates long-lived dev sessions so you can experience the\ninstance from any rung of the contributor ladder. Paste one of these in\nyour browser console, then reload:",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
     }
   ],
   "baseline": [
