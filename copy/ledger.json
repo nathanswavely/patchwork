@@ -30741,7 +30741,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 227,
+          "line": 231,
           "kind": "markup",
           "raw": "Events",
           "quote": null
@@ -30773,7 +30773,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 334,
+          "line": 339,
           "kind": "markup",
           "raw": "Community-submitted",
           "quote": null
@@ -32812,7 +32812,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 294,
+          "line": 299,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -47769,7 +47769,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 253,
+          "line": 257,
           "kind": "markup",
           "raw": "From",
           "quote": null
@@ -57600,14 +57600,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 249,
+          "line": 253,
           "kind": "markup",
           "raw": "Custom date range",
           "quote": null
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 272,
+          "line": 276,
           "kind": "markup",
           "raw": "Custom date range",
           "quote": null
@@ -57625,7 +57625,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 260,
+          "line": 264,
           "kind": "markup",
           "raw": "Apply",
           "quote": null
@@ -57643,7 +57643,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 284,
+          "line": 289,
           "kind": "markup",
           "raw": "Loading events...",
           "quote": null
@@ -57668,7 +57668,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 292,
+          "line": 297,
           "kind": "markup",
           "raw": "No events match your filter{datePreset !== 'any' ? ' for this date range' : ''}.",
           "quote": null
@@ -57686,7 +57686,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 296,
+          "line": 301,
           "kind": "markup",
           "raw": "No upcoming events{datePreset !== 'any' ? ' for this date range' : ''}.",
           "quote": null
@@ -57704,7 +57704,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 344,
+          "line": 349,
           "kind": "markup",
           "raw": "Load more events",
           "quote": null
