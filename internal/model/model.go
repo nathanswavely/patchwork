@@ -444,7 +444,12 @@ type Event struct {
 	Status string `json:"status,omitempty"`
 	// SourceID marks an imported event (docs/adr/031): the source is
 	// authoritative and the event is read-only until detached.
-	SourceID  *string `json:"source_id,omitempty"`
+	SourceID *string `json:"source_id,omitempty"`
+	// SeriesID marks one date of a repeating event
+	// (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md).
+	// Filled on the single-event read and on write responses; lists do
+	// not carry it, because in a list a date of a series is just an event.
+	SeriesID  *string `json:"series_id,omitempty"`
 	CreatedAt string  `json:"created_at"`
 	UpdatedAt string  `json:"updated_at"`
 }

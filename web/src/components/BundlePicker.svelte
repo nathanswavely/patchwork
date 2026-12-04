@@ -41,6 +41,7 @@
   <div class="bundle-slots">
     {#each bundle as hex, i}
       <button
+        type="button"
         class="slot"
         class:selected={selectedSlot === i}
         style="background: {hex}"
@@ -51,10 +52,10 @@
       ></button>
     {/each}
     {#if bundle.length < BUNDLE_SLOTS}
-      <button class="slot slot-add" onclick={addSlot} title="Add a fabric">+</button>
+      <button type="button" class="slot slot-add" onclick={addSlot} title="Add a fabric">+</button>
     {/if}
     {#if bundle.length > 1}
-      <button class="slot slot-remove" onclick={removeSlot} title="Remove the last fabric">−</button>
+      <button type="button" class="slot slot-remove" onclick={removeSlot} title="Remove the last fabric">−</button>
     {/if}
   </div>
   {#if hint}
@@ -63,6 +64,7 @@
   <div class="wall">
     {#each WALL as sw (sw.key)}
       <button
+        type="button"
         class="swatch"
         class:selected={bundle[selectedSlot]?.toLowerCase() === sw.hex.toLowerCase()}
         style="background: {sw.hex}"

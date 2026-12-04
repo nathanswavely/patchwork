@@ -211,6 +211,12 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/nodes/{slug}/events.ics", handler.NodeICSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/nodes/{slug}/events.rss", handler.NodeRSSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/feeds/{secret}/events.ics", rl(handler.PersonalICSFeed(d.db, d.cfg)))
+	// The whole quilt's and one tag's, as a signed-out reader lists them
+	// (docs/adr/2026-12-04-a-tag-and-the-quilt-keep-a-calendar.md).
+	t.handleFunc("GET /api/v1/events.ics", handler.QuiltICSFeed(d.db, d.cfg))
+	t.handleFunc("GET /api/v1/events.rss", handler.QuiltRSSFeed(d.db, d.cfg))
+	t.handleFunc("GET /api/v1/tags/{name}/events.ics", handler.TagICSFeed(d.db, d.cfg))
+	t.handleFunc("GET /api/v1/tags/{name}/events.rss", handler.TagRSSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/users/me/feed-secret", middleware.AuthRequired(d.db, handler.FeedSecretStatus(d.db)))
 	t.handleFunc("POST /api/v1/users/me/feed-secret", middleware.AuthRequired(d.db, handler.GenerateFeedSecret(d.db, d.cfg)))
 	t.handleFunc("DELETE /api/v1/users/me/feed-secret", middleware.AuthRequired(d.db, handler.DeleteFeedSecret(d.db)))
@@ -415,6 +421,11 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("POST /api/v1/events", middleware.AuthRequired(d.db, handler.CreateEvent(d.db, d.cfg)))
 	t.handleFunc("PATCH /api/v1/events/{id}", middleware.AuthRequired(d.db, handler.UpdateEvent(d.db)))
 	t.handleFunc("DELETE /api/v1/events/{id}", middleware.AuthRequired(d.db, handler.DeleteEvent(d.db)))
+	// Repeating events: the rule behind a run of dates. A series is made
+	// by POST /api/v1/events with a `repeat`; these read, change and end it.
+	t.handleFunc("GET /api/v1/event-series/{id}", middleware.AuthRequired(d.db, handler.GetEventSeries(d.db)))
+	t.handleFunc("PATCH /api/v1/event-series/{id}", middleware.AuthRequired(d.db, handler.UpdateEventSeries(d.db)))
+	t.handleFunc("DELETE /api/v1/event-series/{id}", middleware.AuthRequired(d.db, handler.EndEventSeries(d.db)))
 	t.handleFunc("PATCH /api/v1/events/{id}/review", middleware.AuthRequired(d.db, handler.ReviewEventSubmission(d.db)))
 	// Event links (docs/adr/032): one owner, two consents.
 	t.handleFunc("POST /api/v1/events/{id}/links", middleware.AuthRequired(d.db, handler.CreateEventLink(d.db, d.cfg)))

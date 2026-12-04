@@ -110,6 +110,7 @@ func deletionRules() map[string]deletionRule {
 		"comment_reactions":      {kept, "part of the same record."},
 		"proposal_revisions":     {kept, "the history of a text the community edited."},
 		"events":                 {kept, "an event happened; who posted it is provenance."},
+		"event_series":           {kept, "a repeating event is the patch's calendar; who set it up is provenance, and its admins can still change or end it."},
 		"notices":                {kept, "a notice is addressed to a room and stays in it (docs/adr/081)."},
 		"notice_replies":         {kept, "part of the notice's record."},
 		"nodes":                  {kept, "a patch outlives its creator; deletion is refused while they are its only admin."},

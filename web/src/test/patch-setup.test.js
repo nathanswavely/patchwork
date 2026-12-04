@@ -131,7 +131,9 @@ describe('PatchForm opens ordinary creation on a fork (docs/adr/2026-09-18-trust
   const src = source('pages/PatchForm.svelte');
 
   it('starts unanswered in create mode and pre-answered in setup mode', () => {
-    expect(src).toMatch(/let readyToCreate = \$state\(mode === 'setup'\)/);
+    // Answered by entering the steps, so going back from the first step
+    // returns to the question.
+    expect(src).toMatch(/let readyToCreate = \$derived\(mode === 'setup' \|\| getQuery\(\)\.has\('step'\)\)/);
   });
 
   it('asks the question before any field, gated on create mode and an unanswered fork', () => {
@@ -154,7 +156,7 @@ describe('PatchForm opens ordinary creation on a fork (docs/adr/2026-09-18-trust
   });
 
   it('choosing "I run this patch" reveals the form; choosing the other card leaves for /submit', () => {
-    expect(src).toMatch(/onclick=\{\(\) => \{ readyToCreate = true; \}\}/);
+    expect(src).toMatch(/onclick=\{\(\) => go\(1\)\}/);
     expect(src).toMatch(/onclick=\{\(\) => navigate\('\/submit'\)\}/);
   });
 
@@ -213,7 +215,7 @@ describe('PatchForm reuses one component for creation and setup (docs/adr/039)',
   });
 
   it('never shows the create-only submission suggestion in setup mode', () => {
-    const setupBranch = src.match(/\{#if mode === 'setup'\}[\s\S]*?\{:else\}([\s\S]*?)\{\/if\}\s*\n\s*<form/);
+    const setupBranch = src.match(/\{#if mode === 'setup'\}\n\s*<h1>Set up your patch<\/h1>[\s\S]*?\{:else\}([\s\S]*?)\n      \{\/if\}\n/);
     expect(setupBranch, 'heading branch not found').toBeTruthy();
     expect(setupBranch[1]).toContain('Suggest it instead');
     expect(setupBranch[1]).not.toContain('Set up your patch');

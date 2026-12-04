@@ -1,14 +1,15 @@
 <script>
   import { getContext } from 'svelte';
-  import * as d3 from 'd3';
   import { api } from '../lib/api.js';
   import { ltTabs } from '../lib/lt.js';
   import { showToast } from '../stores/toast.svelte.js';
-  import { PALETTES, PALETTE_KEYS, paletteForPatch, darken } from '../lib/quiltTheme.js';
-  import { BLOCKS, getBlockIndex, getRotation, renderDraftBlock } from '../lib/quiltBlocks.js';
+  import { PALETTES, PALETTE_KEYS, paletteForPatch } from '../lib/quiltTheme.js';
+  import { bundlePalette, presetPalette } from '../lib/tileChoice.js';
+  import { BLOCKS, getBlockIndex, getRotation } from '../lib/quiltBlocks.js';
   import { MOTIFS, MOTIF_KEYS, motifKeyForPatch } from '../lib/patchIcons.js';
   import BundlePicker from '../components/BundlePicker.svelte';
   import BlockDrafter from '../components/BlockDrafter.svelte';
+  import TilePreview from '../components/TilePreview.svelte';
   import { isNarrow } from '../stores/viewport.svelte.js';
 
   const patch = getContext('patch');
@@ -75,19 +76,7 @@
 
   // The colors everything previews with. The bundle always wins — a
   // palette pick is just a pre-cut bundle (one color system).
-  let draftPalette = $derived.by(() => {
-    const b = draft.bundle;
-    if (b.length) {
-      return {
-        primary: b[0],
-        secondary: b[1] || b[0],
-        bg: b[2] || darken(b[0], 0.55),
-        slots: [...b],
-      };
-    }
-    const p = PALETTES[draft.palette] || PALETTES[PALETTE_KEYS[0]];
-    return { primary: p.primary, secondary: p.secondary, bg: p.bg, slots: [p.primary, p.secondary, p.bg] };
-  });
+  let draftPalette = $derived(draft.bundle.length ? bundlePalette(draft.bundle) : presetPalette(draft.palette));
 
   function pickPalette(key) {
     const p = PALETTES[key];
@@ -108,62 +97,17 @@
     if (!match) draft.palette = '';
   });
 
-  // --- Preview rendering (the real quilt block renderers) ---
-  let previewEl = $state(null);
+  // --- Preview rendering (TilePreview runs the real quilt block renderers) ---
   const PREVIEW_SIZE = 168;
   const THUMB_SIZE = 56;
-
-  $effect(() => {
-    if (!previewEl) return;
-    const block = draft.mode === 'draft' ? draft.draftBlock : draft.block;
-    // Deep-touch everything the preview depends on so mutations redraw.
-    void JSON.stringify(block);
-    void draftPalette;
-    void draft.rotation;
-    drawBlock(previewEl, PREVIEW_SIZE, block, draftPalette, draft.rotation);
-  });
+  let previewBlock = $derived(draft.mode === 'draft' ? draft.draftBlock : draft.block);
 
   // On a phone the preview and its Save sit two screens above the fabric
   // wall and blocks being picked from. Once there is something to save, a
   // small copy of the preview and the same Save ride along at the foot of
   // the screen, so each pick can be seen and kept where it was made.
   const MINI_SIZE = 44;
-  let miniEl = $state(null);
   let showSaveBar = $derived(isNarrow() && dirty);
-
-  $effect(() => {
-    if (!miniEl) return;
-    const block = draft.mode === 'draft' ? draft.draftBlock : draft.block;
-    void JSON.stringify(block);
-    void draftPalette;
-    void draft.rotation;
-    drawBlock(miniEl, MINI_SIZE, block, draftPalette, draft.rotation);
-  });
-
-  let thumbEls = $state({});
-
-  $effect(() => {
-    const p = draftPalette;
-    for (const b of BLOCKS) {
-      const el = thumbEls[b.key];
-      if (el) drawBlock(el, THUMB_SIZE, b.key, p, 0);
-    }
-  });
-
-  function drawBlock(svgEl, size, blockKeyOrDraft, palette, rotation) {
-    const svg = d3.select(svgEl);
-    svg.selectAll('*').remove();
-    const g = svg.append('g');
-    if (rotation) {
-      g.attr('transform', `rotate(${rotation}, ${size / 2}, ${size / 2})`);
-    }
-    if (blockKeyOrDraft && typeof blockKeyOrDraft === 'object') {
-      renderDraftBlock(g, size, blockKeyOrDraft, palette);
-      return;
-    }
-    const block = BLOCKS.find(b => b.key === blockKeyOrDraft) || BLOCKS[0];
-    block.render(g, size, { primary: palette.primary, secondary: palette.secondary, bg: palette.bg });
-  }
 
   function rotate() {
     draft.rotation = (draft.rotation + 90) % 360;
@@ -204,15 +148,9 @@
 
   <div class="preview-row">
     <div class="preview-frame">
-      <svg
-        bind:this={previewEl}
-        class="preview-tile"
-        viewBox="0 0 {PREVIEW_SIZE} {PREVIEW_SIZE}"
-        width={PREVIEW_SIZE}
-        height={PREVIEW_SIZE}
-        role="img"
-        aria-label="Tile preview"
-      ></svg>
+      <div class="preview-tile">
+        <TilePreview block={previewBlock} palette={draftPalette} rotation={draft.rotation} size={PREVIEW_SIZE} />
+      </div>
       <button class="lt-btn lt-btn-secondary lt-btn-sm rotate-btn" onclick={rotate} title="Rotate 90°">
         Rotate ({draft.rotation}°)
       </button>
@@ -298,14 +236,9 @@
             title={block.name}
             aria-pressed={draft.block === block.key}
           >
-            <svg
-              bind:this={thumbEls[block.key]}
-              viewBox="0 0 {THUMB_SIZE} {THUMB_SIZE}"
-              width={THUMB_SIZE}
-              height={THUMB_SIZE}
-              role="img"
-              aria-label={block.name}
-            ></svg>
+            <span class="block-thumb-tile">
+              <TilePreview block={block.key} palette={draftPalette} size={THUMB_SIZE} label={block.name} />
+            </span>
             <span class="block-name">{block.name}</span>
           </button>
         {/each}
@@ -347,15 +280,9 @@
 
   {#if showSaveBar}
     <div class="save-bar">
-      <svg
-        bind:this={miniEl}
-        class="save-bar-tile"
-        viewBox="0 0 {MINI_SIZE} {MINI_SIZE}"
-        width={MINI_SIZE}
-        height={MINI_SIZE}
-        role="img"
-        aria-label="Tile preview"
-      ></svg>
+      <div class="save-bar-tile">
+        <TilePreview block={previewBlock} palette={draftPalette} rotation={draft.rotation} size={MINI_SIZE} />
+      </div>
       <button class="lt-btn lt-btn-primary" onclick={save} disabled={saving || !dirty}>
         {saving ? 'Saving...' : 'Save appearance'}
       </button>
@@ -391,7 +318,8 @@
   .preview-tile {
     border-radius: 4px;
     border: 2px solid var(--lt-thread, var(--color-border));
-    display: block;
+    overflow: hidden;
+    width: fit-content;
   }
 
   .preview-meta {
@@ -553,8 +481,9 @@
     border-color: var(--color-primary);
   }
 
-  .block-thumb svg {
+  .block-thumb-tile {
     border-radius: 2px;
+    overflow: hidden;
   }
 
   .block-name {
@@ -589,8 +518,8 @@
   }
 
   .save-bar-tile {
-    display: block;
     border-radius: 3px;
     border: 1px solid var(--color-border);
+    overflow: hidden;
   }
 </style>

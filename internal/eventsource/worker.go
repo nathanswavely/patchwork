@@ -38,6 +38,10 @@ func StartWorker(ctx context.Context, db *database.DB, notifier *notifications.N
 }
 
 func syncAll(ctx context.Context, db *database.DB, notifier *notifications.Notifier) {
+	// Repeating events first: they fetch nothing, so a slow feed below
+	// never delays a patch's own calendar being topped up.
+	MaterializeAllSeries(db, time.Now())
+
 	// Aggregators first: each fetches once and then routes its own
 	// crosswalk entries, so doing them ahead of the ordinary sources
 	// keeps a crosswalk entry from being reconciled twice a tick

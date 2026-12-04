@@ -5,13 +5,12 @@
    * zone. Deployment concerns (domain, SMTP, federation) stay in
    * patchwork.yaml and are shown read-only here.
    */
-  import * as d3 from 'd3';
   import { api } from '../lib/api.js';
   import { withStepUp, stepUpStatus, PasskeyRequiredError } from '../lib/stepUp.js';
   import PasskeyNotice from '../components/PasskeyNotice.svelte';
   import { showToast } from '../stores/toast.svelte.js';
-  import { applyIdentityChange, setAiDisclosure } from '../stores/quilt.svelte.js';
-  import { renderDraftBlock } from '../lib/quiltBlocks.js';
+  import { applyIdentityChange, setAiDisclosure, setInviteOnly } from '../stores/quilt.svelte.js';
+  import TilePreview from '../components/TilePreview.svelte';
   import BlockDrafter from '../components/BlockDrafter.svelte';
   import Skeleton from '../components/Skeleton.svelte';
   import ErrorState from '../components/ErrorState.svelte';
@@ -32,6 +31,8 @@
   // Whether forms ask if AI made what is posted
   // (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md, decision 1).
   let aiDisclosure = $state('optional');
+  let inviteOnly = $state(false);
+  let savingInviteOnly = $state(false);
   let savingAiDisclosure = $state(false);
   let savingPolicy = $state(false);
 
@@ -132,6 +133,21 @@
     savingAiDisclosure = false;
   }
 
+  // New accounts by invitation only (docs/adr/2026-12-04-a-quilt-can-take-
+  // new-accounts-by-invitation-only.md).
+  async function saveInviteOnly(value) {
+    savingInviteOnly = true;
+    try {
+      await api('admin/settings', { method: 'PATCH', body: { invite_only: value } });
+      inviteOnly = value;
+      setInviteOnly(value);
+      showToast('Policy saved', 'success');
+    } catch (e) {
+      showToast(e.message || 'Failed to save', 'error');
+    }
+    savingInviteOnly = false;
+  }
+
   let savingIdentity = $state(false);
   let resetting = $state('');
 
@@ -180,6 +196,7 @@
       description = data.description;
       hideAmendedLinings = !!data.hide_amended_linings;
       aiDisclosure = data.ai_disclosure || 'optional';
+      inviteOnly = !!data.invite_only;
       timezone = data.timezone || '';
       timezoneConfigured = data.timezone_configured || '';
       seedIcon(data.icon);
@@ -249,28 +266,6 @@
   const ICON_PREVIEW = 64;
   const STARTER_THUMB = 44;
 
-  let previewEl = $state(null);
-  let starterEls = $state({});
-
-  function drawIcon(svgEl, size, block, palette) {
-    const svg = d3.select(svgEl);
-    svg.selectAll('*').remove();
-    renderDraftBlock(svg.append('g'), size, block, palette);
-  }
-
-  $effect(() => {
-    if (!previewEl) return;
-    void JSON.stringify(iconDraft);
-    void iconPalette;
-    drawIcon(previewEl, ICON_PREVIEW, iconDraft, iconPalette);
-  });
-
-  $effect(() => {
-    const p = iconPalette;
-    for (const s of data?.icon_starters || []) {
-      if (starterEls[s.key]) drawIcon(starterEls[s.key], STARTER_THUMB, s.block, p);
-    }
-  });
 
   function startFrom(starter) {
     iconDraft = JSON.parse(JSON.stringify({ seams: [], colors: {}, ...starter.block }));
@@ -421,15 +416,9 @@
         </p>
 
         <div class="icon-current">
-          <svg
-            bind:this={previewEl}
-            class="icon-preview"
-            viewBox="0 0 {ICON_PREVIEW} {ICON_PREVIEW}"
-            width={ICON_PREVIEW}
-            height={ICON_PREVIEW}
-            role="img"
-            aria-label="Quilt icon preview"
-          ></svg>
+          <div class="icon-preview">
+            <TilePreview block={iconDraft} palette={iconPalette} size={ICON_PREVIEW} label="Quilt icon preview" />
+          </div>
           <div class="icon-meta">
             <span class="icon-kind">
               {#if data.icon.chosen}
@@ -456,14 +445,9 @@
           <div class="starter-grid">
             {#each data.icon_starters as starter (starter.key)}
               <button class="starter-option" onclick={() => startFrom(starter)} title={starter.name}>
-                <svg
-                  bind:this={starterEls[starter.key]}
-                  viewBox="0 0 {STARTER_THUMB} {STARTER_THUMB}"
-                  width={STARTER_THUMB}
-                  height={STARTER_THUMB}
-                  role="img"
-                  aria-label={starter.name}
-                ></svg>
+                <span class="starter-tile">
+                  <TilePreview block={starter.block} palette={iconPalette} size={STARTER_THUMB} label={starter.name} />
+                </span>
                 <span class="starter-name">{starter.name}</span>
               </button>
             {/each}
@@ -571,6 +555,28 @@
           </div>
         {/if}
       </div>
+    </section>
+
+    <section class="section">
+      <h2>Accounts</h2>
+      <p class="section-desc">
+        Who can create an account on this quilt. Each patch still decides who
+        can join it.
+      </p>
+      <label class="lt-check policy-toggle">
+        <input
+          type="checkbox"
+          checked={inviteOnly}
+          disabled={savingInviteOnly}
+          onchange={(e) => saveInviteOnly(e.target.checked)}
+        />
+        <span>New accounts by invitation only</span>
+      </label>
+      {#if inviteOnly}
+        <p class="lt-hint ai-disclosure-hint">
+          Only someone with an invite link from Users can create an account. Existing accounts sign in as before.
+        </p>
+      {/if}
     </section>
 
     <section class="section">
@@ -791,7 +797,7 @@
     border: 2px solid var(--lt-thread, var(--color-border));
     border-radius: 4px;
     flex-shrink: 0;
-    display: block;
+    overflow: hidden;
   }
 
   .icon-meta {
@@ -841,8 +847,9 @@
     border-color: var(--color-primary);
   }
 
-  .starter-option svg {
+  .starter-tile {
     border-radius: 2px;
+    overflow: hidden;
   }
 
   .starter-name {

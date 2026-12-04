@@ -206,10 +206,10 @@
   </div>
 
   <div class="picker-actions">
-    <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={save} disabled={!hasDraft || saving}>
+    <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" onclick={save} disabled={!hasDraft || saving}>
       {saving ? 'Saving...' : provisional ? 'Use this spot' : 'Save location'}
     </button>
-    <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => onCancel && onCancel()} disabled={saving}>
+    <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => onCancel && onCancel()} disabled={saving}>
       Cancel
     </button>
   </div>

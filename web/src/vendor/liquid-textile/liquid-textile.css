@@ -181,6 +181,7 @@
      .lt-tag     a white label, sewn on as a flattened loop
      .lt-card    a patch card: faint weave, inner topstitch, sewn shadow
      .lt-chip    resin: frosted
+     .lt-step    sewn up to the current step, stitched (dashed) after it
    Put it on <html> for a whole app, on a section for a region, or on
    one element for an accent. data-finish="plain" opts a part back out,
    one level deep (textile inside plain inside textile is not supported).
@@ -563,6 +564,19 @@
   }
 }
 
+/* --- Steps: sewn as far as you have come ---
+   The bar over a step ahead is a stitch, the dashed line that says
+   proposed, not yet real everywhere in this finish (.lt-stitch); the
+   bars through the current step are sewn, solid. Same width and colors
+   as the plain bar, so the progress reads the same in both. */
+.lt-step:where([data-finish="textile"], [data-finish="textile"] *):not(:where([data-finish="plain"], [data-finish="plain"] *)) {
+  border-top-style: dashed;
+}
+.lt-steps > li:has(~ li > [aria-current="step"]) > .lt-step:where([data-finish="textile"], [data-finish="textile"] *):not(:where([data-finish="plain"], [data-finish="plain"] *)),
+.lt-step[aria-current="step"]:where([data-finish="textile"], [data-finish="textile"] *):not(:where([data-finish="plain"], [data-finish="plain"] *)) {
+  border-top-style: solid;
+}
+
 /* --- Depth ---
    Sewn: attached to the page, a hard offset. Layer: a separate piece on
    top, a soft close shadow. Both are box-shadows on the element itself;
@@ -622,7 +636,9 @@
      .lt-chip    a cut slip: paper, a 1px offset
      a:hover     the ink-shift: a 1px offset shadow on the type
    The switch has no printed version and stays plain, as the ghost and
-   link buttons do: nothing about a switch is printed.
+   link buttons do: nothing about a switch is printed. The step bar
+   stays plain too: a flat rule of one ink is already what a press
+   would print.
    The look is risograph: translucent inks on cream stock, and the hard
    offset shadow as the misregistration mark where a second pass did not
    quite land on the first. Two tokens set the material and a skin

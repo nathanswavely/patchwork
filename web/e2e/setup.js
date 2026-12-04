@@ -1,7 +1,8 @@
 /**
  * E2E test helpers.
  * Sets up dev session cookies for different user roles.
- * Tokens are created by `cmd/seed/main.go`.
+ * Tokens are created by `cmd/seed/main.go`, which writes them only under
+ * -dev-sessions (e2e/global-setup.js passes it).
  *
  * DATA OWNERSHIP — spec files share one backend and one seeded SQLite
  * database, and run in parallel workers (one worker per file). A spec file

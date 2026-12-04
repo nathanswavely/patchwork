@@ -31,7 +31,7 @@ describe('F-008 — the create form asks who can join', () => {
   // when nobody engages, and closed is the safe direction.
   it('defaults to the closed option rather than leaving the question unweighted', () => {
     expect(src).toMatch(/let membershipPolicy = \$state\('invite_only'\)/);
-    expect(src).toMatch(/if \(!membershipPolicy\) return 'Choose a membership policy'/);
+    expect(src).toMatch(/!membershipPolicy\) return 'Choose a membership policy'/);
   });
 
   it('offers the three policies the API accepts, closed first, each with one plain line', () => {
@@ -59,8 +59,15 @@ describe('F-008 — the create form asks who can join', () => {
     expect(hint[0]).not.toContain('—');
   });
 
-  it('sits ahead of the template picker and sends the choice in the create payload', () => {
-    expect(src.indexOf('<legend>Membership Policy')).toBeLessThan(src.indexOf('Governance Template'));
+  // This used to say the policy sits ahead of the template picker, and
+  // checked it against '<legend>Membership Policy', which the markup never
+  // contained (the legend carries a class), so it held whatever the order.
+  // The stepped form puts the template first on its last step, because in
+  // setup the template seeds the policy and an answer should not move above
+  // the question that moved it.
+  it('follows the template picker and sends the choice in the create payload', () => {
+    expect(src.indexOf('name="template"')).toBeGreaterThan(-1);
+    expect(src.indexOf('name="template"')).toBeLessThan(src.indexOf('name="membership_policy"'));
     expect(src).toMatch(/membership_policy: membershipPolicy,\n\s*template,/);
   });
 

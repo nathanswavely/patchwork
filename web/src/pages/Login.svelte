@@ -2,7 +2,7 @@
   import { api } from '../lib/api.js';
   import { login } from '../stores/auth.svelte.js';
   import { navigate, getQuery, isSafeRedirectPath } from '../stores/router.svelte.js';
-  import { getInstanceName } from '../stores/quilt.svelte.js';
+  import { getInstanceName, getInviteOnly } from '../stores/quilt.svelte.js';
   import {
     prepareRequestOptions,
     serializeAssertionResponse,
@@ -11,6 +11,10 @@
   } from '../lib/webauthn.js';
 
   let instanceName = $derived(getInstanceName());
+  // A quilt that takes new accounts by invitation only (docs/adr/2026-12-04-
+  // a-quilt-can-take-new-accounts-by-invitation-only.md) opens on sign-in and
+  // says so before anybody types an address.
+  let inviteOnly = $derived(getInviteOnly());
 
   // Read once, not derived: WebAuthn availability is a property of the
   // browser, and cannot change while the page is open.
@@ -38,6 +42,8 @@
   let signInCode = $state('');
   let codeError = $state('');
   let codeLoading = $state(false);
+  // The code proved an address with no account on a closed quilt.
+  let inviteRequired = $state(false);
 
   // The global bar's Log In affordance (docs/adr/040) sends people here
   // with ?mode=signin so the sign-in panel opens directly, instead of
@@ -77,6 +83,10 @@
         method: 'POST',
         body: { email, code: signInCode },
       });
+      if (res?.status === 'invite_required') {
+        inviteRequired = true;
+        return;
+      }
       if (res?.status === 'username_required') {
         // A first sign-in: the username is chosen, never derived
         // (docs/adr/013), so the same completion page the link leads to.
@@ -142,7 +152,16 @@
 <div class="lt-fade-in">
   <div class="login-page">
 
-    {#if emailSent}
+    {#if inviteRequired}
+      <div class="sent-state">
+        <h1>No account for this address</h1>
+        <p>New accounts on {instanceName} are by invitation. To create one, open the invite link you were sent.</p>
+        <button class="lt-btn-link" onclick={() => { inviteRequired = false; emailSent = false; email = ''; signInCode = ''; }}>
+          Use a different email
+        </button>
+      </div>
+
+    {:else if emailSent}
       <!-- Email sent confirmation -->
       <div class="sent-state">
         <h1>Check your email</h1>
@@ -176,7 +195,7 @@
         </button>
       </div>
 
-    {:else if !showSignIn}
+    {:else if !showSignIn && !inviteOnly}
       <!-- Primary: Sign up / Join -->
       {#if isOwnerContext}
         <h1>Create your account</h1>
@@ -311,10 +330,16 @@
         </div>
       {/if}
 
-      <div class="signin-link">
-        <span class="lt-muted">New here?</span>
-        <button class="lt-btn-link" onclick={() => showSignIn = false}>Create an account</button>
-      </div>
+      {#if inviteOnly}
+        <p class="signin-link lt-muted invite-only-note">
+          New accounts on {instanceName} are by invitation. To create one, open the invite link you were sent.
+        </p>
+      {:else}
+        <div class="signin-link">
+          <span class="lt-muted">New here?</span>
+          <button class="lt-btn-link" onclick={() => showSignIn = false}>Create an account</button>
+        </div>
+      {/if}
     {/if}
 
   </div>
@@ -379,6 +404,11 @@
     padding-top: 1.5rem;
     border-top: 1px solid var(--color-border);
     font-size: 0.88rem;
+  }
+
+  .invite-only-note {
+    display: block;
+    line-height: 1.5;
   }
 
   /* Sign-in options */
