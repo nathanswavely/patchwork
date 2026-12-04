@@ -23,7 +23,7 @@
    * same register as the attribution line, and the Label already has its
    * own link one item over.
    */
-  import { navigate } from '../stores/router.svelte.js';
+  import { navigate, getPath } from '../stores/router.svelte.js';
   import { getInstanceName } from '../stores/quilt.svelte.js';
   import { getLabel, loadLabel } from '../stores/label.svelte.js';
 
@@ -44,6 +44,13 @@
   function goLabel(e) {
     e.preventDefault();
     navigate('/label');
+  }
+  // Page variant only: a person who hit a fault is at the foot of the page
+  // they hit it on. The Label form takes the path as the page it was sent
+  // from.
+  function reportProblem(e) {
+    e.preventDefault();
+    navigate(`/label?write=broken&from=${encodeURIComponent(getPath())}`, { force: true });
   }
   function goTo(e, href) {
     e.preventDefault();
@@ -88,6 +95,10 @@
       <a href="/privacy" onclick={(e) => goTo(e, '/privacy')}>Privacy</a>
       <span class="strip-sep">&middot;</span>
       <a href="/terms" onclick={(e) => goTo(e, '/terms')}>Terms</a>
+      {#if label?.published}
+        <span class="strip-sep">&middot;</span>
+        <a href={`/label?write=broken&from=${encodeURIComponent(getPath())}`} onclick={reportProblem}>Report a problem</a>
+      {/if}
     </span>
   </footer>
 {/if}

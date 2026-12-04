@@ -49,7 +49,7 @@
   <section class="lt-banner lt-tone-accent interim-offer" aria-label="Interim admin">
     <p>
       <strong>Will you step in as an interim admin?</strong>
-      This patch has had no admins since its seats were vacated for inactivity,
+      This patch has had no admins since every admin's role ended for inactivity,
       and its succession policy asks its longest-standing active members.
       Nothing changes unless you accept.
     </p>

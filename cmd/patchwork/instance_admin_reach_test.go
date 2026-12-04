@@ -108,7 +108,7 @@ var instanceAdminRoutes = map[string]struct {
 
 	// The calendar. Kept on an unclaimed patch only.
 	"GET /api/v1/events/{id}":                           {endUnclaimed, "the edit affordances on an event (GetEvent and its neighbours)"},
-	"PATCH /api/v1/events/{id}":                         {endUnclaimed, "UpdateEvent"},
+	"PATCH /api/v1/events/{id}":                         {endUnclaimed, "UpdateEvent's direct door (eventDirectEditor)"},
 	"DELETE /api/v1/events/{id}":                        {endUnclaimed, "DeleteEvent"},
 	"PATCH /api/v1/events/{id}/review":                  {endUnclaimed, "ReviewEventSubmission's active branch"},
 	"GET /api/v1/nodes/{slug}/event-submissions":        {endUnclaimed, "ListNodeEventSubmissions"},
@@ -116,6 +116,7 @@ var instanceAdminRoutes = map[string]struct {
 	"POST /api/v1/events/{id}/links":                    {endUnclaimed, "userSpeaksForNode"},
 	"POST /api/v1/events/{id}/links/{nodeId}/confirm":   {endUnclaimed, "userSpeaksForNode"},
 	"DELETE /api/v1/events/{id}/links/{nodeId}":         {endUnclaimed, "userSpeaksForNode"},
+	"PATCH /api/v1/events/{id}/links/{nodeId}":          {endUnclaimed, "userSpeaksForNode: granting a co-host edit rights"},
 	"DELETE /api/v1/events/{id}/mentions/{mentionId}":   {endUnclaimed, "userSpeaksForNode"},
 	"GET /api/v1/nodes/{slug}/event-sources":            {endUnclaimed, "sourceNodeAccess"},
 	"POST /api/v1/nodes/{slug}/event-sources":           {endUnclaimed, "sourceNodeAccess"},

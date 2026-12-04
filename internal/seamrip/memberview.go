@@ -157,6 +157,16 @@ const sqlVisibleProposals = `SELECT vp.id FROM proposals vp
 const sqlVisibleSources = `SELECT vs.id FROM event_sources vs
 	WHERE vs.aggregator_id IS NULL AND vs.node_id IN (` + sqlAdminNodes + `)`
 
+// sqlLinkSide: this viewer speaks for one side of an event link: an
+// active admin of the event's own patch or of the patch it is linked to.
+// The membership half of the handler's userSpeaksForNode; the instance-wide
+// halves (an instance admin, a trusted contributor on an unclaimed patch)
+// are left out, so where the two differ this is the narrower answer. A
+// predicate over event_links' own columns, for the fields only those two
+// sides read.
+const sqlLinkSide = `(node_id IN (` + sqlAdminNodes + `)
+	OR event_id IN (SELECT le.id FROM events le WHERE le.node_id IN (` + sqlAdminNodes + `)))`
+
 // sqlVisibleDocs: the charters this viewer may read (docs/adr/036).
 const sqlVisibleDocs = `SELECT vd.id FROM governance_docs vd
 	WHERE vd.node_id IN (` + sqlVisibleNodes + `)
@@ -349,10 +359,22 @@ func memberViews() map[string]MemberView {
 			},
 		},
 		"event_links": {
-			Rule:  "confirmed links where both ends travelled — the event and the patch it is linked to.",
+			Rule:  "confirmed links where both ends travelled — the event and the patch it is linked to; who asked for the link and whether the co-host may edit travel only with an admin of either side.",
 			Where: "event_id IN (" + sqlVisibleEvents + ") AND node_id IN (" + sqlVisibleNodes + ")",
 			Cols: map[string]string{
 				"absorb_event_id": "CASE WHEN absorb_event_id IN (" + sqlVisibleEvents + ") THEN absorb_event_id ELSE NULL END",
+				// Handshake bookkeeping (docs/adr/2026-10-19-co-hosts-read-
+				// as-equals-and-the-owner-can-share-the-pen.md). The API
+				// states edit rights only to the two sides of a link, and
+				// requested_by to nobody once the link is confirmed, so a
+				// member who speaks for neither side carries neither.
+				//
+				// requested_by is NOT NULL (migration 034), and Import skips a
+				// row its schema refuses, so NULL here would lose the link on
+				// the fork. It blanks to the system user instead, which every
+				// database has, maps to itself on import, and names nobody.
+				"can_edit":     "CASE WHEN " + sqlLinkSide + " THEN can_edit ELSE 0 END",
+				"requested_by": "CASE WHEN " + sqlLinkSide + " THEN requested_by ELSE '" + SentinelUserID + "' END",
 			},
 		},
 		"aggregator_offer_dismissals": {
