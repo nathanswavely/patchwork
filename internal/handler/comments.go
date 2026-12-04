@@ -154,23 +154,33 @@ func ListComments(db *database.DB) http.HandlerFunc {
 			}
 		}
 
-		// Attach replies to their parent comment.
+		// Index each comment's replies, then build the tree from the top.
+		// Copying a reply into its parent as the rows went by dropped every
+		// reply to a reply (#504): the copy was taken before that reply's own
+		// replies were attached. A parent always exists before its reply, so
+		// the walk cannot loop.
+		children := make(map[int][]int)
 		for i := range all {
 			if all[i].parentID != nil {
-				parentIdx, ok := byID[*all[i].parentID]
-				if ok {
-					all[parentIdx].Replies = append(all[parentIdx].Replies, all[i].commentItem)
+				if parentIdx, ok := byID[*all[i].parentID]; ok {
+					children[parentIdx] = append(children[parentIdx], i)
 				}
 			}
 		}
+		var build func(i int) commentItem
+		build = func(i int) commentItem {
+			item := all[i].commentItem
+			item.Replies = []commentItem{}
+			for _, j := range children[i] {
+				item.Replies = append(item.Replies, build(j))
+			}
+			return item
+		}
 
-		// Build the top-level list, now that every parent's Replies are filled in.
 		var topLevel []commentItem
 		for i := range all {
 			if all[i].parentID == nil {
-				item := all[i].commentItem
-				item.Replies = all[i].Replies
-				topLevel = append(topLevel, item)
+				topLevel = append(topLevel, build(i))
 			}
 		}
 
