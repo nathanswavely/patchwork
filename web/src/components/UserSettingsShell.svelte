@@ -7,6 +7,7 @@
     { label: 'Profile', href: '/settings' },
     { label: 'Notifications', href: '/settings/notifications' },
     { label: 'Security', href: '/settings/security' },
+    { label: 'Blocked people', href: '/settings/blocked' },
     { label: 'My Patches', href: '/settings/patches' },
     { label: 'My Quilts', href: '/settings/quilts' },
   ];

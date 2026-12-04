@@ -3,6 +3,8 @@
   import { navigate } from '../stores/router.svelte.js';
   import { getUser, isAdmin } from '../stores/auth.svelte.js';
   import ReportButton from '../components/ReportButton.svelte';
+  import BlockButton from '../components/BlockButton.svelte';
+  import { showToast } from '../stores/toast.svelte.js';
   import UserAdminCard from '../components/UserAdminCard.svelte';
   import MovedNotice from '../components/MovedNotice.svelte';
   import ContactItems from '../components/ContactItems.svelte';
@@ -82,6 +84,22 @@
     loading = false;
   }
 
+  // Lifting a block is here, on the person's page, and in Settings →
+  // Blocked people. It restores everything at once: nothing was removed.
+  let unblocking = $state(false);
+  async function unblock() {
+    if (unblocking || !profile?.id) return;
+    unblocking = true;
+    try {
+      await api(`users/me/blocked/${encodeURIComponent(profile.id)}`, { method: 'DELETE' });
+      await loadProfile();
+    } catch (e) {
+      showToast(e.message || 'Could not unblock', 'error');
+    } finally {
+      unblocking = false;
+    }
+  }
+
   function extractDomain(url) {
     try { return new URL(url).hostname.replace(/^www\./, ''); }
     catch { return url; }
@@ -129,6 +147,12 @@
       {:else if profile.id}
         <div class="profile-report">
           <ReportButton entityType="user" entityId={profile.id} entityName={profile.display_name || profile.username} />
+          {#if profile.blocked_by_viewer}
+            <span class="lt-muted blocked-note">You blocked {profile.display_name || profile.username}.</span>
+            <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={unblock} disabled={unblocking}>Unblock</button>
+          {:else}
+            <BlockButton userId={profile.id} name={profile.display_name || profile.username} onBlocked={loadProfile} />
+          {/if}
         </div>
       {/if}
     </div>
@@ -293,6 +317,15 @@
 
   .profile-report {
     margin-top: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+  }
+
+  .blocked-note {
+    font-size: 0.85rem;
   }
 
   .suspended-note {

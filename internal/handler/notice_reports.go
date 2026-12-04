@@ -37,6 +37,11 @@ func patchAdminOnly(db *database.DB, w http.ResponseWriter, r *http.Request) str
 	return nodeID
 }
 
+// The queue quotes the reported notice or reply in full, whoever wrote it and
+// whoever the admin has blocked: an admin's duty reads everything, and the
+// queue is the job (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md,
+// decision 9). Nothing in ListPatchReports consults blocked_people.
+
 // patchReport is a queue row, with the reported thing quoted so the admin
 // can judge it without leaving the queue.
 type patchReport struct {

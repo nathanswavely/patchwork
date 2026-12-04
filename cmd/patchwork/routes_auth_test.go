@@ -97,6 +97,8 @@ var openToAnySignedInUser = map[string]string{
 	"DELETE /api/v1/users/me/steward":                   "same",
 	"POST /api/v1/users/me/trust-request":               "asking for trust is exactly the act of someone who holds nothing yet",
 	"PATCH /api/v1/users/me/memberships/{nodeId}":       "the one switch a member owns on their own membership (docs/adr/006); a non-member has no row to hit",
+	"PUT /api/v1/users/me/blocked/{userId}":             "your own block list: a private preference about another account, scoped to the caller's own rows (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md)",
+	"DELETE /api/v1/users/me/blocked/{userId}":          "same",
 	"PUT /api/v1/notifications/preferences":             "your own notification settings",
 	"POST /api/v1/notifications/read-all":               "your own notifications",
 	"PATCH /api/v1/notifications/{id}/read":             "same, scoped to the caller's rows",

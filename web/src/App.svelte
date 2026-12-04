@@ -55,6 +55,7 @@
   import SecuritySettings from './pages/SecuritySettings.svelte';
   import QuiltsSettings from './pages/QuiltsSettings.svelte';
   import UserSettingsPatches from './pages/UserSettingsPatches.svelte';
+  import BlockedSettings from './pages/BlockedSettings.svelte';
   import Dashboard from './pages/Dashboard.svelte';
   import AdminDashboard from './pages/AdminDashboard.svelte';
   import AdminReports from './pages/AdminReports.svelte';
@@ -224,6 +225,7 @@
   addRoute('/settings/notifications', 'settingsNotifications');
   addRoute('/settings/security', 'settingsSecurity');
   addRoute('/settings/patches', 'settingsPatches');
+  addRoute('/settings/blocked', 'settingsBlocked');
   addRoute('/settings/quilts', 'quilts');
   addRoute('/notifications', 'notifications');
   addRoute('/activity', 'activity');
@@ -317,7 +319,7 @@
   ]);
   let isPatchShellRoute = $derived(patchShellRoutes.has(routeName));
 
-  const settingsRoutes = new Set(['settings', 'settingsNotifications', 'settingsSecurity', 'settingsPatches', 'quilts']);
+  const settingsRoutes = new Set(['settings', 'settingsNotifications', 'settingsSecurity', 'settingsBlocked', 'settingsPatches', 'quilts']);
   const adminRoutes = new Set(['adminDashboard', 'adminReviewIndex', 'adminReports', 'adminTags', 'adminTagSuggestions', 'adminUsers', 'adminAudit', 'adminSubmissions', 'adminEventSubmissions', 'adminClaims', 'adminSettingsIndex', 'adminArchived', 'adminQuilt', 'adminNeighbors', 'adminAggregators', 'adminOutreach', 'adminUsage', 'adminLabel', 'adminLegal', 'adminAttestation', 'adminApps']);
   let isSettingsRoute = $derived(settingsRoutes.has(routeName));
   let isAdminRoute = $derived(adminRoutes.has(routeName));
@@ -349,7 +351,7 @@
 
   // Auth-guarded routes.
   let authRequired = $derived(
-    ['settings', 'settingsNotifications', 'settingsSecurity', 'settingsPatches', 'notifications', 'activity', 'dashboard', 'submitPatch', 'claimPatch', 'patchSetup', 'patchNew', 'eventNew', 'eventEdit',
+    ['settings', 'settingsNotifications', 'settingsSecurity', 'settingsBlocked', 'settingsPatches', 'notifications', 'activity', 'dashboard', 'submitPatch', 'claimPatch', 'patchSetup', 'patchNew', 'eventNew', 'eventEdit',
      'governanceProposalNew', 'governanceDocNew',
      'patchNoticeboard', 'patchNoticeNew', 'patchNotice',
      'adminDashboard', 'adminReviewIndex', 'adminReports', 'adminTags', 'adminTagSuggestions', 'adminUsers', 'adminAudit', 'adminSubmissions', 'adminEventSubmissions', 'adminClaims', 'adminSettingsIndex', 'adminArchived', 'adminQuilt', 'adminNeighbors', 'adminAggregators', 'adminOutreach', 'adminUsage', 'adminLabel', 'adminLegal', 'adminAttestation', 'adminApps'].includes(routeName)
@@ -785,6 +787,8 @@
                 <AccountSettings />
               {:else if routeName === 'settingsSecurity'}
                 <SecuritySettings />
+              {:else if routeName === 'settingsBlocked'}
+                <BlockedSettings />
               {:else if routeName === 'settingsPatches'}
                 <UserSettingsPatches />
               {:else if routeName === 'quilts'}
