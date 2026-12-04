@@ -7,7 +7,7 @@
       "text": "This quilt is loaded with Patchwork's seed data, a fixture for development, tests and evaluation.",
       "words": 15,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -25,7 +25,7 @@
       "text": "Every person and organization here is invented. Only the geography is real.",
       "words": 12,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -43,7 +43,7 @@
       "text": "The steward listed here is invented too, and none of this costs anything to run.",
       "words": 15,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -61,7 +61,7 @@
       "text": "The seed and the software are at [github.com/nathanswavely/patchwork](https://github.com/nathanswavely/patchwork).",
       "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -79,7 +79,7 @@
       "text": "A seed account. Not a real person.",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -24079,7 +24079,7 @@
       "text": "`make seed` also creates long-lived dev sessions so you can experience the\ninstance from any rung of the contributor ladder. Their tokens are the\npublic ones below, so anyone who can reach a seeded instance can sign in\nas its admin: keep it on your own machine. The seeder writes them only\nwhen asked (`go run ./cmd/seed/ -dev-sessions`, which `make seed` passes).\nPaste one of these in your browser console, then reload:",
       "words": 72,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
