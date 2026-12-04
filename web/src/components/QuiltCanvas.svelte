@@ -1905,6 +1905,20 @@
     // Track placed label bounding boxes for collision avoidance.
     const labelRects = [];
 
+    // The open square's words are its label, drawn in the quilt rather than
+    // in this layer, so a neighbour's badge spilling over it would cover the
+    // only thing it says. It goes in first, as a label nobody can displace.
+    for (const [, item] of tileMap) {
+      if (!item.tile.isOpen || !item.visible) continue;
+      const o = item.tile;
+      labelRects.push({
+        x: t.x + (canvasOffsetX + o.px) * k,
+        y: t.y + (canvasOffsetY + o.py) * k,
+        w: o.pxSize * k,
+        h: o.pxSize * k,
+      });
+    }
+
     for (const tile of sortedTiles) {
       const tilePx = tile.pxSize;
       const screenPx = tilePx * k;
