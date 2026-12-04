@@ -365,9 +365,19 @@
                       <span class="comment-author">{nestedReply.author_name || 'Anonymous'}</span>
                       <span class="comment-time">{timeAgo(nestedReply.created_at)}</span>
                     </div>
-                    <div class="comment-body">
-                      <MarkdownRenderer content={nestedReply.body} />
-                    </div>
+                    {#if editingId === nestedReply.id}
+                      <div class="comment-edit">
+                        <textarea class="lt-field" bind:value={editText} rows="2" disabled={submitting}></textarea>
+                        <div class="comment-edit-actions">
+                          <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => saveEdit(nestedReply.id)} disabled={submitting}>Save</button>
+                          <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { editingId = null; editText = ''; }}>Cancel</button>
+                        </div>
+                      </div>
+                    {:else}
+                      <div class="comment-body">
+                        <MarkdownRenderer content={nestedReply.body} />
+                      </div>
+                    {/if}
                     <div class="comment-footer">
                       <div class="reaction-bar">
                         {#each REACTION_EMOJIS as emoji}
@@ -387,6 +397,14 @@
                         {/each}
                       </div>
                       <div class="comment-actions">
+                        {#if isMine(nestedReply)}
+                          <button class="action-link" onclick={() => startEdit(nestedReply)}>Edit</button>
+                        {/if}
+                        {#if isMine(nestedReply) || isAdmin}
+                          <button class="action-link danger" onclick={() => deleteComment(nestedReply.id)} disabled={submitting}>
+                            {deletingId === nestedReply.id ? 'Confirm delete?' : 'Delete'}
+                          </button>
+                        {/if}
                         {#if !isMine(nestedReply)}
                           <ReportButton entityType="comment" entityId={nestedReply.id} entityName="this comment" />
                         {/if}

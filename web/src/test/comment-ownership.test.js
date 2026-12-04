@@ -33,3 +33,32 @@ describe('a comment knows its author (#366)', () => {
     expect(thread).toContain('{#if isMine(reply) || isAdmin}');
   });
 });
+
+// #504: a reply to a reply offered reactions, Report and Block but neither
+// Edit nor Delete, though the server allows both at any depth.
+describe('a reply to a reply has Edit and Delete (#504)', () => {
+  const open = '{#each reply.replies as nestedReply}';
+  const nested = thread.slice(thread.indexOf(open), thread.indexOf('<div class="new-comment">'));
+  const hidden = nested.slice(nested.indexOf('{#if nestedReply.hidden_by_block}'), nested.indexOf('{:else}'));
+  const shown = nested.slice(nested.indexOf('{:else}'));
+
+  it('offers the author Edit, and the author or an admin Delete, through the shared handlers', () => {
+    expect(shown).toContain('{#if isMine(nestedReply)}');
+    expect(shown).toContain('onclick={() => startEdit(nestedReply)}');
+    expect(shown).toContain('{#if isMine(nestedReply) || isAdmin}');
+    expect(shown).toContain('onclick={() => deleteComment(nestedReply.id)}');
+    expect(shown).toContain("{deletingId === nestedReply.id ? 'Confirm delete?' : 'Delete'}");
+  });
+
+  it('edits in place and saves with PATCH like the others', () => {
+    expect(shown).toContain('{#if editingId === nestedReply.id}');
+    expect(shown).toContain('onclick={() => saveEdit(nestedReply.id)}');
+    expect(shown.indexOf('{#if editingId === nestedReply.id}')).toBeLessThan(shown.indexOf('<MarkdownRenderer content={nestedReply.body}'));
+  });
+
+  it('draws no controls on a hidden one beyond the placeholder', () => {
+    expect(hidden).toContain('<HiddenByBlock');
+    expect(hidden).not.toContain('startEdit');
+    expect(hidden).not.toContain('deleteComment');
+  });
+});
