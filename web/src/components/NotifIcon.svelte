@@ -9,6 +9,8 @@
     ['membership.', UsersThree],
     ['event.', MapPin],
     ['admin.', Wrench],
+    // A reported comment is a moderation matter, not a conversation.
+    ['comment.reported', ShieldWarning],
     ['comment.', ChatCircle],
     // Cross-quilt: a followed remote patch said something (docs/adr/024).
     ['remote.', Heart],

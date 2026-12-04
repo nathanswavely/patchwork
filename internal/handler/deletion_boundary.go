@@ -43,6 +43,7 @@ func deletionAlsoPersonal() map[string]string {
 	return map[string]string{
 		"ap_followers":   "local_actor_id is polymorphic — local_actor_type says whether it names a user or a node — so there is no foreign key to follow.",
 		"blocked_people": "blocker_id and blocked_id are deliberately not foreign keys (the tombstone means a cascade never fires), so the walk cannot find the table through the schema.",
+		"label_messages": "sender_id is deliberately not a foreign key (the tombstone means a cascade never fires, and a message may come from nobody at all), so the walk cannot find the table through the schema.",
 	}
 }
 
@@ -119,6 +120,7 @@ func deletionRules() map[string]deletionRule {
 		"audit_log":              {kept, "the record of what was done, including the deletion itself."},
 		"tags":                   {kept, "a coined word is a vocabulary act, not the person alone (docs/adr/114). By the time somebody leaves, a tag they suggested may be worn by a dozen patches, and a suggestion still waiting stays in the queue for an admin to decide, attributed to the tombstone."},
 		"content_reports":        {kept, "a report is a moderation record; the queue must not lose its history."},
+		"label_messages":         {kept, "a message to the people who run the quilt is part of the queue's history, like a report; the account it came from is the tombstone's, and the admins clear what they have answered."},
 		"event_links":            {kept, "a link between an event and a patch, neither of which is the person."},
 		"election_ballots":       {kept, "an approval vote that stays counted."},
 		"election_abstentions":   {kept, "a ballot cast for nobody, which is a vote and stays counted: turnout is what decides a contest."},

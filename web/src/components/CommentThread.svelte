@@ -4,6 +4,7 @@
   import { showToast } from '../stores/toast.svelte.js';
   import { getUser } from '../stores/auth.svelte.js';
   import BlockButton from './BlockButton.svelte';
+  import ReportButton from './ReportButton.svelte';
   import HiddenByBlock from './HiddenByBlock.svelte';
 
   // `oncount` hears how many comments the thread holds each time it loads,
@@ -201,6 +202,7 @@
                 <button class="action-link danger" onclick={() => deleteComment(comment.id)} disabled={submitting}>
                   {deletingId === comment.id ? 'Confirm delete?' : 'Delete'}
                 </button>
+                <ReportButton entityType="comment" entityId={comment.id} entityName="this comment" />
               </div>
             </div>
           {/if}
@@ -254,6 +256,9 @@
                 {deletingId === comment.id ? 'Confirm delete?' : 'Delete'}
               </button>
             {/if}
+            {#if !isMine(comment)}
+              <ReportButton entityType="comment" entityId={comment.id} entityName="this comment" />
+            {/if}
             {#if !isMine(comment) && comment.author_username}
               <BlockButton userId={comment.author_id} name={comment.author_name} onBlocked={loadComments} />
             {/if}
@@ -289,6 +294,7 @@
                       <button class="action-link danger" onclick={() => deleteComment(reply.id)} disabled={submitting}>
                         {deletingId === reply.id ? 'Confirm delete?' : 'Delete'}
                       </button>
+                      <ReportButton entityType="comment" entityId={reply.id} entityName="this comment" />
                     </div>
                   </div>
                 {/if}
@@ -339,6 +345,9 @@
                   {#if isMine(reply)}
                     <button class="action-link" onclick={() => startEdit(reply)}>Edit</button>
                   {/if}
+                  {#if !isMine(reply)}
+                    <ReportButton entityType="comment" entityId={reply.id} entityName="this comment" />
+                  {/if}
                   {#if !isMine(reply) && reply.author_username}
                     <BlockButton userId={reply.author_id} name={reply.author_name} onBlocked={loadComments} />
                   {/if}
@@ -378,6 +387,9 @@
                         {/each}
                       </div>
                       <div class="comment-actions">
+                        {#if !isMine(nestedReply)}
+                          <ReportButton entityType="comment" entityId={nestedReply.id} entityName="this comment" />
+                        {/if}
                         {#if !isMine(nestedReply) && nestedReply.author_username}
                           <BlockButton userId={nestedReply.author_id} name={nestedReply.author_name} onBlocked={loadComments} />
                         {/if}

@@ -379,6 +379,12 @@ func DeleteComment(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		// A delete answers any report on what it takes down
+		// (docs/adr/2026-12-02-a-report-nobody-answers-goes-up-a-step.md).
+		if err := settleReportsOnDeletedThread(db, commentID, user.ID); err != nil {
+			http.Error(w, `{"error":"failed to delete comment"}`, http.StatusInternalServerError)
+			return
+		}
 		_, err = db.Exec("DELETE FROM proposal_comments WHERE id = ?", commentID)
 		if err != nil {
 			http.Error(w, `{"error":"failed to delete comment"}`, http.StatusInternalServerError)
