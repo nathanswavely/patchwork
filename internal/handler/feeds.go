@@ -17,6 +17,7 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/clock"
 	"github.com/patchwork-toolkit/patchwork/internal/config"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
+	"github.com/patchwork-toolkit/patchwork/internal/governance"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
 	"github.com/patchwork-toolkit/patchwork/internal/weblink"
 )
@@ -301,48 +302,207 @@ func NodeRSSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			http.Error(w, "not found", http.StatusNotFound)
 			return
 		}
-		etag := feedEtag(events)
-		if r.Header.Get("If-None-Match") == etag {
-			w.WriteHeader(http.StatusNotModified)
+		slug := r.PathValue("slug")
+		writeRSS(w, r, cfg, rssChannel{
+			Title:       nodeName + " — events",
+			Link:        weblink.Absolute(cfg.Instance.Domain, weblink.PatchEvents(slug)),
+			Description: "Events from " + nodeName + " on " + cfg.Instance.Name,
+		}, events)
+	}
+}
+
+// writeRSS renders events as an RSS 2.0 channel. Every RSS feed goes
+// through here, so an item's GUID is the same `{id}@{domain}` the ICS UID
+// is, whichever feed carried it.
+func writeRSS(w http.ResponseWriter, r *http.Request, cfg *config.Config, channel rssChannel, events []feedEvent) {
+	etag := feedEtag(events)
+	if r.Header.Get("If-None-Match") == etag {
+		w.WriteHeader(http.StatusNotModified)
+		return
+	}
+
+	doc := rssDoc{Version: "2.0", Channel: channel}
+	for _, e := range events {
+		desc := feedDescription(e)
+		if when, err := clock.Parse(e.StartsAt); err == nil {
+			stamp := when.UTC().Format("Monday, January 2 2006, 15:04 MST")
+			if desc == "" {
+				desc = stamp
+			} else {
+				desc = stamp + "\n\n" + desc
+			}
+		}
+		item := rssItem{
+			Title:       e.Title,
+			Link:        weblink.Absolute(cfg.Instance.Domain, weblink.Event(e.ID)),
+			GUID:        e.ID + "@" + cfg.Instance.Domain,
+			Description: desc,
+		}
+		if created, err := clock.Parse(e.CreatedAt); err == nil {
+			item.PubDate = created.UTC().Format(time.RFC1123Z)
+		}
+		doc.Channel.Items = append(doc.Channel.Items, item)
+	}
+
+	w.Header().Set("Content-Type", "application/rss+xml; charset=utf-8")
+	w.Header().Set("ETag", etag)
+	w.Header().Set("Cache-Control", "public, max-age=300")
+	w.Write([]byte(xml.Header))
+	xml.NewEncoder(w).Encode(doc)
+}
+
+// discoveryFeedEvents loads the rows for a feed nobody signs in to: the
+// whole quilt's, or one tag's when tagID is set
+// (docs/adr/2026-12-04-a-tag-and-the-quilt-keep-a-calendar.md).
+//
+// It is the public events list as an anonymous reader gets it, and nothing
+// wider. The tier comes from eventVisibleSQL with no viewer, which is
+// public-only; the follower_permissions ceiling only ever narrows the
+// followers tier, so it has nothing left to read down here. A private patch
+// is out, because this is discovery. A diverged lining is out where the
+// quilt's own policy hides it, since that is the one half of the
+// strictest-wins rule a feed can know; the per-person switches (amended
+// linings, declared AI work) belong to a viewer this request does not have.
+//
+// A tag feed is the union of the patch feeds of every public patch wearing
+// the tag. So it carries a confirmed co-host's events as the patch feed
+// does, but only through a co-host that is itself public, alive and not
+// hidden by the lining policy: a patch that discovery does not list cannot
+// pull an event into a discovery feed with its tag.
+func discoveryFeedEvents(db *database.DB, tagID string) ([]feedEvent, error) {
+	tier, args := eventVisibleSQL("e", nil)
+	conditions := []string{
+		tier,
+		"e.status = 'active'", "e.removed_at IS NULL",
+		"n.visibility = 'public'", "n.status IN ('active','unclaimed')", "n.removed_at IS NULL",
+		"e.starts_at >= ?",
+	}
+	args = append(args, clock.Format(time.Now().Add(-feedWindowBack)))
+
+	var hidden []any
+	if quiltHidesAmendedLinings(db) {
+		for nodeID, status := range NodeLiningStatuses(db) {
+			if status == governance.LiningDiverged {
+				hidden = append(hidden, nodeID)
+			}
+		}
+	}
+	// notHidden is a NOT IN over the hidden patches, appending their ids as
+	// it is written, so call it where its placeholders fall in the query.
+	notHidden := func(column string) string {
+		if len(hidden) == 0 {
+			return "1 = 1"
+		}
+		args = append(args, hidden...)
+		return column + " NOT IN (" + strings.TrimSuffix(strings.Repeat("?,", len(hidden)), ",") + ")"
+	}
+	conditions = append(conditions, notHidden("e.node_id"))
+
+	if tagID != "" {
+		args = append(args, tagID)
+		own := `EXISTS (SELECT 1 FROM node_tags nt WHERE nt.node_id = e.node_id AND nt.tag_id = ?)`
+		args = append(args, tagID)
+		linked := `EXISTS (
+			SELECT 1 FROM event_links el
+			JOIN nodes ln ON ln.id = el.node_id
+			JOIN node_tags lt ON lt.node_id = el.node_id AND lt.tag_id = ?
+			WHERE el.event_id = e.id AND el.status = 'confirmed'
+			  AND ln.visibility = 'public' AND ln.status IN ('active','unclaimed')
+			  AND ln.removed_at IS NULL AND ` + notHidden("el.node_id") + `)`
+		conditions = append(conditions, "("+own+" OR "+linked+")")
+	}
+
+	args = append(args, feedMaxEvents)
+	return scanFeedEvents(db,
+		`SELECT e.id, e.title, e.description, e.location, e.latitude, e.longitude,
+		 e.starts_at, e.ends_at, COALESCE(e.event_url,''), n.slug, n.name, e.created_at, e.updated_at
+		 FROM events e JOIN nodes n ON e.node_id = n.id
+		 WHERE `+strings.Join(conditions, " AND ")+`
+		 ORDER BY e.starts_at, e.id LIMIT ?`, args...)
+}
+
+// approvedTag resolves a tag feed's path value to an approved tag. A
+// pending or rejected tag is not vocabulary yet (docs/adr/114), so it
+// answers exactly as a word nobody has used.
+func approvedTag(db *database.DB, raw string) (id, name string, ok bool) {
+	name = normalizeTagName(raw)
+	if name == "" {
+		return "", "", false
+	}
+	if err := db.QueryRow(
+		"SELECT id, name FROM tags WHERE name = ? COLLATE NOCASE AND status = 'approved'", name,
+	).Scan(&id, &name); err != nil {
+		return "", "", false
+	}
+	return id, name, true
+}
+
+// QuiltICSFeed handles GET /api/v1/events.ics: every public event on the
+// quilt, as anyone signed out would list them.
+func QuiltICSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		events, err := discoveryFeedEvents(db, "")
+		if err != nil {
+			http.Error(w, "feed unavailable", http.StatusInternalServerError)
 			return
 		}
+		writeICS(w, r, cfg, cfg.Instance.Name, events)
+	}
+}
 
-		slug := r.PathValue("slug")
-		doc := rssDoc{
-			Version: "2.0",
-			Channel: rssChannel{
-				Title:       nodeName + " — events",
-				Link:        weblink.Absolute(cfg.Instance.Domain, weblink.PatchEvents(slug)),
-				Description: "Events from " + nodeName + " on " + cfg.Instance.Name,
-			},
+// QuiltRSSFeed handles GET /api/v1/events.rss: the same events as
+// QuiltICSFeed, for feed readers.
+func QuiltRSSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		events, err := discoveryFeedEvents(db, "")
+		if err != nil {
+			http.Error(w, "feed unavailable", http.StatusInternalServerError)
+			return
 		}
-		for _, e := range events {
-			desc := feedDescription(e)
-			if when, err := clock.Parse(e.StartsAt); err == nil {
-				stamp := when.UTC().Format("Monday, January 2 2006, 15:04 MST")
-				if desc == "" {
-					desc = stamp
-				} else {
-					desc = stamp + "\n\n" + desc
-				}
-			}
-			item := rssItem{
-				Title:       e.Title,
-				Link:        weblink.Absolute(cfg.Instance.Domain, weblink.Event(e.ID)),
-				GUID:        e.ID + "@" + cfg.Instance.Domain,
-				Description: desc,
-			}
-			if created, err := clock.Parse(e.CreatedAt); err == nil {
-				item.PubDate = created.UTC().Format(time.RFC1123Z)
-			}
-			doc.Channel.Items = append(doc.Channel.Items, item)
-		}
+		writeRSS(w, r, cfg, rssChannel{
+			Title:       "Events on " + cfg.Instance.Name,
+			Link:        weblink.Absolute(cfg.Instance.Domain, weblink.Events()),
+			Description: "Public events from every patch on " + cfg.Instance.Name,
+		}, events)
+	}
+}
 
-		w.Header().Set("Content-Type", "application/rss+xml; charset=utf-8")
-		w.Header().Set("ETag", etag)
-		w.Header().Set("Cache-Control", "public, max-age=300")
-		w.Write([]byte(xml.Header))
-		xml.NewEncoder(w).Encode(doc)
+// TagICSFeed handles GET /api/v1/tags/{name}/events.ics: the public events
+// of public patches wearing an approved tag.
+func TagICSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		tagID, tagName, ok := approvedTag(db, r.PathValue("name"))
+		if !ok {
+			http.Error(w, "not found", http.StatusNotFound)
+			return
+		}
+		events, err := discoveryFeedEvents(db, tagID)
+		if err != nil {
+			http.Error(w, "feed unavailable", http.StatusInternalServerError)
+			return
+		}
+		writeICS(w, r, cfg, cfg.Instance.Name+": "+tagName, events)
+	}
+}
+
+// TagRSSFeed handles GET /api/v1/tags/{name}/events.rss.
+func TagRSSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		tagID, tagName, ok := approvedTag(db, r.PathValue("name"))
+		if !ok {
+			http.Error(w, "not found", http.StatusNotFound)
+			return
+		}
+		events, err := discoveryFeedEvents(db, tagID)
+		if err != nil {
+			http.Error(w, "feed unavailable", http.StatusInternalServerError)
+			return
+		}
+		writeRSS(w, r, cfg, rssChannel{
+			Title:       tagName + " events on " + cfg.Instance.Name,
+			Link:        weblink.Absolute(cfg.Instance.Domain, weblink.Events()),
+			Description: "Public events from patches tagged " + tagName + " on " + cfg.Instance.Name,
+		}, events)
 	}
 }
 
