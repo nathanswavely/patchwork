@@ -28596,6 +28596,24 @@
       ]
     },
     {
+      "id": "de9ef972e7ec",
+      "text": "Write a reply...",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/CommentThread.svelte",
+          "line": 193,
+          "kind": "attr:placeholder",
+          "raw": "Write a reply...",
+          "quote": "\""
+        }
+      ]
+    },
+    {
       "id": "b3ebb3879f1b",
       "text": "Loading comments...",
       "words": 2,
@@ -28606,7 +28624,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 184,
+          "line": 206,
           "kind": "markup",
           "raw": "Loading comments...",
           "quote": null
@@ -28624,28 +28642,10 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 189,
+          "line": 211,
           "kind": "markup",
           "raw": "No comments yet.",
           "quote": null
-        }
-      ]
-    },
-    {
-      "id": "de9ef972e7ec",
-      "text": "Write a reply...",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/CommentThread.svelte",
-          "line": 274,
-          "kind": "attr:placeholder",
-          "raw": "Write a reply...",
-          "quote": "\""
         }
       ]
     },
@@ -28660,7 +28660,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 432,
+          "line": 450,
           "kind": "attr:placeholder",
           "raw": "Add a comment...",
           "quote": "\""
