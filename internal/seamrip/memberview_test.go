@@ -558,3 +558,109 @@ func TestMemberView_ProposalsFollowTheRecordSetting(t *testing.T) {
 		}
 	}
 }
+
+// Edit rights and who asked for a link are handshake bookkeeping
+// (docs/adr/2026-10-19-co-hosts-read-as-equals-and-the-owner-can-share-the-pen.md):
+// the API states them to the two sides of a link and nobody else, so a
+// member seamrip carries them only for an admin of either side. The admin
+// seamrip is a custody transfer and carries them whole.
+func TestMemberExport_LinkBookkeepingStaysWithItsSides(t *testing.T) {
+	db := testDB(t)
+	f := seedTwoRooms(t, db)
+
+	// A public event on Gallery Row, co-hosted by Binns Park with edit
+	// rights. The insider admins Gallery Row, the stranger admins Binns
+	// Park, the viewer is a member of Gallery Row only, the hidden person
+	// a member of both, and the outsider is in nothing.
+	shared := nextID()
+	mustExec(t, db,
+		`INSERT INTO events (id, node_id, created_by, title, description, location, starts_at, recurrence, visibility, created_at, updated_at)
+		 VALUES (?, ?, ?, 'Shared Show', '', 'Venue', '2026-01-01T00:00:00Z', '', 'public', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')`,
+		shared, f.pubOwn, f.insider)
+	link := nextID()
+	mustExec(t, db,
+		`INSERT INTO event_links (id, event_id, node_id, status, initiated_by, requested_by, can_edit, confirmed_at)
+		 VALUES (?, ?, ?, 'confirmed', 'owner', ?, 1, '2026-01-01T00:00:00Z')`,
+		link, shared, f.pubOther, f.insider)
+	outsider := nextID()
+	mustExec(t, db,
+		`INSERT INTO users (id, email, username, display_name, role, created_at, updated_at)
+		 VALUES (?, 'outside@example.com', 'outsider', 'Outsider', 'member', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')`,
+		outsider)
+
+	linkRow := func(t *testing.T, files map[string][]map[string]any) map[string]any {
+		t.Helper()
+		for _, item := range files["event_links.json"] {
+			if s, _ := item["id"].(string); s == link {
+				return item
+			}
+		}
+		t.Fatal("the link of a public event between two public patches did not travel")
+		return nil
+	}
+	canEdit := func(item map[string]any) int64 {
+		n, _ := item["can_edit"].(int64)
+		return n
+	}
+
+	for _, tc := range []struct {
+		name   string
+		viewer string
+		sees   bool
+	}{
+		{"an admin of the event's own patch", f.insider, true},
+		{"an admin of the linked patch", f.stranger, true},
+		{"a member of one side only", f.viewer, false},
+		{"a member of both sides who administers neither", f.hiddenPerson, false},
+		{"a person in neither patch", outsider, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			files := memberFiles(t, db, tc.viewer)
+			item := linkRow(t, files)
+			if tc.sees {
+				if canEdit(item) != 1 {
+					t.Errorf("can_edit = %v, want 1", item["can_edit"])
+				}
+				if s, _ := item["requested_by"].(string); s != f.insider {
+					t.Errorf("requested_by = %v, want the insider", item["requested_by"])
+				}
+				return
+			}
+			if canEdit(item) != 0 {
+				t.Errorf("can_edit = %v travelled to somebody who speaks for neither side", item["can_edit"])
+			}
+			if s, _ := item["requested_by"].(string); s != SentinelUserID {
+				t.Errorf("requested_by = %v travelled to somebody who speaks for neither side", item["requested_by"])
+			}
+
+			// Blanked, not broken: requested_by is NOT NULL, and the fork
+			// has to take the row.
+			dst := testDB(t)
+			if _, _, err := Import(dst,
+				func(file string) ([]map[string]any, error) { return files[file], nil },
+				nextID); err != nil {
+				t.Fatalf("import: %v", err)
+			}
+			if n := count(t, dst, `SELECT COUNT(*) FROM event_links WHERE can_edit = 0 AND requested_by = ?`, SentinelUserID); n != 1 {
+				t.Errorf("the fork has %d blanked links, want 1", n)
+			}
+		})
+	}
+
+	t.Run("the admin seamrip carries both whole", func(t *testing.T) {
+		files := map[string][]map[string]any{}
+		if err := Export(db, func(tab Table, items []map[string]any) error {
+			files[tab.File] = items
+			return nil
+		}); err != nil {
+			t.Fatalf("export: %v", err)
+		}
+		item := linkRow(t, files)
+		if canEdit(item) != 1 {
+			t.Errorf("admin export can_edit = %v, want 1", item["can_edit"])
+		}
+		if s, _ := item["requested_by"].(string); s != f.insider {
+			t.Errorf("admin export requested_by = %v, want the insider", item["requested_by"])
+		}
+	})
+}

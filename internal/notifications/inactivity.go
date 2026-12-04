@@ -2,6 +2,7 @@ package notifications
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"time"
 
@@ -59,6 +60,46 @@ import (
 // this reads that word as the plan means it: still around in this patch. To
 // lose a seat you must stop governing; to be handed one you must still be
 // here.
+//
+// # You cannot miss a meeting that never happened
+//
+// Absence used to be elapsed time: no vote, proposal or comment for
+// `inactivity_days`, and the warning went out. On a band that keeps its
+// calendar here and has never raised a proposal, that is every admin, every
+// 90 days, for ever, and at twice that the whole council is vacated for not
+// governing a patch that had nothing to govern. Absence is now counted from
+// the first proposal an admin let pass: one raised here after their last
+// governance act that they have not taken part in since. No proposal, no
+// clock (docs/adr/2026-10-19-you-cannot-miss-a-meeting-that-never-happened.md).
+
+// governanceActs is every act that counts as taking part in a patch's
+// governance, one row per act: who, where, when. The sweep measures an
+// admin's absence against it, and the search for an interim admin to ask
+// (presentCandidates) reads it as one part of presence.
+//
+// An election ballot is a vote and counts. Deciding a proposal on an
+// admin-decides patch (docs/adr/092) counts, because it is the act that
+// proposal was waiting for, and an admin who answers every member by deciding
+// would otherwise be absent from the occasions they answered. Standing as a
+// candidate does not: a candidacy row can be put there by somebody else
+// (docs/adr/107), so it is not evidence its subject was here.
+const governanceActs = `
+	SELECT v.user_id, p.node_id, v.created_at AS at FROM votes v
+	  JOIN proposals p ON p.id = v.proposal_id
+	UNION ALL
+	SELECT author_id, node_id, created_at FROM proposals
+	UNION ALL
+	SELECT c.author_id, p2.node_id, c.created_at
+	  FROM proposal_comments c JOIN proposals p2 ON p2.id = c.proposal_id
+	UNION ALL
+	SELECT b.voter_id, p3.node_id, b.created_at
+	  FROM election_ballots b JOIN proposals p3 ON p3.id = b.proposal_id
+	UNION ALL
+	SELECT applied_by, node_id, applied_at FROM proposals
+	  WHERE applied_by IS NOT NULL AND applied_at IS NOT NULL
+	UNION ALL
+	SELECT declined_by, node_id, updated_at FROM proposals
+	  WHERE declined_by IS NOT NULL`
 
 // governanceRules is the slice of a node's config this sweep needs.
 type governanceRules struct {
@@ -119,7 +160,9 @@ func sweepNode(n *Notifier, nodeID, slug, name string, rules governanceRules) {
 	// Last time each admin took part in governance. The succession plan names
 	// the three things that count — votes, proposals, discussions — so posting
 	// events or editing the patch is deliberately not participation here. It
-	// is a seat on the council that goes quiet, not an account.
+	// is a seat on the council that goes quiet, not an account. That date is
+	// not the absence itself: it is where the search for a missed occasion
+	// starts (firstMissedOccasion).
 	//
 	// Two floors, both read as a date this person was demonstrably present:
 	// `joined_at`, because someone who joined last week has not been absent
@@ -134,22 +177,15 @@ func sweepNode(n *Notifier, nodeID, slug, name string, rules governanceRules) {
 	// rather than nested as max(max(...), ...), because one of those two is
 	// an aggregate and the other is not and the reader should not have to
 	// work out which.
-	adminRows, err := db.Query(`
+	adminRows, err := db.Query(fmt.Sprintf(`
 		SELECT m.id, m.user_id,
 		       MAX(COALESCE(act.at, m.joined_at)) AS last_act,
 		       MAX(COALESCE(m.role_since, m.joined_at), m.joined_at) AS floor_at
 		FROM memberships m
-		LEFT JOIN (
-			SELECT v.user_id, p.node_id, v.created_at AS at FROM votes v
-			  JOIN proposals p ON p.id = v.proposal_id
-			UNION ALL
-			SELECT author_id, node_id, created_at FROM proposals
-			UNION ALL
-			SELECT c.author_id, p2.node_id, c.created_at
-			  FROM proposal_comments c JOIN proposals p2 ON p2.id = c.proposal_id
+		LEFT JOIN (%s
 		) act ON act.user_id = m.user_id AND act.node_id = m.node_id
 		WHERE m.node_id = ? AND m.role = 'admin' AND m.status = 'active'
-		GROUP BY m.id, m.user_id`, nodeID)
+		GROUP BY m.id, m.user_id`, governanceActs), nodeID)
 	if err != nil {
 		log.Printf("inactivity: %s: %v", slug, err)
 		return
@@ -183,20 +219,21 @@ func sweepNode(n *Notifier, nodeID, slug, name string, rules governanceRules) {
 
 	var vacatedUsers []string
 	for _, a := range admins {
+		missed, found := firstMissedOccasion(db, nodeID, a.userID, a.lastAt)
 		switch {
-		case a.lastAt < vacateBefore:
-			if vacateSeat(n, nodeID, slug, name, a.memID, a.userID) {
+		case found && missed.at < vacateBefore:
+			if vacateSeat(n, nodeID, slug, name, a.memID, a.userID, rules.electsHere()) {
 				vacatedUsers = append(vacatedUsers, a.userID)
 			}
-		case a.lastAt < warnBefore:
-			warnInactive(n, nodeID, slug, name, a.memID, a.userID, rules.InactivityDays)
+		case found && missed.at < warnBefore:
+			warnInactive(n, nodeID, slug, name, a.memID, a.userID, rules.InactivityDays, missed)
 		default:
-			// Back in the room, or newly seated: clear both notices so a
-			// future absence starts its own cycle rather than being silently
-			// skipped. A person promoted since the last pass lands here,
-			// because their `role_since` is today — which is also how the
-			// record of "they were told their seat went" is cleared when the
-			// seat comes back.
+			// Back in the room, newly seated, or nothing here to govern:
+			// clear both notices so a future absence starts its own cycle
+			// rather than being silently skipped. A person promoted since the
+			// last pass lands here, because their `role_since` is today —
+			// which is also how the record of "they were told their seat
+			// went" is cleared when the seat comes back.
 			forgetTold(db, "membership", a.memID, "inactivity_warning")
 			forgetTold(db, "membership", a.memID, "inactivity_vacated")
 		}
@@ -212,21 +249,77 @@ func sweepNode(n *Notifier, nodeID, slug, name string, rules governanceRules) {
 	}
 }
 
-// warnInactive tells someone their seat is at risk, once per absence.
-func warnInactive(n *Notifier, nodeID, slug, name, memID, userID string, days int) {
+// occasion is a proposal an admin let pass: the thing their absence is
+// counted from, and the thing the warning names.
+type occasion struct{ id, title, at string }
+
+// firstMissedOccasion is the earliest proposal raised here after `since` —
+// the later of an admin's last governance act and the floors that say they
+// were present — and whether there is one.
+//
+// After, strictly, and that does three jobs. The admin's own proposal is an
+// act, so it is never an occasion they missed. A proposal raised before they
+// joined or took the seat is not one either: they could not have answered it,
+// and counting it would put a newcomer on a clock from the day they arrived,
+// which is the fault migration 072 fixed. And any act at all moves `since`
+// past every occasion before it, so taking part in one proposal answers for
+// the ones it was raised alongside. A proposal already open when somebody
+// took the seat starts no clock; the next one does.
+//
+// A withdrawn proposal is no occasion. Its author took it back, and a
+// proposal raised by mistake and pulled a minute later must not start a
+// clock that runs for months.
+//
+// Nor is a proposal about the admin themselves (`target_user_id`): a removal
+// that names them, say. Its subject is recused from the vote, so the vote can
+// close without them, early once everybody else has answered the same way
+// (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md).
+// Counting it would vacate an admin the community had just voted to keep,
+// for not answering a question that was not theirs to answer.
+func firstMissedOccasion(db *database.DB, nodeID, userID, since string) (occasion, bool) {
+	var o occasion
+	err := db.QueryRow(`SELECT id, title, created_at FROM proposals
+	                    WHERE node_id = ? AND created_at > ? AND state != 'withdrawn'
+	                      AND COALESCE(target_user_id, '') != ?
+	                    ORDER BY created_at ASC LIMIT 1`, nodeID, since, userID).Scan(&o.id, &o.title, &o.at)
+	if err != nil {
+		return occasion{}, false
+	}
+	return o, true
+}
+
+// warnInactive reminds someone their admin role is at risk, once per absence,
+// and names the proposal the absence is counted from.
+//
+// The admin role, not a seat, and a reminder, not a warning: this runs on
+// maintainer and meritocratic patches, which have no seats, and the words are
+// the shipped templates' ("is reminded", "their admin role ends, and they stay
+// on as a member"). The notification type keeps its old name; a type is a
+// stored key, not copy.
+func warnInactive(n *Notifier, nodeID, slug, name, memID, userID string, days int, missed occasion) {
 	if !tellOnce(n.DB, "membership", memID, "inactivity_warning") {
 		return
 	}
+	// The day, not "twice that long". A reader who has to multiply before
+	// they know when they lose a seat is a reader who will not, and this
+	// notice is the only warning there is (F-115). Both numbers are counted
+	// from the proposal, because that is where the clock started; a rule
+	// switched on over an old proposal can find it well past the warning
+	// day, so the remainder is worked out rather than assumed to be `days`.
+	age := days
+	if t, err := clock.Parse(missed.at); err == nil {
+		age = int(time.Since(t).Hours() / 24)
+	}
+	left := days*2 - age
+	if left < 1 {
+		left = 1
+	}
 	n.Notify(Event{
 		Type: GovernanceInactivityWarning, NodeID: nodeID, NodeSlug: slug, NodeName: name,
-		TargetID: userID,
-		Title:    "Your admin seat in " + name + " is inactive",
-		// The day, not "twice that long". A reader who has to multiply
-		// before they know when they lose a seat is a reader who will not,
-		// and this notice is the only warning there is. The council page
-		// states the same two numbers off the same rule (F-115).
-		Body:     "You have not taken part in governance here for " + itoaDays(days) + ". Vote, propose, or comment to keep the seat; otherwise it is declared vacant at " + itoaDays(days*2) + ".",
-		Link:     weblink.PatchGovernance(slug),
+		TargetID: userID, EntityID: missed.id,
+		Title: "A reminder about your admin role in " + name,
+		Body:  "You have not voted, proposed, or commented here since this proposal was raised " + itoaDays(age) + " ago: " + missed.title + ". Take part in governance here to keep your admin role. Otherwise it ends in " + itoaDays(left) + ", and you stay on as a member.",
+		Link:  weblink.Proposal(slug, missed.id),
 	})
 }
 
@@ -243,7 +336,10 @@ func warnInactive(n *Notifier, nodeID, slug, name, memID, userID string, days in
 // two numbers for one council, which is the state docs/adr/100 exists to end.
 // The chair itself stays: a seat outlives its holder (docs/adr/051), and what
 // refills it is the patch's own mechanic, never this sweep.
-func vacateSeat(n *Notifier, nodeID, slug, name, memID, userID string) bool {
+//
+// `elected` says whether the patch elects its council, the one place the
+// person held a seat as well as the role, so the notice may say it is open.
+func vacateSeat(n *Notifier, nodeID, slug, name, memID, userID string, elected bool) bool {
 	db := n.DB
 	res, err := db.Exec(`UPDATE memberships SET role = 'member' WHERE id = ? AND role = 'admin' AND status = 'active'`, memID)
 	if err != nil {
@@ -262,11 +358,15 @@ func vacateSeat(n *Notifier, nodeID, slug, name, memID, userID string) bool {
 	// row; the guard is here so that no future change to the measurement can
 	// turn this notice into the 1,347 the simulation sent.
 	if tellOnce(db, "membership", memID, "inactivity_vacated") {
+		body := "It ended for inactivity. You stay on as a member and can take part again at any time."
+		if elected {
+			body = "It ended for inactivity, and your seat on the council is open. You stay on as a member and can take part again at any time."
+		}
 		n.Notify(Event{
 			Type: MembershipRoleChanged, NodeID: nodeID, NodeSlug: slug, NodeName: name,
 			TargetID: userID,
-			Title:    "Your admin seat in " + name + " was declared vacant",
-			Body:     "The seat was vacant for inactivity. You are still a member and can take part again at any time.",
+			Title:    "Your admin role in " + name + " has ended",
+			Body:     body,
 			Link:     weblink.PatchGovernance(slug),
 		})
 	}
@@ -320,7 +420,7 @@ func fillEmptyCouncil(n *Notifier, nodeID, slug, name string, rules governanceRu
 		announceCouncilEmpty(n, nodeID, slug, name,
 			"This patch records its leadership decisions elsewhere, so Patchwork has appointed nobody. When the community decides who runs it, an admin records that decision here.")
 		raiseSuccessionNeeded(n, nodeID, slug, name,
-			"Its seats were vacated for inactivity, and this patch decides its leadership elsewhere, so Patchwork appointed nobody.")
+			"Every admin's role ended for inactivity, and this patch decides its leadership elsewhere, so Patchwork appointed nobody.")
 		return
 	}
 
@@ -359,9 +459,9 @@ func fillEmptyCouncil(n *Notifier, nodeID, slug, name string, rules governanceRu
 		// a nomination is raised by an admin. With none left there is nobody
 		// to raise one, so this is the model that genuinely needs a hand.
 		announceCouncilEmpty(n, nodeID, slug, name,
-			"Its admin seats were vacated for inactivity, so this patch has no admins. Here a new admin is nominated by an admin and ratified by the members, so an instance admin has been told.")
+			"Every admin's role ended for inactivity, so this patch has no admins. Here a new admin is nominated by an admin and ratified by the members, so an instance admin has been told.")
 		raiseSuccessionNeeded(n, nodeID, slug, name,
-			"Its admin seats were vacated for inactivity. Here admins are nominated by an admin and ratified by the members, so with none left nobody can start one.")
+			"Every admin's role ended for inactivity. Here admins are nominated by an admin and ratified by the members, so with none left nobody can start one.")
 
 	default:
 		// `maintainer`, and any patch whose config names no model. One person
@@ -455,7 +555,7 @@ func promoteSuccessor(n *Notifier, nodeID, slug, name string, justVacated []stri
 		Type: MembershipRoleChanged, NodeID: nodeID, NodeSlug: slug, NodeName: name,
 		TargetID: successorID,
 		Title:    "You now run " + name,
-		Body:     "Its admin seat was vacated for inactivity, and you were named as the successor. You can hand the patch on, or step down, from Settings.",
+		Body:     "Its last admin's role ended for inactivity, and you were named as the successor. You can hand the patch on, or step down, from Settings.",
 		Link:     weblink.Patch(slug),
 	})
 	log.Printf("succession: %s passed to its designated successor", slug)
@@ -470,14 +570,14 @@ func runSuccessionPolicy(n *Notifier, nodeID, slug, name string, rules governanc
 		// The one policy Patchwork cannot carry out itself: a person with
 		// site-wide responsibility has to decide who runs this patch.
 		announceCouncilEmpty(n, nodeID, slug, name,
-			"Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy asks an instance admin to step in, and one has been told.")
+			"Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks an instance admin to step in, and one has been told.")
 		raiseSuccessionNeeded(n, nodeID, slug, name,
-			"Its last admin seat was vacated for inactivity, and its succession policy asks an instance admin to step in.")
+			"Every admin's role ended for inactivity, and its succession policy asks an instance admin to step in.")
 	case "freeze":
 		// The patch chose to stop rather than be reassigned. Nothing to do
 		// about the role, but the members are owed the sentence.
 		announceCouncilEmpty(n, nodeID, slug, name,
-			"Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy is to stop rather than hand the patch to somebody else, so nobody has been appointed.")
+			"Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy is to stop rather than hand the patch to somebody else, so nobody has been appointed.")
 		log.Printf("succession: %s has no admins and its policy is freeze", slug)
 	default:
 		// "longest_tenure" and anything unrecognised: the shipped succession
@@ -488,13 +588,13 @@ func runSuccessionPolicy(n *Notifier, nodeID, slug, name string, rules governanc
 		// so, without being told who was asked.
 		if offerInterim(n, nodeID, slug, name, rules.InactivityDays, interimSeats, skipSet(justVacated)) > 0 {
 			announceCouncilEmpty(n, nodeID, slug, name,
-				"Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and they have been asked.")
+				"Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and they have been asked.")
 			return
 		}
 		announceCouncilEmpty(n, nodeID, slug, name,
-			"Its admin seat was vacated for inactivity, so this patch has no admins. Its succession policy hands the patch to its longest-standing active members, and nobody here has taken part recently enough to be one. An instance admin has been told.")
+			"Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and nobody here has taken part recently enough to be asked. An instance admin has been told.")
 		raiseSuccessionNeeded(n, nodeID, slug, name,
-			"Its last admin seat was vacated for inactivity, and nobody in the patch has taken part recently enough to be made an interim admin.")
+			"Every admin's role ended for inactivity, and nobody in the patch has taken part recently enough to be asked to step in.")
 	}
 }
 

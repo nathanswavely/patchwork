@@ -21,6 +21,9 @@ func emptiedPatch(t *testing.T, db *database.DB, n *Notifier, slug string, ages 
 	gone := seedPerson(t, db, slug+"-gone")
 	seedSeat(t, db, gone, nodeID, "admin", 500)
 	seedProposalBy(t, db, nodeID, gone, 200)
+	// The proposal the admin let pass: absence is counted from it
+	// (docs/adr/2026-10-19-you-cannot-miss-a-meeting-that-never-happened.md).
+	seedOccasion(t, db, nodeID, 199)
 	var users []string
 	for i, age := range ages {
 		uid := seedPerson(t, db, slug+"-m"+itoa(i))
@@ -208,6 +211,10 @@ func TestInterim_NoClockAnswers(t *testing.T) {
 // lose the seats on the same clock anybody would, the patch is told once per
 // emptying, and nobody is pulled round in a loop: the property the quiet year
 // was written to hold, on the path where somebody answers.
+//
+// The clock needs something to count from. With nothing raised after the
+// interims took their seats, they keep them (TestSweep_QuietInterimsKeepTheirSeats);
+// here a proposal comes up the day they say yes and nobody answers it.
 func TestSweep_AQuietYearWhereThePresentSayYes(t *testing.T) {
 	db := sweepDB(t)
 	n := NewNotifier(db)
@@ -217,6 +224,8 @@ func TestSweep_AQuietYearWhereThePresentSayYes(t *testing.T) {
 			t.Fatalf("accept: %v", err)
 		}
 	}
+	advanceDays(t, db, 1)
+	seedOccasion(t, db, nodeID, 0)
 	// A year with nobody acting from here on.
 	for day := 0; day < 320; day++ {
 		advanceDays(t, db, 1)
@@ -244,5 +253,33 @@ func TestSweep_AQuietYearWhereThePresentSayYes(t *testing.T) {
 	_ = db.QueryRow(`SELECT COUNT(*) AS c FROM notifications GROUP BY user_id, title, body ORDER BY c DESC LIMIT 1`).Scan(&worst)
 	if worst > 1 {
 		t.Errorf("somebody was told the same thing %d times", worst)
+	}
+}
+
+// A quiet patch keeps its interims. They were seated after the only proposal
+// there was, nothing came up after, so there is nothing they could have let
+// pass: the role moves a bounded number of times and then stops moving
+// (docs/adr/2026-10-19-you-cannot-miss-a-meeting-that-never-happened.md).
+func TestSweep_QuietInterimsKeepTheirSeats(t *testing.T) {
+	db := sweepDB(t)
+	n := NewNotifier(db)
+	nodeID, u := emptiedPatch(t, db, n, "keep-seats", 400, 120)
+	for _, id := range u {
+		if err := AnswerInterimOffer(n, nodeID, id, true, ""); err != nil {
+			t.Fatalf("accept: %v", err)
+		}
+	}
+	for day := 0; day < 320; day++ {
+		advanceDays(t, db, 1)
+		SweepInactiveAdmins(n)
+	}
+	if got := adminsOf(t, db, nodeID); got != 2 {
+		t.Errorf("both interims keep their seats with nothing raised, got %d admins", got)
+	}
+	if got := countRows(t, db, `SELECT COUNT(*) FROM audit_log WHERE action = 'membership.seat_vacated'`); got != 1 {
+		t.Errorf("only the founder's seat is vacated, got %d", got)
+	}
+	if got := countRows(t, db, `SELECT COUNT(*) FROM notifications WHERE type = ?`, string(GovernanceInactivityWarning)); got != 0 {
+		t.Errorf("an interim with nothing to answer is never warned, got %d warnings", got)
 	}
 }

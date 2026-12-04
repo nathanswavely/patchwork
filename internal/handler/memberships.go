@@ -680,7 +680,9 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 				JOIN contact_items ci ON ci.id = s.item_id
 				JOIN memberships om ON om.user_id = ci.user_id AND om.node_id = s.node_id
 					AND om.status = 'active' AND om.role IN ('member','admin')
-				WHERE s.node_id = ?)`, nodeID).Scan(&anyContact)
+				WHERE s.node_id = ?
+				  AND NOT EXISTS (SELECT 1 FROM blocked_people b
+				                   WHERE b.blocker_id = ci.user_id AND b.blocked_id = ?))`, nodeID, user.ID).Scan(&anyContact)
 		}
 
 		cols := "m.id, m.user_id, m.node_id, m.role, m.status, m.joined_at, u.username, u.display_name, u.avatar_url"
@@ -806,7 +808,7 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			for _, m := range members {
 				ids = append(ids, m.UserID)
 			}
-			byUser := sharedContactItemsForNode(db, nodeID, ids)
+			byUser := sharedContactItemsForNode(db, nodeID, user.ID, ids)
 			for i := range members {
 				if items := byUser[members[i].UserID]; len(items) > 0 {
 					members[i].Contact = items
@@ -1080,6 +1082,10 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"insufficient permissions"}`, http.StatusForbidden)
 			return
 		}
+		// Asked now, before anything below can make the caller an admin of
+		// this patch: restoring an empty council may seat the instance admin
+		// themselves, and the record should say who let them in.
+		without := actingWithoutRole(db, user, nodeID)
 
 		// Look up the target membership.
 		var memID, currentRole, currentStatus string
@@ -1129,7 +1135,7 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 					return
 				}
 				auth.LogAuditEventJSON(db, user.ID, "membership.approve", "membership", memID,
-					map[string]any{"target_user_id": targetUserID}, clientIP(r))
+					reachDetail(map[string]any{"target_user_id": targetUserID}, without), clientIP(r))
 				// Answered, so no admin's bell should go on asking (F-045).
 				notifications.ClearMembershipRequest(db, memID)
 
@@ -1235,7 +1241,7 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 						return
 					}
 					auth.LogAuditEventJSON(db, user.ID, "membership.reject", "membership", memID,
-						map[string]any{"target_user_id": targetUserID}, clientIP(r))
+						reachDetail(map[string]any{"target_user_id": targetUserID}, without), clientIP(r))
 					notifications.ClearMembershipRequest(db, memID)
 				} else if currentStatus == "banned" {
 					// Lifting a ban is the safe direction, so it stays an
@@ -1254,7 +1260,7 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 						return
 					}
 					auth.LogAuditEventJSON(db, user.ID, "membership.reinstate", "membership", memID,
-						map[string]any{"target_user_id": targetUserID}, clientIP(r))
+						reachDetail(map[string]any{"target_user_id": targetUserID}, without), clientIP(r))
 
 					var reinstateSlug, reinstateName string
 					db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&reinstateSlug, &reinstateName)
@@ -1428,7 +1434,7 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 				if seatID := vacantSeat(db, nodeID); seatID != "" {
 					db.Exec("UPDATE seats SET holder_id = ? WHERE id = ?", targetUserID, seatID)
 					auth.LogAuditEventJSON(db, user.ID, "seat.filled", "seat", seatID,
-						map[string]any{"node_id": nodeID, "holder_id": targetUserID, "reason": "council_empty"}, clientIP(r))
+						reachDetail(map[string]any{"node_id": nodeID, "holder_id": targetUserID, "reason": "council_empty"}, without), clientIP(r))
 				}
 			}
 
@@ -1441,7 +1447,7 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 				roleChangePayload["reason"] = "council_empty"
 			}
 			auth.LogAuditEventJSON(db, user.ID, "membership.role_change", "membership", memID,
-				roleChangePayload, clientIP(r))
+				reachDetail(roleChangePayload, without), clientIP(r))
 			notifyRoleChanged(db, nodeID, slug, user, targetUserID, currentRole, newRole, restoringEmptyCouncil)
 		}
 

@@ -121,7 +121,7 @@
 
   <h3 class="queue-heading">Reports</h3>
   <p class="lt-muted subtitle">
-    Reports about notices and replies come to this patch's admins. Three things can be done with one: dismiss it, remove what was reported, or switch replies off on the notice.
+    Reports about notices, replies and comments under proposals come to this patch's admins. You can dismiss one, remove what was reported, or, for a notice, switch its replies off.
   </p>
 
   <div class="lt-tabs tabs" role="tablist" aria-label="Reports" use:ltTabs={{ onSelect: (t) => { tab = t.dataset.value; } }}>
@@ -140,12 +140,17 @@
         <li class="report-row">
           <div class="report-head">
             <span class="lt-tag">{r.entity_type}</span>
+            {#if r.entity_type === 'comment'}<span class="lt-muted">under a proposal</span>{/if}
             <span class="lt-muted">{formatDate(r.created_at)}</span>
-            <span class="lt-muted">reported by {r.reporter_name}</span>
+            {#if !r.about_you}<span class="lt-muted">reported by {r.reporter_name}</span>{/if}
           </div>
           <p class="report-target">
             {#if r.gone}
               <span class="lt-muted">Already taken down.</span>
+            {:else if r.entity_type === 'comment'}
+              <a href="/patches/{slug}/governance/{r.proposal_id}" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/${r.proposal_id}`); }}>
+                {r.target}
+              </a>
             {:else}
               <a href="/patches/{slug}/noticeboard/{r.notice_id}" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/noticeboard/${r.notice_id}`); }}>
                 {r.target}
@@ -155,7 +160,11 @@
           <p class="report-reason">{reportReasonLabel(r.reason)}</p>
           {#if r.details}<p class="lt-muted report-details">{r.details}</p>{/if}
 
-          {#if tab === 'pending'}
+          {#if tab === 'pending' && r.about_you}
+            <!-- A report about this admin's own comment is not theirs to
+                 answer (decision 7 of the comment-report ADR). -->
+            <p class="lt-muted report-details">This is about your comment. Another admin answers it, or the instance admins if nobody does within a day.</p>
+          {:else if tab === 'pending'}
             {#if resolvingId === r.id}
               <div class="resolve-form">
                 <label class="lt-label">
@@ -164,7 +173,9 @@
                     <option value="dismiss">Dismiss, leave it up</option>
                     {#if !r.gone}
                       <option value="remove">Remove the {r.entity_type}</option>
-                      <option value="close_replies">Switch replies off on the notice</option>
+                      {#if r.entity_type !== 'comment'}
+                        <option value="close_replies">Switch replies off on the notice</option>
+                      {/if}
                       {#if r.entity_type === 'notice'}
                         <option value="label">Apply the Made with AI label</option>
                       {/if}

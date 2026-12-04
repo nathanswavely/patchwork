@@ -112,6 +112,10 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// The Label (docs/adr/023) — public read: its most important reader
 	// has no account yet. Steward self-listing is the person's own switch.
 	t.handleFunc("GET /api/v1/label", handler.GetLabel(d.db, d.cfg))
+	// A message to the people who run this quilt (docs/adr/2026-12-02-the-label-takes-a-message.md).
+	// Open to anyone, signed in or not, with a limiter of its own; a signed-in
+	// caller's account is read, never required.
+	t.handleFunc("POST /api/v1/label/message", middleware.LabelMessageRateLimit(middleware.AuthOptional(d.db, handler.PostLabelMessage(d.db))))
 
 	// Legal documents (docs/adr/028) — public read, defaults ship in the
 	// binary so this never 404s on a fresh deployment.
@@ -305,6 +309,10 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("PATCH /api/v1/users/me/contact-items/{id}", middleware.AuthRequired(d.db, handler.UpdateMyContactItem(d.db)))
 	t.handleFunc("DELETE /api/v1/users/me/contact-items/{id}", middleware.AuthRequired(d.db, handler.DeleteMyContactItem(d.db)))
 	t.handleFunc("DELETE /api/v1/users/me/contact-items/{id}/shares", middleware.AuthRequired(d.db, handler.UnshareMyContactItemEverywhere(d.db)))
+	// Blocking a person (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md).
+	t.handleFunc("GET /api/v1/users/me/blocked", middleware.AuthRequired(d.db, handler.ListMyBlockedPeople(d.db)))
+	t.handleFunc("PUT /api/v1/users/me/blocked/{userId}", middleware.AuthRequired(d.db, handler.BlockPerson(d.db)))
+	t.handleFunc("DELETE /api/v1/users/me/blocked/{userId}", middleware.AuthRequired(d.db, handler.UnblockPerson(d.db)))
 	t.handleFunc("GET /api/v1/nodes/{slug}/contact-shares", middleware.AuthRequired(d.db, handler.GetMyContactSharesForNode(d.db)))
 	t.handleFunc("PUT /api/v1/nodes/{slug}/contact-shares", middleware.AuthRequired(d.db, handler.PutMyContactSharesForNode(d.db)))
 
@@ -417,6 +425,7 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("POST /api/v1/events/{id}/links", middleware.AuthRequired(d.db, handler.CreateEventLink(d.db, d.cfg)))
 	t.handleFunc("POST /api/v1/events/{id}/links/{nodeId}/confirm", middleware.AuthRequired(d.db, handler.ConfirmEventLink(d.db)))
 	t.handleFunc("DELETE /api/v1/events/{id}/links/{nodeId}", middleware.AuthRequired(d.db, handler.RemoveEventLink(d.db)))
+	t.handleFunc("PATCH /api/v1/events/{id}/links/{nodeId}", middleware.AuthRequired(d.db, handler.SetEventLinkEditRights(d.db)))
 	t.handleFunc("DELETE /api/v1/events/{id}/mentions/{mentionId}", middleware.AuthRequired(d.db, handler.RemoveEventMention(d.db)))
 	t.handleFunc("GET /api/v1/nodes/{slug}/event-submissions", middleware.AuthRequired(d.db, handler.ListNodeEventSubmissions(d.db)))
 
@@ -538,6 +547,8 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("PUT /api/v1/admin/ai-page", middleware.AdminRequired(d.db, handler.AdminUpdateAIStewards(d.db)))
 	t.handleFunc("DELETE /api/v1/admin/ai-page", middleware.AdminRequired(d.db, handler.AdminResetAIStewards(d.db)))
 	t.handleFunc("GET /api/v1/admin/label", middleware.AdminRequired(d.db, handler.AdminGetLabel(d.db)))
+	t.handleFunc("GET /api/v1/admin/label/messages", middleware.AdminRequired(d.db, handler.AdminListLabelMessages(d.db)))
+	t.handleFunc("PATCH /api/v1/admin/label/messages/{id}", middleware.AdminRequired(d.db, handler.AdminAnswerLabelMessage(d.db)))
 	t.handleFunc("PATCH /api/v1/admin/label", middleware.AdminRequired(d.db, handler.AdminUpdateLabel(d.db)))
 	t.handleFunc("PUT /api/v1/admin/label/costs", middleware.AdminRequired(d.db, handler.AdminPutLabelCosts(d.db)))
 	t.handleFunc("POST /api/v1/admin/label/stewards", middleware.AdminRequired(d.db, handler.AdminAddLabelSteward(d.db)))
