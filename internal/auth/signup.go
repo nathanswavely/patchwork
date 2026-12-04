@@ -165,7 +165,7 @@ func CompleteSignup(db *database.DB, rawToken, rawUsername, displayName, bootstr
 
 	apID := ap.UserAPID(ap.GetDomain(), userID)
 	_, err = tx.Exec(
-		`INSERT INTO users (id, email, username, display_name, role, created_at, updated_at, ap_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+		`INSERT INTO users (id, email, username, display_name, role, created_at, updated_at, ap_id, start_on_my_quilt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`,
 		userID, email, username, displayName, role, now, now, apID,
 	)
 	if err != nil {
