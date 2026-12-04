@@ -12685,7 +12685,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 631,
+          "line": 632,
           "kind": "go-error-body",
           "raw": "mention not found",
           "quote": null
@@ -12703,7 +12703,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 635,
+          "line": 636,
           "kind": "go-error-body",
           "raw": "only this patch's admins can remove a mention",
           "quote": null
@@ -33205,7 +33205,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 257,
+          "line": 363,
           "kind": "markup",
           "raw": "From",
           "quote": null
@@ -34126,7 +34126,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 231,
+          "line": 337,
           "kind": "markup",
           "raw": "Events",
           "quote": null
@@ -34158,7 +34158,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 339,
+          "line": 445,
           "kind": "markup",
           "raw": "Community-submitted",
           "quote": null
@@ -36197,7 +36197,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 299,
+          "line": 405,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -60832,21 +60832,21 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 45,
+          "line": 113,
           "kind": "js-string",
           "raw": "Any date",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 57,
+          "line": 125,
           "kind": "js-string",
           "raw": "Any date",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 213,
+          "line": 319,
           "kind": "js-string",
           "raw": "Any date",
           "quote": "'"
@@ -60864,14 +60864,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 48,
+          "line": 116,
           "kind": "js-string",
           "raw": "This weekend",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 216,
+          "line": 322,
           "kind": "js-string",
           "raw": "This weekend",
           "quote": "'"
@@ -60889,14 +60889,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 49,
+          "line": 117,
           "kind": "js-string",
           "raw": "This week",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 217,
+          "line": 323,
           "kind": "js-string",
           "raw": "This week",
           "quote": "'"
@@ -60914,14 +60914,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 50,
+          "line": 118,
           "kind": "js-string",
           "raw": "Next week",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 218,
+          "line": 324,
           "kind": "js-string",
           "raw": "Next week",
           "quote": "'"
@@ -60939,14 +60939,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 51,
+          "line": 119,
           "kind": "js-string",
           "raw": "This month",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 219,
+          "line": 325,
           "kind": "js-string",
           "raw": "This month",
           "quote": "'"
@@ -60971,7 +60971,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 55,
+          "line": 123,
           "kind": "js-string",
           "raw": "Custom range",
           "quote": "'"
@@ -60989,7 +60989,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 213,
+          "line": 319,
           "kind": "js-string",
           "raw": "any",
           "quote": "'",
@@ -61008,7 +61008,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 214,
+          "line": 320,
           "kind": "js-string",
           "raw": "today",
           "quote": "'",
@@ -61027,7 +61027,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 214,
+          "line": 320,
           "kind": "js-string",
           "raw": "Today",
           "quote": "'",
@@ -61046,7 +61046,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 215,
+          "line": 321,
           "kind": "js-string",
           "raw": "tomorrow",
           "quote": "'",
@@ -61065,7 +61065,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 215,
+          "line": 321,
           "kind": "js-string",
           "raw": "Tomorrow",
           "quote": "'",
@@ -61084,7 +61084,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 216,
+          "line": 322,
           "kind": "js-string",
           "raw": "weekend",
           "quote": "'",
@@ -61103,7 +61103,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 217,
+          "line": 323,
           "kind": "js-string",
           "raw": "week",
           "quote": "'",
@@ -61122,7 +61122,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 218,
+          "line": 324,
           "kind": "js-string",
           "raw": "nextweek",
           "quote": "'",
@@ -61141,7 +61141,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 219,
+          "line": 325,
           "kind": "js-string",
           "raw": "month",
           "quote": "'",
@@ -61160,14 +61160,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 253,
+          "line": 359,
           "kind": "markup",
           "raw": "Custom date range",
           "quote": null
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 276,
+          "line": 382,
           "kind": "markup",
           "raw": "Custom date range",
           "quote": null
@@ -61185,7 +61185,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 264,
+          "line": 370,
           "kind": "markup",
           "raw": "Apply",
           "quote": null
@@ -61203,7 +61203,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 289,
+          "line": 395,
           "kind": "markup",
           "raw": "Loading events...",
           "quote": null
@@ -61228,7 +61228,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 297,
+          "line": 403,
           "kind": "markup",
           "raw": "No events match your filter{datePreset !== 'any' ? ' for this date range' : ''}.",
           "quote": null
@@ -61246,7 +61246,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 301,
+          "line": 407,
           "kind": "markup",
           "raw": "No upcoming events{datePreset !== 'any' ? ' for this date range' : ''}.",
           "quote": null
@@ -61264,7 +61264,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 349,
+          "line": 455,
           "kind": "markup",
           "raw": "Load more events",
           "quote": null
