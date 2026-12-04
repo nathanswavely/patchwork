@@ -121,6 +121,6 @@ describe('F-034: a signed-out visitor learns joining is a request', () => {
 
 describe('F-037: the creation tile says it was picked at random', () => {
   it('names the random starting point', () => {
-    expect(source('pages/PatchForm.svelte')).toMatch(/The one shown is a random\s+starting point\./);
+    expect(source('pages/PatchForm.svelte')).toMatch(/The preset shown was picked at random\./);
   });
 });

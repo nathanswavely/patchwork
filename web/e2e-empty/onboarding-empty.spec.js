@@ -97,6 +97,11 @@ test('empty instance steers the first user to create a patch', async ({ page }) 
   await expect(page).toHaveURL(/\/patches\/new/);
 
   await page.getByLabel('Name').fill('First Patch');
+  // The form runs over four steps (docs/adr/2026-12-04-a-patch-is-made-in-
+  // four-steps.md); who can join is on the last.
+  const next = page.getByRole('button', { name: 'Next', exact: true });
+  for (let i = 0; i < 3; i++) await next.click();
+  await expect(page).toHaveURL(/\/patches\/new\?step=4$/);
   // Who can join is asked and required (docs/adr/098): the API defaults an
   // omitted policy to open, and two simulated founders' patches were public
   // for half an hour before they found the switch.
