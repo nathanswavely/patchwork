@@ -38579,7 +38579,7 @@
       "text": "Paste the calendar address into your calendar app to follow public events from patches tagged {tag}.",
       "words": 15,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -38597,7 +38597,7 @@
       "text": "Paste the calendar address into your calendar app to follow every public event on {getInstanceName()}.",
       "words": 14,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
