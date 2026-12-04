@@ -133,7 +133,7 @@
     // can happen to a patch's governance reached no member-facing page.
     if (e.kind === 'seat') {
       if (e.outcome === 'vacated_inactivity') {
-        return 'Their seat was vacated: they had taken no part in governance here for the patch’s inactivity period.';
+        return 'Their admin role ended: they had taken no part in governance here for the patch’s inactivity period.';
       }
       if (e.outcome === 'vacated') return 'Their seat was vacated.';
       if (e.outcome === 'stepped_in') {

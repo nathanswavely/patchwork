@@ -127,9 +127,9 @@ const (
 	// the rules is the members' business, and on an admin-less patch they are
 	// the only people who can start putting it back.
 	GovernanceFollowerChartersClosed NotificationType = "governance.follower_charters_closed"
-	// GovernanceInactivityWarning tells an admin their seat is at risk before
-	// it goes, which is the whole point of the warning: the shipped succession
-	// plan gives them the gap between day 30 and day 60 to answer.
+	// GovernanceInactivityWarning reminds an admin their admin role is at risk
+	// before it ends, which is the whole point of the reminder: the shipped
+	// succession plan gives them the gap between day 30 and day 60 to answer.
 	GovernanceInactivityWarning NotificationType = "governance.inactivity_warning"
 	// GovernanceSeatUnavailable reaches an elected patch's admins when a
 	// ratified nomination could not be seated — the members approved
@@ -353,7 +353,7 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	// charters, it happened without anybody asking, and an admin who disagrees
 	// should hear rather than find out.
 	GovernanceFollowerChartersClosed: {CategoryGovernance, "Followers can no longer read members-only charters", AudienceAllMembers, PriorityHigh},
-	GovernanceInactivityWarning:      {CategoryGovernance, "Your admin seat is inactive", AudienceSpecificUser, PriorityHigh},
+	GovernanceInactivityWarning:      {CategoryGovernance, "A reminder about your admin role", AudienceSpecificUser, PriorityHigh},
 	GovernanceSeatUnavailable:        {CategoryGovernance, "A ratified nomination had no seat", AudienceAdminsOnly, PriorityHigh},
 	GovernanceCouncilEmpty:           {CategoryGovernance, "This patch has no admins", AudienceAllMembers, PriorityHigh},
 	GovernanceSuccessionNeeded:       {CategoryAdmin, "A patch has no admins left", AudienceSiteAdmins, PriorityHigh},

@@ -252,8 +252,8 @@ _Avoid_: quilt admin, superadmin
 The standing an instance admin holds over a patch that has no admin of its own,
 and only for as long as that is true (docs/adr/115). A patch nobody has claimed
 is held for its calendar, so its events, feeds and submissions are the instance
-admin's to keep alive. A claimed patch whose seats were vacated for inactivity
-is held only to hand back: the one act is putting an admin in place, because its
+admin's to keep alive. A claimed patch whose last admin's role ended for
+inactivity is held only to hand back: the one act is putting an admin in place, because its
 members are still there and running their patch was never the steward's job. A
 patch with an admin is held by nobody else at all. Distinct from the instance
 admin's own surfaces (tags, claims, legal documents, reports, archive, the
