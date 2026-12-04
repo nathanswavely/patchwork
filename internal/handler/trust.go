@@ -42,3 +42,35 @@ func userTrustedOn(db *database.DB, user *model.User, nodeID string) bool {
 	).Scan(&count)
 	return count > 0
 }
+
+// grantFromAnother reports whether a user holds a per-patch trusted-contributor
+// grant for this patch that somebody else gave them, while the patch is still
+// unclaimed (the only place the grant opens anything).
+//
+// It is not a gate and nothing is allowed or refused by it. It answers one
+// question for the audit mark (audit_reach.go): whether an instance admin's act
+// on a patch rests on standing a second person vouched for, rather than on the
+// instance role. A grant the admin gave themselves is not that: GrantTrustedPatch
+// does not stop an instance admin granting to themselves, so counting it would
+// let the role write its own excuse and act unmarked. The quilt-wide flag
+// records no granter at all, so it never counts either
+// (docs/adr/2026-10-20-an-act-the-instance-role-let-through-says-so.md).
+func grantFromAnother(db *database.DB, userID, nodeID string) bool {
+	if userID == "" || nodeID == "" {
+		return false
+	}
+	var count int
+	if err := db.QueryRow(
+		`SELECT COUNT(*) FROM node_trusted_contributors ntc
+		 JOIN nodes n ON n.id = ntc.node_id
+		 WHERE ntc.user_id = ? AND ntc.node_id = ?
+		   AND ntc.granted_by != ntc.user_id
+		   AND n.status = 'unclaimed' AND n.removed_at IS NULL`,
+		userID, nodeID,
+	).Scan(&count); err != nil {
+		// Failing to read the grant leaves the mark on: an unexplained
+		// reach is recorded as a reach.
+		return false
+	}
+	return count > 0
+}

@@ -635,7 +635,8 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			return
 		}
 
-		auth.LogAuditEventJSON(db, user.ID, "event.create", "event", id, map[string]any{"status": status}, clientIP(r))
+		auth.LogAuditEventJSON(db, user.ID, "event.create", "event", id, reachDetail(map[string]any{"status": status},
+			actingWithoutRoleOrGrant(db, user, req.NodeID, "member", "admin")), clientIP(r))
 
 		var e model.Event
 		db.QueryRow(
@@ -712,7 +713,23 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 		db.QueryRow("SELECT status FROM nodes WHERE id = ?", nodeID).Scan(&nodeStatus)
 
 		isCreator := user.ID == createdBy
+		// onRole and onGrant are the standing half of eventDirectEditor's
+		// door, asked apart because the audit mark below needs to know
+		// whether standing or the instance role opened it.
+		onRole := (nodeStatus == "active" && userHasNodeRole(db, user.ID, nodeID, "admin")) ||
+			(nodeStatus == "active" && isCreator && userHasNodeRole(db, user.ID, nodeID, "member"))
+		onGrant := nodeStatus == "unclaimed" && isCreator && userTrustedOn(db, user, nodeID)
 		direct := eventDirectEditor(db, user, nodeID, nodeStatus, createdBy)
+		// The instance role is what let this edit through when no standing
+		// would have, and the creator's free edit of their own waiting
+		// submission is not it either. Being the creator alone is not
+		// standing: on a patch that runs itself an adopted event is the
+		// patch's (docs/adr/026), so it is not excused from the mark. Nor is
+		// an instance admin's trust grant, unless somebody else gave it
+		// (actingWithoutRoleOrGrant): a grant they gave themselves, or the
+		// quilt-wide flag, would let the role excuse itself.
+		without := direct && !onRole && !(isCreator && eventStatus == "pending_review") &&
+			(!onGrant || actingWithoutRoleOrGrant(db, user, nodeID))
 		// A co-host the owner granted edit rights to
 		// (docs/adr/2026-10-19-co-hosts-read-as-equals-and-the-owner-can-
 		// share-the-pen.md). Asked only when the direct door is shut, and
@@ -884,7 +901,8 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		auth.LogAuditEvent(db, user.ID, "event.update", "event", eventID, "{}", clientIP(r))
+		auth.LogAuditEventJSON(db, user.ID, "event.update", "event", eventID,
+			reachDetail(nil, without), clientIP(r))
 
 		var e model.Event
 		db.QueryRow(
@@ -994,7 +1012,8 @@ func DeleteEvent(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		auth.LogAuditEvent(db, user.ID, "event.delete", "event", eventID, "{}", clientIP(r))
+		auth.LogAuditEventJSON(db, user.ID, "event.delete", "event", eventID,
+			reachDetail(nil, user.ID != createdBy && actingWithoutRole(db, user, nodeID)), clientIP(r))
 
 		// A cancellation notifies nobody, and refusing this is the point
 		// (docs/adr/093). It is the strongest case for an exception, so

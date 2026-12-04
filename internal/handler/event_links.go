@@ -191,7 +191,8 @@ func CreateEventLink(db *database.DB, cfg *config.Config) http.HandlerFunc {
 				http.Error(w, `{"error":"already mentioned"}`, http.StatusConflict)
 				return
 			}
-			auth.LogAuditEvent(db, user.ID, "event.mention_add", "event", eventID, "{}", clientIP(r))
+			auth.LogAuditEventJSON(db, user.ID, "event.mention_add", "event", eventID,
+				reachDetail(nil, actingWithoutRoleOrGrant(db, user, ownerNodeID)), clientIP(r))
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusCreated)
 			json.NewEncoder(w).Encode(model.EventMention{ID: id, EventID: eventID, Host: remoteHost, Slug: remoteSlug, Name: remoteSlug})
@@ -269,8 +270,12 @@ func CreateEventLink(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			http.Error(w, `{"error":"link already exists"}`, http.StatusConflict)
 			return
 		}
+		// Either side spoken for by the instance role alone is the reach, and
+		// when it is both, the handshake above confirmed itself with nobody
+		// on either patch agreeing.
 		auth.LogAuditEventJSON(db, user.ID, "event.link_request", "event", eventID,
-			map[string]any{"node_id": targetNodeID, "can_edit": req.CanEdit}, clientIP(r))
+			reachDetail(map[string]any{"node_id": targetNodeID, "can_edit": req.CanEdit},
+				actingWithoutRoleOrGrant(db, user, ownerNodeID) || actingWithoutRoleOrGrant(db, user, targetNodeID)), clientIP(r))
 
 		var ownerSlug string
 		db.QueryRow("SELECT slug FROM nodes WHERE id = ?", ownerNodeID).Scan(&ownerSlug)
@@ -428,7 +433,8 @@ func ConfirmEventLink(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"failed to confirm link"}`, http.StatusInternalServerError)
 			return
 		}
-		auth.LogAuditEvent(db, user.ID, "event.link_confirm", "event", eventID, `{"node_id":"`+linkedNodeID+`"}`, clientIP(r))
+		auth.LogAuditEventJSON(db, user.ID, "event.link_confirm", "event", eventID,
+			reachDetail(map[string]any{"node_id": linkedNodeID}, actingWithoutRoleOrGrant(db, user, confirmingNodeID)), clientIP(r))
 
 		var ownerSlug string
 		db.QueryRow("SELECT slug FROM nodes WHERE id = ?", ownerNodeID).Scan(&ownerSlug)
@@ -468,7 +474,9 @@ func RemoveEventLink(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"failed to remove link"}`, http.StatusInternalServerError)
 			return
 		}
-		auth.LogAuditEvent(db, user.ID, "event.link_remove", "event", eventID, `{"node_id":"`+linkedNodeID+`"}`, clientIP(r))
+		auth.LogAuditEventJSON(db, user.ID, "event.link_remove", "event", eventID,
+			reachDetail(map[string]any{"node_id": linkedNodeID},
+				actingWithoutRoleOrGrant(db, user, ownerNodeID) && actingWithoutRoleOrGrant(db, user, linkedNodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
@@ -552,7 +560,8 @@ func SetEventLinkEditRights(db *database.DB) http.HandlerFunc {
 		// Granting and revoking notify nobody (docs/adr/093): the grant
 		// shows on the event, as an Edit button the co-host's admins see.
 		auth.LogAuditEventJSON(db, user.ID, "event.link_edit_rights", "event", eventID,
-			map[string]any{"node_id": linkedNodeID, "can_edit": *req.CanEdit}, clientIP(r))
+			reachDetail(map[string]any{"node_id": linkedNodeID, "can_edit": *req.CanEdit},
+				actingWithoutRoleOrGrant(db, user, ownerNodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
 		if err := json.NewEncoder(w).Encode(loadEventLink(db, eventID, linkedNodeID)); err != nil {
@@ -629,7 +638,8 @@ func RemoveEventMention(db *database.DB) http.HandlerFunc {
 		}
 
 		db.Exec(`DELETE FROM event_mentions WHERE id = ?`, mentionID)
-		auth.LogAuditEvent(db, user.ID, "event.mention_remove", "event", eventID, "{}", clientIP(r))
+		auth.LogAuditEventJSON(db, user.ID, "event.mention_remove", "event", eventID,
+			reachDetail(nil, actingWithoutRoleOrGrant(db, user, ownerNodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})

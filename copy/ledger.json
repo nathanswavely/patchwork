@@ -6396,14 +6396,14 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 324,
+          "line": 330,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 448,
+          "line": 455,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6431,7 +6431,7 @@
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 460,
+          "line": 463,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6459,7 +6459,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 747,
+          "line": 764,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6473,7 +6473,7 @@
         },
         {
           "file": "internal/handler/governance.go",
-          "line": 504,
+          "line": 505,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6536,7 +6536,7 @@
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 1106,
+          "line": 1110,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6613,14 +6613,14 @@
         },
         {
           "file": "internal/handler/outreach.go",
-          "line": 490,
+          "line": 498,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/outreach.go",
-          "line": 715,
+          "line": 723,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6648,7 +6648,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2039,
+          "line": 2040,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6960,7 +6960,7 @@
         },
         {
           "file": "internal/handler/aggregators.go",
-          "line": 658,
+          "line": 659,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7086,21 +7086,21 @@
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 237,
+          "line": 238,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 274,
+          "line": 276,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 439,
+          "line": 442,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7149,14 +7149,14 @@
         },
         {
           "file": "internal/handler/governance.go",
-          "line": 361,
+          "line": 362,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/governance.go",
-          "line": 742,
+          "line": 744,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7226,7 +7226,7 @@
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1565,
+          "line": 1566,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7240,21 +7240,21 @@
         },
         {
           "file": "internal/handler/outreach.go",
-          "line": 357,
+          "line": 365,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/outreach.go",
-          "line": 408,
+          "line": 416,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/outreach.go",
-          "line": 474,
+          "line": 482,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7673,14 +7673,14 @@
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 464,
+          "line": 467,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 868,
+          "line": 885,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -7694,7 +7694,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2087,
+          "line": 2088,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -8098,21 +8098,21 @@
         },
         {
           "file": "internal/handler/aggregators.go",
-          "line": 662,
+          "line": 663,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/aggregators.go",
-          "line": 726,
+          "line": 727,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 378,
+          "line": 384,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -8133,28 +8133,28 @@
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 241,
+          "line": 242,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 278,
+          "line": 280,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 340,
+          "line": 342,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 443,
+          "line": 446,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -8182,14 +8182,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 741,
+          "line": 758,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 970,
+          "line": 988,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -8210,7 +8210,7 @@
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1571,
+          "line": 1572,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -8273,7 +8273,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2019,
+          "line": 2020,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -8471,14 +8471,14 @@
       "occurrences": [
         {
           "file": "internal/handler/aggregators.go",
-          "line": 675,
+          "line": 676,
           "kind": "go-error-body",
           "raw": "failed to list holds",
           "quote": null
         },
         {
           "file": "internal/handler/aggregators.go",
-          "line": 686,
+          "line": 687,
           "kind": "go-error-body",
           "raw": "failed to list holds",
           "quote": null
@@ -8496,7 +8496,7 @@
       "occurrences": [
         {
           "file": "internal/handler/aggregators.go",
-          "line": 711,
+          "line": 712,
           "kind": "go-error-body",
           "raw": "decision must be same or different",
           "quote": null
@@ -8514,7 +8514,7 @@
       "occurrences": [
         {
           "file": "internal/handler/aggregators.go",
-          "line": 722,
+          "line": 723,
           "kind": "go-error-body",
           "raw": "hold not found",
           "quote": null
@@ -8532,7 +8532,7 @@
       "occurrences": [
         {
           "file": "internal/handler/aggregators.go",
-          "line": 735,
+          "line": 736,
           "kind": "go-error-body",
           "raw": "failed to record decision",
           "quote": null
@@ -8550,7 +8550,7 @@
       "occurrences": [
         {
           "file": "internal/handler/aggregators.go",
-          "line": 749,
+          "line": 750,
           "kind": "go-error-body",
           "raw": "this listing is no longer in the feed",
           "quote": null
@@ -8568,7 +8568,7 @@
       "occurrences": [
         {
           "file": "internal/handler/aggregators.go",
-          "line": 764,
+          "line": 765,
           "kind": "go-error-body",
           "raw": "failed to create event",
           "quote": null
@@ -8593,7 +8593,7 @@
       "occurrences": [
         {
           "file": "internal/handler/aggregators.go",
-          "line": 770,
+          "line": 771,
           "kind": "go-error-body",
           "raw": "failed to clear hold",
           "quote": null
@@ -9298,7 +9298,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 949,
+          "line": 967,
           "kind": "go-error-body",
           "raw": "event id required",
           "quote": null
@@ -9330,14 +9330,14 @@
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 392,
+          "line": 397,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 332,
+          "line": 334,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -9372,21 +9372,21 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 700,
+          "line": 701,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 962,
+          "line": 980,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 993,
+          "line": 1011,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -9499,14 +9499,14 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2011,
+          "line": 2012,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2135,
+          "line": 2137,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
@@ -9563,49 +9563,49 @@
         },
         {
           "file": "internal/handler/governance.go",
-          "line": 436,
+          "line": 437,
           "kind": "go-error-body",
           "raw": "governance doc not found",
           "quote": null
         },
         {
           "file": "internal/handler/governance.go",
-          "line": 442,
+          "line": 443,
           "kind": "go-error-body",
           "raw": "governance doc not found",
           "quote": null
         },
         {
           "file": "internal/handler/governance.go",
-          "line": 481,
+          "line": 482,
           "kind": "go-error-body",
           "raw": "governance doc not found",
           "quote": null
         },
         {
           "file": "internal/handler/governance.go",
-          "line": 652,
+          "line": 654,
           "kind": "go-error-body",
           "raw": "governance doc not found",
           "quote": null
         },
         {
           "file": "internal/handler/governance.go",
-          "line": 657,
+          "line": 659,
           "kind": "go-error-body",
           "raw": "governance doc not found",
           "quote": null
         },
         {
           "file": "internal/handler/governance.go",
-          "line": 705,
+          "line": 707,
           "kind": "go-error-body",
           "raw": "governance doc not found",
           "quote": null
         },
         {
           "file": "internal/handler/governance.go",
-          "line": 709,
+          "line": 711,
           "kind": "go-error-body",
           "raw": "governance doc not found",
           "quote": null
@@ -11467,14 +11467,14 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 432,
+          "line": 439,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 490,
+          "line": 497,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
@@ -11506,14 +11506,14 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 436,
+          "line": 443,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 494,
+          "line": 501,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
@@ -11538,7 +11538,7 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 328,
+          "line": 334,
           "kind": "go-error-body",
           "raw": "body is required",
           "quote": null
@@ -11599,42 +11599,42 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 311,
+          "line": 317,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 366,
+          "line": 372,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 423,
+          "line": 430,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 440,
+          "line": 447,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 486,
+          "line": 493,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 498,
+          "line": 505,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
@@ -11652,7 +11652,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 316,
+          "line": 322,
           "kind": "go-error-body",
           "raw": "only the author can edit this comment",
           "quote": null
@@ -11670,7 +11670,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 337,
+          "line": 343,
           "kind": "go-error-body",
           "raw": "failed to update comment",
           "quote": null
@@ -11688,14 +11688,14 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 385,
+          "line": 391,
           "kind": "go-error-body",
           "raw": "failed to delete comment",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 390,
+          "line": 396,
           "kind": "go-error-body",
           "raw": "failed to delete comment",
           "quote": null
@@ -11713,7 +11713,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 452,
+          "line": 459,
           "kind": "go-error-body",
           "raw": "invalid emoji",
           "quote": null
@@ -11731,7 +11731,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 463,
+          "line": 470,
           "kind": "go-error-body",
           "raw": "failed to add reaction",
           "quote": null
@@ -11749,7 +11749,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 507,
+          "line": 514,
           "kind": "go-error-body",
           "raw": "failed to remove reaction",
           "quote": null
@@ -11971,7 +11971,7 @@
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 202,
+          "line": 203,
           "kind": "go-error-body",
           "raw": "patch not found",
           "quote": null
@@ -12387,7 +12387,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 206,
+          "line": 207,
           "kind": "go-error-body",
           "raw": "an event is already on its own patch",
           "quote": null
@@ -12405,7 +12405,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 212,
+          "line": 213,
           "kind": "go-error-body",
           "raw": "only admins of either patch can link",
           "quote": null
@@ -12423,7 +12423,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 220,
+          "line": 221,
           "kind": "go-error-body",
           "raw": "only the event's own patch can grant edit rights",
           "quote": null
@@ -12441,14 +12441,14 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 243,
+          "line": 244,
           "kind": "go-error-body",
           "raw": "only the linked patch's admins choose an event to absorb",
           "quote": null
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 413,
+          "line": 418,
           "kind": "go-error-body",
           "raw": "only the linked patch's admins choose an event to absorb",
           "quote": null
@@ -12466,14 +12466,14 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 247,
+          "line": 248,
           "kind": "go-error-body",
           "raw": "absorb_event_id must be an event on the linked patch",
           "quote": null
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 417,
+          "line": 422,
           "kind": "go-error-body",
           "raw": "absorb_event_id must be an event on the linked patch",
           "quote": null
@@ -12491,7 +12491,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 269,
+          "line": 270,
           "kind": "go-error-body",
           "raw": "link already exists",
           "quote": null
@@ -12509,21 +12509,21 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 382,
+          "line": 387,
           "kind": "go-error-body",
           "raw": "link not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 458,
+          "line": 464,
           "kind": "go-error-body",
           "raw": "link not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 531,
+          "line": 539,
           "kind": "go-error-body",
           "raw": "link not found",
           "quote": null
@@ -12541,7 +12541,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 386,
+          "line": 391,
           "kind": "go-error-body",
           "raw": "link is already confirmed",
           "quote": null
@@ -12559,7 +12559,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 402,
+          "line": 407,
           "kind": "go-error-body",
           "raw": "only the other patch's admins can confirm",
           "quote": null
@@ -12577,7 +12577,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 428,
+          "line": 433,
           "kind": "go-error-body",
           "raw": "failed to confirm link",
           "quote": null
@@ -12595,7 +12595,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 463,
+          "line": 469,
           "kind": "go-error-body",
           "raw": "only admins of either patch can remove a link",
           "quote": null
@@ -12613,7 +12613,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 468,
+          "line": 474,
           "kind": "go-error-body",
           "raw": "failed to remove link",
           "quote": null
@@ -12631,7 +12631,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 520,
+          "line": 528,
           "kind": "go-error-body",
           "raw": "can_edit is required",
           "quote": null
@@ -12649,7 +12649,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 535,
+          "line": 543,
           "kind": "go-error-body",
           "raw": "only the event's own patch can change edit rights",
           "quote": null
@@ -12667,7 +12667,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 549,
+          "line": 557,
           "kind": "go-error-body",
           "raw": "failed to change edit rights",
           "quote": null
@@ -12685,7 +12685,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 623,
+          "line": 631,
           "kind": "go-error-body",
           "raw": "mention not found",
           "quote": null
@@ -12703,7 +12703,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 627,
+          "line": 635,
           "kind": "go-error-body",
           "raw": "only this patch's admins can remove a mention",
           "quote": null
@@ -12728,7 +12728,7 @@
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 214,
+          "line": 215,
           "kind": "go-error-body",
           "raw": "failed to list event sources",
           "quote": null
@@ -12782,7 +12782,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_sources.go",
-          "line": 225,
+          "line": 226,
           "kind": "go-error-body",
           "raw": "failed to create event source",
           "quote": null
@@ -12800,35 +12800,35 @@
       "occurrences": [
         {
           "file": "internal/handler/event_sources.go",
-          "line": 249,
+          "line": 250,
           "kind": "go-error-body",
           "raw": "event source not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 286,
+          "line": 288,
           "kind": "go-error-body",
           "raw": "event source not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 312,
+          "line": 314,
           "kind": "go-error-body",
           "raw": "event source not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 451,
+          "line": 454,
           "kind": "go-error-body",
           "raw": "event source not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 518,
+          "line": 521,
           "kind": "go-error-body",
           "raw": "event source not found",
           "quote": null
@@ -12846,7 +12846,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_sources.go",
-          "line": 257,
+          "line": 258,
           "kind": "go-error-body",
           "raw": "failed to remove event source",
           "quote": null
@@ -12864,7 +12864,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_sources.go",
-          "line": 291,
+          "line": 293,
           "kind": "go-error-body",
           "raw": "this source just synced, try again in a minute",
           "quote": null
@@ -12886,7 +12886,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_sources.go",
-          "line": 302,
+          "line": 304,
           "kind": "go-error-body",
           "raw": "failed to sync",
           "quote": null
@@ -12904,7 +12904,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_sources.go",
-          "line": 336,
+          "line": 338,
           "kind": "go-error-body",
           "raw": "this event is not attached to an event source",
           "quote": null
@@ -12922,14 +12922,14 @@
       "occurrences": [
         {
           "file": "internal/handler/event_sources.go",
-          "line": 349,
+          "line": 351,
           "kind": "go-error-body",
           "raw": "failed to detach event",
           "quote": null
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 357,
+          "line": 359,
           "kind": "go-error-body",
           "raw": "failed to detach event",
           "quote": null
@@ -12947,14 +12947,14 @@
       "occurrences": [
         {
           "file": "internal/handler/event_sources.go",
-          "line": 486,
+          "line": 489,
           "kind": "go-error-body",
           "raw": "failed to update event source",
           "quote": null
         },
         {
           "file": "internal/handler/event_sources.go",
-          "line": 498,
+          "line": 501,
           "kind": "go-error-body",
           "raw": "failed to update event source",
           "quote": null
@@ -12972,7 +12972,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_sources.go",
-          "line": 508,
+          "line": 511,
           "kind": "go-error-body",
           "raw": "failed to load event sources",
           "quote": null
@@ -13051,14 +13051,14 @@
       "occurrences": [
         {
           "file": "internal/handler/event_submissions.go",
-          "line": 230,
+          "line": 231,
           "kind": "go-error-body",
           "raw": "failed to reject event",
           "quote": null
         },
         {
           "file": "internal/handler/event_submissions.go",
-          "line": 235,
+          "line": 236,
           "kind": "go-error-body",
           "raw": "failed to reject event",
           "quote": null
@@ -13244,7 +13244,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 708,
+          "line": 709,
           "kind": "go-error-body",
           "raw": "this event comes from an event source. Edit it in the source calendar, or detach it first",
           "quote": null
@@ -13266,7 +13266,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 883,
+          "line": 900,
           "kind": "go-error-body",
           "raw": "failed to update event",
           "quote": null
@@ -13284,14 +13284,14 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 981,
+          "line": 999,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 988,
+          "line": 1006,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
@@ -13507,7 +13507,7 @@
         },
         {
           "file": "internal/handler/governance.go",
-          "line": 488,
+          "line": 489,
           "kind": "go-error-body",
           "raw": "admin access required",
           "quote": null
@@ -13557,7 +13557,7 @@
         },
         {
           "file": "internal/handler/governance.go",
-          "line": 522,
+          "line": 523,
           "kind": "go-error-body",
           "raw": "visibility must be public or members",
           "quote": null
@@ -13600,7 +13600,7 @@
         },
         {
           "file": "internal/handler/governance.go",
-          "line": 547,
+          "line": 548,
           "kind": "go-error-body",
           "raw": "that title is reserved for the lining",
           "quote": null
@@ -13636,7 +13636,7 @@
       "occurrences": [
         {
           "file": "internal/handler/governance.go",
-          "line": 382,
+          "line": 383,
           "kind": "go-error-body",
           "raw": "failed to list governance docs",
           "quote": null
@@ -13654,7 +13654,7 @@
       "occurrences": [
         {
           "file": "internal/handler/governance.go",
-          "line": 514,
+          "line": 515,
           "kind": "go-error-body",
           "raw": "title, body, or visibility is required",
           "quote": null
@@ -13672,7 +13672,7 @@
       "occurrences": [
         {
           "file": "internal/handler/governance.go",
-          "line": 518,
+          "line": 519,
           "kind": "go-error-body",
           "raw": "title cannot be empty",
           "quote": null
@@ -13690,7 +13690,7 @@
       "occurrences": [
         {
           "file": "internal/handler/governance.go",
-          "line": 531,
+          "line": 532,
           "kind": "go-error-body",
           "raw": "the lining's title cannot be changed",
           "quote": null
@@ -13708,7 +13708,7 @@
       "occurrences": [
         {
           "file": "internal/handler/governance.go",
-          "line": 535,
+          "line": 536,
           "kind": "go-error-body",
           "raw": "the lining is always public",
           "quote": null
@@ -13726,7 +13726,7 @@
       "occurrences": [
         {
           "file": "internal/handler/governance.go",
-          "line": 539,
+          "line": 540,
           "kind": "go-error-body",
           "raw": "the lining can only be changed by amendment proposal",
           "quote": null
@@ -13744,7 +13744,7 @@
       "occurrences": [
         {
           "file": "internal/handler/governance.go",
-          "line": 578,
+          "line": 579,
           "kind": "go-error-body",
           "raw": "failed to update governance doc",
           "quote": null
@@ -13762,7 +13762,7 @@
       "occurrences": [
         {
           "file": "internal/handler/governance.go",
-          "line": 698,
+          "line": 700,
           "kind": "go-error-body",
           "raw": "from and to query params are required",
           "quote": null
@@ -13780,7 +13780,7 @@
       "occurrences": [
         {
           "file": "internal/handler/governance.go",
-          "line": 715,
+          "line": 717,
           "kind": "go-error-body",
           "raw": "governance repos not configured",
           "quote": null
@@ -13798,7 +13798,7 @@
       "occurrences": [
         {
           "file": "internal/handler/governance.go",
-          "line": 721,
+          "line": 723,
           "kind": "go-error-body",
           "raw": "version not found",
           "quote": null
@@ -16837,7 +16837,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1094,
+          "line": 1098,
           "kind": "go-error-body",
           "raw": "membership not found",
           "quote": null
@@ -16862,7 +16862,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1122,
+          "line": 1126,
           "kind": "go-error-body",
           "raw": "can only approve pending members",
           "quote": null
@@ -16880,7 +16880,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1130,
+          "line": 1134,
           "kind": "go-error-body",
           "raw": "failed to approve member",
           "quote": null
@@ -16898,7 +16898,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1167,
+          "line": 1171,
           "kind": "go-error-body",
           "raw": "only an admin of this patch can remove or ban its members",
           "quote": null
@@ -16916,7 +16916,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1171,
+          "line": 1175,
           "kind": "go-error-body",
           "raw": "can only remove or ban somebody active in this patch",
           "quote": null
@@ -16934,7 +16934,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1175,
+          "line": 1179,
           "kind": "go-error-body",
           "raw": "you can't remove yourself; leave the patch instead",
           "quote": null
@@ -16952,7 +16952,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1179,
+          "line": 1183,
           "kind": "go-error-body",
           "raw": "a follower can follow again at once, so a follower can only be banned",
           "quote": null
@@ -16970,7 +16970,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1188,
+          "line": 1192,
           "kind": "go-error-body",
           "raw": "cannot remove the last admin",
           "quote": null
@@ -16988,7 +16988,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1202,
+          "line": 1206,
           "kind": "go-error-body",
           "raw": "banned_until belongs to a ban",
           "quote": null
@@ -17006,7 +17006,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1212,
+          "line": 1216,
           "kind": "go-error-body",
           "raw": "failed to remove member",
           "quote": null
@@ -17024,7 +17024,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1236,
+          "line": 1240,
           "kind": "go-error-body",
           "raw": "failed to reject member",
           "quote": null
@@ -17042,7 +17042,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1255,
+          "line": 1259,
           "kind": "go-error-body",
           "raw": "failed to reinstate member",
           "quote": null
@@ -17060,7 +17060,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1275,
+          "line": 1279,
           "kind": "go-error-body",
           "raw": "can only reject pending or reinstate banned members",
           "quote": null
@@ -17078,7 +17078,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1280,
+          "line": 1284,
           "kind": "go-error-body",
           "raw": "invalid status value",
           "quote": null
@@ -17096,7 +17096,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1289,
+          "line": 1293,
           "kind": "go-error-body",
           "raw": "invalid role value",
           "quote": null
@@ -17114,7 +17114,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1298,
+          "line": 1302,
           "kind": "go-error-body",
           "raw": "they have not accepted the invitation yet",
           "quote": null
@@ -17132,7 +17132,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1325,
+          "line": 1329,
           "kind": "go-error-body",
           "raw": "they follow this patch: invite them to join, or let them become a member themselves",
           "quote": null
@@ -17150,7 +17150,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1334,
+          "line": 1338,
           "kind": "go-error-body",
           "raw": "cannot demote the last admin",
           "quote": null
@@ -17168,7 +17168,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1366,
+          "line": 1370,
           "kind": "go-error-body",
           "raw": "this patch chooses its admins elsewhere: record that decision instead",
           "quote": null
@@ -17186,7 +17186,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1378,
+          "line": 1382,
           "kind": "go-error-body",
           "raw": "this patch ratifies admins by proposal: nominate them instead",
           "quote": null
@@ -17204,7 +17204,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1421,
+          "line": 1425,
           "kind": "go-error-body",
           "raw": "failed to update role",
           "quote": null
@@ -17577,7 +17577,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1579,
+          "line": 1580,
           "kind": "go-error-body",
           "raw": "failed to archive node",
           "quote": null
@@ -18320,14 +18320,14 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 429,
+          "line": 437,
           "kind": "go-error-body",
           "raw": "unknown situation",
           "quote": null
         },
         {
           "file": "internal/handler/outreach.go",
-          "line": 517,
+          "line": 525,
           "kind": "go-error-body",
           "raw": "unknown situation",
           "quote": null
@@ -18345,14 +18345,14 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 440,
+          "line": 448,
           "kind": "go-error-body",
           "raw": "channel must be email or dm",
           "quote": null
         },
         {
           "file": "internal/handler/outreach.go",
-          "line": 498,
+          "line": 506,
           "kind": "go-error-body",
           "raw": "channel must be email or dm",
           "quote": null
@@ -18370,7 +18370,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 478,
+          "line": 486,
           "kind": "go-error-body",
           "raw": "intro emails are turned off on this quilt",
           "quote": null
@@ -18388,7 +18388,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 503,
+          "line": 511,
           "kind": "go-error-body",
           "raw": "enter somewhere to reach them first",
           "quote": null
@@ -18406,7 +18406,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 509,
+          "line": 517,
           "kind": "go-error-body",
           "raw": "the message needs a subject and a body",
           "quote": null
@@ -18424,7 +18424,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 513,
+          "line": 521,
           "kind": "go-error-body",
           "raw": "the message is too long",
           "quote": null
@@ -18442,7 +18442,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 527,
+          "line": 535,
           "kind": "go-error-body",
           "raw": "delivery must be smtp or copied",
           "quote": null
@@ -18460,7 +18460,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 531,
+          "line": 539,
           "kind": "go-error-body",
           "raw": "a message on a link is copied and sent by hand",
           "quote": null
@@ -18478,7 +18478,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 535,
+          "line": 543,
           "kind": "go-error-body",
           "raw": "this quilt cannot send email; copy the message and send it yourself",
           "quote": null
@@ -18496,7 +18496,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 543,
+          "line": 551,
           "kind": "go-error-body",
           "raw": "failed to check earlier sends",
           "quote": null
@@ -18514,7 +18514,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 547,
+          "line": 555,
           "kind": "go-error-body",
           "raw": "an intro already went there; resend it on purpose",
           "quote": null
@@ -18532,7 +18532,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 573,
+          "line": 581,
           "kind": "go-error-body",
           "raw": "the relay refused the message; nothing was recorded",
           "quote": null
@@ -18550,7 +18550,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 584,
+          "line": 592,
           "kind": "go-error-body",
           "raw": "failed to record the send",
           "quote": null
@@ -18568,7 +18568,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 675,
+          "line": 683,
           "kind": "go-error-body",
           "raw": "failed to list patches",
           "quote": null
@@ -18586,7 +18586,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 724,
+          "line": 732,
           "kind": "go-error-body",
           "raw": "failed to save setting",
           "quote": null
@@ -18604,7 +18604,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 733,
+          "line": 741,
           "kind": "go-error-body",
           "raw": "unknown situation in template",
           "quote": null
@@ -18622,7 +18622,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 739,
+          "line": 747,
           "kind": "go-error-body",
           "raw": "template is too large",
           "quote": null
@@ -18640,7 +18640,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 744,
+          "line": 752,
           "kind": "go-error-body",
           "raw": "failed to save template",
           "quote": null
@@ -18658,7 +18658,7 @@
       "occurrences": [
         {
           "file": "internal/handler/outreach.go",
-          "line": 761,
+          "line": 769,
           "kind": "go-error-body",
           "raw": "failed to reset template",
           "quote": null
@@ -18999,7 +18999,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2165,
+          "line": 2167,
           "kind": "go-error-body",
           "raw": "an election is closed by the electorate, not by an admin (docs/adr/051)",
           "quote": null
@@ -19431,7 +19431,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2044,
+          "line": 2045,
           "kind": "go-error-body",
           "raw": "state is not settable: proposals open for voting when they are created (docs/adr/048)",
           "quote": null
@@ -19449,7 +19449,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2057,
+          "line": 2058,
           "kind": "go-error-body",
           "raw": "invalid status transition",
           "quote": null
@@ -19467,7 +19467,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2099,
+          "line": 2100,
           "kind": "go-error-body",
           "raw": "failed to update proposal",
           "quote": null
@@ -19492,7 +19492,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2144,
+          "line": 2146,
           "kind": "go-error-body",
           "raw": "only this patch's admins can make proposals official",
           "quote": null
@@ -19510,7 +19510,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2170,
+          "line": 2172,
           "kind": "go-error-body",
           "raw": "this patch decides proposals by vote; wait for the window to close",
           "quote": null
@@ -19528,7 +19528,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2173,
+          "line": 2175,
           "kind": "go-error-body",
           "raw": "proposal cannot be applied in its current state",
           "quote": null
