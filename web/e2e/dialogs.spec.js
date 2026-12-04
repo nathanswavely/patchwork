@@ -20,6 +20,9 @@ test.describe('Dialogs on native <dialog>', () => {
   test('the template preview drawer closes on Escape and opens again', async ({ page }) => {
     await goto(page, '/patches/new');
     await page.locator('.fork-card').first().click();
+    // The templates are on the last of the four steps.
+    await page.locator('input#name').fill('Drawer Check');
+    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next', exact: true }).click();
 
     const previews = page.locator('.preview-link');
     await previews.first().click();

@@ -31,13 +31,54 @@ test.describe('Patches — Create', () => {
     }
     const nameInput = page.locator('input#name');
     if (await nameInput.isVisible()) {
-      // Visibility/policy moved out of the create form (set in settings
-      // after creation); the form is name/description/address/website.
+      // The form runs over four steps; the first is About.
       await expect(page.locator('textarea#description')).toBeVisible();
-      await expect(page.locator('input#address')).toBeVisible();
       await expect(page.locator('input#website')).toBeVisible();
+      // The address is the Where step's, one Next on.
+      await nameInput.fill('Steps Check');
+      await page.getByRole('button', { name: 'Next', exact: true }).click();
+      await expect(page.locator('input#address')).toBeVisible();
     }
     // If not visible, auth guard is showing — that's also acceptable
+  });
+
+  // Read-only: it walks the steps and never presses Create, so the seed
+  // other specs count against is untouched.
+  test('the steps run forward, back through history, and offer the drafter', async ({ page }) => {
+    await goto(page, '/patches/new');
+    await page.getByRole('button', { name: /^i run this patch/i }).click();
+    await expect(page).toHaveURL(/\?step=1$/);
+    const current = page.locator('.lt-steps [aria-current="step"]');
+    await expect(current).toHaveText('About');
+
+    // Next checks the step: no name, no move.
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(page).toHaveURL(/\?step=1$/);
+
+    await page.locator('input#name').fill('Steps Check');
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(current).toHaveText('Where');
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(current).toHaveText('Appearance');
+
+    // A preset is picked already; designing one opens the drafter, and
+    // picking a fabric off the wall stays on this step.
+    await page.getByRole('radio', { name: 'Design your own' }).click();
+    await expect(page.locator('.drafter-canvas')).toBeVisible();
+    await page.locator('.wall .swatch').nth(5).click();
+    await expect(current).toHaveText('Appearance');
+
+    // The back gesture is a step, not the page; forward returns to it.
+    await page.goBack();
+    await expect(current).toHaveText('Where');
+    await page.goForward();
+    await expect(current).toHaveText('Appearance');
+    await expect(page.locator('.drafter-canvas')).toBeVisible();
+
+    // A passed step is a link back.
+    await page.locator('.lt-steps a.lt-step', { hasText: 'About' }).click();
+    await expect(current).toHaveText('About');
+    await expect(page.locator('input#name')).toHaveValue('Steps Check');
   });
 });
 
