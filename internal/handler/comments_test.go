@@ -190,6 +190,53 @@ func TestListComments_Threaded(t *testing.T) {
 	}
 }
 
+// #504: the list copied each reply into its parent before that reply's own
+// replies were attached, so a reply to a reply never reached the payload and
+// the page's nested block had nothing to draw. Every level comes back now.
+func TestListComments_ReplyToAReply(t *testing.T) {
+	db := setupTestDB(t)
+	admin, adminToken := createTestUser(t, db, "c_admin_deep", "member")
+	nodeID := createTestNode(t, db, admin.ID, "Deep Thread", "deep-thread", "open")
+	openGovernanceRecord(t, db, nodeID)
+	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
+	proposalID := createTestProposal(t, db, nodeID, admin.ID)
+
+	bodies := []string{"Top", "Reply", "Reply to a reply", "Fourth level"}
+	parent := ""
+	for _, text := range bodies {
+		body := map[string]interface{}{"body": text}
+		if parent != "" {
+			body["parent_id"] = parent
+		}
+		r := authedRequest("POST", "/api/v1/proposals/"+proposalID+"/comments", body, adminToken)
+		w := serveMux(t, db, "POST", "/api/v1/proposals/{id}/comments", handler.CreateComment(db), r)
+		if w.Code != http.StatusCreated {
+			t.Fatalf("post %q: expected 201, got %d: %s", text, w.Code, w.Body.String())
+		}
+		parent = decodeJSON(t, w)["id"].(string)
+	}
+
+	r := authedRequest("GET", "/api/v1/proposals/"+proposalID+"/comments", nil, "")
+	w := servePublicMux(t, "GET", "/api/v1/proposals/{id}/comments", handler.ListComments(db), r)
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d: %s", w.Code, w.Body.String())
+	}
+	level := decodeJSON(t, w)["items"].([]interface{})
+	for depth, want := range bodies {
+		if len(level) != 1 {
+			t.Fatalf("depth %d: expected 1 comment, got %d", depth, len(level))
+		}
+		c := level[0].(map[string]interface{})
+		if c["body"] != want {
+			t.Fatalf("depth %d: expected %q, got %v", depth, want, c["body"])
+		}
+		level = c["replies"].([]interface{})
+	}
+	if len(level) != 0 {
+		t.Errorf("deepest comment: expected no replies, got %d", len(level))
+	}
+}
+
 func TestUpdateComment_AuthorOnly(t *testing.T) {
 	db := setupTestDB(t)
 	author, authorToken := createTestUser(t, db, "c_author4", "member")

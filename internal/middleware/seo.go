@@ -48,7 +48,23 @@ func SEO(db *database.DB, cfg *config.Config, spaHTML []byte) func(http.Handler)
 
 			segments := strings.Split(strings.Trim(p, "/"), "/")
 
-			if len(segments) >= 2 && segments[0] == "patches" {
+			if p == "/events" || p == "/events/my" {
+				// A filtered events list is a link people share (#507), so
+				// its preview says which list it is rather than only the
+				// quilt's name, and its canonical URL keeps the filter: a
+				// crawler that follows og:url to a bare /events would title
+				// the link with the unfiltered page.
+				title, query := eventsListPreview(r.URL.Query(), p == "/events/my", func(name string) bool {
+					var one int
+					return db.QueryRow(
+						"SELECT 1 FROM tags WHERE name = ? AND status = 'approved'", name,
+					).Scan(&one) == nil
+				})
+				ogTitle = title + " | " + instanceName
+				if query != "" {
+					ogURL += "?" + query
+				}
+			} else if len(segments) >= 2 && segments[0] == "patches" {
 				slug := segments[1]
 				var name, desc string
 				err := db.QueryRow(

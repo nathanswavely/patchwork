@@ -82,9 +82,12 @@ organization in it is invented; only the geography is real
 Patchwork. Never seed a real instance (the seeder refuses if it sees a
 database with real users).
 
-The seed also creates long-lived dev sessions so you can experience the
-instance from any rung of the contributor ladder. Paste one of these in
-your browser console, then reload:
+`make seed` also creates long-lived dev sessions so you can experience the
+instance from any rung of the contributor ladder. Their tokens are the
+public ones below, so anyone who can reach a seeded instance can sign in
+as its admin: keep it on your own machine. The seeder writes them only
+when asked (`go run ./cmd/seed/ -dev-sessions`, which `make seed` passes).
+Paste one of these in your browser console, then reload:
 
 ```js
 document.cookie = "patchwork_session=dev-admin-token; path=/";     // instance admin
