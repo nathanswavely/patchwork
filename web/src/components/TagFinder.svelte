@@ -115,6 +115,8 @@
     gap: 6px;
     min-height: 0;
     overflow-y: auto;
+    /* Reaching either end must not hand the drag to the page behind. */
+    overscroll-behavior: contain;
   }
 
   .lt-chip {

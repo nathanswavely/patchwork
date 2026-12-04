@@ -118,6 +118,20 @@ func PatchNoticeboardReports(slug string) string {
 	return Patch(slug) + "/settings/noticeboard"
 }
 
+// AdminReports is the instance admins' report queue —
+// /admin/review/reports. The flat /admin/reports still redirects there, but
+// a link we mint should name the route itself.
+func AdminReports() string {
+	return "/admin/review/reports"
+}
+
+// AdminReportMessages is the messages tab of the instance admins' queue —
+// /admin/review/reports?tab=messages. Where the bell for a message sent
+// through the Label's form points (docs/adr/2026-12-02-the-label-takes-a-message.md).
+func AdminReportMessages() string {
+	return AdminReports() + "?tab=messages"
+}
+
 // SubmitPatch is the suggest-a-patch form — /submit. Where a declined
 // suggestion points: the answer to "it was declined" is the form, not the
 // archived row, which its author can no longer see.

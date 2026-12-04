@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
 
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
@@ -79,17 +80,12 @@ func skipSet(userIDs []string) map[string]bool {
 // which is when sweepNode clears the answered offers.
 func presentCandidates(db *database.DB, nodeID string, inactivityDays int, skip map[string]bool) []string {
 	presentSince := daysAgo(inactivityDays * 2)
-	rows, err := db.Query(`
+	// Governance acts are presence too (governanceActs, shared with the
+	// sweep so the two lists cannot drift), and so is being around.
+	rows, err := db.Query(fmt.Sprintf(`
 		SELECT m.user_id, MAX(COALESCE(act.at, m.joined_at)) AS last_at
 		FROM memberships m
-		LEFT JOIN (
-			SELECT v.user_id, p.node_id, v.created_at AS at FROM votes v
-			  JOIN proposals p ON p.id = v.proposal_id
-			UNION ALL
-			SELECT author_id, node_id, created_at FROM proposals
-			UNION ALL
-			SELECT c.author_id, p2.node_id, c.created_at
-			  FROM proposal_comments c JOIN proposals p2 ON p2.id = c.proposal_id
+		LEFT JOIN (%s
 			UNION ALL
 			SELECT created_by, node_id, created_at FROM events
 			UNION ALL
@@ -103,7 +99,7 @@ func presentCandidates(db *database.DB, nodeID string, inactivityDays int, skip 
 		                  WHERE o.node_id = m.node_id AND o.user_id = m.user_id)
 		GROUP BY m.id, m.user_id
 		HAVING MAX(COALESCE(act.at, m.joined_at)) >= ?
-		ORDER BY m.joined_at ASC`, nodeID, presentSince)
+		ORDER BY m.joined_at ASC`, governanceActs), nodeID, presentSince)
 	if err != nil {
 		log.Printf("succession: %s: who to ask: %v", nodeID, err)
 		return nil
@@ -141,7 +137,7 @@ func offerInterim(n *Notifier, nodeID, slug, name string, inactivityDays, want i
 			Type: MembershipInterimOffer, NodeID: nodeID, NodeSlug: slug, NodeName: name,
 			TargetID: userID,
 			Title:    "Will you step in as an interim admin of " + name + "?",
-			Body:     "Its admin seats were vacated for inactivity, and its succession policy asks its longest-standing active members to step in. Nothing changes unless you accept.",
+			Body:     "Every admin's role here ended for inactivity, and its succession policy asks its longest-standing active members to step in. Nothing changes unless you accept.",
 			Link:     weblink.PatchGovernance(slug),
 		})
 	}
@@ -297,5 +293,5 @@ func passInterimOn(n *Notifier, nodeID, slug, name string, rules governanceRules
 		return
 	}
 	raiseSuccessionNeeded(n, nodeID, slug, name,
-		"Its last admin seat was vacated for inactivity, and every member who has been around recently was asked to step in and said no.")
+		"Every admin's role ended for inactivity, and every member who has been around recently was asked to step in and said no.")
 }

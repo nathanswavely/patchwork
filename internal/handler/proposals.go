@@ -1975,7 +1975,8 @@ func WithdrawProposal(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		auth.LogAuditEvent(db, user.ID, "proposal.withdraw", "proposal", proposalID, "{}", clientIP(r))
+		auth.LogAuditEventJSON(db, user.ID, "proposal.withdraw", "proposal", proposalID,
+			reachDetail(nil, !isAuthor && actingWithoutRole(db, user, nodeID)), clientIP(r))
 		// Withdrawn is not carried, so an interim ban lifts with it.
 		settleRemoval(db, proposalID, false)
 
@@ -2100,7 +2101,8 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		auth.LogAuditEvent(db, user.ID, "proposal.update", "proposal", proposalID, "{}", clientIP(r))
+		auth.LogAuditEventJSON(db, user.ID, "proposal.update", "proposal", proposalID,
+			reachDetail(nil, !isAuthor && actingWithoutRole(db, user, nodeID)), clientIP(r))
 
 		var p model.Proposal
 		db.QueryRow(

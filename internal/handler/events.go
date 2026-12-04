@@ -394,6 +394,14 @@ func GetEvent(db *database.DB) http.HandlerFunc {
 			// make to read one bit. Always stated, never absent; false on
 			// an active patch, where either scope is worth nothing.
 			ViewerTrusted bool `json:"viewer_trusted"`
+			// ViewerCoEdits: this viewer edits the event only as a co-host
+			// the owner granted edit rights to (docs/adr/2026-10-19-co-hosts-
+			// read-as-equals-and-the-owner-can-share-the-pen.md), answered by
+			// the same check UpdateEvent runs. False for anyone who edits
+			// through the direct door, so a client can tell "may edit" from
+			// "may edit everything but who it is for" without re-deriving
+			// either rule.
+			ViewerCoEdits bool `json:"viewer_co_edits"`
 		}
 		// An archived or removed patch takes its events with it — same gate
 		// as GetNode, so an event link doesn't outlive its patch page.
@@ -441,6 +449,9 @@ func GetEvent(db *database.DB) http.HandlerFunc {
 		e.Links = eventLinksForViewer(db, user, e.ID, e.NodeID)
 		e.Mentions = eventMentions(db, e.ID)
 		e.ViewerTrusted = e.NodeStatus == "unclaimed" && userTrustedOn(db, user, e.NodeID)
+		e.ViewerCoEdits = user != nil && e.Status == "active" &&
+			!eventDirectEditor(db, user, e.NodeID, e.NodeStatus, e.CreatedBy) &&
+			userCoEditsEvent(db, user, e.ID)
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(e)
@@ -624,7 +635,8 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			return
 		}
 
-		auth.LogAuditEventJSON(db, user.ID, "event.create", "event", id, map[string]any{"status": status}, clientIP(r))
+		auth.LogAuditEventJSON(db, user.ID, "event.create", "event", id, reachDetail(map[string]any{"status": status},
+			actingWithoutRoleOrGrant(db, user, req.NodeID, "member", "admin")), clientIP(r))
 
 		var e model.Event
 		db.QueryRow(
@@ -682,9 +694,9 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 		eventID := r.PathValue("id")
 
 		// Get event to check permissions.
-		var nodeID, createdBy, eventStatus string
+		var nodeID, createdBy, eventStatus, storedVisibility string
 		var sourceID *string
-		err := db.QueryRow("SELECT node_id, created_by, status, source_id FROM events WHERE id = ?", eventID).Scan(&nodeID, &createdBy, &eventStatus, &sourceID)
+		err := db.QueryRow("SELECT node_id, created_by, status, source_id, visibility FROM events WHERE id = ?", eventID).Scan(&nodeID, &createdBy, &eventStatus, &sourceID, &storedVisibility)
 		if err != nil {
 			http.Error(w, `{"error":"event not found"}`, http.StatusNotFound)
 			return
@@ -700,26 +712,44 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 		var nodeStatus string
 		db.QueryRow("SELECT status FROM nodes WHERE id = ?", nodeID).Scan(&nodeStatus)
 
-		// Changes follow the same door the event came through (docs/adr/026):
-		// whoever may post directly edits directly; an ordinary submitter may
-		// edit their own event, but the edit re-enters review. On active
-		// patches an adopted suggestion belongs to the patch — the suggester
-		// keeps no residual rights once it is approved.
-		//
-		// The direct door on an active patch is the one CreateEvent opens:
-		// members and admins. Admins edit anything on their calendar; a
-		// member's reach stops at the event they created, which is the same
-		// line DeleteEvent draws. This used to say admins only, so a member
-		// could publish an event and then get a 403 editing it a minute later.
 		isCreator := user.ID == createdBy
-		direct := user.Role == "admin" ||
-			(nodeStatus == "active" && userHasNodeRole(db, user.ID, nodeID, "admin")) ||
-			(nodeStatus == "active" && isCreator && userHasNodeRole(db, user.ID, nodeID, "member")) ||
-			(nodeStatus == "unclaimed" && isCreator && userTrustedOn(db, user, nodeID))
+		// onRole and onGrant are the standing half of eventDirectEditor's
+		// door, asked apart because the audit mark below needs to know
+		// whether standing or the instance role opened it.
+		onRole := (nodeStatus == "active" && userHasNodeRole(db, user.ID, nodeID, "admin")) ||
+			(nodeStatus == "active" && isCreator && userHasNodeRole(db, user.ID, nodeID, "member"))
+		onGrant := nodeStatus == "unclaimed" && isCreator && userTrustedOn(db, user, nodeID)
+		direct := eventDirectEditor(db, user, nodeID, nodeStatus, createdBy)
+		// The instance role is what let this edit through when no standing
+		// would have, and the creator's free edit of their own waiting
+		// submission is not it either. Being the creator alone is not
+		// standing: on a patch that runs itself an adopted event is the
+		// patch's (docs/adr/026), so it is not excused from the mark. Nor is
+		// an instance admin's trust grant, unless somebody else gave it
+		// (actingWithoutRoleOrGrant): a grant they gave themselves, or the
+		// quilt-wide flag, would let the role excuse itself.
+		without := direct && !onRole && !(isCreator && eventStatus == "pending_review") &&
+			(!onGrant || actingWithoutRoleOrGrant(db, user, nodeID))
+		// A co-host the owner granted edit rights to
+		// (docs/adr/2026-10-19-co-hosts-read-as-equals-and-the-owner-can-
+		// share-the-pen.md). Asked only when the direct door is shut, and
+		// only of a published event: links exist only on active events, and
+		// a co-host cannot read one that has gone back into review. Nor one
+		// whose tier shuts them out: a confirmed link never widens who may
+		// read an event, and this handler answers with the whole stored
+		// event, so a door that let them write would also let them read.
+		// A grant is only made on a public event (coHostEditNeedsPublic), so
+		// this is the backstop for one narrowed afterwards: the rights pause
+		// rather than being revoked, and work again if it is made public.
+		coHost := !direct && eventStatus == "active" &&
+			canReadEvent(db, user, nodeID, storedVisibility) &&
+			userCoEditsEvent(db, user, eventID)
 		reReview := false
 		switch {
 		case direct:
 			// Full edit, status untouched.
+		case coHost:
+			// Every field but visibility, status untouched (below).
 		case isCreator && eventStatus == "pending_review":
 			// Editing your own submission while it waits is free.
 		case isCreator && nodeStatus == "unclaimed":
@@ -774,7 +804,19 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 		// the CHECK constraint instead of answering with a 400. Absent
 		// means unchanged; present-but-empty is not a value this field has,
 		// so it fails like any other invalid string.
-		if raw, present := req["visibility"]; present {
+		//
+		// Who the event is for is read against the owner's own Follower
+		// Permissions, so a co-host setting it would be choosing the audience
+		// of another patch's calendar. The form spreads every field it loaded
+		// back into its submission, so the stored value sent back is no change
+		// and passes; anything else is refused.
+		if raw, present := req["visibility"]; present && coHost {
+			if v, _ := raw.(string); v != storedVisibility {
+				writeJSONError(w, http.StatusForbidden, "who can see this event is set by the patch that holds it")
+				return
+			}
+			delete(req, "visibility")
+		} else if present {
 			v, _ := raw.(string)
 			if !validEventVisibility(v) {
 				writeJSONError(w, http.StatusBadRequest, badVisibilityMessage)
@@ -859,7 +901,8 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		auth.LogAuditEvent(db, user.ID, "event.update", "event", eventID, "{}", clientIP(r))
+		auth.LogAuditEventJSON(db, user.ID, "event.update", "event", eventID,
+			reachDetail(nil, without), clientIP(r))
 
 		var e model.Event
 		db.QueryRow(
@@ -890,6 +933,29 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(e)
 	}
+}
+
+// eventDirectEditor reports whether a user edits an event through the
+// direct door. Changes follow the same door the event came through
+// (docs/adr/026): whoever may post directly edits directly; an ordinary
+// submitter may edit their own event, but the edit re-enters review. On
+// active patches an adopted suggestion belongs to the patch — the
+// suggester keeps no residual rights once it is approved.
+//
+// The direct door on an active patch is the one CreateEvent opens: members
+// and admins. Admins edit anything on their calendar; a member's reach
+// stops at the event they created, which is the same line DeleteEvent
+// draws. This used to say admins only, so a member could publish an event
+// and then get a 403 editing it a minute later.
+func eventDirectEditor(db *database.DB, user *model.User, nodeID, nodeStatus, createdBy string) bool {
+	if user == nil {
+		return false
+	}
+	isCreator := user.ID == createdBy
+	return user.Role == "admin" ||
+		(nodeStatus == "active" && userHasNodeRole(db, user.ID, nodeID, "admin")) ||
+		(nodeStatus == "active" && isCreator && userHasNodeRole(db, user.ID, nodeID, "member")) ||
+		(nodeStatus == "unclaimed" && isCreator && userTrustedOn(db, user, nodeID))
 }
 
 // DeleteEvent handles DELETE /api/v1/events/{id}.
@@ -946,7 +1012,8 @@ func DeleteEvent(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		auth.LogAuditEvent(db, user.ID, "event.delete", "event", eventID, "{}", clientIP(r))
+		auth.LogAuditEventJSON(db, user.ID, "event.delete", "event", eventID,
+			reachDetail(nil, user.ID != createdBy && actingWithoutRole(db, user, nodeID)), clientIP(r))
 
 		// A cancellation notifies nobody, and refusing this is the point
 		// (docs/adr/093). It is the strongest case for an exception, so

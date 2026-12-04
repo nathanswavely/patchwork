@@ -312,7 +312,7 @@ This patch is a group of people who share a common interest and want to coordina
 
 ## Admins Who Go Quiet
 
-- An admin who has not voted on, made or commented on a proposal here for 90 days is reminded. At 180 days their admin role ends, and they stay on as a member.
+- When a proposal is raised here, an admin who has not voted on, made or commented on a proposal in the 90 days since is reminded. At 180 days their admin role ends, and they stay on as a member. With no proposals, nobody is reminded.
 - If that leaves the patch with no admin, the successor an admin named takes over. With nobody named, up to three members who are still active here are asked, longest-standing first, whether they will step in. Each who says yes becomes an admin.
 
 ## Removing Someone
@@ -369,7 +369,7 @@ Admins can step down at any time, except the last one: the patch keeps at least 
 
 - Who can join is set in this patch's governance rules.
 - Members who haven't taken part in 60 days may be contacted about their status.
-- An admin who has not voted on, made or commented on a proposal here for 60 days is reminded. At 120 days their admin role ends, and they stay on as a member.
+- When a proposal is raised here, an admin who has not voted on, made or commented on a proposal in the 60 days since is reminded. At 120 days their admin role ends, and they stay on as a member. With no proposals, nobody is reminded.
 
 ## Amendments
 
@@ -695,9 +695,10 @@ If every seat is vacated for inactivity, an election opens shortly, and any memb
 ## Inactivity
 
 ### Detection
-A council member who has not voted on, made or commented on a proposal for 30 consecutive days is contacted.
+A council member is inactive when a proposal is raised and they have not voted on, made or commented on a proposal in the 30 days since. A council with no proposals before it has no inactive members.
 
 ### Process
+Days are counted from the proposal the member let pass.
 - Day 30: Notification sent to the inactive council member.
 - Day 45: If no response, the council discusses the situation.
 - Day 60: If still inactive, the seat is declared vacant and the steps above apply.

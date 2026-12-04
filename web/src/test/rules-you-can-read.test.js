@@ -97,6 +97,25 @@ describe('one vocabulary, read and write (F-117)', () => {
       .find((l) => l.label === 'An admin who stops taking part');
     expect(line.value).toContain('30 days');
     expect(line.value).toContain('60 days');
+    // Counted from a proposal, not from the calendar.
+    expect(line.value).toContain('after a proposal they take no part in');
+    // One vocabulary with the templates: reminded, then the admin role
+    // ends. Not a seat, which only an elected patch has, and not a warning.
+    expect(line.value).toContain('Reminded 30 days');
+    expect(line.value).toContain('admin role ends at 60 days');
+    expect(line.value).not.toMatch(/seat/i);
+    expect(line.value).not.toMatch(/warned/i);
+  });
+
+  // The succession hints say what runs: members are asked, not appointed,
+  // and an instance admin is told when nobody accepts.
+  it('says interim admins are asked, and what happens when nobody accepts', () => {
+    const hint = SUCCESSION_OPTIONS.find((o) => o.value === 'longest_tenure').hint;
+    expect(hint).toContain('asked to step in');
+    expect(hint).toContain('If nobody accepts, an instance admin is told.');
+    for (const o of SUCCESSION_OPTIONS) {
+      expect(o.hint).not.toContain('become interim admins');
+    }
   });
 
   it('names the follower permissions the notice is about', () => {
