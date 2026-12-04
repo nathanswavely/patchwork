@@ -3,6 +3,7 @@ package middleware
 import (
 	"fmt"
 	"net/http"
+	"net/netip"
 	"sync"
 	"time"
 
@@ -113,6 +114,55 @@ var (
 	// second gate.
 	attestationLimiter = NewRateLimiterStore(rate.Every(time.Minute), 10)
 )
+
+// The Label's message form (docs/adr/2026-12-02-the-label-takes-a-message.md)
+// is open to anyone and every message rings the instance admins' bell, so it
+// has a budget of its own rather than borrowing the auth one: five an hour per
+// address with a burst of three, and sixty an hour across the instance so a
+// spread of addresses cannot flood the queue.
+var (
+	labelMessageIPLimiter     = NewRateLimiterStore(rate.Every(12*time.Minute), 3)
+	labelMessageGlobalLimiter = NewRateLimiterStore(rate.Every(time.Minute), 60)
+)
+
+// LabelMessageRateLimit throttles the Label's message form per client IP and
+// instance-wide, signed in or not. The client IP comes from ClientIP, so a
+// forged X-Forwarded-For cannot mint a fresh bucket.
+func LabelMessageRateLimit(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !labelMessageIPLimiter.Allow("label:" + senderBlock(ClientIP(r))) {
+			tooManyRequests(w)
+			return
+		}
+		if !labelMessageGlobalLimiter.Allow("label:global") {
+			tooManyRequests(w)
+			return
+		}
+		next(w, r)
+	}
+}
+
+// senderBlock is the bucket an address is rationed in. An IPv4 address is
+// its own. An IPv6 address is its /64: that is what one customer is handed,
+// and every address inside it is theirs to use, so keying on the whole
+// address gave one sender as many buckets as they cared to rotate through,
+// and with them the instance-wide budget that keeps the form open for
+// everybody else. Anything that does not parse is used as it is.
+func senderBlock(ip string) string {
+	addr, err := netip.ParseAddr(ip)
+	if err != nil {
+		return ip
+	}
+	addr = addr.Unmap()
+	if addr.Is4() {
+		return addr.String()
+	}
+	prefix, err := addr.Prefix(64)
+	if err != nil {
+		return ip
+	}
+	return prefix.String()
+}
 
 // CheckAttestationRate limits how often one admin can have the instance key
 // sign a nonce. Keyed on the account rather than the address: the gate above

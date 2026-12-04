@@ -547,6 +547,7 @@ func TestEveryTableHasABoundaryDecision(t *testing.T) {
 		"ap_outbox_queue":             "delivery state, not a record of anything",
 		"audit_log":                   "instance operations, not community data",
 		"content_reports":             "moderation history is about the old instance's handling — a reported notice arrives on the fork as an ordinary notice for its admins to judge fresh (docs/adr/081)",
+		"label_messages":              "messages to the people who run the old instance, and the addresses senders gave for an answer; they are about that instance's running, like reports (docs/adr/2026-12-02-the-label-takes-a-message.md)",
 		"credentials":                 "passkeys are bound to the old domain",
 		"edges":                       "retired concept: connections are inferred (CLAUDE.md)",
 		"instance_actor":              "the fork is a different actor",
