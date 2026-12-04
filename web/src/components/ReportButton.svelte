@@ -17,7 +17,7 @@
   import { reportReasonLabel } from '../lib/aiUse.js';
 
   let {
-    entityType,       // 'node' | 'event' | 'proposal' | 'user' | 'notice' | 'reply'
+    entityType,       // 'node' | 'event' | 'proposal' | 'user' | 'notice' | 'reply' | 'comment'
     entityId = '',
     entityName = '',
     // 'headless' renders the modal with no trigger of its own, for a host
@@ -44,7 +44,7 @@
     { value: 'Something else', label: 'Something else' },
   ];
 
-  const NOUN = { node: 'patch', event: 'event', proposal: 'proposal', user: 'person', notice: 'notice', reply: 'reply' };
+  const NOUN = { node: 'patch', event: 'event', proposal: 'proposal', user: 'person', notice: 'notice', reply: 'reply', comment: 'comment' };
   const AI_ASKED = new Set(['node', 'event', 'proposal', 'notice']);
 
   let reasons = $derived(REASONS.filter((r) => !r.ai || AI_ASKED.has(entityType)));
@@ -87,8 +87,11 @@
   <Modal {open} label="Report this {NOUN[entityType]}" onClose={() => { open = false; }}>
     <h2 class="report-title">Report this {NOUN[entityType]}</h2>
     <p class="report-sub">
-      Reports go to the instance admins, who review them against the
-      community lining.{entityName ? ` You're reporting ${entityName}.` : ''}
+      {entityType === 'comment'
+        ? "Reports go to this patch's admins first, and to the instance admins if nobody answers within a day."
+        : entityType === 'notice' || entityType === 'reply'
+          ? "Reports go to this patch's admins."
+          : 'Reports go to the instance admins, who review them against the community lining.'}{entityName ? ` You're reporting ${entityName}.` : ''}
     </p>
 
     <label class="form-label">

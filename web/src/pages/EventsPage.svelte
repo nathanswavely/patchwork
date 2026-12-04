@@ -223,6 +223,10 @@
 <svelte:window onclick={handleWindowClick} />
 
 <div class="events-page">
+  <!-- On a phone the heading and both filters share one line while the
+       chips are hidden: the date button and the funnel ride at the right of
+       the heading. Shown, the chips take the line below. -->
+  <div class="events-top">
   <div class="events-header">
     <h1>Events</h1>
   </div>
@@ -234,7 +238,7 @@
   <div class="date-filter">
     <button class="date-filter-btn" class:active={datePreset !== 'any'} onclick={() => { dateFilterOpen = !dateFilterOpen; showCustomPicker = false; }}>
       <CalendarBlank size={14} weight="duotone" />
-      {dateLabel}
+      <span class="date-filter-label">{dateLabel}</span>
       <span class="chevron" class:open={dateFilterOpen}><CaretDown size={10} weight="bold" /></span>
     </button>
 
@@ -277,6 +281,7 @@
         {/if}
       </div>
     {/if}
+  </div>
   </div>
 
   {#if loading}
@@ -379,6 +384,57 @@
   .date-filter {
     position: relative;
     margin-bottom: 1.5rem;
+  }
+
+  @media (max-width: 768px) {
+    .events-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .events-top .events-header {
+      flex: 1 0 auto;
+      margin-bottom: 0;
+    }
+
+    .events-top .date-filter {
+      order: 1;
+      min-width: 0;
+      margin-bottom: 0;
+    }
+
+    /* A custom range is the one long label; it gives way before the line
+       does. */
+    .events-top .date-filter-label {
+      max-width: 42vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* At the right edge now, so the menu opens leftward and stays on
+       screen. */
+    .events-top .date-dropdown {
+      left: auto;
+      right: 0;
+      max-width: calc(100vw - 2rem);
+    }
+
+    /* The chips come first in the source; collapsed, the funnel closes the
+       line, and shown, the chips take a line of their own below it. */
+    .events-top :global(.chips) {
+      order: 3;
+      width: 100%;
+      margin-bottom: 0;
+    }
+
+    .events-top :global(.chips.collapsed) {
+      order: 2;
+      width: auto;
+    }
   }
 
   .date-filter-btn {

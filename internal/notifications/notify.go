@@ -71,9 +71,13 @@ func (n *Notifier) Notify(event Event) {
 	self := NotifiesSelf(event.Type)
 	filtered := make([]string, 0, len(recipients))
 	for _, uid := range recipients {
-		if self || uid != event.ActorID {
-			filtered = append(filtered, uid)
+		if !self && uid == event.ActorID {
+			continue
 		}
+		if n.hasBlocked(uid, event) {
+			continue
+		}
+		filtered = append(filtered, uid)
 	}
 
 	if len(filtered) == 0 {
@@ -121,6 +125,9 @@ func (n *Notifier) NotifyCoalesced(events []Event, merge func(userEvents []Event
 			if uid == event.ActorID && !self {
 				continue
 			}
+			if n.hasBlocked(uid, event) {
+				continue
+			}
 			if len(perUser[uid]) == 0 {
 				order = append(order, uid)
 			}
@@ -139,6 +146,35 @@ func (n *Notifier) NotifyCoalesced(events []Event, merge func(userEvents []Event
 			}
 		}
 	}
+}
+
+// blockSilenced is the list of notification types a block silences
+// (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md, decision 4):
+// a person's words, and an invitation to a room, do not ring the bell of
+// someone who has blocked them. Adding a type here is a decision, never a
+// default. Everything else is delivered: a vote owed is an obligation the
+// member took on (docs/adr/093), and a notice about someone's own standing
+// is not the acting admin's speech.
+var blockSilenced = map[NotificationType]bool{
+	ProposalComment:   true,
+	NoticeReply:       true,
+	NoticePosted:      true,
+	MembershipInvited: true,
+}
+
+// hasBlocked reports whether the recipient has blocked the event's actor and
+// the event is one a block silences. It sits beside the check that drops the
+// actor and runs before any channel, so it holds for in-app and email alike.
+func (n *Notifier) hasBlocked(recipientID string, event Event) bool {
+	if !blockSilenced[event.Type] || event.ActorID == "" {
+		return false
+	}
+	var one int
+	err := n.DB.QueryRow(
+		`SELECT 1 FROM blocked_people WHERE blocker_id = ? AND blocked_id = ?`,
+		recipientID, event.ActorID,
+	).Scan(&one)
+	return err == nil
 }
 
 // resolveRecipients returns user IDs based on audience type.
