@@ -10,7 +10,7 @@
   import { withStepUp, stepUpStatus, PasskeyRequiredError } from '../lib/stepUp.js';
   import PasskeyNotice from '../components/PasskeyNotice.svelte';
   import { showToast } from '../stores/toast.svelte.js';
-  import { applyIdentityChange, setAiDisclosure } from '../stores/quilt.svelte.js';
+  import { applyIdentityChange, setAiDisclosure, setInviteOnly } from '../stores/quilt.svelte.js';
   import { renderDraftBlock } from '../lib/quiltBlocks.js';
   import BlockDrafter from '../components/BlockDrafter.svelte';
   import Skeleton from '../components/Skeleton.svelte';
@@ -32,6 +32,8 @@
   // Whether forms ask if AI made what is posted
   // (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md, decision 1).
   let aiDisclosure = $state('optional');
+  let inviteOnly = $state(false);
+  let savingInviteOnly = $state(false);
   let savingAiDisclosure = $state(false);
   let savingPolicy = $state(false);
 
@@ -132,6 +134,21 @@
     savingAiDisclosure = false;
   }
 
+  // New accounts by invitation only (docs/adr/2026-12-04-a-quilt-can-take-
+  // new-accounts-by-invitation-only.md).
+  async function saveInviteOnly(value) {
+    savingInviteOnly = true;
+    try {
+      await api('admin/settings', { method: 'PATCH', body: { invite_only: value } });
+      inviteOnly = value;
+      setInviteOnly(value);
+      showToast('Policy saved', 'success');
+    } catch (e) {
+      showToast(e.message || 'Failed to save', 'error');
+    }
+    savingInviteOnly = false;
+  }
+
   let savingIdentity = $state(false);
   let resetting = $state('');
 
@@ -180,6 +197,7 @@
       description = data.description;
       hideAmendedLinings = !!data.hide_amended_linings;
       aiDisclosure = data.ai_disclosure || 'optional';
+      inviteOnly = !!data.invite_only;
       timezone = data.timezone || '';
       timezoneConfigured = data.timezone_configured || '';
       seedIcon(data.icon);
@@ -571,6 +589,28 @@
           </div>
         {/if}
       </div>
+    </section>
+
+    <section class="section">
+      <h2>Accounts</h2>
+      <p class="section-desc">
+        Who can create an account on this quilt. Each patch still decides who
+        can join it.
+      </p>
+      <label class="lt-check policy-toggle">
+        <input
+          type="checkbox"
+          checked={inviteOnly}
+          disabled={savingInviteOnly}
+          onchange={(e) => saveInviteOnly(e.target.checked)}
+        />
+        <span>New accounts by invitation only</span>
+      </label>
+      {#if inviteOnly}
+        <p class="lt-hint ai-disclosure-hint">
+          Only someone with an invite link from Users can create an account. Existing accounts sign in as before.
+        </p>
+      {/if}
     </section>
 
     <section class="section">

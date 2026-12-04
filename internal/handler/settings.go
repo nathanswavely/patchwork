@@ -83,6 +83,9 @@ func AdminGetSettings(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			// Whether posts are asked if AI made them
 			// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md).
 			"ai_disclosure": settings.AIDisclosure(db),
+			// New accounts by invitation only
+			// (docs/adr/2026-12-04-a-quilt-can-take-new-accounts-by-invitation-only.md).
+			"invite_only": settings.InviteOnly(db),
 		})
 	}
 }
@@ -125,6 +128,10 @@ func AdminUpdateSettings(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md).
 			// The AI page renders its disclosure paragraph from it.
 			AIDisclosure *string `json:"ai_disclosure"`
+			// Whether a new account needs an invite link
+			// (docs/adr/2026-12-04-a-quilt-can-take-new-accounts-by-invitation-only.md).
+			// Audited on its own line: it decides who can join the quilt.
+			InviteOnly *bool `json:"invite_only"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
@@ -325,6 +332,18 @@ func AdminUpdateSettings(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			}
 			auth.LogAuditEventJSON(db, adminUser.ID, "admin.ai_disclosure_set", "instance", "",
 				map[string]any{"mode": *req.AIDisclosure}, clientIP(r))
+		}
+
+		if req.InviteOnly != nil {
+			v := "false"
+			if *req.InviteOnly {
+				v = "true"
+			}
+			if err := settings.Set(db, settings.KeyInviteOnly, v); err != nil {
+				http.Error(w, `{"error":"failed to save the invitation setting"}`, http.StatusInternalServerError)
+				return
+			}
+			auth.LogAuditEvent(db, adminUser.ID, "admin.invite_only_set", "instance", "", `{"enabled":`+v+`}`, clientIP(r))
 		}
 
 		auth.LogAuditEvent(db, adminUser.ID, "admin.instance_settings_update", "instance", "", "{}", clientIP(r))

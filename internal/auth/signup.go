@@ -150,6 +150,14 @@ func CompleteSignup(db *database.DB, rawToken, rawUsername, displayName, bootstr
 		return nil, err
 	}
 
+	// A token issued before an admin closed the quilt to new accounts does
+	// not hold it open (docs/adr/2026-12-04-a-quilt-can-take-new-accounts-by-invitation-only.md).
+	// Exempt while there are no accounts, as the bootstrap token is the lock
+	// on the first one.
+	if registrationClosed(tx) {
+		return nil, ErrInviteRequired
+	}
+
 	username, err := PrepareUsername(tx, rawUsername)
 	if err != nil {
 		return nil, err

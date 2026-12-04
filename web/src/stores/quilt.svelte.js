@@ -32,6 +32,11 @@ let instanceEmailEnabled = $state(true);
 // says-whether-ai-made-it.md): 'off', 'optional' or 'required'. Defaults to
 // the shipped 'optional', so a failed fetch still asks and blocks nothing.
 let instanceAiDisclosure = $state('optional');
+// Whether a new account needs an invite link (docs/adr/2026-12-04-a-quilt-
+// can-take-new-accounts-by-invitation-only.md). About accounts on the quilt,
+// never about joining a patch. Defaults false so a failed fetch still offers
+// signup; the server refuses it anyway if the quilt is closed.
+let instanceInviteOnly = $state(false);
 
 // --- Filter state (docs/adr/033) ---
 // The filter — tag selection plus the search chip — is standing state that
@@ -63,9 +68,11 @@ export function getInstanceDomain() { return instanceDomain; }
 export function getInstanceFederation() { return instanceFederation; }
 export function getEmailEnabled() { return instanceEmailEnabled; }
 export function getAiDisclosure() { return instanceAiDisclosure; }
+export function getInviteOnly() { return instanceInviteOnly; }
 // Called after the admin changes the switch so open forms follow it without
 // a reload.
 export function setAiDisclosure(mode) { instanceAiDisclosure = mode; }
+export function setInviteOnly(on) { instanceInviteOnly = on; }
 export function getInstanceIconUrl() { return instanceIconUrl; }
 export function getInstanceModules() { return instanceModules; }
 export function getInstanceStats() { return instanceStats; }
@@ -252,6 +259,7 @@ export async function loadInstance() {
     if (data?.federation !== undefined) instanceFederation = data.federation;
     if (data?.email_enabled !== undefined) instanceEmailEnabled = data.email_enabled;
     if (data?.ai_disclosure) instanceAiDisclosure = data.ai_disclosure;
+    if (data?.invite_only !== undefined) instanceInviteOnly = data.invite_only;
     if (data?.geography?.timezone) instanceTimezone = data.geography.timezone;
     instanceLoaded = true;
   } catch { /* keep defaults */ }
