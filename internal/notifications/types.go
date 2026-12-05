@@ -217,9 +217,9 @@ const (
 	TagSuggestionApproved NotificationType = "tag.suggestion_approved"
 	TagSuggestionRejected NotificationType = "tag.suggestion_rejected"
 
-	AdminClaimRequest     NotificationType = "admin.claim_request"
-	AdminSubmission       NotificationType = "admin.submission"
-	AdminTagSuggestion    NotificationType = "admin.tag_suggestion"
+	AdminClaimRequest  NotificationType = "admin.claim_request"
+	AdminSubmission    NotificationType = "admin.submission"
+	AdminTagSuggestion NotificationType = "admin.tag_suggestion"
 
 	// The verdict on a patch suggestion, to the suggester
 	// (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar.md,
@@ -230,6 +230,14 @@ const (
 	// to come back and add its events.
 	SubmissionApproved NotificationType = "submission.approved"
 	SubmissionRejected NotificationType = "submission.declined"
+
+	// The patch somebody added has been claimed by the people who run it
+	// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md,
+	// decision 7). Sent once, from setup, whatever the adder's credit switch
+	// says: it is private to them, and it is the news that the listing did
+	// what it was for.
+	SubmissionClaimed NotificationType = "submission.claimed"
+
 	AdminEventSubmission  NotificationType = "admin.event_submission"
 	AdminEventLinkRequest NotificationType = "admin.event_link_request"
 
@@ -400,9 +408,9 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	AdminReportEscalated: {CategoryAdmin, "A reported comment has waited a day", AudienceSiteAdmins, PriorityHigh},
 	AdminLabelMessage:    {CategoryAdmin, "Someone wrote to the people who run this quilt", AudienceSiteAdmins, PriorityHigh},
 
-	AdminClaimRequest:     {CategoryAdmin, "New patch claim request", AudienceSiteAdmins, PriorityHigh},
-	AdminSubmission:       {CategoryAdmin, "New patch submission", AudienceSiteAdmins, PriorityNormal},
-	AdminTagSuggestion:    {CategoryAdmin, "A tag was suggested", AudienceSiteAdmins, PriorityNormal},
+	AdminClaimRequest:  {CategoryAdmin, "New patch claim request", AudienceSiteAdmins, PriorityHigh},
+	AdminSubmission:    {CategoryAdmin, "New patch submission", AudienceSiteAdmins, PriorityNormal},
+	AdminTagSuggestion: {CategoryAdmin, "A tag was suggested", AudienceSiteAdmins, PriorityNormal},
 
 	// Events rather than Admin: these answer something the person did, and
 	// what the approval hands them is the patch's calendar. High priority
@@ -410,6 +418,11 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	// comes back is the failure this exists to fix.
 	SubmissionApproved: {CategoryEvents, "Your patch suggestion was approved", AudienceSpecificUser, PriorityHigh},
 	SubmissionRejected: {CategoryEvents, "Your patch suggestion was declined", AudienceSpecificUser, PriorityNormal},
+
+	// The adder hears that the owner came
+	// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md).
+	// Normal priority: good news, not a thing to act on.
+	SubmissionClaimed:     {CategoryEvents, "A patch you added was claimed", AudienceSpecificUser, PriorityNormal},
 	AdminEventSubmission:  {CategoryAdmin, "New event submission", AudienceSiteAdmins, PriorityNormal},
 	AdminEventLinkRequest: {CategoryAdmin, "Event link request (unclaimed patch)", AudienceSiteAdmins, PriorityNormal},
 	AdminTrustRequest:     {CategoryAdmin, "Someone asked to be a trusted contributor", AudienceSiteAdmins, PriorityNormal},
@@ -497,7 +510,7 @@ func TypesForCategory(cat Category) []NotificationType {
 		MembershipJoined, MembershipRequest, MembershipApproved, MembershipRoleChanged, MembershipBanned, MembershipReinstated,
 		MembershipRemoved, MembershipInvited, MembershipInterimOffer,
 		EventSuggested, EventSubmissionApproved, EventSubmissionRejected,
-		SubmissionApproved, SubmissionRejected,
+		SubmissionApproved, SubmissionRejected, SubmissionClaimed,
 		EventLinkRequested, EventLinkConfirmed, ProgramOffer,
 		AdminClaimRequest, AdminSubmission, AdminEventSubmission, AdminEventLinkRequest,
 		AdminTagSuggestion, TagSuggestionApproved, TagSuggestionRejected,

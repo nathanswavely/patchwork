@@ -49,6 +49,12 @@
   // (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar).
   // Sent beside is_unclaimed, not on the node, so it lives beside it here.
   let viewerTrusted = $state(false);
+  // Who added this patch before it was claimed, and whether its admins have
+  // taken it off that person's profile (docs/adr/2026-12-05-credit-is-for-
+  // adding-never-for-owning.md). Top of the payload, like is_unclaimed;
+  // absent unless the adder asked for credit and the viewer administers it.
+  let addedBy = $state(null);
+  let addedByHidden = $state(false);
   let isBanned = $state(false);
   let breadcrumbExtra = $state([]);
 
@@ -68,6 +74,8 @@
     isAdmin,
     isUnclaimed,
     viewerTrusted,
+    addedBy,
+    addedByHidden,
     isBanned,
     membershipRole,
     followerPermissions,
@@ -137,6 +145,8 @@
       followerPermissions = (data.node || data).follower_permissions || null;
       isUnclaimed = data.is_unclaimed || false;
       viewerTrusted = data.viewer_trusted === true;
+      addedBy = data.added_by || null;
+      addedByHidden = data.added_by_hidden === true;
       isBanned = data.is_banned || false;
       verificationDomain = data.verification_domain || '';
       contactEmail = data.contact_email || '';

@@ -32,7 +32,7 @@ describe('the line on an unclaimed patch', () => {
   const head = shipped('components/PatchProfileHead.svelte');
   it('rides on the outreach switch and steps aside for a claimant', () => {
     expect(head).toContain('{#if outreachOn && !hasOpenClaim}');
-    expect(head).toContain('Know whose it is? Send them a link');
+    expect(head).toContain('I know whose it is');
     expect(head).toContain('let outreachOn = $derived(getOutreachEnabled());');
   });
   it('sits inside the unclaimed notice, never on a claimed patch', () => {

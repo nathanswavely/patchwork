@@ -19,6 +19,8 @@
   // no quilt-wide equivalent.
   let hideAiWork = $state(false);
   let hideAiWorkSaving = $state(false);
+  let creditAdded = $state(false);
+  let creditAddedSaving = $state(false);
   let bio = $state('');
   let links = $state([]);
   let saving = $state(false);
@@ -56,6 +58,7 @@
       .then((me) => {
         hideAmendedLinings = !!me.hide_amended_linings;
         hideAiWork = !!me.hide_ai_work;
+        creditAdded = !!me.credit_added_patches;
       })
       .catch(() => {});
   });
@@ -69,6 +72,18 @@
       showToast(e.message || 'Failed to save', 'error');
     } finally {
       hideAmendedSaving = false;
+    }
+  }
+
+  async function saveCreditAdded(value) {
+    creditAddedSaving = true;
+    try {
+      await api('auth/me', { method: 'PATCH', body: { credit_added_patches: value } });
+      creditAdded = value;
+    } catch (e) {
+      showToast(e.message || 'Failed to save', 'error');
+    } finally {
+      creditAddedSaving = false;
     }
   }
 
@@ -684,6 +699,24 @@
         Keeps patches whose admins say their work relies heavily on AI out of
         your quilt, search, map, and event feed. My Quilt still shows patches
         you follow. Direct links still work.
+      </p>
+    </section>
+
+    <section class="lt-section">
+      <h2>Credit</h2>
+      <label class="lt-check toggle-row">
+        <input
+          type="checkbox"
+          checked={creditAdded}
+          disabled={creditAddedSaving}
+          onchange={(e) => saveCreditAdded(e.target.checked)}
+        />
+        <span>Show my name on patches I add</span>
+      </label>
+      <p class="lt-muted profile-hint">
+        Off unless you turn it on. When it is on, an unclaimed patch you added
+        says "Submitted by" with your name, and your profile lists the patches you
+        brought to the quilt. It never shows a count.
       </p>
     </section>
 

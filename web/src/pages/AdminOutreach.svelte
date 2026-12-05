@@ -138,7 +138,7 @@
         <ToggleSwitch checked={data.enabled} disabled={togglingEnabled} onchange={(e) => setEnabled(e.currentTarget.checked)} />
         <span>Intros on for this quilt</span>
       </label>
-      <span class="lt-muted">Also controls "Send them a link" on unclaimed patches.</span>
+      <span class="lt-muted">Also controls "I know whose it is" on unclaimed patches.</span>
       {#if !data.smtp}
         <span class="lt-muted">No email relay is configured, so email intros are copied out and sent by hand, as messages on a link always are.</span>
       {/if}
