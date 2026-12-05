@@ -314,21 +314,30 @@
          links to About ("Where patches come from") because a signed-in
          visitor has no other standing path there. -->
     {#if isUnclaimed}
+      <!-- Two lines, because the one line was doing two jobs: what state
+           the patch is in, then what a reader can do about it. The state
+           line names who added it where they asked to be named
+           (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md)
+           and always keeps the way to About. -->
       <p class="state-notice">
         No one runs this patch yet.
-        <a href="/about" class="provenance-link" onclick={go('/about')}>The community added it</a>.
-        {#if isAdmin}
-          <a href="/admin/review/claims" onclick={go('/admin/review/claims')}>Review claims</a>.
-        {:else if hasOpenClaim}
-          <a href="/patches/{slug}/claim" onclick={go(`/patches/${slug}/claim`)}>Your claim is in progress</a>.
+        {#if addedBy}
+          Added by <a href="/users/{addedBy.username}" onclick={go(`/users/${addedBy.username}`)}>{addedBy.display_name || addedBy.username}</a>,
+          <a href="/about" class="provenance-link" onclick={go('/about')}>from the community</a>.
         {:else}
-          If it's yours, <a href="/patches/{slug}/claim" onclick={go(`/patches/${slug}/claim`)}>claim it</a>.
+          <a href="/about" class="provenance-link" onclick={go('/about')}>The community added it</a>.
+        {/if}
+      </p>
+      <p class="state-actions">
+        {#if isAdmin}
+          <a class="lt-btn lt-btn-secondary lt-btn-sm" href="/admin/review/claims" onclick={go('/admin/review/claims')}>Review claims</a>
+        {:else if hasOpenClaim}
+          <a class="lt-btn lt-btn-secondary lt-btn-sm" href="/patches/{slug}/claim" onclick={go(`/patches/${slug}/claim`)}>Your claim is in progress</a>
+        {:else}
+          <a class="lt-btn lt-btn-secondary lt-btn-sm" href="/patches/{slug}/claim" onclick={go(`/patches/${slug}/claim`)}>It's mine</a>
         {/if}
         {#if outreachOn && !hasOpenClaim}
-          <button type="button" class="tell-owner-link" onclick={() => { tellOwnerOpen = true; }}>Know whose it is? Send them a link</button>.
-        {/if}
-        {#if addedBy}
-          <span class="added-by">Added by <a href="/users/{addedBy.username}" onclick={go(`/users/${addedBy.username}`)}>{addedBy.display_name || addedBy.username}</a>.</span>
+          <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { tellOwnerOpen = true; }}>I know whose it is</button>
         {/if}
       </p>
       {#if outreachOn && !hasOpenClaim}
@@ -534,21 +543,15 @@
     color: var(--color-text);
   }
 
-  /* Same weight as the provenance clause, for the same reason: claiming is
-     the act this line offers its reader, and passing it on is the quieter
-     one beside it. A button, because it opens a sheet rather than a page. */
-  .state-notice .tell-owner-link {
-    background: none;
-    border: 0;
-    padding: 0;
-    font: inherit;
-    color: inherit;
-    text-decoration: underline;
-    cursor: pointer;
-  }
-
-  .state-notice .tell-owner-link:hover {
-    color: var(--color-text);
+  /* What a reader can do about the state, kept off the line that states
+     it. Outlined, because a ghost button here drew as bare text and read as
+     a third sentence; small, so neither outweighs Follow below. */
+  .state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
   }
 
   .amended-lining-row,

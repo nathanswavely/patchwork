@@ -34960,9 +34960,45 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 318,
+          "line": 323,
           "kind": "markup",
           "raw": "No one runs this patch yet.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "bb0c46c1e987",
+      "text": "Added by",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchProfileHead.svelte",
+          "line": 325,
+          "kind": "markup",
+          "raw": "Added by",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "da71ea77d0e7",
+      "text": "from the community",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchProfileHead.svelte",
+          "line": 326,
+          "kind": "markup",
+          "raw": "from the community",
           "quote": null
         }
       ]
@@ -34978,7 +35014,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 319,
+          "line": 328,
           "kind": "markup",
           "raw": "The community added it",
           "quote": null
@@ -34996,7 +35032,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 321,
+          "line": 333,
           "kind": "markup",
           "raw": "Review claims",
           "quote": null
@@ -35014,7 +35050,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 323,
+          "line": 335,
           "kind": "markup",
           "raw": "Your claim is in progress",
           "quote": null
@@ -35022,44 +35058,8 @@
       ]
     },
     {
-      "id": "2f6f3119aaa9",
-      "text": "If it's yours,",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 325,
-          "kind": "markup",
-          "raw": "If it's yours,",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "efb87e779ec7",
-      "text": "claim it",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 325,
-          "kind": "markup",
-          "raw": "claim it",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "bb0c46c1e987",
-      "text": "Added by",
+      "id": "5c9798e0156c",
+      "text": "It's mine",
       "words": 2,
       "tier": "label",
       "status": "ai-fine",
@@ -35068,9 +35068,9 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 331,
+          "line": 337,
           "kind": "markup",
-          "raw": "Added by",
+          "raw": "It's mine",
           "quote": null
         }
       ]
@@ -35086,7 +35086,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 351,
+          "line": 360,
           "kind": "attr:title",
           "raw": "This patch changed the shared community standards every patch starts with. Read its version in Governance.",
           "quote": "\""
@@ -35104,7 +35104,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 353,
+          "line": 362,
           "kind": "markup",
           "raw": "Amended lining",
           "quote": null
@@ -54341,9 +54341,9 @@
       ]
     },
     {
-      "id": "f879d0dd580c",
-      "text": "Also controls \"Send them a link\" on unclaimed patches.",
-      "words": 9,
+      "id": "87728632da4c",
+      "text": "Also controls \"I know whose it is\" on unclaimed patches.",
+      "words": 10,
       "tier": "helper",
       "status": "ai-fine",
       "replacement": null,
@@ -54353,7 +54353,7 @@
           "file": "web/src/pages/AdminOutreach.svelte",
           "line": 141,
           "kind": "markup",
-          "raw": "Also controls \"Send them a link\" on unclaimed patches.",
+          "raw": "Also controls \"I know whose it is\" on unclaimed patches.",
           "quote": null
         }
       ]
@@ -86836,6 +86836,60 @@
           "line": 986,
           "kind": "markup",
           "raw": "{addedBy.display_name || addedBy.username} added this patch to the quilt before it was claimed. Their profile lists it.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "2f6f3119aaa9",
+      "text": "If it's yours,",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchProfileHead.svelte",
+          "line": 325,
+          "kind": "markup",
+          "raw": "If it's yours,",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "efb87e779ec7",
+      "text": "claim it",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchProfileHead.svelte",
+          "line": 325,
+          "kind": "markup",
+          "raw": "claim it",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f879d0dd580c",
+      "text": "Also controls \"Send them a link\" on unclaimed patches.",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminOutreach.svelte",
+          "line": 141,
+          "kind": "markup",
+          "raw": "Also controls \"Send them a link\" on unclaimed patches.",
           "quote": null
         }
       ]

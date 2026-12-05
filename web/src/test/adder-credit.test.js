@@ -65,3 +65,25 @@ describe('adder credit', () => {
     expect(src).toMatch(/submitter_trusted/);
   });
 });
+
+describe('the unclaimed notice is a state line and a row of actions', () => {
+  const src = source('components/PatchProfileHead.svelte');
+  const state = src.slice(src.indexOf('<p class="state-notice">'), src.indexOf('<p class="state-actions">'));
+  const actions = src.slice(src.indexOf('<p class="state-actions">'), src.indexOf('<TellTheOwner'));
+
+  it('says who added it once, and keeps the way to About either way', () => {
+    expect(state).toMatch(/\{#if addedBy\}[\s\S]*from the community[\s\S]*\{:else\}[\s\S]*The community added it/);
+    expect(state.match(/class="provenance-link"/g)).toHaveLength(2);
+  });
+
+  it('holds no action in the state line', () => {
+    expect(state).not.toContain('/claim');
+    expect(state).not.toContain('tellOwnerOpen');
+  });
+
+  it('offers claiming and telling the owner as quiet buttons, never a primary one', () => {
+    expect(actions).toContain("It's mine");
+    expect(actions).toContain('I know whose it is');
+    expect(actions).not.toContain('lt-btn-primary');
+  });
+});

@@ -115,7 +115,7 @@ describe('PatchProfile', () => {
     expect(src).toMatch(/showMembers = \$derived\(!isUnclaimed/);
   });
 
-  it('states the unclaimed fact as a header line, with the claim inside it', () => {
+  it('states the unclaimed fact as a header line, with the claim a quiet button under it', () => {
     expect(src).toContain('No one runs this patch yet');
     expect(src).toContain('class="state-notice"');
     // Not a competing primary button any more.
