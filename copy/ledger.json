@@ -21728,7 +21728,7 @@
       "occurrences": [
         {
           "file": "internal/handler/tree.go",
-          "line": 138,
+          "line": 146,
           "kind": "go-error-body",
           "raw": "failed to query nodes",
           "quote": null
@@ -34728,7 +34728,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 637,
+          "line": 638,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
@@ -34767,7 +34767,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 637,
+          "line": 638,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
@@ -36368,7 +36368,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 848,
+          "line": 849,
           "kind": "markup",
           "raw": "Find more patches",
           "quote": null
@@ -36525,7 +36525,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 809,
+          "line": 810,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -37364,7 +37364,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 735,
+          "line": 736,
           "kind": "markup",
           "raw": "Patches",
           "quote": null
@@ -76383,19 +76383,37 @@
       ]
     },
     {
-      "id": "f58c38e402d6",
-      "text": "{patch.is_unclaimed ? `${patch.follower_count || 0} Following` : `${patch.member_count || 0} member${patch.member_count === 1 ? '' : 's'}`}{' · '}{patch.event_count || 0} event{patch.event_count === 1 ? '' : 's'}",
+      "id": "e1787300e094",
+      "text": "{patch.upcoming_event_count} upcoming",
       "words": 1,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
-      "note": "Mobile copy pass section A/C, approved by Nathan 2026-09-28 (notes/copy-pass-2026-09-28.md): mechanical fix or disclosure label, taken as drafted.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 628,
+          "line": 629,
           "kind": "markup",
-          "raw": "{patch.is_unclaimed ? `${patch.follower_count || 0} Following` : `${patch.member_count || 0} member${patch.member_count === 1 ? '' : 's'}`}{' · '}{patch.event_count || 0} event{patch.event_count === 1 ? '' : 's'}",
+          "raw": "{patch.upcoming_event_count} upcoming",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d1ee640ec2ed",
+      "text": "{patch.event_count || 0} event{patch.event_count === 1 ? '' : 's'}",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/SocialHome.svelte",
+          "line": 629,
+          "kind": "markup",
+          "raw": "{patch.event_count || 0} event{patch.event_count === 1 ? '' : 's'}",
           "quote": null
         }
       ]
@@ -76411,7 +76429,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 737,
+          "line": 738,
           "kind": "markup",
           "raw": "{resultCount} of {ordered.length} in view",
           "quote": null
@@ -76429,7 +76447,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 737,
+          "line": 738,
           "kind": "markup",
           "raw": "{resultCount} results",
           "quote": null
@@ -76447,7 +76465,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 751,
+          "line": 752,
           "kind": "markup",
           "raw": "In view",
           "quote": null
@@ -76465,7 +76483,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 756,
+          "line": 757,
           "kind": "attr:aria-label",
           "raw": "Order patches",
           "quote": "\""
@@ -76483,7 +76501,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 760,
+          "line": 761,
           "kind": "markup",
           "raw": "Quilt order",
           "quote": null
@@ -76501,7 +76519,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 761,
+          "line": 762,
           "kind": "markup",
           "raw": "Recently added",
           "quote": null
@@ -76519,7 +76537,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 797,
+          "line": 798,
           "kind": "markup",
           "raw": "No patches in view. {ordered.length} elsewhere on the quilt.",
           "quote": null
@@ -76537,7 +76555,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 806,
+          "line": 807,
           "kind": "markup",
           "raw": "No patches match your filter{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
@@ -76555,7 +76573,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 821,
+          "line": 822,
           "kind": "markup",
           "raw": "Patches you follow and join are listed here.",
           "quote": null
@@ -76573,7 +76591,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 827,
+          "line": 828,
           "kind": "markup",
           "raw": "No patches here yet.",
           "quote": null
@@ -76591,7 +76609,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 849,
+          "line": 850,
           "kind": "markup",
           "raw": "Your quilt fills in as you follow and join.",
           "quote": null
@@ -86140,6 +86158,24 @@
           "line": 754,
           "kind": "markup",
           "raw": "Optional. The mark that appears beside the name on the quilt.\n              Unset, it follows your first tag. You can change it later in\n              Patch Settings.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f58c38e402d6",
+      "text": "{patch.is_unclaimed ? `${patch.follower_count || 0} Following` : `${patch.member_count || 0} member${patch.member_count === 1 ? '' : 's'}`}{' · '}{patch.event_count || 0} event{patch.event_count === 1 ? '' : 's'}",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Mobile copy pass section A/C, approved by Nathan 2026-09-28 (notes/copy-pass-2026-09-28.md): mechanical fix or disclosure label, taken as drafted.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/SocialHome.svelte",
+          "line": 612,
+          "kind": "markup",
+          "raw": "{patch.is_unclaimed ? `${patch.follower_count || 0} Following` : `${patch.member_count || 0} member${patch.member_count === 1 ? '' : 's'}`}{' · '}{patch.event_count || 0} event{patch.event_count === 1 ? '' : 's'}",
           "quote": null
         }
       ]

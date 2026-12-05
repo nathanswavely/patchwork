@@ -620,12 +620,13 @@
                 </span>
                 {patch.name}
               </h3>
-              <!-- "events", not "upcoming events": event_count is every
-                   active event a patch owns, past and future, and for a
-                   remote patch it comes from a cross-quilt snapshot that
-                   carries no upcoming figure at all (CONTEXT.md
+              <!-- A card says what is coming up, the figure the profile it
+                   opens states. A remote patch comes from a cross-quilt
+                   snapshot that carries only the all-time event_count, so
+                   it keeps the plain word "events": the two are never
+                   labelled with each other's word (CONTEXT.md
                    "Upcoming events"). -->
-              <p class="card-stats">{patch.is_unclaimed ? `${patch.follower_count || 0} Following` : `${patch.member_count || 0} member${patch.member_count === 1 ? '' : 's'}`}{' · '}{patch.event_count || 0} event{patch.event_count === 1 ? '' : 's'}</p>
+              <p class="card-stats">{patch.is_unclaimed ? `${patch.follower_count || 0} Following` : `${patch.member_count || 0} member${patch.member_count === 1 ? '' : 's'}`}{' · '}{#if patch.upcoming_event_count !== undefined}{patch.upcoming_event_count} upcoming{:else}{patch.event_count || 0} event{patch.event_count === 1 ? '' : 's'}{/if}</p>
               {#if patch.description}
                 <p class="card-desc">{patch.description}</p>
               {/if}
