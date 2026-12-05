@@ -72,6 +72,10 @@
   let loading = $derived(!node && !loadFailed);
 
   let isUnclaimed = $derived(loaded ? loaded.isUnclaimed : !!seed?.is_unclaimed);
+  // Credit for the person who put an unclaimed patch on the quilt
+  // (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md). Shown
+  // only while nobody runs it: once it is claimed the page is the owner's.
+  let addedBy = $derived(isUnclaimed ? loaded?.addedBy ?? null : null);
   // The tree carries the badge as a boolean; the payload as a status
   // string. Same fact, and 'diverged' is the only value that draws it.
   let liningStatus = $derived(loaded ? loaded.liningStatus : (seed?.amended_lining ? 'diverged' : ''));
@@ -135,6 +139,7 @@
         isAdmin: data.is_admin || false,
         membershipRole: data.membership_role || '',
         isUnclaimed: data.is_unclaimed || false,
+        addedBy: data.added_by || null,
         viewerTrusted: data.viewer_trusted === true,
         liningStatus: data.lining_status || '',
         isBanned: data.is_banned || false,
@@ -321,6 +326,9 @@
         {/if}
         {#if outreachOn && !hasOpenClaim}
           <button type="button" class="tell-owner-link" onclick={() => { tellOwnerOpen = true; }}>Know whose it is? Send them a link</button>.
+        {/if}
+        {#if addedBy}
+          <span class="added-by">Added by <a href="/users/{addedBy.username}" onclick={go(`/users/${addedBy.username}`)}>{addedBy.display_name || addedBy.username}</a>.</span>
         {/if}
       </p>
       {#if outreachOn && !hasOpenClaim}
