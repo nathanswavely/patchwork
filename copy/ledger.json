@@ -49673,26 +49673,22 @@
       ]
     },
     {
-      "id": "1fc2e26ba133",
-      "text": "Patchwork opens on the whole quilt. Switch this on to start on My Quilt instead.",
-      "words": 15,
+      "id": "88a7a539548e",
+      "text": "Patchwork opens on My Quilt. Switch this off to start on the whole quilt.",
+      "words": 14,
       "tier": "helper",
-      "status": "human",
+      "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "Default flipped to on in #522; drafted by Claude, approved by Nathan.",
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
           "line": 661,
           "kind": "markup",
-          "raw": "Patchwork opens on the whole quilt. Switch this on to start on My Quilt instead.",
+          "raw": "Patchwork opens on My Quilt. Switch this off to start on the whole quilt.",
           "quote": null
         }
-      ],
-      "previous_ai_text": "Patchwork opens on the whole quilt. Switch this on to start on My Quilt instead — the patches you're part of and follow. You can always move between them from the switcher.",
-      "authorship": {
-        "kind": "edited"
-      }
+      ]
     },
     {
       "id": "28024e1b69fc",
@@ -87069,6 +87065,28 @@
           "quote": null
         }
       ]
+    },
+    {
+      "id": "1fc2e26ba133",
+      "text": "Patchwork opens on the whole quilt. Switch this on to start on My Quilt instead.",
+      "words": 15,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AccountSettings.svelte",
+          "line": 661,
+          "kind": "markup",
+          "raw": "Patchwork opens on the whole quilt. Switch this on to start on My Quilt instead.",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": "Patchwork opens on the whole quilt. Switch this on to start on My Quilt instead — the patches you're part of and follow. You can always move between them from the switcher.",
+      "authorship": {
+        "kind": "edited"
+      }
     }
   ],
   "baseline": [
