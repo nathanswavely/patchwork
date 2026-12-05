@@ -658,7 +658,7 @@
     <section class="lt-section">
       <h2>When you open Patchwork</h2>
       <p class="lt-muted profile-hint">
-        Patchwork opens on the whole quilt. Switch this on to start on My Quilt instead.
+        Patchwork opens on My Quilt. Switch this off to start on the whole quilt.
       </p>
       <label class="lt-check toggle-row">
         <input
