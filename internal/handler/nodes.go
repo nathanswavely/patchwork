@@ -492,7 +492,9 @@ func ListNodes(db *database.DB) http.HandlerFunc {
 
 		if tag != "" {
 			query += " JOIN node_tags nt ON n.id = nt.node_id JOIN tags t ON nt.tag_id = t.id"
-			conditions = append(conditions, "t.name = ?")
+			// Approved only, or a guessed pending word would say which patch
+			// suggested it (docs/adr/114).
+			conditions = append(conditions, "t.name = ?", "t.status = 'approved'")
 			args = append(args, tag)
 		}
 
