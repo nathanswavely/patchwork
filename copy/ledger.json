@@ -34950,45 +34950,34 @@
       ]
     },
     {
-      "id": "d0bee1a20425",
-      "text": "No one runs this patch yet.",
-      "words": 6,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 323,
-          "kind": "markup",
-          "raw": "No one runs this patch yet.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "bb0c46c1e987",
-      "text": "Added by",
-      "words": 2,
+      "id": "f59c5e15fc31",
+      "text": "Unclaimed",
+      "words": 1,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 325,
+          "line": 324,
           "kind": "markup",
-          "raw": "Added by",
+          "raw": "Unclaimed",
           "quote": null
+        },
+        {
+          "file": "web/src/pages/SocialHome.svelte",
+          "line": 589,
+          "kind": "attr:title",
+          "raw": "Unclaimed",
+          "quote": "\""
         }
       ]
     },
     {
-      "id": "da71ea77d0e7",
-      "text": "from the community",
-      "words": 3,
+      "id": "1c84cbb4698b",
+      "text": "Submitted by",
+      "words": 2,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
@@ -34998,25 +34987,25 @@
           "file": "web/src/components/PatchProfileHead.svelte",
           "line": 326,
           "kind": "markup",
-          "raw": "from the community",
+          "raw": "Submitted by",
           "quote": null
         }
       ]
     },
     {
-      "id": "a81d1482228d",
-      "text": "The community added it",
+      "id": "35463f38de93",
+      "text": "Submitted by the community.",
       "words": 4,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
-      "note": "Accepted as drafted on the owner's explicit approval, 2026-08-26 (PR #175).",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
           "line": 328,
           "kind": "markup",
-          "raw": "The community added it",
+          "raw": "Submitted by the community.",
           "quote": null
         }
       ]
@@ -49778,8 +49767,8 @@
       ]
     },
     {
-      "id": "7d797fbb35ab",
-      "text": "Off unless you turn it on. When it is on, an unclaimed patch you added says \"Added by\" with your name, and your profile lists the patches you brought to the quilt. It never shows a count.",
+      "id": "fdbe24c77e55",
+      "text": "Off unless you turn it on. When it is on, an unclaimed patch you added says \"Submitted by\" with your name, and your profile lists the patches you brought to the quilt. It never shows a count.",
       "words": 37,
       "tier": "prose",
       "status": "ai-fine",
@@ -49790,7 +49779,7 @@
           "file": "web/src/pages/AccountSettings.svelte",
           "line": 717,
           "kind": "markup",
-          "raw": "Off unless you turn it on. When it is on, an unclaimed patch you added\n        says \"Added by\" with your name, and your profile lists the patches you\n        brought to the quilt. It never shows a count.",
+          "raw": "Off unless you turn it on. When it is on, an unclaimed patch you added\n        says \"Submitted by\" with your name, and your profile lists the patches you\n        brought to the quilt. It never shows a count.",
           "quote": null
         }
       ]
@@ -76967,24 +76956,6 @@
       ]
     },
     {
-      "id": "f59c5e15fc31",
-      "text": "Unclaimed",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/SocialHome.svelte",
-          "line": 589,
-          "kind": "attr:title",
-          "raw": "Unclaimed",
-          "quote": "\""
-        }
-      ]
-    },
-    {
       "id": "e1787300e094",
       "text": "{patch.upcoming_event_count} upcoming",
       "words": 1,
@@ -86890,6 +86861,96 @@
           "line": 141,
           "kind": "markup",
           "raw": "Also controls \"Send them a link\" on unclaimed patches.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d0bee1a20425",
+      "text": "No one runs this patch yet.",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchProfileHead.svelte",
+          "line": 323,
+          "kind": "markup",
+          "raw": "No one runs this patch yet.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "bb0c46c1e987",
+      "text": "Added by",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchProfileHead.svelte",
+          "line": 325,
+          "kind": "markup",
+          "raw": "Added by",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "da71ea77d0e7",
+      "text": "from the community",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchProfileHead.svelte",
+          "line": 326,
+          "kind": "markup",
+          "raw": "from the community",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a81d1482228d",
+      "text": "The community added it",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Accepted as drafted on the owner's explicit approval, 2026-08-26 (PR #175).",
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchProfileHead.svelte",
+          "line": 328,
+          "kind": "markup",
+          "raw": "The community added it",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "7d797fbb35ab",
+      "text": "Off unless you turn it on. When it is on, an unclaimed patch you added says \"Added by\" with your name, and your profile lists the patches you brought to the quilt. It never shows a count.",
+      "words": 37,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AccountSettings.svelte",
+          "line": 717,
+          "kind": "markup",
+          "raw": "Off unless you turn it on. When it is on, an unclaimed patch you added\n        says \"Added by\" with your name, and your profile lists the patches you\n        brought to the quilt. It never shows a count.",
           "quote": null
         }
       ]

@@ -3,7 +3,7 @@
  * (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md).
  *
  * No Svelte render library here, so the wiring is asserted against source
- * text: where "Added by" may appear, that no profile surface prints a count,
+ * text: where "Submitted by" may appear, that no profile surface prints a count,
  * and which controls send which field.
  */
 import { describe, it, expect } from 'vitest';
@@ -18,9 +18,7 @@ describe('adder credit', () => {
     expect(src).toMatch(/let addedBy = \$derived\(isUnclaimed \? /);
     expect(src).toMatch(/addedBy: data\.added_by \|\| null/);
     expect(src).toMatch(/\{#if addedBy\}/);
-    expect(src).toMatch(/Added by <a href="\/users\/\{addedBy\.username\}"/);
-    // Said once, and only through the guarded value.
-    expect(src.match(/Added by/g)).toHaveLength(1);
+    expect(src).toMatch(/Submitted by <a href="\/users\/\{addedBy\.username\}"/);
   });
 
   it('the profile lists what was added and never counts it', () => {
@@ -71,9 +69,9 @@ describe('the unclaimed notice is a state line and a row of actions', () => {
   const state = src.slice(src.indexOf('<p class="state-notice">'), src.indexOf('<p class="state-actions">'));
   const actions = src.slice(src.indexOf('<p class="state-actions">'), src.indexOf('<TellTheOwner'));
 
-  it('says who added it once, and keeps the way to About either way', () => {
-    expect(state).toMatch(/\{#if addedBy\}[\s\S]*from the community[\s\S]*\{:else\}[\s\S]*The community added it/);
-    expect(state.match(/class="provenance-link"/g)).toHaveLength(2);
+  it('says Unclaimed, then who submitted it, and keeps the way to About', () => {
+    expect(state).toMatch(/\{#if addedBy\}[\s\S]*Submitted by <a[\s\S]*\{:else\}[\s\S]*Submitted by the community\./);
+    expect(state).toMatch(/class="provenance-link"[^>]*>Unclaimed<\/a>/);
   });
 
   it('holds no action in the state line', () => {

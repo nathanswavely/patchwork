@@ -887,7 +887,7 @@ The person who put a patch on the quilt by suggesting it, recorded in
 `nodes.submitted_by`. Adding is the whole of it: an adder holds no role on
 the patch and gains none when it is claimed. Named only if they turned on
 "Show my name on patches I add" (off by default): then an unclaimed patch
-says "Added by" and their profile lists it under "Brought to the quilt".
+says "Unclaimed. Submitted by" with their name and their profile lists it under "Brought to the quilt".
 Once the owner arrives the line leaves the patch page, and the owner may
 take the patch out of the adder's list. A list, never a count
 (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md).

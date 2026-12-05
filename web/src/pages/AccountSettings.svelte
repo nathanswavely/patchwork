@@ -715,7 +715,7 @@
       </label>
       <p class="lt-muted profile-hint">
         Off unless you turn it on. When it is on, an unclaimed patch you added
-        says "Added by" with your name, and your profile lists the patches you
+        says "Submitted by" with your name, and your profile lists the patches you
         brought to the quilt. It never shows a count.
       </p>
     </section>

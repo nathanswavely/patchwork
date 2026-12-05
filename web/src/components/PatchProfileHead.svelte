@@ -316,16 +316,16 @@
     {#if isUnclaimed}
       <!-- Two lines, because the one line was doing two jobs: what state
            the patch is in, then what a reader can do about it. The state
-           line names who added it where they asked to be named
-           (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md)
-           and always keeps the way to About. -->
+           line is the one word the corner mark already uses, then who
+           submitted it: the person where they asked to be named
+           (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md),
+           the community otherwise. The word is the way to About. -->
       <p class="state-notice">
-        No one runs this patch yet.
+        <a href="/about" class="provenance-link" onclick={go('/about')}>Unclaimed</a>.
         {#if addedBy}
-          Added by <a href="/users/{addedBy.username}" onclick={go(`/users/${addedBy.username}`)}>{addedBy.display_name || addedBy.username}</a>,
-          <a href="/about" class="provenance-link" onclick={go('/about')}>from the community</a>.
+          Submitted by <a href="/users/{addedBy.username}" onclick={go(`/users/${addedBy.username}`)}>{addedBy.display_name || addedBy.username}</a>.
         {:else}
-          <a href="/about" class="provenance-link" onclick={go('/about')}>The community added it</a>.
+          Submitted by the community.
         {/if}
       </p>
       <p class="state-actions">

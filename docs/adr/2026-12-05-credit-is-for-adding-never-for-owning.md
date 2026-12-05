@@ -34,7 +34,7 @@ stake in the thing added.
 **1. Credit says who added a patch and claims nothing else.** The person
 in `nodes.submitted_by` is the patch's adder. An adder holds no role on
 the patch, gains nothing when it is claimed, and is consulted about
-nothing. The line a reader sees is "Added by Sam", never "Sam's".
+nothing. The line a reader sees is "Submitted by Sam", never "Sam's".
 
 **2. Credit is shown only when the adder asks for it.** One switch per
 person, `users.credit_added_patches`, off by default, at Account settings
@@ -49,8 +49,10 @@ is a chore nobody finishes. `GET|PATCH /api/v1/auth/me` carries it as
 **3. An unclaimed patch names its adder.** With the switch on,
 `GET /api/v1/nodes/{slug}` carries `added_by` (`username`,
 `display_name`, `avatar_url`) at the top of the payload beside
-`is_unclaimed`, and the unclaimed line on the patch page reads "Added by"
-with a link to the profile. Omitted when the switch is off, when the
+`is_unclaimed`, and the unclaimed line on the patch page reads "Unclaimed. Submitted
+by" with a link to the profile; with no credit it reads "Unclaimed.
+Submitted by the community." What a reader can do about it (claim it, or
+send its owner the link) sits under that line as two quiet buttons. Omitted when the switch is off, when the
 account is deleted or suspended, and when nobody is recorded.
 
 **4. A profile lists what its person brought to the quilt.** With the
@@ -67,7 +69,7 @@ comes. This is the line that keeps the rest wholesome: a count next to a
 name is a score whatever it is called.
 
 **6. When the owner arrives, the page is theirs.** The moment setup
-activates a claimed patch, "Added by" leaves the patch page. The patch
+activates a claimed patch, the line leaves the patch page. The patch
 stays in the adder's profile list, because that list is a statement about
 the person. The owner may still take it out: `added_by_hidden` on
 `PATCH /api/v1/nodes/{slug}`, stored in `nodes.added_by_hidden`, at Patch
@@ -114,7 +116,7 @@ quilt is stale listings about people who did not ask for them.
 **Credit on by default.** Makes public a fact that was private, for
 everyone who already submitted, on the day it ships.
 
-**Keeping "Added by" on a claimed patch.** The owner's page would carry a
+**Keeping "Submitted by" on a claimed patch.** The owner's page would carry a
 stranger's name from its first day, and the natural reading of a name on
 a page is that the person has something to do with running it.
 
