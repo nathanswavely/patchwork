@@ -119,25 +119,53 @@
   // stops there — a sheet that kept rising would promise a height it does
   // not have. Same third-of-the-way rule the docked card used, so a scroll
   // that starts on the handle by accident doesn't throw away what the
-  // reader was about to read.
+  // reader was about to read; a flick carries the sheet the way it was
+  // thrown however short it was.
+  //
+  // A finger pulls from anywhere on the sheet, not only the handle — the
+  // handle alone is a 72-pixel target, and a swipe that missed it used to
+  // fall through to the page and move the quilt behind the sheet instead.
+  // At rest every vertical stroke on the sheet is the pull. Pulled up, the
+  // body scrolls, and a downward stroke that begins with the body at its
+  // top is the pull again: the way back down that every map app has.
+  // Touch events rather than pointer events for the finger, because only a
+  // non-passive touchmove can claim a stroke from the scroller once the
+  // browser has seen it begin; the handle keeps pointer events for a mouse.
   let dragY = $state(0);
   let dragFrom = null;
   let dragPulled = false;
+  let dragMaxUp = Infinity;
+  let lastY = 0;
+  let lastT = 0;
+  let velocity = 0;
+  // When the last pull let go: the click a pull ends in is not a press.
+  let pulledAt = 0;
+  const FLICK = 0.5; // px per ms
 
-  function dragStart(e) {
-    if (!isSheet) return;
-    dragFrom = e.clientY;
+  let scrollEl = $state(null);
+
+  function pullBegin(y) {
+    dragFrom = y;
     dragY = 0;
     dragPulled = false;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    lastY = y;
+    lastT = performance.now();
+    velocity = 0;
+    // At rest the sheet rises at most until its top meets the screen's.
+    dragMaxUp = sheetEl ? Math.max(0, sheetEl.clientHeight - restH) : Infinity;
   }
 
-  function dragMove(e) {
+  function pullMove(y) {
     if (dragFrom === null) return;
-    const dy = e.clientY - dragFrom;
+    const dy = y - dragFrom;
     // Expanded: only downward. At rest: upward opens, downward dismisses.
     dragY = expanded ? Math.max(0, dy) : dy;
+    if (!expanded && dragY < -dragMaxUp) dragY = -dragMaxUp;
     if (Math.abs(dragY) > 4) dragPulled = true;
+    const now = performance.now();
+    if (now > lastT) velocity = (y - lastY) / (now - lastT);
+    lastY = y;
+    lastT = now;
   }
 
   function dragEnd() {
@@ -145,20 +173,109 @@
     dragFrom = null;
     const travel = dragY;
     dragY = 0;
+    if (dragPulled) pulledAt = performance.now();
+    // A finger that stopped before letting go has not flicked anything.
+    const flick = performance.now() - lastT < 80 ? velocity : 0;
     const reach = Math.max(80, restH / 3);
     if (expanded) {
-      if (travel > window.innerHeight / 4) expanded = false;
+      if (travel > window.innerHeight / 4 || (travel > 0 && flick > FLICK)) expanded = false;
       return;
     }
-    if (travel < -reach) expanded = true;
-    else if (travel > reach) onClose();
+    if (travel < -reach || (travel < 0 && flick < -FLICK)) expanded = true;
+    else if (travel > reach || (travel > 0 && flick > FLICK)) onClose();
   }
 
-  // A pull that fell short still ends in a click on the handle, and a
-  // handle that is also a button would dismiss what the reader had just
-  // decided to keep.
+  // The handle's pointer pull, for a mouse or a pen: a finger on the handle
+  // is the sheet's touch pull like a finger anywhere else on it.
+  function dragStart(e) {
+    if (!isSheet || e.pointerType === 'touch') return;
+    pullBegin(e.clientY);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function dragMove(e) {
+    if (e.pointerType === 'touch') return;
+    pullMove(e.clientY);
+  }
+
+  function dragStop(e) {
+    if (e.pointerType === 'touch') return;
+    dragEnd();
+  }
+
+  // The finger's pull. Undecided until the stroke has a direction: a
+  // sideways stroke is never the pull (a row of chips scrolls sideways),
+  // and pulled up, an upward stroke or one that starts mid-scroll is the
+  // body's own.
+  let touch = null;
+  $effect(() => {
+    const el = sheetEl;
+    if (!el || !isSheet) return;
+    const onStart = (e) => {
+      if (e.touches.length !== 1) { touch = null; return; }
+      const t = e.touches[0];
+      touch = { x: t.clientX, y: t.clientY, mode: 'pending' };
+    };
+    const onMove = (e) => {
+      if (!touch) return;
+      const t = e.touches[0];
+      if (touch.mode === 'pending') {
+        const dx = t.clientX - touch.x;
+        const dy = t.clientY - touch.y;
+        if (dx === 0 && dy === 0) return;
+        // At rest the stroke waits for a few pixels before it has a
+        // direction (the browser pans nothing meanwhile). Pulled up it is
+        // decided at once, because a downward stroke at the top has to be
+        // claimed before the browser starts rubber-banding the body.
+        if (!expanded && Math.hypot(dx, dy) < 6) {
+          if (e.cancelable) e.preventDefault();
+          return;
+        }
+        if (Math.abs(dx) > Math.abs(dy)) {
+          touch.mode = expanded ? 'native' : 'held';
+        } else if (!expanded || (dy > 0 && (scrollEl?.scrollTop ?? 0) <= 0)) {
+          touch.mode = 'pull';
+          pullBegin(touch.y);
+        } else {
+          touch.mode = 'native';
+        }
+      }
+      if (touch.mode === 'native') return;
+      // At rest nothing on the sheet scrolls, so no stroke on it may reach
+      // the page behind.
+      if (e.cancelable) e.preventDefault();
+      if (touch.mode === 'pull') pullMove(t.clientY);
+    };
+    const onEnd = () => {
+      if (touch?.mode === 'pull') dragEnd();
+      touch = null;
+    };
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: false });
+    el.addEventListener('touchend', onEnd);
+    el.addEventListener('touchcancel', onEnd);
+    return () => {
+      el.removeEventListener('touchstart', onStart);
+      el.removeEventListener('touchmove', onMove);
+      el.removeEventListener('touchend', onEnd);
+      el.removeEventListener('touchcancel', onEnd);
+    };
+  });
+
+  // A pull that ends on a link, a button or the cut-off content still ends
+  // in a click there, and that click is not a press: a pull that fell short
+  // would otherwise follow the link it started on, or act on what the
+  // reader had just decided to keep.
+  function swallowPullClick(e) {
+    if (performance.now() - pulledAt < 400) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
+
+  // The handle is also a button — a drag is not a gesture every reader
+  // has. A pull that ended on it never reaches here (swallowPullClick).
   function handlePress() {
-    if (dragPulled) { dragPulled = false; return; }
     if (isSheet && !expanded) expanded = true;
     else if (isSheet) expanded = false;
   }
@@ -233,6 +350,7 @@
   class:dragging={dragY !== 0}
   style="--dock-y: {offset}"
   aria-label={regionName}
+  onclickcapture={swallowPullClick}
 >
   {#if isSheet}
     <!-- The handle: the pull's target, and at full screen one of only
@@ -242,8 +360,8 @@
       class="dock-handle"
       onpointerdown={dragStart}
       onpointermove={dragMove}
-      onpointerup={dragEnd}
-      onpointercancel={dragEnd}
+      onpointerup={dragStop}
+      onpointercancel={dragStop}
       onclick={handlePress}
       aria-label={expanded ? 'Collapse' : 'Expand'}
       aria-expanded={expanded}
@@ -254,7 +372,7 @@
     <X size={16} weight="bold" />
   </button>
 
-  <div class="dock-scroll lt-scroll-thin" class:scrollable={glimpsesActive}>
+  <div bind:this={scrollEl} class="dock-scroll lt-scroll-thin" class:scrollable={glimpsesActive}>
     {#if host}
       <!-- Another quilt's patch: read-only, and every act on it a doorway
            (docs/adr/024). It has no glimpses to defer, so both heights
@@ -331,6 +449,14 @@
     box-shadow: 0 -4px 24px var(--color-shadow);
     transform: translateY(var(--dock-y));
     transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  /* At rest the whole sheet is the pull, so the browser is told up front
+     that no stroke on it pans anything — the page behind included. Pulled
+     up, the body scrolls as it always did and the touch handlers claim the
+     downward stroke that starts at its top. */
+  .dock.sheet:not(.expanded) {
+    touch-action: none;
   }
 
   /* A finger's sheet follows the finger, without a transition chasing it. */

@@ -29467,7 +29467,7 @@
       "occurrences": [
         {
           "file": "web/src/components/DockedProfile.svelte",
-          "line": 253,
+          "line": 371,
           "kind": "attr:aria-label",
           "raw": "Dismiss",
           "quote": "\""
