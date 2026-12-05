@@ -100,6 +100,17 @@
     return { vw: window.innerWidth, vh: window.innerHeight };
   }
 
+  // The same size, remembered, for the two readers on the frame path
+  // (updateLabels and computeInView). A pan is a stream of writes, and
+  // clientWidth read after any of them makes the browser lay the page out
+  // on the spot to answer: in a profile of a touch pan that one read was
+  // half of all the script time. Forgotten whenever the container resizes.
+  let frameSize = null;
+  function getFrameSize() {
+    if (!frameSize || !frameSize.vw || !frameSize.vh) frameSize = getContainerSize();
+    return frameSize;
+  }
+
   // On-screen tile size at which a tile earns a label, and the smaller one at
   // which it finally gives that label back (see updateLabels).
   //
@@ -609,7 +620,7 @@
   // cards is on the canvas but not in view.
   function computeInView() {
     const t = currentTransform;
-    const { vw, vh } = getContainerSize();
+    const { vw, vh } = getFrameSize();
     if (!vw || !vh || !placedTiles.length) return null;
     const rightEdge = vw - vw * insetRight;
     const ids = [];
@@ -1299,16 +1310,34 @@
       .scaleExtent([ZOOM_MIN, ZOOM_MAX])
       .filter(event => event.type !== 'dblclick')
       .on('start', () => { quiltGestureMoved = false; })
+      // The badges get their vellum back when the quilt comes to rest.
+      .on('end', () => { labelsEl?.style.removeProperty('--lt-layer-backdrop'); })
       .on('zoom', (event) => {
         // A pan and a tap arrive as the same sequence, ending in the same
         // click. Anything that actually moved the quilt was not a tap on it.
+        if (!quiltGestureMoved) {
+          // Every badge is vellum, and vellum blurs what is behind it: a
+          // pass per badge on every frame the quilt moves, which on a phone
+          // was half of what the compositor did during a pan. The 82% ground
+          // stays, so a name reads the same; the blur stands down for the
+          // gesture, the way the weave does (parkWeaveDuringZoom). On the
+          // first move rather than at 'start', so a tap never touches it.
+          labelsEl?.style.setProperty('--lt-layer-backdrop', 'none');
+        }
         quiltGestureMoved = true;
+        // A pan moves the quilt and leaves its scale alone, and everything
+        // below the labels is a function of the scale: mark sizes, the ridge
+        // offset, which detail tiers show. Rewriting those attributes with
+        // the values they already hold still costs a style pass per frame.
+        const scaled = event.transform.k !== currentTransform.k;
         zoomG.attr('transform', event.transform);
         currentTransform = event.transform;
         updateLabels();
-        updateCornerMarks();
-        updateSeamRidge();
-        applyClothTiers();
+        if (scaled) {
+          updateCornerMarks();
+          updateSeamRidge();
+          applyClothTiers();
+        }
         parkWeaveDuringZoom();
         if (interactive) {
           reportCanvasZoom(event.transform.k < ZOOM_MAX - 1e-6, event.transform.k > ZOOM_MIN + 1e-6);
@@ -1831,7 +1860,7 @@
 
     const t = currentTransform;
     const k = t.k;
-    const { vw, vh } = getContainerSize();
+    const { vw, vh } = getFrameSize();
 
     // Who held a badge on the last pass. A zoom is a stream of these, and the
     // set that wins collision is not stable across it: two tiles a few pixels
@@ -1969,8 +1998,10 @@
 
       applyBadgeShape(label, textW, lines);
       label.classList.toggle('selected', tile.data.slug === selectedPatchSlug);
-      label.style.left = screenX + 'px';
-      label.style.top = screenY + 'px';
+      // `translate`, not left/top: moving a positioned box is a layout, and
+      // this runs for every badge on every frame of a pan. The pill's own
+      // translate(-50%, -50%) in the stylesheet still centers it on the point.
+      label.style.translate = `${screenX}px ${screenY}px`;
     }
 
     // Badges whose patch didn't earn one this pass: too small now, collided
@@ -2537,6 +2568,7 @@
   }
 
   function handleResize() {
+    frameSize = null;
     if (!treeData?.children?.length) return;
 
     const { vw, vh } = getContainerSize();
@@ -2605,6 +2637,7 @@
     if (!el || typeof ResizeObserver === 'undefined') return;
 
     const ro = new ResizeObserver(() => {
+      frameSize = null;
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(handleResize, 150);
     });
@@ -2843,6 +2876,8 @@
 
   :global(.patch-label) {
     position: absolute;
+    left: 0;
+    top: 0;
     /* Content-driven width: without this, an absolutely-positioned pill
        near the container's right edge lays out shrink-to-fit against the
        edge and re-wraps. Badges keep one shape everywhere and simply clip
