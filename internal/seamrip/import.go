@@ -118,5 +118,14 @@ func Import(db *database.DB, read func(file string) ([]map[string]any, error), n
 		results = append(results, res)
 	}
 
+	// start_on_my_quilt stays behind, so an imported account would take the
+	// column's SQL default, which is still migration 036's 0. A signed-in
+	// person starts on their own quilt (docs/adr/2026-12-04-a-signed-in-
+	// person-starts-on-their-own-quilt.md), and that default lives in code
+	// because SQLite cannot change a column default without a table rebuild.
+	if _, err := db.Exec(`UPDATE users SET start_on_my_quilt = 1`); err != nil {
+		return nil, nil, fmt.Errorf("set landing default: %w", err)
+	}
+
 	return idMap, results, nil
 }
