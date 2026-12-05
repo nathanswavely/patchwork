@@ -112,6 +112,10 @@ func GetUserProfile(db *database.DB) http.HandlerFunc {
 			// Whether the signed-in viewer has blocked this person; false for
 			// an anonymous reader (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md).
 			"blocked_by_viewer": viewer != nil && viewerHasBlocked(db, viewer.ID, u.ID),
+			// What this person brought to the quilt, when they asked to be
+			// named for it (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md,
+			// decision 4). Always an array; a list and never a count.
+			"added_patches": addedPatches(db, u.ID),
 		})
 	}
 }

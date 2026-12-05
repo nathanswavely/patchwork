@@ -157,6 +157,12 @@
           </div>
           <div class="sub-meta lt-muted">
             Submitted by {sub.submitter_display_name || sub.submitter_username || 'unknown'}
+            {#if sub.submitter_trusted}
+              <span>{' · '}A trusted contributor.</span>
+            {/if}
+            {#if sub.submitter_added_count > 0 && sub.submitter_username}
+              <span>{' · '}<a href="/users/{sub.submitter_username}" onclick={(e) => { e.preventDefault(); navigate(`/users/${sub.submitter_username}`); }}>{sub.submitter_added_count === 1 ? '1 patch they added is on the quilt' : `${sub.submitter_added_count} patches they added are on the quilt`}</a></span>
+            {/if}
           </div>
           <div class="sub-domain">
             <label class="lt-label" for="vd-{sub.id}">Verified domain for claims</label>

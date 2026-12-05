@@ -72,7 +72,7 @@ func Tables() []Table {
 			File: "users.json",
 			Name: "users",
 			Query: `SELECT id, email, username, display_name, bio, avatar_url, links, role,
-				contact_phone, contact_email, contact_note, moved_to,
+				contact_phone, contact_email, contact_note, moved_to, credit_added_patches,
 				suspended_at, deleted_at, created_at, updated_at FROM users WHERE username != '_system'`,
 			// `links` is the same shape as a patch's, and a patch's travelled
 			// while a person's did not (docs/adr/006). A profile arrived on
@@ -95,6 +95,14 @@ func Tables() []Table {
 				c("bio"), c("avatar_url"), def("links", "[]"), c("role"),
 				def("contact_phone", ""), def("contact_email", ""), def("contact_note", ""),
 				def("moved_to", nil),
+				// Whether this person asked to be named on the patches they
+				// added (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md).
+				// It travels with nodes.submitted_by, which it governs the
+				// display of: a fork that kept the fact and lost the answer
+				// would silence everybody who had asked to be named. def()
+				// so archives written before the column import as 0, the
+				// default every person in them had.
+				def("credit_added_patches", 0),
 				c("suspended_at"), c("deleted_at"), c("created_at"), c("updated_at")),
 		},
 		{
@@ -122,7 +130,7 @@ func Tables() []Table {
 				follower_permissions, governance_config, governance_setup_complete,
 				designated_successor_id, accept_event_suggestions,
 				submitted_by, submission_source, did, activated_at,
-				notice_posting, notice_replies_default, public_member_list, public_governance_record, moved_to, founded_at, nonprofit, ai_use, image_ai, ai_work, created_at, updated_at
+				notice_posting, notice_replies_default, public_member_list, public_governance_record, moved_to, founded_at, nonprofit, ai_use, image_ai, ai_work, added_by_hidden, created_at, updated_at
 				FROM nodes WHERE removed_at IS NULL`,
 			Columns: cols(id("id"), id("owner_id"), c("name"), c("slug"),
 				c("description"), c("latitude"), c("longitude"),
@@ -213,6 +221,13 @@ func Tables() []Table {
 				// before the columns import as NULL, "not stated", which is
 				// what every row in them said.
 				def("ai_use", nil), def("image_ai", nil), def("ai_work", nil),
+				// Whether the patch's owners took its adder's credit off the
+				// adder's profile (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md).
+				// The owner's refusal travels with the submitted_by it
+				// refuses, or a fork would put back up a name the patch had
+				// taken down. def() so older archives import as 0, "not
+				// hidden", which is what every patch in them said.
+				def("added_by_hidden", 0),
 				c("created_at"), c("updated_at")),
 		},
 		{

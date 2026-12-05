@@ -25,6 +25,13 @@
   let contact = $derived(profile?.contact || []);
 
   let adminOf = $derived((profile?.memberships || []).filter((m) => m.role === 'admin'));
+  // What this person brought to the quilt (docs/adr/2026-12-05-credit-is-for-
+  // adding-never-for-owning.md). A list and never a number: nothing here
+  // counts, and a long list folds to its first twelve.
+  const ADDED_FOLD = 12;
+  let showAllAdded = $state(false);
+  let addedPatches = $derived(profile?.added_patches || []);
+  let addedShown = $derived(showAllAdded ? addedPatches : addedPatches.slice(0, ADDED_FOLD));
   let memberOf = $derived((profile?.memberships || []).filter((m) => m.role === 'member'));
 
   // An instance admin administers an account here
@@ -233,7 +240,25 @@
       </section>
     {/if}
 
-    {#if !suspended && adminOf.length === 0 && memberOf.length === 0 && !profile.bio && (!profile.links || profile.links.length === 0)}
+    {#if addedPatches.length > 0}
+      <section class="profile-section">
+        <h3 class="section-title">Brought to the quilt</h3>
+        <div class="patch-list">
+          {#each addedShown as p (p.slug)}
+            <a href="/patches/{p.slug}" class="patch-item" onclick={(e) => { e.preventDefault(); navigate(`/patches/${p.slug}`); }}>
+              <span class="patch-item-name">{p.name}</span>
+            </a>
+          {/each}
+        </div>
+        {#if addedPatches.length > ADDED_FOLD}
+          <button type="button" class="lt-btn lt-btn-link lt-btn-sm" onclick={() => { showAllAdded = !showAllAdded; }}>
+            {showAllAdded ? 'Show fewer' : 'Show all'}
+          </button>
+        {/if}
+      </section>
+    {/if}
+
+    {#if !suspended && adminOf.length === 0 && memberOf.length === 0 && !profile.bio && (!profile.links || profile.links.length === 0) && addedPatches.length === 0}
       <div class="profile-empty">
         <p class="lt-muted">Nothing here yet.</p>
         {#if isSelf}

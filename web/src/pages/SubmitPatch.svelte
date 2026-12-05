@@ -30,6 +30,12 @@
   // typed (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md). There is
   // no patch-level declaration here, since an unclaimed patch carries none.
   let aiUse = $state(null);
+  // The account's "show my name on patches I add" switch (docs/adr/2026-12-05-
+  // credit-is-for-adding-never-for-owning.md). One switch for everything the
+  // person adds, so changing it here changes it everywhere; it is only
+  // written when it differs from what is stored.
+  let creditAdded = $state(false);
+  let creditStored = $state(false);
   let submitting = $state(false);
   let error = $state('');
 
@@ -46,6 +52,15 @@
     links = links.filter((_, idx) => idx !== i);
   }
 
+  $effect(() => {
+    api('auth/me')
+      .then((me) => {
+        creditStored = !!me.credit_added_patches;
+        creditAdded = creditStored;
+      })
+      .catch(() => {});
+  });
+
   async function handleSubmit() {
     if (!name.trim()) { error = 'Name is required'; return; }
     const aiMissing = aiAnswerMissing(getAiDisclosure(), aiUse);
@@ -57,6 +72,10 @@
         url: l.url.trim(),
         label: l.label.trim() || undefined,
       }));
+      if (creditAdded !== creditStored) {
+        await api('auth/me', { method: 'PATCH', body: { credit_added_patches: creditAdded } });
+        creditStored = creditAdded;
+      }
       const body = {
         name: name.trim(),
         description: description.trim(),
@@ -148,6 +167,12 @@
       <input type="checkbox" bind:checked={nonprofit} disabled={submitting} />
       <span>This is a nonprofit organisation</span>
     </label>
+
+    <label class="lt-check">
+      <input type="checkbox" bind:checked={creditAdded} disabled={submitting} />
+      <span>Show my name as the person who added this</span>
+    </label>
+    <span class="lt-hint field-hint">This applies to everything you add. You can change it any time in Account settings.</span>
 
     {#if error}
       <p class="lt-error-text">{error}</p>

@@ -1515,6 +1515,11 @@ func SetupClaim(db *database.DB) http.HandlerFunc {
 		// because the node is no longer unclaimed, not because the claim
 		// changed state (docs/adr/039).
 		auth.LogAuditEvent(db, user.ID, "node.claimed", "node", nodeID, r.RemoteAddr, "")
+		// The person who added the listing hears that its owner came
+		// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md,
+		// decision 7). After activation, because setup is the moment the
+		// patch went live; a setup refused above never reaches this.
+		notifySubmissionClaimed(db, nodeID, user.ID)
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]interface{}{"status": "ok", "slug": nodeSlug})
