@@ -143,14 +143,30 @@ describe('the docked profile', () => {
     // a pointerdown, a move and an up on a button still end in a click, so
     // without this a sheet that sprang back would act anyway.
     expect(dock).toMatch(/onpointerdown=\{dragStart\}/);
-    expect(dock).toMatch(/function handlePress\(\)[\s\S]{0,160}if \(dragPulled\)/);
+    expect(dock).toMatch(/onclickcapture=\{swallowPullClick\}/);
+    expect(dock).toMatch(/function swallowPullClick\(e\) \{\s*if \(performance\.now\(\) - pulledAt < 400\)/);
     // Expanded, the pull is downward only: a sheet at full screen has no
     // taller state to promise. At rest it goes both ways — up to full
     // screen, down to dismissed, which is the one pull that leaves
     // (docs/adr/094).
     expect(dock).toMatch(/dragY = expanded \? Math\.max\(0, dy\) : dy/);
-    expect(dock).toMatch(/if \(travel < -reach\) expanded = true;/);
-    expect(dock).toMatch(/else if \(travel > reach\) onClose\(\);/);
+    expect(dock).toMatch(/if \(travel < -reach \|\| \(travel < 0 && flick < -FLICK\)\) expanded = true;/);
+    expect(dock).toMatch(/else if \(travel > reach \|\| \(travel > 0 && flick > FLICK\)\) onClose\(\);/);
+  });
+
+  it('pulls from anywhere on the sheet, not only the handle', () => {
+    // The handle alone is a 72-pixel target. A swipe that missed it fell
+    // through to the page, and the quilt behind moved while the sheet
+    // stayed put. At rest the whole sheet tells the browser it pans
+    // nothing, and a non-passive touchmove claims the stroke.
+    expect(dock).toMatch(/\.dock\.sheet:not\(\.expanded\) \{\s*touch-action: none;/);
+    expect(dock).toMatch(/addEventListener\('touchmove', onMove, \{ passive: false \}\)/);
+    // Pulled up, the body scrolls, and a downward stroke that starts with
+    // it at its top is the pull back down.
+    expect(dock).toMatch(/dy > 0 && \(scrollEl\?\.scrollTop \?\? 0\) <= 0/);
+    // A finger on the handle is that same touch pull; the handle's pointer
+    // pull is a mouse's, so one stroke is never two pulls.
+    expect(dock).toMatch(/function dragStart\(e\) \{\s*if \(!isSheet \|\| e\.pointerType === 'touch'\) return;/);
   });
 
   it('closes by tapping past it, on either surface', () => {

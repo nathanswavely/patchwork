@@ -193,3 +193,45 @@ test('a drag that starts on a name badge neither opens nor previews', async ({ p
   // docked profile is what the mistake would produce.
   await expect(page.locator('.dock')).toHaveCount(0);
 });
+
+/** Tap the first badge and wait for its docked sheet to settle at rest. */
+async function openSheet(page) {
+  await goto(page, '/');
+  const { label } = await firstLabelCenter(page);
+  await label.tap();
+  const sheet = page.locator('.dock.sheet');
+  await expect(sheet).toBeVisible();
+  await expect(sheet).not.toHaveClass(/expanded/);
+  // Let the transform transition land before measuring where the sheet is.
+  await page.waitForTimeout(400);
+  return sheet;
+}
+
+test('a finger anywhere on the docked sheet pulls it up, and the quilt stays put', async ({ page }) => {
+  // The handle is 72 pixels wide. A swipe that missed it used to fall
+  // through to the page: the quilt behind moved and the sheet stayed where
+  // it was, so the only way to read a patch whole was to find the handle
+  // and tap it.
+  const sheet = await openSheet(page);
+  const before = await quiltTransform(page);
+  const box = await sheet.boundingBox();
+  // Below the cover, well clear of the handle: the description.
+  const y = Math.min(790, box.y + 180);
+  await touchDrag(page, 120, y, [[0, -10], [0, -60], [0, -140], [0, -240], [0, -320]]);
+
+  await expect(sheet).toHaveClass(/expanded/);
+  expect(await quiltTransform(page)).toEqual(before);
+});
+
+test('pulled up, a downward stroke from the top brings the sheet back down', async ({ page }) => {
+  const sheet = await openSheet(page);
+  await page.locator('.dock-handle').tap();
+  await expect(sheet).toHaveClass(/expanded/);
+  await page.waitForTimeout(400);
+
+  // The body is at its top, so a downward stroke on it is the pull rather
+  // than a scroll — the way back down every map app has.
+  await touchDrag(page, 120, 300, [[0, 10], [0, 80], [0, 180], [0, 260], [0, 320]]);
+  await expect(sheet).not.toHaveClass(/expanded/);
+  await expect(sheet).toBeVisible();
+});

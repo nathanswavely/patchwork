@@ -619,6 +619,16 @@
                    labelled with each other's word (CONTEXT.md
                    "Upcoming events"). -->
               <p class="card-stats">{patch.is_unclaimed ? `${patch.follower_count || 0} Following` : `${patch.member_count || 0} member${patch.member_count === 1 ? '' : 's'}`}{' · '}{#if patch.upcoming_event_count !== undefined}{patch.upcoming_event_count} upcoming{:else}{patch.event_count || 0} event{patch.event_count === 1 ? '' : 's'}{/if}</p>
+              <!-- The patch's tags in its admins' order (docs/adr/021), as
+                   many whole ones as fit on one line: the row wraps and is
+                   one line tall, so a tag that would not fit drops out with
+                   its separator rather than being cut mid-word. Plain text,
+                   not chips: the card is one tap target, and filtering is
+                   the profile's to offer. Approved tags only — the tree
+                   never sends a suggested one (docs/adr/114). -->
+              {#if patch.tags?.length}
+                <p class="card-tags">{#each patch.tags as tag (tag)}<span class="card-tag">{tag}</span>{/each}</p>
+              {/if}
               {#if patch.description}
                 <p class="card-desc">{patch.description}</p>
               {/if}
@@ -1316,6 +1326,35 @@
 
   .card-ai {
     margin-top: 0.3rem;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+    height: 1.4em;
+    line-height: 1.4;
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+    margin-bottom: 4px;
+  }
+
+  .card-tag {
+    white-space: nowrap;
+  }
+
+  /* The separator belongs to the tag after it, so a tag that wraps out of
+     sight takes its dot with it and the line never ends on one. */
+  .card-tag + .card-tag::before {
+    content: '·';
+    padding: 0 0.35em;
+  }
+
+  /* A first tag longer than the card is the one case that cannot drop out. */
+  .card-tag:first-child {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .card-desc {

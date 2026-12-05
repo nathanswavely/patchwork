@@ -223,8 +223,12 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 
 		// Fetch tags for all nodes, in stored (priority) order — the first
 		// motif-bearing tag derives the motif, so order must be stable.
+		// Approved only: a suggested word is worn by its patch for that
+		// patch's admins alone, and attracts nothing on the quilt until an
+		// instance admin approves it (docs/adr/114). This map feeds both the
+		// payload every card prints and the shared-tag affinity term below.
 		tagMap := make(map[string][]string)
-		tagRows, err := db.Query(`SELECT nt.node_id, t.name FROM node_tags nt JOIN tags t ON nt.tag_id = t.id ORDER BY nt.node_id, COALESCE(nt.position, 1000000), t.name`)
+		tagRows, err := db.Query(`SELECT nt.node_id, t.name FROM node_tags nt JOIN tags t ON nt.tag_id = t.id WHERE t.status = 'approved' ORDER BY nt.node_id, COALESCE(nt.position, 1000000), t.name`)
 		if err == nil {
 			defer tagRows.Close()
 			for tagRows.Next() {
