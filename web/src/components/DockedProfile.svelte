@@ -266,6 +266,7 @@
           {slug}
           {seed}
           layout="docked"
+          onToQuilt={onClose}
           onLoaded={(state) => { loaded = state; }}
           {onStanding}
         />
