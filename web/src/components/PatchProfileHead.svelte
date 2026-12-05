@@ -35,7 +35,8 @@
   import { GearSix } from 'phosphor-svelte';
   import { identityColorForPatch } from '../lib/quiltTheme.js';
   import MadeWithAI from './MadeWithAI.svelte';
-  import { resetFilters, setSelectedTags } from '../stores/quilt.svelte.js';
+  import TellTheOwner from './TellTheOwner.svelte';
+  import { getOutreachEnabled, resetFilters, setSelectedTags } from '../stores/quilt.svelte.js';
 
   // `layout` is the container's word about the room, never about the patch:
   // 'docked' is a box the profile fills — the sheet at the foot of a phone,
@@ -60,6 +61,11 @@
   // page stuck on its skeleton.
   let loadFailed = $state(false);
   let hasOpenClaim = $state(false);
+  // "Know whose it is? Send them a link" (docs/adr/2026-12-05-anyone-can-
+  // tell-the-owner.md). Rides on the outreach switch; not offered to
+  // someone whose own claim is in progress, who has said whose it is.
+  let tellOwnerOpen = $state(false);
+  let outreachOn = $derived(getOutreachEnabled());
 
   let node = $derived(loaded?.node ?? seed);
   // A seed is enough to draw, so only a head with neither is loading.
@@ -313,7 +319,18 @@
         {:else}
           If it's yours, <a href="/patches/{slug}/claim" onclick={go(`/patches/${slug}/claim`)}>claim it</a>.
         {/if}
+        {#if outreachOn && !hasOpenClaim}
+          <button type="button" class="tell-owner-link" onclick={() => { tellOwnerOpen = true; }}>Know whose it is? Send them a link</button>.
+        {/if}
       </p>
+      {#if outreachOn && !hasOpenClaim}
+        <TellTheOwner
+          open={tellOwnerOpen}
+          onClose={() => { tellOwnerOpen = false; }}
+          {slug}
+          patchName={node?.name || ''}
+        />
+      {/if}
     {/if}
 
     {#if !isUnclaimed && liningStatus === 'diverged'}
@@ -506,6 +523,23 @@
   }
 
   .state-notice .provenance-link:hover {
+    color: var(--color-text);
+  }
+
+  /* Same weight as the provenance clause, for the same reason: claiming is
+     the act this line offers its reader, and passing it on is the quieter
+     one beside it. A button, because it opens a sheet rather than a page. */
+  .state-notice .tell-owner-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .state-notice .tell-owner-link:hover {
     color: var(--color-text);
   }
 
