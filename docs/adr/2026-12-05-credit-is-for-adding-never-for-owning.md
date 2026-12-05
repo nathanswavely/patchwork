@@ -74,7 +74,9 @@ the person. The owner may still take it out: `added_by_hidden` on
 Settings. A patch's admins read `added_by` and `added_by_hidden` on the
 patch detail so the setting can say who it is about. Nobody is told when
 an owner hides it, and `submitted_by` itself is never cleared: the record
-stays true, only its display is the owner's to refuse.
+stays true, only its display is the owner's to refuse. The field is
+refused on an unclaimed patch: there is no owner yet, and the others who
+may edit a listing must not be able to take a person's credit away.
 
 **7. The adder hears that the owner came.** When setup activates a
 claimed patch, the adder gets one notification, `submission.claimed`: the

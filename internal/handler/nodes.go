@@ -713,6 +713,22 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			// "no". Set for real below when there is a viewer to ask about.
 			"viewer_trusted": false,
 		}
+		// Who added this patch, when they asked to be named for it
+		// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md).
+		// Every reader sees it on an unclaimed listing. Once the owner has
+		// arrived the page is theirs (decision 6): only the patch's own
+		// admins read it, with the switch that takes it off the adder's
+		// profile, so Patch Settings can say who it is about. Not an
+		// instance admin holding no role here — the setting is the owner's.
+		viewerAdminsPatch := n.Status == "active" && viewer != nil && userHasNodeRole(db, viewer.ID, n.ID, "admin")
+		if isUnclaimed || viewerAdminsPatch {
+			if addedBy, hidden, ok := adderCredit(db, n.ID); ok {
+				resp["added_by"] = addedBy
+				if viewerAdminsPatch {
+					resp["added_by_hidden"] = hidden
+				}
+			}
+		}
 		// Lining status is deliberately public (docs/adr/037): "amended
 		// lining" (diverged) is the badge state the whole design hangs on.
 		var liningBody string
@@ -1145,6 +1161,7 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 			"moved_to": true, "founded_at": true,
 			"nonprofit": true,
 			"ai_use":    true, "image_ai": true, "ai_work": true,
+			"added_by_hidden": true,
 		}
 
 		// When the group started (docs/adr/098). A date, never in the
@@ -1312,6 +1329,34 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 			}
 			after, _ := raw.(bool)
 			aiWorkChanged = (aiWorkBefore == nil) != (raw == nil) || (aiWorkBefore != nil && raw != nil && *aiWorkBefore != after)
+		}
+		// Whether the patch's adder is named on their own profile
+		// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md,
+		// decision 6). The owner's to refuse, so it is a plain setting under
+		// this handler's gate. Omitted means unchanged: the settings form
+		// spreads the node back into a wholesale PATCH. Nobody is notified;
+		// the change is audited on its own line below, like ai_work.
+		var addedByHiddenBefore bool
+		addedByHiddenChanged := false
+		if raw, present := req["added_by_hidden"]; present {
+			after, isBool := raw.(bool)
+			if !isBool {
+				http.Error(w, `{"error":"added_by_hidden must be true or false"}`, http.StatusBadRequest)
+				return
+			}
+			var status string
+			if err := db.QueryRow("SELECT status, added_by_hidden FROM nodes WHERE id = ?", nodeID).Scan(&status, &addedByHiddenBefore); err != nil {
+				http.Error(w, `{"error":"failed to read node"}`, http.StatusInternalServerError)
+				return
+			}
+			// Refused while nobody runs the patch, as ai_work is: the
+			// choice is the owner's, and whoever else may edit an unclaimed
+			// listing must not be able to take a person's credit away.
+			if status == "unclaimed" && after != addedByHiddenBefore {
+				http.Error(w, `{"error":"an unclaimed patch has no owner to hide who added it"}`, http.StatusBadRequest)
+				return
+			}
+			addedByHiddenChanged = addedByHiddenBefore != after
 		}
 		// Whether the organisation says it is a nonprofit (#448): a bool, so
 		// a stray string is a 400 rather than the CHECK constraint's 500.
@@ -1508,6 +1553,10 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 		if aiWorkChanged {
 			auth.LogAuditEventJSON(db, user.ID, "node.ai_work_set", "node", nodeID,
 				reachDetail(map[string]any{"from": aiWorkBefore, "to": req["ai_work"]}, without), clientIP(r))
+		}
+		if addedByHiddenChanged {
+			auth.LogAuditEventJSON(db, user.ID, "node.added_by_hidden_set", "node", nodeID,
+				reachDetail(map[string]any{"from": addedByHiddenBefore, "to": req["added_by_hidden"]}, without), clientIP(r))
 		}
 		if zonePlan != nil {
 			// Its own entry, because "node.update" with an empty detail

@@ -370,7 +370,7 @@ func personalExportSections() []personalExportSection {
 // name an actor on this domain rather than telling the person anything.
 const personalExportUserColumns = `id, username, display_name, email, bio, avatar_url,
 	links, role, trusted_contributor, start_on_my_quilt, hide_amended_linings, hide_ai_work,
-	contact_phone, contact_email, contact_note, suspended_at, created_at, updated_at`
+	credit_added_patches, contact_phone, contact_email, contact_note, suspended_at, created_at, updated_at`
 
 // PersonalExport handles GET /api/v1/users/me/export.
 func PersonalExport(db *database.DB, cfg *config.Config) http.HandlerFunc {
@@ -479,9 +479,9 @@ func personalExportProfile(db *database.DB, userID string) (map[string]any, erro
 			profile["links"] = parsed
 		}
 	}
-	// SQLite has no bool; these four are switches in the UI and read as
+	// SQLite has no bool; these are switches in the UI and read as
 	// switches here.
-	for _, flag := range []string{"trusted_contributor", "start_on_my_quilt", "hide_amended_linings", "hide_ai_work"} {
+	for _, flag := range []string{"trusted_contributor", "start_on_my_quilt", "hide_amended_linings", "hide_ai_work", "credit_added_patches"} {
 		if n, ok := profile[flag].(int64); ok {
 			profile[flag] = n != 0
 		}

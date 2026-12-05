@@ -983,7 +983,7 @@
         <span class="links-label">Who added this patch</span>
       </div>
       <p class="lt-muted tags-hint">
-        {addedBy.display_name || addedBy.username} added this patch to the quilt before it was claimed. Their profile lists it.
+        {addedBy.display_name || addedBy.username} added this patch to the quilt before it was claimed.
       </p>
       <label class="lt-check toggle-row">
         <input
