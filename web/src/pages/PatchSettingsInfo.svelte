@@ -264,6 +264,27 @@
     }
   }
 
+  // The adder's credit (docs/adr/2026-12-05-credit-is-for-adding-never-for-
+  // owning.md, decision 6). It is the only place added_by_hidden is sent: the
+  // rest of this page patches the fields it owns, so a save elsewhere never
+  // resets it.
+  // Only once it is claimed: an unclaimed patch names its adder to every
+  // visitor, and there is no owner yet whose choice this would be.
+  let addedBy = $derived(patch.value.isUnclaimed ? null : patch.value.addedBy);
+  let savingAddedBy = $state(false);
+  async function saveAddedByHidden(value) {
+    savingAddedBy = true;
+    try {
+      await api(`nodes/${slug}`, { method: 'PATCH', body: { added_by_hidden: value } });
+      showToast('Saved', 'success');
+      patch.value.reload();
+    } catch (e) {
+      showToast(e.message || 'Failed to save', 'error');
+    } finally {
+      savingAddedBy = false;
+    }
+  }
+
   async function saveField(field, newValue) {
     await api(`nodes/${slug}`, { method: 'PATCH', body: { [field]: newValue } });
     showToast('Saved', 'success');
@@ -955,6 +976,26 @@
       Suggestions wait in your events queue until an admin approves them.
     </p>
   </div>
+
+  {#if addedBy}
+    <div class="links-section">
+      <div class="links-header">
+        <span class="links-label">Who added this patch</span>
+      </div>
+      <p class="lt-muted tags-hint">
+        {addedBy.display_name || addedBy.username} added this patch to the quilt before it was claimed.
+      </p>
+      <label class="lt-check toggle-row">
+        <input
+          type="checkbox"
+          checked={patch.value.addedByHidden === true}
+          disabled={savingAddedBy}
+          onchange={(e) => saveAddedByHidden(e.target.checked)}
+        />
+        <span>Hide this patch from their profile</span>
+      </label>
+    </div>
+  {/if}
 
   <!-- We've moved (docs/adr/090). Last, because it is the one setting that
        is about leaving rather than about running the patch. -->

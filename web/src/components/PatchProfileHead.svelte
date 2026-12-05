@@ -72,6 +72,10 @@
   let loading = $derived(!node && !loadFailed);
 
   let isUnclaimed = $derived(loaded ? loaded.isUnclaimed : !!seed?.is_unclaimed);
+  // Credit for the person who put an unclaimed patch on the quilt
+  // (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md). Shown
+  // only while nobody runs it: once it is claimed the page is the owner's.
+  let addedBy = $derived(isUnclaimed ? loaded?.addedBy ?? null : null);
   // The tree carries the badge as a boolean; the payload as a status
   // string. Same fact, and 'diverged' is the only value that draws it.
   let liningStatus = $derived(loaded ? loaded.liningStatus : (seed?.amended_lining ? 'diverged' : ''));
@@ -135,6 +139,7 @@
         isAdmin: data.is_admin || false,
         membershipRole: data.membership_role || '',
         isUnclaimed: data.is_unclaimed || false,
+        addedBy: data.added_by || null,
         viewerTrusted: data.viewer_trusted === true,
         liningStatus: data.lining_status || '',
         isBanned: data.is_banned || false,
@@ -309,18 +314,30 @@
          links to About ("Where patches come from") because a signed-in
          visitor has no other standing path there. -->
     {#if isUnclaimed}
+      <!-- Two lines, because the one line was doing two jobs: what state
+           the patch is in, then what a reader can do about it. The state
+           line is the one word the corner mark already uses, then who
+           submitted it: the person where they asked to be named
+           (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md),
+           the community otherwise. The word is the way to About. -->
       <p class="state-notice">
-        No one runs this patch yet.
-        <a href="/about" class="provenance-link" onclick={go('/about')}>The community added it</a>.
-        {#if isAdmin}
-          <a href="/admin/review/claims" onclick={go('/admin/review/claims')}>Review claims</a>.
-        {:else if hasOpenClaim}
-          <a href="/patches/{slug}/claim" onclick={go(`/patches/${slug}/claim`)}>Your claim is in progress</a>.
+        <a href="/about" class="provenance-link" onclick={go('/about')}>Unclaimed</a>.
+        {#if addedBy}
+          Submitted by <a href="/users/{addedBy.username}" onclick={go(`/users/${addedBy.username}`)}>{addedBy.display_name || addedBy.username}</a>.
         {:else}
-          If it's yours, <a href="/patches/{slug}/claim" onclick={go(`/patches/${slug}/claim`)}>claim it</a>.
+          Submitted by the community.
+        {/if}
+      </p>
+      <p class="state-actions">
+        {#if isAdmin}
+          <a class="lt-btn lt-btn-secondary lt-btn-sm" href="/admin/review/claims" onclick={go('/admin/review/claims')}>Review claims</a>
+        {:else if hasOpenClaim}
+          <a class="lt-btn lt-btn-secondary lt-btn-sm" href="/patches/{slug}/claim" onclick={go(`/patches/${slug}/claim`)}>Your claim is in progress</a>
+        {:else}
+          <a class="lt-btn lt-btn-secondary lt-btn-sm" href="/patches/{slug}/claim" onclick={go(`/patches/${slug}/claim`)}>It's mine</a>
         {/if}
         {#if outreachOn && !hasOpenClaim}
-          <button type="button" class="tell-owner-link" onclick={() => { tellOwnerOpen = true; }}>Know whose it is? Send them a link</button>.
+          <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { tellOwnerOpen = true; }}>I know whose it is</button>
         {/if}
       </p>
       {#if outreachOn && !hasOpenClaim}
@@ -526,21 +543,15 @@
     color: var(--color-text);
   }
 
-  /* Same weight as the provenance clause, for the same reason: claiming is
-     the act this line offers its reader, and passing it on is the quieter
-     one beside it. A button, because it opens a sheet rather than a page. */
-  .state-notice .tell-owner-link {
-    background: none;
-    border: 0;
-    padding: 0;
-    font: inherit;
-    color: inherit;
-    text-decoration: underline;
-    cursor: pointer;
-  }
-
-  .state-notice .tell-owner-link:hover {
-    color: var(--color-text);
+  /* What a reader can do about the state, kept off the line that states
+     it. Outlined, because a ghost button here drew as bare text and read as
+     a third sentence; small, so neither outweighs Follow below. */
+  .state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
   }
 
   .amended-lining-row,

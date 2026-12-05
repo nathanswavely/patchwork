@@ -903,10 +903,13 @@ func Me(db *database.DB) http.HandlerFunc {
 		loadContactCard(db, user)
 		loadMovedTo(db, user)
 		loadTrustedPatches(db, user)
-		var hide, hideAI int
-		db.QueryRow("SELECT hide_amended_linings, hide_ai_work FROM users WHERE id = ?", user.ID).Scan(&hide, &hideAI)
+		var hide, hideAI, credit int
+		if err := db.QueryRow("SELECT hide_amended_linings, hide_ai_work, credit_added_patches FROM users WHERE id = ?", user.ID).Scan(&hide, &hideAI, &credit); err != nil {
+			log.Printf("auth: read personal settings for %s: %v", user.ID, err)
+		}
 		user.HideAmendedLinings = hide == 1
 		user.HideAIWork = hideAI == 1
+		user.CreditAddedPatches = credit == 1
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(user)
 	}
@@ -926,6 +929,9 @@ func UpdateMe(db *database.DB) http.HandlerFunc {
 			// Hide patches that declare their work relies on AI from this
 			// person's discovery (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md).
 			HideAIWork *bool `json:"hide_ai_work"`
+			// Name me on the patches I added
+			// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md).
+			CreditAddedPatches *bool `json:"credit_added_patches"`
 			// MovedTo is the person's own "we've moved" pointer
 			// (docs/adr/090). "" clears it.
 			MovedTo *string `json:"moved_to"`
@@ -1014,13 +1020,23 @@ func UpdateMe(db *database.DB) http.HandlerFunc {
 				return
 			}
 		}
+		if req.CreditAddedPatches != nil {
+			if _, err := db.Exec("UPDATE users SET credit_added_patches = ?, updated_at = ? WHERE id = ?",
+				*req.CreditAddedPatches, clock.Now(), user.ID); err != nil {
+				http.Error(w, `{"error":"failed to update setting"}`, http.StatusInternalServerError)
+				return
+			}
+		}
 		loadUserLinks(db, user)
 		loadContactCard(db, user)
 		loadMovedTo(db, user)
-		var hide, hideAI int
-		db.QueryRow("SELECT hide_amended_linings, hide_ai_work FROM users WHERE id = ?", user.ID).Scan(&hide, &hideAI)
+		var hide, hideAI, credit int
+		if err := db.QueryRow("SELECT hide_amended_linings, hide_ai_work, credit_added_patches FROM users WHERE id = ?", user.ID).Scan(&hide, &hideAI, &credit); err != nil {
+			log.Printf("auth: read personal settings for %s: %v", user.ID, err)
+		}
 		user.HideAmendedLinings = hide == 1
 		user.HideAIWork = hideAI == 1
+		user.CreditAddedPatches = credit == 1
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(user)

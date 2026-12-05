@@ -882,6 +882,17 @@ the person is back exactly as they were. Not a suspension: that is the
 instance admin's quilt-wide act on an account (`users.suspended_at`).
 _Avoid_: block, suspend (in a patch), removed (as the word for banned)
 
+**Adder**:
+The person who put a patch on the quilt by suggesting it, recorded in
+`nodes.submitted_by`. Adding is the whole of it: an adder holds no role on
+the patch and gains none when it is claimed. Named only if they turned on
+"Show my name on patches I add" (off by default): then an unclaimed patch
+says "Unclaimed. Submitted by" with their name and their profile lists it under "Brought to the quilt".
+Once the owner arrives the line leaves the patch page, and the owner may
+take the patch out of the adder's list. A list, never a count
+(docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md).
+_Avoid_: founder, creator, owner, contributor score, points
+
 **Trusted contributor**:
 An instance admin's grant, given and revoked explicitly and never earned
 automatically, that lets a person record events on unclaimed patches

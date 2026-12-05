@@ -115,8 +115,8 @@ describe('PatchProfile', () => {
     expect(src).toMatch(/showMembers = \$derived\(!isUnclaimed/);
   });
 
-  it('states the unclaimed fact as a header line, with the claim inside it', () => {
-    expect(src).toContain('No one runs this patch yet');
+  it('states the unclaimed fact as a header line, with the claim a quiet button under it', () => {
+    expect(src).toMatch(/class="provenance-link"[^>]*>Unclaimed<\/a>/);
     expect(src).toContain('class="state-notice"');
     // Not a competing primary button any more.
     expect(src).not.toMatch(/lt-btn-primary[^>]*>\s*Claim this patch/);
@@ -126,7 +126,7 @@ describe('PatchProfile', () => {
     // Provenance is the half the page cannot show on its own: "no one runs
     // this" says nobody is in charge, not that the community put the listing
     // here (About, "Where patches come from").
-    expect(src).toContain('The community added it');
+    expect(src).toContain('Submitted by the community.');
     expect(src).toMatch(/class="provenance-link"[^>]*>/);
     // Muted and underlined, so the claim link stays the only bright thing on
     // the line — a fact styled like an act is what docs/adr/042 removed.
