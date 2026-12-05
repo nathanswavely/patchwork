@@ -270,9 +270,11 @@ function assignTiers(patches) {
  * @param {Object[]} patches - Patch data from API (in affinity order)
  * @param {Object[]} affinityLinks - [{source, target, strength}]
  * @param {Map} [fixedSizes] - Optional map of patch ID → grid size (overrides tier assignment)
+ * @param {{openSquare?: boolean}} [opts] - openSquare: add the open square
+ *   (lib/openSquare.js) after every patch is down
  * @returns {LayoutResult}
  */
-export function quiltLayout(patches, affinityLinks, fixedSizes) {
+export function quiltLayout(patches, affinityLinks, fixedSizes, opts = {}) {
   if (patches.length === 0) {
     return { tiles: [], minCol: 0, minRow: 0, maxCol: 0, maxRow: 0 };
   }
@@ -422,6 +424,11 @@ export function quiltLayout(patches, affinityLinks, fixedSizes) {
     }
   }
 
+  if (opts.openSquare) {
+    const open = placeOpenSquare(grid, placed);
+    if (open) placed.push(open);
+  }
+
   // Compute bounding box.
   let minCol = Infinity, minRow = Infinity, maxCol = -Infinity, maxRow = -Infinity;
   for (const t of placed) {
@@ -434,6 +441,76 @@ export function quiltLayout(patches, affinityLinks, fixedSizes) {
 
   return { tiles: placed, minCol, minRow, maxCol, maxRow };
 }
+
+/**
+ * The open square (docs/adr/2026-12-04-a-signed-in-person-starts-on-their-own-quilt.md):
+ * the next square of a thin My Quilt, laid beside the patches but not sewn
+ * in. It is placed last, so it never moves a patch, and where it grows the
+ * quilt's footprint least, so a quilt of one large tile does not turn into
+ * a long strip. Ties go to the cell touching the most fabric, then to the
+ * bottom-right, which is where the next square of a quilt being made goes.
+ *
+ * It is a filler as far as the rest of the layout is concerned (`isFiller`),
+ * so ordering, labels, corner marks and patch clicks all pass over it, and
+ * carries `isOpen` for the few places that draw it or answer it.
+ *
+ * Its size is the smallest patch tile's, capped at 2: a 1x1 beside a single
+ * 4x4 reads as a crumb, and anything bigger than 2 out-shouts the patches.
+ */
+function placeOpenSquare(grid, placed) {
+  const patchTiles = placed.filter(t => !t.isFiller);
+  if (patchTiles.length === 0) return null;
+  const smallest = Math.min(...patchTiles.map(t => t.currentSize));
+
+  let minCol = Infinity, minRow = Infinity, maxCol = -Infinity, maxRow = -Infinity;
+  for (const t of placed) {
+    minCol = Math.min(minCol, t.gridPos.col);
+    minRow = Math.min(minRow, t.gridPos.row);
+    maxCol = Math.max(maxCol, t.gridPos.col + t.currentSize);
+    maxRow = Math.max(maxRow, t.gridPos.row + t.currentSize);
+  }
+
+  for (let size = Math.min(2, smallest); size >= 1; size--) {
+    let best = null;
+    for (const k of grid.frontier) {
+      const [fc, fr] = k.split(',').map(Number);
+      for (let dr = 0; dr < size; dr++) {
+        for (let dc = 0; dc < size; dc++) {
+          const col = fc - dc;
+          const row = fr - dr;
+          if (!grid.checkFit(col, row, size)) continue;
+          const adj = grid.adjacencyScore(col, row, size);
+          if (adj <= 0) continue;
+          const area = (Math.max(maxCol, col + size) - Math.min(minCol, col))
+            * (Math.max(maxRow, row + size) - Math.min(minRow, row));
+          const cand = { col, row, adj, area };
+          if (!best
+            || cand.area < best.area
+            || (cand.area === best.area && cand.adj > best.adj)
+            || (cand.area === best.area && cand.adj === best.adj
+              && (cand.row > best.row || (cand.row === best.row && cand.col > best.col)))) {
+            best = cand;
+          }
+        }
+      }
+    }
+    if (best) {
+      grid.place(best.col, best.row, size, OPEN_SQUARE_ID);
+      return {
+        id: OPEN_SQUARE_ID,
+        data: null,
+        idealSize: size,
+        currentSize: size,
+        isFiller: true,
+        isOpen: true,
+        gridPos: { col: best.col, row: best.row },
+      };
+    }
+  }
+  return null;
+}
+
+export const OPEN_SQUARE_ID = 'open-square';
 
 /**
  * Quilt order (docs/adr/074): the ids of the patches in the order the layout
