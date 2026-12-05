@@ -35,6 +35,7 @@
   import { GearSix } from 'phosphor-svelte';
   import { identityColorForPatch } from '../lib/quiltTheme.js';
   import MadeWithAI from './MadeWithAI.svelte';
+  import { resetFilters, setSelectedTags } from '../stores/quilt.svelte.js';
 
   // `layout` is the container's word about the room, never about the patch:
   // 'docked' is a box the profile fills — the sheet at the foot of a phone,
@@ -42,7 +43,11 @@
   // own edges, the text sits left, and the relationship row's controls fill
   // the width. Same cover, same name, same row — a patch has one face —
   // laid out for a box narrower than a page.
-  let { slug = '', seed = null, onLoaded = () => {}, onStanding = () => {}, layout = 'page' } = $props();
+  // `onToQuilt` is how the container gets the reader back to the quilt
+  // after a tag sets its filter: a docked profile is already over the
+  // quilt (or the map) and leaves by closing, keeping the reader's scope
+  // and surface; the page has no surface behind it, so it navigates.
+  let { slug = '', seed = null, onLoaded = () => {}, onStanding = () => {}, layout = 'page', onToQuilt = null } = $props();
 
   // The payload half. Held in one object rather than eight flags so that
   // "has the truth arrived" is one question, which is what every derived
@@ -152,6 +157,19 @@
   function go(path) {
     return (e) => { e.preventDefault(); navigate(path); };
   }
+
+  // A tag answers "what else is like this?", so it replaces the filter
+  // rather than adding to it: a search or tags left from earlier would
+  // narrow the answer to something the reader did not ask.
+  function filterQuiltBy(tag) {
+    return (e) => {
+      e.preventDefault();
+      resetFilters();
+      setSelectedTags([tag]);
+      if (onToQuilt) onToQuilt();
+      else navigate('/');
+    };
+  }
 </script>
 
 {#if loading}
@@ -225,6 +243,27 @@
       {#if node.ai_use === 'generated'}
         <p class="ai-row"><MadeWithAI value={node.ai_use} /></p>
       {/if}
+    {/if}
+
+    <!-- Tags, in the admins' order (docs/adr/021). Each one filters the
+         quilt, which is the one surface that already answers "patches
+         tagged this". Approved tags only: a suggested one travels as
+         pending_tags and is never drawn here (docs/adr/114). Seeded from
+         the tree, which carries them, so they are right on the first
+         frame. -->
+    {#if node.tags?.length}
+      <ul class="tag-row" aria-label="Tags">
+        {#each node.tags as tag (tag)}
+          <li>
+            <a
+              class="profile-tag"
+              href="/"
+              title="Show patches tagged {tag} on the quilt"
+              onclick={filterQuiltBy(tag)}
+            >{tag}</a>
+          </li>
+        {/each}
+      </ul>
     {/if}
 
     <!-- Nonprofit (#448): self-declared, so the title says who declared it.
@@ -477,6 +516,35 @@
     margin-top: 0.5rem;
   }
 
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem;
+    list-style: none;
+    padding: 0;
+    margin: 0.6rem 0 0;
+  }
+
+  .profile-tag {
+    display: inline-block;
+    padding: 0.1rem 0.55rem;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    text-decoration: none;
+    transition: color 150ms ease, border-color 150ms ease;
+  }
+
+  .profile-tag:hover,
+  .profile-tag:focus-visible {
+    color: var(--color-text);
+    border-color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
   .amended-lining-badge {
     display: inline-block;
     font-size: 0.7rem;
@@ -532,6 +600,10 @@
   .profile-head.docked .profile-desc {
     margin: 0;
     max-width: none;
+  }
+
+  .profile-head.docked .tag-row {
+    justify-content: flex-start;
   }
 
   /* The relationship row fills the width: one or two controls a thumb can

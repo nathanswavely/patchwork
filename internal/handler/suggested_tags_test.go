@@ -63,6 +63,39 @@ func TestSuggestedTagIsNotInThePublicVocabulary(t *testing.T) {
 	}
 }
 
+// The same boundary on the three public reads that enumerate what patches
+// wear. The tree is what every patch card prints a tag line from, and its tag
+// map also feeds the shared-tag affinity term, so a leak there both published
+// the word and let it pull patches together on the quilt.
+func TestSuggestedTagIsNotWornInPublic(t *testing.T) {
+	db := setupTestDB(t)
+	owner, _ := createTestUser(t, db, "sugg-public", "member")
+	node := createTestNode(t, db, owner.ID, "Selvage", "sugg-public", "open")
+	attachTestTag(t, db, node, createTestTag(t, db, "music"))
+	suggestTag(t, db, node, owner.ID, "zinesuggested")
+
+	tree := servePublicMux(t, "GET", "/api/v1/nodes/tree", handler.NodeTree(db),
+		httptest.NewRequest("GET", "/api/v1/nodes/tree", nil))
+	if containsJSONString(tree.Body.Bytes(), "zinesuggested") {
+		t.Errorf("the tree carried a suggested tag: %s", tree.Body.String())
+	}
+	if !containsJSONString(tree.Body.Bytes(), "music") {
+		t.Errorf("the tree lost the approved tag: %s", tree.Body.String())
+	}
+
+	inst := httptest.NewRecorder()
+	handler.Instance(db, testConfig())(inst, httptest.NewRequest("GET", "/api/v1/instance", nil))
+	if containsJSONString(inst.Body.Bytes(), "zinesuggested") {
+		t.Errorf("the instance tag list carried a suggested tag: %s", inst.Body.String())
+	}
+
+	list := servePublicMux(t, "GET", "/api/v1/nodes", handler.ListNodes(db),
+		httptest.NewRequest("GET", "/api/v1/nodes?tag=zinesuggested", nil))
+	if strings.Contains(list.Body.String(), "sugg-public") {
+		t.Errorf("filtering by a suggested word found the patch that suggested it: %s", list.Body.String())
+	}
+}
+
 // An unknown name in `tags` stays a 400 so a typo never coins a word. This is
 // the reason suggestions travel on their own field.
 func TestUnknownNameInTagsIsStillRejected(t *testing.T) {

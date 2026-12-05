@@ -88,9 +88,10 @@ func Instance(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		).Scan(&stats.EventCount)
 		db.QueryRow("SELECT COUNT(*) FROM users").Scan(&stats.MemberCount)
 
-		// Aggregate unique tags across all nodes.
+		// Aggregate unique tags across all nodes. Approved only: a pending
+		// word is one patch admin's request, not the quilt's (docs/adr/114).
 		var tags []string
-		tagRows, err := db.Query(`SELECT DISTINCT t.name FROM tags t JOIN node_tags nt ON t.id = nt.tag_id ORDER BY t.name`)
+		tagRows, err := db.Query(`SELECT DISTINCT t.name FROM tags t JOIN node_tags nt ON t.id = nt.tag_id WHERE t.status = 'approved' ORDER BY t.name`)
 		if err == nil {
 			defer tagRows.Close()
 			for tagRows.Next() {
