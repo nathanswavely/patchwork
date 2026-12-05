@@ -246,6 +246,11 @@ func memberViews() map[string]MemberView {
 				// profile should be copied to a new server. It travels whole
 				// in the admin seamrip, which is a custody transfer.
 				"moved_to": "NULL",
+				// Whether this person asked to be named on the patches they
+				// added (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md).
+				// A stub carries no preferences, and the fact it would
+				// govern, nodes.submitted_by, does not travel here either.
+				"credit_added_patches": "0",
 			},
 		},
 		"tags": {
@@ -272,6 +277,11 @@ func memberViews() map[string]MemberView {
 				// record (docs/adr/026), not the patch's. No read path
 				// shows it outside the admin queue.
 				"submitted_by": "NULL",
+				// The owner's refusal of an adder's credit has nothing to
+				// refuse once submitted_by is blank, so it goes back to its
+				// default with it
+				// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md).
+				"added_by_hidden": "0",
 			},
 		},
 		"node_tags": {

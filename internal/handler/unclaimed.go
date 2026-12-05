@@ -487,7 +487,10 @@ func ListSubmissions(db *database.DB) http.HandlerFunc {
 
 		query := `SELECT n.id, n.name, n.slug, n.description, n.website, COALESCE(n.links,'[]'), n.address, n.submitted_by, n.created_at,
 			` + usernameExpr("u") + `, ` + displayNameExpr("u") + `,
-			COALESCE(n.suggested_feed_url,''), COALESCE(n.suggested_feed_count,0), n.nonprofit
+			COALESCE(n.suggested_feed_url,''), COALESCE(n.suggested_feed_count,0), n.nonprofit,
+			(SELECT COUNT(*) FROM nodes added WHERE added.submitted_by = n.submitted_by
+				AND added.status IN ('unclaimed','active') AND added.removed_at IS NULL),
+			COALESCE(u.trusted_contributor, 0)
 			FROM nodes n LEFT JOIN users u ON n.submitted_by = u.id
 			WHERE n.status = 'pending_review' AND n.removed_at IS NULL`
 		args := []interface{}{}
@@ -543,13 +546,21 @@ func ListSubmissions(db *database.DB) http.HandlerFunc {
 			// shown so the reviewer can see what was claimed and correct it
 			// at approval.
 			Nonprofit bool `json:"nonprofit"`
+			// The suggester's record, for the reviewer only
+			// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md,
+			// decision 8): how many patches the same person added are on
+			// the quilt now, and whether they hold the quilt-wide grant.
+			// Nothing is granted at a threshold; the admin reading it is the
+			// check. Derived on read, never stored.
+			SubmitterAddedCount int  `json:"submitter_added_count"`
+			SubmitterTrusted    bool `json:"submitter_trusted"`
 		}
 
 		var items []submission
 		for rows.Next() {
 			var s submission
 			var linksStr string
-			if err := rows.Scan(&s.ID, &s.Name, &s.Slug, &s.Description, &s.Website, &linksStr, &s.Address, &s.SubmittedBy, &s.CreatedAt, &s.SubmitterName, &s.SubmitterDisplay, &s.FeedURL, &s.FeedUpcomingCount, &s.Nonprofit); err != nil {
+			if err := rows.Scan(&s.ID, &s.Name, &s.Slug, &s.Description, &s.Website, &linksStr, &s.Address, &s.SubmittedBy, &s.CreatedAt, &s.SubmitterName, &s.SubmitterDisplay, &s.FeedURL, &s.FeedUpcomingCount, &s.Nonprofit, &s.SubmitterAddedCount, &s.SubmitterTrusted); err != nil {
 				continue
 			}
 			s.Links = json.RawMessage(linksStr)

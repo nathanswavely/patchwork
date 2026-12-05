@@ -43,6 +43,11 @@ type User struct {
 	// this user's discovery (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md).
 	// There is no instance-wide twin. Populated by the Me handler.
 	HideAIWork bool `json:"hide_ai_work"`
+	// CreditAddedPatches is the person's switch for being named as the
+	// adder of the patches they suggested
+	// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md). Off by
+	// default. Populated by the Me handlers.
+	CreditAddedPatches bool `json:"credit_added_patches"`
 	// ContactCard is the phone, email and note a person shares patch by
 	// patch (docs/adr/080). Populated by the Me handlers only — it never
 	// rides along on a login response, a public profile, or an AP actor.
