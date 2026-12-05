@@ -179,7 +179,7 @@
       <div class="state-block">
         <h1>Choose your username</h1>
         <p class="lt-muted" style="margin-bottom: 1.5rem;">
-          You're signing up as <strong>{email}</strong>. Pick the name for this quilt. Choose wisely, it can't be changed.
+          You're signing up as <strong>{email}</strong>. Pick a username for your profile. Choose wisely, it can't be changed.
         </p>
 
         <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
