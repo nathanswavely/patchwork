@@ -175,7 +175,9 @@ describe('a count is a count, never the length of a capped page', () => {
 
   it('SocialHome does not call an all-time count "upcoming"', () => {
     const src = source('pages/SocialHome.svelte');
-    expect(src).not.toMatch(/event_count[^}]*\}\s*-?\s*Upcoming/i);
+    // The cards print upcoming_event_count as "upcoming"; what must never
+    // wear the word is the all-time event_count.
+    expect(src).not.toMatch(/(?<!upcoming_)event_count[^}]*\}\s*-?\s*Upcoming/i);
   });
 });
 

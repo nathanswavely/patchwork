@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"github.com/patchwork-toolkit/patchwork/internal/clock"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/governance"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
+	"github.com/patchwork-toolkit/patchwork/internal/model"
 )
 
 // TreeNode is a representation of a node for the quilt visualization.
@@ -23,10 +25,16 @@ type TreeNode struct {
 	// separately. A follower is an interested observer, not a member
 	// (CLAUDE.md roles); public counts must not conflate the two,
 	// especially on unclaimed patches where membership is impossible.
-	MemberCount   int  `json:"member_count"`
-	FollowerCount int  `json:"follower_count"`
-	EventCount    int  `json:"event_count"`
-	IsUnclaimed   bool `json:"is_unclaimed,omitempty"`
+	MemberCount   int `json:"member_count"`
+	FollowerCount int `json:"follower_count"`
+	EventCount    int `json:"event_count"`
+	// UpcomingEventCount is what the cards list prints. event_count above
+	// is all-time and sizes the tile (docs/adr/015), so a patch idle since
+	// spring would read as busy on a card that labelled it. Counted by
+	// treeUpcomingEventCounts under the same rule as GetNode's figure, so
+	// a card and the profile it opens state the same number.
+	UpcomingEventCount int  `json:"upcoming_event_count"`
+	IsUnclaimed        bool `json:"is_unclaimed,omitempty"`
 	// AmendedLining marks a patch whose lining diverged from every shipped
 	// version (docs/adr/037) — the badge state, deliberately public.
 	// When this patch joined the quilt (docs/adr/076) - the sort key behind
@@ -174,6 +182,7 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 		// filter never applies to scope=my: hiding someone's own patch from
 		// their own workspace would not be a discovery decision.
 		liningStates := NodeLiningStatuses(db)
+		upcoming := treeUpcomingEventCounts(db, user)
 		if scope != "my" && hideAmendedLinings(db, r) {
 			kept := flat[:0]
 			for _, fn := range flat {
@@ -446,27 +455,28 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 				appearance = json.RawMessage(fn.Appearance)
 			}
 			children = append(children, TreeNode{
-				ID:               fn.ID,
-				Name:             fn.Name,
-				Slug:             fn.Slug,
-				Description:      fn.Description,
-				Tags:             tags,
-				Appearance:       appearance,
-				Latitude:         fn.Latitude,
-				Longitude:        fn.Longitude,
-				MemberCount:      fn.MemberCount,
-				FollowerCount:    fn.FollowerCount,
-				EventCount:       fn.EventCount,
-				IsUnclaimed:      fn.Status == "unclaimed",
-				ActivatedAt:      fn.ActivatedAt,
-				CreatedAt:        fn.CreatedAt,
-				MovedTo:          fn.MovedTo,
-				Nonprofit:        fn.Nonprofit,
-				AIWork:           fn.AIWork,
-				MembershipPolicy: fn.MembershipPolicy,
-				AmendedLining:    liningStates[fn.ID] == governance.LiningDiverged,
-				ViewerStanding:   fn.ViewerStanding,
-				Children:         []TreeNode{},
+				ID:                 fn.ID,
+				Name:               fn.Name,
+				Slug:               fn.Slug,
+				Description:        fn.Description,
+				Tags:               tags,
+				Appearance:         appearance,
+				Latitude:           fn.Latitude,
+				Longitude:          fn.Longitude,
+				MemberCount:        fn.MemberCount,
+				FollowerCount:      fn.FollowerCount,
+				EventCount:         fn.EventCount,
+				UpcomingEventCount: upcoming[fn.ID],
+				IsUnclaimed:        fn.Status == "unclaimed",
+				ActivatedAt:        fn.ActivatedAt,
+				CreatedAt:          fn.CreatedAt,
+				MovedTo:            fn.MovedTo,
+				Nonprofit:          fn.Nonprofit,
+				AIWork:             fn.AIWork,
+				MembershipPolicy:   fn.MembershipPolicy,
+				AmendedLining:      liningStates[fn.ID] == governance.LiningDiverged,
+				ViewerStanding:     fn.ViewerStanding,
+				Children:           []TreeNode{},
 			})
 		}
 
@@ -494,4 +504,47 @@ func addAffinity(m map[string]map[string]float64, a, b string, score float64) {
 	}
 	m[a][b] += score
 	m[b][a] += score
+}
+
+// treeUpcomingEventCounts returns, per patch id, the events that have not
+// started yet, as the viewer may read them. It is GetNode's upcoming count
+// run for every patch at once, split into its two halves so each can use
+// its index: a patch's own events (the outer tree query has already
+// checked the patch itself), and confirmed links into it from a host
+// patch that is still listed and public. A link from a private host is
+// not counted on someone else's card, for the reason GetNode gives.
+func treeUpcomingEventCounts(db *database.DB, user *model.User) map[string]int {
+	visCond, visArgs := eventVisibleSQL("e", user)
+	now := clock.Now()
+	args := append([]interface{}{}, visArgs...)
+	args = append(args, now)
+	args = append(args, visArgs...)
+	args = append(args, now)
+	rows, err := db.Query(`
+		SELECT node_id, COUNT(*) FROM (
+			SELECT e.node_id AS node_id FROM events e
+			 WHERE `+visCond+` AND e.removed_at IS NULL
+			   AND e.status = 'active' AND e.starts_at >= ?
+			UNION ALL
+			SELECT el.node_id FROM event_links el
+			  JOIN events e ON e.id = el.event_id
+			  JOIN nodes hn ON hn.id = e.node_id
+			 WHERE el.status = 'confirmed' AND `+visCond+` AND e.removed_at IS NULL
+			   AND e.status = 'active' AND e.starts_at >= ?
+			   AND hn.status IN ('active','unclaimed') AND hn.removed_at IS NULL
+			   AND hn.visibility = 'public'
+		) GROUP BY node_id`, args...)
+	counts := map[string]int{}
+	if err != nil {
+		return counts
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var id string
+		var n int
+		if rows.Scan(&id, &n) == nil {
+			counts[id] = n
+		}
+	}
+	return counts
 }
