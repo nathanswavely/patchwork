@@ -30199,7 +30199,7 @@
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2894,
+          "line": 2927,
           "kind": "markup",
           "raw": "Try Again",
           "quote": null
@@ -36394,7 +36394,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 751,
+          "line": 762,
           "kind": "js-string",
           "raw": "This quilt",
           "quote": "'"
@@ -36412,7 +36412,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1140,
+          "line": 1151,
           "kind": "js-string",
           "raw": "'Space Grotesk Variable', system-ui, sans-serif",
           "quote": "\""
@@ -36430,7 +36430,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2083,
+          "line": 2114,
           "kind": "js-string",
           "raw": "Find more patches",
           "quote": "'"
@@ -36455,7 +36455,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2105,
+          "line": 2136,
           "kind": "js-string",
           "raw": "Find more",
           "quote": "'"
@@ -36473,7 +36473,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2605,
+          "line": 2636,
           "kind": "js-string",
           "raw": "You're an admin here",
           "quote": "\""
@@ -36491,7 +36491,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2606,
+          "line": 2637,
           "kind": "js-string",
           "raw": "You're a member here",
           "quote": "\""
@@ -36509,7 +36509,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2607,
+          "line": 2638,
           "kind": "js-string",
           "raw": "You follow this patch",
           "quote": "'"
@@ -36527,7 +36527,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2889,
+          "line": 2922,
           "kind": "markup",
           "raw": "Loading quilt...",
           "quote": null
@@ -36545,14 +36545,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2900,
+          "line": 2933,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2940,
+          "line": 2973,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
@@ -36573,14 +36573,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2907,
+          "line": 2940,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2947,
+          "line": 2980,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -36612,14 +36612,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2910,
+          "line": 2943,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2950,
+          "line": 2983,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
@@ -36644,7 +36644,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2921,
+          "line": 2954,
           "kind": "markup",
           "raw": "Your quilt is empty for now.",
           "quote": null
@@ -36662,7 +36662,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2922,
+          "line": 2955,
           "kind": "markup",
           "raw": "It fills in with the patches you follow and join.",
           "quote": null
@@ -36680,7 +36680,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2928,
+          "line": 2961,
           "kind": "markup",
           "raw": "This quilt is empty.",
           "quote": null
@@ -36698,7 +36698,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2929,
+          "line": 2962,
           "kind": "markup",
           "raw": "Create the first patch to get started.",
           "quote": null
@@ -76145,11 +76145,11 @@
       ]
     },
     {
-      "id": "796f1a85c8b8",
-      "text": ". Pick the name for this quilt. Choose wisely, it can't be changed.",
+      "id": "d67d0e14b129",
+      "text": ". Pick a username for your profile. Choose wisely, it can't be changed.",
       "words": 13,
       "tier": "helper",
-      "status": "human",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -76157,14 +76157,10 @@
           "file": "web/src/pages/SignupComplete.svelte",
           "line": 182,
           "kind": "markup",
-          "raw": ". Pick the name for this quilt. Choose wisely, it can't be changed.",
+          "raw": ". Pick a username for your profile. Choose wisely, it can't be changed.",
           "quote": null
         }
-      ],
-      "previous_ai_text": ". Pick the name you'll go by here. It becomes your profile address, so it can't change later.",
-      "authorship": {
-        "kind": "written"
-      }
+      ]
     },
     {
       "id": "cdb27dfdb066",
@@ -86186,6 +86182,28 @@
           "quote": null
         }
       ]
+    },
+    {
+      "id": "796f1a85c8b8",
+      "text": ". Pick the name for this quilt. Choose wisely, it can't be changed.",
+      "words": 13,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/SignupComplete.svelte",
+          "line": 182,
+          "kind": "markup",
+          "raw": ". Pick the name for this quilt. Choose wisely, it can't be changed.",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": ". Pick the name you'll go by here. It becomes your profile address, so it can't change later.",
+      "authorship": {
+        "kind": "written"
+      }
     }
   ],
   "baseline": [
