@@ -76059,11 +76059,11 @@
       ]
     },
     {
-      "id": "796f1a85c8b8",
-      "text": ". Pick the name for this quilt. Choose wisely, it can't be changed.",
+      "id": "d67d0e14b129",
+      "text": ". Pick a username for your profile. Choose wisely, it can't be changed.",
       "words": 13,
       "tier": "helper",
-      "status": "human",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -76071,14 +76071,10 @@
           "file": "web/src/pages/SignupComplete.svelte",
           "line": 182,
           "kind": "markup",
-          "raw": ". Pick the name for this quilt. Choose wisely, it can't be changed.",
+          "raw": ". Pick a username for your profile. Choose wisely, it can't be changed.",
           "quote": null
         }
-      ],
-      "previous_ai_text": ". Pick the name you'll go by here. It becomes your profile address, so it can't change later.",
-      "authorship": {
-        "kind": "written"
-      }
+      ]
     },
     {
       "id": "cdb27dfdb066",
@@ -86064,6 +86060,28 @@
           "quote": null
         }
       ]
+    },
+    {
+      "id": "796f1a85c8b8",
+      "text": ". Pick the name for this quilt. Choose wisely, it can't be changed.",
+      "words": 13,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/SignupComplete.svelte",
+          "line": 182,
+          "kind": "markup",
+          "raw": ". Pick the name for this quilt. Choose wisely, it can't be changed.",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": ". Pick the name you'll go by here. It becomes your profile address, so it can't change later.",
+      "authorship": {
+        "kind": "written"
+      }
     }
   ],
   "baseline": [
