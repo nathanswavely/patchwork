@@ -187,10 +187,12 @@ followers), counting the loaded page of rows
 
 **Upcoming events**:
 A patch's events that have not yet started — the number the patch profile
-states. Distinct from **event count**, which is every active event a patch
-owns or is linked to, past and future, and is what the quilt tile and
-cross-quilt snapshots carry. The two are never labelled with each other's
-word. A capped page of rows is never the count: reading five rows and
+and the cards list state (the tree carries it as `upcoming_event_count`,
+counted under the profile's rule). Distinct from **event count**, which is
+every active event a patch owns or is linked to, past and future, and is
+what sizes the quilt tile and what cross-quilt snapshots carry; a remote
+patch's card therefore still says "events". The two are never labelled
+with each other's word. A capped page of rows is never the count: reading five rows and
 printing "5" is how a venue with forty shows came to advertise five.
 _Avoid_: events (when the number is upcoming-only), event count (that is
 the all-time number)
