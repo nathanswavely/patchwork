@@ -428,6 +428,13 @@ func TestRoundTrip(t *testing.T) {
 		t.Errorf("emails lost: got %d, want 3", n)
 	}
 
+	// The landing preference stays behind, so an imported account takes the
+	// default, which lives in code rather than in the column
+	// (docs/adr/2026-12-04-a-signed-in-person-starts-on-their-own-quilt.md).
+	if n := count(t, dst, `SELECT COUNT(*) FROM users WHERE email LIKE 'user%@example.com' AND start_on_my_quilt = 1`); n != 3 {
+		t.Errorf("imported accounts starting on My Quilt: got %d, want 3", n)
+	}
+
 	// All IDs were rewritten.
 	for old, minted := range idMap {
 		if old == SentinelUserID {

@@ -4,6 +4,11 @@ Date: 2026-07-24. Status: accepted. Decided while grilling the My Quilt
 routing rethink after the back-button bug: scope changed the view but
 not the address, so history and bookmarks couldn't see it.
 
+Amended 2026-12-04: the "start on My Quilt" preference now defaults on, so
+a signed-in person's cold load of `/` lands on `/my`. The mechanism below is
+unchanged; only its default moved
+(docs/adr/2026-12-04-a-signed-in-person-starts-on-their-own-quilt.md).
+
 ## Context
 
 Scope — the switch between My Quilt and the whole quilt (CONTEXT.md) —
