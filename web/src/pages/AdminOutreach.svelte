@@ -10,6 +10,7 @@
   import { api } from '../lib/api.js';
   import { ltTabs } from '../lib/lt.js';
   import { showToast } from '../stores/toast.svelte.js';
+  import { setOutreachEnabled } from '../stores/quilt.svelte.js';
   import { navigate } from '../stores/router.svelte.js';
   import Skeleton from '../components/Skeleton.svelte';
   import ErrorState from '../components/ErrorState.svelte';
@@ -94,6 +95,7 @@
     try {
       await api('admin/outreach', { method: 'PATCH', body: { enabled } });
       data = { ...data, enabled };
+      setOutreachEnabled(enabled);
       showToast(enabled ? 'Intro emails on' : 'Intro emails off', 'success');
     } catch (e) {
       showToast(e.message || 'Failed to save', 'error');
@@ -136,6 +138,7 @@
         <ToggleSwitch checked={data.enabled} disabled={togglingEnabled} onchange={(e) => setEnabled(e.currentTarget.checked)} />
         <span>Intros on for this quilt</span>
       </label>
+      <span class="lt-muted">Also controls "Send them a link" on unclaimed patches.</span>
       {#if !data.smtp}
         <span class="lt-muted">No email relay is configured, so email intros are copied out and sent by hand, as messages on a link always are.</span>
       {/if}

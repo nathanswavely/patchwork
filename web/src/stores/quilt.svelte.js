@@ -37,6 +37,11 @@ let instanceAiDisclosure = $state('optional');
 // never about joining a patch. Defaults false so a failed fetch still offers
 // signup; the server refuses it anyway if the quilt is closed.
 let instanceInviteOnly = $state(false);
+// Whether the quilt reaches out to the owners of its unclaimed patches, by an
+// admin's intro or a visitor's link (docs/adr/2026-12-05-anyone-can-tell-the-
+// owner.md). Defaults false: a quilt that switched it off must never flash a
+// "send them a link" while the payload is in flight.
+let instanceOutreachEnabled = $state(false);
 
 // --- Filter state (docs/adr/033) ---
 // The filter — tag selection plus the search chip — is standing state that
@@ -72,10 +77,12 @@ export function getInstanceFederation() { return instanceFederation; }
 export function getEmailEnabled() { return instanceEmailEnabled; }
 export function getAiDisclosure() { return instanceAiDisclosure; }
 export function getInviteOnly() { return instanceInviteOnly; }
+export function getOutreachEnabled() { return instanceOutreachEnabled; }
 // Called after the admin changes the switch so open forms follow it without
 // a reload.
 export function setAiDisclosure(mode) { instanceAiDisclosure = mode; }
 export function setInviteOnly(on) { instanceInviteOnly = on; }
+export function setOutreachEnabled(on) { instanceOutreachEnabled = on; }
 export function getInstanceIconUrl() { return instanceIconUrl; }
 export function getInstanceModules() { return instanceModules; }
 export function getInstanceStats() { return instanceStats; }
@@ -263,6 +270,7 @@ export async function loadInstance() {
     if (data?.email_enabled !== undefined) instanceEmailEnabled = data.email_enabled;
     if (data?.ai_disclosure) instanceAiDisclosure = data.ai_disclosure;
     if (data?.invite_only !== undefined) instanceInviteOnly = data.invite_only;
+    if (data?.outreach_enabled !== undefined) instanceOutreachEnabled = data.outreach_enabled;
     if (data?.geography?.timezone) instanceTimezone = data.geography.timezone;
     instanceLoaded = true;
   } catch { /* keep defaults */ }

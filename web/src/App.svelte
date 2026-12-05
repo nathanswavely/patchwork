@@ -97,6 +97,7 @@
   import PatchSettingsNotifications from './pages/PatchSettingsNotifications.svelte';
   import Login from './pages/Login.svelte';
   import InviteLanding from './pages/InviteLanding.svelte';
+  import PatchForOwner from './pages/PatchForOwner.svelte';
   import SignupComplete from './pages/SignupComplete.svelte';
   import SignInLink from './pages/SignInLink.svelte';
   import Welcome from './pages/Welcome.svelte';
@@ -140,6 +141,11 @@
   // Patch routes
   addRoute('/patches/new', 'patchNew');
   addRoute('/patches/:slug/claim', 'claimPatch');
+  // The page a visitor sends to whoever runs an unclaimed patch
+  // (docs/adr/2026-12-05-anyone-can-tell-the-owner.md). Public and
+  // standalone: it is a doorway for someone with no account, and the link
+  // carries no proof, so it leads to the ordinary claim above.
+  addRoute('/patches/:slug/yours', 'patchForOwner');
   // Patch setup (docs/adr/039): the second half of a claim, completed
   // through the creation flow prepopulated with the listing's data.
   addRoute('/patches/:slug/setup', 'patchSetup');
@@ -325,7 +331,7 @@
   let isAdminRoute = $derived(adminRoutes.has(routeName));
 
   // Standalone routes — no shell wrapper
-  const standaloneRoutes = new Set(['welcome', 'login', 'invite', 'signupComplete', 'signInLink']);
+  const standaloneRoutes = new Set(['welcome', 'login', 'invite', 'signupComplete', 'signInLink', 'patchForOwner']);
   let isStandaloneRoute = $derived(standaloneRoutes.has(routeName));
 
   // Social shell wraps everything except standalone pages (admin included —
@@ -551,7 +557,7 @@
       // 'discover' is exempt for the same reason 'patchNew' is: it is a
       // place a new person can deliberately go, and yanking them back to
       // orientation from the surface orientation hands off to is a loop.
-      if (!['welcome', 'discover', 'login', 'invite', 'signupComplete', 'claimPatch', 'patchSetup', 'patchNew', 'signInLink'].includes(routeName)
+      if (!['welcome', 'discover', 'login', 'invite', 'signupComplete', 'claimPatch', 'patchSetup', 'patchNew', 'signInLink', 'patchForOwner'].includes(routeName)
           && !isOnboardingDismissed(getUser()?.id)) {
         // The address they asked for rides along (F-053): someone who
         // followed a link to a patch is returned there, not to /discover.
@@ -582,6 +588,8 @@
         <SignupComplete />
       {:else if routeName === 'signInLink'}
         <SignInLink />
+      {:else if routeName === 'patchForOwner'}
+        <PatchForOwner />
       {/if}
     {/snippet}
   </ThresholdShell>

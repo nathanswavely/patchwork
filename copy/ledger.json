@@ -24615,21 +24615,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 594,
+          "line": 602,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 650,
+          "line": 658,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 713,
+          "line": 721,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
@@ -24647,21 +24647,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 595,
+          "line": 603,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 651,
+          "line": 659,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 714,
+          "line": 722,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
@@ -24679,7 +24679,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 822,
+          "line": 830,
           "kind": "markup",
           "raw": "Page not found",
           "quote": null
@@ -24697,7 +24697,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 823,
+          "line": 831,
           "kind": "markup",
           "raw": "The page you're looking for doesn't exist.",
           "quote": null
@@ -24715,7 +24715,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 836,
+          "line": 844,
           "kind": "markup",
           "raw": "You are seeing this patch as a visitor sees it. Nothing you do here changes anything.",
           "quote": null
@@ -24733,7 +24733,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 837,
+          "line": 845,
           "kind": "markup",
           "raw": "Leave preview",
           "quote": null
@@ -26253,7 +26253,7 @@
         },
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 70,
+          "line": 71,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -26261,7 +26261,7 @@
         },
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 95,
+          "line": 96,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -26798,7 +26798,7 @@
         },
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 99,
+          "line": 101,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
@@ -28643,7 +28643,7 @@
         },
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 83,
+          "line": 84,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -34583,7 +34583,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 184,
+          "line": 190,
           "kind": "markup",
           "raw": "Back to Quilt",
           "quote": null
@@ -34601,7 +34601,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 225,
+          "line": 231,
           "kind": "markup",
           "raw": "Settings",
           "quote": null
@@ -34682,7 +34682,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 255,
+          "line": 261,
           "kind": "attr:aria-label",
           "raw": "Tags",
           "quote": "\""
@@ -34751,7 +34751,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 279,
+          "line": 285,
           "kind": "markup",
           "raw": "Nonprofit",
           "quote": null
@@ -34776,7 +34776,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 291,
+          "line": 297,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
@@ -34815,7 +34815,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 292,
+          "line": 298,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
@@ -34854,7 +34854,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 307,
+          "line": 313,
           "kind": "markup",
           "raw": "No one runs this patch yet.",
           "quote": null
@@ -34872,7 +34872,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 308,
+          "line": 314,
           "kind": "markup",
           "raw": "The community added it",
           "quote": null
@@ -34890,7 +34890,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 310,
+          "line": 316,
           "kind": "markup",
           "raw": "Review claims",
           "quote": null
@@ -34908,7 +34908,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 312,
+          "line": 318,
           "kind": "markup",
           "raw": "Your claim is in progress",
           "quote": null
@@ -34926,7 +34926,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 314,
+          "line": 320,
           "kind": "markup",
           "raw": "If it's yours,",
           "quote": null
@@ -34944,7 +34944,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 314,
+          "line": 320,
           "kind": "markup",
           "raw": "claim it",
           "quote": null
@@ -34962,7 +34962,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 326,
+          "line": 343,
           "kind": "attr:title",
           "raw": "This patch changed the shared community standards every patch starts with. Read its version in Governance.",
           "quote": "\""
@@ -34980,7 +34980,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 328,
+          "line": 345,
           "kind": "markup",
           "raw": "Amended lining",
           "quote": null
@@ -37347,7 +37347,7 @@
         },
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 146,
+          "line": 149,
           "kind": "markup",
           "raw": "Patches",
           "quote": null
@@ -39235,6 +39235,103 @@
           "line": 265,
           "kind": "markup",
           "raw": "Suggestions are sent for review with this form. Until an admin adds\n        one to the quilt's tags, only this patch's admins see it.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "46d9bfd90f55",
+      "text": "Couldn't copy. Select it and copy by hand.",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/TellTheOwner.svelte",
+          "line": 43,
+          "kind": "js-string",
+          "raw": "Couldn't copy. Select it and copy by hand.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "c80fea76ccbe",
+      "text": "Send {patchName} to whoever runs it",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/TellTheOwner.svelte",
+          "line": 58,
+          "kind": "markup",
+          "raw": "Send {patchName} to whoever runs it",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "433698b00a02",
+      "text": "Text, DM or email it yourself.",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/TellTheOwner.svelte",
+          "line": 60,
+          "kind": "markup",
+          "raw": "Text, DM or email it yourself.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "2f77668a9dfb",
+      "text": "Message",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/TellTheOwner.svelte",
+          "line": 63,
+          "kind": "markup",
+          "raw": "Message",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchSettingsIntro.svelte",
+          "line": 271,
+          "kind": "markup",
+          "raw": "Message",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "29887a5ff984",
+      "text": "Share",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/TellTheOwner.svelte",
+          "line": 75,
+          "kind": "markup",
+          "raw": "Share",
           "quote": null
         }
       ]
@@ -41792,14 +41889,14 @@
         },
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 123,
+          "line": 125,
           "kind": "markup",
           "raw": "Outreach",
           "quote": null
         },
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 144,
+          "line": 147,
           "kind": "attr:aria-label",
           "raw": "Outreach",
           "quote": "\""
@@ -46312,7 +46409,7 @@
         },
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 159,
+          "line": 162,
           "kind": "markup",
           "raw": "Intro",
           "quote": null
@@ -53326,7 +53423,7 @@
         },
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 74,
+          "line": 75,
           "kind": "js-string",
           "raw": "Save failed",
           "quote": "'"
@@ -53351,7 +53448,7 @@
         },
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 87,
+          "line": 88,
           "kind": "js-string",
           "raw": "Reset failed",
           "quote": "'"
@@ -53534,7 +53631,7 @@
         },
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 219,
+          "line": 222,
           "kind": "markup",
           "raw": "Unsaved changes",
           "quote": null
@@ -53800,7 +53897,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 31,
+          "line": 32,
           "kind": "js-string",
           "raw": "Their own calendar is syncing",
           "quote": "'"
@@ -53825,7 +53922,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 32,
+          "line": 33,
           "kind": "js-string",
           "raw": "Events arrive through an aggregator",
           "quote": "'"
@@ -53850,7 +53947,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 33,
+          "line": 34,
           "kind": "js-string",
           "raw": "Squarespace, one page type away",
           "quote": "'"
@@ -53875,7 +53972,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 34,
+          "line": 35,
           "kind": "js-string",
           "raw": "WordPress, no feed",
           "quote": "'"
@@ -53900,7 +53997,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 35,
+          "line": 36,
           "kind": "js-string",
           "raw": "A site with nothing to subscribe to",
           "quote": "'"
@@ -53925,7 +54022,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 36,
+          "line": 37,
           "kind": "js-string",
           "raw": "No site to read",
           "quote": "'"
@@ -53950,7 +54047,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 71,
+          "line": 72,
           "kind": "js-string",
           "raw": "Intro template saved",
           "quote": "'"
@@ -53968,7 +54065,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 80,
+          "line": 81,
           "kind": "js-string",
           "raw": "Replace the custom intro text with the default that ships with Patchwork? Your text will be gone.",
           "quote": "'"
@@ -53986,7 +54083,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 84,
+          "line": 85,
           "kind": "js-string",
           "raw": "Intro template restored to the shipped default",
           "quote": "'"
@@ -54004,7 +54101,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 97,
+          "line": 99,
           "kind": "js-string",
           "raw": "Intro emails on",
           "quote": "'"
@@ -54022,7 +54119,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 97,
+          "line": 99,
           "kind": "js-string",
           "raw": "Intro emails off",
           "quote": "'"
@@ -54040,7 +54137,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 125,
+          "line": 127,
           "kind": "markup",
           "raw": "A page made for someone should tell them so. Each unclaimed patch can get one intro, sent by you after you have read it, to an address or a message link a person entered. Nothing here sends on its own.",
           "quote": null
@@ -54058,9 +54155,27 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 137,
+          "line": 139,
           "kind": "markup",
           "raw": "Intros on for this quilt",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f879d0dd580c",
+      "text": "Also controls \"Send them a link\" on unclaimed patches.",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminOutreach.svelte",
+          "line": 141,
+          "kind": "markup",
+          "raw": "Also controls \"Send them a link\" on unclaimed patches.",
           "quote": null
         }
       ]
@@ -54076,7 +54191,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 140,
+          "line": 143,
           "kind": "markup",
           "raw": "No email relay is configured, so email intros are copied out and sent by hand, as messages on a link always are.",
           "quote": null
@@ -54094,7 +54209,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 146,
+          "line": 149,
           "kind": "markup",
           "raw": "{uncontacted} not yet written to",
           "quote": null
@@ -54112,7 +54227,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 149,
+          "line": 152,
           "kind": "markup",
           "raw": "Template",
           "quote": null
@@ -54130,7 +54245,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 155,
+          "line": 158,
           "kind": "markup",
           "raw": "No unclaimed patches.",
           "quote": null
@@ -54148,7 +54263,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 159,
+          "line": 162,
           "kind": "markup",
           "raw": "Patch",
           "quote": null
@@ -54166,7 +54281,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 159,
+          "line": 162,
           "kind": "markup",
           "raw": "Calendar",
           "quote": null
@@ -54184,7 +54299,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 159,
+          "line": 162,
           "kind": "markup",
           "raw": "Reach them",
           "quote": null
@@ -54202,7 +54317,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 173,
+          "line": 176,
           "kind": "markup",
           "raw": "sent {when(p.last_sent_at)}{p.sends > 1 ? ` (${p.sends})` : ''}",
           "quote": null
@@ -54220,7 +54335,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 175,
+          "line": 178,
           "kind": "markup",
           "raw": "claim open",
           "quote": null
@@ -54238,7 +54353,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 177,
+          "line": 180,
           "kind": "markup",
           "raw": "not yet",
           "quote": null
@@ -54256,7 +54371,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 187,
+          "line": 190,
           "kind": "markup",
           "raw": "Placeholders:",
           "quote": null
@@ -54274,7 +54389,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 187,
+          "line": 190,
           "kind": "markup",
           "raw": ". A part left empty falls back to the shipped text.",
           "quote": null
@@ -54292,7 +54407,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 190,
+          "line": 193,
           "kind": "markup",
           "raw": "Subject",
           "quote": null
@@ -54317,7 +54432,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 193,
+          "line": 196,
           "kind": "markup",
           "raw": "Opener",
           "quote": null
@@ -54335,7 +54450,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 201,
+          "line": 204,
           "kind": "markup",
           "raw": "Sign-off",
           "quote": null
@@ -54353,7 +54468,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 204,
+          "line": 207,
           "kind": "markup",
           "raw": "Opener for a message on a link",
           "quote": null
@@ -54371,7 +54486,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminOutreach.svelte",
-          "line": 206,
+          "line": 209,
           "kind": "markup",
           "raw": "Used instead of the subject, opener and sign-off when the intro is a message on a link such as Instagram. The first two lines are all a message preview shows. The calendar paragraph follows it as in the email; the claim link is the ordinary claim page, never the one-click one.",
           "quote": null
@@ -67859,6 +67974,337 @@
       ]
     },
     {
+      "id": "4465564f1f04",
+      "text": "No patch here",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 83,
+          "kind": "markup",
+          "raw": "No patch here",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "ab3e3f9cfb0b",
+      "text": "It may have been taken down or renamed.",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 84,
+          "kind": "markup",
+          "raw": "It may have been taken down or renamed.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "ba687465ad6d",
+      "text": "Go to {instanceName}",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 85,
+          "kind": "markup",
+          "raw": "Go to {instanceName}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "9d9bbbc027e7",
+      "text": "This didn't load",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 89,
+          "kind": "markup",
+          "raw": "This didn't load",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "83ca1b48bb7e",
+      "text": "Someone already runs {node.name}",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 94,
+          "kind": "markup",
+          "raw": "Someone already runs {node.name}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "15a33977b30b",
+      "text": "If that should be you, ask them to add you.",
+      "words": 10,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 95,
+          "kind": "markup",
+          "raw": "If that should be you, ask them to add you.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "12eebc5510c2",
+      "text": "See the page",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 96,
+          "kind": "markup",
+          "raw": "See the page",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "311c75b66461",
+      "text": "{node.name} is on {instanceName}",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 100,
+          "kind": "markup",
+          "raw": "{node.name} is on {instanceName}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b5297de38cfb",
+      "text": "Someone made this page from what's already public, and thinks you run it. Nobody has claimed it yet.",
+      "words": 18,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 101,
+          "kind": "markup",
+          "raw": "Someone made this page from what's already public, and thinks you run it. Nobody has claimed it yet.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "5976ccf4472a",
+      "text": "{eventCount} upcoming event{eventCount === 1 ? '' : 's'}{' · '}{followerCount} following",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 109,
+          "kind": "markup",
+          "raw": "{eventCount} upcoming event{eventCount === 1 ? '' : 's'}{' · '}{followerCount} following",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4aad684c48eb",
+      "text": "If it's yours, claim it to edit it, post events, or take it down.",
+      "words": 14,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 113,
+          "kind": "markup",
+          "raw": "If it's yours, claim it to edit it, post events, or take it down.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "7d99663d92d9",
+      "text": "Claim {node.name}",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 116,
+          "kind": "markup",
+          "raw": "Claim {node.name}",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 128,
+          "kind": "markup",
+          "raw": "Claim {node.name}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "dcf331d0930b",
+      "text": "New accounts here are by invitation.",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 119,
+          "kind": "markup",
+          "raw": "New accounts here are by invitation.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1fc65e4a700e",
+      "text": "Ask for one",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 121,
+          "kind": "markup",
+          "raw": "Ask for one",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "7cc89ba5092e",
+      "text": "Ask whoever sent you this for one.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 123,
+          "kind": "markup",
+          "raw": "Ask whoever sent you this for one.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "5752596c3dda",
+      "text": "I have an account",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 126,
+          "kind": "markup",
+          "raw": "I have an account",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f5c845157590",
+      "text": "Not yours? Ignore this.",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 132,
+          "kind": "markup",
+          "raw": "Not yours? Ignore this.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "2d015551547c",
+      "text": "Ask to have it taken down",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 134,
+          "kind": "markup",
+          "raw": "Ask to have it taken down",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "4228bb07a94a",
       "text": "This content is only visible to members.",
       "words": 7,
@@ -70326,24 +70772,6 @@
           "line": 262,
           "kind": "markup",
           "raw": "first and the intro will say so.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "2f77668a9dfb",
-      "text": "Message",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchSettingsIntro.svelte",
-          "line": 271,
-          "kind": "markup",
-          "raw": "Message",
           "quote": null
         }
       ]
