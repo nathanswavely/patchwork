@@ -11,7 +11,10 @@
     CLOTH, createLattice, warpPolygon, fabricGrain, bakeWrinkles, bakeWeave,
     WEAVES, weaveFor,
   } from '../lib/quiltCloth.js';
-  import { quiltLayout } from '../lib/quiltLayout.js';
+  import { quiltLayout, OPEN_SQUARE_ID } from '../lib/quiltLayout.js';
+  import { showsOpenSquare, OPEN_SQUARE_HREF } from '../lib/openSquare.js';
+  import { scopedPath } from '../lib/scope.js';
+  import { Plus } from 'phosphor-svelte';
   import {
     createMotifGroup, createMotifElement, motifKeyForPatch,
     createMyPatchStarGroup, createFollowedHeartGroup, createUnclaimedMarkGroup,
@@ -87,7 +90,18 @@
     // with the same hover dim a tile's own pointerenter engages, so the two
     // surfaces cannot drift into two different ideas of "this one".
     focusPatchId = null,
+    // The open square (lib/openSquare.js): when given, a thin My Quilt lays
+    // one unsewn square beside its patches, and a tap on it calls this. The
+    // parent says where it leads; the canvas only draws it and reports.
+    onOpenSquareClick = null,
   } = $props();
+
+  // Whether this build lays the open square. Read at build time, from the
+  // data the canvas itself loaded, so it counts remote follows too.
+  function wantsOpenSquare() {
+    return interactive && !!onOpenSquareClick
+      && showsOpenSquare(quiltScope, treeData?.children?.length || 0);
+  }
 
   let containerEl = $state(null);
   let labelsEl = $state(null);
@@ -818,7 +832,10 @@
     // Run layout with filtered set but fixed sizes.
     const bu = baseUnit;
     lattice = createLattice(bu);
-    const layout = quiltLayout(filteredChildren, affinityData, fixedSizes);
+    // The open square answers the whole quilt only: a narrowed quilt is a
+    // question about the patches already here, not one more to add.
+    const layout = quiltLayout(filteredChildren, affinityData, fixedSizes,
+      { openSquare: showAll && wantsOpenSquare() });
 
     // New positions for non-filler tiles.
     const newPosMap = new Map();
@@ -850,8 +867,26 @@
     canvasOffsetX = newOX;
     canvasOffsetY = newOY;
 
+    // The open square is redrawn rather than slid: it may come back at a
+    // different size, and it has no fabric to carry across.
+    const openTile = layout.tiles.find(t => t.isOpen);
+    const oldOpen = tileMap.get(OPEN_SQUARE_ID);
+    if (oldOpen) {
+      oldOpen.g.transition().duration(200).style('opacity', 0).remove();
+      tileMap.delete(OPEN_SQUARE_ID);
+    }
+    if (openTile && contentG_ref) {
+      const nc = openTile.gridPos.col - layout.minCol;
+      const nr = openTile.gridPos.row - layout.minRow;
+      const tile = { ...openTile, nc, nr, px: nc * bu, py: nr * bu, pxSize: openTile.currentSize * bu };
+      const g = drawOpenSquare(contentG_ref, tile, false);
+      g.style('opacity', 0).transition().delay(dur).duration(300).style('opacity', 1);
+      tileMap.set(OPEN_SQUARE_ID, { g, tile, visible: true });
+    }
+
     // Animate each tile.
     for (const [id, item] of tileMap) {
+      if (item.tile.isOpen) continue;
       if (item.tile.isFiller) {
         // Pop out fillers.
         if (item.visible) {
@@ -916,7 +951,7 @@
     // Use the NEW positions (already set on item.tile.px/py above).
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (const [, item] of tileMap) {
-      if (!item.visible || item.tile.isFiller) continue;
+      if (!item.visible || (item.tile.isFiller && !item.tile.isOpen)) continue;
       const s = item.tile.pxSize;
       minX = Math.min(minX, item.tile.px);
       minY = Math.min(minY, item.tile.py);
@@ -1034,9 +1069,10 @@
     const allChildren = treeData.children;
     baseUnit = computeBaseUnit(vw, vh, allChildren.length);
 
+    const openSquare = wantsOpenSquare();
     const layout = groupsMeta
-      ? composeGroupLayouts(groupsMeta, new Map([['home', affinityData]]))
-      : quiltLayout(allChildren, affinityData);
+      ? composeGroupLayouts(groupsMeta, new Map([['home', affinityData]]), null, { openSquare })
+      : quiltLayout(allChildren, affinityData, undefined, { openSquare });
     const bu = baseUnit;
     lattice = createLattice(bu);
 
@@ -1118,6 +1154,7 @@
     }
 
     const tileGroups = []; // For staggered animation.
+    let openItem = null; // The open square, which pops in after the patches.
     cornerMarks = new Map(); // Re-collected below; the old svg is already gone.
     // The soft shadow every corner mark sits on (drawCornerMark). In
     // objectBoundingBox units, so one definition fits every circle.
@@ -1148,6 +1185,11 @@
 
       // Create group at tile center — scaled to 0 for the pop-in, or already
       // placed when this build is a rebuild that shouldn't re-animate.
+      if (tile.isOpen) {
+        openItem = { g: drawOpenSquare(contentG, tile, animate), tile, visible: true };
+        continue;
+      }
+
       const g = contentG.append('g')
         .attr('class', tile.isFiller ? 'filler' : 'tile')
         .attr('transform', `translate(${tileCx},${tileCy}) scale(${animate ? 0 : 1})`)
@@ -1244,6 +1286,8 @@
     // folds, and the seam ink. These layers are rebuilt whenever the layout
     // is, and stand down while the quilt is moving.
     buildCloth(contentG, layout, quiltSilhouette, weaveChunks, bu);
+    // Above the cloth: the folds and the weave belong to the sewn quilt.
+    if (openItem) openItem.g.raise();
 
     // --- STAGGERED POP-IN ANIMATION ---
     // Sort by distance from center: closest tiles pop in first.
@@ -1288,6 +1332,7 @@
       item.visible = true;
       tileMap.set(id, item);
     }
+    if (openItem) tileMap.set(openItem.tile.id, openItem);
 
     // Show labels after all tiles have popped in. Snapshot from tileMap's
     // visibility flags, not pixelTiles: a standing filter (applied by the
@@ -1367,7 +1412,8 @@
     // for any label to clear the reveal threshold.
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (const tile of pixelTiles) {
-      if (tile.isFiller) continue;
+      // The open square is in the fit: it is the one filler meant to be seen.
+      if (tile.isFiller && !tile.isOpen) continue;
       minX = Math.min(minX, tile.px);
       minY = Math.min(minY, tile.py);
       maxX = Math.max(maxX, tile.px + tile.pxSize);
@@ -1888,6 +1934,20 @@
     // Track placed label bounding boxes for collision avoidance.
     const labelRects = [];
 
+    // The open square's words are its label, drawn in the quilt rather than
+    // in this layer, so a neighbour's badge spilling over it would cover the
+    // only thing it says. It goes in first, as a label nobody can displace.
+    for (const [, item] of tileMap) {
+      if (!item.tile.isOpen || !item.visible) continue;
+      const o = item.tile;
+      labelRects.push({
+        x: t.x + (canvasOffsetX + o.px) * k,
+        y: t.y + (canvasOffsetY + o.py) * k,
+        w: o.pxSize * k,
+        h: o.pxSize * k,
+      });
+    }
+
     for (const tile of sortedTiles) {
       const tilePx = tile.pxSize;
       const screenPx = tilePx * k;
@@ -2037,6 +2097,95 @@
    * skipped when they scroll off screen.
    */
   /**
+   * The open square (lib/openSquare.js): one more square beside a thin My
+   * Quilt's patches, not yet sewn in. No fabric and no seams, a basting line
+   * where its edge will be, and what it is for written inside it. A tap
+   * opens discovery mode through the parent.
+   *
+   * It is a link in every sense the reader can reach it by: pointer, touch,
+   * and keyboard (focusable, Enter or Space). Drawn above the fabric so a
+   * fold or a seam never sits on top of it.
+   */
+  function drawOpenSquare(contentG, tile, animate) {
+    const s = tile.pxSize;
+    const cx = tile.px + s / 2;
+    const cy = tile.py + s / 2;
+    const inset = s * 0.07;
+    const label = 'Find more patches';
+
+    const g = contentG.append('g')
+      .attr('class', 'open-square')
+      .attr('transform', `translate(${cx},${cy}) scale(${animate ? 0 : 1})`)
+      .style('opacity', animate ? 0 : 1)
+      .style('cursor', 'pointer')
+      .attr('role', 'link')
+      .attr('tabindex', 0)
+      .attr('aria-label', label);
+    g.append('title').text(label);
+    const inner = g.append('g').attr('transform', `translate(${-s / 2},${-s / 2})`);
+
+    inner.append('rect')
+      .attr('class', 'open-square-cloth')
+      .attr('x', inset).attr('y', inset)
+      .attr('width', s - inset * 2).attr('height', s - inset * 2)
+      .attr('rx', s * 0.04);
+
+    // A plus, then the words on two lines, centred as one group. The type is
+    // sized so the longer line fits inside the basting with room either
+    // side (0.6em is a generous average advance for the face).
+    const words = ['Find more', 'patches'];
+    const longest = Math.max(...words.map(w => w.length));
+    const room = (s - inset * 2) * 0.78;
+    const fontSize = Math.min(s * 0.11, room / (longest * 0.6));
+    const glyph = s * 0.16;
+    const gap = s * 0.07;
+    const lineH = fontSize * 1.15;
+    const blockH = glyph + gap + fontSize + lineH * (words.length - 1);
+    const top = s / 2 - blockH / 2;
+    const plus = inner.append('g')
+      .attr('class', 'open-square-mark')
+      .attr('transform', `translate(${s / 2},${top + glyph / 2})`);
+    plus.attr('stroke-width', glyph * 0.14);
+    plus.append('line').attr('x1', -glyph / 2).attr('x2', glyph / 2).attr('y1', 0).attr('y2', 0);
+    plus.append('line').attr('y1', -glyph / 2).attr('y2', glyph / 2).attr('x1', 0).attr('x2', 0);
+
+    const text = inner.append('text')
+      .attr('class', 'open-square-label')
+      .attr('x', s / 2)
+      .attr('y', top + glyph + gap + fontSize * 0.8)
+      .attr('text-anchor', 'middle')
+      .attr('font-size', fontSize);
+    words.forEach((w, i) => {
+      text.append('tspan').attr('x', s / 2).attr('dy', i === 0 ? 0 : lineH).text(w);
+    });
+
+    const open = () => { if (onOpenSquareClick) onOpenSquareClick(); };
+    g.on('click', (event) => {
+      // A pan that ended on the square is a pan, not a request to leave.
+      if (quiltGestureMoved) return;
+      // Answered here, so the background-click handler (which closes a
+      // docked profile) never sees it.
+      event.stopPropagation();
+      open();
+    });
+    g.on('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        open();
+      }
+    });
+
+    if (animate) {
+      // After the patches have landed: it is the next square, not the first.
+      g.transition().delay(750).duration(350)
+        .ease(d3.easeBackOut.overshoot(0.6))
+        .attr('transform', `translate(${cx},${cy}) scale(1)`)
+        .style('opacity', 1);
+    }
+    return g;
+  }
+
+  /**
    * Draw one tile's fabric: its block, warped onto the shared lattice.
    *
    * Kept out of the build loop because a filter repacks the quilt, and a tile
@@ -2120,7 +2269,7 @@
     let silhouette = '';
     const placed = [];
     for (const [, item] of tileMap) {
-      if (!item.visible) continue;
+      if (!item.visible || item.tile.isOpen) continue;
       const inner = item.g.select('g');
       if (inner.empty()) continue;
       silhouette += paintFabric(item.tile, inner, weaveChunks);
@@ -2140,6 +2289,7 @@
     }
     buildCloth(contentG_ref, { tiles: placed, minCol: 0, minRow: 0, maxCol, maxRow },
       silhouette, weaveChunks, bu);
+    tileMap.get(OPEN_SQUARE_ID)?.g.raise();
     // Clear opacity as well as display: a rebuild can land mid-way through
     // the intro fade, and inheriting a half-finished value would leave the
     // quilt wearing no cloth with nothing left to finish the transition.
@@ -2161,8 +2311,9 @@
 
     const cols = layout.maxCol - layout.minCol;
     const rows = layout.maxRow - layout.minRow;
+    // The open square is not sewn in, so it takes no seams.
     const seams = lattice.seamGeometry(
-      layout.tiles.map(t => ({
+      layout.tiles.filter(t => !t.isOpen).map(t => ({
         col: t.gridPos.col - layout.minCol,
         row: t.gridPos.row - layout.minRow,
         size: t.currentSize,
@@ -2793,6 +2944,19 @@
           {/if}
         </div>
       {/if}
+    {:else if quiltScope === 'my'}
+      <!-- An empty My Quilt is a person who has not followed anything yet,
+           not a quilt with nothing on it, and is now where a new account
+           lands (docs/adr/2026-12-04-a-signed-in-person-starts-on-their-own-
+           quilt.md). The open square stands alone, and both ways out are
+           named: discovery asks a question, the whole quilt shows it all. -->
+      <div class="open-square-alone" aria-hidden="true"><Plus size={28} weight="bold" /></div>
+      <p>Your quilt is empty for now.</p>
+      <p class="lt-muted">It fills in with the patches you follow and join.</p>
+      <div class="empty-actions">
+        <button class="lt-btn lt-btn-primary" onclick={() => navigate(OPEN_SQUARE_HREF)}>Find patches</button>
+        <button class="lt-btn lt-btn-secondary" onclick={() => navigate(scopedPath('quilt', 'local'))}>Browse the whole quilt</button>
+      </div>
     {:else}
       <p>This quilt is empty.</p>
       <p class="lt-muted">Create the first patch to get started.</p>
@@ -2854,6 +3018,57 @@
 
   /* Static/compact mode (docs/adr/040): no gestures to invite, and the
      page's own scroll/pinch must pass through rather than be captured. */
+  /* The open square (lib/openSquare.js): unsewn, so no fabric — a pale
+     ground and a basting line where its edge will be. Tokens rather than
+     colours, so it holds in both themes. */
+  .canvas-container :global(.open-square) {
+    outline: none;
+  }
+  .canvas-container :global(.open-square-cloth) {
+    fill: var(--color-surface);
+    fill-opacity: 0.6;
+    stroke: var(--color-text-muted);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 5;
+    vector-effect: non-scaling-stroke;
+    transition: stroke 150ms ease, fill-opacity 150ms ease;
+  }
+  .canvas-container :global(.open-square:hover .open-square-cloth),
+  .canvas-container :global(.open-square:focus-visible .open-square-cloth) {
+    stroke: var(--color-primary);
+    fill-opacity: 0.85;
+  }
+  .canvas-container :global(.open-square:focus-visible .open-square-cloth) {
+    stroke-width: 2.5;
+  }
+  .canvas-container :global(.open-square-mark line) {
+    stroke: var(--color-text-muted);
+    stroke-linecap: round;
+    transition: stroke 150ms ease;
+  }
+  .canvas-container :global(.open-square:hover .open-square-mark line),
+  .canvas-container :global(.open-square:focus-visible .open-square-mark line) {
+    stroke: var(--color-primary);
+  }
+  .canvas-container :global(.open-square-label) {
+    fill: var(--color-text);
+    font-family: 'Space Grotesk Variable', system-ui, sans-serif;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  .open-square-alone {
+    width: 88px;
+    height: 88px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto var(--space-3, 12px);
+    border: 2px dashed var(--color-text-muted);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+    color: var(--color-text-muted);
+  }
+
   .canvas-container.non-interactive {
     touch-action: auto;
   }
