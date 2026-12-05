@@ -76063,7 +76063,7 @@
       "text": ". Pick a username for your profile. Choose wisely, it can't be changed.",
       "words": 13,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
