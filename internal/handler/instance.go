@@ -36,6 +36,12 @@ type InstanceResponse struct {
 	// Public so a visitor learns it before typing an address. It is about
 	// accounts on the quilt, never about joining a patch.
 	InviteOnly bool `json:"invite_only"`
+	// Whether the quilt reaches out to the people its unclaimed patches
+	// are about: an admin's intro, and a visitor's "know who runs this?"
+	// link (docs/adr/2026-12-05-anyone-can-tell-the-owner.md). One switch
+	// for both, so a quilt that writes to nobody who did not ask first
+	// does not ask its visitors to do it instead.
+	OutreachEnabled bool `json:"outreach_enabled"`
 	// Neighbor quilts are the instance's public statement of adjacency
 	// (docs/adr/024) — visible to every visitor, anonymous included.
 	NeighborQuilts []NeighborQuiltPublic `json:"neighbor_quilts"`
@@ -129,13 +135,14 @@ func Instance(db *database.DB, cfg *config.Config) http.HandlerFunc {
 				Color:   cfg.Branding.Color,
 				LogoURL: cfg.Branding.LogoURL,
 			},
-			Stats:        stats,
-			Tags:         tags,
-			EmailEnabled: cfg.SMTP.Configured(),
-			InviteOnly:   settings.InviteOnly(db),
-			Version:      Version,
-			MultiQuilt:   cfg.MultiQuilt,
-			Federation:   cfg.Federation.Enabled,
+			Stats:           stats,
+			Tags:            tags,
+			EmailEnabled:    cfg.SMTP.Configured(),
+			InviteOnly:      settings.InviteOnly(db),
+			OutreachEnabled: settings.OutreachEnabled(db),
+			Version:         Version,
+			MultiQuilt:      cfg.MultiQuilt,
+			Federation:      cfg.Federation.Enabled,
 			// Module toggles are hints for the SPA (which views to offer);
 			// the underlying data endpoints stay available.
 			Modules: map[string]bool{

@@ -690,6 +690,9 @@ func TestApplinksClaimMatchesTheClientsRoutes(t *testing.T) {
 	notClaimed := []string{
 		// Named by the decision.
 		"/patches/new", "/patches/the-loom/settings", "/patches/the-loom/settings/members",
+		// The page sent to whoever runs an unclaimed patch: a web doorway the
+		// client has no screen for (docs/adr/2026-12-05-anyone-can-tell-the-owner.md).
+		"/patches/the-loom/yours",
 		"/patches/the-loom/manage", "/patches/the-loom/manage/members",
 		"/patches/the-loom/governance/new", "/patches/the-loom/governance/rules",
 		"/patches/the-loom/governance/rules/propose", "/patches/the-loom/governance/docs/new",
