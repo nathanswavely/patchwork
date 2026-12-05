@@ -636,10 +636,12 @@
     display: block;
   }
 
+  /* .lt-type-name clips its box at every width, so the line height has to
+     leave room for Shantell Sans's descenders (the y and Q of "My Quilt"). */
   .logo-label {
     font-size: 1.05rem;
     color: var(--color-text);
-    line-height: 1;
+    line-height: 1.3;
   }
 
   /* Narrow bars keep the quilt's name but let it give way: the switcher
@@ -647,8 +649,7 @@
      longer than its room fades out at the right edge. The fade is a mask,
      not a wash of the bar's colour, so it holds in both themes and over
      the quilt, and it replaces .lt-type-name's ellipsis rather than fading
-     one. The line height leaves room for descenders the clip would
-     otherwise cut. */
+     one. */
   @media (max-width: 900px) {
     .scope-switcher,
     .scope-btn {
@@ -661,7 +662,6 @@
       overflow: hidden;
       white-space: nowrap;
       text-overflow: clip;
-      line-height: 1.3;
     }
 
     .logo-label.clipped {

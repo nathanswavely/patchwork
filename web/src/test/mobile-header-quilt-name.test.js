@@ -50,6 +50,15 @@ describe('the quilt name on a narrow bar', () => {
     expect(shell()).toContain('title={logoLabelClipped ? activeScopeLabel : undefined}');
   });
 
+  it('leaves room for descenders at every width', () => {
+    // .lt-type-name clips its box everywhere, not only under 900px, so a
+    // line height of 1 cut the bottoms off the y and Q of "My Quilt".
+    const css = shell();
+    const base = css.slice(0, css.indexOf('@media (max-width: 900px) {'));
+    const label = base.match(/\n  \.logo-label \{[^}]*\}/)?.[0] || '';
+    expect(label).toContain('line-height: 1.3;');
+  });
+
   it('leaves the search its room beside it', () => {
     expect(shell()).toMatch(/@media \(min-width: 769px\) and \(max-width: 900px\) \{\s*\.logo-label \{\s*max-width: 11rem;/);
   });
