@@ -105,7 +105,9 @@ func AIDisclosure(db *database.DB) string {
 	return AIDisclosureOptional
 }
 
-// OutreachEnabled reports whether intro emails may be sent on this quilt.
+// OutreachEnabled reports whether intro emails may be sent on this quilt,
+// and whether its unclaimed patches offer visitors a link to send their
+// owners (docs/adr/2026-12-05-anyone-can-tell-the-owner.md).
 // On unless an admin switched it off: the default matches the assumption
 // a young quilt starts with, which is that its listings want their owners.
 func OutreachEnabled(db *database.DB) bool {
