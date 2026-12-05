@@ -39171,9 +39171,9 @@
       ]
     },
     {
-      "id": "6ac790339228",
-      "text": "Copy didn't work. Select the text and copy it by hand.",
-      "words": 11,
+      "id": "46d9bfd90f55",
+      "text": "Couldn't copy. Select it and copy by hand.",
+      "words": 8,
       "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
@@ -39183,15 +39183,15 @@
           "file": "web/src/components/TellTheOwner.svelte",
           "line": 43,
           "kind": "js-string",
-          "raw": "Copy didn't work. Select the text and copy it by hand.",
+          "raw": "Couldn't copy. Select it and copy by hand.",
           "quote": "\""
         }
       ]
     },
     {
-      "id": "0d36d388443b",
-      "text": "Know who runs {patchName}?",
-      "words": 3,
+      "id": "c80fea76ccbe",
+      "text": "Send {patchName} to whoever runs it",
+      "words": 5,
       "tier": "label",
       "status": "unreviewed",
       "replacement": null,
@@ -39201,16 +39201,16 @@
           "file": "web/src/components/TellTheOwner.svelte",
           "line": 58,
           "kind": "markup",
-          "raw": "Know who runs {patchName}?",
+          "raw": "Send {patchName} to whoever runs it",
           "quote": null
         }
       ]
     },
     {
-      "id": "fdbe2d176b32",
-      "text": "Send them this link, by text, DM or email. It shows them the page and how to claim it. {instanceName} won't message anyone for you, and the link doesn't let anyone claim the page without showing it's theirs.",
-      "words": 37,
-      "tier": "prose",
+      "id": "433698b00a02",
+      "text": "Text, DM or email it yourself.",
+      "words": 6,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -39219,7 +39219,7 @@
           "file": "web/src/components/TellTheOwner.svelte",
           "line": 60,
           "kind": "markup",
-          "raw": "Send them this link, by text, DM or email. It shows them the page and\n      how to claim it. {instanceName} won't message anyone for you, and the\n      link doesn't let anyone claim the page without showing it's theirs.",
+          "raw": "Text, DM or email it yourself.",
           "quote": null
         }
       ]
@@ -39235,7 +39235,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TellTheOwner.svelte",
-          "line": 65,
+          "line": 63,
           "kind": "markup",
           "raw": "Message",
           "quote": null
@@ -39250,8 +39250,8 @@
       ]
     },
     {
-      "id": "51fc2d24df51",
-      "text": "Share…",
+      "id": "29887a5ff984",
+      "text": "Share",
       "words": 1,
       "tier": "label",
       "status": "unreviewed",
@@ -39260,9 +39260,9 @@
       "occurrences": [
         {
           "file": "web/src/components/TellTheOwner.svelte",
-          "line": 77,
+          "line": 75,
           "kind": "markup",
-          "raw": "Share…",
+          "raw": "Share",
           "quote": null
         }
       ]
@@ -48208,13 +48208,6 @@
           "kind": "markup",
           "raw": "New accounts on {instanceName} are by invitation.",
           "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 135,
-          "kind": "markup",
-          "raw": "New accounts on {instanceName} are by invitation.",
-          "quote": null
         }
       ]
     },
@@ -54163,10 +54156,10 @@
       ]
     },
     {
-      "id": "94e9de10259f",
-      "text": "The same switch offers visitors a link to send whoever runs an unclaimed patch. Off, nobody is asked to reach out on the quilt's behalf.",
-      "words": 25,
-      "tier": "prose",
+      "id": "f879d0dd580c",
+      "text": "Also controls \"Send them a link\" on unclaimed patches.",
+      "words": 9,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -54175,7 +54168,7 @@
           "file": "web/src/pages/AdminOutreach.svelte",
           "line": 141,
           "kind": "markup",
-          "raw": "The same switch offers visitors a link to send whoever runs an unclaimed patch. Off, nobody is asked to reach out on the quilt's behalf.",
+          "raw": "Also controls \"Send them a link\" on unclaimed patches.",
           "quote": null
         }
       ]
@@ -67992,10 +67985,10 @@
       ]
     },
     {
-      "id": "dacd19ef3a50",
-      "text": "This link doesn't lead to a patch on {instanceName}. It may have been taken down or renamed.",
-      "words": 16,
-      "tier": "prose",
+      "id": "ab3e3f9cfb0b",
+      "text": "It may have been taken down or renamed.",
+      "words": 8,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -68004,15 +67997,15 @@
           "file": "web/src/pages/PatchForOwner.svelte",
           "line": 84,
           "kind": "markup",
-          "raw": "This link doesn't lead to a patch on {instanceName}. It may have been taken down or renamed.",
+          "raw": "It may have been taken down or renamed.",
           "quote": null
         }
       ]
     },
     {
-      "id": "8e2891d0a44b",
-      "text": "See {instanceName}",
-      "words": 1,
+      "id": "ba687465ad6d",
+      "text": "Go to {instanceName}",
+      "words": 2,
       "tier": "label",
       "status": "unreviewed",
       "replacement": null,
@@ -68022,7 +68015,7 @@
           "file": "web/src/pages/PatchForOwner.svelte",
           "line": 85,
           "kind": "markup",
-          "raw": "See {instanceName}",
+          "raw": "Go to {instanceName}",
           "quote": null
         }
       ]
@@ -68046,28 +68039,28 @@
       ]
     },
     {
-      "id": "04ffd11ebff3",
-      "text": "Something went wrong reaching {instanceName}. Try again in a moment.",
-      "words": 9,
-      "tier": "helper",
+      "id": "83ca1b48bb7e",
+      "text": "Someone already runs {node.name}",
+      "words": 3,
+      "tier": "label",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 90,
+          "line": 94,
           "kind": "markup",
-          "raw": "Something went wrong reaching {instanceName}. Try again in a moment.",
+          "raw": "Someone already runs {node.name}",
           "quote": null
         }
       ]
     },
     {
-      "id": "f7c008fd6a4b",
-      "text": "{node.name} is already run by someone",
-      "words": 5,
-      "tier": "label",
+      "id": "15a33977b30b",
+      "text": "If that should be you, ask them to add you.",
+      "words": 10,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -68076,33 +68069,33 @@
           "file": "web/src/pages/PatchForOwner.svelte",
           "line": 95,
           "kind": "markup",
-          "raw": "{node.name} is already run by someone",
+          "raw": "If that should be you, ask them to add you.",
           "quote": null
         }
       ]
     },
     {
-      "id": "8ddbad72ce8a",
-      "text": "Somebody has claimed this patch, so it's theirs to run. If that should be you, ask them to add you as an admin.",
-      "words": 23,
-      "tier": "prose",
+      "id": "12eebc5510c2",
+      "text": "See the page",
+      "words": 3,
+      "tier": "label",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 97,
+          "line": 96,
           "kind": "markup",
-          "raw": "Somebody has claimed this patch, so it's theirs to run. If that should\n        be you, ask them to add you as an admin.",
+          "raw": "See the page",
           "quote": null
         }
       ]
     },
     {
-      "id": "51ad0845ca13",
-      "text": "See {node.name}",
-      "words": 1,
+      "id": "311c75b66461",
+      "text": "{node.name} is on {instanceName}",
+      "words": 2,
       "tier": "label",
       "status": "unreviewed",
       "replacement": null,
@@ -68112,51 +68105,15 @@
           "file": "web/src/pages/PatchForOwner.svelte",
           "line": 100,
           "kind": "markup",
-          "raw": "See {node.name}",
+          "raw": "{node.name} is on {instanceName}",
           "quote": null
         }
       ]
     },
     {
-      "id": "1bc2e4146a8c",
-      "text": "Someone thinks this is yours",
-      "words": 5,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 104,
-          "kind": "markup",
-          "raw": "Someone thinks this is yours",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "a279f96186e7",
-      "text": "{node.name} has a page on {instanceName}",
-      "words": 4,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 105,
-          "kind": "markup",
-          "raw": "{node.name} has a page on {instanceName}",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "6f274308fa49",
-      "text": "{instanceName} is a shared calendar and map of what's going on around here. Someone in the community put {node.name} on it, using what was already public, and sent you this link because they think you run it. Nobody runs the page yet.",
-      "words": 40,
+      "id": "b5297de38cfb",
+      "text": "Someone made this page from what's already public, and thinks you run it. Nobody has claimed it yet.",
+      "words": 18,
       "tier": "prose",
       "status": "unreviewed",
       "replacement": null,
@@ -68164,9 +68121,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 107,
+          "line": 101,
           "kind": "markup",
-          "raw": "{instanceName} is a shared calendar and map of what's going on around\n        here. Someone in the community put {node.name} on it, using what was\n        already public, and sent you this link because they think you run it.\n        Nobody runs the page yet.",
+          "raw": "Someone made this page from what's already public, and thinks you run it. Nobody has claimed it yet.",
           "quote": null
         }
       ]
@@ -68182,7 +68139,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 119,
+          "line": 109,
           "kind": "markup",
           "raw": "{eventCount} upcoming event{eventCount === 1 ? '' : 's'}{' · '}{followerCount} following",
           "quote": null
@@ -68190,37 +68147,19 @@
       ]
     },
     {
-      "id": "4b1c6ca78564",
-      "text": "If it's yours",
-      "words": 3,
-      "tier": "label",
+      "id": "4aad684c48eb",
+      "text": "If it's yours, claim it to edit it, post events, or take it down.",
+      "words": 14,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 123,
+          "line": 113,
           "kind": "markup",
-          "raw": "If it's yours",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "378983b3af64",
-      "text": "Claim it, and it's yours to run: fix the description, post events, decide who else helps run it, or take it down. Claiming asks you to show it's yours, through your website's domain, an email address at it, or a note to the people who run {instanceName}.",
-      "words": 46,
-      "tier": "prose",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 125,
-          "kind": "markup",
-          "raw": "Claim it, and it's yours to run: fix the description, post events,\n        decide who else helps run it, or take it down. Claiming asks you to\n        show it's yours, through your website's domain, an email address at\n        it, or a note to the people who run {instanceName}.",
+          "raw": "If it's yours, claim it to edit it, post events, or take it down.",
           "quote": null
         }
       ]
@@ -68236,14 +68175,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 132,
+          "line": 116,
           "kind": "markup",
           "raw": "Claim {node.name}",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 145,
+          "line": 128,
           "kind": "markup",
           "raw": "Claim {node.name}",
           "quote": null
@@ -68251,8 +68190,44 @@
       ]
     },
     {
-      "id": "52195c3eb218",
-      "text": "Ask the people who run {instanceName} for one",
+      "id": "dcf331d0930b",
+      "text": "New accounts here are by invitation.",
+      "words": 6,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 119,
+          "kind": "markup",
+          "raw": "New accounts here are by invitation.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1fc65e4a700e",
+      "text": "Ask for one",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 121,
+          "kind": "markup",
+          "raw": "Ask for one",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "7cc89ba5092e",
+      "text": "Ask whoever sent you this for one.",
       "words": 7,
       "tier": "helper",
       "status": "unreviewed",
@@ -68261,45 +68236,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 137,
+          "line": 123,
           "kind": "markup",
-          "raw": "Ask the people who run {instanceName} for one",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "be3b527c1ea7",
-      "text": ", then come back to this link.",
-      "words": 7,
-      "tier": "helper",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 137,
-          "kind": "markup",
-          "raw": ",\n            then come back to this link.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "2bfe484b8dbf",
-      "text": "Ask whoever sent you this link to put you in touch with the people who run it.",
-      "words": 17,
-      "tier": "prose",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 140,
-          "kind": "markup",
-          "raw": "Ask whoever sent you this link to put you in touch with the people who run it.",
+          "raw": "Ask whoever sent you this for one.",
           "quote": null
         }
       ]
@@ -68315,7 +68254,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 143,
+          "line": 126,
           "kind": "markup",
           "raw": "I have an account",
           "quote": null
@@ -68323,27 +68262,9 @@
       ]
     },
     {
-      "id": "295b4738074b",
-      "text": "You'll make an account first. It takes a minute and needs no password.",
-      "words": 13,
-      "tier": "helper",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 147,
-          "kind": "markup",
-          "raw": "You'll make an account first. It takes a minute and needs no password.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "b8cd6ec98650",
-      "text": "If it isn't",
-      "words": 3,
+      "id": "f5c845157590",
+      "text": "Not yours? Ignore this.",
+      "words": 4,
       "tier": "label",
       "status": "unreviewed",
       "replacement": null,
@@ -68351,34 +68272,16 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 151,
+          "line": 132,
           "kind": "markup",
-          "raw": "If it isn't",
+          "raw": "Not yours? Ignore this.",
           "quote": null
         }
       ]
     },
     {
-      "id": "1f52d74afcff",
-      "text": "You can ignore this. Nothing happens unless you claim it, and nobody is told whether you opened the link.",
-      "words": 19,
-      "tier": "prose",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 153,
-          "kind": "markup",
-          "raw": "You can ignore this. Nothing happens unless you claim it, and nobody\n        is told whether you opened the link.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "b4475e2a676e",
-      "text": "If you'd rather not be listed",
+      "id": "2d015551547c",
+      "text": "Ask to have it taken down",
       "words": 6,
       "tier": "helper",
       "status": "unreviewed",
@@ -68387,63 +68290,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 157,
+          "line": 134,
           "kind": "markup",
-          "raw": "If you'd rather not be listed",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "a291f66230cc",
-      "text": "Claim it and take it down from its settings.",
-      "words": 9,
-      "tier": "helper",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 159,
-          "kind": "markup",
-          "raw": "Claim it and take it down from its settings.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "e4fd93612ed1",
-      "text": "ask the people who run {instanceName}",
-      "words": 5,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 161,
-          "kind": "markup",
-          "raw": "ask the people who run {instanceName}",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "493e6b9196fe",
-      "text": "to take it down for you.",
-      "words": 6,
-      "tier": "helper",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 161,
-          "kind": "markup",
-          "raw": "to take it down for you.",
+          "raw": "Ask to have it taken down",
           "quote": null
         }
       ]

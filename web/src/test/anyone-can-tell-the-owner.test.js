@@ -58,9 +58,8 @@ describe('the sheet', () => {
     expect(sheet).toContain('`${window.location.origin}/patches/${slug}/yours`');
     expect(sheet).not.toMatch(/api\(/);
   });
-  it('says the quilt messages nobody and the link proves nothing', () => {
-    expect(sheet).toContain("won't message anyone for you");
-    expect(sheet).toContain("doesn't let anyone claim the page without showing it's theirs");
+  it('says the visitor sends it', () => {
+    expect(sheet).toContain('Text, DM or email it yourself.');
   });
 });
 
@@ -77,17 +76,16 @@ describe('the page the link opens', () => {
   });
   it('does not offer signup on an invite-only quilt', () => {
     const closed = page.slice(page.indexOf('{:else if inviteOnly}'), page.indexOf('{:else}', page.indexOf('{:else if inviteOnly}')));
-    expect(closed).toContain('New accounts on {instanceName} are by invitation.');
+    expect(closed).toContain('New accounts here are by invitation.');
     expect(closed).not.toContain('claimHref');
   });
   it('says how to decline and how to be taken down', () => {
-    expect(page).toContain('You can ignore this.');
-    expect(page).toContain('nobody\n        is told whether you opened the link');
+    expect(page).toContain('Not yours? Ignore this.');
     expect(page).toContain('/label?write=person_or_post');
   });
   it('tells a visitor to a claimed patch so, rather than offering a claim', () => {
     const claimed = page.slice(page.indexOf('{:else if !unclaimed}'), page.indexOf('{:else}', page.indexOf('{:else if !unclaimed}')));
-    expect(claimed).toContain('is already run by someone');
+    expect(claimed).toContain('Someone already runs {node.name}');
     expect(claimed).not.toContain('claimHref');
   });
 });

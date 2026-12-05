@@ -81,34 +81,24 @@
   {:else if notFound}
     <div class="owner-block">
       <h1>No patch here</h1>
-      <p class="lt-muted">This link doesn't lead to a patch on {instanceName}. It may have been taken down or renamed.</p>
-      <a class="lt-btn lt-btn-secondary" href="/" onclick={go('/')}>See {instanceName}</a>
+      <p class="lt-muted">It may have been taken down or renamed.</p>
+      <a class="lt-btn lt-btn-secondary" href="/" onclick={go('/')}>Go to {instanceName}</a>
     </div>
   {:else if failed}
     <div class="owner-block">
       <h1>This didn't load</h1>
-      <p class="lt-muted">Something went wrong reaching {instanceName}. Try again in a moment.</p>
       <button class="lt-btn lt-btn-secondary" onclick={() => load(slug)}>Try again</button>
     </div>
   {:else if !unclaimed}
     <div class="owner-block">
-      <h1>{node.name} is already run by someone</h1>
-      <p class="lt-muted">
-        Somebody has claimed this patch, so it's theirs to run. If that should
-        be you, ask them to add you as an admin.
-      </p>
-      <a class="lt-btn lt-btn-secondary" href={patchPath} onclick={go(patchPath)}>See {node.name}</a>
+      <h1>Someone already runs {node.name}</h1>
+      <p class="lt-muted">If that should be you, ask them to add you.</p>
+      <a class="lt-btn lt-btn-secondary" href={patchPath} onclick={go(patchPath)}>See the page</a>
     </div>
   {:else}
     <div class="owner-block">
-      <p class="owner-kicker">Someone thinks this is yours</p>
-      <h1>{node.name} has a page on {instanceName}</h1>
-      <p>
-        {instanceName} is a shared calendar and map of what's going on around
-        here. Someone in the community put {node.name} on it, using what was
-        already public, and sent you this link because they think you run it.
-        Nobody runs the page yet.
-      </p>
+      <h1>{node.name} is on {instanceName}</h1>
+      <p>Someone made this page from what's already public, and thinks you run it. Nobody has claimed it yet.</p>
 
       <a class="patch-glimpse" href={patchPath} onclick={go(patchPath)}>
         <span class="glimpse-name">{node.name}</span>
@@ -120,45 +110,28 @@
         </span>
       </a>
 
-      <h2>If it's yours</h2>
-      <p>
-        Claim it, and it's yours to run: fix the description, post events,
-        decide who else helps run it, or take it down. Claiming asks you to
-        show it's yours, through your website's domain, an email address at
-        it, or a note to the people who run {instanceName}.
-      </p>
+      <p>If it's yours, claim it to edit it, post events, or take it down.</p>
 
       {#if isLoggedIn()}
         <a class="lt-btn lt-btn-primary" href={claimHref} onclick={go(claimHref)}>Claim {node.name}</a>
       {:else if inviteOnly}
         <p class="lt-muted">
-          New accounts on {instanceName} are by invitation.
+          New accounts here are by invitation.
           {#if labelPublished}
-            <a href={accountHref} onclick={go(accountHref)}>Ask the people who run {instanceName} for one</a>,
-            then come back to this link.
+            <a href={accountHref} onclick={go(accountHref)}>Ask for one</a>.
           {:else}
-            Ask whoever sent you this link to put you in touch with the people who run it.
+            Ask whoever sent you this for one.
           {/if}
         </p>
         <a class="lt-btn lt-btn-secondary" href={signInHref} onclick={go(signInHref)}>I have an account</a>
       {:else}
         <a class="lt-btn lt-btn-primary" href={claimHref} onclick={go(claimHref)}>Claim {node.name}</a>
-        <p class="owner-aside lt-muted">
-          You'll make an account first. It takes a minute and needs no password.
-        </p>
       {/if}
 
-      <h2>If it isn't</h2>
-      <p class="lt-muted">
-        You can ignore this. Nothing happens unless you claim it, and nobody
-        is told whether you opened the link.
-      </p>
-
-      <h2>If you'd rather not be listed</h2>
-      <p class="lt-muted">
-        Claim it and take it down from its settings.
+      <p class="owner-aside lt-muted">
+        Not yours? Ignore this.
         {#if labelPublished}
-          Or <a href={takedownHref} onclick={go(takedownHref)}>ask the people who run {instanceName}</a> to take it down for you.
+          <a href={takedownHref} onclick={go(takedownHref)}>Ask to have it taken down</a>.
         {/if}
       </p>
     </div>
@@ -176,23 +149,11 @@
     margin: 0 auto;
   }
 
-  .owner-kicker {
-    margin: 0 0 0.25rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-  }
 
   .owner-block h1 {
     margin: 0 0 0.75rem;
   }
 
-  .owner-block h2 {
-    margin: 2rem 0 0.5rem;
-    font-size: 1.05rem;
-  }
 
   .owner-block p {
     line-height: 1.55;
@@ -236,7 +197,7 @@
   }
 
   .owner-aside {
-    margin-top: 0.5rem;
+    margin-top: 2rem;
     font-size: 0.9rem;
   }
 </style>

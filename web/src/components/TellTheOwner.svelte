@@ -28,19 +28,19 @@
     const key = open ? `${slug}|${link}` : '';
     if (key && key !== seededFor) {
       seededFor = key;
-      message = `Hi! ${patchName} has a page on ${instanceName}, a shared calendar and map of what's going on around here. Someone in the community made it, and nobody runs it yet. If it's yours, you can claim it here: ${link}`;
+      message = `${patchName} has a page on ${instanceName} that nobody has claimed yet. If it's yours: ${link}`;
     }
     if (!open) seededFor = '';
   });
 
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
-  async function copy(text, what) {
+  async function copy(text) {
     try {
       await navigator.clipboard.writeText(text);
-      showToast(`${what} copied`);
+      showToast('Copied');
     } catch {
-      showToast("Copy didn't work. Select the text and copy it by hand.", 'error');
+      showToast("Couldn't copy. Select it and copy by hand.", 'error');
     }
   }
 
@@ -55,26 +55,24 @@
 
 <Modal {open} {onClose} label="Send {patchName} to whoever runs it">
   <div class="tell-owner">
-    <h2>Know who runs {patchName}?</h2>
+    <h2>Send {patchName} to whoever runs it</h2>
     <p class="lt-muted">
-      Send them this link, by text, DM or email. It shows them the page and
-      how to claim it. {instanceName} won't message anyone for you, and the
-      link doesn't let anyone claim the page without showing it's theirs.
+      Text, DM or email it yourself.
     </p>
 
     <label class="lt-label" for="tell-owner-message">Message</label>
     <textarea
       id="tell-owner-message"
       class="lt-field"
-      rows="5"
+      rows="3"
       bind:value={message}
     ></textarea>
 
     <div class="tell-owner-actions">
-      <button class="lt-btn lt-btn-primary" onclick={() => copy(message, 'Message')}>Copy message</button>
-      <button class="lt-btn lt-btn-secondary" onclick={() => copy(link, 'Link')}>Copy link only</button>
+      <button class="lt-btn lt-btn-primary" onclick={() => copy(message)}>Copy</button>
+      <button class="lt-btn lt-btn-secondary" onclick={() => copy(link)}>Copy link</button>
       {#if canShare}
-        <button class="lt-btn lt-btn-ghost" onclick={share}>Share…</button>
+        <button class="lt-btn lt-btn-ghost" onclick={share}>Share</button>
       {/if}
     </div>
   </div>
