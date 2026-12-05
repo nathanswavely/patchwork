@@ -71,10 +71,7 @@ func TestSuggestedTagIsNotWornInPublic(t *testing.T) {
 	db := setupTestDB(t)
 	owner, _ := createTestUser(t, db, "sugg-public", "member")
 	node := createTestNode(t, db, owner.ID, "Selvage", "sugg-public", "open")
-	createTestTag(t, db, "music")
-	var musicID string
-	db.QueryRow(`SELECT id FROM tags WHERE name = 'music'`).Scan(&musicID)
-	db.Exec(`INSERT INTO node_tags (node_id, tag_id, position) VALUES (?, ?, 1)`, node, musicID)
+	attachTestTag(t, db, node, createTestTag(t, db, "music"))
 	suggestTag(t, db, node, owner.ID, "zinesuggested")
 
 	tree := servePublicMux(t, "GET", "/api/v1/nodes/tree", handler.NodeTree(db),
