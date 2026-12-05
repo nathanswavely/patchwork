@@ -1297,9 +1297,20 @@
       .scaleExtent([ZOOM_MIN, ZOOM_MAX])
       .filter(event => event.type !== 'dblclick')
       .on('start', () => { quiltGestureMoved = false; })
+      // The badges get their vellum back when the quilt comes to rest.
+      .on('end', () => { labelsEl?.style.removeProperty('--lt-layer-backdrop'); })
       .on('zoom', (event) => {
         // A pan and a tap arrive as the same sequence, ending in the same
         // click. Anything that actually moved the quilt was not a tap on it.
+        if (!quiltGestureMoved) {
+          // Every badge is vellum, and vellum blurs what is behind it: a
+          // pass per badge on every frame the quilt moves, which on a phone
+          // was half of what the compositor did during a pan. The 82% ground
+          // stays, so a name reads the same; the blur stands down for the
+          // gesture, the way the weave does (parkWeaveDuringZoom). On the
+          // first move rather than at 'start', so a tap never touches it.
+          labelsEl?.style.setProperty('--lt-layer-backdrop', 'none');
+        }
         quiltGestureMoved = true;
         // A pan moves the quilt and leaves its scale alone, and everything
         // below the labels is a function of the scale: mark sizes, the ridge
