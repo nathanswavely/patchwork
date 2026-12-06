@@ -42,6 +42,10 @@ let instanceInviteOnly = $state(false);
 // owner.md). Defaults false: a quilt that switched it off must never flash a
 // "send them a link" while the payload is in flight.
 let instanceOutreachEnabled = $state(false);
+// A second, shorter domain the operator points at this quilt for links
+// (docs/adr/2026-12-06-a-short-domain-is-a-way-in.md). Empty when there is
+// none, and then a patch's link to hand out is its page's own address.
+let instanceShortDomain = $state('');
 
 // --- Filter state (docs/adr/033) ---
 // The filter — tag selection plus the search chip — is standing state that
@@ -78,6 +82,7 @@ export function getEmailEnabled() { return instanceEmailEnabled; }
 export function getAiDisclosure() { return instanceAiDisclosure; }
 export function getInviteOnly() { return instanceInviteOnly; }
 export function getOutreachEnabled() { return instanceOutreachEnabled; }
+export function getShortDomain() { return instanceShortDomain; }
 // Called after the admin changes the switch so open forms follow it without
 // a reload.
 export function setAiDisclosure(mode) { instanceAiDisclosure = mode; }
@@ -271,6 +276,7 @@ export async function loadInstance() {
     if (data?.ai_disclosure) instanceAiDisclosure = data.ai_disclosure;
     if (data?.invite_only !== undefined) instanceInviteOnly = data.invite_only;
     if (data?.outreach_enabled !== undefined) instanceOutreachEnabled = data.outreach_enabled;
+    if (typeof data?.short_domain === 'string') instanceShortDomain = data.short_domain;
     if (data?.geography?.timezone) instanceTimezone = data.geography.timezone;
     instanceLoaded = true;
   } catch { /* keep defaults */ }

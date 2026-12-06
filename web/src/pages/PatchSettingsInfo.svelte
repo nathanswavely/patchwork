@@ -15,6 +15,9 @@
   import AIWorkQuestion from '../components/AIWorkQuestion.svelte';
   import { aiField, aiAnswerMissing } from '../lib/aiUse.js';
   import { getAiDisclosure } from '../stores/quilt.svelte.js';
+  import { ArrowUp, ArrowDown } from 'phosphor-svelte';
+  import ShareLink from '../components/ShareLink.svelte';
+  import { moved, MAX_LINKS, MAX_LINK_LABEL } from '../lib/links.js';
 
   const patch = getContext('patch');
   let slug = $derived(patch.value.slug);
@@ -133,6 +136,7 @@
   // Links state (managed separately since InlineEdit doesn't handle arrays)
   let links = $state([]);
   let addingLink = $state(false);
+  let editingLink = $state(-1);
   let newLinkUrl = $state('');
   let newLinkLabel = $state('');
   let savingLinks = $state(false);
@@ -510,38 +514,66 @@
     }
   }
 
-  async function removeLink(index) {
-    const updatedLinks = links.filter((_, i) => i !== index);
+  // Every change to the list is one PATCH of the whole list: the order of
+  // the array is the order of the buttons on the patch's page
+  // (docs/adr/2026-12-06-a-short-domain-is-a-way-in.md).
+  async function saveLinks(updatedLinks, done) {
     savingLinks = true;
     try {
       await api(`nodes/${slug}`, { method: 'PATCH', body: { links: updatedLinks } });
       links = updatedLinks;
-      showToast('Link removed', 'success');
+      showToast(done, 'success');
       patch.value.reload();
+      return true;
     } catch (e) {
-      showToast(e.message || 'Failed to remove link', 'error');
+      showToast(e.message || 'Could not save the links', 'error');
+      return false;
     } finally {
       savingLinks = false;
     }
   }
 
+  function removeLink(index) {
+    return saveLinks(links.filter((_, i) => i !== index), 'Link removed');
+  }
+
+  function moveLink(index, by) {
+    const next = moved(links, index, by);
+    if (next === links) return;
+    return saveLinks(next, 'Order saved');
+  }
+
+  // The one form adds a link and edits one; editingLink is the index being
+  // edited, or -1 for a new link.
+  function startAddLink() {
+    editingLink = -1;
+    newLinkUrl = '';
+    newLinkLabel = '';
+    addingLink = true;
+  }
+
+  function startEditLink(index) {
+    editingLink = index;
+    newLinkUrl = links[index].url;
+    newLinkLabel = links[index].label || '';
+    addingLink = true;
+  }
+
+  function cancelLinkForm() {
+    addingLink = false;
+    editingLink = -1;
+    newLinkUrl = '';
+    newLinkLabel = '';
+  }
+
   async function addLink() {
     if (!newLinkUrl.trim()) return;
-    const updatedLinks = [...links, { url: newLinkUrl.trim(), label: newLinkLabel.trim() }];
-    savingLinks = true;
-    try {
-      await api(`nodes/${slug}`, { method: 'PATCH', body: { links: updatedLinks } });
-      links = updatedLinks;
-      newLinkUrl = '';
-      newLinkLabel = '';
-      addingLink = false;
-      showToast('Link added', 'success');
-      patch.value.reload();
-    } catch (e) {
-      showToast(e.message || 'Failed to add link', 'error');
-    } finally {
-      savingLinks = false;
-    }
+    const entry = { url: newLinkUrl.trim(), label: newLinkLabel.trim() };
+    const editing = editingLink >= 0;
+    const updatedLinks = editing
+      ? links.map((l, i) => (i === editingLink ? entry : l))
+      : [...links, entry];
+    if (await saveLinks(updatedLinks, editing ? 'Link saved' : 'Link added')) cancelLinkForm();
   }
 </script>
 
@@ -803,11 +835,16 @@
     {/if}
   </div>
 
-  <!-- Links section -->
+  <!-- Links section. These are the buttons on the patch's page, so the
+       editor keeps their order and lets one be changed in place
+       (docs/adr/2026-12-06-a-short-domain-is-a-way-in.md). -->
   <div class="links-section">
     <div class="links-header">
       <span class="links-label">Links</span>
     </div>
+    <p class="lt-muted links-hint">
+      The buttons on your patch's page, under the website, in this order.
+    </p>
 
     {#if links.length > 0}
       <ul class="links-list">
@@ -819,13 +856,37 @@
                 <span class="lt-muted">{link.url}</span>
               {/if}
             </div>
-            <ConfirmAction
-              label="Remove"
-              confirmLabel="Remove"
-              variant="danger"
-              disabled={savingLinks}
-              onConfirm={() => removeLink(i)}
-            />
+            <div class="links-item-actions">
+              <button
+                type="button"
+                class="lt-btn lt-btn-ghost lt-btn-sm"
+                aria-label="Move {link.label || link.url} up"
+                title="Move up"
+                disabled={savingLinks || i === 0}
+                onclick={() => moveLink(i, -1)}
+              ><ArrowUp size={16} /></button>
+              <button
+                type="button"
+                class="lt-btn lt-btn-ghost lt-btn-sm"
+                aria-label="Move {link.label || link.url} down"
+                title="Move down"
+                disabled={savingLinks || i === links.length - 1}
+                onclick={() => moveLink(i, 1)}
+              ><ArrowDown size={16} /></button>
+              <button
+                type="button"
+                class="lt-btn lt-btn-ghost lt-btn-sm"
+                disabled={savingLinks}
+                onclick={() => startEditLink(i)}
+              >Edit</button>
+              <ConfirmAction
+                label="Remove"
+                confirmLabel="Remove"
+                variant="danger"
+                disabled={savingLinks}
+                onConfirm={() => removeLink(i)}
+              />
+            </div>
           </li>
         {/each}
       </ul>
@@ -835,32 +896,50 @@
 
     {#if addingLink}
       <div class="add-link-form">
+        <label class="lt-label" for="link-url">Address</label>
         <input
+          id="link-url"
           type="url"
           class="lt-field link-input"
           placeholder="https://..."
           bind:value={newLinkUrl}
         />
+        <label class="lt-label" for="link-label">What the button says</label>
         <input
+          id="link-label"
           type="text"
           class="lt-field link-input"
-          placeholder="Label (optional)"
+          placeholder="Tickets, Instagram, Merch..."
+          maxlength={MAX_LINK_LABEL}
           bind:value={newLinkLabel}
         />
         <div class="lt-actions add-link-actions">
           <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={addLink} disabled={savingLinks || !newLinkUrl.trim()}>
             {savingLinks ? 'Saving...' : 'Save'}
           </button>
-          <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { addingLink = false; newLinkUrl = ''; newLinkLabel = ''; }} disabled={savingLinks}>
+          <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={cancelLinkForm} disabled={savingLinks}>
             Cancel
           </button>
         </div>
       </div>
-    {:else}
-      <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { addingLink = true; }} style="margin-top: 0.5rem;">
+    {:else if links.length < MAX_LINKS}
+      <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={startAddLink} style="margin-top: 0.5rem;">
         Add link
       </button>
+    {:else}
+      <p class="lt-muted links-hint">That is the most links a patch can have. Remove one to add another.</p>
     {/if}
+  </div>
+
+  <!-- The patch's own link, to put in a bio or on a flyer. -->
+  <div class="links-section">
+    <div class="links-header">
+      <span class="links-label">Link to this patch</span>
+    </div>
+    <p class="lt-muted links-hint">
+      One link for a bio or a flyer. It opens your patch's page, with the buttons above and your upcoming events.
+    </p>
+    <ShareLink {slug} patchName={node?.name || ''} />
   </div>
 
   <!-- Tags section -->
@@ -1130,12 +1209,26 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
     padding: 0.4rem 0;
     border-bottom: 1px solid var(--color-border);
   }
 
   .links-item:last-child {
     border-bottom: none;
+  }
+
+  .links-hint {
+    font-size: 0.85rem;
+    margin: 0 0 0.5rem;
+  }
+
+  .links-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    flex-shrink: 0;
   }
 
   .links-item-info {

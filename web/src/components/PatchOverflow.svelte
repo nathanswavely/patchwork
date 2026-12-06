@@ -3,6 +3,10 @@
    * The patch profile's overflow (docs/adr/042): the acts that are real but
    * rare, kept out of the relationship row and off the glimpses.
    *
+   * - Share — the patch's link to hand out, the short one where the quilt
+   *   has a short domain, with a QR code
+   *   (docs/adr/2026-12-06-a-short-domain-is-a-way-in.md). On every
+   *   patch for every reader, so the menu is never empty now.
    * - Subscribe — the per-patch ICS/RSS feeds, which until now were
    *   reachable only from inside the workspace's Events tab, hiding a
    *   public feature from the public page.
@@ -24,6 +28,7 @@
   import { ltMenu } from '../lib/lt.js';
   import ReportButton from './ReportButton.svelte';
   import SubscribeFeeds from './SubscribeFeeds.svelte';
+  import ShareLink from './ShareLink.svelte';
 
   let {
     slug = '',
@@ -39,6 +44,7 @@
 
   let menuEl = $state(null);
   let subscribeOpen = $state(false);
+  let shareOpen = $state(false);
   let reportOpen = $state(false);
 
   // Subscribable feeds exist only for public patches (docs/adr/031).
@@ -60,7 +66,7 @@
 
 </script>
 
-{#if feedAvailable || canEnterWorkspace || canReport || canPreview}
+{#if slug}
   <div class="overflow-container">
     <button
       class="overflow-trigger"
@@ -72,6 +78,7 @@
     </button>
 
     <div class="lt-popover lt-menu overflow-menu" bind:this={menuEl}>
+        <button class="lt-menu-item" onclick={() => { shareOpen = true; }}>Share</button>
         {#if feedAvailable}
           <button class="lt-menu-item" onclick={() => { subscribeOpen = true; }}>Subscribe</button>
         {/if}
@@ -110,6 +117,13 @@
       bind:open={reportOpen}
     />
   {/if}
+
+  <Modal open={shareOpen} label="Share {node?.name || 'this patch'}" onClose={() => { shareOpen = false; }}>
+    {#snippet children()}
+      <h2 class="subscribe-title">Share {node?.name || 'this patch'}</h2>
+      <ShareLink {slug} patchName={node?.name || ''} />
+    {/snippet}
+  </Modal>
 
   <Modal open={subscribeOpen} label="Subscribe to {node?.name || 'this patch'}" onClose={() => { subscribeOpen = false; }}>
     {#snippet children()}

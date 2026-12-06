@@ -2,7 +2,9 @@
 # main site, and short.example/the-selvage/events its events. To use it,
 # point the short domain's record at this server, copy this file to
 # caddy.d/short-domain.caddy, change short.example below to your domain, and
-# reload Caddy (docs/DEPLOYMENT.md, "Your own Caddy config").
+# reload Caddy (docs/DEPLOYMENT.md, "A short domain for links"). Then set
+# instance.short_domain in patchwork.yaml to the same name, so the app
+# offers the short link, and restart patchwork.
 #
 # Record first, file second: Caddy can only get a certificate for a name that
 # already resolves, and until the record exists it retries a doomed order for

@@ -120,6 +120,16 @@ func SubmitPatch(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			writeJSONError(w, http.StatusBadRequest, msg)
 			return
 		}
+		// Website and links render as hrefs (node_links.go).
+		var linkMsg string
+		if req.Website, linkMsg = normalizeLinkURL(req.Website); linkMsg != "" {
+			writeJSONError(w, http.StatusBadRequest, linkMsg)
+			return
+		}
+		if req.Links, linkMsg = normalizeNodeLinks(req.Links); linkMsg != "" {
+			writeJSONError(w, http.StatusBadRequest, linkMsg)
+			return
+		}
 
 		// Tags are optional, but any offered must come from the curated
 		// vocabulary — validated the same way the admin create path does
@@ -341,6 +351,17 @@ func CreateUnclaimedPatch(db *database.DB) http.HandlerFunc {
 		}
 		if req.Name == "" {
 			http.Error(w, `{"error":"name is required"}`, http.StatusBadRequest)
+			return
+		}
+
+		// Website and links render as hrefs (node_links.go).
+		var linkMsg string
+		if req.Website, linkMsg = normalizeLinkURL(req.Website); linkMsg != "" {
+			writeJSONError(w, http.StatusBadRequest, linkMsg)
+			return
+		}
+		if req.Links, linkMsg = normalizeNodeLinks(req.Links); linkMsg != "" {
+			writeJSONError(w, http.StatusBadRequest, linkMsg)
 			return
 		}
 

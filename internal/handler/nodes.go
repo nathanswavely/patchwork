@@ -47,6 +47,7 @@ func scanNodeLinks(linksJSON string, n *model.Node) {
 	if linksJSON != "" && linksJSON != "[]" {
 		json.Unmarshal([]byte(linksJSON), &n.Links)
 	}
+	n.Links = readableNodeLinks(n.Links)
 	if n.Links == nil {
 		n.Links = []model.NodeLink{}
 	}
@@ -884,6 +885,16 @@ func CreateNode(db *database.DB) http.HandlerFunc {
 			writeJSONError(w, http.StatusBadRequest, msg)
 			return
 		}
+		// Website and links render as hrefs (node_links.go).
+		var linkMsg string
+		if req.Website, linkMsg = normalizeLinkURL(req.Website); linkMsg != "" {
+			writeJSONError(w, http.StatusBadRequest, linkMsg)
+			return
+		}
+		if req.Links, linkMsg = normalizeNodeLinks(req.Links); linkMsg != "" {
+			writeJSONError(w, http.StatusBadRequest, linkMsg)
+			return
+		}
 		// The same check, and the same correction, Patch Settings gives:
 		// a place name, never a fixed offset like EST (F-074).
 		req.Timezone = strings.TrimSpace(req.Timezone)
@@ -1185,6 +1196,31 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 		// page and on its card — the rule events.event_url follows
 		// (docs/adr/079), plus the clause that a new home cannot be this
 		// quilt. "" clears the pointer: a move called off is a move undone.
+		// Website and links render as hrefs too, and are checked the same
+		// way (node_links.go). A wrong shape is refused, never skipped: the
+		// links column used to store whatever JSON it was sent.
+		if raw, present := req["website"]; present {
+			v, ok := raw.(string)
+			if !ok && raw != nil {
+				writeJSONError(w, http.StatusBadRequest, "website must be a link")
+				return
+			}
+			v, msg := normalizeLinkURL(v)
+			if msg != "" {
+				writeJSONError(w, http.StatusBadRequest, msg)
+				return
+			}
+			req["website"] = v
+		}
+		if raw, present := req["links"]; present {
+			links, msg := nodeLinksFromJSON(raw)
+			if msg != "" {
+				writeJSONError(w, http.StatusBadRequest, msg)
+				return
+			}
+			req["links"] = links
+		}
+
 		if raw, present := req["moved_to"]; present {
 			v, _ := raw.(string)
 			if msg := validateMovedTo(v); msg != "" {
