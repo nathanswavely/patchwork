@@ -254,12 +254,17 @@
     background: color-mix(in srgb, var(--color-bg) 80%, transparent);
   }
 
-  /* Mobile: breathe a little, and let the content read through the bar */
+  /* Mobile: breathe a little, and let the content read through the bar.
+     Mixed from the page's own colour, not the surface: with no border
+     under it, a surface-tinted bar at rest was a second off-white meeting
+     the page at a soft edge, which read as a mistake. In the page's colour
+     it is seamless until something scrolls under it, and the blur is what
+     separates them then. */
   @media (max-width: 768px) {
     .top-bar {
       gap: 12px;
       padding: 0 16px 0 12px;
-      background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+      background: color-mix(in srgb, var(--color-bg) 72%, transparent);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }

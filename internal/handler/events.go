@@ -125,6 +125,13 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 		search := searchParam(r)
 		viewer := middleware.UserFromContext(r.Context())
 
+		// order=desc reads the calendar newest first: a patch's past events,
+		// most recent at the top. Ascending stays the default, and anything
+		// but exactly "desc" keeps it. The cursor runs in whichever direction
+		// was asked, so a client must keep sending the same order with every
+		// page; a cursor from one direction read in the other skips rows.
+		desc := r.URL.Query().Get("order") == "desc"
+
 		// "My Quilt" scope, matching GET /api/v1/nodes and /nodes/tree so the
 		// events surface answers the scope switcher the way the quilt and the
 		// map already do (docs/adr/035). Without it "My Quilt" silently meant
@@ -312,12 +319,16 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 			args = append(args, containsPattern(search))
 		}
 		if sortKey, id, ok := decodeCursor(after); after != "" && ok {
-			conditions = append(conditions, keysetCondition("e.starts_at", "e.id", false))
+			conditions = append(conditions, keysetCondition("e.starts_at", "e.id", desc))
 			args = append(args, sortKey, sortKey, id)
 		}
 
 		query += " WHERE " + strings.Join(conditions, " AND ")
-		query += " ORDER BY e.starts_at ASC, e.id ASC LIMIT ?"
+		if desc {
+			query += " ORDER BY e.starts_at DESC, e.id DESC LIMIT ?"
+		} else {
+			query += " ORDER BY e.starts_at ASC, e.id ASC LIMIT ?"
+		}
 		args = append(args, limit+1)
 
 		rows, err := db.Query(query, args...)

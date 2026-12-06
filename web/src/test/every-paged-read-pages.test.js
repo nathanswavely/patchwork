@@ -234,11 +234,14 @@ describe('every read of a paged list gets past the first page', () => {
 describe('the screens this test was written for', () => {
   const read = (p) => readFileSync(resolve(SRC, p), 'utf8');
 
-  it('the workspace Events tab asks for the month it shows', () => {
+  it('the workspace Events tab bounds both of its lists and reads past the first page', () => {
     const src = read('pages/PatchEvents.svelte');
-    expect(src).toContain('monthRange(viewYear, viewMonth)');
-    expect(src).toContain("allPages('events', { node_slug: slug, from: bounds.from, to: bounds.to })");
-    expect(src).not.toContain('include_past=true');
+    // Upcoming starts at the reader's today; Past ends at yesterday and
+    // reads newest first. Neither is the unbounded, oldest-first read.
+    expect(src).toContain('{ node_slug: slug, from: dayStart(today), limit: String(PAGE) }');
+    expect(src).toContain("{ node_slug: slug, include_past: 'true', to: dayEnd(yesterday), order: 'desc', limit: String(PAGE) }");
+    // "Show more" carries the cursor back with the same list's parameters.
+    expect(src).toContain('new URLSearchParams({ ...listParams(view), after: nextCursor })');
   });
 
   it('the finders ask the server for matches in paged lists', () => {
