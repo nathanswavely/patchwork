@@ -124,7 +124,7 @@ describe('the link editor', () => {
   const settings = shipped('pages/PatchSettingsInfo.svelte');
   it('saves the whole list in its order on every change', () => {
     expect(settings).toContain("await api(`nodes/${slug}`, { method: 'PATCH', body: { links: updatedLinks } });");
-    expect(settings).toContain("return saveLinks(next, 'Order saved');");
+    expect(settings).toContain("return saveLinks(next, 'Saved');");
   });
   it('shows each link as the button the page draws, and tapping it opens it', () => {
     expect(settings).toContain('class="lt-btn lt-btn-secondary link-preview"');

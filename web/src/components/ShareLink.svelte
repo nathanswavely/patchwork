@@ -110,11 +110,9 @@
           <rect width={qrSize} height={qrSize} fill="#ffffff" />
           <path d={qrPath(qr)} fill="#000000" />
         </svg>
-        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={download}>Download QR code</button>
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={download}>Download</button>
       {:else if qrFailed}
-        <p class="lt-error-text">Couldn't draw the QR code.</p>
-      {:else}
-        <p class="lt-muted">Drawing the QR code...</p>
+        <p class="lt-error-text">Something went wrong</p>
       {/if}
     </div>
   {/if}

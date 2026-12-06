@@ -528,7 +528,7 @@
       patch.value.reload();
       return true;
     } catch (e) {
-      showToast(e.message || 'Could not save the links', 'error');
+      showToast(e.message || 'Failed to save', 'error');
       return false;
     } finally {
       savingLinks = false;
@@ -546,7 +546,7 @@
   function moveLink(index, by) {
     const next = moved(links, index, by);
     if (next === links) return;
-    return saveLinks(next, 'Order saved');
+    return saveLinks(next, 'Saved');
   }
 
   // The one form adds a link and edits one; editingLink is the index being
@@ -580,7 +580,7 @@
     const updatedLinks = editing
       ? links.map((l, i) => (i === editingLink ? entry : l))
       : [...links, entry];
-    if (await saveLinks(updatedLinks, editing ? 'Link saved' : 'Link added')) cancelLinkForm();
+    if (await saveLinks(updatedLinks, editing ? 'Saved' : 'Link added')) cancelLinkForm();
   }
 </script>
 
@@ -862,24 +862,13 @@
         >{reordering ? 'Done' : 'Reorder'}</button>
       {/if}
     </div>
-    <p class="lt-muted links-hint">
-      {#if reordering}
-        Move a button up or down. Each move is saved.
-      {:else if node?.website}
-        The buttons on your patch's page. Your website comes first, then these, in this order.
-      {:else}
-        The buttons on your patch's page, in this order.
-      {/if}
-    </p>
-
     {#snippet linkForm()}
       <div class="link-form">
-        <label class="lt-label" for="link-label">What the button says</label>
+        <label class="lt-label" for="link-label">Label</label>
         <input
           id="link-label"
           type="text"
           class="lt-field link-input"
-          placeholder="Tickets, Instagram, Merch..."
           maxlength={MAX_LINK_LABEL}
           bind:value={newLinkLabel}
         />
@@ -925,7 +914,6 @@
                 type="button"
                 class="lt-btn lt-btn-secondary link-move"
                 aria-label="Move {link.label || linkHost(link.url)} up"
-                title="Move up"
                 disabled={savingLinks || i === 0}
                 onclick={() => moveLink(i, -1)}
               ><ArrowUp size={16} /></button>
@@ -933,7 +921,6 @@
                 type="button"
                 class="lt-btn lt-btn-secondary link-move"
                 aria-label="Move {link.label || linkHost(link.url)} down"
-                title="Move down"
                 disabled={savingLinks || i === links.length - 1}
                 onclick={() => moveLink(i, 1)}
               ><ArrowDown size={16} /></button>
@@ -958,21 +945,16 @@
       {@render linkForm()}
     {:else if !reordering && links.length < MAX_LINKS}
       <button type="button" class="link-add" onclick={startAddLink} disabled={savingLinks}>
-        <Plus size={16} /> Add a link
+        <Plus size={16} /> Add link
       </button>
-    {:else if !reordering}
-      <p class="lt-muted links-hint">That is the most links a patch can have. Remove one to add another.</p>
     {/if}
   </div>
 
   <!-- The patch's own link, to put in a bio or on a flyer. -->
   <div class="links-section">
     <div class="links-header">
-      <span class="links-label">Link to this patch</span>
+      <span class="links-label">Share link</span>
     </div>
-    <p class="lt-muted links-hint">
-      One link for a bio or a flyer. It opens your patch's page, with the buttons above and your upcoming events.
-    </p>
     <ShareLink {slug} patchName={node?.name || ''} />
   </div>
 
@@ -1234,15 +1216,11 @@
   }
 
   .links-header-row {
+    min-height: var(--lt-target);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-  }
-
-  .links-hint {
-    font-size: 0.85rem;
-    margin: 0 0 0.6rem;
   }
 
   .links-list {
