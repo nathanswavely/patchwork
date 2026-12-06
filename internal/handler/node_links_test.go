@@ -36,7 +36,9 @@ func TestPatchLinksRefuseAnythingButHTTP(t *testing.T) {
 		}
 	}
 	var links, website string
-	db.QueryRow("SELECT COALESCE(links,'[]'), website FROM nodes WHERE id = ?", nodeID).Scan(&links, &website)
+	if err := db.QueryRow("SELECT COALESCE(links,'[]'), website FROM nodes WHERE id = ?", nodeID).Scan(&links, &website); err != nil {
+		t.Fatalf("read links: %v", err)
+	}
 	if links != "[]" || website != "" {
 		t.Fatalf("a refused write stored something: links=%s website=%q", links, website)
 	}
@@ -67,7 +69,9 @@ func TestPatchLinksNormalizeAndKeepOrder(t *testing.T) {
 	var detail struct {
 		Node model.Node `json:"node"`
 	}
-	json.Unmarshal(w.Body.Bytes(), &detail)
+	if err := json.Unmarshal(w.Body.Bytes(), &detail); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
 	if detail.Node.Website != "https://redroseradio.example" {
 		t.Errorf("website: %q", detail.Node.Website)
 	}
@@ -127,7 +131,9 @@ func TestStoredBadLinkIsNotServed(t *testing.T) {
 	var detail struct {
 		Node model.Node `json:"node"`
 	}
-	json.Unmarshal(w.Body.Bytes(), &detail)
+	if err := json.Unmarshal(w.Body.Bytes(), &detail); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
 	if len(detail.Node.Links) != 1 || detail.Node.Links[0].URL != "https://fine.example" {
 		t.Fatalf("links served: %+v", detail.Node.Links)
 	}
@@ -145,7 +151,9 @@ func TestInstanceStatesItsShortDomain(t *testing.T) {
 		var got struct {
 			ShortDomain *string `json:"short_domain"`
 		}
-		json.Unmarshal(w.Body.Bytes(), &got)
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+			t.Fatalf("decode: %v", err)
+		}
 		if got.ShortDomain == nil {
 			t.Fatalf("short_domain missing from the payload: %s", w.Body.String())
 		}
