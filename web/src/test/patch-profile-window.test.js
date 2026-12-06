@@ -79,6 +79,16 @@ describe('PatchProfile', () => {
     expect(src).not.toContain('<ReportButton');
   });
 
+  it("clips the cover's fabric, never the band, so the overflow menu can hang below it", () => {
+    // The menu opens downward from the cover's corner; a clip on the band
+    // cut it off at the cover's foot, leaving one item of the list visible.
+    const head = source('components/PatchProfileHead.svelte');
+    const band = head.match(/\n {2}\.profile-cover \{[^}]*\}/)[0];
+    expect(band).not.toMatch(/overflow:/);
+    expect(head).toMatch(/\.cover-fabric \{[^}]*overflow: hidden;/);
+    expect(head).toMatch(/<div class="cover-fabric">\s*<PatchCover/);
+  });
+
   it('navigates instead of opening modals — the windows are not painted shut', () => {
     expect(src).not.toContain('<Modal');
     expect(src).not.toMatch(/modalType/);
