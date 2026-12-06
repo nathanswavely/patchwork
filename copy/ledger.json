@@ -34707,7 +34707,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 239,
+          "line": 244,
           "kind": "markup",
           "raw": "Settings",
           "quote": null
@@ -34788,7 +34788,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 269,
+          "line": 274,
           "kind": "attr:aria-label",
           "raw": "Tags",
           "quote": "\""
@@ -34857,7 +34857,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 293,
+          "line": 298,
           "kind": "markup",
           "raw": "Nonprofit",
           "quote": null
@@ -34882,7 +34882,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 305,
+          "line": 310,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
@@ -34921,7 +34921,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 306,
+          "line": 311,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
@@ -34960,7 +34960,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 327,
+          "line": 332,
           "kind": "markup",
           "raw": "Unclaimed",
           "quote": null
@@ -34985,7 +34985,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 329,
+          "line": 334,
           "kind": "markup",
           "raw": "Submitted by",
           "quote": null
@@ -35003,7 +35003,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 331,
+          "line": 336,
           "kind": "markup",
           "raw": "Submitted by the community.",
           "quote": null
@@ -35021,7 +35021,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 336,
+          "line": 341,
           "kind": "markup",
           "raw": "Your claim is in progress",
           "quote": null
@@ -35039,7 +35039,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 338,
+          "line": 343,
           "kind": "markup",
           "raw": "It's mine",
           "quote": null
@@ -35057,7 +35057,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 344,
+          "line": 349,
           "kind": "markup",
           "raw": "Review claims",
           "quote": null
@@ -35075,7 +35075,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 367,
+          "line": 372,
           "kind": "attr:title",
           "raw": "This patch changed the shared community standards every patch starts with. Read its version in Governance.",
           "quote": "\""
@@ -35093,7 +35093,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 369,
+          "line": 374,
           "kind": "markup",
           "raw": "Amended lining",
           "quote": null

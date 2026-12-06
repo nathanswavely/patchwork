@@ -202,8 +202,13 @@
   <!-- Header: the patch's own block as a cover, name and stats sitting in it -->
   <div class="profile-header">
     <div class="profile-cover" style="background: {identityColorForPatch(node)}">
-      <PatchCover patch={node} />
-      <div class="cover-scrim"></div>
+      <!-- The fabric is clipped to the band's corners here, not on the band
+           itself: the overflow menu in the corner opens below the band, and
+           a clip on the band cut it off at the cover's foot. -->
+      <div class="cover-fabric">
+        <PatchCover patch={node} />
+        <div class="cover-scrim"></div>
+      </div>
       <div class="cover-text">
         <h1 class="profile-name">{node.name}</h1>
         <p class="profile-stats">
@@ -421,11 +426,19 @@
        band grows with it rather than clipping the title it exists to show. */
     min-height: 150px;
     border-radius: var(--radius);
-    overflow: hidden;
     margin-bottom: 0.75rem;
     display: flex;
     align-items: flex-end;
     justify-content: center;
+  }
+
+  /* Never overflow: hidden on .profile-cover: the corner's menu (a
+     PatchOverflow) hangs below the band and would be cut off with it. */
+  .cover-fabric {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
   }
 
   .cover-scrim {
