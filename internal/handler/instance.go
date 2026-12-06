@@ -10,9 +10,14 @@ import (
 )
 
 type InstanceResponse struct {
-	Name        string            `json:"name"`
-	Description string            `json:"description"`
-	Domain      string            `json:"domain"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Domain      string `json:"domain"`
+	// A second, shorter name the operator points at this quilt for links
+	// (docs/adr/2026-12-06-a-short-domain-is-a-way-in.md). Empty when
+	// there is none. https://{short_domain}/{slug} redirects to that
+	// patch's page here; nothing is served on it.
+	ShortDomain string            `json:"short_domain"`
 	IconURL     string            `json:"icon_url"`
 	Geography   InstanceGeography `json:"geography"`
 	Branding    InstanceBranding  `json:"branding"`
@@ -124,6 +129,7 @@ func Instance(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			Name:        settings.EffectiveName(db, cfg),
 			Description: settings.EffectiveDescription(db, cfg),
 			Domain:      cfg.Instance.Domain,
+			ShortDomain: cfg.Instance.ShortDomain,
 			IconURL:     "/api/v1/instance/icon",
 			Geography: InstanceGeography{
 				Latitude:  cfg.Geographic.Latitude,

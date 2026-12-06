@@ -1,0 +1,28 @@
+# A short domain for links: short.example/the-selvage opens that patch on the
+# main site, and short.example/the-selvage/events its events. To use it,
+# point the short domain's record at this server, copy this file to
+# caddy.d/short-domain.caddy, change short.example below to your domain, and
+# reload Caddy (docs/DEPLOYMENT.md, "A short domain for links"). Then set
+# instance.short_domain in patchwork.yaml to the same name, so the app
+# offers the short link, and restart patchwork.
+#
+# Record first, file second: Caddy can only get a certificate for a name that
+# already resolves, and until the record exists it retries a doomed order for
+# as long as the server runs.
+#
+# Redirect rather than serve the app on a second name, for the reason
+# www.caddy.example gives: session cookies are host-only and every emailed
+# link is built from instance.domain. Passkeys and ActivityPub ids belong to
+# that one name too, so the short domain is only ever a way in.
+#
+# The redirect is temporary on purpose. A browser keeps a permanent redirect
+# for good, and a short link printed on a flyer should follow whatever this
+# domain does next.
+short.example {
+	handle / {
+		redir https://{$DOMAIN:localhost}/
+	}
+	handle {
+		redir https://{$DOMAIN:localhost}/patches{uri}
+	}
+}

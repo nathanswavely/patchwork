@@ -10,6 +10,13 @@ instance:
   domain: "patchwork.example.com"
   description: "A community organizing platform for the Lancaster arts scene."
 
+  # Optional. A second, shorter domain for links: with it set, a patch's
+  # settings and its Share sheet offer short.example/the-selvage and a QR
+  # code for it. The app serves nothing on this name. Point its record at
+  # this server and add the redirect from caddy.d/short-domain.caddy.example
+  # (docs/DEPLOYMENT.md, "A short domain for links"). A bare hostname.
+  # short_domain: "short.example"
+
   # Gates the first account (docs/adr/070). The first account created on a
   # fresh instance becomes the instance admin, and magic-link signup is open
   # registration — so without this, an instance that is reachable before its
