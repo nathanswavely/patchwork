@@ -6549,14 +6549,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 525,
+          "line": 536,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 809,
+          "line": 820,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6640,14 +6640,14 @@
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 877,
+          "line": 891,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1158,
+          "line": 1172,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7218,7 +7218,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 575,
+          "line": 586,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7316,14 +7316,14 @@
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1146,
+          "line": 1160,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1653,
+          "line": 1667,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7777,14 +7777,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 930,
+          "line": 941,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1544,
+          "line": 1558,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -8279,14 +8279,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 803,
+          "line": 814,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1043,
+          "line": 1054,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -8300,14 +8300,14 @@
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1152,
+          "line": 1166,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1659,
+          "line": 1673,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -8672,7 +8672,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 678,
+          "line": 689,
           "kind": "go-error-body",
           "raw": "failed to create event",
           "quote": null
@@ -9388,14 +9388,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 371,
+          "line": 382,
           "kind": "go-error-body",
           "raw": "event id required",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1022,
+          "line": 1033,
           "kind": "go-error-body",
           "raw": "event id required",
           "quote": null
@@ -9448,42 +9448,42 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 413,
+          "line": 424,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 427,
+          "line": 438,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 440,
+          "line": 451,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 746,
+          "line": 757,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1035,
+          "line": 1046,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1075,
+          "line": 1086,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -13372,7 +13372,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 325,
+          "line": 336,
           "kind": "go-error-body",
           "raw": "failed to list events",
           "quote": null
@@ -13390,7 +13390,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 557,
+          "line": 568,
           "kind": "go-error-body",
           "raw": "node_id, title, and starts_at are required",
           "quote": null
@@ -13408,7 +13408,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 609,
+          "line": 620,
           "kind": "go-error-body",
           "raw": "community submissions are disabled on this instance",
           "quote": null
@@ -13433,7 +13433,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 613,
+          "line": 624,
           "kind": "go-error-body",
           "raw": "this patch does not accept event suggestions",
           "quote": null
@@ -13451,7 +13451,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 660,
+          "line": 671,
           "kind": "go-error-body",
           "raw": "the event was created but could not be read back",
           "quote": null
@@ -13469,7 +13469,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 754,
+          "line": 765,
           "kind": "go-error-body",
           "raw": "this event comes from an event source. Edit it in the source calendar, or detach it first",
           "quote": null
@@ -13491,14 +13491,14 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 945,
+          "line": 956,
           "kind": "go-error-body",
           "raw": "failed to update event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 954,
+          "line": 965,
           "kind": "go-error-body",
           "raw": "failed to update event",
           "quote": null
@@ -13516,21 +13516,21 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 1054,
+          "line": 1065,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1063,
+          "line": 1074,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1070,
+          "line": 1081,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
@@ -17515,7 +17515,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 881,
+          "line": 895,
           "kind": "go-error-body",
           "raw": "name is required",
           "quote": null
@@ -17561,7 +17561,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1006,
+          "line": 1020,
           "kind": "go-error-body",
           "raw": "failed to create node",
           "quote": null
@@ -17579,7 +17579,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1260,
+          "line": 1274,
           "kind": "go-error-body",
           "raw": "failed to read this patch's calendar",
           "quote": null
@@ -17597,7 +17597,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1318,
+          "line": 1332,
           "kind": "go-error-body",
           "raw": "notice_posting must be admins or members",
           "quote": null
@@ -17615,7 +17615,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1324,
+          "line": 1338,
           "kind": "go-error-body",
           "raw": "notice_replies_default must be true or false",
           "quote": null
@@ -17633,7 +17633,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1354,
+          "line": 1368,
           "kind": "go-error-body",
           "raw": "ai_work must be true, false or null",
           "quote": null
@@ -17651,14 +17651,14 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1359,
+          "line": 1373,
           "kind": "go-error-body",
           "raw": "failed to read node",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1385,
+          "line": 1399,
           "kind": "go-error-body",
           "raw": "failed to read node",
           "quote": null
@@ -17676,7 +17676,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1363,
+          "line": 1377,
           "kind": "go-error-body",
           "raw": "an unclaimed patch carries no AI work declaration; whoever claims it answers",
           "quote": null
@@ -17694,7 +17694,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1380,
+          "line": 1394,
           "kind": "go-error-body",
           "raw": "added_by_hidden must be true or false",
           "quote": null
@@ -17712,7 +17712,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1392,
+          "line": 1406,
           "kind": "go-error-body",
           "raw": "an unclaimed patch has no owner to hide who added it",
           "quote": null
@@ -17730,7 +17730,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1401,
+          "line": 1415,
           "kind": "go-error-body",
           "raw": "nonprofit must be true or false",
           "quote": null
@@ -17748,14 +17748,14 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1447,
+          "line": 1461,
           "kind": "go-error-body",
           "raw": "tags must be an array of tag names",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1454,
+          "line": 1468,
           "kind": "go-error-body",
           "raw": "tags must be an array of tag names",
           "quote": null
@@ -17773,7 +17773,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1468,
+          "line": 1482,
           "kind": "go-error-body",
           "raw": "failed to update tags",
           "quote": null
@@ -17791,14 +17791,14 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1477,
+          "line": 1491,
           "kind": "go-error-body",
           "raw": "suggest_tags must be an array of tag names",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1484,
+          "line": 1498,
           "kind": "go-error-body",
           "raw": "suggest_tags must be an array of tag names",
           "quote": null
@@ -17816,7 +17816,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1556,
+          "line": 1570,
           "kind": "go-error-body",
           "raw": "failed to update node",
           "quote": null
@@ -17841,7 +17841,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1565,
+          "line": 1579,
           "kind": "go-error-body",
           "raw": "the timezone saved, but this patch's events could not be moved",
           "quote": null
@@ -17859,7 +17859,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1667,
+          "line": 1681,
           "kind": "go-error-body",
           "raw": "failed to archive node",
           "quote": null
@@ -25498,7 +25498,7 @@
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 185,
+          "line": 237,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -26529,7 +26529,7 @@
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 135,
+          "line": 187,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -34556,13 +34556,6 @@
           "kind": "markup",
           "raw": "Community-submitted",
           "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchEvents.svelte",
-          "line": 258,
-          "kind": "markup",
-          "raw": "Community-submitted",
-          "quote": null
         }
       ]
     },
@@ -34596,6 +34589,13 @@
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
           "line": 401,
+          "kind": "markup",
+          "raw": "No upcoming events.",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchEvents.svelte",
+          "line": 487,
           "kind": "markup",
           "raw": "No upcoming events.",
           "quote": null
@@ -34699,7 +34699,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 195,
+          "line": 198,
           "kind": "markup",
           "raw": "Back to Quilt",
           "quote": null
@@ -34717,7 +34717,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 236,
+          "line": 244,
           "kind": "markup",
           "raw": "Settings",
           "quote": null
@@ -34798,7 +34798,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 266,
+          "line": 274,
           "kind": "attr:aria-label",
           "raw": "Tags",
           "quote": "\""
@@ -34867,7 +34867,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 290,
+          "line": 298,
           "kind": "markup",
           "raw": "Nonprofit",
           "quote": null
@@ -34892,7 +34892,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 302,
+          "line": 310,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
@@ -34931,7 +34931,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 303,
+          "line": 311,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
@@ -34970,7 +34970,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 324,
+          "line": 332,
           "kind": "markup",
           "raw": "Unclaimed",
           "quote": null
@@ -34995,7 +34995,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 326,
+          "line": 334,
           "kind": "markup",
           "raw": "Submitted by",
           "quote": null
@@ -35013,27 +35013,9 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 328,
+          "line": 336,
           "kind": "markup",
           "raw": "Submitted by the community.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "b6c5674549d8",
-      "text": "Review claims",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 333,
-          "kind": "markup",
-          "raw": "Review claims",
           "quote": null
         }
       ]
@@ -35049,7 +35031,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 335,
+          "line": 341,
           "kind": "markup",
           "raw": "Your claim is in progress",
           "quote": null
@@ -35067,9 +35049,27 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 337,
+          "line": 343,
           "kind": "markup",
           "raw": "It's mine",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b6c5674549d8",
+      "text": "Review claims",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchProfileHead.svelte",
+          "line": 349,
+          "kind": "markup",
+          "raw": "Review claims",
           "quote": null
         }
       ]
@@ -35085,7 +35085,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 360,
+          "line": 372,
           "kind": "attr:title",
           "raw": "This patch changed the shared community standards every patch starts with. Read its version in Governance.",
           "quote": "\""
@@ -35103,7 +35103,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 362,
+          "line": 374,
           "kind": "markup",
           "raw": "Amended lining",
           "quote": null
@@ -52893,7 +52893,7 @@
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 136,
+          "line": 188,
           "kind": "js-string",
           "raw": "Event approved",
           "quote": "'"
@@ -53022,7 +53022,7 @@
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 386,
+          "line": 452,
           "kind": "attr:placeholder",
           "raw": "Note to the submitter (optional)",
           "quote": "\""
@@ -57022,7 +57022,7 @@
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 136,
+          "line": 188,
           "kind": "js-string",
           "raw": "Suggestion declined",
           "quote": "'"
@@ -61676,7 +61676,7 @@
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 316,
+          "line": 382,
           "kind": "markup",
           "raw": "Title",
           "quote": null
@@ -61841,7 +61841,7 @@
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 316,
+          "line": 382,
           "kind": "markup",
           "raw": "Location",
           "quote": null
@@ -62456,13 +62456,6 @@
           "kind": "js-string",
           "raw": "This month",
           "quote": "'"
-        },
-        {
-          "file": "web/src/pages/PatchEvents.svelte",
-          "line": 251,
-          "kind": "markup",
-          "raw": "This month",
-          "quote": null
         }
       ]
     },
@@ -62716,7 +62709,7 @@
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 407,
+          "line": 481,
           "kind": "markup",
           "raw": "Loading events...",
           "quote": null
@@ -66790,6 +66783,24 @@
       ]
     },
     {
+      "id": "be3c1b088641",
+      "text": "Could not load more events",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchEvents.svelte",
+          "line": 141,
+          "kind": "js-string",
+          "raw": "Could not load more events",
+          "quote": "'"
+        }
+      ]
+    },
+    {
       "id": "0defe006535a",
       "text": "Failed to review",
       "words": 3,
@@ -66800,7 +66811,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 141,
+          "line": 193,
           "kind": "js-string",
           "raw": "Failed to review",
           "quote": "'"
@@ -66818,7 +66829,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 197,
+          "line": 249,
           "kind": "js-string",
           "raw": "Upload failed",
           "quote": "'"
@@ -66826,8 +66837,8 @@
       ]
     },
     {
-      "id": "6a2769502a5d",
-      "text": "Previous month",
+      "id": "de70eb5bd7ca",
+      "text": "Which events",
       "words": 2,
       "tier": "label",
       "status": "ai-fine",
@@ -66836,17 +66847,17 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 247,
-          "kind": "attr:aria-label",
-          "raw": "Previous month",
+          "line": 304,
+          "kind": "attr:label",
+          "raw": "Which events",
           "quote": "\""
         }
       ]
     },
     {
-      "id": "74e53211fef4",
-      "text": "Next month",
-      "words": 2,
+      "id": "fe85597e9f41",
+      "text": "More event actions",
+      "words": 3,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
@@ -66854,46 +66865,17 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 249,
+          "line": 324,
           "kind": "attr:aria-label",
-          "raw": "Next month",
+          "raw": "More event actions",
           "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "ef492cced8a7",
-      "text": "Become a member to create events.",
-      "words": 6,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
+        },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 289,
-          "kind": "markup",
-          "raw": "Become a member to create events.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "eaa6496f55f5",
-      "text": "Join this patch to create events.",
-      "words": 6,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchEvents.svelte",
-          "line": 291,
-          "kind": "markup",
-          "raw": "Join this patch to create events.",
-          "quote": null
+          "line": 325,
+          "kind": "attr:title",
+          "raw": "More event actions",
+          "quote": "\""
         }
       ]
     },
@@ -66908,7 +66890,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 300,
+          "line": 366,
           "kind": "markup",
           "raw": "Download template",
           "quote": null
@@ -66926,7 +66908,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 316,
+          "line": 382,
           "kind": "markup",
           "raw": "When",
           "quote": null
@@ -66944,7 +66926,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 317,
+          "line": 383,
           "kind": "markup",
           "raw": "Link",
           "quote": null
@@ -66962,7 +66944,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 332,
+          "line": 398,
           "kind": "markup",
           "raw": "…and {uploadEvents.length - 8} more",
           "quote": null
@@ -66980,7 +66962,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 343,
+          "line": 409,
           "kind": "markup",
           "raw": "Fix the rows above and re-pick the file.",
           "quote": null
@@ -66998,7 +66980,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 347,
+          "line": 413,
           "kind": "markup",
           "raw": "No events found in {uploadFileName}.",
           "quote": null
@@ -67016,7 +66998,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 351,
+          "line": 417,
           "kind": "markup",
           "raw": "Times are read in your timezone. Rows matching an event already on the\n        calendar are skipped, so re-uploading a corrected file is safe.",
           "quote": null
@@ -67034,7 +67016,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 365,
+          "line": 431,
           "kind": "markup",
           "raw": "Suggested events",
           "quote": null
@@ -67052,7 +67034,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 378,
+          "line": 444,
           "kind": "markup",
           "raw": "Suggested by {sub.submitter_display_name || sub.submitter_username || 'unknown'}",
           "quote": null
@@ -67060,8 +67042,30 @@
       ]
     },
     {
-      "id": "1575ee9bd4d4",
-      "text": "No events in {monthLabel}.",
+      "id": "4b3cf3eb01a2",
+      "text": "Patch unclaimed, so events are community-submitted.",
+      "words": 6,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchEvents.svelte",
+          "line": 476,
+          "kind": "markup",
+          "raw": "Patch unclaimed, so events are community-submitted.",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": "Community-submitted. The people who run this patch haven't claimed it yet, so its events were added by others.",
+      "authorship": {
+        "kind": "written"
+      }
+    },
+    {
+      "id": "d8ad481e22c9",
+      "text": "No past events.",
       "words": 3,
       "tier": "label",
       "status": "ai-fine",
@@ -67070,27 +67074,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 410,
+          "line": 485,
           "kind": "markup",
-          "raw": "No events in {monthLabel}.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "00d93ae9e43f",
-      "text": "Members can create events for meetups, shows, or gatherings.",
-      "words": 9,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchEvents.svelte",
-          "line": 411,
-          "kind": "markup",
-          "raw": "Members can create events for meetups, shows, or gatherings.",
+          "raw": "No past events.",
           "quote": null
         }
       ]
@@ -87370,6 +87356,114 @@
       "authorship": {
         "kind": "edited"
       }
+    },
+    {
+      "id": "6a2769502a5d",
+      "text": "Previous month",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchEvents.svelte",
+          "line": 247,
+          "kind": "attr:aria-label",
+          "raw": "Previous month",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "74e53211fef4",
+      "text": "Next month",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchEvents.svelte",
+          "line": 249,
+          "kind": "attr:aria-label",
+          "raw": "Next month",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "ef492cced8a7",
+      "text": "Become a member to create events.",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchEvents.svelte",
+          "line": 289,
+          "kind": "markup",
+          "raw": "Become a member to create events.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "eaa6496f55f5",
+      "text": "Join this patch to create events.",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchEvents.svelte",
+          "line": 291,
+          "kind": "markup",
+          "raw": "Join this patch to create events.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1575ee9bd4d4",
+      "text": "No events in {monthLabel}.",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchEvents.svelte",
+          "line": 410,
+          "kind": "markup",
+          "raw": "No events in {monthLabel}.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "00d93ae9e43f",
+      "text": "Members can create events for meetups, shows, or gatherings.",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchEvents.svelte",
+          "line": 411,
+          "kind": "markup",
+          "raw": "Members can create events for meetups, shows, or gatherings.",
+          "quote": null
+        }
+      ]
     },
     {
       "id": "eb8d49b3a244",

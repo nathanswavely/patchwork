@@ -30,7 +30,7 @@ describe('PatchEvents.svelte drops the follower refusal for events', () => {
   });
 
   it('renders whatever the server already handed over', () => {
-    expect(src).toMatch(/found = await allPages\('events'/);
+    expect(src).toContain('found = data?.items || [];');
     expect(src).toMatch(/events = found;/);
   });
 });

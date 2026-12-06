@@ -796,6 +796,20 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			// "admin"). Surface that so the UI shows the management surface.
 			if user.Role == "admin" {
 				resp["is_admin"] = true
+				// How many claims on this listing are waiting on a
+				// reviewer. The patch page offers an instance admin
+				// "Review claims" only when there is one to review; it
+				// used to offer it always, in place of the claim itself,
+				// so an admin who ran the place had no way to say so.
+				if isUnclaimed {
+					var pending int
+					if err := db.QueryRow(
+						"SELECT COUNT(*) FROM claim_requests WHERE node_id = ? AND status = 'pending'", n.ID,
+					).Scan(&pending); err != nil {
+						log.Printf("get node: count pending claims for %s: %v", n.ID, err)
+					}
+					resp["pending_claims"] = pending
+				}
 			}
 
 			// Does this viewer's trusted-contributor grant reach this patch

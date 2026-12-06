@@ -76,6 +76,8 @@
   // (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md). Shown
   // only while nobody runs it: once it is claimed the page is the owner's.
   let addedBy = $derived(isUnclaimed ? loaded?.addedBy ?? null : null);
+  // Claims on this listing waiting on a reviewer; sent to instance admins only.
+  let pendingClaims = $derived(isUnclaimed ? loaded?.pendingClaims ?? 0 : 0);
   // The tree carries the badge as a boolean; the payload as a status
   // string. Same fact, and 'diverged' is the only value that draws it.
   let liningStatus = $derived(loaded ? loaded.liningStatus : (seed?.amended_lining ? 'diverged' : ''));
@@ -140,6 +142,7 @@
         membershipRole: data.membership_role || '',
         isUnclaimed: data.is_unclaimed || false,
         addedBy: data.added_by || null,
+        pendingClaims: data.pending_claims || 0,
         viewerTrusted: data.viewer_trusted === true,
         liningStatus: data.lining_status || '',
         isBanned: data.is_banned || false,
@@ -199,8 +202,13 @@
   <!-- Header: the patch's own block as a cover, name and stats sitting in it -->
   <div class="profile-header">
     <div class="profile-cover" style="background: {identityColorForPatch(node)}">
-      <PatchCover patch={node} />
-      <div class="cover-scrim"></div>
+      <!-- The fabric is clipped to the band's corners here, not on the band
+           itself: the overflow menu in the corner opens below the band, and
+           a clip on the band cut it off at the cover's foot. -->
+      <div class="cover-fabric">
+        <PatchCover patch={node} />
+        <div class="cover-scrim"></div>
+      </div>
       <div class="cover-text">
         <h1 class="profile-name">{node.name}</h1>
         <p class="profile-stats">
@@ -329,12 +337,16 @@
         {/if}
       </p>
       <p class="state-actions">
-        {#if isAdmin}
-          <a class="lt-btn lt-btn-secondary lt-btn-sm" href="/admin/review/claims" onclick={go('/admin/review/claims')}>Review claims</a>
-        {:else if hasOpenClaim}
+        {#if hasOpenClaim}
           <a class="lt-btn lt-btn-secondary lt-btn-sm" href="/patches/{slug}/claim" onclick={go(`/patches/${slug}/claim`)}>Your claim is in progress</a>
         {:else}
           <a class="lt-btn lt-btn-secondary lt-btn-sm" href="/patches/{slug}/claim" onclick={go(`/patches/${slug}/claim`)}>It's mine</a>
+        {/if}
+        <!-- An instance admin can run a place too, so they are offered the
+             claim like anyone, and the queue only when this patch has a
+             claim waiting in it. -->
+        {#if isAdmin && pendingClaims > 0}
+          <a class="lt-btn lt-btn-secondary lt-btn-sm" href="/admin/review/claims" onclick={go('/admin/review/claims')}>Review claims</a>
         {/if}
         {#if outreachOn && !hasOpenClaim}
           <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { tellOwnerOpen = true; }}>I know whose it is</button>
@@ -414,11 +426,19 @@
        band grows with it rather than clipping the title it exists to show. */
     min-height: 150px;
     border-radius: var(--radius);
-    overflow: hidden;
     margin-bottom: 0.75rem;
     display: flex;
     align-items: flex-end;
     justify-content: center;
+  }
+
+  /* Never overflow: hidden on .profile-cover: the corner's menu (a
+     PatchOverflow) hangs below the band and would be cut off with it. */
+  .cover-fabric {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
   }
 
   .cover-scrim {

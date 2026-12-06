@@ -504,3 +504,31 @@ func TestAddedByHiddenIsRefusedOnAnUnclaimedPatch(t *testing.T) {
 		t.Error("a refused request still hid the adder")
 	}
 }
+
+// The patch page offers an instance admin "Review claims" only when this
+// listing has a claim waiting, so the count rides on the payload for them
+// and for nobody else.
+func TestPendingClaimsAreCountedForAnInstanceAdminOnly(t *testing.T) {
+	db := setupTestDB(t)
+	holder, _ := createTestUser(t, db, "placeholder", "member")
+	claimant, claimantToken := createTestUser(t, db, "claimant", "member")
+	_, stewardToken := createTestUser(t, db, "steward", "admin")
+	listing := createTestNode(t, db, holder.ID, "The Listing", "the-listing", "open")
+	makeClaimable(t, db, listing, "")
+
+	if got := creditNodeAs(t, db, "the-listing", stewardToken)["pending_claims"]; got != float64(0) {
+		t.Fatalf("no claims yet: pending_claims = %v, want 0", got)
+	}
+	creditExec(t, db,
+		`INSERT INTO claim_requests (id, node_id, user_id, method, status, created_at, updated_at)
+		 VALUES ('claim-1', ?, ?, 'admin', 'pending', '2026-12-06T00:00:00Z', '2026-12-06T00:00:00Z')`,
+		listing, claimant.ID)
+	if got := creditNodeAs(t, db, "the-listing", stewardToken)["pending_claims"]; got != float64(1) {
+		t.Errorf("one pending claim: pending_claims = %v, want 1", got)
+	}
+	for name, token := range map[string]string{"anonymous": "", "the claimant": claimantToken} {
+		if _, ok := creditNodeAs(t, db, "the-listing", token)["pending_claims"]; ok {
+			t.Errorf("%s was sent pending_claims", name)
+		}
+	}
+}

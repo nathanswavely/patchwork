@@ -119,3 +119,64 @@ func TestListEventsIncludePastOnlyOnExactlyTrue(t *testing.T) {
 		}
 	}
 }
+
+// order=desc is how a patch's Past list reads its history newest first.
+// Ascending stays the default; the cursor has to run the same way the
+// rows do, or the second page would repeat or skip.
+func TestListEventsOrderDescReadsNewestFirstAcrossPages(t *testing.T) {
+	db := setupTestDB(t)
+	owner, _ := createTestUser(t, db, "desc-owner", "member")
+	nodeID := createTestNode(t, db, owner.ID, "Desc Venue", "desc-venue", "open")
+	now := time.Now().UTC()
+	insertEvent(t, db, nodeID, owner.ID, "Three months ago", now.Add(-90*24*time.Hour))
+	insertEvent(t, db, nodeID, owner.ID, "Last week", now.Add(-7*24*time.Hour))
+	insertEvent(t, db, nodeID, owner.ID, "Yesterday", now.Add(-24*time.Hour))
+	insertEvent(t, db, nodeID, owner.ID, "Tomorrow", now.Add(24*time.Hour))
+
+	to := now.Format(time.RFC3339)
+	var got []string
+	after := ""
+	for page := 0; page < 10; page++ {
+		q := "?node_slug=desc-venue&include_past=true&order=desc&limit=1&to=" + to
+		if after != "" {
+			q += "&after=" + after
+		}
+		r, _ := http.NewRequest("GET", "/api/v1/events"+q, nil)
+		w := servePublicMux(t, "GET", "/api/v1/events", handler.ListEvents(db), r)
+		if w.Code != http.StatusOK {
+			t.Fatalf("page %d: %d — %s", page, w.Code, w.Body.String())
+		}
+		var resp struct {
+			Items []struct {
+				Title string `json:"title"`
+			} `json:"items"`
+			NextCursor string `json:"next_cursor"`
+		}
+		if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
+			t.Fatalf("decode: %v", err)
+		}
+		for _, i := range resp.Items {
+			got = append(got, i.Title)
+		}
+		if resp.NextCursor == "" {
+			break
+		}
+		after = resp.NextCursor
+	}
+
+	want := []string{"Yesterday", "Last week", "Three months ago"}
+	if len(got) != len(want) {
+		t.Fatalf("order=desc paged to %v, want %v", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("order=desc paged to %v, want %v", got, want)
+		}
+	}
+
+	// Anything but exactly "desc" keeps the ascending default.
+	asc := listTitles(t, db, "?node_slug=desc-venue&include_past=true&order=DESC&to="+to)
+	if len(asc) != 3 || asc[0] != "Three months ago" {
+		t.Errorf("order=DESC changed the default order: %v", asc)
+	}
+}
