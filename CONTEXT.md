@@ -144,6 +144,23 @@ distinct from detach's territory: severing a link is "remove", never
 _Avoid_: tagged patch, on the bill, headliner/opener, unlink (reserved
 against detach), shared event, co-owner (the owner is one patch)
 
+**Patch links**:
+The website and the list of labelled links a patch's admins keep, drawn on
+the patch page as buttons in the admins' order, website first
+(docs/adr/2026-12-06-a-short-domain-is-a-way-in.md). http(s) only. Not an
+event link (a co-host) and not the short link below.
+_Avoid_: link tree, bio links, socials (a link is whatever its label says)
+
+**Short link**:
+A patch's address on the quilt's **short domain**, if the operator set one:
+`short.example/the-selvage`. It redirects to the patch page and is nothing
+else: no page is served on the short domain, nobody is signed in there, and
+it records nothing. Offered with a QR code under **Share** on the patch
+page and in Patch Settings; a quilt with no short domain offers the page's
+own address there instead.
+_Avoid_: shortlink code, vanity URL, handle (the slug is the only name a
+patch has), tracking link
+
 **Cross-quilt mention**:
 A display-only doorway on an event page pointing at a patch on another
 quilt, named last on the "Hosted by" line as "Cool Band ⧉ other.quilt",

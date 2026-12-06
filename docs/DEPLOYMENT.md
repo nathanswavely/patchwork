@@ -14,6 +14,8 @@ one.
   `caddy.d/www.caddy.example` (see [Your own Caddy config](#your-own-caddy-config)).
   Add the record first and the file second, because Caddy can only get a
   certificate for a name that already resolves.
+- Optionally a short domain for links, so `short.example/the-selvage` opens
+  that patch (see [A short domain for links](#a-short-domain-for-links)).
 - Ports 80 and 443 reachable from the internet (Caddy needs both for
   automatic HTTPS via Let's Encrypt).
 
@@ -34,6 +36,7 @@ Edit `patchwork.yaml`. The fields that matter most:
 |---|---|
 | `instance.name` | Your community's name. Required. |
 | `instance.domain` | Your public domain, e.g. `quilt.example.org`. Required for federation, and used in magic-link URLs and ActivityPub IDs. |
+| `instance.short_domain` | Optional. A second, shorter domain for links to patches. See [A short domain for links](#a-short-domain-for-links). |
 | `instance.description` | Shown on the instance endpoint and in discovery. |
 | `geographic` | Map center (lat/lng) and radius in km. |
 | `modules` | Toggle map, governance, ledger. |
@@ -909,6 +912,44 @@ those two lines are expected.
 
 Back `caddy.d/` up with the rest of the host config (see
 [What to back up](#what-to-back-up)): git will not bring it back.
+
+## A short domain for links
+
+A patch's address is `your-domain/patches/the-selvage`, which is long for a
+bio or a flyer. A second, shorter domain can stand in front of it:
+`short.example/the-selvage` redirects to that patch's page, and
+`short.example/the-selvage/events` to its events. Nothing is served on the
+short domain and nobody signs in there; it is only a way in
+(docs/adr/2026-12-06-a-short-domain-is-a-way-in.md).
+
+Three steps, in this order:
+
+1. **The record.** Point the short domain's A record (and AAAA, if your
+   main domain has one) at this server. Caddy can only get a certificate
+   for a name that already resolves.
+2. **The redirect.**
+
+   ```bash
+   cp caddy.d/short-domain.caddy.example caddy.d/short-domain.caddy
+   # edit the copy: change short.example to your short domain
+   docker compose exec -w /etc/caddy caddy caddy reload
+   ```
+
+3. **The setting.** Add `short_domain: "short.example"` under `instance:`
+   in `patchwork.yaml` and restart patchwork
+   (`docker compose restart patchwork`). The app now offers the short link
+   and a QR code for it under Share on every patch and in Patch Settings.
+   Without this step the redirect still works; the app just keeps offering
+   the long address.
+
+Try the short link in a social bio and a direct message before printing it
+anywhere. Some networks and filters distrust the cheapest domain endings,
+and a flyer cannot be corrected. Changing the short domain later is these
+three steps again; links already printed keep working only while the old
+record and redirect stay in place.
+
+The redirect is temporary (302) on purpose, so a browser never pins an old
+destination.
 
 ## Updating
 

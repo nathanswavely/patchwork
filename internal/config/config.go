@@ -119,6 +119,14 @@ type Instance struct {
 	Domain      string `yaml:"domain"`
 	Description string `yaml:"description"`
 
+	// ShortDomain is an optional second name the operator has pointed at
+	// this server for links: short.example/the-selvage
+	// (docs/adr/2026-12-06-a-short-domain-is-a-way-in.md). Setting it
+	// serves nothing: the redirect is the reverse proxy's
+	// (caddy.d/short-domain.caddy.example). It only tells the app which
+	// name to print in a patch's short link.
+	ShortDomain string `yaml:"short_domain"`
+
 	// Timezone is the deprecated home of the community's zone. It moved
 	// to geographic.timezone, beside the coordinates that already declare
 	// where this quilt is (docs/adr/045, docs/adr/067). Still read, so an
@@ -377,6 +385,14 @@ func Load(path string) (*Config, error) {
 		return nil, fmt.Errorf("instance.domain is required when federation is enabled")
 	}
 
+	// A short domain is printed on flyers and into QR codes, so a value
+	// that could never be a hostname fails here and not at the print shop.
+	short, err := parseShortDomain(cfg.Instance.ShortDomain, cfg.Instance.Domain)
+	if err != nil {
+		return nil, fmt.Errorf("instance.short_domain: %w", err)
+	}
+	cfg.Instance.ShortDomain = short
+
 	// A typo here is invisible until an imported calendar is hours off,
 	// so it fails at startup like the session durations below.
 	if _, err := parseTimezone(cfg.Geographic.Timezone); err != nil {
@@ -447,4 +463,29 @@ func (c *Config) Warnings() []string {
 		}
 	}
 	return w
+}
+
+// parseShortDomain normalizes instance.short_domain: a bare hostname, lower
+// case, and not the instance's own domain (a short domain that is the main
+// one would print links the main site does not route).
+func parseShortDomain(raw, domain string) (string, error) {
+	s := strings.ToLower(strings.TrimSpace(raw))
+	if s == "" {
+		return "", nil
+	}
+	if strings.Contains(s, "://") || strings.ContainsAny(s, "/:@?# ") {
+		return "", fmt.Errorf("%q should be a bare hostname like \"short.example\", with no https:// and no path", raw)
+	}
+	if !strings.Contains(s, ".") || strings.HasPrefix(s, ".") || strings.HasSuffix(s, ".") {
+		return "", fmt.Errorf("%q is not a hostname", raw)
+	}
+	for _, r := range s {
+		if !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r == '-' || r == '.') {
+			return "", fmt.Errorf("%q is not a hostname", raw)
+		}
+	}
+	if s == strings.ToLower(strings.TrimSpace(domain)) {
+		return "", fmt.Errorf("it is the same as instance.domain; leave it unset unless you have a second, shorter domain")
+	}
+	return s, nil
 }
