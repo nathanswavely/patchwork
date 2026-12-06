@@ -143,8 +143,12 @@ describe('PatchProfile', () => {
     expect(src).toMatch(/\.state-notice \.provenance-link \{[^}]*color: inherit/);
   });
 
-  it('routes an instance admin to the claim queue rather than offering them a claim', () => {
-    expect(src).toMatch(/\{#if isAdmin\}[\s\S]{0,200}\/admin\/review\/claims/);
+  it('offers an instance admin the claim like anyone, and the queue only when a claim is waiting', () => {
+    const actions = src.slice(src.indexOf('<p class="state-actions">'), src.indexOf('<TellTheOwner'));
+    // The claim is not behind an admin check any more: an admin can run a place too.
+    expect(actions).toMatch(/^<p class="state-actions">\s*\{#if hasOpenClaim\}/);
+    expect(actions).toMatch(/\{#if isAdmin && pendingClaims > 0\}[\s\S]{0,200}\/admin\/review\/claims/);
+    expect(src).toContain('pendingClaims: data.pending_claims || 0');
   });
 
   it('derives standing from the membership role, never from instance-admin power', () => {

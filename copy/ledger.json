@@ -6640,14 +6640,14 @@
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 876,
+          "line": 890,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1147,
+          "line": 1161,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7316,14 +7316,14 @@
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1135,
+          "line": 1149,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1617,
+          "line": 1631,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7784,7 +7784,7 @@
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1508,
+          "line": 1522,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -8300,14 +8300,14 @@
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1141,
+          "line": 1155,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1623,
+          "line": 1637,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -17515,7 +17515,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 880,
+          "line": 894,
           "kind": "go-error-body",
           "raw": "name is required",
           "quote": null
@@ -17561,7 +17561,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 995,
+          "line": 1009,
           "kind": "go-error-body",
           "raw": "failed to create node",
           "quote": null
@@ -17579,7 +17579,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1224,
+          "line": 1238,
           "kind": "go-error-body",
           "raw": "failed to read this patch's calendar",
           "quote": null
@@ -17597,7 +17597,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1282,
+          "line": 1296,
           "kind": "go-error-body",
           "raw": "notice_posting must be admins or members",
           "quote": null
@@ -17615,7 +17615,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1288,
+          "line": 1302,
           "kind": "go-error-body",
           "raw": "notice_replies_default must be true or false",
           "quote": null
@@ -17633,7 +17633,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1318,
+          "line": 1332,
           "kind": "go-error-body",
           "raw": "ai_work must be true, false or null",
           "quote": null
@@ -17651,14 +17651,14 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1323,
+          "line": 1337,
           "kind": "go-error-body",
           "raw": "failed to read node",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1349,
+          "line": 1363,
           "kind": "go-error-body",
           "raw": "failed to read node",
           "quote": null
@@ -17676,7 +17676,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1327,
+          "line": 1341,
           "kind": "go-error-body",
           "raw": "an unclaimed patch carries no AI work declaration; whoever claims it answers",
           "quote": null
@@ -17694,7 +17694,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1344,
+          "line": 1358,
           "kind": "go-error-body",
           "raw": "added_by_hidden must be true or false",
           "quote": null
@@ -17712,7 +17712,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1356,
+          "line": 1370,
           "kind": "go-error-body",
           "raw": "an unclaimed patch has no owner to hide who added it",
           "quote": null
@@ -17730,7 +17730,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1365,
+          "line": 1379,
           "kind": "go-error-body",
           "raw": "nonprofit must be true or false",
           "quote": null
@@ -17748,14 +17748,14 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1411,
+          "line": 1425,
           "kind": "go-error-body",
           "raw": "tags must be an array of tag names",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1418,
+          "line": 1432,
           "kind": "go-error-body",
           "raw": "tags must be an array of tag names",
           "quote": null
@@ -17773,7 +17773,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1432,
+          "line": 1446,
           "kind": "go-error-body",
           "raw": "failed to update tags",
           "quote": null
@@ -17791,14 +17791,14 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1441,
+          "line": 1455,
           "kind": "go-error-body",
           "raw": "suggest_tags must be an array of tag names",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1448,
+          "line": 1462,
           "kind": "go-error-body",
           "raw": "suggest_tags must be an array of tag names",
           "quote": null
@@ -17816,7 +17816,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1520,
+          "line": 1534,
           "kind": "go-error-body",
           "raw": "failed to update node",
           "quote": null
@@ -17841,7 +17841,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1529,
+          "line": 1543,
           "kind": "go-error-body",
           "raw": "the timezone saved, but this patch's events could not be moved",
           "quote": null
@@ -17859,7 +17859,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1631,
+          "line": 1645,
           "kind": "go-error-body",
           "raw": "failed to archive node",
           "quote": null
@@ -34689,7 +34689,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 195,
+          "line": 198,
           "kind": "markup",
           "raw": "Back to Quilt",
           "quote": null
@@ -34707,7 +34707,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 241,
+          "line": 244,
           "kind": "markup",
           "raw": "Settings",
           "quote": null
@@ -34788,7 +34788,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 271,
+          "line": 274,
           "kind": "attr:aria-label",
           "raw": "Tags",
           "quote": "\""
@@ -34857,7 +34857,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 295,
+          "line": 298,
           "kind": "markup",
           "raw": "Nonprofit",
           "quote": null
@@ -34882,7 +34882,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 307,
+          "line": 310,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
@@ -34921,7 +34921,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 308,
+          "line": 311,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
@@ -34960,7 +34960,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 329,
+          "line": 332,
           "kind": "markup",
           "raw": "Unclaimed",
           "quote": null
@@ -34985,7 +34985,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 331,
+          "line": 334,
           "kind": "markup",
           "raw": "Submitted by",
           "quote": null
@@ -35003,27 +35003,9 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 333,
+          "line": 336,
           "kind": "markup",
           "raw": "Submitted by the community.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "b6c5674549d8",
-      "text": "Review claims",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 338,
-          "kind": "markup",
-          "raw": "Review claims",
           "quote": null
         }
       ]
@@ -35039,7 +35021,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 340,
+          "line": 341,
           "kind": "markup",
           "raw": "Your claim is in progress",
           "quote": null
@@ -35057,9 +35039,27 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 342,
+          "line": 343,
           "kind": "markup",
           "raw": "It's mine",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b6c5674549d8",
+      "text": "Review claims",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchProfileHead.svelte",
+          "line": 349,
+          "kind": "markup",
+          "raw": "Review claims",
           "quote": null
         }
       ]
@@ -35075,7 +35075,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 365,
+          "line": 372,
           "kind": "attr:title",
           "raw": "This patch changed the shared community standards every patch starts with. Read its version in Governance.",
           "quote": "\""
@@ -35093,7 +35093,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 367,
+          "line": 374,
           "kind": "markup",
           "raw": "Amended lining",
           "quote": null
