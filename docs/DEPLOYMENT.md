@@ -14,6 +14,10 @@ one.
   `caddy.d/www.caddy.example` (see [Your own Caddy config](#your-own-caddy-config)).
   Add the record first and the file second, because Caddy can only get a
   certificate for a name that already resolves.
+- Optionally a short domain for links, so `short.example/the-selvage` opens
+  that patch. It redirects to the main site through the recipe
+  `caddy.d/short-domain.caddy.example`, record first and file second like
+  `www`.
 - Ports 80 and 443 reachable from the internet (Caddy needs both for
   automatic HTTPS via Let's Encrypt).
 
