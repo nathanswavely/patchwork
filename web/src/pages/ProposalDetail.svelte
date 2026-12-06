@@ -491,7 +491,13 @@
 
       {:else if activeTab === 'history'}
         <section class="proposal-section">
-          <RevisionHistory proposalId={proposal.id} />
+          <RevisionHistory
+            proposalId={proposal.id}
+            title={proposal.title}
+            body={proposal.body}
+            proposedBody={proposal.proposed_body || ''}
+            updatedAt={proposal.updated_at}
+          />
         </section>
       {/if}
     </div>

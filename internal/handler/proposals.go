@@ -1572,6 +1572,7 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 		db.QueryRow(`SELECT COALESCE(`+displayNameExpr("u")+`,'') FROM proposals p
 		             JOIN users u ON u.id = p.declined_by WHERE p.id = ?`, proposalID).Scan(&declinedBy)
 
+		electionCands := electionCandidates(db, proposalID, viewerID)
 		result := map[string]interface{}{
 			"id":          p.ID,
 			"node_id":     p.NodeID,
@@ -1588,7 +1589,11 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			"seats_contested":      seatsContested,
 			"nominations_close_at": nominationsCloseAt,
 			"election_phase":       electionPhase(seatsContested, nominationsCloseAt, p.Status),
-			"candidates":           electionCandidates(db, proposalID, viewerID),
+			"candidates":           electionCands,
+			// The candidates the last seat is tied between, by name, or
+			// null, while voting is open. The tally breaks such a tie by who
+			// stood first; this is how the page says so beforehand.
+			"election_tie": electionTieNames(db, p.NodeID, proposalID, seatsContested, p.Status == "open", electionCands),
 			// How many took part and how many had to. An ordinary proposal
 			// has carried this since it existed, in approve/reject/abstain
 			// against `eligible_voters`; an election's ballots live in their

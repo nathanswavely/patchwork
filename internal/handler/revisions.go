@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"strings"
 
@@ -9,6 +10,8 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/governance"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
+	"github.com/patchwork-toolkit/patchwork/internal/notifications"
+	"github.com/patchwork-toolkit/patchwork/internal/weblink"
 )
 
 // ListRevisions handles GET /api/v1/proposals/{id}/revisions.
@@ -148,6 +151,23 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 			}
 		}
 
+		// A field sent back as it stands is not a change. A client that posts
+		// the whole form would otherwise snapshot an unchanged proposal and
+		// tell every participant that nothing moved, as often as it liked.
+		if req.Title != nil && *req.Title == currentTitle {
+			req.Title = nil
+		}
+		if req.Body != nil && *req.Body == currentBody {
+			req.Body = nil
+		}
+		if req.ProposedBody != nil && *req.ProposedBody == currentProposedBody {
+			req.ProposedBody = nil
+		}
+		if req.Title == nil && req.Body == nil && req.ProposedBody == nil {
+			writeJSONError(w, http.StatusBadRequest, "nothing to revise")
+			return
+		}
+
 		// Get current max revision number.
 		var maxRevision int
 		db.QueryRow("SELECT COALESCE(MAX(revision_number), 0) FROM proposal_revisions WHERE proposal_id = ?", proposalID).Scan(&maxRevision)
@@ -200,6 +220,30 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 			revName, revEmail := commitIdentity(user)
 			governance.CreateBranch(governance.GetDataDir(), nodeID, proposedBranch, targetDoc, *req.ProposedBody, revName, revEmail, req.ChangeNote)
 		}
+
+		// Tell the people who already took part. The audience is the comment
+		// notice's (voters, commenters, author, minus the actor), which the
+		// notifier cuts down to whoever may still read the proposal. The note
+		// is excerpted as a comment is: it goes into a row and an email per
+		// participant.
+		var nodeSlugN, nodeNameN, newTitle string
+		if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN); err != nil {
+			log.Printf("revision %s: node lookup for notice: %v", revID, err)
+		}
+		if err := db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&newTitle); err != nil {
+			log.Printf("revision %s: title lookup for notice: %v", revID, err)
+		}
+		notify(notifications.Event{
+			Type:     notifications.ProposalRevised,
+			NodeID:   nodeID,
+			NodeSlug: nodeSlugN,
+			NodeName: nodeNameN,
+			ActorID:  user.ID,
+			EntityID: proposalID,
+			Title:    "Proposal revised: " + newTitle,
+			Body:     excerpt(req.ChangeNote, 200),
+			Link:     weblink.Proposal(nodeSlugN, proposalID),
+		})
 
 		auth.LogAuditEvent(db, user.ID, "proposal.revise", "proposal", proposalID, `{"revision_number":`+json.Number(itoa(nextRevision)).String()+`}`, clientIP(r))
 
