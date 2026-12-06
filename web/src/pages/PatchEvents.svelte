@@ -1,21 +1,22 @@
 <script>
   import { getContext } from 'svelte';
-  import { CaretLeft, CaretRight } from 'phosphor-svelte';
+  import { DotsThree } from 'phosphor-svelte';
   import { api } from '../lib/api.js';
-  import { allPages } from '../lib/pages.js';
+  import { ltMenu } from '../lib/lt.js';
   import { navigate } from '../stores/router.svelte.js';
   import { isLoggedIn, isAdmin as isInstanceAdmin } from '../stores/auth.svelte.js';
   import { parseCsv, rowsToEvents, TEMPLATE_CSV } from '../lib/eventCsv.js';
   import {
     formatEventDate as formatDate,
     formatEventTime as formatTime,
-    formatMonth,
-    monthRange,
+    dayStart,
+    dayEnd,
   } from '../lib/datetime.js';
   import { getSubmissionsEnabled } from '../stores/quilt.svelte.js';
   import { eventPostingRight } from '../lib/patchWorkspace.js';
   import { showToast } from '../stores/toast.svelte.js';
   import SubscribeFeeds from '../components/SubscribeFeeds.svelte';
+  import SegmentedControl from '../components/SegmentedControl.svelte';
   import EventTierChip from '../components/EventTierChip.svelte';
   import MadeWithAI from '../components/MadeWithAI.svelte';
   import { listAiValue } from '../lib/aiUse.js';
@@ -62,60 +63,111 @@
 
   let events = $state([]);
   let loading = $state(true);
+  let loadingMore = $state(false);
+  let nextCursor = $state('');
 
-  // The calendar shows one month and asks the server for that month. It used
-  // to ask for the whole calendar with no bounds, which the server answers
-  // oldest first, twenty to a page: Tellus360 has 264 events and this tab
-  // showed the 20 from 2024. The month is the reader's own, matching the
-  // date filter on /events.
-  const today = new Date();
-  let viewYear = $state(today.getFullYear());
-  let viewMonth = $state(today.getMonth());
-  let range = $derived(monthRange(viewYear, viewMonth));
-  let monthLabel = $derived(formatMonth(range.from));
-  let isThisMonth = $derived(viewYear === today.getFullYear() && viewMonth === today.getMonth());
+  // An agenda, not a month: upcoming events soonest first, or past ones
+  // most recent first, a page at a time with "Show more". It used to show
+  // one month with arrows, which made a reader step through empty months
+  // to find the next thing on and split one week across two pages. Before
+  // that it asked for the whole calendar with no bounds, which the server
+  // answers oldest first: Tellus360 has 264 events and this tab showed the
+  // 20 from 2024. Both lists here are bounded and ordered for what they
+  // show, and both read past their first page.
+  //
+  // The line between them is the start of the reader's today, not this
+  // instant, so a show that began an hour ago is still under Today rather
+  // than gone from Upcoming and filed as history.
+  let view = $state('upcoming');
+  const PAGE = 30;
 
-  function shiftMonth(by) {
-    const d = new Date(viewYear, viewMonth + by, 1);
-    viewYear = d.getFullYear();
-    viewMonth = d.getMonth();
+  function listParams(which) {
+    const today = new Date();
+    if (which === 'past') {
+      const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+      // include_past lifts the server's own "upcoming" floor; `to` is the
+      // real bound. order=desc puts last week above last year.
+      return { node_slug: slug, include_past: 'true', to: dayEnd(yesterday), order: 'desc', limit: String(PAGE) };
+    }
+    return { node_slug: slug, from: dayStart(today), limit: String(PAGE) };
   }
 
-  function goToThisMonth() {
-    viewYear = today.getFullYear();
-    viewMonth = today.getMonth();
-  }
   let submissions = $state([]);
   let decliningId = $state('');
   let declineNote = $state('');
   let reviewing = $state(false);
 
   $effect(() => {
-    if (slug) loadEvents(range);
+    if (slug) loadEvents(view);
   });
 
   $effect(() => {
     if (slug && canReview) loadSubmissions();
   });
 
-  // Which request is current, so a month someone clicked past cannot land
-  // on top of the one they stopped at.
+  // Which request is current, so a list someone switched away from cannot
+  // land on top of the one they switched to.
   let loadSeq = 0;
 
-  async function loadEvents(bounds = range) {
+  async function loadEvents(which = view) {
     const seq = ++loadSeq;
     loading = true;
     let found = [];
+    let cursor = '';
     try {
-      // Every event in the month, past and future alike: a month is small,
-      // and a venue's busiest one still pages within it.
-      found = await allPages('events', { node_slug: slug, from: bounds.from, to: bounds.to });
+      const data = await api(`events?${new URLSearchParams(listParams(which))}`);
+      found = data?.items || [];
+      cursor = data?.next_cursor || '';
     } catch {
       found = [];
     }
     if (seq !== loadSeq) return;
     events = found;
+    nextCursor = cursor;
     loading = false;
+  }
+
+  async function loadMore() {
+    if (!nextCursor || loadingMore) return;
+    const seq = loadSeq;
+    loadingMore = true;
+    try {
+      const query = new URLSearchParams({ ...listParams(view), after: nextCursor });
+      const data = await api(`events?${query}`);
+      if (seq !== loadSeq) return;
+      events = [...events, ...(data?.items || [])];
+      nextCursor = data?.next_cursor || '';
+    } catch (e) {
+      showToast(e.message || 'Could not load more events', 'error');
+    } finally {
+      loadingMore = false;
+    }
+  }
+
+  // Rows grouped under the day they fall on, read in each event's own zone
+  // as the rows always were. Consecutive rows only: the list is already in
+  // date order, so a day never comes back further down.
+  let days = $derived.by(() => {
+    const out = [];
+    for (const event of events) {
+      const dateLabel = formatDate(event.starts_at, event.timezone);
+      const last = out[out.length - 1];
+      if (last && last.dateLabel === dateLabel) last.events.push(event);
+      else out.push({ dateLabel, nearLabel: relativeDay(event.starts_at, event.timezone), events: [event] });
+    }
+    return out;
+  });
+
+  // "Today" and "Tomorrow" over the date, the way an agenda reads. Compared
+  // as formatted dates in the event's zone, so the word and the date under
+  // it can never name two different days.
+  function relativeDay(iso, tz) {
+    const label = formatDate(iso, tz);
+    const now = new Date();
+    if (label === formatDate(now.toISOString(), tz)) return 'Today';
+    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12);
+    if (label === formatDate(tomorrow.toISOString(), tz)) return 'Tomorrow';
+    return '';
   }
 
   async function loadSubmissions() {
@@ -238,44 +290,23 @@
   let showSubscribe = $state(false);
   let feedAvailable = $derived(node?.visibility === 'public');
 
+  // The calendar-owner and once-a-while acts live behind one menu, so the
+  // toolbar holds only what a visit needs: which list, and the door to
+  // post. Each item opens its panel under the toolbar, as before.
+  let menuEl = $state(null);
+  let hasMenu = $derived(feedAvailable || canBulkUpload || showSourcesLink);
+
 </script>
 
 <div class="events-page">
   <div class="events-header">
-    <span class="lt-muted">
-      <span class="month-nav">
-        <button class="month-step" onclick={() => shiftMonth(-1)} aria-label="Previous month"><CaretLeft size={14} /></button>
-        <span class="month-label">{monthLabel}</span>
-        <button class="month-step" onclick={() => shiftMonth(1)} aria-label="Next month"><CaretRight size={14} /></button>
-        {#if !isThisMonth}
-          <button class="subscribe-toggle" onclick={goToThisMonth}>This month</button>
-        {/if}
-      </span>
-      {#if !loading}
-        <span>{events.length} {events.length === 1 ? 'event' : 'events'}</span>
-      {/if}
-      {#if isUnclaimed}
-        <span class="lt-pill">Community-submitted</span>
-      {/if}
-      {#if feedAvailable}
-        <button class="subscribe-toggle" onclick={() => (showSubscribe = !showSubscribe)}>Subscribe</button>
-      {/if}
-    </span>
+    <SegmentedControl
+      label="Which events"
+      value={view}
+      options={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'past', label: 'Past' }]}
+      onchange={(v) => { view = v; }}
+    />
     <span class="header-buttons">
-      {#if showSourcesLink}
-        <!-- The only door to Event Sources a trusted contributor has: the
-             Settings tab itself is admin-only (workspaceTabs), so this
-             patch has none to click. The route's own gate accepts
-             viewer_trusted, so this just needs to point there. -->
-        <a
-          href="/patches/{slug}/settings/sources"
-          class="lt-btn lt-btn-secondary lt-btn-sm"
-          onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/settings/sources`); }}
-        >Sources</a>
-      {/if}
-      {#if canBulkUpload}
-        <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => (showUpload = !showUpload)}>Upload events</button>
-      {/if}
       {#if postingRight !== 'none'}
         <!-- Always carries ?node=: this is the door to this patch's calendar,
              and dropping the slug lands people on an unscoped form asking
@@ -285,13 +316,48 @@
           class="lt-btn lt-btn-primary lt-btn-sm"
           onclick={(e) => { e.preventDefault(); navigate(`/events/new?node=${slug}`); }}
         >{postingRight === 'direct' ? 'New event' : 'Suggest an event'}</a>
-      {:else if membershipRole === 'follower'}
-        <span class="role-prompt lt-muted">Become a member to create events.</span>
-      {:else}
-        <span class="role-prompt lt-muted">Join this patch to create events.</span>
+      {/if}
+      {#if hasMenu}
+        <span class="overflow-container">
+          <button
+            class="overflow-trigger"
+            aria-label="More event actions"
+            title="More event actions"
+            use:ltMenu={{ list: menuEl, align: 'end' }}
+          >
+            <DotsThree size={20} weight="bold" />
+          </button>
+          <div class="lt-popover lt-menu" bind:this={menuEl}>
+            {#if feedAvailable}
+              <button class="lt-menu-item" onclick={() => { showSubscribe = !showSubscribe; }}>Subscribe</button>
+            {/if}
+            {#if canBulkUpload}
+              <button class="lt-menu-item" onclick={() => { showUpload = !showUpload; }}>Upload events</button>
+            {/if}
+            {#if showSourcesLink}
+              <!-- The only door to Event Sources a trusted contributor has: the
+                   Settings tab itself is admin-only (workspaceTabs), so this
+                   patch has none to click. The route's own gate accepts
+                   viewer_trusted, so this just needs to point there. -->
+              <a
+                href="/patches/{slug}/settings/sources"
+                class="lt-menu-item"
+                onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/settings/sources`); }}
+              >Event sources</a>
+            {/if}
+          </div>
+        </span>
       {/if}
     </span>
   </div>
+
+  <!-- Under the toolbar, not in it: a sentence there pushed the menu onto
+       a row of its own on a phone. -->
+  {#if postingRight === 'none'}
+    <p class="role-prompt lt-muted">
+      {membershipRole === 'follower' ? 'Become a member to create events.' : 'Join this patch to create events.'}
+    </p>
+  {/if}
 
   {#if showUpload && canBulkUpload}
     <div class="upload-panel">
@@ -403,38 +469,67 @@
     </section>
   {/if}
 
+  {#if isUnclaimed}
+    <!-- Said once, above the list, rather than as a pill in the toolbar:
+         it describes where these events came from, not a filter. -->
+    <p class="community-note lt-muted">
+      Community-submitted. The people who run this patch haven't claimed it
+      yet, so its events were added by others.
+    </p>
+  {/if}
+
   {#if loading}
     <p class="lt-muted">Loading events...</p>
   {:else if events.length === 0}
     <div class="lt-empty">
-      <p class="lt-empty-title">No events in {monthLabel}.</p>
-      <p class="lt-muted">Members can create events for meetups, shows, or gatherings.</p>
+      {#if view === 'past'}
+        <p class="lt-empty-title">No past events.</p>
+      {:else}
+        <p class="lt-empty-title">No upcoming events.</p>
+        <p class="lt-muted">
+          <button class="lt-btn-link" onclick={() => { view = 'past'; }}>See past events</button>
+        </p>
+      {/if}
     </div>
   {:else}
-    <ul class="event-list">
-      {#each events as event (event.id)}
-        <li>
-          <a
-            href="/events/{event.id}"
-            class="event-row"
-            onclick={(e) => { e.preventDefault(); navigate(`/events/${event.id}`); }}
-          >
-            <span class="event-date">{formatDate(event.starts_at, event.timezone)}</span>
-            <span class="event-info">
-              <span class="event-title">
-                {event.title}
-                <EventTierChip visibility={event.visibility} />
-                <MadeWithAI value={listAiValue(event)} />
-              </span>
-              <span class="event-detail">
-                {formatTime(event.starts_at, event.timezone)}
-                {#if event.location} &middot; {event.location}{/if}
-              </span>
-            </span>
-          </a>
-        </li>
-      {/each}
-    </ul>
+    {#each days as day (day.dateLabel)}
+      <section class="day">
+        <h3 class="day-heading">
+          {#if day.nearLabel}<span class="day-relative">{day.nearLabel}</span>{/if}
+          <span>{day.dateLabel}</span>
+        </h3>
+        <ul class="event-list">
+          {#each day.events as event (event.id)}
+            <li>
+              <a
+                href="/events/{event.id}"
+                class="event-row"
+                onclick={(e) => { e.preventDefault(); navigate(`/events/${event.id}`); }}
+              >
+                <span class="event-time">{formatTime(event.starts_at, event.timezone)}</span>
+                <span class="event-info">
+                  <span class="event-title">
+                    {event.title}
+                    <EventTierChip visibility={event.visibility} />
+                    <MadeWithAI value={listAiValue(event)} />
+                  </span>
+                  {#if event.location}
+                    <span class="event-detail">{event.location}</span>
+                  {/if}
+                </span>
+              </a>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/each}
+    {#if nextCursor}
+      <div class="show-more">
+        <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={loadMore} disabled={loadingMore}>
+          {loadingMore ? 'Loading…' : 'Show more'}
+        </button>
+      </div>
+    {/if}
   {/if}
 </div>
 
@@ -445,37 +540,6 @@
     align-items: center;
     margin-bottom: 1rem;
     font-size: 0.85rem;
-  }
-
-  .month-nav {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-  }
-
-  .month-label {
-    font-weight: 600;
-    color: var(--color-text);
-    min-width: 8.5rem;
-    text-align: center;
-  }
-
-  .month-step {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    padding: 0;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    color: var(--color-text);
-    cursor: pointer;
-  }
-
-  .month-step:hover {
-    background: var(--color-overlay);
   }
 
   .header-buttons {
@@ -553,20 +617,6 @@
     margin: 0;
   }
 
-  .subscribe-toggle {
-    background: none;
-    border: none;
-    padding: 0;
-    margin-left: 0.5rem;
-    font-size: 0.85rem;
-    color: var(--color-primary);
-    cursor: pointer;
-  }
-
-  .subscribe-toggle:hover {
-    text-decoration: underline;
-  }
-
   .subscribe-panel {
     display: flex;
     flex-direction: column;
@@ -579,7 +629,8 @@
   }
 
   .role-prompt {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
+    margin: -0.5rem 0 1rem;
   }
 
   /* Suggested events queue (docs/adr/026) */
@@ -669,13 +720,44 @@
     text-decoration: none;
   }
 
-  .event-date {
+  .community-note {
+    font-size: 0.8rem;
+    margin: 0 0 1rem;
+  }
+
+  .day + .day {
+    margin-top: 1rem;
+  }
+
+  .day-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0 0 0.25rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .day-relative {
+    color: var(--color-text);
+  }
+
+  .event-time {
     flex-shrink: 0;
     font-size: 0.78rem;
     font-weight: 600;
     color: var(--color-primary);
-    min-width: 5rem;
+    min-width: 4.5rem;
     padding-top: 0.1rem;
+  }
+
+  .show-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 1rem;
   }
 
   .event-info {
@@ -698,23 +780,13 @@
     color: var(--color-text-muted);
   }
 
-  /* The count and its Subscribe stay on one line; the buttons keep their
-     labels on one line and take the next row when the two don't fit,
-     instead of each folding its own label in half. */
+  /* Two things on one row at any width: which list, and the door to post
+     with the menu beside it. The buttons keep their labels on one line and
+     take the next row only when the two cannot share one, instead of each
+     folding its own label in half. */
   .events-header {
     flex-wrap: wrap;
     gap: 0.5rem 0.75rem;
-  }
-
-  .events-header > .lt-muted {
-    display: inline-flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
-  }
-
-  .events-header .subscribe-toggle {
-    margin-left: 0;
   }
 
   .header-buttons {
@@ -725,10 +797,29 @@
     white-space: nowrap;
   }
 
-  @media (pointer: coarse) {
-    .subscribe-toggle {
-      padding-block: 0.6rem;
-      margin-block: -0.6rem;
-    }
+  /* Liquid Textile's menu (ltMenu), as on the patch profile's overflow. */
+  .overflow-container {
+    position: relative;
+    display: inline-flex;
+    --lt-z-menu: 60;
+  }
+
+  .overflow-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--lt-target);
+    min-height: var(--lt-target);
+    padding: 0;
+    color: var(--color-text-muted);
+    background: none;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+
+  .overflow-trigger:hover {
+    color: var(--color-text);
+    background: var(--color-overlay);
   }
 </style>
