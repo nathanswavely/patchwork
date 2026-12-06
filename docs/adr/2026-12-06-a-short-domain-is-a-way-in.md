@@ -57,8 +57,12 @@ short-link arrivals: one page, one set of rules (docs/adr/094). A button
 with no label says the host it goes to.
 
 **5. The order of the list is the order of the buttons, and the editor
-keeps it.** Patch Settings moves a link up or down, edits one in place and
-removes one. Each change is one PATCH of the whole list. A patch has at
+keeps it.** Patch Settings shows the links as the buttons the page draws.
+Tapping one opens its label and address in place, with Remove inside the
+open form. Reordering is a mode of its own, with an up and a down arrow
+beside each button: it is the rare act, and there is no drag and drop to
+build or to make reachable from a keyboard. Each change is one PATCH of
+the whole list. A patch has at
 most 20 links and a label at most 60 characters: it is one screen of
 buttons, not a directory.
 

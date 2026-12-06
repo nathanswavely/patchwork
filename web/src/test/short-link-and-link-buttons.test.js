@@ -126,16 +126,29 @@ describe('the link editor', () => {
     expect(settings).toContain("await api(`nodes/${slug}`, { method: 'PATCH', body: { links: updatedLinks } });");
     expect(settings).toContain("return saveLinks(next, 'Order saved');");
   });
-  it('moves, edits and removes a link, and names the moves for a screen reader', () => {
-    expect(settings).toContain('aria-label="Move {link.label || link.url} up"');
-    expect(settings).toContain('aria-label="Move {link.label || link.url} down"');
+  it('shows each link as the button the page draws, and tapping it opens it', () => {
+    expect(settings).toContain('class="lt-btn lt-btn-secondary link-preview"');
+    expect(settings).toContain('aria-label="Edit {link.label || linkHost(link.url)}"');
     expect(settings).toContain('onclick={() => startEditLink(i)}');
-    expect(settings).toContain('onConfirm={() => removeLink(i)}');
+    expect(settings).toContain('{#if addingLink && editingLink === i}');
+  });
+  it('removes a link from inside its open form, after a confirm', () => {
+    const form = settings.slice(settings.indexOf('{#snippet linkForm()}'), settings.indexOf('{/snippet}'));
+    expect(form).toContain('{#if editingLink >= 0}');
+    expect(form).toContain('onConfirm={() => removeLink(editingLink)}');
+  });
+  it('keeps reordering in its own mode, with moves named for a screen reader', () => {
+    expect(settings).toContain("{reordering ? 'Done' : 'Reorder'}");
+    expect(settings).toContain('{#if links.length > 1 && !addingLink}');
+    expect(settings).toContain('aria-label="Move {link.label || linkHost(link.url)} up"');
+    expect(settings).toContain('aria-label="Move {link.label || linkHost(link.url)} down"');
+    const still = settings.match(/<span class="lt-btn lt-btn-secondary link-preview link-preview-still">/);
+    expect(still).not.toBeNull();
   });
   it("stops at the server's limits", () => {
     expect(MAX_LINKS).toBe(20);
     expect(MAX_LINK_LABEL).toBe(60);
-    expect(settings).toContain('{:else if links.length < MAX_LINKS}');
+    expect(settings).toContain('{:else if !reordering && links.length < MAX_LINKS}');
     expect(settings).toContain('maxlength={MAX_LINK_LABEL}');
   });
   it('offers the link to the patch beside its links', () => {
