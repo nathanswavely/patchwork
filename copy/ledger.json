@@ -34585,7 +34585,7 @@
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 488,
+          "line": 487,
           "kind": "markup",
           "raw": "No upcoming events.",
           "quote": null
@@ -62613,7 +62613,7 @@
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 482,
+          "line": 481,
           "kind": "markup",
           "raw": "Loading events...",
           "quote": null
@@ -66691,7 +66691,7 @@
       "text": "Could not load more events",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -66745,7 +66745,7 @@
       "text": "Which events",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -66763,7 +66763,7 @@
       "text": "More event actions",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -66946,11 +66946,11 @@
       ]
     },
     {
-      "id": "6bc64a2bcdea",
-      "text": "Community-submitted. The people who run this patch haven't claimed it yet, so its events were added by others.",
-      "words": 18,
-      "tier": "prose",
-      "status": "unreviewed",
+      "id": "4b3cf3eb01a2",
+      "text": "Patch unclaimed, so events are community-submitted.",
+      "words": 6,
+      "tier": "helper",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -66958,23 +66958,27 @@
           "file": "web/src/pages/PatchEvents.svelte",
           "line": 476,
           "kind": "markup",
-          "raw": "Community-submitted. The people who run this patch haven't claimed it\n      yet, so its events were added by others.",
+          "raw": "Patch unclaimed, so events are community-submitted.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "Community-submitted. The people who run this patch haven't claimed it yet, so its events were added by others.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "d8ad481e22c9",
       "text": "No past events.",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 486,
+          "line": 485,
           "kind": "markup",
           "raw": "No past events.",
           "quote": null

@@ -473,8 +473,7 @@
     <!-- Said once, above the list, rather than as a pill in the toolbar:
          it describes where these events came from, not a filter. -->
     <p class="community-note lt-muted">
-      Community-submitted. The people who run this patch haven't claimed it
-      yet, so its events were added by others.
+      Patch unclaimed, so events are community-submitted.
     </p>
   {/if}
 
