@@ -27,6 +27,7 @@
   import { formatEventDate, formatEventTime, upcomingFrom, formatDay } from '../lib/datetime.js';
   import MadeWithAI from './MadeWithAI.svelte';
   import { listAiValue } from '../lib/aiUse.js';
+  import { httpHref, linkHost } from '../lib/links.js';
 
   // The glimpse shows three, not the five it used to fetch. A stacked row
   // is taller than the clipped one-liner it replaces, and the section
@@ -249,10 +250,14 @@
     return (e) => { e.preventDefault(); navigate(path); };
   }
 
-  function extractDomain(url) {
-    try { return new URL(url).hostname.replace(/^www\./, ''); }
-    catch { return url; }
-  }
+  // Website first, then the list. An address that may not be an href
+  // (lib/links.js) is left out, never drawn as a dead button.
+  let patchLinks = $derived(
+    [
+      node?.website ? { href: httpHref(node.website), text: linkHost(node.website) } : null,
+      ...(node?.links ?? []).map((l) => ({ href: httpHref(l.url), text: l.label || linkHost(l.url) })),
+    ].filter((l) => l && l.href),
+  );
 
   // What the pill calls a proposal's outcome, read off `state` before
   // `status` the way the proposals list does.
@@ -299,17 +304,22 @@
           <p class="image-ai"><MadeWithAI value={node.image_ai} image /></p>
         {/if}
       {/if}
-      {#if node.website}
-        <a href={node.website} class="about-link" target="_blank" rel="noopener">{extractDomain(node.website)}</a>
-      {/if}
-      {#if node.links && node.links.length > 0}
-        <div class="link-list">
-          {#each node.links as link}
-            <a href={link.url} class="about-link" target="_blank" rel="noopener">
-              {link.label || extractDomain(link.url)}
-            </a>
+      <!-- The patch's links, as buttons: the website first, then the list
+           in the order its admins keep it
+           (docs/adr/2026-12-06-a-short-domain-is-a-way-in.md). They were
+           small text links, which is a fine way to list references and a
+           poor way to answer a visitor off a bio link, who came to press
+           one. A button with no label says where it goes. -->
+      {#if patchLinks.length > 0}
+        <ul class="link-list">
+          {#each patchLinks as link}
+            <li>
+              <a href={link.href} class="lt-btn lt-btn-secondary link-button" target="_blank" rel="noopener noreferrer">
+                {link.text}
+              </a>
+            </li>
           {/each}
-        </div>
+        </ul>
       {/if}
       {#if node.address}
         <p class="about-address lt-muted">{node.address}</p>
@@ -682,22 +692,25 @@
     margin-bottom: 0.75rem;
   }
 
-  .about-link {
-    display: block;
-    font-size: 0.88rem;
-    color: var(--color-primary);
-    text-decoration: none;
-    padding: 0.2rem 0;
-  }
-
-  .about-link:hover {
-    text-decoration: underline;
-  }
-
   .link-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.1rem;
+    gap: 0.5rem;
+  }
+
+  /* Full width, the same size whatever the label says. Liquid Textile
+     already gives a button a thumb's height on a touch screen. A long
+     label wraps inside its button. */
+  .link-button {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .about-address {

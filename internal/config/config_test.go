@@ -254,3 +254,27 @@ server:
 		t.Errorf("Server.ProbeHost() = %q, want loopback for a wildcard bind", got)
 	}
 }
+
+// instance.short_domain is printed into short links and QR codes
+// (docs/adr/2026-12-06-a-short-domain-is-a-way-in.md), so it is a bare
+// hostname or the server does not start.
+func TestShortDomain(t *testing.T) {
+	load := func(short string) (*Config, error) {
+		return Load(writeConfig(t, "instance:\n  name: Test\n  domain: quilt.example\n  short_domain: \""+short+"\"\n"))
+	}
+	cfg, err := load(" Short.Example ")
+	if err != nil {
+		t.Fatalf("a hostname should load: %v", err)
+	}
+	if cfg.Instance.ShortDomain != "short.example" {
+		t.Errorf("normalized short domain: %q", cfg.Instance.ShortDomain)
+	}
+	if cfg, err := load(""); err != nil || cfg.Instance.ShortDomain != "" {
+		t.Errorf("unset should load empty: %v", err)
+	}
+	for _, bad := range []string{"https://short.example", "short.example/x", "short", "short.example:8443", "quilt.example", "QUILT.example", "sh ort.example"} {
+		if _, err := load(bad); err == nil {
+			t.Errorf("%q should be refused", bad)
+		}
+	}
+}
