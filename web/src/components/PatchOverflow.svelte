@@ -120,7 +120,7 @@
 
   <Modal open={shareOpen} label="Share {node?.name || 'this patch'}" onClose={() => { shareOpen = false; }}>
     {#snippet children()}
-      <h2 class="subscribe-title">Share {node?.name || 'this patch'}</h2>
+      <h2 class="subscribe-title share-title">Share {node?.name || 'this patch'}</h2>
       <ShareLink {slug} patchName={node?.name || ''} />
     {/snippet}
   </Modal>
@@ -160,6 +160,12 @@
   .overflow-trigger:hover {
     color: var(--color-text);
     background: var(--color-overlay);
+  }
+
+  /* Left, like the sheet under it: the header this menu sits in centres
+     its text and a modal declared here inherits that. */
+  .share-title {
+    text-align: left;
   }
 
   .subscribe-title {

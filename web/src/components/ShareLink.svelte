@@ -73,16 +73,27 @@
 </script>
 
 <div class="share-link">
-  <p class="share-url">{link.text}</p>
-  <div class="share-actions">
-    <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" onclick={copy}>Copy link</button>
-    {#if canShare}
-      <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={share}>Share</button>
-    {/if}
-    {#if !showQr}
-      <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { showQr = true; }}>QR code</button>
-    {/if}
+  <div class="share-row">
+    <input
+      class="lt-field share-url"
+      type="text"
+      readonly
+      value={link.text}
+      aria-label="Link to {patchName || 'this patch'}"
+      onfocus={(e) => e.currentTarget.select()}
+    />
+    <button type="button" class="lt-btn lt-btn-primary" onclick={copy}>Copy</button>
   </div>
+  {#if canShare || !showQr}
+    <div class="share-actions">
+      {#if canShare}
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={share}>Share</button>
+      {/if}
+      {#if !showQr}
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { showQr = true; }}>QR code</button>
+      {/if}
+    </div>
+  {/if}
 
   {#if showQr}
     <div class="share-qr">
@@ -110,29 +121,49 @@
 </div>
 
 <style>
+  /* Its own alignment: the patch header centres its text, and a modal
+     declared inside it inherits that. */
+  .share-link {
+    text-align: left;
+  }
+
+  .share-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: stretch;
+  }
+
   .share-url {
-    margin: 0 0 0.6rem;
+    flex: 1;
     font-weight: 600;
-    overflow-wrap: anywhere;
-    user-select: all;
+    text-overflow: ellipsis;
   }
 
   .share-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+    margin-top: 0.6rem;
   }
 
+  /* The code sits centred on its own card, the download under it. */
   .share-qr {
     margin-top: 1rem;
+    padding: 1rem;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 0.6rem;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .share-qr p {
+    margin: 0;
   }
 
   .qr {
-    width: min(100%, 14rem);
+    width: min(100%, 13rem);
     height: auto;
     border-radius: 4px;
   }

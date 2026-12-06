@@ -30880,14 +30880,14 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 921,
+          "line": 922,
           "kind": "markup",
           "raw": "Cancel",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 971,
+          "line": 972,
           "kind": "markup",
           "raw": "Cancel",
           "quote": null
@@ -34842,7 +34842,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 948,
+          "line": 949,
           "kind": "markup",
           "raw": "Tags",
           "quote": null
@@ -37497,19 +37497,40 @@
       ]
     },
     {
-      "id": "dbf362d4f210",
-      "text": "Copy link",
-      "words": 2,
+      "id": "e21f935f11d7",
+      "text": "Copy",
+      "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
       "occurrences": [
         {
           "file": "web/src/components/ShareLink.svelte",
-          "line": 78,
+          "line": 85,
           "kind": "markup",
-          "raw": "Copy link",
+          "raw": "Copy",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/AccountSettings.svelte",
+          "line": 732,
+          "kind": "markup",
+          "raw": "Copy",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/AdminAttestation.svelte",
+          "line": 119,
+          "kind": "markup",
+          "raw": "Copy",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 382,
+          "kind": "markup",
+          "raw": "Copy",
           "quote": null
         }
       ]
@@ -37525,7 +37546,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShareLink.svelte",
-          "line": 80,
+          "line": 90,
           "kind": "markup",
           "raw": "Share",
           "quote": null
@@ -37550,7 +37571,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShareLink.svelte",
-          "line": 102,
+          "line": 113,
           "kind": "markup",
           "raw": "Download QR code",
           "quote": null
@@ -37568,7 +37589,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShareLink.svelte",
-          "line": 104,
+          "line": 115,
           "kind": "markup",
           "raw": "Couldn't draw the QR code.",
           "quote": null
@@ -37586,7 +37607,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShareLink.svelte",
-          "line": 106,
+          "line": 117,
           "kind": "markup",
           "raw": "Drawing the QR code...",
           "quote": null
@@ -39373,7 +39394,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 883,
+          "line": 885,
           "kind": "attr:label",
           "raw": "Remove",
           "quote": "\""
@@ -49391,7 +49412,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 927,
+          "line": 928,
           "kind": "markup",
           "raw": "Add link",
           "quote": null
@@ -49987,38 +50008,6 @@
           "line": 726,
           "kind": "markup",
           "raw": "A calendar feed of every event on your My Quilt, for your calendar\n        app. The address is a secret. Anyone who has it can read your feed.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "e21f935f11d7",
-      "text": "Copy",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AccountSettings.svelte",
-          "line": 732,
-          "kind": "markup",
-          "raw": "Copy",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminAttestation.svelte",
-          "line": 119,
-          "kind": "markup",
-          "raw": "Copy",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 382,
-          "kind": "markup",
-          "raw": "Copy",
           "quote": null
         }
       ]
@@ -61951,7 +61940,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 904,
+          "line": 905,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
@@ -67772,7 +67761,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 899,
+          "line": 900,
           "kind": "markup",
           "raw": "Address",
           "quote": null
@@ -67930,7 +67919,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 954,
+          "line": 955,
           "kind": "markup",
           "raw": "Missing a word? Suggest it, and an admin decides whether it joins the\n        quilt's tags.",
           "quote": null
@@ -70441,7 +70430,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 864,
+          "line": 858,
           "kind": "attr:title",
           "raw": "Move up",
           "quote": "\""
@@ -70459,7 +70448,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 872,
+          "line": 866,
           "kind": "attr:title",
           "raw": "Move down",
           "quote": "\""
@@ -70477,7 +70466,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 894,
+          "line": 895,
           "kind": "markup",
           "raw": "No links added.",
           "quote": null
@@ -70495,7 +70484,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 907,
+          "line": 908,
           "kind": "markup",
           "raw": "What the button says",
           "quote": null
@@ -70513,7 +70502,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 912,
+          "line": 913,
           "kind": "attr:placeholder",
           "raw": "Tickets, Instagram, Merch...",
           "quote": "\""
@@ -70531,7 +70520,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 930,
+          "line": 931,
           "kind": "markup",
           "raw": "That is the most links a patch can have. Remove one to add another.",
           "quote": null
@@ -70549,7 +70538,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 937,
+          "line": 938,
           "kind": "markup",
           "raw": "Link to this patch",
           "quote": null
@@ -70567,7 +70556,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 940,
+          "line": 941,
           "kind": "markup",
           "raw": "One link for a bio or a flyer. It opens your patch's page, with the buttons above and your upcoming events.",
           "quote": null
@@ -70585,7 +70574,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 951,
+          "line": 952,
           "kind": "markup",
           "raw": "Tags help people find this patch, and the quilt places patches with\n      shared tags near each other. The first tag decides the default motif.",
           "quote": null
@@ -70603,7 +70592,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 983,
+          "line": 984,
           "kind": "markup",
           "raw": "Visibility",
           "quote": null
@@ -70621,7 +70610,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 986,
+          "line": 987,
           "kind": "markup",
           "raw": "Patch specific configuration. Events, members, and documents carry their own visibility.",
           "quote": null
@@ -70643,7 +70632,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1007,
+          "line": 1008,
           "kind": "markup",
           "raw": "Either way, anyone holding a direct link can open this patch's page. Private\n      keeps it from being found, not from being visited.",
           "quote": null
@@ -70661,7 +70650,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1018,
+          "line": 1019,
           "kind": "markup",
           "raw": "Membership policy",
           "quote": null
@@ -70679,7 +70668,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1030,
+          "line": 1031,
           "kind": "markup",
           "raw": "This is part of the patch's rules. Changing it applies immediately or\n        goes to a vote, depending on the patch's decision method.",
           "quote": null
@@ -70697,7 +70686,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1035,
+          "line": 1036,
           "kind": "markup",
           "raw": "Changed in Governance, by an admin of this patch.",
           "quote": null
@@ -70715,7 +70704,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1043,
+          "line": 1044,
           "kind": "markup",
           "raw": "Event suggestions",
           "quote": null
@@ -70733,7 +70722,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1052,
+          "line": 1053,
           "kind": "markup",
           "raw": "Let non-members suggest events to this patch",
           "quote": null
@@ -70751,7 +70740,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1055,
+          "line": 1056,
           "kind": "markup",
           "raw": "Suggestions wait in your events queue until an admin approves them.",
           "quote": null
@@ -70769,7 +70758,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1062,
+          "line": 1063,
           "kind": "markup",
           "raw": "Who added this patch",
           "quote": null
@@ -70787,7 +70776,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1065,
+          "line": 1066,
           "kind": "markup",
           "raw": "{addedBy.display_name || addedBy.username} added this patch to the quilt before it was claimed.",
           "quote": null
@@ -70805,7 +70794,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1074,
+          "line": 1075,
           "kind": "markup",
           "raw": "Hide this patch from their profile",
           "quote": null
@@ -70823,7 +70812,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1083,
+          "line": 1084,
           "kind": "markup",
           "raw": "We have moved",
           "quote": null
@@ -70841,7 +70830,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1086,
+          "line": 1087,
           "kind": "markup",
           "raw": "Point this patch at its new home. The page here keeps working and stays\n      readable, with a banner saying where the patch went. New joins, new\n      follows and event suggestions from outside are turned away and sent to\n      the new address. Members and admins keep everything they had. Clear the\n      field to undo it.",
           "quote": null
@@ -70859,7 +70848,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1097,
+          "line": 1098,
           "kind": "attr:placeholder",
           "raw": "https://their-quilt.example.com/patches/gallery-row",
           "quote": "\""

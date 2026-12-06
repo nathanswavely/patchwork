@@ -850,6 +850,24 @@
       <ul class="links-list">
         {#each links as link, i}
           <li class="links-item">
+            <div class="links-move">
+              <button
+                type="button"
+                class="links-move-btn"
+                aria-label="Move {link.label || link.url} up"
+                title="Move up"
+                disabled={savingLinks || i === 0}
+                onclick={() => moveLink(i, -1)}
+              ><ArrowUp size={16} /></button>
+              <button
+                type="button"
+                class="links-move-btn"
+                aria-label="Move {link.label || link.url} down"
+                title="Move down"
+                disabled={savingLinks || i === links.length - 1}
+                onclick={() => moveLink(i, 1)}
+              ><ArrowDown size={16} /></button>
+            </div>
             <div class="links-item-info">
               <a href={link.url} target="_blank" rel="noopener noreferrer">{link.label || link.url}</a>
               {#if link.label}
@@ -859,30 +877,13 @@
             <div class="links-item-actions">
               <button
                 type="button"
-                class="lt-btn lt-btn-ghost lt-btn-sm"
-                aria-label="Move {link.label || link.url} up"
-                title="Move up"
-                disabled={savingLinks || i === 0}
-                onclick={() => moveLink(i, -1)}
-              ><ArrowUp size={16} /></button>
-              <button
-                type="button"
-                class="lt-btn lt-btn-ghost lt-btn-sm"
-                aria-label="Move {link.label || link.url} down"
-                title="Move down"
-                disabled={savingLinks || i === links.length - 1}
-                onclick={() => moveLink(i, 1)}
-              ><ArrowDown size={16} /></button>
-              <button
-                type="button"
-                class="lt-btn lt-btn-ghost lt-btn-sm"
+                class="lt-btn lt-btn-secondary lt-btn-sm"
                 disabled={savingLinks}
                 onclick={() => startEditLink(i)}
               >Edit</button>
               <ConfirmAction
                 label="Remove"
                 confirmLabel="Remove"
-                variant="danger"
                 disabled={savingLinks}
                 onConfirm={() => removeLink(i)}
               />
@@ -1205,14 +1206,72 @@
     margin: 0;
   }
 
+  /* A link's row: the reorder pair, what the link is, then its acts.
+     On a phone the acts drop under the text, where there is room for
+     both. */
   .links-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  @media (max-width: 520px) {
+    .links-item {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .links-move {
+      grid-row: span 2;
+    }
+
+    .links-item-actions {
+      grid-column: 2;
+    }
+  }
+
+  .links-move {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .links-move-btn {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.5rem;
-    padding: 0.4rem 0;
-    border-bottom: 1px solid var(--color-border);
+    justify-content: center;
+    width: 2.25rem;
+    height: 1.9rem;
+    padding: 0;
+    color: var(--color-text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  @media (pointer: coarse) {
+    .links-move-btn {
+      width: 2.75rem;
+      height: 2.4rem;
+    }
+  }
+
+  .links-move-btn + .links-move-btn {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .links-move-btn:hover:not(:disabled) {
+    color: var(--color-text);
+    background: var(--color-overlay);
+  }
+
+  .links-move-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
   }
 
   .links-item:last-child {
@@ -1227,8 +1286,7 @@
   .links-item-actions {
     display: flex;
     align-items: center;
-    gap: 0.15rem;
-    flex-shrink: 0;
+    gap: 0.4rem;
   }
 
   .links-item-info {
