@@ -6745,7 +6745,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2040,
+          "line": 2055,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6794,7 +6794,7 @@
         },
         {
           "file": "internal/handler/revisions.go",
-          "line": 114,
+          "line": 124,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7791,7 +7791,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2088,
+          "line": 2075,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -8370,7 +8370,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2020,
+          "line": 2039,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -9596,28 +9596,28 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2012,
+          "line": 2031,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2137,
+          "line": 2125,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/revisions.go",
-          "line": 25,
+          "line": 26,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/revisions.go",
-          "line": 93,
+          "line": 95,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
@@ -13772,6 +13772,13 @@
         {
           "file": "internal/handler/proposals.go",
           "line": 333,
+          "kind": "go-error-body",
+          "raw": "title is required",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/revisions.go",
+          "line": 137,
           "kind": "go-error-body",
           "raw": "title is required",
           "quote": null
@@ -19281,7 +19288,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2167,
+          "line": 2155,
           "kind": "go-error-body",
           "raw": "an election is closed by the electorate, not by an admin (docs/adr/051)",
           "quote": null
@@ -19713,7 +19720,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2045,
+          "line": 2062,
           "kind": "go-error-body",
           "raw": "state is not settable: proposals open for voting when they are created (docs/adr/048)",
           "quote": null
@@ -19721,19 +19728,37 @@
       ]
     },
     {
-      "id": "dd27fa045371",
-      "text": "invalid status transition",
-      "words": 3,
-      "tier": "label",
+      "id": "512f7fa5105a",
+      "text": "status is not settable: a proposal is settled by its vote or by the maintainer's decision, and withdrawn with DELETE",
+      "words": 20,
+      "tier": "prose",
       "status": "ai-fine",
       "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "note": null,
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2058,
+          "line": 2066,
           "kind": "go-error-body",
-          "raw": "invalid status transition",
+          "raw": "status is not settable: a proposal is settled by its vote or by the maintainer's decision, and withdrawn with DELETE",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "2655ce0c6492",
+      "text": "title and body are not settable here: revise an open proposal with POST /api/v1/proposals/{id}/revisions",
+      "words": 14,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/proposals.go",
+          "line": 2070,
+          "kind": "go-error-body",
+          "raw": "title and body are not settable here: revise an open proposal with POST /api/v1/proposals/{id}/revisions",
           "quote": null
         }
       ]
@@ -19749,14 +19774,14 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2100,
+          "line": 2088,
           "kind": "go-error-body",
           "raw": "failed to update proposal",
           "quote": null
         },
         {
           "file": "internal/handler/revisions.go",
-          "line": 171,
+          "line": 192,
           "kind": "go-error-body",
           "raw": "failed to update proposal",
           "quote": null
@@ -19774,7 +19799,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2146,
+          "line": 2134,
           "kind": "go-error-body",
           "raw": "only this patch's admins can make proposals official",
           "quote": null
@@ -19792,7 +19817,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2172,
+          "line": 2160,
           "kind": "go-error-body",
           "raw": "this patch decides proposals by vote; wait for the window to close",
           "quote": null
@@ -19810,7 +19835,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2175,
+          "line": 2163,
           "kind": "go-error-body",
           "raw": "proposal cannot be applied in its current state",
           "quote": null
@@ -20457,7 +20482,7 @@
       "occurrences": [
         {
           "file": "internal/handler/revisions.go",
-          "line": 39,
+          "line": 40,
           "kind": "go-error-body",
           "raw": "failed to list revisions",
           "quote": null
@@ -20475,7 +20500,7 @@
       "occurrences": [
         {
           "file": "internal/handler/revisions.go",
-          "line": 98,
+          "line": 100,
           "kind": "go-error-body",
           "raw": "only the author can create revisions",
           "quote": null
@@ -20493,9 +20518,27 @@
       "occurrences": [
         {
           "file": "internal/handler/revisions.go",
-          "line": 103,
+          "line": 105,
           "kind": "go-error-body",
           "raw": "can only revise open proposals",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f568816cc343",
+      "text": "an election cannot be revised: the calendar opens it (docs/adr/051)",
+      "words": 10,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/revisions.go",
+          "line": 113,
+          "kind": "go-error-body",
+          "raw": "an election cannot be revised: the calendar opens it (docs/adr/051)",
           "quote": null
         }
       ]
@@ -20511,7 +20554,7 @@
       "occurrences": [
         {
           "file": "internal/handler/revisions.go",
-          "line": 118,
+          "line": 129,
           "kind": "go-error-body",
           "raw": "change_note is required",
           "quote": null
@@ -20529,7 +20572,7 @@
       "occurrences": [
         {
           "file": "internal/handler/revisions.go",
-          "line": 143,
+          "line": 164,
           "kind": "go-error-body",
           "raw": "failed to create revision",
           "quote": null
@@ -25113,6 +25156,14 @@
           "at": "method"
         },
         {
+          "file": "web/src/components/ReviseProposal.svelte",
+          "line": 48,
+          "kind": "js-string",
+          "raw": "POST",
+          "quote": "'",
+          "at": "method"
+        },
+        {
           "file": "web/src/components/StickyVoteBar.svelte",
           "line": 29,
           "kind": "js-string",
@@ -26835,6 +26886,13 @@
         {
           "file": "web/src/components/InlineEdit.svelte",
           "line": 25,
+          "kind": "js-string",
+          "raw": "Failed to save",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/components/ReviseProposal.svelte",
+          "line": 52,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
@@ -30845,6 +30903,13 @@
           "quote": null
         },
         {
+          "file": "web/src/components/ReviseProposal.svelte",
+          "line": 86,
+          "kind": "markup",
+          "raw": "Cancel",
+          "quote": null
+        },
+        {
           "file": "web/src/components/StepUpPrompt.svelte",
           "line": 228,
           "kind": "markup",
@@ -32483,7 +32548,7 @@
         },
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 135,
+          "line": 148,
           "kind": "js-string",
           "raw": "Overview",
           "quote": "'",
@@ -37068,6 +37133,252 @@
       ]
     },
     {
+      "id": "7233f7bc6e14",
+      "text": "A proposal needs a title.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ReviseProposal.svelte",
+          "line": 34,
+          "kind": "js-string",
+          "raw": "A proposal needs a title.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "044cce59a838",
+      "text": "Nothing has changed.",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ReviseProposal.svelte",
+          "line": 38,
+          "kind": "js-string",
+          "raw": "Nothing has changed.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "23bc1cbb508a",
+      "text": "Say what changed.",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ReviseProposal.svelte",
+          "line": 42,
+          "kind": "js-string",
+          "raw": "Say what changed.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "ea4ed3b17185",
+      "text": "Proposal updated",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ReviseProposal.svelte",
+          "line": 49,
+          "kind": "js-string",
+          "raw": "Proposal updated",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "7e8cd2056da7",
+      "text": "Title",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/ReviseProposal.svelte",
+          "line": 61,
+          "kind": "markup",
+          "raw": "Title",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 870,
+          "kind": "markup",
+          "raw": "Title",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/GovernanceEdit.svelte",
+          "line": 140,
+          "kind": "markup",
+          "raw": "Title",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/NoticeDetail.svelte",
+          "line": 177,
+          "kind": "markup",
+          "raw": "Title",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchEvents.svelte",
+          "line": 316,
+          "kind": "markup",
+          "raw": "Title",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchNoticeboard.svelte",
+          "line": 117,
+          "kind": "markup",
+          "raw": "Title",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 347,
+          "kind": "markup",
+          "raw": "Title",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "526e0087cc3f",
+      "text": "Description",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/ReviseProposal.svelte",
+          "line": 66,
+          "kind": "markup",
+          "raw": "Description",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 385,
+          "kind": "markup",
+          "raw": "Description",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 875,
+          "kind": "markup",
+          "raw": "Description",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchForm.svelte",
+          "line": 637,
+          "kind": "markup",
+          "raw": "Description",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchSettingsInfo.svelte",
+          "line": 558,
+          "kind": "attr:label",
+          "raw": "Description",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 353,
+          "kind": "markup",
+          "raw": "Description",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/SubmitPatch.svelte",
+          "line": 121,
+          "kind": "markup",
+          "raw": "Description",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1bcbf1dcad4f",
+      "text": "What changed",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ReviseProposal.svelte",
+          "line": 71,
+          "kind": "markup",
+          "raw": "What changed",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "29f66b869caa",
+      "text": "Shown in this proposal's history.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ReviseProposal.svelte",
+          "line": 74,
+          "kind": "markup",
+          "raw": "Shown in this proposal's history.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "be5219c5724a",
+      "text": "{' '}Votes already cast stay as they are.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ReviseProposal.svelte",
+          "line": 74,
+          "kind": "markup",
+          "raw": "{' '}Votes already cast stay as they are.",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "92630fc72813",
       "text": "Revision History",
       "words": 2,
@@ -41400,7 +41711,7 @@
         },
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 135,
+          "line": 148,
           "kind": "js-string",
           "raw": "overview",
           "quote": "'",
@@ -55074,59 +55385,6 @@
       ]
     },
     {
-      "id": "526e0087cc3f",
-      "text": "Description",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 385,
-          "kind": "markup",
-          "raw": "Description",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/EventForm.svelte",
-          "line": 875,
-          "kind": "markup",
-          "raw": "Description",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchForm.svelte",
-          "line": 637,
-          "kind": "markup",
-          "raw": "Description",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 558,
-          "kind": "attr:label",
-          "raw": "Description",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/pages/ProposalForm.svelte",
-          "line": 353,
-          "kind": "markup",
-          "raw": "Description",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 121,
-          "kind": "markup",
-          "raw": "Description",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "9beb78c72cfa",
       "text": "Set here in the admin panel. Overrides the description in patchwork.yaml.",
       "words": 11,
@@ -61549,59 +61807,6 @@
       ]
     },
     {
-      "id": "7e8cd2056da7",
-      "text": "Title",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/EventForm.svelte",
-          "line": 870,
-          "kind": "markup",
-          "raw": "Title",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/GovernanceEdit.svelte",
-          "line": 140,
-          "kind": "markup",
-          "raw": "Title",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 177,
-          "kind": "markup",
-          "raw": "Title",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchEvents.svelte",
-          "line": 316,
-          "kind": "markup",
-          "raw": "Title",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 117,
-          "kind": "markup",
-          "raw": "Title",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/ProposalForm.svelte",
-          "line": 347,
-          "kind": "markup",
-          "raw": "Title",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "6f6e094fe2b3",
       "text": "Hosting Patch",
       "words": 2,
@@ -64122,7 +64327,7 @@
         },
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 138,
+          "line": 151,
           "kind": "js-string",
           "raw": "History",
           "quote": "'",
@@ -73552,7 +73757,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 69,
+          "line": 70,
           "kind": "js-string",
           "raw": "Governance Rules",
           "quote": "'"
@@ -73584,7 +73789,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 136,
+          "line": 149,
           "kind": "js-string",
           "raw": "changes",
           "quote": "'",
@@ -73603,7 +73808,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 136,
+          "line": 149,
           "kind": "js-string",
           "raw": "Changes",
           "quote": "'",
@@ -73629,7 +73834,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 137,
+          "line": 150,
           "kind": "js-string",
           "raw": "discussion",
           "quote": "'",
@@ -73648,7 +73853,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 137,
+          "line": 150,
           "kind": "js-string",
           "raw": "Discussion",
           "quote": "'",
@@ -73667,7 +73872,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 138,
+          "line": 151,
           "kind": "js-string",
           "raw": "history",
           "quote": "'",
@@ -73686,7 +73891,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 165,
+          "line": 179,
           "kind": "js-string",
           "raw": "Failed to load proposal",
           "quote": "'"
@@ -73704,7 +73909,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 293,
+          "line": 317,
           "kind": "markup",
           "raw": "Opened by this patch&rsquo;s election calendar",
           "quote": null
@@ -73722,7 +73927,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 329,
+          "line": 356,
           "kind": "markup",
           "raw": "If this passes, {proposal.target_user_name} is banned from this patch{proposal.removal.ban_days ? ` for ${proposal.removal.ban_days} day${proposal.removal.ban_days === 1 ? '' : 's'}` : ''}, and can't join, follow or ask to join until the ban ends.",
           "quote": null
@@ -73740,7 +73945,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 331,
+          "line": 358,
           "kind": "markup",
           "raw": "If this passes, {proposal.target_user_name} is removed from this patch, and can come back the way anyone joins it.",
           "quote": null
@@ -73758,7 +73963,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 333,
+          "line": 360,
           "kind": "markup",
           "raw": "They don't vote on it.",
           "quote": null
@@ -73776,7 +73981,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 335,
+          "line": 362,
           "kind": "markup",
           "raw": "An admin banned them while the vote runs. If it doesn't pass, they are back as they were.",
           "quote": null
@@ -73794,7 +73999,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 341,
+          "line": 368,
           "kind": "markup",
           "raw": "{proposal.target_user_name} is standing for admin.",
           "quote": null
@@ -73812,7 +74017,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 343,
+          "line": 370,
           "kind": "markup",
           "raw": "{proposal.author_name || 'An admin'} nominated {proposal.target_user_name} for admin.",
           "quote": null
@@ -73830,7 +74035,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 345,
+          "line": 372,
           "kind": "markup",
           "raw": "If this passes, they become an admin.",
           "quote": null
@@ -73848,7 +74053,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 351,
+          "line": 378,
           "kind": "markup",
           "raw": "Why this change",
           "quote": null
@@ -73866,7 +74071,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 366,
+          "line": 393,
           "kind": "markup",
           "raw": "This document was adopted at a meeting{proposal.ground_moved_at ? ` on ${formatDay(proposal.ground_moved_at)}` : ''},\n              after this was drafted. The changes below compare against the older text.",
           "quote": null
@@ -73884,7 +74089,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 376,
+          "line": 403,
           "kind": "markup",
           "raw": "This {isDirectChange ? 'change' : 'proposal'} modifies",
           "quote": null
@@ -73902,7 +74107,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 387,
+          "line": 414,
           "kind": "markup",
           "raw": "This proposal modifies a members-only document. The text of the\n                change is visible to members.",
           "quote": null
@@ -73920,7 +74125,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 440,
+          "line": 467,
           "kind": "markup",
           "raw": "The text from before this proposal is not in this patch's history, so its changes cannot be shown.",
           "quote": null
@@ -87087,6 +87292,24 @@
       "authorship": {
         "kind": "edited"
       }
+    },
+    {
+      "id": "dd27fa045371",
+      "text": "invalid status transition",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "internal/handler/proposals.go",
+          "line": 2058,
+          "kind": "go-error-body",
+          "raw": "invalid status transition",
+          "quote": null
+        }
+      ]
     }
   ],
   "baseline": [
