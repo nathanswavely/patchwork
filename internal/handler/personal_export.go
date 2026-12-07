@@ -133,7 +133,7 @@ func personalExportSections() []personalExportSection {
 		{
 			// A vote is the plainest thing a person owns here.
 			Key: "votes", Args: 1,
-			Query: `SELECT v.id, v.proposal_id, p.title AS proposal_title, v.value, v.created_at
+			Query: `SELECT v.id, v.proposal_id, p.title AS proposal_title, v.value, v.created_at, v.comment_id
 				FROM votes v JOIN proposals p ON p.id = v.proposal_id
 				WHERE v.user_id = ? ORDER BY v.created_at`,
 		},

@@ -525,6 +525,9 @@ func OpenElectionVoting(db *database.DB, proposalID string) bool {
 
 	var gcJSON string
 	db.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&gcJSON)
+	// An election's ballots are not `votes` and owe nobody a reason; a stray
+	// stamp in the patch's config must not ride into its terms.
+	gcJSON = clearRejectReason(gcJSON)
 	ends := clock.Format(time.Now().Add(time.Duration(duration) * time.Hour))
 	db.Exec(`UPDATE proposals SET voting_ends_at = ?, voting_terms = ?,
 	         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`, ends, gcJSON, proposalID)

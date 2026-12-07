@@ -151,6 +151,8 @@
   // The server's count until the thread has loaded, then the thread's own,
   // so posting a comment moves the badge without reloading the proposal.
   let threadCount = $state(null);
+  // The comment the discussion scrolls to when it opens from a "Reason" link.
+  let focusCommentId = $state(null);
 
   let tabs = $derived.by(() => {
     const t = [{ id: 'overview', label: 'Overview' }];
@@ -246,6 +248,9 @@
   async function refreshAfterVote() {
     try {
       proposal = await api(`proposals/${proposalId}`);
+      // The server's comment count again: a reject's reason is a new comment
+      // the thread has not loaded.
+      threadCount = null;
     } catch {
       /* keep what we have */
     }
@@ -457,6 +462,9 @@
               couldHaveVoted={proposal.could_have_voted === true}
               closesOnTurnout={proposal.closes_on_turnout === true}
               closingBallots={proposal.closing_ballots || []}
+              rejectNeedsReason={proposal.reject_needs_reason === true}
+              myReasonCommentId={proposal.my_reason_comment_id || null}
+              onShowReason={(id) => { focusCommentId = id; activeTab = 'discussion'; }}
               votingEndsAt={proposal.voting_ends_at}
               showTimeLeft={false}
               state={effectiveState}
@@ -506,7 +514,7 @@
 
       {:else if activeTab === 'discussion'}
         <section class="proposal-section">
-          <CommentThread proposalId={proposal.id} isMember={hasStanding} isAdmin={!!patchIsAdmin} oncount={(n) => (threadCount = n)} />
+          <CommentThread proposalId={proposal.id} isMember={hasStanding} isAdmin={!!patchIsAdmin} focusId={focusCommentId} oncount={(n) => (threadCount = n)} />
         </section>
 
       {:else if activeTab === 'history'}
@@ -531,8 +539,10 @@
      an election never counts (docs/adr/051).
      Nor where this viewer's ballot would close the vote: the bar shows only
      once the panel has scrolled away, and the panel is where the warning is
-     (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md). -->
-{#if proposal && !isElection && isVoting && canVote && activeTab === 'overview' && !(proposal.closing_ballots?.length > 0)}
+     (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md).
+     Nor where a reject must say why: the bar posts a bare value, and the
+     reason is a form only the panel has (docs/adr/2026-12-06-a-reject-under-consensus-says-why.md). -->
+{#if proposal && !isElection && isVoting && canVote && activeTab === 'overview' && !(proposal.closing_ballots?.length > 0) && !proposal.reject_needs_reason}
   <StickyVoteBar
     proposalId={proposal.id}
     approveCount={proposal.approve_count || 0}

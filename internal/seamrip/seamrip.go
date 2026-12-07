@@ -44,6 +44,11 @@ type Column struct {
 	Name    string
 	Remap   bool
 	Default any
+	// Soft marks a nullable reference that is not worth losing the row over:
+	// if the row only fails to insert because of it, the importer retries
+	// with the column NULL. A reject's reason comment is one: the vote
+	// counts, and dropping it could flip a consensus outcome on the fork.
+	Soft bool
 }
 
 // Table binds an export file to the query that fills it and the insert that
@@ -636,13 +641,6 @@ func Tables() []Table {
 				c("display_name"), c("position"), def("effect", "seated")),
 		},
 		{
-			File:  "votes.json",
-			Name:  "votes",
-			Query: `SELECT id, proposal_id, user_id, value, created_at FROM votes`,
-			Columns: cols(id("id"), id("proposal_id"), id("user_id"), c("value"),
-				c("created_at")),
-		},
-		{
 			// Who is standing in an election (docs/adr/051). Before
 			// `election_ballots` below, because a ballot names a candidate and
 			// the FK is enforced at insert.
@@ -696,6 +694,17 @@ func Tables() []Table {
 				updated_at FROM proposal_comments`,
 			Columns: cols(id("id"), id("proposal_id"), id("parent_id"),
 				id("author_id"), c("body"), c("created_at"), c("updated_at")),
+		},
+		{
+			// After proposal_comments, because a reject's reason is a comment
+			// and the FK is enforced at insert (docs/adr/2026-12-06-a-reject-under-consensus-says-why.md).
+			// comment_id is nullable and remapped; an archive that predates
+			// the column imports it as NULL.
+			File:  "votes.json",
+			Name:  "votes",
+			Query: `SELECT id, proposal_id, user_id, value, created_at, comment_id FROM votes`,
+			Columns: cols(id("id"), id("proposal_id"), id("user_id"), c("value"),
+				c("created_at"), Column{Name: "comment_id", Remap: true, Soft: true}),
 		},
 		{
 			File: "comment_reactions.json",

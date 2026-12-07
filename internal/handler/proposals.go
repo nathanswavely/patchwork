@@ -1,12 +1,15 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/patchwork-toolkit/patchwork/internal/ap"
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
@@ -421,6 +424,9 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 		if isRemoval {
 			termsJSON = removalVotingTerms(gcJSON, req.InterimBan)
 		}
+		// Whether a reject here must say why: computed from these terms and
+		// this proposal, never read from the patch's stored config.
+		termsJSON = stampRejectReason(termsJSON, req.ProposalType, isRemoval)
 
 		// Where the patch decides its proposals (docs/adr/053). Elsewhere
 		// removes the ballot and keeps the discussion: a proposal can still be
@@ -933,6 +939,12 @@ func votingTerms(db *database.DB, proposalID, nodeID string) model.GovernanceCon
 	db.QueryRow("SELECT COALESCE(voting_terms,'') FROM proposals WHERE id = ?", proposalID).Scan(&termsJSON)
 	if termsJSON == "" || termsJSON == "{}" {
 		db.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&termsJSON)
+		var live model.GovernanceConfig
+		_ = json.Unmarshal([]byte(termsJSON), &live)
+		// The stamp belongs to a proposal's own photograph; a patch's config
+		// is never a source of it.
+		live.RejectNeedsReason = false
+		return live
 	}
 	var gc model.GovernanceConfig
 	json.Unmarshal([]byte(termsJSON), &gc)
@@ -1056,6 +1068,58 @@ func thresholdMet(threshold string, approve, reject int) bool {
 	}
 }
 
+// effectiveThreshold is the threshold a proposal is judged by under terms: an
+// amendment's own when the terms set one, otherwise the decision method. The
+// tally and the reject-reason stamp both ask this, so they cannot disagree.
+func effectiveThreshold(gc model.GovernanceConfig, proposalType string) string {
+	if proposalType == "amendment" && gc.AmendmentThreshold != "" {
+		return gc.AmendmentThreshold
+	}
+	return gc.DecisionMethod
+}
+
+// stampRejectReason sets reject_needs_reason in a proposal's terms JSON, true
+// exactly when one reject defeats it and the vote decides something: judged by
+// consensus, not an election (CreateProposal never makes one), and not
+// advisory (docs/adr/092), and not a removal: a reject there is somebody
+// defending a person, and must not need a named public statement. It always writes the key, so a value arriving in a
+// patch's stored config is overwritten rather than trusted.
+func stampRejectReason(termsJSON, proposalType string, isRemoval bool) string {
+	var gc model.GovernanceConfig
+	if json.Unmarshal([]byte(termsJSON), &gc) != nil {
+		return termsJSON
+	}
+	terms := map[string]any{}
+	if json.Unmarshal([]byte(termsJSON), &terms) != nil {
+		return termsJSON
+	}
+	if !isRemoval && gc.DecisionMethod != "admin" && effectiveThreshold(gc, proposalType) == "consensus" {
+		terms["reject_needs_reason"] = true
+	} else {
+		delete(terms, "reject_needs_reason")
+	}
+	out, err := json.Marshal(terms)
+	if err != nil {
+		return termsJSON
+	}
+	return string(out)
+}
+
+// clearRejectReason drops reject_needs_reason from a terms JSON: for terms
+// copied from a patch's config where no proposal-specific stamp applies.
+func clearRejectReason(termsJSON string) string {
+	terms := map[string]any{}
+	if json.Unmarshal([]byte(termsJSON), &terms) != nil {
+		return termsJSON
+	}
+	delete(terms, "reject_needs_reason")
+	out, err := json.Marshal(terms)
+	if err != nil {
+		return termsJSON
+	}
+	return string(out)
+}
+
 // resolveProposal tallies an open proposal and finalizes it: status update,
 // amendment auto-apply, audit event, AP broadcast. Returns the new status
 // ("approved" or "rejected"), or "" when the proposal stayed open (not open
@@ -1147,13 +1211,7 @@ func resolveProposal(db *database.DB, proposalID string) string {
 		return ""
 	}
 
-	// Determine threshold
-	threshold := gc.DecisionMethod
-	if p.ProposalType == "amendment" && gc.AmendmentThreshold != "" {
-		threshold = gc.AmendmentThreshold
-	}
-
-	passed := thresholdMet(threshold, approveCount, rejectCount)
+	passed := thresholdMet(effectiveThreshold(gc, p.ProposalType), approveCount, rejectCount)
 
 	newStatus := "rejected"
 	if passed {
@@ -1462,13 +1520,18 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			Username    string `json:"username"`
 			Value       string `json:"value"`
 			Counted     bool   `json:"counted"`
+			// The comment a reject was posted as, while it exists
+			// (docs/adr/2026-12-06-a-reject-under-consensus-says-why.md); null otherwise.
+			ReasonCommentID *string `json:"reason_comment_id"`
 		}
 		var voters []voterInfo
 		rows, err := db.Query(
 			`SELECT v.user_id, `+displayNameExpr("u")+` as display_name, `+usernameExpr("u")+` as username, v.value,
 			        CASE WHEN `+countedBallot+` THEN 1 ELSE 0 END as counted,
-			        COALESCE(m.visible, 1) as membership_visible
+			        COALESCE(m.visible, 1) as membership_visible,
+			        CASE WHEN v.value = 'reject' THEN rc.id END as reason_comment_id
 			 FROM votes v
+			 LEFT JOIN proposal_comments rc ON rc.id = v.comment_id
 			 JOIN users u ON u.id = v.user_id
 			 JOIN proposals p ON p.id = v.proposal_id
 			 LEFT JOIN memberships m ON m.user_id = v.user_id AND m.node_id = p.node_id
@@ -1480,7 +1543,7 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			for rows.Next() {
 				var vi voterInfo
 				var membershipVisible bool
-				if err := rows.Scan(&vi.UserID, &vi.DisplayName, &vi.Username, &vi.Value, &vi.Counted, &membershipVisible); err == nil {
+				if err := rows.Scan(&vi.UserID, &vi.DisplayName, &vi.Username, &vi.Value, &vi.Counted, &membershipVisible, &vi.ReasonCommentID); err == nil {
 					// COALESCE(...,1) above means a voter with no membership
 					// row reads as visible. That is deliberate: they left, and
 					// a departed voter has no membership to hide. ADR 006
@@ -1491,6 +1554,9 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 						// proposal this patch has run, which is the member
 						// list again, assembled from the other end.
 						vi.UserID, vi.Username = "", ""
+						// A reason is a comment with its author's name on it, so
+						// the link would name the ballot it is withholding.
+						vi.ReasonCommentID = nil
 						vi.DisplayName = HiddenMemberName
 					}
 					voters = append(voters, vi)
@@ -1503,11 +1569,15 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 
 		// Check current user's vote if logged in.
 		var myVote, viewerID string
+		var myReasonCommentID *string
 		cookie, _ := r.Cookie(auth.CookieName)
 		if cookie != nil {
 			if u, _ := auth.ValidateSession(db, cookie.Value); u != nil {
 				viewerID = u.ID
-				db.QueryRow("SELECT value FROM votes WHERE proposal_id = ? AND user_id = ?", proposalID, u.ID).Scan(&myVote)
+				// No row is no ballot: the zero values stand.
+				_ = db.QueryRow(`SELECT v.value, CASE WHEN v.value = 'reject' THEN c.id END
+					FROM votes v LEFT JOIN proposal_comments c ON c.id = v.comment_id
+					WHERE v.proposal_id = ? AND v.user_id = ?`, proposalID, u.ID).Scan(&myVote, &myReasonCommentID)
 			}
 		}
 
@@ -1608,22 +1678,27 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			"body":        p.Body,
 			// Whether AI made the proposed text
 			// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md).
-			"ai_use":            p.AIUse,
-			"status":            p.Status,
-			"proposal_type":     p.ProposalType,
-			"duration_hours":    p.DurationHours,
-			"voting_ends_at":    p.VotingEndsAt,
-			"created_at":        p.CreatedAt,
-			"updated_at":        p.UpdatedAt,
-			"approve_count":     approveCount,
-			"reject_count":      rejectCount,
-			"abstain_count":     abstainCount,
-			"voters":            voters,
-			"my_vote":           myVote,
-			"eligible_voters":   eligibleCount,
-			"can_vote":          canVote,
-			"closes_on_turnout": closesOnTurnout,
-			"closing_ballots":   closingChoices,
+			"ai_use":         p.AIUse,
+			"status":         p.Status,
+			"proposal_type":  p.ProposalType,
+			"duration_hours": p.DurationHours,
+			"voting_ends_at": p.VotingEndsAt,
+			"created_at":     p.CreatedAt,
+			"updated_at":     p.UpdatedAt,
+			"approve_count":  approveCount,
+			"reject_count":   rejectCount,
+			"abstain_count":  abstainCount,
+			"voters":         voters,
+			"my_vote":        myVote,
+			// Whether a reject on this proposal must carry a reason, from its
+			// frozen terms and only while there is a ballot to cast; and the
+			// viewer's own live reason, so a re-cast knows it needs no new one.
+			"reject_needs_reason":  gc.RejectNeedsReason && p.Status == "open" && p.State == "voting",
+			"my_reason_comment_id": myReasonCommentID,
+			"eligible_voters":      eligibleCount,
+			"can_vote":             canVote,
+			"closes_on_turnout":    closesOnTurnout,
+			"closing_ballots":      closingChoices,
 			// On a closed proposal with no ballot from this viewer, whether
 			// they were somebody who could have cast one, so the page can say
 			// "You did not vote" only where that is true (F-070).
@@ -1746,6 +1821,87 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 	}
 }
 
+// castResult is what castVoteTx did: the ballot's id and the reason comment
+// it created, or the refusal to send.
+type castResult struct {
+	voteID, reasonID string
+	status           int
+	errMsg           string
+	retry            bool
+}
+
+// castVoteTx writes a ballot and, where the terms ask for one, its reason, in
+// one transaction. It reads the caller's existing ballot inside that
+// transaction, so what it decides from is what it writes over.
+func castVoteTx(db *database.DB, proposalID, userID, value string, needsReason bool, reasonBody string) castResult {
+	fail := func(status int, msg string) castResult { return castResult{status: status, errMsg: msg} }
+	const needReasonMsg = "a reject on this proposal needs a reason"
+
+	tx, err := db.Begin()
+	if err != nil {
+		return fail(http.StatusInternalServerError, "failed to cast vote")
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	// The caller's ballot so far, and the comment it is linked to if that
+	// comment still exists.
+	var existingID, existingValue string
+	var linkedComment sql.NullString
+	err = tx.QueryRow(
+		`SELECT v.id, v.value, c.id FROM votes v LEFT JOIN proposal_comments c ON c.id = v.comment_id
+		 WHERE v.proposal_id = ? AND v.user_id = ?`, proposalID, userID,
+	).Scan(&existingID, &existingValue, &linkedComment)
+	hadVote := err == nil
+	if err != nil && err != sql.ErrNoRows {
+		return fail(http.StatusInternalServerError, "failed to cast vote")
+	}
+
+	var linkID any // nil clears the link
+	keptLink := false
+	reasonID := ""
+	if needsReason {
+		if hadVote && existingValue == "reject" && linkedComment.Valid {
+			// Re-cast as it stands.
+			linkID, keptLink = linkedComment.String, true
+		} else {
+			if reasonBody == "" {
+				return fail(http.StatusBadRequest, needReasonMsg)
+			}
+			reasonID = auth.NewUUIDv7()
+			if err := insertProposalComment(tx, reasonID, proposalID, nil, userID, reasonBody); err != nil {
+				return fail(http.StatusInternalServerError, "failed to cast vote")
+			}
+			linkID = reasonID
+		}
+	}
+
+	if hadVote {
+		_, err = tx.Exec("UPDATE votes SET value = ?, comment_id = ?, created_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?", value, linkID, existingID)
+	} else {
+		existingID = auth.NewUUIDv7()
+		_, err = tx.Exec(
+			`INSERT INTO votes (id, proposal_id, user_id, value, comment_id) VALUES (?, ?, ?, ?, ?)`,
+			existingID, proposalID, userID, value, linkID,
+		)
+	}
+	if err != nil {
+		msg := err.Error()
+		switch {
+		case !hadVote && strings.Contains(msg, "UNIQUE"):
+			return castResult{retry: true}
+		case keptLink && strings.Contains(msg, "FOREIGN KEY"):
+			// The comment went between the read and the write: the reject is
+			// no longer explained, so it is owed a reason like a new one.
+			return fail(http.StatusBadRequest, needReasonMsg)
+		}
+		return fail(http.StatusInternalServerError, "failed to cast vote")
+	}
+	if err := tx.Commit(); err != nil {
+		return fail(http.StatusInternalServerError, "failed to cast vote")
+	}
+	return castResult{voteID: existingID, reasonID: reasonID}
+}
+
 // VoteOnProposal handles POST /api/v1/proposals/{id}/vote.
 func VoteOnProposal(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -1827,7 +1983,8 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 		}
 
 		var req struct {
-			Value string `json:"value"`
+			Value  string `json:"value"`
+			Reason string `json:"reason"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
@@ -1838,23 +1995,35 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		// Upsert vote.
-		var existingID string
-		err = db.QueryRow("SELECT id FROM votes WHERE proposal_id = ? AND user_id = ?", proposalID, user.ID).Scan(&existingID)
-		if err == nil {
-			// Update existing vote.
-			_, err = db.Exec("UPDATE votes SET value = ?, created_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?", req.Value, existingID)
-		} else {
-			// Create new vote.
-			existingID = auth.NewUUIDv7()
-			_, err = db.Exec(
-				`INSERT INTO votes (id, proposal_id, user_id, value) VALUES (?, ?, ?, ?)`,
-				existingID, proposalID, user.ID, req.Value,
-			)
+		// A reject on a proposal whose frozen terms ask for a reason carries
+		// one, posted as a comment in the same transaction as the ballot, so
+		// the two are one act. Every other value ignores a reason.
+		needsReason := gc.RejectNeedsReason && req.Value == "reject"
+		reasonBody := strings.TrimSpace(req.Reason)
+		if needsReason {
+			if n := utf8.RuneCountInString(reasonBody); n > 2000 {
+				http.Error(w, `{"error":"a reason is at most 2000 characters"}`, http.StatusBadRequest)
+				return
+			}
 		}
-		if err != nil {
-			http.Error(w, `{"error":"failed to cast vote"}`, http.StatusInternalServerError)
+
+		// One retry: two first votes from the same person arriving together
+		// both find no row, and the loser's insert hits the unique key. Its
+		// second pass finds the winner's row and updates it, as any re-cast.
+		var res castResult
+		for attempt := 0; attempt < 2; attempt++ {
+			res = castVoteTx(db, proposalID, user.ID, req.Value, needsReason, reasonBody)
+			if !res.retry {
+				break
+			}
+		}
+		if res.errMsg != "" {
+			http.Error(w, `{"error":"`+res.errMsg+`"}`, res.status)
 			return
+		}
+		existingID := res.voteID
+		if res.reasonID != "" {
+			announceProposalComment(db, r, user, nodeID, proposalID, res.reasonID, reasonBody)
 		}
 
 		auth.LogAuditEvent(db, user.ID, "proposal.vote", "proposal", proposalID, `{"value":"`+req.Value+`"}`, clientIP(r))
