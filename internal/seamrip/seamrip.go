@@ -740,6 +740,21 @@ func Tables() []Table {
 				c("change_note"), c("created_at")),
 		},
 		{
+			// What happens next, written after a proposal settled
+			// (docs/adr/2026-12-06-a-decision-says-what-happens-next.md). It
+			// travels with the proposal it answers: a fork that kept the
+			// decision and dropped the plan would have a record that says a
+			// thing carried and nothing about what followed. A struck note
+			// travels struck (blank body, who and when), because the strike is
+			// part of the record.
+			File: "proposal_outcomes.json",
+			Name: "proposal_outcomes",
+			Query: `SELECT id, proposal_id, author_id, body, review_on, created_at,
+				struck_at, struck_by FROM proposal_outcomes`,
+			Columns: cols(id("id"), id("proposal_id"), id("author_id"), c("body"),
+				c("review_on"), c("created_at"), c("struck_at"), id("struck_by")),
+		},
+		{
 			File: "governance.json",
 			Name: "governance_docs",
 			Query: `SELECT id, node_id, title, body, kind, visibility, version, created_by,

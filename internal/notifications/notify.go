@@ -155,6 +155,15 @@ func (n *Notifier) NotifyCoalesced(events []Event, merge func(userEvents []Event
 // default. Everything else is delivered: a vote owed is an obligation the
 // member took on (docs/adr/093), and a notice about someone's own standing
 // is not the acting admin's speech.
+//
+// ProposalRevised is delivered too, though its body is the author's change
+// note. It tells a voter that the text their ballot stands on has moved, and
+// a block must not leave somebody counted for words they never saw. It is in
+// the company of ProposalNew, whose title is the author's as well.
+//
+// ProposalOutcome and ProposalReviewDue are absent because they carry no
+// author's words (a fixed sentence, and a title), so there is nothing for a
+// block to silence.
 var blockSilenced = map[NotificationType]bool{
 	ProposalComment:   true,
 	NoticeReply:       true,
@@ -210,6 +219,19 @@ func (n *Notifier) resolveRecipients(event Event, audience Audience) []string {
 		// where it is the sentinel system user: a contest the calendar opened
 		// is signed by nobody (docs/adr/109), and a notification row for
 		// `_system` is one nobody will ever read.
+		//
+		// Having taken part is not the same as still being able to read it.
+		// The audience is cut down to the proposal's own read gate
+		// (canReadProposal), stated here in SQL: the room, which is the
+		// patch's active admins and members; on a removal, the person it names
+		// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md);
+		// and on anything else, everyone who took part where the patch keeps a
+		// public governance record. Without it a member who voted and then
+		// left a patch with a closed record, or was put out by the vote's own
+		// interim ban, kept receiving the comments and revisions of a page
+		// that answers them 404.
+		//
+		// A deleted account keeps its votes (docs/adr/086) and reads nothing.
 		return n.queryUserIDs(
 			`SELECT DISTINCT user_id FROM (
 				SELECT user_id FROM votes WHERE proposal_id = ?
@@ -219,8 +241,22 @@ func (n *Notifier) resolveRecipients(event Event, audience Audience) []string {
 				SELECT author_id AS user_id FROM proposal_comments WHERE proposal_id = ?
 				UNION
 				SELECT author_id AS user_id FROM proposals WHERE id = ?
-			) WHERE user_id != ?`,
+			) WHERE user_id != ?
+			AND user_id NOT IN (SELECT id FROM users WHERE deleted_at IS NOT NULL)
+			AND (
+				user_id IN (
+					SELECT m.user_id FROM memberships m JOIN proposals p ON p.node_id = m.node_id
+					WHERE p.id = ? AND m.status = 'active' AND m.role IN ('admin', 'member'))
+				OR EXISTS (
+					SELECT 1 FROM proposals p WHERE p.id = ?
+					AND COALESCE(p.removal, '') != '' AND p.target_user_id = user_id)
+				OR EXISTS (
+					SELECT 1 FROM proposals p JOIN nodes nd ON nd.id = p.node_id
+					WHERE p.id = ? AND COALESCE(p.removal, '') = ''
+					AND nd.public_governance_record = 'everyone')
+			)`,
 			event.EntityID, event.EntityID, event.EntityID, event.EntityID, model.SystemUserID,
+			event.EntityID, event.EntityID, event.EntityID,
 		)
 
 	case AudienceNoticeParticipants:

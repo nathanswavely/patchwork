@@ -395,14 +395,12 @@ func cmdSweep(dbPath, dir string) error {
 	return nil
 }
 
-// runSweeps is the server's hourly work, run once, now. Both passes are the
+// runSweeps is the server's hourly work, run once, now. The passes are the
 // production functions — nothing here resolves anything the server wouldn't.
 func runSweeps(db *database.DB) {
 	n := notifications.NewNotifier(db)
 	handler.SetNotifier(n)
-	handler.SweepElections(db)
-	handler.SweepProposals(db)
-	handler.SweepVoteNotices(db)
+	handler.RunHourlySweeps(db)
 	notifications.RunReminders(n)
 	// Handlers notify on a goroutine; give the in-app channel a moment to
 	// land its rows before the process exits.

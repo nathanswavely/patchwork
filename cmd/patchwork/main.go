@@ -256,15 +256,7 @@ func main() {
 		ticker := time.NewTicker(1 * time.Hour)
 		defer ticker.Stop()
 		sweep := func() {
-			handler.SweepElections(db)
-			handler.SweepProposals(db)
-			handler.SweepReports(db)
-			// A ban with an end lifts when it ends
-			// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
-			handler.LiftEndedBans(db)
-			// After the windows that closed have closed: the people a still-
-			// open vote is waiting on, told once each (docs/adr/093).
-			handler.SweepVoteNotices(db)
+			handler.RunHourlySweeps(db)
 		}
 		sweep()
 		for {

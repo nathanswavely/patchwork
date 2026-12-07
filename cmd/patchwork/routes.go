@@ -374,6 +374,8 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("POST /api/v1/proposals/{id}/vote", middleware.AuthRequired(d.db, handler.VoteOnProposal(d.db)))
 	t.handleFunc("POST /api/v1/proposals/{id}/apply", middleware.AuthRequired(d.db, handler.ApplyProposal(d.db)))
 	// The maintainer's verbs on an admin-decides patch (docs/adr/092).
+	t.handleFunc("POST /api/v1/proposals/{id}/outcomes", middleware.AuthRequired(d.db, handler.AddOutcome(d.db)))
+	t.handleFunc("POST /api/v1/proposals/{id}/outcomes/{outcomeId}/strike", middleware.AuthRequired(d.db, handler.StrikeOutcome(d.db)))
 	t.handleFunc("POST /api/v1/proposals/{id}/decide", middleware.AuthRequired(d.db, handler.DecideProposal(d.db)))
 	t.handleFunc("POST /api/v1/proposals/{id}/open-vote", middleware.AuthRequired(d.db, handler.OpenAdvisoryVote(d.db)))
 
