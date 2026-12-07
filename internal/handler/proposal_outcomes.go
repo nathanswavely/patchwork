@@ -186,8 +186,6 @@ func canAddOutcome(db *database.DB, viewerID, nodeID, proposalID, authorID strin
 	return mayWriteOutcome(db, viewerID, nodeID, authorID) && outcomeCount(db, proposalID) < outcomeMaxNotes
 }
 
-func todayUTC() string { return time.Now().UTC().Format("2006-01-02") }
-
 // AddOutcome handles POST /api/v1/proposals/{id}/outcomes.
 func AddOutcome(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
