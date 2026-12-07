@@ -160,6 +160,10 @@ func (n *Notifier) NotifyCoalesced(events []Event, merge func(userEvents []Event
 // note. It tells a voter that the text their ballot stands on has moved, and
 // a block must not leave somebody counted for words they never saw. It is in
 // the company of ProposalNew, whose title is the author's as well.
+//
+// ProposalOutcome and ProposalReviewDue are absent because they carry no
+// author's words (a fixed sentence, and a title), so there is nothing for a
+// block to silence.
 var blockSilenced = map[NotificationType]bool{
 	ProposalComment:   true,
 	NoticeReply:       true,

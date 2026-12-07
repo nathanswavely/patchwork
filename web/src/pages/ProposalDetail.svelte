@@ -15,6 +15,7 @@
   import StructuredRulesDiff from '../components/StructuredRulesDiff.svelte';
   import ProposalStatusBanner from '../components/ProposalStatusBanner.svelte';
   import VoteSection from '../components/VoteSection.svelte';
+  import ProposalOutcomes from '../components/ProposalOutcomes.svelte';
   import ElectionPanel from '../components/ElectionPanel.svelte';
   import StickyVoteBar from '../components/StickyVoteBar.svelte';
   import MadeWithAI from '../components/MadeWithAI.svelte';
@@ -108,6 +109,13 @@
   // ballot is approval over a slate, not approve/reject on a question, so the
   // ordinary vote section is replaced rather than sitting alongside it.
   let isElection = $derived(!!proposal?.election_phase);
+  // What happens next is kept on a settled proposal, and never on an election
+  // or a removal. Shown when there is a note to read or the viewer may write one.
+  let showsOutcomes = $derived(
+    !!proposal && (proposal.status === 'approved' || proposal.status === 'rejected') &&
+    !isElection && !proposal.removal &&
+    ((proposal.outcomes?.length ?? 0) > 0 || proposal.can_add_outcome === true)
+  );
   // Nominating is a member act, like raising a proposal — the same gate, and
   // never a follower's. Not `is_member`, which the node payload sets for
   // followers too.
@@ -457,6 +465,18 @@
               {advisory}
               proposalType={proposal.proposal_type || ''}
               onVote={handleVote}
+            />
+          </section>
+        {/if}
+
+        {#if showsOutcomes}
+          <section class="proposal-section">
+            <h2>What happens next</h2>
+            <ProposalOutcomes
+              proposalId={proposal.id}
+              outcomes={proposal.outcomes || []}
+              canAdd={proposal.can_add_outcome === true}
+              onChanged={refreshAfterVote}
             />
           </section>
         {/if}

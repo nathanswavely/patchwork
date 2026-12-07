@@ -487,6 +487,19 @@ func memberViews() map[string]MemberView {
 					THEN proposed_body ELSE '' END`,
 			},
 		},
+		"proposal_outcomes": {
+			Rule:  "the notes on what happens next under a proposal that travelled; the words of a note an admin struck stay with the room.",
+			Where: "proposal_id IN (" + sqlVisibleProposals + ")",
+			Cols: map[string]string{
+				// An author's own strike has already blanked the row. An
+				// admin's strike keeps the words so the room can read what was
+				// withdrawn, and that is the room's, not a fork's.
+				"body": `CASE WHEN mv.struck_at IS NULL
+					OR EXISTS (SELECT 1 FROM proposals op WHERE op.id = mv.proposal_id
+						AND op.node_id IN (` + sqlInsiderNodes + `))
+					THEN mv.body ELSE '' END`,
+			},
+		},
 		"governance_docs": {
 			Rule:  "on a patch that travelled: public charters, plus members-only ones where the viewer is a member or admin of that patch (docs/adr/036).",
 			Where: "id IN (" + sqlVisibleDocs + ")",

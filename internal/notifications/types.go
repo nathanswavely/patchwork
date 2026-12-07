@@ -79,6 +79,13 @@ const (
 	// text they took part in has changed under them. Participants, like a
 	// comment, and Normal: it is news about a vote they hold, not a decision.
 	ProposalRevised  NotificationType = "proposal.revised"
+	// ProposalOutcome tells the people who took part in a proposal what its
+	// author or an admin wrote about what happens next, once it settled.
+	// Participants and Normal, like a comment: news about a vote they held.
+	ProposalOutcome NotificationType = "proposal.outcome"
+	// ProposalReviewDue is the one reminder a note's review date earns, to
+	// the writer or, once they have left, to the patch's admins.
+	ProposalReviewDue NotificationType = "proposal.review_due"
 	ProposalDeadline NotificationType = "proposal.deadline"
 	// ProposalOpenToYou reaches one person who may vote on a proposal that
 	// was already open before they could: they joined after it was raised,
@@ -336,6 +343,8 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	ProposalApplied:      {CategoryProposals, "Amendment applied", AudienceAllMembers, PriorityHigh},
 	ProposalComment:      {CategoryProposals, "Comment on a proposal you're in", AudienceParticipants, PriorityNormal},
 	ProposalRevised:      {CategoryProposals, "A proposal you're in was revised", AudienceParticipants, PriorityNormal},
+	ProposalOutcome:      {CategoryProposals, "What happens next on a proposal you're in", AudienceParticipants, PriorityNormal},
+	ProposalReviewDue:    {CategoryProposals, "A note you wrote is due for review", AudienceSpecificUser, PriorityNormal},
 	// Addressed, not broadcast. This went to every member including the ones
 	// who had already voted and the person who wrote the proposal, and it is
 	// the one proposal type email is on for by default — so the mailing this
@@ -508,7 +517,7 @@ func TypesForCategory(cat Category) []NotificationType {
 	// Maintain a stable order by iterating a known list.
 	allTypes := []NotificationType{
 		ProposalNew, ProposalVoting, ProposalOpenToYou, ProposalVoteReceived, ProposalApproved,
-		ProposalRejected, ProposalApplied, ProposalComment, ProposalRevised, ProposalTurnout, ProposalDeadline,
+		ProposalRejected, ProposalApplied, ProposalComment, ProposalRevised, ProposalOutcome, ProposalReviewDue, ProposalTurnout, ProposalDeadline,
 		GovernanceDocUpdated, GovernanceRulesChanged, GovernanceRulesChangedMidVote, LiningUpdated,
 		GovernanceFollowerChartersClosed,
 		GovernanceInactivityWarning, GovernanceSeatUnavailable, GovernanceCouncilEmpty,

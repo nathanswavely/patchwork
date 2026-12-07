@@ -167,6 +167,16 @@ func personalExportSections() []personalExportSection {
 				FROM proposal_revisions WHERE author_id = ? ORDER BY created_at`,
 		},
 		{
+			// What the person wrote about what happens next after a proposal
+			// settled. A struck note keeps its row, so it is listed with the
+			// moment it was struck and an empty body.
+			Key: "outcomes_written", Args: 1,
+			Query: `SELECT o.id, o.proposal_id, p.title AS proposal_title, o.body,
+				o.review_on, o.created_at, o.struck_at
+				FROM proposal_outcomes o JOIN proposals p ON p.id = o.proposal_id
+				WHERE o.author_id = ? ORDER BY o.created_at`,
+		},
+		{
 			// The noticeboard (docs/adr/081). A notice is readable only
 			// inside its patch, and this is its author carrying their own
 			// copy out — not a way to read the room from elsewhere, since

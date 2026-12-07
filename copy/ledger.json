@@ -6738,14 +6738,14 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1827,
+          "line": 1833,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2060,
+          "line": 2066,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7232,7 +7232,7 @@
         },
         {
           "file": "internal/handler/governance_record.go",
-          "line": 76,
+          "line": 81,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7791,7 +7791,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2080,
+          "line": 2086,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -8363,14 +8363,14 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1968,
+          "line": 1974,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2044,
+          "line": 2050,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -9582,28 +9582,28 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1754,
+          "line": 1760,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1937,
+          "line": 1943,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2036,
+          "line": 2042,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2130,
+          "line": 2136,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
@@ -18965,7 +18965,7 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 384,
+          "line": 394,
           "kind": "go-error-body",
           "raw": "you have downloaded your data several times just now — try again in a few minutes",
           "quote": null
@@ -18983,14 +18983,14 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 398,
+          "line": 408,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
         },
         {
           "file": "internal/handler/personal_export.go",
-          "line": 410,
+          "line": 420,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
@@ -19288,7 +19288,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2160,
+          "line": 2166,
           "kind": "go-error-body",
           "raw": "an election is closed by the electorate, not by an admin (docs/adr/051)",
           "quote": null
@@ -19558,7 +19558,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1759,
+          "line": 1765,
           "kind": "go-error-body",
           "raw": "proposal is not open for voting",
           "quote": null
@@ -19576,7 +19576,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1770,
+          "line": 1776,
           "kind": "go-error-body",
           "raw": "this patch decides elsewhere; the decision is recorded here after it is made",
           "quote": null
@@ -19594,7 +19594,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1777,
+          "line": 1783,
           "kind": "go-error-body",
           "raw": "this proposal is waiting on the maintainer; there is no vote open on it",
           "quote": null
@@ -19612,7 +19612,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1785,
+          "line": 1791,
           "kind": "go-error-body",
           "raw": "voting period has ended",
           "quote": null
@@ -19630,7 +19630,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1831,
+          "line": 1837,
           "kind": "go-error-body",
           "raw": "value must be approve, reject, or abstain",
           "quote": null
@@ -19648,7 +19648,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1850,
+          "line": 1856,
           "kind": "go-error-body",
           "raw": "failed to cast vote",
           "quote": null
@@ -19666,7 +19666,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1942,
+          "line": 1948,
           "kind": "go-error-body",
           "raw": "can only withdraw open proposals",
           "quote": null
@@ -19684,7 +19684,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1960,
+          "line": 1966,
           "kind": "go-error-body",
           "raw": "an election cannot be withdrawn: the calendar opens it and the electorate closes it (docs/adr/051)",
           "quote": null
@@ -19702,7 +19702,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1979,
+          "line": 1985,
           "kind": "go-error-body",
           "raw": "failed to withdraw proposal",
           "quote": null
@@ -19720,7 +19720,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2067,
+          "line": 2073,
           "kind": "go-error-body",
           "raw": "state is not settable: proposals open for voting when they are created (docs/adr/048)",
           "quote": null
@@ -19738,7 +19738,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2071,
+          "line": 2077,
           "kind": "go-error-body",
           "raw": "status is not settable: a proposal is settled by its vote or by the maintainer's decision, and withdrawn with DELETE",
           "quote": null
@@ -19756,7 +19756,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2075,
+          "line": 2081,
           "kind": "go-error-body",
           "raw": "title and body are not settable here: revise an open proposal with POST /api/v1/proposals/{id}/revisions",
           "quote": null
@@ -19774,7 +19774,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2093,
+          "line": 2099,
           "kind": "go-error-body",
           "raw": "failed to update proposal",
           "quote": null
@@ -19799,7 +19799,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2139,
+          "line": 2145,
           "kind": "go-error-body",
           "raw": "only this patch's admins can make proposals official",
           "quote": null
@@ -19817,7 +19817,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2165,
+          "line": 2171,
           "kind": "go-error-body",
           "raw": "this patch decides proposals by vote; wait for the window to close",
           "quote": null
@@ -19835,7 +19835,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2168,
+          "line": 2174,
           "kind": "go-error-body",
           "raw": "proposal cannot be applied in its current state",
           "quote": null
@@ -23050,7 +23050,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 331,
+          "line": 338,
           "kind": "go-string",
           "raw": "New proposal in your patch",
           "quote": "\""
@@ -23068,7 +23068,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 332,
+          "line": 339,
           "kind": "go-string",
           "raw": "Voting has started",
           "quote": "\""
@@ -23086,7 +23086,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 333,
+          "line": 340,
           "kind": "go-string",
           "raw": "Vote received on your proposal",
           "quote": "\""
@@ -23104,7 +23104,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 334,
+          "line": 341,
           "kind": "go-string",
           "raw": "Proposal approved",
           "quote": "\""
@@ -23122,7 +23122,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 335,
+          "line": 342,
           "kind": "go-string",
           "raw": "Proposal rejected",
           "quote": "\""
@@ -23140,7 +23140,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 336,
+          "line": 343,
           "kind": "go-string",
           "raw": "Amendment applied",
           "quote": "\""
@@ -23158,7 +23158,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 337,
+          "line": 344,
           "kind": "go-string",
           "raw": "Comment on a proposal you're in",
           "quote": "\""
@@ -23176,9 +23176,45 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 338,
+          "line": 345,
           "kind": "go-string",
           "raw": "A proposal you're in was revised",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "b0008b28a85d",
+      "text": "What happens next on a proposal you're in",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/types.go",
+          "line": 346,
+          "kind": "go-string",
+          "raw": "What happens next on a proposal you're in",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "492fa85bcf5d",
+      "text": "A note you wrote is due for review",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/types.go",
+          "line": 347,
+          "kind": "go-string",
+          "raw": "A note you wrote is due for review",
           "quote": "\""
         }
       ]
@@ -23194,7 +23230,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 346,
+          "line": 355,
           "kind": "go-string",
           "raw": "Voting ends in 24 hours and you have not voted",
           "quote": "\""
@@ -23212,7 +23248,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 353,
+          "line": 362,
           "kind": "go-string",
           "raw": "An open vote you can take part in",
           "quote": "\""
@@ -23230,7 +23266,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 354,
+          "line": 363,
           "kind": "go-string",
           "raw": "A vote you have not cast is short of quorum",
           "quote": "\""
@@ -23248,7 +23284,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 356,
+          "line": 365,
           "kind": "go-string",
           "raw": "Document updated",
           "quote": "\""
@@ -23266,7 +23302,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 361,
+          "line": 370,
           "kind": "go-string",
           "raw": "Rules changed",
           "quote": "\""
@@ -23284,7 +23320,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 362,
+          "line": 371,
           "kind": "go-string",
           "raw": "Rules changed while votes are open",
           "quote": "\""
@@ -23302,7 +23338,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 363,
+          "line": 372,
           "kind": "go-string",
           "raw": "The lining was updated",
           "quote": "\""
@@ -23320,7 +23356,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 368,
+          "line": 377,
           "kind": "go-string",
           "raw": "Followers can no longer read members-only charters",
           "quote": "\""
@@ -23338,7 +23374,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 369,
+          "line": 378,
           "kind": "go-string",
           "raw": "A reminder about your admin role",
           "quote": "\""
@@ -23356,7 +23392,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 370,
+          "line": 379,
           "kind": "go-string",
           "raw": "A ratified nomination had no seat",
           "quote": "\""
@@ -23374,7 +23410,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 371,
+          "line": 380,
           "kind": "go-string",
           "raw": "This patch has no admins",
           "quote": "\""
@@ -23392,7 +23428,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 372,
+          "line": 381,
           "kind": "go-string",
           "raw": "A patch has no admins left",
           "quote": "\""
@@ -23410,7 +23446,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 374,
+          "line": 383,
           "kind": "go-string",
           "raw": "New member joined",
           "quote": "\""
@@ -23428,7 +23464,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 375,
+          "line": 384,
           "kind": "go-string",
           "raw": "Membership request pending",
           "quote": "\""
@@ -23446,7 +23482,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 376,
+          "line": 385,
           "kind": "go-string",
           "raw": "Your membership was approved",
           "quote": "\""
@@ -23464,7 +23500,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 377,
+          "line": 386,
           "kind": "go-string",
           "raw": "Your role was changed",
           "quote": "\""
@@ -23482,7 +23518,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 378,
+          "line": 387,
           "kind": "go-string",
           "raw": "You were banned",
           "quote": "\""
@@ -23500,7 +23536,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 379,
+          "line": 388,
           "kind": "go-string",
           "raw": "You were removed",
           "quote": "\""
@@ -23518,7 +23554,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 380,
+          "line": 389,
           "kind": "go-string",
           "raw": "You have been reinstated",
           "quote": "\""
@@ -23536,7 +23572,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 381,
+          "line": 390,
           "kind": "go-string",
           "raw": "You're invited to join a patch",
           "quote": "\""
@@ -23554,7 +23590,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 382,
+          "line": 391,
           "kind": "go-string",
           "raw": "You're asked to step in as an interim admin",
           "quote": "\""
@@ -23572,7 +23608,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 384,
+          "line": 393,
           "kind": "go-string",
           "raw": "Event suggested to your patch",
           "quote": "\""
@@ -23590,7 +23626,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 385,
+          "line": 394,
           "kind": "go-string",
           "raw": "Your event was approved",
           "quote": "\""
@@ -23608,7 +23644,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 386,
+          "line": 395,
           "kind": "go-string",
           "raw": "Your event was declined",
           "quote": "\""
@@ -23626,7 +23662,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 391,
+          "line": 400,
           "kind": "go-string",
           "raw": "A tag you suggested was approved",
           "quote": "\""
@@ -23644,7 +23680,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 392,
+          "line": 401,
           "kind": "go-string",
           "raw": "A tag you suggested was declined",
           "quote": "\""
@@ -23662,7 +23698,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 394,
+          "line": 403,
           "kind": "go-string",
           "raw": "Event link request for your patch",
           "quote": "\""
@@ -23680,7 +23716,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 395,
+          "line": 404,
           "kind": "go-string",
           "raw": "Event link confirmed",
           "quote": "\""
@@ -23698,7 +23734,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 399,
+          "line": 408,
           "kind": "go-string",
           "raw": "A listing matched one of your programs",
           "quote": "\""
@@ -23716,7 +23752,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 404,
+          "line": 413,
           "kind": "go-string",
           "raw": "A notice for your patch",
           "quote": "\""
@@ -23734,7 +23770,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 405,
+          "line": 414,
           "kind": "go-string",
           "raw": "Reply on a notice you're in",
           "quote": "\""
@@ -23752,7 +23788,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 406,
+          "line": 415,
           "kind": "go-string",
           "raw": "A notice or reply was reported",
           "quote": "\""
@@ -23770,7 +23806,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 410,
+          "line": 419,
           "kind": "go-string",
           "raw": "A comment under a proposal was reported",
           "quote": "\""
@@ -23788,7 +23824,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 412,
+          "line": 421,
           "kind": "go-string",
           "raw": "Something was reported",
           "quote": "\""
@@ -23806,7 +23842,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 413,
+          "line": 422,
           "kind": "go-string",
           "raw": "A reported comment has waited a day",
           "quote": "\""
@@ -23824,7 +23860,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 414,
+          "line": 423,
           "kind": "go-string",
           "raw": "Someone wrote to the people who run this quilt",
           "quote": "\""
@@ -23842,7 +23878,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 416,
+          "line": 425,
           "kind": "go-string",
           "raw": "New patch claim request",
           "quote": "\""
@@ -23860,7 +23896,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 417,
+          "line": 426,
           "kind": "go-string",
           "raw": "New patch submission",
           "quote": "\""
@@ -23878,7 +23914,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 418,
+          "line": 427,
           "kind": "go-string",
           "raw": "A tag was suggested",
           "quote": "\""
@@ -23896,7 +23932,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 424,
+          "line": 433,
           "kind": "go-string",
           "raw": "Your patch suggestion was approved",
           "quote": "\""
@@ -23914,7 +23950,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 425,
+          "line": 434,
           "kind": "go-string",
           "raw": "Your patch suggestion was declined",
           "quote": "\""
@@ -23932,7 +23968,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 430,
+          "line": 439,
           "kind": "go-string",
           "raw": "A patch you added was claimed",
           "quote": "\""
@@ -23950,7 +23986,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 431,
+          "line": 440,
           "kind": "go-string",
           "raw": "New event submission",
           "quote": "\""
@@ -23968,7 +24004,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 432,
+          "line": 441,
           "kind": "go-string",
           "raw": "Event link request (unclaimed patch)",
           "quote": "\""
@@ -23986,7 +24022,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 433,
+          "line": 442,
           "kind": "go-string",
           "raw": "Someone asked to be a trusted contributor",
           "quote": "\""
@@ -24004,7 +24040,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 441,
+          "line": 450,
           "kind": "go-string",
           "raw": "Your trust request was approved",
           "quote": "\""
@@ -24022,7 +24058,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 442,
+          "line": 451,
           "kind": "go-string",
           "raw": "Your trust request was declined",
           "quote": "\""
@@ -24040,7 +24076,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 443,
+          "line": 452,
           "kind": "go-string",
           "raw": "Your trust request no longer applies",
           "quote": "\""
@@ -24058,7 +24094,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 445,
+          "line": 454,
           "kind": "go-string",
           "raw": "Your claim was approved",
           "quote": "\""
@@ -24076,7 +24112,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 450,
+          "line": 459,
           "kind": "go-string",
           "raw": "New patches this month",
           "quote": "\""
@@ -24094,7 +24130,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 451,
+          "line": 460,
           "kind": "go-string",
           "raw": "Your claim's setup window is closing",
           "quote": "\""
@@ -25136,6 +25172,22 @@
         {
           "file": "web/src/components/PatchRelationship.svelte",
           "line": 246,
+          "kind": "js-string",
+          "raw": "POST",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/components/ProposalOutcomes.svelte",
+          "line": 42,
+          "kind": "js-string",
+          "raw": "POST",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/components/ProposalOutcomes.svelte",
+          "line": 56,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -32583,7 +32635,7 @@
         },
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 148,
+          "line": 156,
           "kind": "js-string",
           "raw": "Overview",
           "quote": "'",
@@ -36036,6 +36088,204 @@
           "line": 134,
           "kind": "markup",
           "raw": "View profile",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "ced038d89cd0",
+      "text": "Write what happens next.",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ProposalOutcomes.svelte",
+          "line": 35,
+          "kind": "js-string",
+          "raw": "Write what happens next.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "a7886ebc4ffd",
+      "text": "Note added",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ProposalOutcomes.svelte",
+          "line": 45,
+          "kind": "js-string",
+          "raw": "Note added",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "f61ecdc5d9e7",
+      "text": "Failed to add the note",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ProposalOutcomes.svelte",
+          "line": 48,
+          "kind": "js-string",
+          "raw": "Failed to add the note",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "f9b3badc28fe",
+      "text": "Failed to withdraw the note",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ProposalOutcomes.svelte",
+          "line": 59,
+          "kind": "js-string",
+          "raw": "Failed to withdraw the note",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "32147949b80d",
+      "text": "{o.author_name} withdrew a note on {formatDay(o.struck_at)}.",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ProposalOutcomes.svelte",
+          "line": 70,
+          "kind": "markup",
+          "raw": "{o.author_name} withdrew a note on {formatDay(o.struck_at)}.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "c3cd742d65c7",
+      "text": "{o.struck_by_name} withdrew a note by {o.author_name} on {formatDay(o.struck_at)}.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ProposalOutcomes.svelte",
+          "line": 72,
+          "kind": "markup",
+          "raw": "{o.struck_by_name} withdrew a note by {o.author_name} on {formatDay(o.struck_at)}.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b48a988bfb00",
+      "text": "Show the note",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ProposalOutcomes.svelte",
+          "line": 77,
+          "kind": "markup",
+          "raw": "Show the note",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "85fec105f45f",
+      "text": "{' · '}Review on {formatDay(o.review_on)}",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ProposalOutcomes.svelte",
+          "line": 86,
+          "kind": "markup",
+          "raw": "{' · '}Review on {formatDay(o.review_on)}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e742be804995",
+      "text": "Withdraw this note",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ProposalOutcomes.svelte",
+          "line": 90,
+          "kind": "attr:label",
+          "raw": "Withdraw this note",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "c97e9b4f991d",
+      "text": "Review on",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ProposalOutcomes.svelte",
+          "line": 107,
+          "kind": "markup",
+          "raw": "Review on",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d8ffdf0bdb7d",
+      "text": "One reminder is sent on that day.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ProposalOutcomes.svelte",
+          "line": 109,
+          "kind": "markup",
+          "raw": "One reminder is sent on that day.",
           "quote": null
         }
       ]
@@ -41949,7 +42199,7 @@
         },
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 148,
+          "line": 156,
           "kind": "js-string",
           "raw": "overview",
           "quote": "'",
@@ -43069,6 +43319,40 @@
           "raw": "Handle",
           "quote": "'",
           "at": "label"
+        }
+      ]
+    },
+    {
+      "id": "d8da2c49df39",
+      "text": "Note",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Reviewed by the maintainer in session on 2026-09-04 (PR #207): em dashes removed from the copy and placeholders made plain; the rest left as drafted on purpose.",
+      "occurrences": [
+        {
+          "file": "web/src/lib/contactItems.js",
+          "line": 18,
+          "kind": "js-string",
+          "raw": "Note",
+          "quote": "'",
+          "at": "note"
+        },
+        {
+          "file": "web/src/pages/AccountSettings.svelte",
+          "line": 149,
+          "kind": "js-string",
+          "raw": "Note",
+          "quote": "'",
+          "at": "label"
+        },
+        {
+          "file": "web/src/pages/PatchSettingsNoticeboard.svelte",
+          "line": 186,
+          "kind": "markup",
+          "raw": "Note",
+          "quote": null
         }
       ]
     },
@@ -49273,32 +49557,6 @@
           "raw": "note",
           "quote": "'",
           "at": "value"
-        }
-      ]
-    },
-    {
-      "id": "d8da2c49df39",
-      "text": "Note",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Reviewed by the maintainer in session on 2026-09-04 (PR #207): em dashes removed from the copy and placeholders made plain; the rest left as drafted on purpose.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/AccountSettings.svelte",
-          "line": 149,
-          "kind": "js-string",
-          "raw": "Note",
-          "quote": "'",
-          "at": "label"
-        },
-        {
-          "file": "web/src/pages/PatchSettingsNoticeboard.svelte",
-          "line": 186,
-          "kind": "markup",
-          "raw": "Note",
-          "quote": null
         }
       ]
     },
@@ -64371,7 +64629,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/GovernanceRecord.svelte",
-          "line": 194,
+          "line": 195,
           "kind": "markup",
           "raw": "Entered in error. This record counts for nothing.",
           "quote": null
@@ -64487,7 +64745,7 @@
         },
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 151,
+          "line": 159,
           "kind": "js-string",
           "raw": "History",
           "quote": "'",
@@ -73899,7 +74157,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 70,
+          "line": 71,
           "kind": "js-string",
           "raw": "Governance Rules",
           "quote": "'"
@@ -73931,7 +74189,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 149,
+          "line": 157,
           "kind": "js-string",
           "raw": "changes",
           "quote": "'",
@@ -73950,7 +74208,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 149,
+          "line": 157,
           "kind": "js-string",
           "raw": "Changes",
           "quote": "'",
@@ -73976,7 +74234,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 150,
+          "line": 158,
           "kind": "js-string",
           "raw": "discussion",
           "quote": "'",
@@ -73995,7 +74253,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 150,
+          "line": 158,
           "kind": "js-string",
           "raw": "Discussion",
           "quote": "'",
@@ -74014,7 +74272,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 151,
+          "line": 159,
           "kind": "js-string",
           "raw": "history",
           "quote": "'",
@@ -74033,7 +74291,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 179,
+          "line": 187,
           "kind": "js-string",
           "raw": "Failed to load proposal",
           "quote": "'"
@@ -74051,7 +74309,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 317,
+          "line": 325,
           "kind": "markup",
           "raw": "Opened by this patch&rsquo;s election calendar",
           "quote": null
@@ -74069,7 +74327,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 356,
+          "line": 364,
           "kind": "markup",
           "raw": "If this passes, {proposal.target_user_name} is banned from this patch{proposal.removal.ban_days ? ` for ${proposal.removal.ban_days} day${proposal.removal.ban_days === 1 ? '' : 's'}` : ''}, and can't join, follow or ask to join until the ban ends.",
           "quote": null
@@ -74087,7 +74345,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 358,
+          "line": 366,
           "kind": "markup",
           "raw": "If this passes, {proposal.target_user_name} is removed from this patch, and can come back the way anyone joins it.",
           "quote": null
@@ -74105,7 +74363,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 360,
+          "line": 368,
           "kind": "markup",
           "raw": "They don't vote on it.",
           "quote": null
@@ -74123,7 +74381,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 362,
+          "line": 370,
           "kind": "markup",
           "raw": "An admin banned them while the vote runs. If it doesn't pass, they are back as they were.",
           "quote": null
@@ -74141,7 +74399,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 368,
+          "line": 376,
           "kind": "markup",
           "raw": "{proposal.target_user_name} is standing for admin.",
           "quote": null
@@ -74159,7 +74417,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 370,
+          "line": 378,
           "kind": "markup",
           "raw": "{proposal.author_name || 'An admin'} nominated {proposal.target_user_name} for admin.",
           "quote": null
@@ -74177,7 +74435,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 372,
+          "line": 380,
           "kind": "markup",
           "raw": "If this passes, they become an admin.",
           "quote": null
@@ -74195,7 +74453,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 378,
+          "line": 386,
           "kind": "markup",
           "raw": "Why this change",
           "quote": null
@@ -74213,7 +74471,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 393,
+          "line": 401,
           "kind": "markup",
           "raw": "This document was adopted at a meeting{proposal.ground_moved_at ? ` on ${formatDay(proposal.ground_moved_at)}` : ''},\n              after this was drafted. The changes below compare against the older text.",
           "quote": null
@@ -74231,7 +74489,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 403,
+          "line": 411,
           "kind": "markup",
           "raw": "This {isDirectChange ? 'change' : 'proposal'} modifies",
           "quote": null
@@ -74249,9 +74507,27 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 414,
+          "line": 422,
           "kind": "markup",
           "raw": "This proposal modifies a members-only document. The text of the\n                change is visible to members.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8f9b77e6e0b4",
+      "text": "What happens next",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalDetail.svelte",
+          "line": 474,
+          "kind": "markup",
+          "raw": "What happens next",
           "quote": null
         }
       ]
@@ -74267,7 +74543,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalDetail.svelte",
-          "line": 467,
+          "line": 487,
           "kind": "markup",
           "raw": "The text from before this proposal is not in this patch's history, so its changes cannot be shown.",
           "quote": null

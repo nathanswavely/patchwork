@@ -1651,6 +1651,12 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			// long, and whether its subject is banned while the vote runs
 			// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
 			"removal": removalPayload(db, proposalID),
+			// What happens next, once settled (docs/adr/2026-12-06-a-decision-says-what-happens-next.md).
+			// Never null, and the viewer's own answers are the server's:
+			// the page offers a form only where the endpoint will take it.
+			// Blocks are not applied: the proposal's own body is not either.
+			"outcomes":        loadOutcomes(db, r, proposalID, p.NodeID, viewerID),
+			"can_add_outcome": canAddOutcome(db, viewerID, p.NodeID, proposalID, p.AuthorID),
 		}
 
 		// The Discussion tab's badge (#368). The page read `comment_count`
