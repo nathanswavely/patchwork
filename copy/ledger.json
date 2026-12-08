@@ -14372,7 +14372,7 @@
         },
         {
           "file": "internal/handler/moderation_log.go",
-          "line": 168,
+          "line": 165,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
@@ -17510,7 +17510,21 @@
       "occurrences": [
         {
           "file": "internal/handler/moderation_log.go",
-          "line": 206,
+          "line": 204,
+          "kind": "go-error-body",
+          "raw": "failed to read the moderation log",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/moderation_log.go",
+          "line": 227,
+          "kind": "go-error-body",
+          "raw": "failed to read the moderation log",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/moderation_log.go",
+          "line": 253,
           "kind": "go-error-body",
           "raw": "failed to read the moderation log",
           "quote": null
@@ -70145,6 +70159,24 @@
       ]
     },
     {
+      "id": "743052e56119",
+      "text": "Could not load older entries",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchModerationLog.svelte",
+          "line": 47,
+          "kind": "js-string",
+          "raw": "Could not load older entries",
+          "quote": "'"
+        }
+      ]
+    },
+    {
       "id": "d7dd50bafb3d",
       "text": "Could not load the moderation log",
       "words": 6,
@@ -70155,7 +70187,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 40,
+          "line": 48,
           "kind": "js-string",
           "raw": "Could not load the moderation log",
           "quote": "'"
@@ -70173,7 +70205,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 56,
+          "line": 64,
           "kind": "js-string",
           "raw": "An admin",
           "quote": "'"
@@ -70191,7 +70223,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 96,
+          "line": 104,
           "kind": "markup",
           "raw": "Moderation log",
           "quote": null
@@ -70209,7 +70241,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 98,
+          "line": 106,
           "kind": "markup",
           "raw": "What this patch’s admins did to keep order, newest first. Read by its admins and members, and nobody else.\n      Anything taken down is listed without who wrote it or what it said.",
           "quote": null
@@ -70227,7 +70259,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 104,
+          "line": 112,
           "kind": "markup",
           "raw": "The moderation log is for this patch’s members.",
           "quote": null
@@ -70245,7 +70277,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 106,
+          "line": 114,
           "kind": "markup",
           "raw": "Loading the moderation log...",
           "quote": null
@@ -70263,7 +70295,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 111,
+          "line": 119,
           "kind": "markup",
           "raw": "Nothing in the log.",
           "quote": null
@@ -70281,7 +70313,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 112,
+          "line": 120,
           "kind": "markup",
           "raw": "No admin here has removed or banned anyone, or taken anything down, that this log can show.",
           "quote": null
@@ -70299,7 +70331,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 121,
+          "line": 129,
           "kind": "markup",
           "raw": "ended",
           "quote": null
@@ -70317,7 +70349,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 143,
+          "line": 152,
           "kind": "markup",
           "raw": "Earliest entry: {formatDay(earliest)}.",
           "quote": null

@@ -20,6 +20,9 @@
   let loading = $state(true);
   let loadingMore = $state(false);
   let error = $state('');
+  // A failed "Older entries" load keeps what is already on the page and says
+  // so beside the button, rather than replacing the log with an error.
+  let moreError = $state('');
 
   $effect(() => {
     if (slug && inRoom) load();
@@ -27,9 +30,13 @@
   });
 
   async function load(after = '') {
-    if (after) loadingMore = true;
-    else loading = true;
-    error = '';
+    if (after) {
+      loadingMore = true;
+      moreError = '';
+    } else {
+      loading = true;
+      error = '';
+    }
     try {
       const q = after ? `?after=${encodeURIComponent(after)}` : '';
       const data = await api(`nodes/${slug}/moderation-log${q}`);
@@ -37,7 +44,8 @@
       nextCursor = data.next_cursor || '';
       earliest = data.earliest_at || '';
     } catch (e) {
-      error = e.message || 'Could not load the moderation log';
+      if (after) moreError = e.message || 'Could not load older entries';
+      else error = e.message || 'Could not load the moderation log';
     } finally {
       loading = false;
       loadingMore = false;
@@ -137,6 +145,7 @@
       <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => load(nextCursor)} disabled={loadingMore}>
         {loadingMore ? 'Loading...' : 'Older entries'}
       </button>
+      {#if moreError}<p class="lt-error-text">{moreError}</p>{/if}
     {/if}
   {/if}
   {#if inRoom && !loading && !error && earliest}

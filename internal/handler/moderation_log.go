@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"database/sql"
 	"net/http"
 
 	"github.com/patchwork-toolkit/patchwork/internal/clock"
@@ -99,7 +98,7 @@ var moderationLogCTE = `WITH cand AS (
 	WHERE a.action IN (` + moderationPlaceholders(len(moderationActions)) + `)
 	  AND json_valid(a.metadata)
 ), log AS (
-	SELECT * FROM cand c
+	SELECT c.*, MIN(c.created_at) OVER () AS earliest FROM cand c
 	WHERE c.node_id = ?
 	  AND CASE
 	    WHEN c.action IN ('notice.delete', 'notice.reply_delete') THEN
@@ -183,8 +182,9 @@ func ModerationLog(db *database.DB) http.HandlerFunc {
 		       l.target_id IS NOT NULL, COALESCE(` + displayNameExpr("ut") + `, ''), COALESCE(` + usernameExpr("ut") + `, ''),
 		       COALESCE(l.proposal_id, ''), COALESCE(p.title, ''),
 		       COALESCE(l.banned_until, ''),
+		       l.earliest,
 		       EXISTS (SELECT 1 FROM audit_log e
-		               WHERE e.entity_id = l.entity_id AND e.rowid > l.seq
+		               WHERE e.entity_type = 'membership' AND e.entity_id = l.entity_id AND e.rowid > l.seq
 		                 AND (e.action IN ('membership.reinstate', 'membership.ban_ended', 'membership.interim_ban_lifted')
 		                      -- an interim ban gives way to whatever the vote carried
 		                      OR (l.action = 'membership.interim_ban' AND e.action IN ('membership.ban', 'membership.remove'))))
@@ -208,6 +208,11 @@ func ModerationLog(db *database.DB) http.HandlerFunc {
 
 		now := clock.Now()
 		items := []moderationEntry{}
+		// The earliest entry, so an empty or short log is never read as a
+		// spotless history: the log can only show what audit_log kept. It is a
+		// window over the whole log, computed before the page's cursor, so it
+		// costs no second pass.
+		var earliest string
 		for rows.Next() {
 			var e moderationEntry
 			var action, entityID, proposalID, proposalTitle string
@@ -216,8 +221,11 @@ func ModerationLog(db *database.DB) http.HandlerFunc {
 			if err := rows.Scan(&e.ID, &e.At, &action, &entityID,
 				&hasActor, &actor.Name, &actor.Username,
 				&hasSubject, &subject.Name, &subject.Username,
-				&proposalID, &proposalTitle, &e.BannedUntil, &liftedLater); err != nil {
-				continue
+				&proposalID, &proposalTitle, &e.BannedUntil, &earliest, &liftedLater); err != nil {
+				// Never skip a row: it holds one of the limit+1 slots, and a
+				// page short by one would end the paging early.
+				http.Error(w, `{"error":"failed to read the moderation log"}`, http.StatusInternalServerError)
+				return
 			}
 			e.Kind = moderationKinds[action]
 			if hasActor {
@@ -251,19 +259,10 @@ func ModerationLog(db *database.DB) http.HandlerFunc {
 			items = items[:limit]
 		}
 
-		// The earliest entry, so an empty or short log is never read as a
-		// spotless history: the log can only show what audit_log kept.
-		var earliest sql.NullString
-		earliestArgs := args[:len(moderationActions)+1]
-		if err := db.QueryRow(moderationLogCTE+" SELECT MIN(created_at) FROM log", earliestArgs...).Scan(&earliest); err != nil {
-			http.Error(w, `{"error":"failed to read the moderation log"}`, http.StatusInternalServerError)
-			return
-		}
-
 		writeJSONStatus(w, http.StatusOK, map[string]interface{}{
 			"items":       items,
 			"next_cursor": next,
-			"earliest_at": earliest.String,
+			"earliest_at": earliest,
 		})
 	}
 }

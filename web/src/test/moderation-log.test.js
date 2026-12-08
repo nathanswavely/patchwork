@@ -34,6 +34,13 @@ describe('The moderation log page', () => {
     expect(page).toMatch(/if \(slug && inRoom\) load\(\)/);
   });
 
+  it('keeps the loaded entries when an older page fails', () => {
+    // A failure on "Older entries" is said beside the button; only a failed
+    // first load replaces the list with an error.
+    expect(page).toMatch(/if \(after\) moreError = /);
+    expect(page).toMatch(/\{#if moreError\}<p class="lt-error-text">\{moreError\}<\/p>\{\/if\}/);
+  });
+
   it('reads past the first page and states its earliest entry', () => {
     expect(page).toMatch(/nextCursor = data\.next_cursor/);
     expect(page).toMatch(/after=\$\{encodeURIComponent\(after\)\}/);

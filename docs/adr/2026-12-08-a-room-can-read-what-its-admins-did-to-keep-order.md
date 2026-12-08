@@ -61,7 +61,10 @@ made alone on an admin-decides patch left no trace the members could see.
 
 8. **A ban says whether it is over.** An entry is marked ended when an admin
    lifted it, the sweep lifted it, the vote that placed an interim ban
-   settled, or its end has passed and the sweep has not yet run.
+   settled, or its end has passed and the sweep has not yet run. A
+   permanent ban on someone who later deleted their account is the one that
+   reads as ongoing forever: deletion removes the membership row and writes
+   no row ending the ban, and the log does not guess one.
 
 9. **Names go through `displayNameExpr`.** A deleted account reads as
    "Deleted account" (docs/adr/086).

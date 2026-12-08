@@ -215,6 +215,9 @@ func TestModerationLogListsTheAdminsActsAndNotTheAuthors(t *testing.T) {
 	if len(page2.Items) != 3 || page2.Items[0].Kind != "comment_removed" {
 		t.Errorf("second page should pick up where the first stopped: %+v", page2.Items)
 	}
+	if page2.Earliest != log.Earliest || page1.Earliest != log.Earliest {
+		t.Errorf("every page states the whole log's earliest entry: %q, %q, want %q", page1.Earliest, page2.Earliest, log.Earliest)
+	}
 }
 
 func TestModerationLogLinksAVoteRatherThanRepeatingIt(t *testing.T) {
