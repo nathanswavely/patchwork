@@ -27,6 +27,7 @@
   let notice = $state(null);
   let mayEdit = $state(false);
   let mayManage = $state(false);
+  let mayPin = $state(false);
   let replies = $state([]);
   let nextCursor = $state('');
   let loading = $state(true);
@@ -48,6 +49,7 @@
       notice = data.notice;
       mayEdit = !!data.may_edit;
       mayManage = !!data.may_manage;
+      mayPin = !!data.may_pin;
       await loadReplies();
     } catch (e) {
       error = e.message || 'Notice not found';
@@ -72,6 +74,17 @@
       showToast(open ? 'Replies are on' : 'Replies are off. Existing replies stay.', 'info');
     } catch (e) {
       showToast(e.message || 'Could not change replies', 'error');
+    }
+  }
+
+  // Pinning is an admin's: up to three stay at the top of the board, and
+  // nobody is told.
+  async function setPinned(pinned) {
+    try {
+      notice = await api(`notices/${noticeId}/pin`, { method: pinned ? 'PUT' : 'DELETE' });
+      showToast(pinned ? 'Notice pinned' : 'Notice unpinned', 'info');
+    } catch (e) {
+      showToast(e.message || 'Could not change the pin', 'error');
     }
   }
 
@@ -210,6 +223,11 @@
         <HiddenByBlock username={notice.author_username} name={notice.author_display_name || notice.author_username} />
         {#if mayManage}
           <div class="notice-actions">
+            {#if mayPin}
+              <button class="action-link" onclick={() => setPinned(!notice.pinned_at)}>
+                {notice.pinned_at ? 'Unpin' : 'Pin'}
+              </button>
+            {/if}
             <button class="action-link" onclick={() => setReplies(!notice.replies_open)}>
               {notice.replies_open ? 'Switch replies off' : 'Switch replies on'}
             </button>
@@ -224,6 +242,7 @@
       <div class="notice-meta lt-muted">
         <span>{notice.author_display_name || notice.author_username}</span>
         <span>{formatRelative(notice.created_at)}</span>
+        {#if notice.pinned_at}<span class="mark">pinned</span>{/if}
         {#if notice.members_told}<span class="mark">members told</span>{/if}
         {#if !notice.replies_open}<span class="mark">replies off</span>{/if}
         <MadeWithAI value={notice.ai_use} />
@@ -242,6 +261,11 @@
       <div class="notice-actions">
         {#if mayEdit}
           <button class="action-link" onclick={startEdit}>Edit</button>
+        {/if}
+        {#if mayPin}
+          <button class="action-link" onclick={() => setPinned(!notice.pinned_at)}>
+            {notice.pinned_at ? 'Unpin' : 'Pin'}
+          </button>
         {/if}
         {#if mayManage}
           <button class="action-link" onclick={() => setReplies(!notice.replies_open)}>

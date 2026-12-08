@@ -63,7 +63,7 @@ type noticeItem struct {
 }
 
 var noticeSelect = `SELECT n.id, n.node_id, n.author_id, n.title, n.body, n.image_url, n.image_alt,
-	n.replies_open, n.members_told, n.ai_use, n.created_at, n.updated_at,
+	n.replies_open, n.members_told, n.ai_use, n.created_at, n.updated_at, n.pinned_at,
 	` + usernameExpr("u") + `, ` + displayNameExpr("u") + `,
 	(SELECT COUNT(*) FROM notice_replies r WHERE r.notice_id = n.id)
 	FROM notices n JOIN users u ON u.id = n.author_id`
@@ -71,7 +71,7 @@ var noticeSelect = `SELECT n.id, n.node_id, n.author_id, n.title, n.body, n.imag
 func scanNotice(row interface{ Scan(...interface{}) error }) (noticeItem, error) {
 	var n noticeItem
 	err := row.Scan(&n.ID, &n.NodeID, &n.AuthorID, &n.Title, &n.Body, &n.ImageURL, &n.ImageAlt,
-		&n.RepliesOpen, &n.MembersTold, &n.AIUse, &n.CreatedAt, &n.UpdatedAt,
+		&n.RepliesOpen, &n.MembersTold, &n.AIUse, &n.CreatedAt, &n.UpdatedAt, &n.PinnedAt,
 		&n.AuthorUsername, &n.AuthorDisplayName, &n.ReplyCount)
 	return n, err
 }
@@ -89,7 +89,11 @@ func noticeRoom(db *database.DB, w http.ResponseWriter, user *model.User, notice
 	return n, true
 }
 
-// ListNotices handles GET /api/v1/nodes/{slug}/notices — newest first.
+// ListNotices handles GET /api/v1/nodes/{slug}/notices — pinned first, then
+// newest first. The pins (never more than maxPinnedNotices) lead the first
+// page on top of `limit`, and `next_cursor` walks the unpinned notices only,
+// so a pin is sent once and never moves the cursor
+// (docs/adr/2026-12-08-an-admin-can-pin-three-notices.md).
 func ListNotices(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
@@ -100,7 +104,7 @@ func ListNotices(db *database.DB) http.HandlerFunc {
 		}
 		after, limit := parsePaginationParams(r)
 
-		query := noticeSelect + " WHERE n.node_id = ?"
+		query := noticeSelect + " WHERE n.node_id = ? AND n.pinned_at IS NULL"
 		args := []interface{}{nodeID}
 		if after != "" {
 			query += " AND n.id < ?"
@@ -131,6 +135,15 @@ func ListNotices(db *database.DB) http.HandlerFunc {
 			items = items[:limit]
 		}
 
+		if after == "" {
+			pinned, err := pinnedNotices(db, nodeID, blocked)
+			if err != nil {
+				http.Error(w, `{"error":"failed to list notices"}`, http.StatusInternalServerError)
+				return
+			}
+			items = append(pinned, items...)
+		}
+
 		var posting string
 		var repliesDefault bool
 		db.QueryRow("SELECT notice_posting, notice_replies_default FROM nodes WHERE id = ?", nodeID).Scan(&posting, &repliesDefault)
@@ -142,6 +155,7 @@ func ListNotices(db *database.DB) http.HandlerFunc {
 			// What this caller may do, so the page never has to guess and
 			// then be told no.
 			"may_post":        mayPostNotice(db, user, nodeID),
+			"may_pin":         userHasNodeRole(db, user.ID, nodeID, "admin"),
 			"replies_default": repliesDefault,
 			"notice_posting":  posting,
 		})
@@ -269,6 +283,8 @@ func GetNotice(db *database.DB) http.HandlerFunc {
 			// the reply switch and removal are the author's or an admin's.
 			"may_edit":   n.AuthorID == user.ID,
 			"may_manage": n.AuthorID == user.ID || isAdmin,
+			// Pinning is an admin's, on every patch.
+			"may_pin": isAdmin,
 		})
 	}
 }

@@ -1407,6 +1407,10 @@ _Avoid_: board (a governing body), bulletin (the monthly broadcast),
 feed (the calendar feeds, and the thing the front door promises not to
 be), forum, wall, timeline, channel
 
+**Pinned notice**:
+A notice a patch admin keeps at the top of the noticeboard, at most three to a
+patch. Pinning tells nobody. Not a map pin, and never a word for an event.
+
 **Notice**:
 Something put up on the noticeboard by an admin or member — a title and a
 markdown body with, at most, one image reference (docs/adr/007), read by

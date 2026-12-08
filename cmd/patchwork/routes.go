@@ -328,6 +328,8 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/notices/{id}", middleware.AuthRequired(d.db, handler.GetNotice(d.db)))
 	t.handleFunc("PATCH /api/v1/notices/{id}", middleware.AuthRequired(d.db, handler.UpdateNotice(d.db)))
 	t.handleFunc("DELETE /api/v1/notices/{id}", middleware.AuthRequired(d.db, handler.DeleteNotice(d.db)))
+	t.handleFunc("PUT /api/v1/notices/{id}/pin", middleware.AuthRequired(d.db, handler.PinNotice(d.db)))
+	t.handleFunc("DELETE /api/v1/notices/{id}/pin", middleware.AuthRequired(d.db, handler.UnpinNotice(d.db)))
 	t.handleFunc("GET /api/v1/notices/{id}/replies", middleware.AuthRequired(d.db, handler.ListReplies(d.db)))
 	t.handleFunc("POST /api/v1/notices/{id}/replies", middleware.AuthRequired(d.db, handler.CreateReply(d.db)))
 	t.handleFunc("PATCH /api/v1/replies/{id}", middleware.AuthRequired(d.db, handler.UpdateReply(d.db)))

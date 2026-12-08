@@ -216,6 +216,7 @@
               <!-- The thread keeps its shape (decision 2): other people's
                    replies are under it, and an admin's tools are on its page. -->
               <div class="notice-meta lt-muted">
+                {#if n.pinned_at}<span class="mark">pinned</span>{/if}
                 <a href="/patches/{slug}/noticeboard/{n.id}"
                   onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/noticeboard/${n.id}`); }}>
                   {n.reply_count === 1 ? '1 reply' : `${n.reply_count || 0} replies`}
@@ -229,6 +230,7 @@
             <div class="notice-meta lt-muted">
               <span>{n.author_display_name || n.author_username}</span>
               <span>{formatRelative(n.created_at)}</span>
+              {#if n.pinned_at}<span class="mark">pinned</span>{/if}
               {#if n.members_told}<span class="mark">members told</span>{/if}
               <MadeWithAI value={n.ai_use} />
               {#if n.replies_open}
