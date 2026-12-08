@@ -394,12 +394,13 @@ func uniqueSlug(db *database.DB, base string) string {
 	slug := base
 	for {
 		var count int
-		db.QueryRow(
+		// A failed lookup offers the slug anyway, as it always did: the
+		// UNIQUE on nodes.slug refuses the INSERT if it was taken after all.
+		if err := db.QueryRow(
 			`SELECT (SELECT COUNT(*) FROM nodes WHERE slug = ?) +
 			        (SELECT COUNT(*) FROM node_slug_history WHERE slug = ?)`,
 			slug, slug,
-		).Scan(&count)
-		if count == 0 {
+		).Scan(&count); err != nil || count == 0 {
 			return slug
 		}
 		slug = fmt.Sprintf("%s-%04x", base, rand.Intn(0xFFFF))

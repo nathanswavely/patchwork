@@ -170,12 +170,16 @@ func TestPatchAddressRefusesWhatCannotBeAnAddress(t *testing.T) {
 	}
 	// A refused address refuses the whole edit.
 	var desc string
-	db.QueryRow("SELECT description FROM nodes WHERE id = ?", nodeID).Scan(&desc)
+	if err := db.QueryRow("SELECT description FROM nodes WHERE id = ?", nodeID).Scan(&desc); err != nil {
+		t.Fatal(err)
+	}
 	if desc == "changed" {
 		t.Error("an edit carrying a refused address was saved")
 	}
 	var n int
-	db.QueryRow("SELECT COUNT(*) FROM node_slug_history WHERE node_id = ?", nodeID).Scan(&n)
+	if err := db.QueryRow("SELECT COUNT(*) FROM node_slug_history WHERE node_id = ?", nodeID).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
 	if n != 0 {
 		t.Errorf("refusals retired %d addresses", n)
 	}
@@ -194,8 +198,12 @@ func TestPatchAddressUnchangedIsNotARename(t *testing.T) {
 		t.Fatalf("patch: %d %s", w.Code, w.Body.String())
 	}
 	var retired, logged int
-	db.QueryRow("SELECT COUNT(*) FROM node_slug_history").Scan(&retired)
-	db.QueryRow("SELECT COUNT(*) FROM audit_log WHERE action = 'node.slug_changed'").Scan(&logged)
+	if err := db.QueryRow("SELECT COUNT(*) FROM node_slug_history").Scan(&retired); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.QueryRow("SELECT COUNT(*) FROM audit_log WHERE action = 'node.slug_changed'").Scan(&logged); err != nil {
+		t.Fatal(err)
+	}
 	if retired != 0 || logged != 0 {
 		t.Errorf("an unchanged slug was recorded as a rename: %d retired, %d logged", retired, logged)
 	}
@@ -220,11 +228,13 @@ func TestPatchCanTakeBackAnOldAddress(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var held []string
 	for rows.Next() {
 		var s string
-		rows.Scan(&s)
+		if err := rows.Scan(&s); err != nil {
+			t.Fatal(err)
+		}
 		held = append(held, s)
 	}
 	if len(held) != 1 || held[0] != "bobbin-club" {
@@ -293,7 +303,9 @@ func TestARetiredAddressIsNobodyElses(t *testing.T) {
 		ID   string `json:"id"`
 		Slug string `json:"slug"`
 	}
-	json.Unmarshal(w.Body.Bytes(), &created)
+	if err := json.Unmarshal(w.Body.Bytes(), &created); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
 	if created.Slug == "weft" || created.Slug == "" {
 		t.Errorf("a new patch was given the retired address %q", created.Slug)
 	}

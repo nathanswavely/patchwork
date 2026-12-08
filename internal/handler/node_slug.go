@@ -119,7 +119,8 @@ func renameNodeSlug(db *database.DB, nodeID, from, to string) error {
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	// A rollback after Commit is a no-op that reports ErrTxDone.
+	defer func() { _ = tx.Rollback() }()
 
 	if taken, err := slugTaken(tx, to, nodeID); err != nil {
 		return err

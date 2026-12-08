@@ -30,13 +30,15 @@ func CurrentSlugFor(db *database.DB, retired string) string {
 		return ""
 	}
 	var slug string
-	db.QueryRow(
+	if err := db.QueryRow(
 		`SELECT n.slug FROM node_slug_history h
 		   JOIN nodes n ON n.id = h.node_id
 		  WHERE h.slug = ?
 		    AND NOT EXISTS (SELECT 1 FROM nodes live WHERE live.slug = h.slug)`,
 		retired,
-	).Scan(&slug)
+	).Scan(&slug); err != nil {
+		return ""
+	}
 	return slug
 }
 

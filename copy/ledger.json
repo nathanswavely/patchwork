@@ -6640,14 +6640,14 @@
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 899,
+          "line": 900,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1180,
+          "line": 1181,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7316,14 +7316,14 @@
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1168,
+          "line": 1169,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1703,
+          "line": 1704,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7784,7 +7784,7 @@
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1579,
+          "line": 1580,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -8300,14 +8300,14 @@
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1174,
+          "line": 1175,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1709,
+          "line": 1710,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -9306,7 +9306,7 @@
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 629,
+          "line": 630,
           "kind": "go-error-body",
           "raw": "slug required",
           "quote": null
@@ -17479,7 +17479,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 543,
+          "line": 544,
           "kind": "go-error-body",
           "raw": "status must be active or unclaimed",
           "quote": null
@@ -17497,7 +17497,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 586,
+          "line": 587,
           "kind": "go-error-body",
           "raw": "failed to list nodes",
           "quote": null
@@ -17515,7 +17515,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 903,
+          "line": 904,
           "kind": "go-error-body",
           "raw": "name is required",
           "quote": null
@@ -17561,7 +17561,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1028,
+          "line": 1029,
           "kind": "go-error-body",
           "raw": "failed to create node",
           "quote": null
@@ -17579,7 +17579,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1295,
+          "line": 1296,
           "kind": "go-error-body",
           "raw": "failed to read this patch's calendar",
           "quote": null
@@ -17597,7 +17597,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1353,
+          "line": 1354,
           "kind": "go-error-body",
           "raw": "notice_posting must be admins or members",
           "quote": null
@@ -17615,7 +17615,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1359,
+          "line": 1360,
           "kind": "go-error-body",
           "raw": "notice_replies_default must be true or false",
           "quote": null
@@ -17633,7 +17633,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1389,
+          "line": 1390,
           "kind": "go-error-body",
           "raw": "ai_work must be true, false or null",
           "quote": null
@@ -17651,14 +17651,14 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1394,
+          "line": 1395,
           "kind": "go-error-body",
           "raw": "failed to read node",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1420,
+          "line": 1421,
           "kind": "go-error-body",
           "raw": "failed to read node",
           "quote": null
@@ -17676,7 +17676,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1398,
+          "line": 1399,
           "kind": "go-error-body",
           "raw": "an unclaimed patch carries no AI work declaration; whoever claims it answers",
           "quote": null
@@ -17694,7 +17694,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1415,
+          "line": 1416,
           "kind": "go-error-body",
           "raw": "added_by_hidden must be true or false",
           "quote": null
@@ -17712,7 +17712,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1427,
+          "line": 1428,
           "kind": "go-error-body",
           "raw": "an unclaimed patch has no owner to hide who added it",
           "quote": null
@@ -17730,7 +17730,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1436,
+          "line": 1437,
           "kind": "go-error-body",
           "raw": "nonprofit must be true or false",
           "quote": null
@@ -17748,14 +17748,14 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1482,
+          "line": 1483,
           "kind": "go-error-body",
           "raw": "tags must be an array of tag names",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1489,
+          "line": 1490,
           "kind": "go-error-body",
           "raw": "tags must be an array of tag names",
           "quote": null
@@ -17773,7 +17773,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1503,
+          "line": 1504,
           "kind": "go-error-body",
           "raw": "failed to update tags",
           "quote": null
@@ -17791,14 +17791,14 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1512,
+          "line": 1513,
           "kind": "go-error-body",
           "raw": "suggest_tags must be an array of tag names",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1519,
+          "line": 1520,
           "kind": "go-error-body",
           "raw": "suggest_tags must be an array of tag names",
           "quote": null
@@ -17816,7 +17816,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1591,
+          "line": 1592,
           "kind": "go-error-body",
           "raw": "failed to update node",
           "quote": null
@@ -17841,7 +17841,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1601,
+          "line": 1602,
           "kind": "go-error-body",
           "raw": "failed to change the address",
           "quote": null
@@ -17859,7 +17859,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1611,
+          "line": 1612,
           "kind": "go-error-body",
           "raw": "the timezone saved, but this patch's events could not be moved",
           "quote": null
@@ -17877,7 +17877,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1717,
+          "line": 1718,
           "kind": "go-error-body",
           "raw": "failed to archive node",
           "quote": null
