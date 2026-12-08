@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -166,13 +167,21 @@ func SubmitPatch(db *database.DB, cfg *config.Config) http.HandlerFunc {
 				return
 			}
 			ctx, cancel := context.WithTimeout(r.Context(), suggestedFeedProbeTimeout)
-			n, perr := eventsource.Probe(ctx, normalized)
+			n, resolved, perr := eventsource.Probe(ctx, normalized)
 			cancel()
 			if perr != nil {
+				// A news feed gets its own answer, because "could not read
+				// a calendar" sends somebody to check an address that was
+				// fine; what they need to hear is that it is the wrong kind.
+				var newsFeed *eventsource.NewsFeedError
+				if errors.As(perr, &newsFeed) {
+					http.Error(w, `{"error":"that address is a news feed (RSS or Atom), not a calendar, and its site has no calendar Patchwork can read. Try the site's events page or its calendar (ICS) link instead"}`, http.StatusBadRequest)
+					return
+				}
 				http.Error(w, `{"error":"could not read a calendar at that address"}`, http.StatusBadRequest)
 				return
 			}
-			feedURL, feedCount = normalized, n
+			feedURL, feedCount = resolved, n
 		}
 
 		// A quilt-wide trusted contributor's suggestion lands as a listing at

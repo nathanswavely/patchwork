@@ -369,3 +369,68 @@ func TestTrustedSuggestionPublishesWithItsFeed(t *testing.T) {
 		time.Sleep(20 * time.Millisecond)
 	}
 }
+
+// newsFeedPointingAt serves an RSS feed at /feed whose channel link is path
+// on the same server, a calendar at /calendar.ics, and a plain page anywhere
+// else (docs/adr/2026-12-08-a-news-feed-points-at-its-calendar.md).
+func newsFeedPointingAt(t *testing.T, path string) string {
+	t.Helper()
+	start := time.Now().Add(72 * time.Hour).UTC().Format("20060102T150405Z")
+	var srv *httptest.Server
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/feed":
+			w.Header().Set("Content-Type", "application/rss+xml")
+			w.Write([]byte(`<?xml version="1.0"?><rss version="2.0"><channel><title>News</title>` +
+				`<link>` + srv.URL + path + `</link></channel></rss>`))
+		case "/calendar.ics":
+			w.Header().Set("Content-Type", "text/calendar")
+			w.Write([]byte("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//T//EN\r\n" +
+				"BEGIN:VEVENT\r\nUID:followed@test\r\nSUMMARY:Followed Show\r\nDTSTART:" + start +
+				"\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"))
+		default:
+			w.Header().Set("Content-Type", "text/html")
+			w.Write([]byte("<html><body>news, mostly</body></html>"))
+		}
+	}))
+	t.Cleanup(srv.Close)
+	prev := safehttp.SetAllowPrivateAddresses(true)
+	t.Cleanup(func() { safehttp.SetAllowPrivateAddresses(prev) })
+	return srv.URL
+}
+
+// A news feed whose site has a calendar is accepted, and what is parked for
+// the reviewing admin is the calendar's address, not the feed's.
+func TestSuggestedNewsFeedParksTheCalendarItPointsAt(t *testing.T) {
+	base := newsFeedPointingAt(t, "/calendar.ics")
+	db := setupTestDB(t)
+	_, token := createTestUser(t, db, "suggester", "member")
+
+	w, nodeID := submitSuggestion(t, db, token, map[string]interface{}{
+		"name": "Feed Hall", "feed_url": base + "/feed",
+	})
+	if w.Code != http.StatusCreated {
+		t.Fatalf("submit: got %d %s", w.Code, w.Body.String())
+	}
+	if url, count := suggestedFeed(t, db, nodeID); url != base+"/calendar.ics" || count != 1 {
+		t.Errorf("parked feed: url=%q count=%d, want %s/calendar.ics and 1", url, count, base)
+	}
+}
+
+// A news feed whose site has no calendar is refused with a message that says
+// what the address is, not that it could not be read.
+func TestSuggestedNewsFeedWithoutACalendarSaysWhatItIs(t *testing.T) {
+	base := newsFeedPointingAt(t, "/")
+	db := setupTestDB(t)
+	_, token := createTestUser(t, db, "suggester", "member")
+
+	w, _ := submitSuggestion(t, db, token, map[string]interface{}{
+		"name": "News Only", "feed_url": base + "/feed",
+	})
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("submit: got %d %s, want 400", w.Code, w.Body.String())
+	}
+	if !bodyContains(w.Body.Bytes(), "news feed (RSS or Atom), not a calendar") {
+		t.Errorf("error body: %s", w.Body.String())
+	}
+}

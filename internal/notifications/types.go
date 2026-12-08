@@ -296,6 +296,11 @@ const (
 	// (docs/adr/2026-12-02-the-label-takes-a-message.md). Rings the instance
 	// admins, and never carries the text, the sender or the address.
 	AdminLabelMessage NotificationType = "admin.label_message"
+
+	// The people who run the quilt answered a signed-in sender's message
+	// when they marked it handled (docs/adr/2026-12-08-a-message-gets-one-answer.md).
+	// One answer, never a thread: the sender writes again to say more.
+	LabelReply NotificationType = "label.reply"
 )
 
 // Priority determines default channel behavior.
@@ -413,6 +418,10 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	AdminReport:          {CategoryAdmin, "Something was reported", AudienceSiteAdmins, PriorityHigh},
 	AdminReportEscalated: {CategoryAdmin, "A reported comment has waited a day", AudienceSiteAdmins, PriorityHigh},
 	AdminLabelMessage:    {CategoryAdmin, "Someone wrote to the people who run this quilt", AudienceSiteAdmins, PriorityHigh},
+	// High so it can reach a mailbox, like an approval: it answers something
+	// the person did, and a reply left in a bell nobody opens is the silence
+	// it exists to end.
+	LabelReply: {CategoryAdmin, "The people who run this quilt replied to you", AudienceSpecificUser, PriorityHigh},
 
 	AdminClaimRequest:  {CategoryAdmin, "New patch claim request", AudienceSiteAdmins, PriorityHigh},
 	AdminSubmission:    {CategoryAdmin, "New patch submission", AudienceSiteAdmins, PriorityNormal},
@@ -528,7 +537,7 @@ func TypesForCategory(cat Category) []NotificationType {
 		ClaimApproved, ClaimSetupExpiring,
 		QuiltBulletin,
 		NoticePosted, NoticeReply, NoticeReported,
-		CommentReported, AdminReport, AdminReportEscalated, AdminLabelMessage,
+		CommentReported, AdminReport, AdminReportEscalated, AdminLabelMessage, LabelReply,
 	}
 	for _, t := range allTypes {
 		if TypeRegistry[t].Category == cat {
