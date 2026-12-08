@@ -6653,6 +6653,13 @@
           "quote": null
         },
         {
+          "file": "internal/handler/notice_reactions.go",
+          "line": 102,
+          "kind": "go-error-body",
+          "raw": "invalid request body",
+          "quote": null
+        },
+        {
           "file": "internal/handler/notice_reports.go",
           "line": 165,
           "kind": "go-error-body",
@@ -6661,28 +6668,28 @@
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 199,
+          "line": 217,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 300,
+          "line": 321,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 468,
+          "line": 493,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 537,
+          "line": 562,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -8321,21 +8328,21 @@
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 345,
+          "line": 366,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 375,
+          "line": 397,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 567,
+          "line": 593,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -11828,6 +11835,13 @@
           "kind": "go-error-body",
           "raw": "invalid emoji",
           "quote": null
+        },
+        {
+          "file": "internal/handler/notice_reactions.go",
+          "line": 106,
+          "kind": "go-error-body",
+          "raw": "invalid emoji",
+          "quote": null
         }
       ]
     },
@@ -11846,6 +11860,13 @@
           "kind": "go-error-body",
           "raw": "failed to add reaction",
           "quote": null
+        },
+        {
+          "file": "internal/handler/notice_reactions.go",
+          "line": 112,
+          "kind": "go-error-body",
+          "raw": "failed to add reaction",
+          "quote": null
         }
       ]
     },
@@ -11861,6 +11882,13 @@
         {
           "file": "internal/handler/comments.go",
           "line": 524,
+          "kind": "go-error-body",
+          "raw": "failed to remove reaction",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/notice_reactions.go",
+          "line": 130,
           "kind": "go-error-body",
           "raw": "failed to remove reaction",
           "quote": null
@@ -14379,14 +14407,14 @@
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 98,
+          "line": 105,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 189,
+          "line": 207,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
@@ -17909,6 +17937,81 @@
       ]
     },
     {
+      "id": "1cbab33ccf1d",
+      "text": "only this patch's admins can pin a notice",
+      "words": 8,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/notice_pins.go",
+          "line": 55,
+          "kind": "go-error-body",
+          "raw": "only this patch's admins can pin a notice",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "c9dc6ef9074c",
+      "text": "failed to update notice",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Mechanical: an API error, a toast, or a count — not voice-bearing. Decided by the drafting session under the README’s \"Failed to load comments\" rule; the voice-bearing copy from the same change was left for a person.",
+      "occurrences": [
+        {
+          "file": "internal/handler/notice_pins.go",
+          "line": 75,
+          "kind": "go-error-body",
+          "raw": "failed to update notice",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/notices.go",
+          "line": 358,
+          "kind": "go-error-body",
+          "raw": "failed to update notice",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/notices.go",
+          "line": 370,
+          "kind": "go-error-body",
+          "raw": "failed to update notice",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "da9506215567",
+      "text": "notice not found",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Mechanical: an API error, a toast, or a count — not voice-bearing. Decided by the drafting session under the README’s \"Failed to load comments\" rule; the voice-bearing copy from the same change was left for a person.",
+      "occurrences": [
+        {
+          "file": "internal/handler/notice_pins.go",
+          "line": 81,
+          "kind": "go-error-body",
+          "raw": "notice not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/notices.go",
+          "line": 89,
+          "kind": "go-error-body",
+          "raw": "notice not found",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "0ef048630cec",
       "text": "failed to list reports",
       "words": 4,
@@ -18145,24 +18248,6 @@
       ]
     },
     {
-      "id": "da9506215567",
-      "text": "notice not found",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Mechanical: an API error, a toast, or a count — not voice-bearing. Decided by the drafting session under the README’s \"Failed to load comments\" rule; the voice-bearing copy from the same change was left for a person.",
-      "occurrences": [
-        {
-          "file": "internal/handler/notices.go",
-          "line": 86,
-          "kind": "go-error-body",
-          "raw": "notice not found",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "e1b8a6c794ba",
       "text": "failed to list notices",
       "words": 4,
@@ -18173,7 +18258,14 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 114,
+          "line": 121,
+          "kind": "go-error-body",
+          "raw": "failed to list notices",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/notices.go",
+          "line": 144,
           "kind": "go-error-body",
           "raw": "failed to list notices",
           "quote": null
@@ -18191,7 +18283,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 193,
+          "line": 211,
           "kind": "go-error-body",
           "raw": "this patch's admins put up its notices",
           "quote": null
@@ -18209,7 +18301,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 223,
+          "line": 241,
           "kind": "go-error-body",
           "raw": "failed to create notice",
           "quote": null
@@ -18227,34 +18319,9 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 307,
+          "line": 328,
           "kind": "go-error-body",
           "raw": "only the author can edit a notice",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "c9dc6ef9074c",
-      "text": "failed to update notice",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Mechanical: an API error, a toast, or a count — not voice-bearing. Decided by the drafting session under the README’s \"Failed to load comments\" rule; the voice-bearing copy from the same change was left for a person.",
-      "occurrences": [
-        {
-          "file": "internal/handler/notices.go",
-          "line": 337,
-          "kind": "go-error-body",
-          "raw": "failed to update notice",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/notices.go",
-          "line": 349,
-          "kind": "go-error-body",
-          "raw": "failed to update notice",
           "quote": null
         }
       ]
@@ -18270,7 +18337,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 379,
+          "line": 401,
           "kind": "go-error-body",
           "raw": "failed to delete notice",
           "quote": null
@@ -18288,7 +18355,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 427,
+          "line": 451,
           "kind": "go-error-body",
           "raw": "failed to list replies",
           "quote": null
@@ -18306,7 +18373,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 461,
+          "line": 486,
           "kind": "go-error-body",
           "raw": "replies are off on this notice",
           "quote": null
@@ -18324,14 +18391,14 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 473,
+          "line": 498,
           "kind": "go-error-body",
           "raw": "a reply needs a body under 5000 characters",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 542,
+          "line": 567,
           "kind": "go-error-body",
           "raw": "a reply needs a body under 5000 characters",
           "quote": null
@@ -18349,7 +18416,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 481,
+          "line": 506,
           "kind": "go-error-body",
           "raw": "failed to create reply",
           "quote": null
@@ -18367,7 +18434,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 514,
+          "line": 539,
           "kind": "go-error-body",
           "raw": "reply not found",
           "quote": null
@@ -18385,7 +18452,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 530,
+          "line": 555,
           "kind": "go-error-body",
           "raw": "only the author can edit a reply",
           "quote": null
@@ -18403,7 +18470,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 547,
+          "line": 572,
           "kind": "go-error-body",
           "raw": "failed to update reply",
           "quote": null
@@ -18421,7 +18488,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 571,
+          "line": 597,
           "kind": "go-error-body",
           "raw": "failed to delete reply",
           "quote": null
@@ -19000,7 +19067,7 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 384,
+          "line": 394,
           "kind": "go-error-body",
           "raw": "you have downloaded your data several times just now — try again in a few minutes",
           "quote": null
@@ -19018,14 +19085,14 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 398,
+          "line": 408,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
         },
         {
           "file": "internal/handler/personal_export.go",
-          "line": 410,
+          "line": 420,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
@@ -25173,6 +25240,14 @@
           "at": "method"
         },
         {
+          "file": "web/src/components/ReactionBar.svelte",
+          "line": 17,
+          "kind": "js-string",
+          "raw": "POST",
+          "quote": "'",
+          "at": "method"
+        },
+        {
           "file": "web/src/components/ReportButton.svelte",
           "line": 65,
           "kind": "js-string",
@@ -25558,7 +25633,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 141,
+          "line": 156,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -26589,7 +26664,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 71,
+          "line": 75,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -26597,7 +26672,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 114,
+          "line": 129,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -28719,6 +28794,14 @@
           "at": "method"
         },
         {
+          "file": "web/src/components/ReactionBar.svelte",
+          "line": 16,
+          "kind": "js-string",
+          "raw": "DELETE",
+          "quote": "'",
+          "at": "method"
+        },
+        {
           "file": "web/src/components/UserAdminCard.svelte",
           "line": 189,
           "kind": "js-string",
@@ -28888,7 +28971,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 80,
+          "line": 95,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -28896,7 +28979,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 156,
+          "line": 171,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -29064,6 +29147,13 @@
         {
           "file": "web/src/components/CommentThread.svelte",
           "line": 151,
+          "kind": "js-string",
+          "raw": "Failed to update reaction",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/components/ReactionBar.svelte",
+          "line": 20,
           "kind": "js-string",
           "raw": "Failed to update reaction",
           "quote": "'"
@@ -32752,7 +32842,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 244,
+          "line": 270,
           "kind": "markup",
           "raw": "Edit",
           "quote": null
@@ -34629,7 +34719,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 171,
+          "line": 186,
           "kind": "markup",
           "raw": "Loading...",
           "quote": null
@@ -62446,7 +62536,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 177,
+          "line": 192,
           "kind": "markup",
           "raw": "Title",
           "quote": null
@@ -62693,7 +62783,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 191,
+          "line": 206,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
@@ -62792,7 +62882,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 190,
+          "line": 205,
           "kind": "markup",
           "raw": "Image address",
           "quote": null
@@ -62849,7 +62939,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 195,
+          "line": 210,
           "kind": "markup",
           "raw": "Describe the image",
           "quote": null
@@ -67146,7 +67236,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 53,
+          "line": 57,
           "kind": "js-string",
           "raw": "Notice not found",
           "quote": "'"
@@ -67164,7 +67254,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 72,
+          "line": 76,
           "kind": "js-string",
           "raw": "Replies are on",
           "quote": "'"
@@ -67182,7 +67272,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 72,
+          "line": 76,
           "kind": "js-string",
           "raw": "Replies are off. Existing replies stay.",
           "quote": "'"
@@ -67200,9 +67290,63 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 74,
+          "line": 78,
           "kind": "js-string",
           "raw": "Could not change replies",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "7a4625775ce1",
+      "text": "Notice pinned",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/NoticeDetail.svelte",
+          "line": 87,
+          "kind": "js-string",
+          "raw": "Notice pinned",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "6d9e2c913f84",
+      "text": "Notice unpinned",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/NoticeDetail.svelte",
+          "line": 87,
+          "kind": "js-string",
+          "raw": "Notice unpinned",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "bb0539e80c3d",
+      "text": "Could not change the pin",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/NoticeDetail.svelte",
+          "line": 89,
+          "kind": "js-string",
+          "raw": "Could not change the pin",
           "quote": "'"
         }
       ]
@@ -67218,7 +67362,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 81,
+          "line": 96,
           "kind": "js-string",
           "raw": "Notice taken down",
           "quote": "'"
@@ -67236,7 +67380,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 84,
+          "line": 99,
           "kind": "js-string",
           "raw": "Could not take the notice down",
           "quote": "'"
@@ -67254,7 +67398,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 124,
+          "line": 139,
           "kind": "js-string",
           "raw": "Notice updated",
           "quote": "'"
@@ -67272,7 +67416,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 126,
+          "line": 141,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
@@ -67290,7 +67434,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 146,
+          "line": 161,
           "kind": "js-string",
           "raw": "Could not reply",
           "quote": "'"
@@ -67308,7 +67452,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 160,
+          "line": 175,
           "kind": "js-string",
           "raw": "Could not remove the reply",
           "quote": "'"
@@ -67326,7 +67470,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 181,
+          "line": 196,
           "kind": "markup",
           "raw": "Notice",
           "quote": null
@@ -67351,17 +67495,49 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 216,
+          "line": 236,
           "kind": "attr:label",
           "raw": "Take down",
           "quote": "\""
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 250,
+          "line": 281,
           "kind": "attr:label",
           "raw": "Take down",
           "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "3fab5c181bd2",
+      "text": "pinned",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/NoticeDetail.svelte",
+          "line": 247,
+          "kind": "markup",
+          "raw": "pinned",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchNoticeboard.svelte",
+          "line": 219,
+          "kind": "markup",
+          "raw": "pinned",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchNoticeboard.svelte",
+          "line": 233,
+          "kind": "markup",
+          "raw": "pinned",
+          "quote": null
         }
       ]
     },
@@ -67376,14 +67552,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 227,
+          "line": 248,
           "kind": "markup",
           "raw": "members told",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 232,
+          "line": 234,
           "kind": "markup",
           "raw": "members told",
           "quote": null
@@ -67401,14 +67577,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 228,
+          "line": 249,
           "kind": "markup",
           "raw": "replies off",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 237,
+          "line": 239,
           "kind": "markup",
           "raw": "replies off",
           "quote": null
@@ -67426,7 +67602,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 265,
+          "line": 296,
           "kind": "markup",
           "raw": "{' · '}Replies are off on this notice.",
           "quote": null
@@ -67444,7 +67620,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 314,
+          "line": 347,
           "kind": "attr:placeholder",
           "raw": "Reply to this notice",
           "quote": "\""
@@ -70529,7 +70705,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 237,
+          "line": 239,
           "kind": "markup",
           "raw": "{' · '}{n.reply_count} kept",
           "quote": null
