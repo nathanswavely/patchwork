@@ -3,6 +3,7 @@ package handler
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 	"strings"
@@ -366,7 +367,11 @@ func AdminAnswerLabelMessage(db *database.DB) http.HandlerFunc {
 			}
 			var live bool
 			if senderID.Valid && senderID.String != "" {
-				db.QueryRow(`SELECT 1 FROM users WHERE id = ? AND deleted_at IS NULL`, senderID.String).Scan(&live)
+				err := db.QueryRow(`SELECT 1 FROM users WHERE id = ? AND deleted_at IS NULL`, senderID.String).Scan(&live)
+				if err != nil && !errors.Is(err, sql.ErrNoRows) {
+					http.Error(w, `{"error":"failed to update message"}`, http.StatusInternalServerError)
+					return
+				}
 			}
 			if !live {
 				http.Error(w, `{"error":"this message came from no account, so there is nobody to reply to here"}`, http.StatusBadRequest)

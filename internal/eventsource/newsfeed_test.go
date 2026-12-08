@@ -104,7 +104,7 @@ func newsFeedVenue(t *testing.T, siteHasCalendar bool) *httptest.Server {
 		switch r.URL.Query().Get("format") {
 		case "rss":
 			w.Header().Set("Content-Type", "application/rss+xml")
-			w.Write([]byte(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>` +
+			_, _ = w.Write([]byte(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>` +
 				`<title>Events</title><link>` + srv.URL + `/events</link>` +
 				`<item><title>Big Show</title><pubDate>Mon, 07 Dec 2026 12:00:00 +0000</pubDate></item>` +
 				`</channel></rss>`))
@@ -114,10 +114,10 @@ func newsFeedVenue(t *testing.T, siteHasCalendar bool) *httptest.Server {
 				return
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(ssFixture(now)))
+			_, _ = w.Write([]byte(ssFixture(now)))
 		default:
 			w.Header().Set("Content-Type", "text/html")
-			w.Write([]byte("<!doctype html><html><body>events</body></html>"))
+			_, _ = w.Write([]byte("<!doctype html><html><body>events</body></html>"))
 		}
 	}))
 	t.Cleanup(srv.Close)
@@ -138,7 +138,9 @@ func TestSync_NewsFeedIsFollowedToItsSitesCalendar(t *testing.T) {
 		t.Fatalf("sync: %v", err)
 	}
 	var typ, url string
-	db.QueryRow(`SELECT type, url FROM event_sources WHERE id = ?`, sourceID).Scan(&typ, &url)
+	if err := db.QueryRow(`SELECT type, url FROM event_sources WHERE id = ?`, sourceID).Scan(&typ, &url); err != nil {
+		t.Fatal(err)
+	}
 	if typ != "squarespace" || url != srv.URL+"/events" {
 		t.Errorf("source after following the feed: type=%q url=%q, want squarespace and %s/events", typ, url, srv.URL)
 	}
@@ -176,7 +178,9 @@ func TestSync_NewsFeedWithoutACalendarSaysSo(t *testing.T) {
 		t.Errorf("source state: %s / %v", status, lastError)
 	}
 	var typ, url string
-	db.QueryRow(`SELECT type, url FROM event_sources WHERE id = ?`, sourceID).Scan(&typ, &url)
+	if err := db.QueryRow(`SELECT type, url FROM event_sources WHERE id = ?`, sourceID).Scan(&typ, &url); err != nil {
+		t.Fatal(err)
+	}
 	if typ != "ics" || url != feedURL {
 		t.Errorf("a failed follow moved the source: type=%q url=%q", typ, url)
 	}
@@ -191,7 +195,9 @@ func TestSync_NewsFeedToAnAlreadyAttachedSite(t *testing.T) {
 	sourceID := seedSource(t, db, feedURL)
 
 	var nodeID, userID string
-	db.QueryRow(`SELECT node_id, added_by FROM event_sources WHERE id = ?`, sourceID).Scan(&nodeID, &userID)
+	if err := db.QueryRow(`SELECT node_id, added_by FROM event_sources WHERE id = ?`, sourceID).Scan(&nodeID, &userID); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := db.Exec(
 		`INSERT INTO event_sources (id, node_id, type, url, added_by) VALUES (?, ?, 'squarespace', ?, ?)`,
 		auth.NewUUIDv7(), nodeID, srv.URL+"/events", userID,
@@ -207,7 +213,9 @@ func TestSync_NewsFeedToAnAlreadyAttachedSite(t *testing.T) {
 		t.Errorf("events imported under the duplicate: %d, want 0", n)
 	}
 	var url string
-	db.QueryRow(`SELECT url FROM event_sources WHERE id = ?`, sourceID).Scan(&url)
+	if err := db.QueryRow(`SELECT url FROM event_sources WHERE id = ?`, sourceID).Scan(&url); err != nil {
+		t.Fatal(err)
+	}
 	if url != feedURL {
 		t.Errorf("url moved: %q", url)
 	}

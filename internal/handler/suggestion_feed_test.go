@@ -381,16 +381,16 @@ func newsFeedPointingAt(t *testing.T, path string) string {
 		switch r.URL.Path {
 		case "/feed":
 			w.Header().Set("Content-Type", "application/rss+xml")
-			w.Write([]byte(`<?xml version="1.0"?><rss version="2.0"><channel><title>News</title>` +
+			_, _ = w.Write([]byte(`<?xml version="1.0"?><rss version="2.0"><channel><title>News</title>` +
 				`<link>` + srv.URL + path + `</link></channel></rss>`))
 		case "/calendar.ics":
 			w.Header().Set("Content-Type", "text/calendar")
-			w.Write([]byte("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//T//EN\r\n" +
+			_, _ = w.Write([]byte("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//T//EN\r\n" +
 				"BEGIN:VEVENT\r\nUID:followed@test\r\nSUMMARY:Followed Show\r\nDTSTART:" + start +
 				"\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"))
 		default:
 			w.Header().Set("Content-Type", "text/html")
-			w.Write([]byte("<html><body>news, mostly</body></html>"))
+			_, _ = w.Write([]byte("<html><body>news, mostly</body></html>"))
 		}
 	}))
 	t.Cleanup(srv.Close)

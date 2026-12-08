@@ -76,7 +76,9 @@ func TestHandledWithoutAReplyStillSaysMessageRead(t *testing.T) {
 		t.Errorf("a blank reply sent a reply: %d", n)
 	}
 	var reply string
-	lm.db.QueryRow(`SELECT reply FROM label_messages WHERE id = ?`, id).Scan(&reply)
+	if err := lm.db.QueryRow(`SELECT reply FROM label_messages WHERE id = ?`, id).Scan(&reply); err != nil {
+		t.Fatal(err)
+	}
 	if reply != "" {
 		t.Errorf("stored reply = %q, want empty", reply)
 	}
@@ -114,7 +116,9 @@ func TestAReplyIsRefusedWhereThereIsNobodyToReceiveIt(t *testing.T) {
 		}
 	}
 	var waiting int
-	lm.db.QueryRow(`SELECT COUNT(*) FROM label_messages WHERE status = 'pending'`).Scan(&waiting)
+	if err := lm.db.QueryRow(`SELECT COUNT(*) FROM label_messages WHERE status = 'pending'`).Scan(&waiting); err != nil {
+		t.Fatal(err)
+	}
 	if waiting != 2 {
 		t.Errorf("a refused reply settled a message: %d still waiting, want 2", waiting)
 	}

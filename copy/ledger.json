@@ -6584,14 +6584,14 @@
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 93,
+          "line": 94,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 322,
+          "line": 323,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -11656,7 +11656,7 @@
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 110,
+          "line": 111,
           "kind": "go-error-body",
           "raw": "body is required",
           "quote": null
@@ -14358,14 +14358,14 @@
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 79,
+          "line": 80,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 331,
+          "line": 332,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
@@ -14652,14 +14652,14 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 105,
+          "line": 106,
           "kind": "go-error-body",
           "raw": "topic must be person_or_post, account, broken, or other",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 252,
+          "line": 253,
           "kind": "go-error-body",
           "raw": "topic must be person_or_post, account, broken, or other",
           "quote": null
@@ -14677,7 +14677,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 114,
+          "line": 115,
           "kind": "go-error-body",
           "raw": "body must be 4000 characters or fewer",
           "quote": null
@@ -14695,7 +14695,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 126,
+          "line": 127,
           "kind": "go-error-body",
           "raw": "reply_to must be an email address",
           "quote": null
@@ -14713,7 +14713,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 146,
+          "line": 147,
           "kind": "go-error-body",
           "raw": "failed to send message",
           "quote": null
@@ -14731,7 +14731,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 247,
+          "line": 248,
           "kind": "go-error-body",
           "raw": "status must be pending, handled, dismissed, or all",
           "quote": null
@@ -14749,14 +14749,14 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 273,
+          "line": 274,
           "kind": "go-error-body",
           "raw": "failed to list messages",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 288,
+          "line": 289,
           "kind": "go-error-body",
           "raw": "failed to list messages",
           "quote": null
@@ -14774,14 +14774,14 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 335,
+          "line": 336,
           "kind": "go-error-body",
           "raw": "failed to read message",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 416,
+          "line": 421,
           "kind": "go-error-body",
           "raw": "failed to read message",
           "quote": null
@@ -14799,7 +14799,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 346,
+          "line": 347,
           "kind": "go-error-body",
           "raw": "action must be handled or dismiss",
           "quote": null
@@ -14817,14 +14817,14 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 350,
+          "line": 351,
           "kind": "go-error-body",
           "raw": "this message has already been answered",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 386,
+          "line": 391,
           "kind": "go-error-body",
           "raw": "this message has already been answered",
           "quote": null
@@ -14842,7 +14842,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 360,
+          "line": 361,
           "kind": "go-error-body",
           "raw": "a reply goes with handled; a dismissed message tells nobody",
           "quote": null
@@ -14854,33 +14854,15 @@
       "text": "reply must be 4000 characters or fewer",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "Mechanical: an API error, a toast, or a count — not voice-bearing. Decided by the drafting session under the README’s \"Failed to load comments\" rule; the voice-bearing copy from the same change was left for a person.",
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 364,
+          "line": 365,
           "kind": "go-error-body",
           "raw": "reply must be 4000 characters or fewer",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "a2e426fb4f66",
-      "text": "this message came from no account, so there is nobody to reply to here",
-      "words": 14,
-      "tier": "helper",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/label_messages.go",
-          "line": 372,
-          "kind": "go-error-body",
-          "raw": "this message came from no account, so there is nobody to reply to here",
           "quote": null
         }
       ]
@@ -14896,9 +14878,34 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 381,
+          "line": 372,
           "kind": "go-error-body",
           "raw": "failed to update message",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/label_messages.go",
+          "line": 386,
+          "kind": "go-error-body",
+          "raw": "failed to update message",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a2e426fb4f66",
+      "text": "this message came from no account, so there is nobody to reply to here",
+      "words": 14,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/label_messages.go",
+          "line": 377,
+          "kind": "go-error-body",
+          "raw": "this message came from no account, so there is nobody to reply to here",
           "quote": null
         }
       ]
@@ -34147,9 +34154,9 @@
       "text": "Reply sent",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "Mechanical: an API error, a toast, or a count — not voice-bearing. Decided by the drafting session under the README’s \"Failed to load comments\" rule; the voice-bearing copy from the same change was left for a person.",
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
@@ -37647,9 +37654,9 @@
       "text": "reply",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "Mechanical: the noun for a reply in ReportButton's \"Report this …\" heading, a sibling of notice and comment. Not voice-bearing; decided by the drafting session.",
       "occurrences": [
         {
           "file": "web/src/components/ReportButton.svelte",
