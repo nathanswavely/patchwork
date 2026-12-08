@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math/rand"
 	"net/http"
@@ -386,11 +387,18 @@ func generateSlug(name string) string {
 	return s
 }
 
+// uniqueSlug finds a free address for a new patch. A retired address is not
+// free: it still leads to the patch that gave it up
+// (docs/adr/2026-12-07-a-patch-can-change-its-address.md).
 func uniqueSlug(db *database.DB, base string) string {
 	slug := base
 	for {
 		var count int
-		db.QueryRow("SELECT COUNT(*) FROM nodes WHERE slug = ?", slug).Scan(&count)
+		db.QueryRow(
+			`SELECT (SELECT COUNT(*) FROM nodes WHERE slug = ?) +
+			        (SELECT COUNT(*) FROM node_slug_history WHERE slug = ?)`,
+			slug, slug,
+		).Scan(&count)
 		if count == 0 {
 			return slug
 		}
@@ -1189,6 +1197,19 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 			"added_by_hidden": true,
 		}
 
+		// The patch's address (docs/adr/2026-12-07-a-patch-can-change-its-address.md).
+		// Asked first, so a refused name refuses the whole edit before
+		// anything else in it is written. The rename itself happens after
+		// the row's own update, below. slug is the current one even when the
+		// request came in on an old address: middleware.RetiredSlugs
+		// rewrote the path.
+		rawSlug, slugPresent := req["slug"]
+		newSlug, slugStatus, slugMsg := slugChangeFor(db, nodeID, slug, rawSlug, slugPresent)
+		if slugStatus != 0 {
+			writeJSONError(w, slugStatus, slugMsg)
+			return
+		}
+
 		// When the group started (docs/adr/098). A date, never in the
 		// future: it caps the voting tenure a patch may require, so a date
 		// ahead of today would ask nothing of anyone until it arrived. ""
@@ -1554,7 +1575,7 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 			args = append(args, val)
 		}
 
-		if len(setClauses) == 0 && !tagsUpdated {
+		if len(setClauses) == 0 && !tagsUpdated && newSlug == "" {
 			http.Error(w, `{"error":"no valid fields to update"}`, http.StatusBadRequest)
 			return
 		}
@@ -1569,6 +1590,17 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 		if err != nil {
 			http.Error(w, `{"error":"failed to update node"}`, http.StatusInternalServerError)
 			return
+		}
+
+		if newSlug != "" {
+			if err := renameNodeSlug(db, nodeID, slug, newSlug); err != nil {
+				if errors.Is(err, errSlugTaken) {
+					writeJSONError(w, http.StatusConflict, "That address is taken")
+					return
+				}
+				http.Error(w, `{"error":"failed to change the address"}`, http.StatusInternalServerError)
+				return
+			}
 		}
 
 		// The events move only once the patch's own row says where it
@@ -1607,6 +1639,10 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 		if addedByHiddenChanged {
 			auth.LogAuditEventJSON(db, user.ID, "node.added_by_hidden_set", "node", nodeID,
 				reachDetail(map[string]any{"from": addedByHiddenBefore, "to": req["added_by_hidden"]}, without), clientIP(r))
+		}
+		if newSlug != "" {
+			auth.LogAuditEventJSON(db, user.ID, "node.slug_changed", "node", nodeID,
+				reachDetail(map[string]any{"from": slug, "to": newSlug}, without), clientIP(r))
 		}
 		if zonePlan != nil {
 			// Its own entry, because "node.update" with an empty detail

@@ -1,7 +1,7 @@
 <script>
   import { getContext } from 'svelte';
   import { api } from '../lib/api.js';
-  import { navigate } from '../stores/router.svelte.js';
+  import { navigate, followPatchSlug } from '../stores/router.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
   import { isAdmin as isInstanceAdmin } from '../stores/auth.svelte.js';
   import InlineEdit from '../components/InlineEdit.svelte';
@@ -14,10 +14,11 @@
   import AIUseQuestion from '../components/AIUseQuestion.svelte';
   import AIWorkQuestion from '../components/AIWorkQuestion.svelte';
   import { aiField, aiAnswerMissing } from '../lib/aiUse.js';
-  import { getAiDisclosure } from '../stores/quilt.svelte.js';
+  import { getAiDisclosure, getShortDomain } from '../stores/quilt.svelte.js';
+  import { loadMemberships } from '../stores/memberships.svelte.js';
   import { ArrowUp, ArrowDown, PencilSimple, Plus } from 'phosphor-svelte';
   import ShareLink from '../components/ShareLink.svelte';
-  import { moved, linkHost, MAX_LINKS, MAX_LINK_LABEL } from '../lib/links.js';
+  import { moved, linkHost, patchShareLink, MAX_LINKS, MAX_LINK_LABEL } from '../lib/links.js';
 
   const patch = getContext('patch');
   let slug = $derived(patch.value.slug);
@@ -288,6 +289,61 @@
       showToast(e.message || 'Failed to save', 'error');
     } finally {
       savingAddedBy = false;
+    }
+  }
+
+  // The patch's address (docs/adr/2026-12-07-a-patch-can-change-its-address.md).
+  // The page moves to the new one when it saves; the server keeps the old
+  // one leading here, so nothing printed breaks.
+  let editingSlug = $state(false);
+  let slugDraft = $state('');
+  let slugError = $state('');
+  let savingSlug = $state(false);
+  // Everything in the share link before the slug, so the field reads as
+  // the link it will make.
+  let slugPrefix = $derived.by(() => {
+    const { text } = patchShareLink(slug, getShortDomain(), window.location.origin);
+    return text.slice(0, text.length - slug.length);
+  });
+
+  function startSlugEdit() {
+    slugDraft = slug;
+    slugError = '';
+    editingSlug = true;
+  }
+
+  function cancelSlugEdit() {
+    editingSlug = false;
+    slugError = '';
+  }
+
+  // Typed the way a name is typed, kept the way an address is kept:
+  // lowercase, a space becomes a hyphen. Anything else is left for the
+  // server to name, rather than vanishing as it is typed.
+  function tidySlugDraft() {
+    slugDraft = slugDraft.toLowerCase().replace(/\s+/g, '-');
+  }
+
+  async function saveSlug() {
+    const next = slugDraft.trim().replace(/^-+|-+$/g, '');
+    if (!next || next === slug) {
+      cancelSlugEdit();
+      return;
+    }
+    savingSlug = true;
+    slugError = '';
+    try {
+      const updated = await api(`nodes/${slug}`, { method: 'PATCH', body: { slug: next } });
+      editingSlug = false;
+      showToast('Address changed', 'success');
+      // Memberships are keyed by slug, so the patch switcher and the
+      // pending-request chips would otherwise still hold the old one.
+      loadMemberships();
+      followPatchSlug(slug, updated?.slug || next);
+    } catch (e) {
+      slugError = e.message || 'Failed to save';
+    } finally {
+      savingSlug = false;
     }
   }
 
@@ -950,12 +1006,52 @@
     {/if}
   </div>
 
-  <!-- The patch's own link, to put in a bio or on a flyer. -->
+  <!-- The patch's own link, to put in a bio or on a flyer. Its last part
+       is the patch's address, which can change; every old one keeps
+       leading here (docs/adr/2026-12-07-a-patch-can-change-its-address.md). -->
   <div class="links-section">
-    <div class="links-header">
+    <div class="links-header links-header-row">
       <span class="links-label">Share link</span>
+      {#if !editingSlug}
+        <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={startSlugEdit}>Change</button>
+      {/if}
     </div>
-    <ShareLink {slug} patchName={node?.name || ''} />
+    {#if editingSlug}
+      <form class="link-form" onsubmit={(e) => { e.preventDefault(); saveSlug(); }}>
+        <label class="lt-label" for="patch-slug">Address</label>
+        <div class="slug-row">
+          <span class="slug-prefix" aria-hidden="true">{slugPrefix}</span>
+          <input
+            id="patch-slug"
+            type="text"
+            class="lt-field slug-input"
+            maxlength="60"
+            autocapitalize="off"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="patch-slug-hint{slugError ? ' patch-slug-error' : ''}"
+            bind:value={slugDraft}
+            oninput={tidySlugDraft}
+          />
+        </div>
+        <p id="patch-slug-hint" class="lt-muted slug-hint">
+          The old link keeps working, so anything already printed or shared still finds this patch.
+        </p>
+        {#if slugError}
+          <p id="patch-slug-error" class="lt-error-text slug-hint" role="alert">{slugError}</p>
+        {/if}
+        <div class="link-form-actions">
+          <button type="submit" class="lt-btn lt-btn-primary lt-btn-sm" disabled={savingSlug || !slugDraft.trim()}>
+            {savingSlug ? 'Saving...' : 'Save'}
+          </button>
+          <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={cancelSlugEdit} disabled={savingSlug}>
+            Cancel
+          </button>
+        </div>
+      </form>
+    {:else}
+      <ShareLink {slug} patchName={node?.name || ''} />
+    {/if}
   </div>
 
   <!-- Tags section -->
@@ -1335,6 +1431,33 @@
 
   .link-input {
     width: 100%;
+  }
+
+  /* The address field reads as the link it makes: the fixed part of the
+     share link, then the part being typed. On a phone the prefix stacks
+     above the field rather than squeezing it. */
+  .slug-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.4rem;
+  }
+
+  .slug-prefix {
+    font-weight: 600;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .slug-input {
+    flex: 1 1 12rem;
+    min-width: 0;
+    font-weight: 600;
+  }
+
+  .slug-hint {
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
   }
 
 

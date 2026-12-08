@@ -22,6 +22,35 @@ describe('router', () => {
     routerModule = await import('../stores/router.svelte.js');
   });
 
+  // A page reached on a patch's old address moves the address bar to the
+  // current one (docs/adr/2026-12-07-a-patch-can-change-its-address.md),
+  // keeping the rest of the path and the query, and replacing the entry so
+  // Back does not return to the old address.
+  it('followPatchSlug moves a page on an old address to the current one', () => {
+    routerModule.addRoute('/patches/:slug/settings/info', 'patchSettingsInfo');
+    routerModule.navigate('/patches/torn-do-torn-do/settings/info?tab=share');
+    window.history.replaceState.mockClear();
+
+    routerModule.followPatchSlug('torn-do-torn-do', 'torn-do');
+
+    expect(window.history.replaceState).toHaveBeenCalledWith({}, '', '/patches/torn-do/settings/info?tab=share');
+    expect(routerModule.getPath()).toBe('/patches/torn-do/settings/info');
+    expect(routerModule.matchRoute().params.slug).toBe('torn-do');
+  });
+
+  it('followPatchSlug leaves other pages and unchanged slugs alone', () => {
+    routerModule.navigate('/');
+    routerModule.followPatchSlug('torn-do-torn-do', 'torn-do');
+    routerModule.navigate('/patches/torn-do-torn-dot');
+    routerModule.followPatchSlug('torn-do-torn-do', 'torn-do');
+    routerModule.navigate('/patches/torn-do');
+    routerModule.followPatchSlug('torn-do', 'torn-do');
+    routerModule.followPatchSlug('torn-do', undefined);
+
+    expect(window.history.replaceState).not.toHaveBeenCalled();
+    expect(routerModule.getPath()).toBe('/patches/torn-do');
+  });
+
   it('addRoute registers patterns and matchRoute finds them', () => {
     routerModule.addRoute('/patches/:slug', 'patchOverview');
     routerModule.addRoute('/events/:id', 'eventDetail');
