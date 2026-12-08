@@ -244,8 +244,10 @@
       {/if}
 
       <div class="notice-actions">
-        {#if canPropose}
-          <!-- Only the id travels: a notice is members-only, so its words
+        {#if canPropose && mayEdit}
+          <!-- Only the author's own notice: copying somebody else's members-only
+               words into a proposal that may be public is not one click. The
+               server's `may_edit` is author-only. Only the id travels: a notice is members-only, so its words
                never ride in an address. The form fetches them itself. -->
           <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => navigate(`/patches/${slug}/governance/new?from_notice=${encodeURIComponent(noticeId)}`)}>Propose this</button>
         {/if}

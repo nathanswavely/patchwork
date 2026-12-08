@@ -148,9 +148,20 @@ that was going badly. An answer has no force to protect, and keeping it
 would let somebody collect nine "looks good" on one question and show them
 under another.
 
-Withdrawing one notifies nobody. An ordinary withdrawal tells every member,
-by email where that is on; raising and withdrawing a question should not be
-a way to write to a whole patch.
+Withdrawing one notifies no members. An ordinary withdrawal tells every
+member, by email where that is on; raising and withdrawing a question should
+not be a way to write to a whole patch. The one exception is the person who
+asked: if somebody else takes their sense check back, they are told, and
+told who. An admin who could make a member's question disappear without the
+member hearing of it would have a quiet way to keep things from being asked.
+
+Once its window has ended a sense check can only be closed. It cannot be
+withdrawn or revised afterwards, even from a page left open past the end.
+
+A person who deletes their account takes their answers with them. A count is
+only ever of people still in the room, so the answer had already stopped
+counting, and keeping the row would keep nothing but an opinion with a name
+on it.
 
 ### 6. Stored on the proposal row, kept out of the ballot
 

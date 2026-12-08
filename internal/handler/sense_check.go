@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -42,6 +43,9 @@ const (
 	// says. The minimal template carries 0, which would mean "already over".
 	senseCheckDefaultHours = 72
 )
+
+// How recently a window must have ended for its closing to be announced.
+const senseCloseNoticeWindow = 7 * 24 * time.Hour
 
 var senseAnswers = []string{"good", "better", "rethink"}
 
@@ -193,6 +197,15 @@ func closeSenseCheck(db *database.DB, proposalID string) bool {
 	// No actor: the clock closed it.
 	auth.LogAuditEventJSON(db, "", "proposal.sense_check_closed", "proposal", proposalID, map[string]any{}, "")
 
+	// A fork must not announce old closings: a sense check imported with a
+	// window that ended long ago is closed by the first sweep, quietly. Only a
+	// window that ended within a week is news.
+	if votingEndsAt != nil {
+		if ends, perr := clock.Parse(*votingEndsAt); perr == nil && time.Since(ends) > senseCloseNoticeWindow {
+			return true
+		}
+	}
+
 	// Told to the person who asked, if they can still read what they asked:
 	// the notifier does not cut a specific-user notice down to the read gate.
 	if accountDeleted(db, authorID) {
@@ -220,6 +233,41 @@ func closeSenseCheck(db *database.DB, proposalID string) bool {
 	return true
 }
 
+// tellSenseCheckWithdrawn tells a sense check's author, and nobody else, that
+// somebody else took it back. It reuses the closing type: the same person, the
+// same normal priority, the same specific-user audience.
+func tellSenseCheckWithdrawn(db *database.DB, proposalID, nodeID, authorID, byID string) {
+	if accountDeleted(db, authorID) {
+		return
+	}
+	if !mayPropose(db, authorID, nodeID) && !governanceRecordIsPublic(db, nodeID) {
+		return
+	}
+	var slug, name, title, who string
+	if err := db.QueryRow(`SELECT slug, name FROM nodes WHERE id = ?`, nodeID).Scan(&slug, &name); err != nil {
+		log.Printf("sense check %s: node lookup for notice: %v", proposalID, err)
+	}
+	if err := db.QueryRow(`SELECT title FROM proposals WHERE id = ?`, proposalID).Scan(&title); err != nil {
+		log.Printf("sense check %s: title lookup for notice: %v", proposalID, err)
+	}
+	// The project's display-name expression, so a tombstone reads as one.
+	if err := db.QueryRow(`SELECT `+displayNameExpr("u")+` FROM users u WHERE u.id = ?`, byID).Scan(&who); err != nil {
+		log.Printf("sense check %s: name lookup for notice: %v", proposalID, err)
+	}
+	notify(notifications.Event{
+		Type:     notifications.ProposalSenseCheckClosed,
+		NodeID:   nodeID,
+		NodeSlug: slug,
+		NodeName: name,
+		ActorID:  byID,
+		TargetID: authorID,
+		EntityID: proposalID,
+		Title:    "Sense check withdrawn: " + title,
+		Body:     who + " withdrew it.",
+		Link:     weblink.Proposal(slug, proposalID),
+	})
+}
+
 // sweepSenseChecks closes every sense check whose window has ended. Run from
 // SweepProposals, the hourly pass; it does nothing else to one.
 func sweepSenseChecks(db *database.DB) {
@@ -230,12 +278,21 @@ func sweepSenseChecks(db *database.DB) {
 // list closes its own patch's before it reads). The ids are collected and the
 // cursor closed before anything is written.
 func closeExpiredSenseChecks(db *database.DB, nodeID string) {
-	rows, err := db.Query(`SELECT p.id FROM proposals p
-	                       JOIN nodes n ON n.id = p.node_id
-	                       WHERE p.sense_check = 1 AND p.status = 'open' AND p.state = 'sounding'
-	                         AND (p.voting_ends_at IS NULL OR p.voting_ends_at <= ?)
-	                         AND (? = '' OR p.node_id = ?)
-	                         AND n.status IN ('active', 'unclaimed') AND n.removed_at IS NULL`, clock.Now(), nodeID, nodeID)
+	// Two queries, not `(? = '' OR p.node_id = ?)`: that form makes SQLite scan
+	// the whole table on every proposals list, where a plain node_id equality
+	// uses its index.
+	const base = `SELECT p.id FROM proposals p
+	               JOIN nodes n ON n.id = p.node_id
+	               WHERE p.sense_check = 1 AND p.status = 'open' AND p.state = 'sounding'
+	                 AND (p.voting_ends_at IS NULL OR p.voting_ends_at <= ?)`
+	const live = ` AND n.status IN ('active', 'unclaimed') AND n.removed_at IS NULL`
+	var rows *sql.Rows
+	var err error
+	if nodeID != "" {
+		rows, err = db.Query(base+` AND p.node_id = ?`+live, clock.Now(), nodeID)
+	} else {
+		rows, err = db.Query(base+live, clock.Now())
+	}
 	if err != nil {
 		log.Printf("sense check sweep: %v", err)
 		return

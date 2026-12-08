@@ -1859,9 +1859,9 @@
       ]
     },
     {
-      "id": "a83ce9fb0fcd",
-      "text": "- Any member can answer straight away, including one too new to vote.\n- Only people still in the patch are counted.\n- Changing the question clears the answers, and tells the people who\n  answered or commented.\n- Taking one back tells nobody.\n- Raising or answering one does not count as taking part for the inactivity\n  period (see \"When admins go quiet\"). Commenting on one does.",
-      "words": 67,
+      "id": "60412a0f6ea5",
+      "text": "- Any member can answer straight away, including one too new to vote.\n- Only people still in the patch are counted.\n- Changing the question clears the answers, and tells the people who\n  answered or commented.\n- Taking your own back tells nobody. If somebody else takes yours back, you\n  are told who.\n- Once its time is up it cannot be changed or taken back.\n- Raising or answering one does not count as taking part for the inactivity\n  period (see \"When admins go quiet\"). Commenting on one does.",
+      "words": 91,
       "tier": "prose",
       "status": "ai-fine",
       "replacement": null,
@@ -1871,7 +1871,7 @@
           "file": "docs/GOVERNANCE.md",
           "line": 300,
           "kind": "md-block",
-          "raw": "- Any member can answer straight away, including one too new to vote.\n- Only people still in the patch are counted.\n- Changing the question clears the answers, and tells the people who\n  answered or commented.\n- Taking one back tells nobody.\n- Raising or answering one does not count as taking part for the inactivity\n  period (see \"When admins go quiet\"). Commenting on one does.",
+          "raw": "- Any member can answer straight away, including one too new to vote.\n- Only people still in the patch are counted.\n- Changing the question clears the answers, and tells the people who\n  answered or commented.\n- Taking your own back tells nobody. If somebody else takes yours back, you\n  are told who.\n- Once its time is up it cannot be changed or taken back.\n- Raising or answering one does not count as taking part for the inactivity\n  period (see \"When admins go quiet\"). Commenting on one does.",
           "quote": null
         }
       ]
@@ -1887,7 +1887,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 308,
+          "line": 310,
           "kind": "md-block",
           "raw": "A sense check is read by whoever can read the patch's proposals. If the\ngovernance record is public, so are the question, the counts and the\ndiscussion under it.",
           "quote": null
@@ -1905,7 +1905,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 312,
+          "line": 314,
           "kind": "md-heading",
           "raw": "Changing a proposal after it opens",
           "quote": null
@@ -1923,7 +1923,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 314,
+          "line": 316,
           "kind": "md-block",
           "raw": "The person who made a proposal can edit its title and description while it\nis open, and has to say what changed. The earlier wording is kept and the\nHistory tab shows it. Everyone who has voted or commented is told, and can\nchange their vote. Votes already cast stay as they are.",
           "quote": null
@@ -1941,7 +1941,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 319,
+          "line": 321,
           "kind": "md-block",
           "raw": "Only the person who made a proposal can edit it, and only while it is open.\nOn a patch where the members vote, an admin cannot approve or reject a\nproposal early. An admin can withdraw one. An election cannot be edited or\nwithdrawn.",
           "quote": null
@@ -1959,7 +1959,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 324,
+          "line": 326,
           "kind": "md-heading",
           "raw": "Saying why you reject",
           "quote": null
@@ -1977,7 +1977,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 326,
+          "line": 328,
           "kind": "md-block",
           "raw": "Wherever one rejection stops a proposal, rejecting needs a reason. That is\nevery proposal on a patch that decides by consensus, and an amendment on any\npatch whose amendments need consensus. The reason is posted in the\nproposal's discussion under your name, and the list of voters links to it.\nApproving and abstaining never need one.",
           "quote": null
@@ -1995,7 +1995,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 332,
+          "line": 334,
           "kind": "md-block",
           "raw": "- Deleting the reason does not take back the rejection. Change your vote to\n  do that.\n- If you change your vote and later reject again, you give a new reason.\n- When a reject needs a reason, \"This vote's terms\" on the proposal says so.\n  A proposal that was already open when its patch moved to consensus does\n  not need one.\n- A removal proposal never needs one. Neither does an election, or a vote an\n  admin asks for on a patch where the admin decides.",
           "quote": null
@@ -2013,7 +2013,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 341,
+          "line": 343,
           "kind": "md-heading",
           "raw": "What happens next",
           "quote": null
@@ -2038,7 +2038,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 343,
+          "line": 345,
           "kind": "md-block",
           "raw": "Once a proposal is decided, any admin can add a note saying what happens\nnext, with an optional date to review it. So can the person who made the\nproposal, while they are still in the patch. The people who took part are\ntold a note was added.",
           "quote": null
@@ -2056,7 +2056,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 348,
+          "line": 350,
           "kind": "md-block",
           "raw": "On the review date the person who wrote the note gets one reminder. If they\nhave left the patch, its admins get it instead.",
           "quote": null
@@ -2074,7 +2074,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 351,
+          "line": 353,
           "kind": "md-block",
           "raw": "The latest note that has not been withdrawn also shows on the Record, under\nthe decision, as \"Latest note\".",
           "quote": null
@@ -2092,7 +2092,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 354,
+          "line": 356,
           "kind": "md-block",
           "raw": "Notes are added, not edited. To correct one, add another. The person who\nwrote a note can withdraw it while they are still in the patch, which\nremoves its text. An admin can withdraw somebody else's note, which hides\nit: a line still says it was withdrawn, and the patch's members can open it.",
           "quote": null
@@ -2110,7 +2110,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 359,
+          "line": 361,
           "kind": "md-block",
           "raw": "A proposal that lapsed can have notes, and so can a closed sense check.\nElections, removals and withdrawn proposals cannot.",
           "quote": null
@@ -2128,7 +2128,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 362,
+          "line": 364,
           "kind": "md-heading",
           "raw": "From a notice to a proposal",
           "quote": null
@@ -2136,9 +2136,9 @@
       ]
     },
     {
-      "id": "89e556ec1862",
-      "text": "A notice on the noticeboard has \"Propose this\". It opens a new proposal with\nthe notice's title and text filled in. The notice stays where it is, for\nmembers only. A proposal may be readable more widely, so read the text over\nbefore you submit it.",
-      "words": 46,
+      "id": "86cfee4e67ac",
+      "text": "A notice you wrote has \"Propose this\" on the noticeboard. It opens a new proposal with\nthe notice's title and text filled in. The notice stays where it is, for\nmembers only. A proposal may be readable more widely, so read the text over\nbefore you submit it.",
+      "words": 48,
       "tier": "prose",
       "status": "ai-fine",
       "replacement": null,
@@ -2146,9 +2146,9 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 364,
+          "line": 366,
           "kind": "md-block",
-          "raw": "A notice on the noticeboard has \"Propose this\". It opens a new proposal with\nthe notice's title and text filled in. The notice stays where it is, for\nmembers only. A proposal may be readable more widely, so read the text over\nbefore you submit it.",
+          "raw": "A notice you wrote has \"Propose this\" on the noticeboard. It opens a new proposal with\nthe notice's title and text filled in. The notice stays where it is, for\nmembers only. A proposal may be readable more widely, so read the text over\nbefore you submit it.",
           "quote": null
         }
       ]
@@ -2164,7 +2164,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 369,
+          "line": 371,
           "kind": "md-heading",
           "raw": "Following a patch's decisions",
           "quote": null
@@ -2182,7 +2182,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 371,
+          "line": 373,
           "kind": "md-block",
           "raw": "If a patch is public and its governance record is set to Everyone (Settings\n→ Members, \"Public governance record\"), anyone can follow its proposals in a\nfeed reader. The link is \"Proposals feed (RSS)\" on the Proposals page.",
           "quote": null
@@ -2200,7 +2200,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 375,
+          "line": 377,
           "kind": "md-block",
           "raw": "The feed lists each proposal or sense check when it is made, and again when\nit ends, including when it was withdrawn or did not reach quorum. Each item\nhas the title, the outcome and the start of the description. It never has\nvotes, comments, notes or names, and removal proposals are never in it.",
           "quote": null
@@ -2218,7 +2218,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 380,
+          "line": 382,
           "kind": "md-block",
           "raw": "If you later close the record the feed stops, but copies that other people's\nsoftware has already fetched stay with them.",
           "quote": null
@@ -2236,7 +2236,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 383,
+          "line": 385,
           "kind": "md-heading",
           "raw": "When the admin decides",
           "quote": null
@@ -2254,7 +2254,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 385,
+          "line": 387,
           "kind": "md-block",
           "raw": "On a patch whose decision method is \"admin decides\" (Minimal's), the admin\ndecides every proposal.",
           "quote": null
@@ -2272,7 +2272,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 388,
+          "line": 390,
           "kind": "md-block",
           "raw": "- **A member's proposal** goes to the admin. There is no vote and no\n  deadline. The admin approves or declines it.\n- **An admin's own proposal** is a direct change, unless they choose to ask\n  the members first.\n- **Asking the members first** opens a vote, but the vote is advisory. When\n  it closes, the proposal goes back to the admin with the result, and the\n  admin still decides. The admin can approve or decline at any point, even\n  while the vote is running.",
           "quote": null
@@ -2290,7 +2290,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 397,
+          "line": 399,
           "kind": "md-heading",
           "raw": "Removing someone",
           "quote": null
@@ -2308,7 +2308,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 399,
+          "line": 401,
           "kind": "md-block",
           "raw": "Removing and banning are two different acts.",
           "quote": null
@@ -2326,7 +2326,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 401,
+          "line": 403,
           "kind": "md-block",
           "raw": "- **Removing** someone ends their membership. They can come back the\n  ordinary way: rejoin an open patch at once, ask again on a patch that\n  approves members, or be invited back on an invite-only one.\n- **Banning** someone also keeps them out. They cannot rejoin, follow, ask\n  to join or be invited until the ban ends. A ban can have an end date or\n  none.",
           "quote": null
@@ -2344,7 +2344,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 408,
+          "line": 410,
           "kind": "md-block",
           "raw": "A follower can only be banned, since they could follow again straight away.\nBanning a follower is an admin's decision on every patch.",
           "quote": null
@@ -2362,7 +2362,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 411,
+          "line": 413,
           "kind": "md-block",
           "raw": "For a member or an admin, who decides follows how the patch decides its\nproposals:",
           "quote": null
@@ -2380,7 +2380,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 414,
+          "line": 416,
           "kind": "md-block",
           "raw": "- **Admin decides, or proposals decided elsewhere:** an admin removes or\n  bans them directly, at Settings → Roles and requests.\n- **Every patch that votes:** it is a removal proposal, which any member can\n  make, and which asks for either a removal or a ban. The members decide it\n  like the patch's other proposals, and if it passes it takes effect at\n  once. The person it names does not vote on it. It stays inside the patch:\n  only its members and admins, the person it names and an instance admin can\n  read it, and it is not on the Record.",
           "quote": null
@@ -2398,7 +2398,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 423,
+          "line": 425,
           "kind": "md-block",
           "raw": "On a patch that votes, an admin who needs someone out now can open the\nremoval proposal with \"Ban them now while the members vote\". The ban starts\nat once and the vote runs for 48 hours. If the vote passes, its outcome\nreplaces the ban. If it fails, lapses or is withdrawn, the ban lifts and the\nperson is back as they were, role and seat included.",
           "quote": null
@@ -2416,7 +2416,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 429,
+          "line": 431,
           "kind": "md-block",
           "raw": "While a removal vote is open, the page shows how many have voted each way\nand not who, to everyone, admins included. The names appear, to the patch's\nmembers and admins, when the vote closes, whether it passed, failed or\nlapsed. The person the vote is about never sees who voted which way. If the\nproposal is withdrawn, the names are never shown, and the person it is about\ncannot withdraw it.",
           "quote": null
@@ -2434,7 +2434,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 436,
+          "line": 438,
           "kind": "md-block",
           "raw": "Nobody can remove themselves (they leave instead), and nobody can remove a\npatch's only admin. When an admin is removed, banned, loses the admin role\nor leaves, any council seat they held becomes empty.",
           "quote": null
@@ -2452,7 +2452,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 440,
+          "line": 442,
           "kind": "md-heading",
           "raw": "Documents and amendments",
           "quote": null
@@ -2470,7 +2470,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 442,
+          "line": 444,
           "kind": "md-block",
           "raw": "A patch's governance documents live at Governance → Documents. A new\ndocument is visible to members only unless the admin creating it chooses\notherwise. Making a document public is an admin's decision.",
           "quote": null
@@ -2488,7 +2488,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 446,
+          "line": 448,
           "kind": "md-block",
           "raw": "To change a document, a member proposes an **amendment**: the new text,\nwhich the patch then decides like any proposal. A patch can set a different\nthreshold for amendments than for other proposals. Collaborative uses a\nsupermajority and Formal uses consensus. On an \"admin decides\" patch, an\nadmin's amendment takes effect directly.",
           "quote": null
@@ -2506,7 +2506,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 452,
+          "line": 454,
           "kind": "md-heading",
           "raw": "Changing your rules",
           "quote": null
@@ -2524,7 +2524,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 454,
+          "line": 456,
           "kind": "md-block",
           "raw": "A patch's governance rules are at Governance → Rules. You can read them\nthere without proposing anything. Changing them is a proposal like any\nother, and the editor shows exactly what would change. On an \"admin\ndecides\" patch, and on a patch that decides its proposals elsewhere, an\nadmin's rules change takes effect directly.",
           "quote": null
@@ -2542,7 +2542,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 460,
+          "line": 462,
           "kind": "md-block",
           "raw": "What the rules editor can change: the decision method, where admins are\nchosen, where proposals are decided, the \"where we decide\" note, the\nsuccession policy, who can join, what followers can see and do, and, on a\npatch that votes, the quorum, the voting window, the amendment threshold,\nwhether amendments apply themselves, how long a member waits before voting,\nand recusal.",
           "quote": null
@@ -2560,7 +2560,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 467,
+          "line": 469,
           "kind": "md-block",
           "raw": "What it cannot change yet: the leadership model, the length of a term, the\ninactivity period, and the length of an election's nomination window. These\nstay as the template set them.",
           "quote": null
@@ -2578,7 +2578,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 471,
+          "line": 473,
           "kind": "md-heading",
           "raw": "The lining",
           "quote": null
@@ -2610,7 +2610,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 473,
+          "line": 475,
           "kind": "md-block",
           "raw": "Every patch starts with the **lining**, a shared community-standards\nbaseline that ships with Patchwork and includes an anti-discrimination\nfloor. It is always public and its title cannot be changed.",
           "quote": null
@@ -2628,7 +2628,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 477,
+          "line": 479,
           "kind": "md-block",
           "raw": "A patch can amend its lining the same way it amends anything else. A patch\nwhose lining no longer matches any version Patchwork has shipped wears a\npublic \"Amended lining\" badge. People can choose to hide patches with\namended linings from what they browse, and a quilt can choose to as well.",
           "quote": null
@@ -2646,7 +2646,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 482,
+          "line": 484,
           "kind": "md-block",
           "raw": "When Patchwork ships a new version of the lining, patches still on an older,\nunamended version are updated, and their members are told.",
           "quote": null
@@ -2664,7 +2664,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 485,
+          "line": 487,
           "kind": "md-block",
           "raw": "The lining can never be recorded as adopted elsewhere. On a patch that\ndecides its proposals elsewhere, that means the lining cannot be changed at\nall.",
           "quote": null
@@ -2682,7 +2682,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 489,
+          "line": 491,
           "kind": "md-heading",
           "raw": "Deciding elsewhere",
           "quote": null
@@ -2700,7 +2700,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 491,
+          "line": 493,
           "kind": "md-block",
           "raw": "Many groups already decide things at a meeting: a board meeting, a general\nassembly, a monthly circle. Patchwork does not ask you to move that online.\nEvery patch has two settings in its governance rules:",
           "quote": null
@@ -2718,7 +2718,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 495,
+          "line": 497,
           "kind": "md-block",
           "raw": "- **Where admins are chosen:** in Patchwork, or somewhere else, recorded\n  here.\n- **Where proposals are decided:** in Patchwork, or somewhere else,\n  recorded here.",
           "quote": null
@@ -2736,7 +2736,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 500,
+          "line": 502,
           "kind": "md-block",
           "raw": "They are separate. A patch can elect its board at an annual meeting and\nstill vote on small things here, or the other way round.",
           "quote": null
@@ -2754,7 +2754,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 503,
+          "line": 505,
           "kind": "md-block",
           "raw": "When something is decided elsewhere, Patchwork holds no vote and appoints\nnobody. Instead an admin **records** what was decided, as an attestation:\nthe community's statement that it decided this somewhere Patchwork was not.\nTwo kinds of decision can be recorded: who holds admin, and the adopted text\nof a document. When proposals are decided elsewhere and a meeting removes\nor bans a member, an admin does that directly at Settings → Roles and\nrequests. Anything else the meeting decided belongs in its\nminutes.",
           "quote": null
@@ -2772,7 +2772,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 512,
+          "line": 514,
           "kind": "md-block",
           "raw": "The inactivity period still applies to admins on such a patch.",
           "quote": null
@@ -2790,7 +2790,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 514,
+          "line": 516,
           "kind": "md-heading",
           "raw": "Where we decide",
           "quote": null
@@ -2808,7 +2808,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 516,
+          "line": 518,
           "kind": "md-block",
           "raw": "A patch that decides anything elsewhere can say where, in a short note in\nits governance rules directly under the two venue settings: up to 200\ncharacters, such as \"First Tuesday of the month, 7pm, the church hall.\" It\nappears on the Governance tab, so visitors see where decisions are made\ninstead of only \"outside Patchwork\". The note is only offered while at least\none of the two settings is elsewhere.",
           "quote": null
@@ -2826,7 +2826,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 523,
+          "line": 525,
           "kind": "md-heading",
           "raw": "Recording a leadership decision",
           "quote": null
@@ -2844,7 +2844,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 525,
+          "line": 527,
           "kind": "md-block",
           "raw": "When admins are chosen elsewhere, an admin records each leadership decision\non the Governance tab, with \"Record a leadership decision\". It asks when it\nwas decided, what happened, and who it put in place. On an elected patch it\nalso asks when this council's term ends.",
           "quote": null
@@ -2862,7 +2862,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 530,
+          "line": 532,
           "kind": "md-block",
           "raw": "- **Who it put in place.** Pick members of the patch, or type the name of\n  someone who is not a member here yet. Everyone listed is recorded as an\n  admin. Once a typed person joins as a member, an admin can link their\n  name to them on the record in force.\n- **Who stood down.** Optional. Name anyone the meeting took off. This is\n  for the record: a sitting admin who is not listed under \"who it put in\n  place\" steps down whether or not they are named here. The same member\n  cannot be on both sides of one decision.",
           "quote": null
@@ -2880,7 +2880,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 539,
+          "line": 541,
           "kind": "md-block",
           "raw": "Recording a decision makes it so. Every listed person who is a member here\nbecomes an admin, and every current admin who is not listed stops being one.\nIf nobody listed is a member here yet, nobody's role changes until someone\nis linked.",
           "quote": null
@@ -2898,7 +2898,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 544,
+          "line": 546,
           "kind": "md-block",
           "raw": "**Correcting a record.** \"Correct the last one\" writes a new record that\nreplaces the most recent one. The old one stays on the Record.",
           "quote": null
@@ -2916,7 +2916,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 547,
+          "line": 549,
           "kind": "md-block",
           "raw": "**Entered in error.** If a record should never have been made, such as a\nduplicate, an admin can mark it entered in error. Nothing is deleted. The\nrecord stays on the Record, crossed out, with who marked it, and from then\non it counts for nothing. If it was the record in force, the one before it\nis in force again, and admin roles go back to what that one says. If there\nis no record before it, nobody's role changes. Only leadership records can\nbe marked this way, and only while the patch chooses its admins elsewhere.",
           "quote": null
@@ -2934,7 +2934,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 555,
+          "line": 557,
           "kind": "md-heading",
           "raw": "Recording an adopted text",
           "quote": null
@@ -2952,7 +2952,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 557,
+          "line": 559,
           "kind": "md-block",
           "raw": "When proposals are decided elsewhere, a proposal can still be made and\ndiscussed here, but a member's proposal has no vote and no deadline. When\nthe meeting adopts a text, an admin uses \"Record an adopted text\" on the\ndocument, and the adopted text replaces the document's whole text. A\nmistaken one is fixed by recording the right text.",
           "quote": null
@@ -2970,7 +2970,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 563,
+          "line": 565,
           "kind": "md-block",
           "raw": "The governance rules and the lining are never recorded this way.",
           "quote": null
@@ -2988,7 +2988,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 565,
+          "line": 567,
           "kind": "md-heading",
           "raw": "Minutes",
           "quote": null
@@ -3006,7 +3006,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 567,
+          "line": 569,
           "kind": "md-block",
           "raw": "On a patch that decides anything elsewhere, any member can add a governance\ndocument, such as the minutes of a meeting. A member's document starts\nvisible to members only, and an admin decides whether to publish it.",
           "quote": null
@@ -3024,7 +3024,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 571,
+          "line": 573,
           "kind": "md-block",
           "raw": "So a meeting usually produces up to three things here: the minutes, as a\ndocument any member can add; a leadership decision, if the meeting changed\nwho runs the patch; and an adopted text, if it changed a charter.",
           "quote": null
@@ -3042,7 +3042,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 575,
+          "line": 577,
           "kind": "md-heading",
           "raw": "Passkeys and confirming",
           "quote": null
@@ -3060,7 +3060,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 577,
+          "line": 579,
           "kind": "md-block",
           "raw": "Some acts ask you to confirm it is really you, even though you are signed\nin: naming a successor, recording a leadership decision, marking one\nentered in error, and recording an adopted text. These change who holds\npower or what a charter says. You confirm with your passkey, or with one of\nyour recovery codes from Settings → Security.",
           "quote": null
@@ -3078,7 +3078,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 583,
+          "line": 585,
           "kind": "md-heading",
           "raw": "Questions people ask",
           "quote": null
@@ -3096,7 +3096,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 585,
+          "line": 587,
           "kind": "md-block",
           "raw": "**Can I change my template later?** There is no switch from one template to\nanother. Change your governance rules instead, within what the rules editor\noffers (see \"Changing your rules\").",
           "quote": null
@@ -3114,7 +3114,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 589,
+          "line": 591,
           "kind": "md-block",
           "raw": "**Our term ended and no election happened. Are we still the council?** Yes.\nA term ending never removes anyone. If the election found no candidates, or\ntoo few people voted, the sitting council stays.",
           "quote": null
@@ -3132,7 +3132,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 593,
+          "line": 595,
           "kind": "md-block",
           "raw": "**Somebody on our council stopped showing up. Can we remove them?** The\ninactivity period does this for an admin who stops taking part. Another\nadmin can also take the admin role away in Settings → Roles and requests,\nas long as they are not the last admin, and their seat becomes empty. To end\ntheir membership altogether, see \"Removing someone\": on a patch that votes,\nany member can propose it.",
           "quote": null
@@ -3150,7 +3150,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 600,
+          "line": 602,
           "kind": "md-block",
           "raw": "**Why can't I just make someone an admin on our elected patch?** Because the\npatch elects its council. An empty seat is filled by nomination or by a\nmember standing for it, and an admin can add a seat if the council needs\none. Otherwise, wait for the next election.",
           "quote": null
@@ -3168,7 +3168,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 605,
+          "line": 607,
           "kind": "md-block",
           "raw": "**Do followers get a vote?** No. Following costs nothing and asks nobody, so\nit gives no vote. Ask the person to become a member.",
           "quote": null
@@ -3186,7 +3186,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 608,
+          "line": 610,
           "kind": "md-block",
           "raw": "**Our meeting decided something. Do we vote again here?** Not if the patch\nis set to decide that kind of thing elsewhere. Record the leadership\ndecision or the adopted text, and put anything else in the minutes. Setting\na patch to decide elsewhere is itself a rules change, so on a patch that\nvotes, that change is put to a vote first.",
           "quote": null
@@ -3204,7 +3204,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 614,
+          "line": 616,
           "kind": "md-block",
           "raw": "**Our sense check came back mostly \"Looks good\". Is that approved?** No.\nNothing is decided by a sense check. Raise it as a proposal and let the\npatch decide it the usual way.",
           "quote": null
@@ -3222,7 +3222,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 618,
+          "line": 620,
           "kind": "md-block",
           "raw": "**Somebody rejected and then deleted their reason. Does the rejection still\ncount?** Yes. Only changing the vote takes a rejection back. Ask them what\nwould change their mind.",
           "quote": null
@@ -3240,7 +3240,7 @@
       "occurrences": [
         {
           "file": "docs/GOVERNANCE.md",
-          "line": 622,
+          "line": 624,
           "kind": "md-block",
           "raw": "**I recorded a leadership decision by mistake. Can I take it back?** Mark it\nentered in error. It stays visible, crossed out, and stops counting.",
           "quote": null
@@ -7238,7 +7238,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2394,
+          "line": 2410,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7287,7 +7287,7 @@
         },
         {
           "file": "internal/handler/revisions.go",
-          "line": 128,
+          "line": 139,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -8284,7 +8284,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2414,
+          "line": 2430,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -8856,14 +8856,14 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2296,
+          "line": 2306,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2378,
+          "line": 2394,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -10082,21 +10082,21 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2251,
+          "line": 2249,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2370,
+          "line": 2386,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2464,
+          "line": 2484,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
@@ -14271,7 +14271,7 @@
         },
         {
           "file": "internal/handler/revisions.go",
-          "line": 141,
+          "line": 152,
           "kind": "go-error-body",
           "raw": "title is required",
           "quote": null
@@ -19799,7 +19799,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2501,
+          "line": 2521,
           "kind": "go-error-body",
           "raw": "an election is closed by the electorate, not by an admin (docs/adr/051)",
           "quote": null
@@ -20195,7 +20195,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2256,
+          "line": 2266,
           "kind": "go-error-body",
           "raw": "can only withdraw open proposals",
           "quote": null
@@ -20213,7 +20213,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2274,
+          "line": 2284,
           "kind": "go-error-body",
           "raw": "an election cannot be withdrawn: the calendar opens it and the electorate closes it (docs/adr/051)",
           "quote": null
@@ -20231,7 +20231,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2283,
+          "line": 2293,
           "kind": "go-error-body",
           "raw": "the person a removal is about cannot withdraw it",
           "quote": null
@@ -20249,7 +20249,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2307,
+          "line": 2317,
           "kind": "go-error-body",
           "raw": "failed to withdraw proposal",
           "quote": null
@@ -20267,7 +20267,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2401,
+          "line": 2417,
           "kind": "go-error-body",
           "raw": "state is not settable: proposals open for voting when they are created (docs/adr/048)",
           "quote": null
@@ -20285,7 +20285,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2405,
+          "line": 2421,
           "kind": "go-error-body",
           "raw": "status is not settable: a proposal is settled by its vote or by the maintainer's decision, and withdrawn with DELETE",
           "quote": null
@@ -20303,7 +20303,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2409,
+          "line": 2425,
           "kind": "go-error-body",
           "raw": "title and body are not settable here: revise an open proposal with POST /api/v1/proposals/{id}/revisions",
           "quote": null
@@ -20321,28 +20321,28 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2427,
+          "line": 2447,
           "kind": "go-error-body",
           "raw": "failed to update proposal",
           "quote": null
         },
         {
           "file": "internal/handler/revisions.go",
-          "line": 237,
+          "line": 248,
           "kind": "go-error-body",
           "raw": "failed to update proposal",
           "quote": null
         },
         {
           "file": "internal/handler/revisions.go",
-          "line": 243,
+          "line": 254,
           "kind": "go-error-body",
           "raw": "failed to update proposal",
           "quote": null
         },
         {
           "file": "internal/handler/revisions.go",
-          "line": 247,
+          "line": 258,
           "kind": "go-error-body",
           "raw": "failed to update proposal",
           "quote": null
@@ -20360,7 +20360,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2473,
+          "line": 2493,
           "kind": "go-error-body",
           "raw": "only this patch's admins can make proposals official",
           "quote": null
@@ -20378,7 +20378,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2480,
+          "line": 2500,
           "kind": "go-error-body",
           "raw": "a sense check decides nothing, so there is nothing to apply",
           "quote": null
@@ -20396,7 +20396,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2506,
+          "line": 2526,
           "kind": "go-error-body",
           "raw": "this patch decides proposals by vote; wait for the window to close",
           "quote": null
@@ -20414,7 +20414,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2509,
+          "line": 2529,
           "kind": "go-error-body",
           "raw": "proposal cannot be applied in its current state",
           "quote": null
@@ -21097,7 +21097,7 @@
       "occurrences": [
         {
           "file": "internal/handler/revisions.go",
-          "line": 109,
+          "line": 120,
           "kind": "go-error-body",
           "raw": "can only revise open proposals",
           "quote": null
@@ -21115,7 +21115,7 @@
       "occurrences": [
         {
           "file": "internal/handler/revisions.go",
-          "line": 117,
+          "line": 128,
           "kind": "go-error-body",
           "raw": "an election cannot be revised: the calendar opens it (docs/adr/051)",
           "quote": null
@@ -21133,7 +21133,7 @@
       "occurrences": [
         {
           "file": "internal/handler/revisions.go",
-          "line": 133,
+          "line": 144,
           "kind": "go-error-body",
           "raw": "change_note is required",
           "quote": null
@@ -21151,14 +21151,14 @@
       "occurrences": [
         {
           "file": "internal/handler/revisions.go",
-          "line": 194,
+          "line": 205,
           "kind": "go-error-body",
           "raw": "failed to create revision",
           "quote": null
         },
         {
           "file": "internal/handler/revisions.go",
-          "line": 209,
+          "line": 220,
           "kind": "go-error-body",
           "raw": "failed to create revision",
           "quote": null
@@ -21381,7 +21381,7 @@
       "occurrences": [
         {
           "file": "internal/handler/sense_check.go",
-          "line": 304,
+          "line": 361,
           "kind": "go-error-body",
           "raw": "failed to create sense check",
           "quote": null
@@ -26371,7 +26371,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 386,
+          "line": 390,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28209,14 +28209,14 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 496,
+          "line": 500,
           "kind": "markup",
           "raw": "Choose a member",
           "quote": null
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 527,
+          "line": 531,
           "kind": "markup",
           "raw": "Choose a member",
           "quote": null
@@ -29942,7 +29942,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 218,
+          "line": 222,
           "kind": "js-string",
           "raw": "Action",
           "quote": "'",
@@ -33530,7 +33530,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 253,
+          "line": 255,
           "kind": "markup",
           "raw": "Edit",
           "quote": null
@@ -38385,7 +38385,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 419,
+          "line": 423,
           "kind": "markup",
           "raw": "Title",
           "quote": null
@@ -38438,7 +38438,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 425,
+          "line": 429,
           "kind": "markup",
           "raw": "Description",
           "quote": null
@@ -46382,7 +46382,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 147,
+          "line": 151,
           "kind": "js-string",
           "raw": "24 hours",
           "quote": "'",
@@ -46409,7 +46409,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 148,
+          "line": 152,
           "kind": "js-string",
           "raw": "48 hours",
           "quote": "'",
@@ -46436,7 +46436,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 149,
+          "line": 153,
           "kind": "js-string",
           "raw": "72 hours (3 days)",
           "quote": "'",
@@ -46463,7 +46463,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 150,
+          "line": 154,
           "kind": "js-string",
           "raw": "1 week",
           "quote": "'",
@@ -46490,7 +46490,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 151,
+          "line": 155,
           "kind": "js-string",
           "raw": "2 weeks",
           "quote": "'",
@@ -47649,7 +47649,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 231,
+          "line": 235,
           "kind": "js-string",
           "raw": "other",
           "quote": "'",
@@ -52501,7 +52501,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 221,
+          "line": 225,
           "kind": "js-string",
           "raw": "Sense check",
           "quote": "'"
@@ -60201,7 +60201,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 319,
+          "line": 323,
           "kind": "js-string",
           "raw": "Title is required",
           "quote": "'"
@@ -60283,7 +60283,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 391,
+          "line": 395,
           "kind": "js-string",
           "raw": "Failed to create proposal",
           "quote": "'"
@@ -60333,7 +60333,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 403,
+          "line": 407,
           "kind": "markup",
           "raw": "Become a member to take part in how this patch governs itself.",
           "quote": null
@@ -65312,7 +65312,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 438,
+          "line": 442,
           "kind": "markup",
           "raw": "Nothing to preview",
           "quote": null
@@ -68356,7 +68356,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 259,
+          "line": 261,
           "kind": "attr:label",
           "raw": "Take down",
           "quote": "\""
@@ -68424,7 +68424,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 274,
+          "line": 276,
           "kind": "markup",
           "raw": "{' · '}Replies are off on this notice.",
           "quote": null
@@ -68442,7 +68442,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 323,
+          "line": 325,
           "kind": "attr:placeholder",
           "raw": "Reply to this notice",
           "quote": "\""
@@ -70863,7 +70863,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 429,
+          "line": 433,
           "kind": "attr:label",
           "raw": "Write or preview",
           "quote": "\""
@@ -75852,7 +75852,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 218,
+          "line": 222,
           "kind": "js-string",
           "raw": "Propose a concrete action for the community to take",
           "quote": "'"
@@ -75870,7 +75870,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 218,
+          "line": 222,
           "kind": "js-string",
           "raw": "action",
           "quote": "'",
@@ -75889,7 +75889,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 221,
+          "line": 225,
           "kind": "js-string",
           "raw": "Ask what people think. Nothing is decided.",
           "quote": "'"
@@ -75907,7 +75907,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 221,
+          "line": 225,
           "kind": "js-string",
           "raw": "sense",
           "quote": "'",
@@ -75926,7 +75926,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 223,
+          "line": 227,
           "kind": "js-string",
           "raw": "Nominate an active member for admin",
           "quote": "'"
@@ -75944,7 +75944,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 223,
+          "line": 227,
           "kind": "js-string",
           "raw": "membership",
           "quote": "'",
@@ -75963,7 +75963,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 223,
+          "line": 227,
           "kind": "js-string",
           "raw": "Membership",
           "quote": "'",
@@ -75982,7 +75982,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 226,
+          "line": 230,
           "kind": "js-string",
           "raw": "Stand for a seat",
           "quote": "'"
@@ -76000,7 +76000,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 226,
+          "line": 230,
           "kind": "js-string",
           "raw": "Put yourself forward for a vacant seat on the council. The members ratify it.",
           "quote": "'"
@@ -76018,7 +76018,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 226,
+          "line": 230,
           "kind": "js-string",
           "raw": "stand",
           "quote": "'",
@@ -76037,7 +76037,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 229,
+          "line": 233,
           "kind": "js-string",
           "raw": "Ask the members to remove someone from this patch, or ban them",
           "quote": "'"
@@ -76055,7 +76055,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 229,
+          "line": 233,
           "kind": "js-string",
           "raw": "removal",
           "quote": "'",
@@ -76074,7 +76074,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 229,
+          "line": 233,
           "kind": "js-string",
           "raw": "Removal",
           "quote": "'",
@@ -76093,7 +76093,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 231,
+          "line": 235,
           "kind": "js-string",
           "raw": "Any other proposal that needs community input",
           "quote": "'"
@@ -76111,7 +76111,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 231,
+          "line": 235,
           "kind": "js-string",
           "raw": "Other",
           "quote": "'",
@@ -76130,7 +76130,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 308,
+          "line": 312,
           "kind": "js-string",
           "raw": "member",
           "quote": "'",
@@ -76163,7 +76163,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 323,
+          "line": 327,
           "kind": "js-string",
           "raw": "Choose the member this nomination is about",
           "quote": "'"
@@ -76181,7 +76181,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 327,
+          "line": 331,
           "kind": "js-string",
           "raw": "Choose who this removal is about",
           "quote": "'"
@@ -76199,7 +76199,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 332,
+          "line": 336,
           "kind": "js-string",
           "raw": "Enter the number of days, or leave it empty for a ban with no end",
           "quote": "'"
@@ -76217,7 +76217,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 402,
+          "line": 406,
           "kind": "markup",
           "raw": "Only members can create proposals.",
           "quote": null
@@ -76235,7 +76235,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 409,
+          "line": 413,
           "kind": "markup",
           "raw": "Want to change a governance document or rules? Go to the",
           "quote": null
@@ -76253,7 +76253,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 409,
+          "line": 413,
           "kind": "markup",
           "raw": "page and click \"{docDoor}\" on the document you want to change.",
           "quote": null
@@ -76271,7 +76271,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 413,
+          "line": 417,
           "kind": "markup",
           "raw": "Started from a sense check. This is a new proposal.",
           "quote": null
@@ -76289,7 +76289,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 416,
+          "line": 420,
           "kind": "markup",
           "raw": "Started from a notice. The notice stays on the noticeboard for members; a proposal may be readable more widely.",
           "quote": null
@@ -76307,7 +76307,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 447,
+          "line": 451,
           "kind": "attr:placeholder",
           "raw": "What you are asking and why. Use **bold**, *italic*, and - lists.",
           "quote": "\""
@@ -76325,7 +76325,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 456,
+          "line": 460,
           "kind": "attr:placeholder",
           "raw": "What you are proposing, why, and what happens if it passes. Use **bold**, *italic*, and - lists.",
           "quote": "\""
@@ -76343,7 +76343,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 469,
+          "line": 473,
           "kind": "markup",
           "raw": "Type",
           "quote": null
@@ -76361,7 +76361,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 493,
+          "line": 497,
           "kind": "markup",
           "raw": "Nominate for admin",
           "quote": null
@@ -76379,7 +76379,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 503,
+          "line": 507,
           "kind": "markup",
           "raw": "If this passes, they take the vacant seat and serve out its term. Nobody has to approve it afterwards.",
           "quote": null
@@ -76397,7 +76397,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 505,
+          "line": 509,
           "kind": "markup",
           "raw": "If this passes, they become an admin. Nobody has to approve it afterwards.",
           "quote": null
@@ -76415,7 +76415,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 509,
+          "line": 513,
           "kind": "markup",
           "raw": "There is nobody to nominate yet.",
           "quote": null
@@ -76433,7 +76433,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 519,
+          "line": 523,
           "kind": "markup",
           "raw": "If this passes, you take the vacant seat and serve out its term. Nobody has to approve it afterwards.",
           "quote": null
@@ -76451,7 +76451,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 525,
+          "line": 529,
           "kind": "markup",
           "raw": "Who",
           "quote": null
@@ -76469,7 +76469,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 536,
+          "line": 540,
           "kind": "attr:label",
           "raw": "Remove or ban",
           "quote": "\""
@@ -76487,7 +76487,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 541,
+          "line": 545,
           "kind": "markup",
           "raw": "Days",
           "quote": null
@@ -76505,7 +76505,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 542,
+          "line": 546,
           "kind": "attr:placeholder",
           "raw": "No end",
           "quote": "\""
@@ -76523,7 +76523,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 546,
+          "line": 550,
           "kind": "markup",
           "raw": "If this passes, they are out and can't join, follow or ask to join until the ban ends.",
           "quote": null
@@ -76541,7 +76541,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 548,
+          "line": 552,
           "kind": "markup",
           "raw": "If this passes, they are out of the patch, and can come back the way anyone joins it.",
           "quote": null
@@ -76559,7 +76559,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 550,
+          "line": 554,
           "kind": "markup",
           "raw": "They can read this proposal but don't vote on it.",
           "quote": null
@@ -76577,7 +76577,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 555,
+          "line": 559,
           "kind": "markup",
           "raw": "Ban them now while the members vote",
           "quote": null
@@ -76595,7 +76595,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 558,
+          "line": 562,
           "kind": "markup",
           "raw": "The vote runs for 48 hours. If it doesn't pass, the ban lifts and they are back as they were.",
           "quote": null
@@ -76613,7 +76613,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 568,
+          "line": 572,
           "kind": "markup",
           "raw": "Admins here hold seats on the council, and none is vacant to stand for now.",
           "quote": null
@@ -76631,7 +76631,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 569,
+          "line": 573,
           "kind": "markup",
           "raw": "The next election opens {formatDay(nextContestOpens)}, and any member may stand in it.",
           "quote": null
@@ -76649,7 +76649,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 569,
+          "line": 573,
           "kind": "markup",
           "raw": "A seat comes up at an election any member may stand in.",
           "quote": null
@@ -76667,7 +76667,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 571,
+          "line": 575,
           "kind": "markup",
           "raw": "Every seat on the council is held, so there is nobody to nominate. The next election opens {formatDay(nextContestOpens)}. You can add a seat on the Governance page.",
           "quote": null
@@ -76685,7 +76685,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 573,
+          "line": 577,
           "kind": "markup",
           "raw": "Every seat on the council is held, so there is nobody to nominate. You can add a seat on the Governance page.",
           "quote": null
@@ -76703,7 +76703,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 589,
+          "line": 593,
           "kind": "markup",
           "raw": "How this gets decided",
           "quote": null
@@ -76721,7 +76721,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 594,
+          "line": 598,
           "kind": "markup",
           "raw": "Apply it now",
           "quote": null
@@ -76739,7 +76739,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 595,
+          "line": 599,
           "kind": "markup",
           "raw": "You decide this patch's proposals. This takes effect as soon as you save it.",
           "quote": null
@@ -76757,7 +76757,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 602,
+          "line": 606,
           "kind": "markup",
           "raw": "Open it for discussion",
           "quote": null
@@ -76775,7 +76775,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 603,
+          "line": 607,
           "kind": "markup",
           "raw": "Nobody votes here. It stays open for discussion until the meeting's decision is recorded.",
           "quote": null
@@ -76793,7 +76793,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 605,
+          "line": 609,
           "kind": "markup",
           "raw": "Ask the members first",
           "quote": null
@@ -76811,7 +76811,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 606,
+          "line": 610,
           "kind": "markup",
           "raw": "Opens an advisory vote. You still decide, at any time, with the tally in front of you.",
           "quote": null
@@ -76829,7 +76829,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 614,
+          "line": 618,
           "kind": "markup",
           "raw": "This patch's maintainer decides proposals. Yours goes to them, and they may ask the members before deciding.",
           "quote": null
@@ -76847,7 +76847,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 618,
+          "line": 622,
           "kind": "markup",
           "raw": "This patch decides its proposals at its meetings. Yours opens here for discussion, with no vote, and the decision is recorded once the meeting has made it.",
           "quote": null
@@ -76865,7 +76865,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 631,
+          "line": 635,
           "kind": "markup",
           "raw": "This patch's default is {hoursLabel(defaultDuration)}.",
           "quote": null
@@ -89417,6 +89417,42 @@
           "line": 242,
           "kind": "md-block",
           "raw": "- **Majority:** more approvals than rejections.\n- **Supermajority:** at least two-thirds of the approve and reject votes\n  are approvals. Two for and one against passes. Three for and two against\n  does not.\n- **Consensus:** at least one approval and no rejections. A single\n  rejection stops it. Rejecting is allowed; it is how you block.\n- **Admin decides:** see \"When the admin decides\" below.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a83ce9fb0fcd",
+      "text": "- Any member can answer straight away, including one too new to vote.\n- Only people still in the patch are counted.\n- Changing the question clears the answers, and tells the people who\n  answered or commented.\n- Taking one back tells nobody.\n- Raising or answering one does not count as taking part for the inactivity\n  period (see \"When admins go quiet\"). Commenting on one does.",
+      "words": 67,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "docs/GOVERNANCE.md",
+          "line": 300,
+          "kind": "md-block",
+          "raw": "- Any member can answer straight away, including one too new to vote.\n- Only people still in the patch are counted.\n- Changing the question clears the answers, and tells the people who\n  answered or commented.\n- Taking one back tells nobody.\n- Raising or answering one does not count as taking part for the inactivity\n  period (see \"When admins go quiet\"). Commenting on one does.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "89e556ec1862",
+      "text": "A notice on the noticeboard has \"Propose this\". It opens a new proposal with\nthe notice's title and text filled in. The notice stays where it is, for\nmembers only. A proposal may be readable more widely, so read the text over\nbefore you submit it.",
+      "words": 46,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "docs/GOVERNANCE.md",
+          "line": 364,
+          "kind": "md-block",
+          "raw": "A notice on the noticeboard has \"Propose this\". It opens a new proposal with\nthe notice's title and text filled in. The notice stays where it is, for\nmembers only. A proposal may be readable more widely, so read the text over\nbefore you submit it.",
           "quote": null
         }
       ]

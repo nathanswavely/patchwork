@@ -301,7 +301,9 @@ Because it decides nothing:
 - Only people still in the patch are counted.
 - Changing the question clears the answers, and tells the people who
   answered or commented.
-- Taking one back tells nobody.
+- Taking your own back tells nobody. If somebody else takes yours back, you
+  are told who.
+- Once its time is up it cannot be changed or taken back.
 - Raising or answering one does not count as taking part for the inactivity
   period (see "When admins go quiet"). Commenting on one does.
 
@@ -361,7 +363,7 @@ Elections, removals and withdrawn proposals cannot.
 
 ### From a notice to a proposal
 
-A notice on the noticeboard has "Propose this". It opens a new proposal with
+A notice you wrote has "Propose this" on the noticeboard. It opens a new proposal with
 the notice's title and text filled in. The notice stays where it is, for
 members only. A proposal may be readable more widely, so read the text over
 before you submit it.

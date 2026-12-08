@@ -93,11 +93,12 @@ role.
   And a removal about the person exporting is left out of their export
   altogether, with its discussion. Carrying it with the ballots stripped
   would hand a fork a vote that reads as though nobody cast one.
-- **The audit log** records that a ballot was cast on a removal and not which
-  way. It used to record the value, and the audit log is read live by
-  instance admins, who on a small quilt are often that patch's admins too.
-  One admin reading ballots their co-admins cannot see is worse than the open
-  roster this record replaces.
+- **No audit line is written for a ballot on a removal.** The audit log is
+  read live by instance admins, who on a small quilt are often that patch's
+  admins too. It used to record the voter and the value. Dropping the value
+  was not enough: a line naming who voted and when, read beside a count that
+  had just moved, is the ballot. One admin reading ballots their co-admins
+  cannot see is worse than the open roster this record replaces.
 - **ActivityPub** already carries nothing about a removal.
 - **A hidden member** is shown as a hidden voter to anyone outside the room,
   as before. This record changes nothing about that.
@@ -109,8 +110,6 @@ role.
   rejects, and you know who the two voters must be). That is inherent in
   counting anything in a group that small, and hiding the count until close
   would also hide whether quorum is in reach.
-- **That somebody voted.** The audit log still names who cast a ballot, to
-  instance admins, without the value.
 - **The full export.** An instance admin's seamrip is the whole database,
   ballots included. It is a file made deliberately, not a page read while a
   vote runs.

@@ -51,6 +51,8 @@ describe('ProposalForm: raising a sense check', () => {
     expect(src).toMatch(/data\.sense_check == null \|\| data\.node_id !== patch\.value\.node\?\.id/);
     expect(src).toMatch(/if \(title\.trim\(\) \|\| body\.trim\(\)\) return;/);
     expect(src).toMatch(/Started from a sense check\. This is a new proposal\./);
+    // Not shown once the type is Sense check: that is not a proposal.
+    expect(src).toMatch(/\{#if startedFromSense && !isSense\}/);
     // It promises no vote: on an admin-decides or meets-elsewhere patch there is none.
     expect(src).not.toMatch(/voting opens when you submit/);
     // Nothing about the sense check goes to the API.

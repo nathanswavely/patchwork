@@ -206,6 +206,11 @@ func proposalFeedItems(rows []proposalFeedRow, slug, domain string) []rssItem {
 func ProposalsRSSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		slug := r.PathValue("slug")
+		// A sense check past its window is closed before the feed reads, so it
+		// does not read as open for up to an hour.
+		if nodeID := NodeIDFromSlug(db, slug); nodeID != "" {
+			closeExpiredSenseChecks(db, nodeID)
+		}
 		nodeName, rows, ok := publicProposalFeed(db, slug)
 		if !ok {
 			http.Error(w, "not found", http.StatusNotFound)

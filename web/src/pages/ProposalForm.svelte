@@ -86,6 +86,10 @@
         // A notice from another patch is not this form's to quote, and one
         // hidden by a block has no text to quote.
         if (!data || data.node_slug !== slug || !data.notice || data.notice.hidden_by_block) return;
+        // Only the viewer's own notice (the server's `may_edit` is the
+        // author's): somebody else's members-only words are not theirs to
+        // carry into a proposal that may be public.
+        if (data.may_edit !== true) return;
         if (title.trim() || body.trim()) return;
         title = data.notice.title || '';
         body = data.notice.body || '';
@@ -409,7 +413,7 @@
       <p class="amendment-hint lt-muted">Want to change a governance document or rules? Go to the <a href="/patches/{slug}/governance/docs" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/docs`); }}>Documents</a> page and click "{docDoor}" on the document you want to change.</p>
 
       <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
-        {#if startedFromSense}
+        {#if startedFromSense && !isSense}
           <p class="notice-origin lt-muted">Started from a sense check. This is a new proposal.</p>
         {/if}
         {#if startedFromNotice}

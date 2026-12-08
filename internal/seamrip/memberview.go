@@ -510,8 +510,14 @@ func memberViews() map[string]MemberView {
 			},
 		},
 		"proposal_outcomes": {
-			Rule:  "the notes on what happens next under a proposal that travelled; the words of a note an admin struck stay with the room.",
-			Where: "proposal_id IN (" + sqlVisibleProposals + ")",
+			Rule: "the notes on what happens next under a proposal that travelled; the words of a note an admin struck stay with the room; and for somebody outside that patch, not a note whose author or striker keeps their membership there hidden (docs/adr/006).",
+			// A note names its author and its striker. The page shows an outsider
+			// the hidden-member placeholder in their place, so the export may
+			// not carry the ids the page withholds.
+			Where: "proposal_id IN (" + sqlVisibleProposals + ") AND (" +
+				"mv.proposal_id IN (SELECT ip.id FROM proposals ip WHERE ip.node_id IN (" + sqlInsiderNodes + ")) OR " +
+				"NOT EXISTS (SELECT 1 FROM memberships hm JOIN proposals hp ON hp.node_id = hm.node_id " +
+				"WHERE hp.id = mv.proposal_id AND hm.visible = 0 AND (hm.user_id = mv.author_id OR hm.user_id = mv.struck_by)))",
 			Cols: map[string]string{
 				// An author's own strike has already blanked the row. An
 				// admin's strike keeps the words so the room can read what was

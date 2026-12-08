@@ -2152,15 +2152,13 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 		}
 
 		// The audit log is read live by instance admins, who are often that
-		// patch's admins too. A removal's ballot is recorded as having been
-		// cast and not which way, or the log is the roster the page withholds
-		// (docs/adr/2026-12-07-a-removal-vote-shows-names-after-it-closes.md).
+		// patch's admins too. A removal's ballot writes no line at all: a line
+		// naming the voter and the time, beside a live count, is the roster the
+		// page withholds (docs/adr/2026-12-07-a-removal-vote-shows-names-after-it-closes.md).
 		_, voteIsRemoval := loadRemoval(db, proposalID)
-		voteDetail := `{"value":"` + req.Value + `"}`
-		if voteIsRemoval {
-			voteDetail = `{"removal":true}`
+		if !voteIsRemoval {
+			auth.LogAuditEvent(db, user.ID, "proposal.vote", "proposal", proposalID, `{"value":"`+req.Value+`"}`, clientIP(r))
 		}
-		auth.LogAuditEvent(db, user.ID, "proposal.vote", "proposal", proposalID, voteDetail, clientIP(r))
 
 		// Unanimous turnout closes the vote
 		// (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md):
@@ -2252,6 +2250,18 @@ func WithdrawProposal(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		// A sense check past its window is closed first, and closed is closed:
+		// it cannot be taken back after the fact
+		// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+		if isSenseCheck(db, proposalID) {
+			closeSenseCheck(db, proposalID)
+			var st string
+			if db.QueryRow(`SELECT COALESCE(state,'') FROM proposals WHERE id = ?`, proposalID).Scan(&st) == nil && st == stateSounded {
+				writeJSONError(w, http.StatusConflict, "this sense check has closed")
+				return
+			}
+		}
+
 		if currentStatus != "open" {
 			http.Error(w, `{"error":"can only withdraw open proposals"}`, http.StatusBadRequest)
 			return
@@ -2313,11 +2323,17 @@ func WithdrawProposal(db *database.DB) http.HandlerFunc {
 		// Withdrawn is not carried, so an interim ban lifts with it.
 		settleRemoval(db, proposalID, false)
 
-		// Taking a sense check back tells nobody. The ordinary notice is the
-		// all-members, high-priority, emailed one, and raise-then-withdraw would
-		// let any member email the whole patch. Answers already given are kept
-		// and still shown as counts.
-		if !isSenseCheck(db, proposalID) {
+		// Taking a sense check back tells the patch nothing. The ordinary
+		// notice is the all-members, high-priority, emailed one, and
+		// raise-then-withdraw would let any member email the whole patch.
+		// Answers already given are kept and still shown as counts. When
+		// somebody other than its author took it back, the author alone is
+		// told, so a question cannot vanish without a trace they can read.
+		if isSenseCheck(db, proposalID) {
+			if user.ID != authorID {
+				tellSenseCheckWithdrawn(db, proposalID, nodeID, authorID, user.ID)
+			}
+		} else {
 			var nodeSlug, nodeName, proposalTitle string
 			db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName)
 			db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&proposalTitle)
@@ -2364,8 +2380,8 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 		user := middleware.UserFromContext(r.Context())
 		proposalID := r.PathValue("id")
 
-		var authorID, nodeID string
-		err := db.QueryRow("SELECT author_id, node_id FROM proposals WHERE id = ?", proposalID).Scan(&authorID, &nodeID)
+		var authorID, nodeID, currentStatus string
+		err := db.QueryRow("SELECT author_id, node_id, status FROM proposals WHERE id = ?", proposalID).Scan(&authorID, &nodeID, &currentStatus)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
@@ -2419,10 +2435,14 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		_, err = db.Exec(
-			"UPDATE proposals SET ai_use = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
-			aiAnswerValue(req.AIUse), proposalID,
-		)
+		// updated_at is the decided date of a settled proposal (the Record, the
+		// lists, the feed) and the closed date of a sense check, so a label put
+		// on one after the fact must not redate it. Only an open one moves.
+		query := "UPDATE proposals SET ai_use = ? WHERE id = ?"
+		if currentStatus == "open" {
+			query = "UPDATE proposals SET ai_use = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?"
+		}
+		_, err = db.Exec(query, aiAnswerValue(req.AIUse), proposalID)
 		if err != nil {
 			http.Error(w, `{"error":"failed to update proposal"}`, http.StatusInternalServerError)
 			return

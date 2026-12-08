@@ -98,7 +98,12 @@ func newProposalFeedFixture(t *testing.T) *proposalFeedFixture {
 	// A sense check, open and closed: the feed lists both, where the record is
 	// public, and counts neither (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
 	senseSuffix := `, sense_check) VALUES (?, ?, ?, ?, ?, ?, ?, 'other', 72, '2026-08-01T10:00:00.000Z', '2026-08-02T10:00:00.000Z', 1)`
-	seed("Is Tuesday right", "Would a Tuesday suit you?", "open", "sounding", senseSuffix)
+	openQuestion := seed("Is Tuesday right", "Would a Tuesday suit you?", "open", "sounding", senseSuffix)
+	// Still being asked: a sense check with no end is closed, and the feed
+	// closes what is past its window before it reads.
+	if _, err := db.Exec(`UPDATE proposals SET voting_ends_at = ? WHERE id = ?`, time.Now().Add(72*time.Hour).UTC().Format("2006-01-02T15:04:05.000Z"), openQuestion); err != nil {
+		t.Fatalf("seed window: %v", err)
+	}
 	seed("Is the hall right", "Is the hall the right size?", "withdrawn", "sounded", senseSuffix)
 	seed("Remove Sam", "A removal belongs to the room.", "open", "voting",
 		`, removal, target_user_id) VALUES (?, ?, ?, ?, ?, ?, ?, 'membership', 72, '2026-08-01T10:00:00.000Z', '2026-08-02T10:00:00.000Z', 'remove', ?)`,

@@ -150,6 +150,11 @@ func loadOutcomes(db *database.DB, r *http.Request, proposalID, nodeID, viewerID
 	}
 	defer func() { _ = rows.Close() }()
 	inRoom := viewerIsInPatchRoom(db, r, nodeID)
+	// The words an admin struck are the room's, and the room here is the
+	// patch's own active admins and members: membership only, the removal
+	// roster's rule. viewerIsInPatchRoom also admits an instance admin who
+	// holds no role there, which is right for reading and wrong for this.
+	wordsRoom := inRoom && viewerID != "" && userHasNodeRole(db, viewerID, nodeID, "admin", "member")
 	for rows.Next() {
 		var it outcomeItem
 		var struckBy string
@@ -165,7 +170,7 @@ func loadOutcomes(db *database.DB, r *http.Request, proposalID, nodeID, viewerID
 			it.StruckByAuthor = struckBy == it.AuthorID
 			// Words survive a strike only when somebody other than the author
 			// struck them, and then only inside the room.
-			if it.StruckByAuthor || !inRoom {
+			if it.StruckByAuthor || !wordsRoom {
 				it.Body = ""
 			}
 		} else {

@@ -18,4 +18,5 @@ CREATE TABLE sense_answers (
     UNIQUE (proposal_id, user_id)
 );
 
-CREATE INDEX idx_sense_answers_proposal ON sense_answers(proposal_id);
+-- No separate index on proposal_id: UNIQUE (proposal_id, user_id) already
+-- builds one that serves every lookup by proposal.

@@ -27,10 +27,16 @@ service.
 
 ### 1. "Propose this" carries an id and nothing else
 
-A notice offers "Propose this" to anyone who may raise a proposal. It opens
-the proposal form with the notice's id in the address, and the form fetches
-the notice through the noticeboard's own gate and fills in the title and
-text for the author to edit.
+A notice offers "Propose this" to the person who wrote it. It opens the
+proposal form with the notice's id in the address, and the form fetches the
+notice through the noticeboard's own gate and fills in the title and text
+for them to edit.
+
+It is offered on your own notice only. Anybody in the room could always copy
+a notice into a proposal by hand, and still can. But a button that takes
+another member's members-only words and puts them on a record that may be
+public, under your name, in one click and without telling them, is not a
+convenience worth building.
 
 - **The text is never in the address.** A notice is members-only, and an
   address ends up in history, logs and screenshots.

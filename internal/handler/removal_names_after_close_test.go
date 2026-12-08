@@ -429,15 +429,25 @@ func voteAuditDetail(t *testing.T, db *database.DB, proposalID string) string {
 	return detail
 }
 
-func TestRemovalNames_AuditLineDoesNotCarryTheValueOnARemoval(t *testing.T) {
+func voteAuditRows(t *testing.T, db *database.DB, proposalID string) int {
+	t.Helper()
+	var n int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM audit_log WHERE action = 'proposal.vote' AND entity_id = ?`, proposalID).Scan(&n); err != nil {
+		t.Fatalf("count audit: %v", err)
+	}
+	return n
+}
+
+func TestRemovalNames_ABallotOnARemovalWritesNoAuditLine(t *testing.T) {
 	rig := newTemplateRig(t, "casual", "rn-audit")
 	code, id := proposeRemoval(t, rig, rig.adminTok, rig.memberID, nil)
 	if code != http.StatusCreated {
 		t.Fatalf("propose: %d %s", code, id)
 	}
 	mustVote(t, rig.db, id, rig.member2Tok, "reject")
-	if d := voteAuditDetail(t, rig.db, id); strings.Contains(d, "reject") || strings.Contains(d, "value") {
-		t.Errorf("a removal ballot's audit line states the value: %s", d)
+	// No line at all: a voter and a time beside a live count is the roster.
+	if n := voteAuditRows(t, rig.db, id); n != 0 {
+		t.Errorf("a removal ballot wrote %d audit rows, want none", n)
 	}
 
 	code2, p := createProposal(t, rig.db, rig.slug, rig.adminTok, map[string]interface{}{

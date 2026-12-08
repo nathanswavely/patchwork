@@ -24,7 +24,8 @@ describe('NoticeDetail: Propose this', () => {
 
   it('is offered by the proposal form\'s own rule, and not on a notice hidden by a block', () => {
     expect(src).toMatch(/canPropose = \$derived\(membershipRole === 'member' \|\| membershipRole === 'admin'\)/);
-    const shown = src.indexOf('{#if canPropose}');
+    // And only to the notice's author: the server's may_edit is author-only.
+    const shown = src.indexOf('{#if canPropose && mayEdit}');
     expect(shown).toBeGreaterThan(src.indexOf('{:else}\n    <article class="notice">'));
   });
 });
@@ -36,6 +37,10 @@ describe('ProposalForm: started from a notice', () => {
     expect(src).toMatch(/getQuery\(\)\.get\('from_notice'\)/);
     expect(src).toMatch(/api\(`notices\/\$\{encodeURIComponent\(asked\)\}`\)/);
     expect(src).toMatch(/data\.node_slug !== slug/);
+  });
+
+  it('prefills only from the viewer\'s own notice', () => {
+    expect(src).toMatch(/if \(data\.may_edit !== true\) return;/);
   });
 
   it('never reads a title or body from the query string', () => {

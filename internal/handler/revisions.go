@@ -105,6 +105,17 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		// A sense check past its window is closed first, and a closed one is
+		// not revised: its answers were given to the words as they stood.
+		if isSenseCheck(db, proposalID) {
+			closeSenseCheck(db, proposalID)
+			var st string
+			if db.QueryRow(`SELECT COALESCE(state,'') FROM proposals WHERE id = ?`, proposalID).Scan(&st) == nil && st == stateSounded {
+				writeJSONError(w, http.StatusConflict, "this sense check has closed")
+				return
+			}
+		}
+
 		if status != "open" {
 			http.Error(w, `{"error":"can only revise open proposals"}`, http.StatusBadRequest)
 			return

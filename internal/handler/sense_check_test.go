@@ -484,7 +484,7 @@ func TestSenseCheck_ClosesByTheSweepOnceAndTellsTheAuthor(t *testing.T) {
 		t.Fatal("an open sense check is under status=open")
 	}
 
-	closeWindow(t, rig.db, id)
+	endWindowRecently(t, rig.db, id)
 	handler.SweepProposals(rig.db)
 	handler.SweepProposals(rig.db)
 
@@ -542,8 +542,8 @@ func TestSenseCheck_ClosesLazilyOnReadAndOnList(t *testing.T) {
 	withNotifier(t, rig.db)
 	byRead := rig.mustAsk(t, rig.memberTok)
 	byList := rig.mustAsk(t, rig.memberTok)
-	closeWindow(t, rig.db, byRead)
-	closeWindow(t, rig.db, byList)
+	endWindowRecently(t, rig.db, byRead)
+	endWindowRecently(t, rig.db, byList)
 
 	_, p := readSense(t, rig.db, byRead, rig.adminTok)
 	if p["state"] != "sounded" || p["status"] != "withdrawn" {
@@ -604,26 +604,26 @@ func TestSenseCheck_WithdrawingNotifiesNobodyAndKeepsTheCounts(t *testing.T) {
 }
 
 // A tombstoned answerer's answer still counts: the count is the record.
-// Counts are of people still in the room, the way countedBallot asks of a vote:
-// a deleted account has no membership, so its answer no longer counts, and the
-// row is kept.
-func TestSenseCheck_ADeletedAnswerersAnswerNoLongerCounts(t *testing.T) {
+// Deleting an account erases that person's answers: counts already leave out
+// anyone no longer in the room, so the row would keep nothing visible and only
+// preserve an attributable opinion of somebody who asked to be erased.
+func TestSenseCheck_ADeletedAnswerersAnswerIsGone(t *testing.T) {
 	rig := newSenseRig(t, "casual", "sc-tomb")
 	id := rig.mustAsk(t, rig.adminTok)
 	answerOn(t, rig.db, id, rig.memberTok, "rethink")
 	answerOn(t, rig.db, id, rig.member2Tok, "good")
-	if _, err := rig.db.Exec(`UPDATE users SET deleted_at = ? WHERE id = ?`, time.Now().UTC().Format("2006-01-02T15:04:05.000Z"), rig.memberID); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := rig.db.Exec(`DELETE FROM memberships WHERE user_id = ?`, rig.memberID); err != nil {
-		t.Fatal(err)
+	if w := deleteMe(t, rig.db, rig.memberTok, "sc-tomb_member"); w.Code != http.StatusOK {
+		t.Fatalf("delete account: %d %s", w.Code, w.Body.String())
 	}
 	sc := senseOf(t, rig.db, id, rig.adminTok)
 	if countOf(t, sc, "rethink") != 0 || countOf(t, sc, "good") != 1 || sc["answered"].(float64) != 1 {
 		t.Errorf("the deleted account's answer no longer counts: %v", sc)
 	}
-	if n := rowCount(t, rig.db, `SELECT COUNT(*) FROM sense_answers WHERE proposal_id = ?`, id); n != 2 {
-		t.Errorf("the rows are kept, got %d", n)
+	if n := rowCount(t, rig.db, `SELECT COUNT(*) FROM sense_answers WHERE proposal_id = ? AND user_id = ?`, id, rig.memberID); n != 0 {
+		t.Errorf("the erased person's answer row is still there: %d", n)
+	}
+	if n := rowCount(t, rig.db, `SELECT COUNT(*) FROM sense_answers WHERE proposal_id = ?`, id); n != 1 {
+		t.Errorf("somebody else's answer is untouched, got %d rows", n)
 	}
 }
 
@@ -668,7 +668,7 @@ func TestSenseCheck_TheClosingNoticeCountsPeopleStillInTheRoom(t *testing.T) {
 	if _, err := rig.db.Exec(`UPDATE memberships SET status = 'left' WHERE user_id = ?`, rig.member2ID); err != nil {
 		t.Fatal(err)
 	}
-	closeWindow(t, rig.db, id)
+	endWindowRecently(t, rig.db, id)
 	handler.SweepProposals(rig.db)
 	if n := countNotifications(t, rig.db, rig.memberID, notifications.ProposalSenseCheckClosed, 1); n != 1 {
 		t.Fatalf("closing notice: %d", n)
@@ -1239,5 +1239,212 @@ func TestSenseCheck_AnAnswerThatLosesTheRaceWritesNothing(t *testing.T) {
 	}
 	if n := rowCount(t, rig.db, `SELECT COUNT(*) FROM sense_answers`); n != 0 {
 		t.Errorf("%d answers written", n)
+	}
+}
+
+// endWindowRecently ends a window an hour ago, which is recent enough for its
+// closing to be news. closeWindow's year 2000 is not (a fork's old closings
+// are closed quietly).
+func endWindowRecently(t *testing.T, db *database.DB, id string) {
+	t.Helper()
+	ago := time.Now().UTC().Add(-time.Hour).Format("2006-01-02T15:04:05.000Z")
+	if _, err := db.Exec(`UPDATE proposals SET voting_ends_at = ? WHERE id = ?`, ago, id); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func withdrawRoute(t *testing.T, db *database.DB, id, token string) (int, string) {
+	t.Helper()
+	r := authedRequest("DELETE", "/api/v1/proposals/"+id, nil, token)
+	w := serveMux(t, db, "DELETE", "/api/v1/proposals/{id}", handler.WithdrawProposal(db), r)
+	return w.Code, w.Body.String()
+}
+
+func reviseRoute(t *testing.T, db *database.DB, id, token string) (int, string) {
+	t.Helper()
+	r := authedRequest("POST", "/api/v1/proposals/"+id+"/revisions", map[string]interface{}{"body": "A new body", "change_note": "New"}, token)
+	w := serveMux(t, db, "POST", "/api/v1/proposals/{id}/revisions", handler.CreateRevision(db), r)
+	return w.Code, w.Body.String()
+}
+
+// A sounding row whose window has passed is closed by withdraw and by revise
+// before they look at it, and a closed one is refused: it ends sounded, the
+// answers are intact, and the author is told it closed once.
+func TestSenseCheck_PastItsWindowWithdrawAndReviseRefuseAndClose(t *testing.T) {
+	rig := newSenseRig(t, "casual", "sc-past")
+	withNotifier(t, rig.db)
+	for name, act := range map[string]func(id string) (int, string){
+		"withdraw": func(id string) (int, string) { return withdrawRoute(t, rig.db, id, rig.memberTok) },
+		"revise":   func(id string) (int, string) { return reviseRoute(t, rig.db, id, rig.memberTok) },
+	} {
+		id := rig.mustAsk(t, rig.memberTok)
+		answerOn(t, rig.db, id, rig.adminTok, "good")
+		endWindowRecently(t, rig.db, id)
+		code, body := act(id)
+		if code != http.StatusConflict || !strings.Contains(body, "this sense check has closed") {
+			t.Errorf("%s: %d %s, want 409 closed", name, code, body)
+		}
+		var status, state string
+		if err := rig.db.QueryRow(`SELECT status, state FROM proposals WHERE id = ?`, id).Scan(&status, &state); err != nil {
+			t.Fatal(err)
+		}
+		if status != "withdrawn" || state != "sounded" {
+			t.Errorf("%s: ended %s/%s, want withdrawn/sounded", name, status, state)
+		}
+		if n := rowCount(t, rig.db, `SELECT COUNT(*) FROM sense_answers WHERE proposal_id = ?`, id); n != 1 {
+			t.Errorf("%s: answers = %d, want them intact", name, n)
+		}
+	}
+	// Two sense checks closed, one notice each.
+	if n := countNotifications(t, rig.db, rig.memberID, notifications.ProposalSenseCheckClosed, 2); n != 2 {
+		t.Errorf("the author got %d closing notices, want 2 (one each)", n)
+	}
+}
+
+// A fork closes old windows quietly: only a window that ended within a week is
+// announced, and it is always closed.
+func TestSenseCheck_AnOldClosingIsQuietAndARecentOneIsNews(t *testing.T) {
+	rig := newSenseRig(t, "casual", "sc-old")
+	withNotifier(t, rig.db)
+	old := rig.mustAsk(t, rig.memberTok)
+	closeWindow(t, rig.db, old) // the year 2000
+	handler.SweepProposals(rig.db)
+	var state string
+	if err := rig.db.QueryRow(`SELECT state FROM proposals WHERE id = ?`, old).Scan(&state); err != nil {
+		t.Fatal(err)
+	}
+	if state != "sounded" {
+		t.Errorf("an old one is closed anyway: %s", state)
+	}
+	if n := countNotifications(t, rig.db, rig.memberID, notifications.ProposalSenseCheckClosed, 0); n != 0 {
+		t.Errorf("an old closing was announced %d times", n)
+	}
+	fresh := rig.mustAsk(t, rig.memberTok)
+	endWindowRecently(t, rig.db, fresh)
+	handler.SweepProposals(rig.db)
+	if n := countNotifications(t, rig.db, rig.memberID, notifications.ProposalSenseCheckClosed, 1); n != 1 {
+		t.Errorf("a recent closing is announced once, got %d", n)
+	}
+}
+
+// Taking back your own tells nobody; an admin taking back a member's tells that
+// member, once, and nobody else.
+func TestSenseCheck_AnAdminWithdrawingTellsTheAuthorAlone(t *testing.T) {
+	rig := newSenseRig(t, "casual", "sc-wd-admin")
+	withNotifier(t, rig.db)
+
+	own := rig.mustAsk(t, rig.memberTok)
+	if code, _ := withdrawRoute(t, rig.db, own, rig.memberTok); code != http.StatusOK {
+		t.Fatalf("author withdraws: %d", code)
+	}
+	for _, uid := range []string{rig.memberID, rig.adminID, rig.member2ID} {
+		if n := countNotifications(t, rig.db, uid, notifications.ProposalSenseCheckClosed, 0); n != 0 {
+			t.Errorf("the author's own withdrawal told somebody (%s): %d", uid, n)
+		}
+	}
+
+	theirs := rig.mustAsk(t, rig.member2Tok)
+	if code, body := withdrawRoute(t, rig.db, theirs, rig.adminTok); code != http.StatusOK {
+		t.Fatalf("admin withdraws: %d %s", code, body)
+	}
+	if n := countNotifications(t, rig.db, rig.member2ID, notifications.ProposalSenseCheckClosed, 1); n != 1 {
+		t.Fatalf("the author is told once, got %d", n)
+	}
+	var title, body string
+	if err := rig.db.QueryRow(`SELECT title, body FROM notifications WHERE user_id = ? AND type = ?`, rig.member2ID, string(notifications.ProposalSenseCheckClosed)).Scan(&title, &body); err != nil {
+		t.Fatal(err)
+	}
+	if title != "Sense check withdrawn: Is Tuesday right?" || body != "sc-wd-admin_admin withdrew it." {
+		t.Errorf("notice = %q / %q", title, body)
+	}
+	for _, uid := range []string{rig.adminID, rig.memberID} {
+		if n := countNotifications(t, rig.db, uid, notifications.ProposalSenseCheckClosed, 0); n != 0 {
+			t.Errorf("nobody else is told (%s): %d", uid, n)
+		}
+	}
+}
+
+// The AI label is not a decision: it must not redate one.
+func TestUpdateProposal_TheAILabelDoesNotRedateASettledOrClosedOne(t *testing.T) {
+	rig := newSenseRig(t, "casual", "sc-label")
+	label := func(id string) {
+		t.Helper()
+		r := authedRequest("PATCH", "/api/v1/proposals/"+id, map[string]interface{}{"ai_use": "none"}, rig.adminTok)
+		if w := serveMux(t, rig.db, "PATCH", "/api/v1/proposals/{id}", handler.UpdateProposal(rig.db), r); w.Code != http.StatusOK {
+			t.Fatalf("label: %d %s", w.Code, w.Body.String())
+		}
+	}
+	stamp := "2026-03-01T10:00:00.000Z"
+	lapsed := createTestProposal(t, rig.db, rig.nodeID, rig.memberID)
+	if _, err := rig.db.Exec(`UPDATE proposals SET status = 'rejected', state = 'lapsed', updated_at = ? WHERE id = ?`, stamp, lapsed); err != nil {
+		t.Fatal(err)
+	}
+	closed := rig.mustAsk(t, rig.memberTok)
+	if _, err := rig.db.Exec(`UPDATE proposals SET status = 'withdrawn', state = 'sounded', updated_at = ? WHERE id = ?`, stamp, closed); err != nil {
+		t.Fatal(err)
+	}
+	open := rig.mustAsk(t, rig.memberTok)
+	if _, err := rig.db.Exec(`UPDATE proposals SET updated_at = ? WHERE id = ?`, stamp, open); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{lapsed, closed, open} {
+		label(id)
+	}
+	updated := func(id string) string {
+		var u string
+		if err := rig.db.QueryRow(`SELECT updated_at FROM proposals WHERE id = ?`, id).Scan(&u); err != nil {
+			t.Fatal(err)
+		}
+		return u
+	}
+	if updated(lapsed) != stamp || updated(closed) != stamp {
+		t.Errorf("a label redated a settled or closed one: %s, %s", updated(lapsed), updated(closed))
+	}
+	if updated(open) == stamp {
+		t.Error("an open one still moves")
+	}
+}
+
+// A closed sense check does not read as open in the feed.
+func TestSenseCheck_TheFeedClosesWhatIsPastItsWindow(t *testing.T) {
+	rig := newSenseRig(t, "casual", "sc-feed")
+	openGovernanceRecord(t, rig.db, rig.nodeID)
+	id := rig.mustAsk(t, rig.memberTok)
+	endWindowRecently(t, rig.db, id)
+	w := getProposalsFeed(t, rig.db, "sc-feed", nil)
+	if w.Code != http.StatusOK {
+		t.Fatalf("feed: %d", w.Code)
+	}
+	if !strings.Contains(w.Body.String(), "Sense check closed: Is Tuesday right?") {
+		t.Errorf("the feed has no closed item:\n%s", w.Body.String())
+	}
+}
+
+// What an admin struck is the patch's own members' to read: an instance admin
+// holding no role there does not get the words.
+func TestOutcomes_StruckWordsAreMembershipOnly(t *testing.T) {
+	rig := newSenseRig(t, "casual", "sc-struck")
+	id := createTestProposal(t, rig.db, rig.nodeID, rig.memberID)
+	if _, err := rig.db.Exec(`UPDATE proposals SET status = 'approved', state = 'in_effect' WHERE id = ?`, id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rig.db.Exec(`INSERT INTO proposal_outcomes (id, proposal_id, author_id, body, struck_at, struck_by) VALUES (?, ?, ?, 'ADMIN STRUCK WORDS', '2026-02-01T00:00:00.000Z', ?)`,
+		auth.NewUUIDv7(), id, rig.memberID, rig.adminID); err != nil {
+		t.Fatal(err)
+	}
+	bodyFor := func(tok string) string {
+		_, p := readSense(t, rig.db, id, tok)
+		outs, _ := p["outcomes"].([]interface{})
+		if len(outs) != 1 {
+			t.Fatalf("outcomes = %v", p["outcomes"])
+		}
+		b, _ := outs[0].(map[string]interface{})["body"].(string)
+		return b
+	}
+	if got := bodyFor(rig.instanceTok); got != "" {
+		t.Errorf("an instance admin with no role read %q", got)
+	}
+	if got := bodyFor(rig.memberTok); got != "ADMIN STRUCK WORDS" {
+		t.Errorf("a member reads the struck words, got %q", got)
 	}
 }
