@@ -65,13 +65,17 @@ type noticeItem struct {
 	// Always an array. The body beside it has "@username" where the stored
 	// text has a token.
 	Mentions []mentionItem `json:"mentions"`
+	// UnnamedMentions are the places in the body where a mention names
+	// nobody (mentionSpan): on the noticeboard, a deleted account or a row
+	// that did not travel. Always an array.
+	UnnamedMentions []mentionSpan `json:"unnamed_mentions"`
 }
 
 // readMentions turns the stored body into the one a reader is sent. Every
 // reader of a notice is in the room, so every name is shown. Call it after
 // the block check: a hidden notice has no body and so no mentions.
 func (n *noticeItem) readMentions(db *database.DB) {
-	n.Body, n.Mentions = renderMentions(db, noticeMentions(n.ID), n.NodeID, true, n.Body)
+	n.Body, n.Mentions, n.UnnamedMentions = renderMentions(db, noticeMentions(n.ID), n.NodeID, true, n.Body)
 }
 
 var noticeSelect = `SELECT n.id, n.node_id, n.author_id, n.title, n.body, n.image_url, n.image_alt,
@@ -443,13 +447,14 @@ type replyItem struct {
 	AuthorDisplayName string `json:"author_display_name"`
 	// HiddenByBlock: see noticeItem.
 	HiddenByBlock bool `json:"hidden_by_block,omitempty"`
-	// Mentions: see noticeItem.
-	Mentions []mentionItem `json:"mentions"`
+	// Mentions and UnnamedMentions: see noticeItem.
+	Mentions        []mentionItem `json:"mentions"`
+	UnnamedMentions []mentionSpan `json:"unnamed_mentions"`
 }
 
 // readMentions: see noticeItem.readMentions. nodeID is the notice's patch.
 func (x *replyItem) readMentions(db *database.DB, nodeID string) {
-	x.Body, x.Mentions = renderMentions(db, replyMentions(x.ID), nodeID, true, x.Body)
+	x.Body, x.Mentions, x.UnnamedMentions = renderMentions(db, replyMentions(x.ID), nodeID, true, x.Body)
 }
 
 var replySelect = `SELECT r.id, r.notice_id, r.author_id, r.body, r.created_at, r.updated_at, ` + usernameExpr("u") + `, ` + displayNameExpr("u") + `

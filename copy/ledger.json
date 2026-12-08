@@ -6479,21 +6479,21 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 259,
+          "line": 262,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 365,
+          "line": 368,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 505,
+          "line": 508,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6661,28 +6661,28 @@
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 212,
+          "line": 216,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 329,
+          "line": 333,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 526,
+          "line": 531,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 603,
+          "line": 608,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -8216,7 +8216,7 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 434,
+          "line": 437,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -8328,21 +8328,21 @@
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 394,
+          "line": 398,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 425,
+          "line": 429,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 646,
+          "line": 651,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -9547,28 +9547,28 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 75,
+          "line": 78,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 79,
+          "line": 82,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 217,
+          "line": 220,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 250,
+          "line": 253,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
@@ -11560,7 +11560,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 101,
+          "line": 104,
           "kind": "go-error-body",
           "raw": "failed to list comments",
           "quote": null
@@ -11578,21 +11578,21 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 230,
+          "line": 233,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 489,
+          "line": 492,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 547,
+          "line": 550,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
@@ -11617,21 +11617,21 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 245,
+          "line": 248,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 493,
+          "line": 496,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 551,
+          "line": 554,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
@@ -11649,14 +11649,14 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 263,
+          "line": 266,
           "kind": "go-error-body",
           "raw": "body is required",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 369,
+          "line": 372,
           "kind": "go-error-body",
           "raw": "body is required",
           "quote": null
@@ -11681,7 +11681,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 272,
+          "line": 275,
           "kind": "go-error-body",
           "raw": "parent comment not found or belongs to different proposal",
           "quote": null
@@ -11699,7 +11699,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 284,
+          "line": 287,
           "kind": "go-error-body",
           "raw": "failed to create comment",
           "quote": null
@@ -11717,42 +11717,42 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 352,
+          "line": 355,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 422,
+          "line": 425,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 480,
+          "line": 483,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 497,
+          "line": 500,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 543,
+          "line": 546,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 555,
+          "line": 558,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
@@ -11770,7 +11770,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 357,
+          "line": 360,
           "kind": "go-error-body",
           "raw": "only the author can edit this comment",
           "quote": null
@@ -11788,7 +11788,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 379,
+          "line": 382,
           "kind": "go-error-body",
           "raw": "failed to update comment",
           "quote": null
@@ -11806,14 +11806,14 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 441,
+          "line": 444,
           "kind": "go-error-body",
           "raw": "failed to delete comment",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 446,
+          "line": 449,
           "kind": "go-error-body",
           "raw": "failed to delete comment",
           "quote": null
@@ -11831,7 +11831,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 509,
+          "line": 512,
           "kind": "go-error-body",
           "raw": "invalid emoji",
           "quote": null
@@ -11849,7 +11849,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 520,
+          "line": 523,
           "kind": "go-error-body",
           "raw": "failed to add reaction",
           "quote": null
@@ -11867,7 +11867,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 564,
+          "line": 567,
           "kind": "go-error-body",
           "raw": "failed to remove reaction",
           "quote": null
@@ -14400,14 +14400,14 @@
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 110,
+          "line": 114,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 202,
+          "line": 206,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
@@ -18176,7 +18176,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 98,
+          "line": 102,
           "kind": "go-error-body",
           "raw": "notice not found",
           "quote": null
@@ -18194,7 +18194,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 126,
+          "line": 130,
           "kind": "go-error-body",
           "raw": "failed to list notices",
           "quote": null
@@ -18212,7 +18212,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 206,
+          "line": 210,
           "kind": "go-error-body",
           "raw": "this patch's admins put up its notices",
           "quote": null
@@ -18230,7 +18230,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 239,
+          "line": 243,
           "kind": "go-error-body",
           "raw": "failed to create notice",
           "quote": null
@@ -18248,7 +18248,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 336,
+          "line": 340,
           "kind": "go-error-body",
           "raw": "only the author can edit a notice",
           "quote": null
@@ -18266,14 +18266,14 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 374,
+          "line": 378,
           "kind": "go-error-body",
           "raw": "failed to update notice",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 398,
+          "line": 402,
           "kind": "go-error-body",
           "raw": "failed to update notice",
           "quote": null
@@ -18291,7 +18291,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 429,
+          "line": 433,
           "kind": "go-error-body",
           "raw": "failed to delete notice",
           "quote": null
@@ -18309,7 +18309,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 484,
+          "line": 489,
           "kind": "go-error-body",
           "raw": "failed to list replies",
           "quote": null
@@ -18327,7 +18327,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 519,
+          "line": 524,
           "kind": "go-error-body",
           "raw": "replies are off on this notice",
           "quote": null
@@ -18345,14 +18345,14 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 531,
+          "line": 536,
           "kind": "go-error-body",
           "raw": "a reply needs a body under 5000 characters",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 608,
+          "line": 613,
           "kind": "go-error-body",
           "raw": "a reply needs a body under 5000 characters",
           "quote": null
@@ -18370,7 +18370,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 540,
+          "line": 545,
           "kind": "go-error-body",
           "raw": "failed to create reply",
           "quote": null
@@ -18388,7 +18388,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 580,
+          "line": 585,
           "kind": "go-error-body",
           "raw": "reply not found",
           "quote": null
@@ -18406,7 +18406,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 596,
+          "line": 601,
           "kind": "go-error-body",
           "raw": "only the author can edit a reply",
           "quote": null
@@ -18424,7 +18424,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 614,
+          "line": 619,
           "kind": "go-error-body",
           "raw": "failed to update reply",
           "quote": null
@@ -18442,7 +18442,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 650,
+          "line": 655,
           "kind": "go-error-body",
           "raw": "failed to delete reply",
           "quote": null
@@ -34495,7 +34495,7 @@
       "occurrences": [
         {
           "file": "web/src/components/MentionField.svelte",
-          "line": 110,
+          "line": 164,
           "kind": "attr:aria-label",
           "raw": "People to mention",
           "quote": "\""

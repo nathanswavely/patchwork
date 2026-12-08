@@ -13,6 +13,7 @@
    */
   import { api } from '../lib/api.js';
   import { mentionAtCaret } from '../lib/mentions.js';
+  import { caretPlace } from '../lib/caret.js';
 
   let {
     value = $bindable(''),
@@ -24,6 +25,7 @@
   } = $props();
 
   let el = $state(null);
+  let listEl = $state(null);
   let people = $state([]);
   let active = $state(0);
   let at = $state(null); // { start, query } while a handle is being typed
@@ -58,6 +60,55 @@
     }
   }
 
+  /**
+   * Put the list just under the line the "@" is on, starting at the "@".
+   *
+   * It used to hang under the whole textarea, so on the first line of a tall
+   * composer the names opened a long way below the words being typed. The
+   * styles are written straight onto the element: this runs on every
+   * keystroke, scroll and resize, and none of it is state anything reads.
+   */
+  function place() {
+    if (!el || !listEl || !at) return;
+    const gap = 4;
+    const caret = caretPlace(el, at.start);
+    const line = el.offsetTop + caret.top - el.scrollTop;
+    // A line scrolled out of the textarea keeps the list at the nearer edge
+    // of the box, not out over whatever is above or below it.
+    const lineTop = Math.min(Math.max(line, el.offsetTop), el.offsetTop + el.offsetHeight - caret.height);
+    const field = el.offsetParent ? el.offsetParent.getBoundingClientRect() : { top: 0, left: 0 };
+    const viewH = document.documentElement.clientHeight;
+    const viewW = document.documentElement.clientWidth;
+    const h = listEl.offsetHeight;
+    const w = listEl.offsetWidth;
+
+    let top = lineTop + caret.height + gap;
+    // No room under the line and room over it: open upward.
+    if (field.top + top + h > viewH - gap && field.top + lineTop - gap - h >= gap) {
+      top = lineTop - gap - h;
+    }
+    let left = el.offsetLeft + caret.left - el.scrollLeft;
+    left = Math.min(left, el.offsetLeft + el.offsetWidth - w, viewW - gap - w - field.left);
+    left = Math.max(left, el.offsetLeft, gap - field.left);
+
+    listEl.style.top = `${Math.round(top)}px`;
+    listEl.style.left = `${Math.round(left)}px`;
+  }
+
+  // The list has a size only once it is on the page, and a new set of names
+  // is a new height.
+  $effect(() => {
+    if (listEl && people.length > 0 && at) place();
+  });
+
+  // The textarea can be dragged to a new size, which moves every wrap.
+  $effect(() => {
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(place);
+    watch.observe(el);
+    return () => watch.disconnect();
+  });
+
   function pick(person) {
     if (!at || !el) return;
     const caret = el.selectionStart ?? value.length;
@@ -90,6 +141,8 @@
   }
 </script>
 
+<svelte:window onresize={place} onscroll={place} />
+
 <div class="mention-field">
   <textarea
     class="lt-field"
@@ -101,13 +154,14 @@
     {disabled}
     oninput={look}
     onclick={look}
+    onscroll={place}
     {onkeydown}
     onblur={() => setTimeout(close, 150)}
     aria-autocomplete="list"
     aria-expanded={people.length > 0}
   ></textarea>
   {#if people.length > 0}
-    <ul class="lt-popover mention-list" role="listbox" aria-label="People to mention">
+    <ul class="lt-popover mention-list" role="listbox" aria-label="People to mention" bind:this={listEl}>
       {#each people as person, i (person.user_id)}
         <li role="option" aria-selected={i === active}>
           <button
@@ -137,10 +191,12 @@
 
   .mention-list {
     position: absolute;
+    /* place() moves it to the line being typed; this is where it sits for
+       the instant before that. */
     left: 0;
     top: 100%;
     z-index: 30;
-    margin: 0.2rem 0 0;
+    margin: 0;
     padding: 0.25rem;
     list-style: none;
     min-width: 14rem;

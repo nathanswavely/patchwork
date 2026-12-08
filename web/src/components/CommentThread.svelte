@@ -241,7 +241,7 @@
           </div>
         {:else}
           <div class="comment-body">
-            <MarkdownRenderer content={comment.body} mentions={comment.mentions} />
+            <MarkdownRenderer content={comment.body} mentions={comment.mentions} unnamed={comment.unnamed_mentions} />
           </div>
         {/if}
 
@@ -319,7 +319,7 @@
                 </div>
               {:else}
                 <div class="comment-body">
-                  <MarkdownRenderer content={reply.body} mentions={reply.mentions} />
+                  <MarkdownRenderer content={reply.body} mentions={reply.mentions} unnamed={reply.unnamed_mentions} />
                 </div>
               {/if}
 
@@ -385,7 +385,7 @@
                       </div>
                     {:else}
                       <div class="comment-body">
-                        <MarkdownRenderer content={nestedReply.body} mentions={nestedReply.mentions} />
+                        <MarkdownRenderer content={nestedReply.body} mentions={nestedReply.mentions} unnamed={nestedReply.unnamed_mentions} />
                       </div>
                     {/if}
                     <div class="comment-footer">

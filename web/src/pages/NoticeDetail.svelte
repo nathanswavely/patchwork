@@ -236,7 +236,7 @@
 
       {#if notice.body}
         <div class="notice-body">
-          <MarkdownRenderer content={notice.body} mentions={notice.mentions} />
+          <MarkdownRenderer content={notice.body} mentions={notice.mentions} unnamed={notice.unnamed_mentions} />
         </div>
       {/if}
 
@@ -286,7 +286,7 @@
             <span class="comment-time">{formatRelative(reply.created_at)}</span>
           </div>
           <div class="comment-body">
-            <MarkdownRenderer content={reply.body} mentions={reply.mentions} />
+            <MarkdownRenderer content={reply.body} mentions={reply.mentions} unnamed={reply.unnamed_mentions} />
           </div>
           <div class="comment-footer">
             <div class="comment-actions">

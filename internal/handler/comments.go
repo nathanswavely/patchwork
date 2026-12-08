@@ -44,6 +44,9 @@ type commentItem struct {
 	// Always an array. The body beside it has "@username" where the stored
 	// text has a token.
 	Mentions []mentionItem `json:"mentions"`
+	// UnnamedMentions are the places in the body where a mention names
+	// nobody to this reader (mentionSpan). Always an array.
+	UnnamedMentions []mentionSpan `json:"unnamed_mentions"`
 }
 
 type reactionItem struct {
@@ -127,7 +130,7 @@ func ListComments(db *database.DB) http.HandlerFunc {
 			}
 			// A reader outside the room is shown only the names the
 			// members list would hand them.
-			c.Body, c.Mentions = renderMentions(db, commentMentions(c.ID), commentNodeID, inRoom, c.Body)
+			c.Body, c.Mentions, c.UnnamedMentions = renderMentions(db, commentMentions(c.ID), commentNodeID, inRoom, c.Body)
 			c.ParentID = c.parentID
 			c.Replies = []commentItem{}
 			c.Reactions = []reactionItem{}
@@ -329,7 +332,7 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID)
 		c.Replies = []commentItem{}
 		c.Reactions = []reactionItem{}
-		c.Body, c.Mentions = renderMentions(db, commentMentions(c.ID), nodeID, viewerIsInPatchRoom(db, r, nodeID), c.Body)
+		c.Body, c.Mentions, c.UnnamedMentions = renderMentions(db, commentMentions(c.ID), nodeID, viewerIsInPatchRoom(db, r, nodeID), c.Body)
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
@@ -403,7 +406,7 @@ func UpdateComment(db *database.DB) http.HandlerFunc {
 		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID)
 		c.Replies = []commentItem{}
 		c.Reactions = []reactionItem{}
-		c.Body, c.Mentions = renderMentions(db, commentMentions(c.ID), nodeID, viewerIsInPatchRoom(db, r, nodeID), c.Body)
+		c.Body, c.Mentions, c.UnnamedMentions = renderMentions(db, commentMentions(c.ID), nodeID, viewerIsInPatchRoom(db, r, nodeID), c.Body)
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(c)

@@ -291,3 +291,60 @@ func TestATokenQuotedInCodeIsLeftAlone(t *testing.T) {
 		t.Errorf("one mention, the typed handle: %v", names)
 	}
 }
+
+// The page draws a mention it has no person for as a mention with no link,
+// and it cannot find one by its words: anybody may type "@Hidden member".
+// So the server says where its own substitutes are, counted in code points,
+// and says nothing about a label somebody typed.
+func TestTheServerSaysWhereAMentionNamesNobody(t *testing.T) {
+	rm, proposalID := proposalRoom(t, "everyone")
+	// An accent and an emoji before the mention: the offsets are code
+	// points, not bytes and not UTF-16 units.
+	body := "café 🎉 @nbother, not the typed @Hidden member, and @nbadmin"
+	rm.comment(t, proposalID, rm.memberTok, body)
+
+	read := func(token string) map[string]interface{} {
+		w := rm.do(t, "GET", "/api/v1/proposals/{id}/comments", "/api/v1/proposals/"+proposalID+"/comments", nil, token, handler.ListComments(rm.db))
+		if w.Code != http.StatusOK {
+			t.Fatalf("read: %d %s", w.Code, w.Body.String())
+		}
+		items := decodeJSON(t, w)["items"].([]interface{})
+		return items[len(items)-1].(map[string]interface{})
+	}
+
+	outside := read(rm.followerTok)
+	got := outside["body"].(string)
+	if got != "café 🎉 @Hidden member, not the typed @Hidden member, and @nbadmin" {
+		t.Fatalf("the follower's body: %q", got)
+	}
+	spans := outside["unnamed_mentions"].([]interface{})
+	if len(spans) != 1 {
+		t.Fatalf("one substitute, and the typed label is not one: %v", spans)
+	}
+	span := spans[0].(map[string]interface{})
+	runes := []rune(got)
+	if cut := string(runes[int(span["start"].(float64)):int(span["end"].(float64))]); cut != "@Hidden member" || int(span["start"].(float64)) != 7 {
+		t.Errorf("the span covers the first label and only it: %q at %v", cut, span)
+	}
+	for key := range span {
+		if key != "start" && key != "end" {
+			t.Errorf("a span carries a place and nothing about a person: %q", key)
+		}
+	}
+
+	// The room reads the name, so it has nothing unnamed, and the field is
+	// still an array.
+	inside := read(rm.adminTok)
+	if spans, ok := inside["unnamed_mentions"].([]interface{}); !ok || len(spans) != 0 {
+		t.Errorf("inside the room nothing is substituted: %v", inside["unnamed_mentions"])
+	}
+
+	// A deleted account is unnamed to everybody, the room included.
+	if _, err := rm.db.Exec(`UPDATE users SET deleted_at = '2026-12-08T00:00:00Z' WHERE id = ?`, rm.otherID); err != nil {
+		t.Fatal(err)
+	}
+	inside = read(rm.adminTok)
+	if spans := inside["unnamed_mentions"].([]interface{}); len(spans) != 1 || !strings.Contains(inside["body"].(string), "@Deleted account, not") {
+		t.Errorf("a deleted account's mention is marked for the room too: %v %q", spans, inside["body"])
+	}
+}

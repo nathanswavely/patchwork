@@ -146,6 +146,21 @@ record says how a mention meets each.
     withholds. A mention's own notification goes to somebody in the room and
     carries the room's rendering, as do the noticeboard's.
 
+19. **A mention that names nobody is still drawn as a mention.** "@Hidden
+    member", "@Deleted account" and "@Someone" are drawn as the same chip a
+    named mention gets, muted, with no link and nothing to open, so a reader
+    sees that somebody was mentioned without learning who. The page cannot
+    find them by their words, because anybody may type "@Hidden member" by
+    hand, so the server says where its own substitutes are: an
+    `unnamed_mentions` array beside the body, each entry a `start` and an
+    `end` (exclusive) counted in Unicode code points of the body sent, around
+    the label and its "@". Code points, because bytes and UTF-16 units each
+    suit one client and mislead the other. An entry carries a place and
+    nothing else: no id, no username, no kind, and nothing that says two of
+    them are the same person, so it tells a reader nothing the words in the
+    body had not already. A label somebody typed has no entry and stays
+    plain text.
+
 ## Consequences
 
 - A notification row holds the name a mention read as when it was sent. If

@@ -5,6 +5,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
@@ -60,6 +61,20 @@ type mentionItem struct {
 	UserID      string `json:"user_id"`
 	Username    string `json:"username"`
 	DisplayName string `json:"display_name"`
+}
+
+// mentionSpan is where the body sent to a reader has a mention it names
+// nobody for: "@Hidden member", "@Deleted account" or "@Someone" written by
+// renderMentions in place of a token. The page draws those as mentions with
+// no link, and it cannot find them by their words, because anybody may type
+// "@Hidden member" by hand. Start and End count Unicode code points in the
+// body sent beside it, End exclusive, and the span covers the "@".
+//
+// It says nothing the body does not: no user id, no username, and not
+// whether two spans are the same person.
+type mentionSpan struct {
+	Start int `json:"start"`
+	End   int `json:"end"`
 }
 
 // A handle is a username (internal/auth/username.go) after an "@". The
@@ -565,11 +580,14 @@ func (p mentionPlan) save(db *database.DB, authorID string) []string {
 // active admin or member, or an instance admin): somebody outside it is
 // shown only names the members list would hand them (decision 8).
 //
-// The returned slice is never nil, so the field is always an array.
-func renderMentions(db *database.DB, parent mentionParent, nodeID string, inRoom bool, body string) (string, []mentionItem) {
+// The third value is where the returned body has a substitute label in
+// place of a person (mentionSpan). Neither slice is ever nil, so both
+// fields are always arrays.
+func renderMentions(db *database.DB, parent mentionParent, nodeID string, inRoom bool, body string) (string, []mentionItem, []mentionSpan) {
 	items := []mentionItem{}
+	unnamed := []mentionSpan{}
 	if !strings.Contains(body, "@{m:") {
-		return body, items
+		return body, items, unnamed
 	}
 	type who struct {
 		item   mentionItem
@@ -616,27 +634,39 @@ func renderMentions(db *database.DB, parent mentionParent, nodeID string, inRoom
 	protected := markdownProtected(body)
 	seen := map[string]bool{}
 	var out strings.Builder
-	last := 0
+	last, runes := 0, 0
+	write := func(piece string) {
+		out.WriteString(piece)
+		runes += utf8.RuneCountInString(piece)
+	}
+	substitute := func(label string) {
+		start := runes
+		write("@" + label)
+		unnamed = append(unnamed, mentionSpan{Start: start, End: runes})
+	}
 	for _, m := range mentionTokenRe.FindAllStringSubmatchIndex(body, -1) {
 		if overlapsAny(protected, m[0], m[1]) {
 			continue
 		}
 		slot, _ := strconv.Atoi(body[m[2]:m[3]])
-		out.WriteString(body[last:m[0]])
+		write(body[last:m[0]])
 		last = m[1]
 		w, ok := people[slot]
-		if !ok {
-			out.WriteString("@" + UnknownMentionName)
-			continue
+		switch {
+		case !ok:
+			substitute(UnknownMentionName)
+		case !w.linked:
+			substitute(w.label)
+		default:
+			if !seen[w.item.UserID] {
+				seen[w.item.UserID] = true
+				items = append(items, w.item)
+			}
+			write("@" + w.label)
 		}
-		if w.linked && !seen[w.item.UserID] {
-			seen[w.item.UserID] = true
-			items = append(items, w.item)
-		}
-		out.WriteString("@" + w.label)
 	}
-	out.WriteString(body[last:])
-	return out.String(), items
+	write(body[last:])
+	return out.String(), items, unnamed
 }
 
 // mentionExcerpt is the line a notification carries for a post: the stored
@@ -648,7 +678,7 @@ func renderMentions(db *database.DB, parent mentionParent, nodeID string, inRoom
 // outsider must carry. Call it after the plan is saved: a token whose row is
 // not written yet reads as "@Someone".
 func mentionExcerpt(db *database.DB, parent mentionParent, nodeID string, inRoom bool, stored string, n int) string {
-	out, _ := renderMentions(db, parent, nodeID, inRoom, stored)
+	out, _, _ := renderMentions(db, parent, nodeID, inRoom, stored)
 	return excerpt(out, n)
 }
 
@@ -656,7 +686,7 @@ func mentionExcerpt(db *database.DB, parent mentionParent, nodeID string, inRoom
 // shown, because the people reading a queue are the room's admins or the
 // instance's stewards.
 func quoteWithMentions(db *database.DB, parent mentionParent, body string) string {
-	out, _ := renderMentions(db, parent, "", true, body)
+	out, _, _ := renderMentions(db, parent, "", true, body)
 	return out
 }
 
