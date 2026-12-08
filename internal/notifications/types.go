@@ -69,6 +69,14 @@ type NotificationType string
 
 const (
 	ProposalNew          NotificationType = "proposal.new"
+	// ProposalSenseCheck is what a sense check sends in place of ProposalNew
+	// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md): the
+	// same audience, said differently, because "new proposal" would tell
+	// people a vote is open. ProposalSenseCheckClosed goes to the person who
+	// asked, once, when the window ends. Neither is High, so neither emails
+	// by default.
+	ProposalSenseCheck       NotificationType = "proposal.sense_check"
+	ProposalSenseCheckClosed NotificationType = "proposal.sense_check_closed"
 	ProposalVoting       NotificationType = "proposal.voting"
 	ProposalVoteReceived NotificationType = "proposal.vote_received"
 	ProposalApproved     NotificationType = "proposal.approved"
@@ -336,6 +344,8 @@ type TypeMeta struct {
 // TypeRegistry is the single source of truth for all notification types.
 var TypeRegistry = map[NotificationType]TypeMeta{
 	ProposalNew:          {CategoryProposals, "New proposal in your patch", AudienceAllMembers, PriorityNormal},
+	ProposalSenseCheck:       {CategoryProposals, "A sense check in your patch", AudienceAllMembers, PriorityNormal},
+	ProposalSenseCheckClosed: {CategoryProposals, "A sense check you asked has closed", AudienceSpecificUser, PriorityNormal},
 	ProposalVoting:       {CategoryProposals, "Voting has started", AudienceAllMembers, PriorityNormal},
 	ProposalVoteReceived: {CategoryProposals, "Vote received on your proposal", AudienceSpecificUser, PriorityLow},
 	ProposalApproved:     {CategoryProposals, "Proposal approved", AudienceAllMembers, PriorityHigh},
@@ -516,7 +526,7 @@ func TypesForCategory(cat Category) []NotificationType {
 	var types []NotificationType
 	// Maintain a stable order by iterating a known list.
 	allTypes := []NotificationType{
-		ProposalNew, ProposalVoting, ProposalOpenToYou, ProposalVoteReceived, ProposalApproved,
+		ProposalNew, ProposalSenseCheck, ProposalSenseCheckClosed, ProposalVoting, ProposalOpenToYou, ProposalVoteReceived, ProposalApproved,
 		ProposalRejected, ProposalApplied, ProposalComment, ProposalRevised, ProposalOutcome, ProposalReviewDue, ProposalTurnout, ProposalDeadline,
 		GovernanceDocUpdated, GovernanceRulesChanged, GovernanceRulesChangedMidVote, LiningUpdated,
 		GovernanceFollowerChartersClosed,

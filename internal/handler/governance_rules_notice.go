@@ -112,7 +112,7 @@ func rulesChangeNotice(db *database.DB, nodeID, newConfig, causedBy string) (not
 // diverge from, and it follows the live config like everything else.
 func proposalsUnderOldTerms(db *database.DB, nodeID, newConfig, causedBy string) int {
 	rows, err := db.Query(
-		`SELECT COALESCE(voting_terms,'') FROM proposals WHERE node_id = ? AND status = 'open' AND id != ?`,
+		`SELECT COALESCE(voting_terms,'') FROM proposals WHERE node_id = ? AND status = 'open' AND sense_check = 0 AND id != ?`,
 		nodeID, causedBy,
 	)
 	if err != nil {

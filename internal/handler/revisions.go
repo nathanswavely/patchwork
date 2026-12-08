@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
 	"log"
 	"net/http"
@@ -173,9 +174,33 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 		db.QueryRow("SELECT COALESCE(MAX(revision_number), 0) FROM proposal_revisions WHERE proposal_id = ?", proposalID).Scan(&maxRevision)
 		nextRevision := maxRevision + 1
 
+		// A sense check's answers were given to the old words, so revising it
+		// clears them, in the same transaction as the text change. The people
+		// who answered are resolved first, because the notice reaches them
+		// through the rows that are about to go. An ordinary proposal keeps
+		// its structure and its votes.
+		sense := isSenseCheck(db, proposalID)
+		var q sqlExecer = db
+		var tx *sql.Tx
+		var senseAudience []string
+		if sense {
+			if pkgNotifier != nil {
+				senseAudience = pkgNotifier.Audience(notifications.Event{
+					Type: notifications.ProposalRevised, NodeID: nodeID, ActorID: user.ID, EntityID: proposalID,
+				})
+			}
+			tx, err = db.Begin()
+			if err != nil {
+				http.Error(w, `{"error":"failed to create revision"}`, http.StatusInternalServerError)
+				return
+			}
+			defer func() { _ = tx.Rollback() }()
+			q = tx
+		}
+
 		// Snapshot the current proposal state as a revision.
 		revID := auth.NewUUIDv7()
-		_, err = db.Exec(
+		_, err = q.Exec(
 			`INSERT INTO proposal_revisions (id, proposal_id, title, body, proposed_body, revision_number, author_id, change_note)
 			 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
 			revID, proposalID, currentTitle, currentBody, currentProposedBody, nextRevision, user.ID, req.ChangeNote,
@@ -204,11 +229,21 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 		if len(setClauses) > 0 {
 			setClauses = append(setClauses, "updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')")
 			args = append(args, proposalID)
-			_, err = db.Exec(
+			_, err = q.Exec(
 				"UPDATE proposals SET "+join(setClauses, ", ")+" WHERE id = ?",
 				args...,
 			)
 			if err != nil {
+				http.Error(w, `{"error":"failed to update proposal"}`, http.StatusInternalServerError)
+				return
+			}
+		}
+		if sense {
+			if _, err = q.Exec(`DELETE FROM sense_answers WHERE proposal_id = ?`, proposalID); err != nil {
+				http.Error(w, `{"error":"failed to update proposal"}`, http.StatusInternalServerError)
+				return
+			}
+			if err = tx.Commit(); err != nil {
 				http.Error(w, `{"error":"failed to update proposal"}`, http.StatusInternalServerError)
 				return
 			}
@@ -233,7 +268,7 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 		if err := db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&newTitle); err != nil {
 			log.Printf("revision %s: title lookup for notice: %v", revID, err)
 		}
-		notify(notifications.Event{
+		revisedEvent := notifications.Event{
 			Type:     notifications.ProposalRevised,
 			NodeID:   nodeID,
 			NodeSlug: nodeSlugN,
@@ -243,7 +278,16 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 			Title:    "Proposal revised: " + newTitle,
 			Body:     excerpt(req.ChangeNote, 200),
 			Link:     weblink.Proposal(nodeSlugN, proposalID),
-		})
+		}
+		if sense {
+			revisedEvent.Title = "Sense check revised: " + newTitle
+			revisedEvent.Body += " Answers were cleared; answer again if you want to."
+			revisedEvent.Recipients = senseAudience
+			if len(senseAudience) == 0 {
+				revisedEvent.Recipients = nil
+			}
+		}
+		notify(revisedEvent)
 
 		auth.LogAuditEvent(db, user.ID, "proposal.revise", "proposal", proposalID, `{"revision_number":`+json.Number(itoa(nextRevision)).String()+`}`, clientIP(r))
 

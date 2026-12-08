@@ -141,3 +141,30 @@ func TestRulesChangeBody_NamesTheVotesItDoesNotReach(t *testing.T) {
 		}
 	})
 }
+
+// A sense check is open with a photograph of the rules and no ballot, so it
+// is not a vote running under old terms and must not make a rules edit read
+// "a vote is already open" (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+func TestRulesChange_AnOpenSenseCheckIsNotAVoteUnderOldTerms(t *testing.T) {
+	newConfig := `{"decision_method":"majority","quorum_percent":0,"min_voting_tenure_days":30}`
+	oldConfig := `{"decision_method":"majority","quorum_percent":0,"min_voting_tenure_days":0}`
+	db := newRulesNoticeTestDB(t)
+	insertTestProposal(t, db, "sc1", "node-1", "open", oldConfig)
+	if _, err := db.Exec(`UPDATE proposals SET sense_check = 1, state = 'sounding' WHERE id = 'sc1'`); err != nil {
+		t.Fatal(err)
+	}
+	if got := proposalsUnderOldTerms(db, "node-1", newConfig, ""); got != 0 {
+		t.Errorf("diverging count = %d, want 0: a sense check runs under no terms", got)
+	}
+	typ, body := rulesChangeNotice(db, "node-1", newConfig, "")
+	if typ != notifications.GovernanceRulesChanged || strings.Contains(body, "already open") {
+		t.Errorf("a rules edit beside a sense check is the routine notice, got %q %q", typ, body)
+	}
+	// Control: the same row as an ordinary proposal is counted.
+	if _, err := db.Exec(`UPDATE proposals SET sense_check = 0, state = 'voting' WHERE id = 'sc1'`); err != nil {
+		t.Fatal(err)
+	}
+	if got := proposalsUnderOldTerms(db, "node-1", newConfig, ""); got != 1 {
+		t.Errorf("control count = %d, want 1", got)
+	}
+}

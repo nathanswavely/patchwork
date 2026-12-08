@@ -121,7 +121,7 @@ func personalExportSections() []personalExportSection {
 			Query: `SELECT p.id, p.node_id, n.slug AS node_slug, p.title, p.body, p.status, p.state,
 				p.proposal_type, p.duration_hours, p.voting_ends_at, p.voting_terms,
 				p.target_doc, p.target_user_id, p.seats_contested, p.nominations_close_at,
-				p.proposed_title, p.proposed_body, p.applied_at, p.ai_use, p.created_at, p.updated_at
+				p.proposed_title, p.proposed_body, p.applied_at, p.ai_use, p.sense_check, p.created_at, p.updated_at
 				FROM proposals p JOIN nodes n ON n.id = p.node_id
 				WHERE p.author_id = ? ORDER BY p.created_at`,
 		},
@@ -136,6 +136,15 @@ func personalExportSections() []personalExportSection {
 			Query: `SELECT v.id, v.proposal_id, p.title AS proposal_title, v.value, v.created_at, v.comment_id
 				FROM votes v JOIN proposals p ON p.id = v.proposal_id
 				WHERE v.user_id = ? ORDER BY v.created_at`,
+		},
+		{
+			// Their own answers to sense checks. Nobody else's: an answer is
+			// never attributed on any surface, and this is its owner carrying
+			// their own copy out (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+			Key: "sense_answers", Args: 1,
+			Query: `SELECT s.id, s.proposal_id, p.title AS proposal_title, s.answer, s.created_at
+				FROM sense_answers s JOIN proposals p ON p.id = s.proposal_id
+				WHERE s.user_id = ? ORDER BY s.created_at`,
 		},
 		{
 			Key: "election_candidacies", Args: 1,

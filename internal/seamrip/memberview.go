@@ -459,6 +459,14 @@ func memberViews() map[string]MemberView {
 			Rule:  "the votes on a proposal that travelled: a tally is what makes the record a decision. Not a removal's while it is open or if it was withdrawn.",
 			Where: "proposal_id IN (" + sqlVisibleProposals + ") AND proposal_id NOT IN (" + sqlConcealedBallots + ")",
 		},
+		"sense_answers": {
+			// Only the exporter's own. An answer is never attributed to
+			// anyone on any surface, and a member export that carried the
+			// room's rows would name who answered what
+			// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+			Rule:  "the exporter's own answers to a sense check that travelled, and nobody else's.",
+			Where: "user_id = ? AND proposal_id IN (" + sqlVisibleProposals + ")",
+		},
 		"election_candidates": {
 			Rule:  "the slate of a proposal that travelled.",
 			Where: "proposal_id IN (" + sqlVisibleProposals + ")",

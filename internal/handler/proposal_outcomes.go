@@ -38,10 +38,21 @@ const (
 // it can. A status and a sentence, in the order the gates are documented:
 // the kinds that never keep one, then the state that is not settled yet.
 func outcomeRefusal(db *database.DB, proposalID string) (int, string) {
-	var status string
-	var seats int
-	if err := db.QueryRow(`SELECT status, COALESCE(seats_contested, 0) FROM proposals WHERE id = ?`, proposalID).Scan(&status, &seats); err != nil {
+	var status, state string
+	var seats, sense int
+	if err := db.QueryRow(`SELECT status, COALESCE(state,''), COALESCE(seats_contested, 0), sense_check FROM proposals WHERE id = ?`, proposalID).Scan(&status, &state, &seats, &sense); err != nil {
 		return http.StatusNotFound, "proposal not found"
+	}
+	// A sense check has no result to follow up, but once it has closed "here
+	// is what we heard and what we will propose" is what one is for
+	// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md). It
+	// closes with status `withdrawn`, so the state is what tells a closed
+	// one from one somebody took back, which keeps no note.
+	if sense == 1 {
+		if state == "sounded" {
+			return 0, ""
+		}
+		return http.StatusConflict, "an outcome can be added once the sense check has closed"
 	}
 	// An election's result is a seating, and a removal's is the room's own
 	// business about a person; neither carries a plan.

@@ -66,15 +66,16 @@ func proposalFeedOutcome(state, status string, declined, direct bool) string {
 }
 
 type proposalFeedRow struct {
-	ID        string
-	Title     string
-	Body      string
-	Status    string
-	State     string
-	Declined  bool
-	Direct    bool
-	CreatedAt string
-	SettledAt string
+	ID         string
+	Title      string
+	Body       string
+	Status     string
+	State      string
+	Declined   bool
+	Direct     bool
+	SenseCheck bool
+	CreatedAt  string
+	SettledAt  string
 }
 
 // feedItem is one dated thing that happened to a proposal.
@@ -111,7 +112,7 @@ func publicProposalFeed(db *database.DB, slug string) (nodeName string, rows []p
 		 p.declined_by IS NOT NULL,
 		 (p.status = 'approved' AND COALESCE(p.seats_contested,0) = 0
 		  AND p.applied_at IS NOT NULL AND p.applied_at = p.created_at),
-		 p.created_at, COALESCE(p.applied_at, p.updated_at)
+		 p.created_at, COALESCE(p.applied_at, p.updated_at), p.sense_check = 1
 		 FROM proposals p
 		 WHERE p.node_id = ?`+outsiderProposalFilter+` AND p.id IN (
 		   SELECT id FROM (SELECT p.id FROM proposals p WHERE p.node_id = ?`+outsiderProposalFilter+`
@@ -127,7 +128,7 @@ func publicProposalFeed(db *database.DB, slug string) (nodeName string, rows []p
 	rows = []proposalFeedRow{}
 	for res.Next() {
 		var p proposalFeedRow
-		if err := res.Scan(&p.ID, &p.Title, &p.Body, &p.Status, &p.State, &p.Declined, &p.Direct, &p.CreatedAt, &p.SettledAt); err != nil {
+		if err := res.Scan(&p.ID, &p.Title, &p.Body, &p.Status, &p.State, &p.Declined, &p.Direct, &p.CreatedAt, &p.SettledAt, &p.SenseCheck); err != nil {
 			return "", nil, false
 		}
 		rows = append(rows, p)
@@ -155,6 +156,9 @@ func proposalFeedItems(rows []proposalFeedRow, slug, domain string) []rssItem {
 		if p.Direct {
 			first = "Applied"
 		}
+		if p.SenseCheck {
+			first = "Sense check"
+		}
 		all = append(all, feedItem{rssItem{
 			Title: first + ": " + p.Title, Link: link, GUID: p.ID + "@" + domain, Description: desc,
 			PubDate: created.UTC().Format(time.RFC1123Z),
@@ -163,6 +167,11 @@ func proposalFeedItems(rows []proposalFeedRow, slug, domain string) []rssItem {
 			continue
 		}
 		word := proposalFeedOutcome(p.State, p.Status, p.Declined, false)
+		if p.SenseCheck && p.State == "sounded" {
+			// It closed by the clock, which the schema stores as a
+			// withdrawal; the feed says what happened and counts nothing.
+			word = "Sense check closed"
+		}
 		if word == "" {
 			continue
 		}

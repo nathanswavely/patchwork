@@ -110,6 +110,11 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 		after, limit := parsePaginationParams(r)
 		status := r.URL.Query().Get("status")
 
+		// A sense check whose window ran out since the last sweep is closed
+		// before it is listed, so the list does not say "open" about a
+		// question nobody can answer any more.
+		closeExpiredSenseChecks(db, nodeID)
+
 		query := `SELECT p.id, p.node_id, p.author_id, p.title, p.body, p.status, COALESCE(p.state,''), p.proposal_type, p.duration_hours, p.voting_ends_at, p.created_at, p.updated_at,
 			COALESCE(p.target_doc,''), COALESCE(p.proposed_branch,''), COALESCE(p.proposed_body,''), COALESCE(p.proposed_title,''), COALESCE(p.git_sha,''), p.ai_use,
 			` + displayNameExpr("u") + ` as author_name,
@@ -121,7 +126,7 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 				WHERE v.proposal_id = p.id AND v.value = 'abstain' AND ` + countedBallot + `) as abstain_count,
 			COALESCE(p.applied_at, p.updated_at) AS decided_at,
 			COALESCE(p.seats_contested,0), COALESCE(p.nominations_close_at,''),
-			COALESCE(p.removal,'')
+			COALESCE(p.removal,''), p.sense_check
 			FROM proposals p
 			LEFT JOIN users u ON u.id = p.author_id
 			WHERE p.node_id = ?`
@@ -215,6 +220,9 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 			// "remove" or "ban" on a removal proposal, so a list can say
 			// what one is without opening it.
 			Removal string `json:"removal,omitempty"`
+			// A sense check, so the list can badge it and say neither "vote"
+			// nor approve/reject counts (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+			SenseCheck bool `json:"sense_check"`
 		}
 
 		docHidden := hiddenDocRedactor(db, r, nodeID)
@@ -223,9 +231,11 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 		for rows.Next() {
 			var p proposalItem
 			var decidedAt, nominationsCloseAt string
-			if err := rows.Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.State, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.TargetDoc, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.GitSHA, &p.AIUse, &p.AuthorName, &p.ApproveCount, &p.RejectCount, &p.AbstainCount, &decidedAt, &p.SeatsContested, &nominationsCloseAt, &p.Removal); err != nil {
+			var senseCheck bool
+			if err := rows.Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.State, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.TargetDoc, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.GitSHA, &p.AIUse, &p.AuthorName, &p.ApproveCount, &p.RejectCount, &p.AbstainCount, &decidedAt, &p.SeatsContested, &nominationsCloseAt, &p.Removal, &senseCheck); err != nil {
 				continue
 			}
+			p.SenseCheck = senseCheck
 			p.ElectionPhase = electionPhase(p.SeatsContested, nominationsCloseAt, p.Status)
 			if p.Status != "open" {
 				p.DecidedAt = decidedAt
@@ -328,6 +338,9 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 			// Whether AI made the proposed text, an amendment's included
 			// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md).
 			AIUse *string `json:"ai_use"`
+			// A question rather than a proposal: it asks and decides nothing
+			// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+			SenseCheck bool `json:"sense_check"`
 			// A removal proposal's own fields: whether it removes or bans,
 			// for how long a ban lasts, and whether an admin bans the person
 			// at once while the vote runs
@@ -344,6 +357,23 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 		}
 		if msg := checkAIAnswer(db, "ai_use", req.AIUse); msg != "" {
 			writeJSONError(w, http.StatusBadRequest, msg)
+			return
+		}
+
+		// A sense check carries a title, a description and a window, and
+		// nothing that would make it a decision. Refused by name rather than
+		// ignored, so a client that sends a nominee or an amendment finds out
+		// it is not getting one.
+		if req.SenseCheck {
+			if req.TargetDoc != "" || req.ProposedBody != "" || req.ProposedTitle != "" || req.ChangeSummary != "" ||
+				req.TargetUserID != "" || req.Removal != "" || req.BanDays != 0 || req.InterimBan || req.PutToVote ||
+				(req.ProposalType != "" && req.ProposalType != "other") {
+				writeJSONError(w, http.StatusBadRequest, "a sense check carries only a title and a description")
+				return
+			}
+			createSenseCheck(db, w, r, user, slug, nodeID, senseCheckRequest{
+				Title: req.Title, Body: req.Body, DurationHours: req.DurationHours, AIUse: req.AIUse,
+			})
 			return
 		}
 
@@ -1133,6 +1163,13 @@ func clearRejectReason(termsJSON string) string {
 // the voting window expiring, or unanimous turnout closing it early
 // (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md).
 func resolveProposal(db *database.DB, proposalID string) string {
+	// A sense check is `open` with a clock and is never resolved, lapsed or
+	// closed early: nothing was put to a vote. Only closeSenseCheck ends one
+	// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md). Every
+	// caller (the sweep, a read after the window, a ballot) comes through here.
+	if isSenseCheck(db, proposalID) {
+		return ""
+	}
 	var p model.Proposal
 	var votingEndsAt string
 	var seatsContested int
@@ -1463,11 +1500,22 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			p.ProposedBody, p.ProposedTitle = "", ""
 		}
 
+		// A sense check is closed by its clock and resolved by nothing.
+		senseCheck := isSenseCheck(db, proposalID)
+		if senseCheck && p.Status == "open" && closeSenseCheck(db, proposalID) {
+			// Includes a sense check with no end at all, which is closed.
+			_ = db.QueryRow(`SELECT status, COALESCE(state,'') FROM proposals WHERE id = ?`, proposalID).Scan(&p.Status, &p.State)
+		}
+
 		// Vote resolution: if voting_ends_at has passed and status is open, resolve.
 		if p.Status == "open" && p.VotingEndsAt != nil {
 			endsAt, parseErr := clock.Parse(*p.VotingEndsAt)
 			if parseErr == nil && time.Now().UTC().After(endsAt) {
-				resolveProposal(db, proposalID)
+				if senseCheck {
+					closeSenseCheck(db, proposalID)
+				} else {
+					resolveProposal(db, proposalID)
+				}
 				// Re-read rather than patching Status alone: resolution
 				// moves state too, and an auto-applied amendment also
 				// stamps applied_at. Unconditionally, because an advisory
@@ -1778,6 +1826,31 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			"can_add_outcome": canAddOutcome(db, viewerID, p.NodeID, proposalID, p.AuthorID),
 		}
 
+		// A sense check has no ballot, so every field that describes one is
+		// made inert and unmisleading here, in one place, rather than hoping
+		// each computation above answers no for a state it was never written
+		// for. `sense_check` is absent from every other proposal. Nothing in
+		// it names anybody who answered
+		// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+		if senseCheck {
+			result["sense_check"] = senseCheckPayload(db, proposalID, p.NodeID, p.Status, p.State, p.VotingEndsAt, viewerID)
+			result["voters"] = []voterInfo{}
+			result["voter_names"] = "shown"
+			result["approve_count"], result["reject_count"], result["abstain_count"] = 0, 0, 0
+			result["my_vote"] = ""
+			result["can_vote"] = false
+			result["can_decide"] = false
+			result["advisory"] = false
+			result["closes_on_turnout"] = false
+			result["closing_ballots"] = []string{}
+			result["reject_needs_reason"] = false
+			result["my_reason_comment_id"] = nil
+			result["eligible_voters"] = 0
+			result["could_have_voted"] = false
+			result["vote_eligible_at"] = ""
+			result["i_abstained"] = false
+		}
+
 		// The Discussion tab's badge (#368). The page read `comment_count`
 		// from this payload for as long as the tab has had a badge, and
 		// nothing ever sent it, so the badge was always 0 and never drawn.
@@ -1958,6 +2031,14 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 		err := db.QueryRow("SELECT node_id, status, COALESCE(state,''), voting_ends_at FROM proposals WHERE id = ?", proposalID).Scan(&nodeID, &status, &state, &votingEndsAt)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
+			return
+		}
+
+		// First, and whatever its status: a sense check asks and decides
+		// nothing, so it has no ballot to cast open or closed
+		// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+		if isSenseCheck(db, proposalID) {
+			http.Error(w, `{"error":"a sense check has no ballot"}`, http.StatusConflict)
 			return
 		}
 
@@ -2232,20 +2313,26 @@ func WithdrawProposal(db *database.DB) http.HandlerFunc {
 		// Withdrawn is not carried, so an interim ban lifts with it.
 		settleRemoval(db, proposalID, false)
 
-		var nodeSlug, nodeName, proposalTitle string
-		db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName)
-		db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&proposalTitle)
-		notify(notifications.Event{
-			Type:     notifications.ProposalRejected,
-			NodeID:   nodeID,
-			NodeSlug: nodeSlug,
-			NodeName: nodeName,
-			ActorID:  user.ID,
-			EntityID: proposalID,
-			Title:    "Proposal withdrawn: " + proposalTitle,
-			Body:     "This proposal was withdrawn by the author.",
-			Link:     weblink.Proposal(nodeSlug, proposalID),
-		})
+		// Taking a sense check back tells nobody. The ordinary notice is the
+		// all-members, high-priority, emailed one, and raise-then-withdraw would
+		// let any member email the whole patch. Answers already given are kept
+		// and still shown as counts.
+		if !isSenseCheck(db, proposalID) {
+			var nodeSlug, nodeName, proposalTitle string
+			db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName)
+			db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&proposalTitle)
+			notify(notifications.Event{
+				Type:     notifications.ProposalRejected,
+				NodeID:   nodeID,
+				NodeSlug: nodeSlug,
+				NodeName: nodeName,
+				ActorID:  user.ID,
+				EntityID: proposalID,
+				Title:    "Proposal withdrawn: " + proposalTitle,
+				Body:     "This proposal was withdrawn by the author.",
+				Link:     weblink.Proposal(nodeSlug, proposalID),
+			})
+		}
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "withdrawn"})
@@ -2384,6 +2471,13 @@ func ApplyProposal(db *database.DB) http.HandlerFunc {
 		// the most per-patch choice there is.
 		if !userHasNodeRole(db, user.ID, p.NodeID, "admin") {
 			http.Error(w, `{"error":"only this patch's admins can make proposals official"}`, http.StatusForbidden)
+			return
+		}
+
+		// A sense check is never applied: it carries no change and no
+		// decision (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+		if isSenseCheck(db, proposalID) {
+			http.Error(w, `{"error":"a sense check decides nothing, so there is nothing to apply"}`, http.StatusConflict)
 			return
 		}
 

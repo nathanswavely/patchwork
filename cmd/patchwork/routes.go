@@ -374,6 +374,10 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("PATCH /api/v1/proposals/{id}", middleware.AuthRequired(d.db, handler.UpdateProposal(d.db)))
 	t.handleFunc("DELETE /api/v1/proposals/{id}", middleware.AuthRequired(d.db, handler.WithdrawProposal(d.db)))
 	t.handleFunc("POST /api/v1/proposals/{id}/vote", middleware.AuthRequired(d.db, handler.VoteOnProposal(d.db)))
+	// A sense check is answered, never voted on: its own table, its own door
+	// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+	t.handleFunc("PUT /api/v1/proposals/{id}/sense-answer", middleware.AuthRequired(d.db, handler.AnswerSenseCheck(d.db)))
+	t.handleFunc("DELETE /api/v1/proposals/{id}/sense-answer", middleware.AuthRequired(d.db, handler.TakeBackSenseAnswer(d.db)))
 	t.handleFunc("POST /api/v1/proposals/{id}/apply", middleware.AuthRequired(d.db, handler.ApplyProposal(d.db)))
 	// The maintainer's verbs on an admin-decides patch (docs/adr/092).
 	t.handleFunc("POST /api/v1/proposals/{id}/outcomes", middleware.AuthRequired(d.db, handler.AddOutcome(d.db)))

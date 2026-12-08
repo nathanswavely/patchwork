@@ -95,6 +95,11 @@ func newProposalFeedFixture(t *testing.T) *proposalFeedFixture {
 		time.Now().Add(72*time.Hour).UTC().Format("2006-01-02T15:04:05.000Z"))
 	seed("Amend the operating agreement", "Rewording section two.", "open", "voting",
 		`, target_doc, proposed_body, proposed_title) VALUES (?, ?, ?, ?, ?, ?, ?, 'amendment', 72, '2026-08-01T10:00:00.000Z', '2026-08-02T10:00:00.000Z', 'Operating Agreement', 'PROPOSED-CHARTER-TEXT', 'Operating Agreement')`)
+	// A sense check, open and closed: the feed lists both, where the record is
+	// public, and counts neither (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+	senseSuffix := `, sense_check) VALUES (?, ?, ?, ?, ?, ?, ?, 'other', 72, '2026-08-01T10:00:00.000Z', '2026-08-02T10:00:00.000Z', 1)`
+	seed("Is Tuesday right", "Would a Tuesday suit you?", "open", "sounding", senseSuffix)
+	seed("Is the hall right", "Is the hall the right size?", "withdrawn", "sounded", senseSuffix)
 	seed("Remove Sam", "A removal belongs to the room.", "open", "voting",
 		`, removal, target_user_id) VALUES (?, ?, ?, ?, ?, ?, ?, 'membership', 72, '2026-08-01T10:00:00.000Z', '2026-08-02T10:00:00.000Z', 'remove', ?)`,
 		subject.ID)
@@ -154,8 +159,8 @@ func TestProposalsFeed_IsExactlyWhatAnAnonymousReaderListed(t *testing.T) {
 		id := strings.TrimSuffix(strings.TrimSuffix(it.GUID, "@quilt.test"), ":outcome")
 		fedSet[id] = true
 	}
-	if len(listed) != 7 {
-		t.Fatalf("fixture drifted: the list has %d rows, want 7 (eight proposals less the removal)", len(listed))
+	if len(listed) != 9 {
+		t.Fatalf("fixture drifted: the list has %d rows, want 9 (ten proposals less the removal)", len(listed))
 	}
 	if len(fedSet) != len(listed) {
 		t.Errorf("feed speaks of %d proposals, the anonymous list has %d", len(fedSet), len(listed))
@@ -204,13 +209,15 @@ func TestProposalsFeed_ItemShape(t *testing.T) {
 		"Applied: Changed the hours",
 		"Proposed: Council election",
 		"Proposed: Amend the operating agreement",
+		"Sense check: Is Tuesday right",
+		"Sense check: Is the hall right", "Sense check closed: Is the hall right",
 	} {
 		if _, ok := byTitle[want]; !ok {
 			t.Errorf("no item titled %q in %v", want, doc.Channel.Items)
 		}
 	}
-	if len(doc.Channel.Items) != 10 {
-		t.Errorf("got %d items, want 10", len(doc.Channel.Items))
+	if len(doc.Channel.Items) != 13 {
+		t.Errorf("got %d items, want 13", len(doc.Channel.Items))
 	}
 	// A direct change is one event, not a proposal and a decision.
 	if _, ok := byTitle["Proposed: Changed the hours"]; ok {

@@ -553,6 +553,11 @@ func proposalFederates(db *database.DB, nodeID, proposalID string) bool {
 	if _, ok := loadRemoval(db, proposalID); ok {
 		return false
 	}
+	// A remote follower is told about decisions, and a sense check is not one
+	// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+	if isSenseCheck(db, proposalID) {
+		return false
+	}
 	return governanceRecordIsPublic(db, nodeID)
 }
 

@@ -54,6 +54,13 @@ func maintainerDecidable(db *database.DB, w http.ResponseWriter, user *model.Use
 		http.Error(w, `{"error":"only this patch's admins can decide its proposals"}`, http.StatusForbidden)
 		return p, model.GovernanceConfig{}, false
 	}
+	// Nobody decides a sense check, on any patch: there is nothing to decide
+	// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md). After
+	// the role gate, so a stranger still learns nothing from the refusal.
+	if isSenseCheck(db, proposalID) {
+		http.Error(w, `{"error":"a sense check decides nothing, so there is nothing for an admin to decide"}`, http.StatusConflict)
+		return p, model.GovernanceConfig{}, false
+	}
 	gc := votingTerms(db, proposalID, p.NodeID)
 	if gc.DecisionMethod != "admin" {
 		http.Error(w, `{"error":"this patch decides proposals by vote, not by its admins"}`, http.StatusConflict)

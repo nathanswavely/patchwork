@@ -27,12 +27,18 @@ import (
 // decided. Elections are the other sweep's; advisory votes land back on the
 // maintainer here exactly as they would on a read (docs/adr/092).
 func SweepProposals(db *database.DB) {
+	// A sense check is closed by its clock and by nothing else; the two
+	// passes below are told apart from it by `sense_check = 0` as well as by
+	// state (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+	sweepSenseChecks(db)
+
 	now := clock.Now()
 	rows, err := db.Query(`SELECT p.id FROM proposals p
 	                       JOIN nodes n ON n.id = p.node_id
 	                       WHERE p.status = 'open'
 	                         AND COALESCE(p.state, 'voting') = 'voting'
 	                         AND COALESCE(p.seats_contested, 0) = 0
+	                         AND p.sense_check = 0
 	                         AND p.voting_ends_at IS NOT NULL AND p.voting_ends_at <= ?
 	                         AND n.status IN ('active', 'unclaimed') AND n.removed_at IS NULL`, now)
 	if err != nil {
@@ -67,6 +73,7 @@ func sweepUnanimousTurnout(db *database.DB) {
 	                       WHERE p.status = 'open'
 	                         AND COALESCE(p.state, 'voting') = 'voting'
 	                         AND COALESCE(p.seats_contested, 0) = 0
+	                         AND p.sense_check = 0
 	                         AND EXISTS (SELECT 1 FROM votes v WHERE v.proposal_id = p.id)
 	                         AND n.status IN ('active', 'unclaimed') AND n.removed_at IS NULL`)
 	if err != nil {

@@ -4,6 +4,7 @@
   import { timeLeft, timeLeftShort, formatDay } from '../lib/datetime.js';
   import { docLabel } from '../lib/docLabel.js';
   import { isDirectRow } from '../lib/proposalRow.js';
+  import { senseRowWord } from '../lib/proposalRow.js';
   import { navigate } from '../stores/router.svelte.js';
   import { getPendingMembershipSlugs } from '../stores/memberships.svelte.js';
 
@@ -96,6 +97,8 @@
     if (status === 'approved' || status === 'applied') return 'status-approved';
     if (status === 'rejected') return 'status-rejected';
     if (status === 'open') return 'status-open';
+    // A closed sense check ended without a decision, as a lapse did.
+    if (status === 'closed') return 'status-withdrawn';
     // Withdrawn, lapsed and unsettled all mean "ended without a decision":
     // muted, not red.
     if (status === 'withdrawn' || status === 'lapsed' || status === 'unsettled') return 'status-withdrawn';
@@ -114,6 +117,14 @@
     return `${timeLeftShort(left)} left`;
   }
 
+  // A sense check's clock is not a vote's: nothing "ended" but the asking.
+  function senseRemaining(votingEndsAt) {
+    const left = timeLeft(votingEndsAt);
+    if (!left) return '';
+    if (left.ended) return 'closing';
+    return `${timeLeftShort(left)} left`;
+  }
+
   function voteTallyPercent(approve, reject) {
     const total = approve + reject;
     if (total === 0) return 50;
@@ -126,6 +137,9 @@
   // election that seated nobody carries the same status and is the same
   // absence — holdover, docs/adr/051 — under its own word.
   function rowStatus(p) {
+    // A sense check is open, closed or withdrawn and never approved or
+    // rejected (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+    if (p.sense_check) return senseRowWord(p);
     if (isDirectRow(p)) return 'applied';
     if (p.state === 'lapsed') return 'lapsed';
     if (p.state === 'unsettled') return 'unsettled';
@@ -227,7 +241,9 @@
               <div class="proposal-info">
                 <div class="proposal-title-row">
                   <h3>{proposal.title}</h3>
-                  {#if proposal.target_doc}
+                  {#if proposal.sense_check}
+                    <span class="type-badge">Sense check</span>
+                  {:else if proposal.target_doc}
                     <span class="lt-pill lt-tone-primary">{isDirectRow(proposal) ? 'Change' : 'Amendment'}: {docLabel(proposal.target_doc)}</span>
                   {:else if proposal.removal}
                     <span class="type-badge">{proposal.removal === 'ban' ? 'Ban' : 'Removal'}</span>
@@ -250,7 +266,7 @@
                          not running. -->
                     <span class="lt-muted">waiting on the maintainer</span>
                   {:else if proposal.status === 'open' && proposal.voting_ends_at}
-                    <span class="time-remaining">{timeRemaining(proposal.voting_ends_at)}</span>
+                    <span class="time-remaining">{proposal.sense_check ? senseRemaining(proposal.voting_ends_at) : timeRemaining(proposal.voting_ends_at)}</span>
                   {:else if proposal.status !== 'open' && !isDirectRow(proposal) && proposal.decided_at}
                     <!-- When it closed, which is the question this slot
                          answers on every other row ("6d left", "waiting on

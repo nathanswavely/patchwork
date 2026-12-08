@@ -528,7 +528,7 @@ func Tables() []Table {
 				proposal_type, duration_hours, voting_ends_at, voting_terms,
 				target_doc, target_user_id, seats_contested, nominations_close_at,
 				proposed_title, proposed_body, applied_at, applied_by, declined_by,
-				ai_use, removal, ban_days, interim_ban, created_at, updated_at FROM proposals`,
+				ai_use, removal, ban_days, interim_ban, sense_check, created_at, updated_at FROM proposals`,
 			Columns: cols(id("id"), id("node_id"), id("author_id"), c("title"),
 				c("body"), c("status"), c("state"), c("proposal_type"),
 				c("duration_hours"), c("voting_ends_at"),
@@ -563,6 +563,12 @@ func Tables() []Table {
 				// as a nomination of the same person, and carrying it would
 				// promote them.
 				def("removal", nil), def("ban_days", nil), def("interim_ban", 0),
+				// A question that decides nothing, and which every guard that
+				// reads an open proposal as an open vote must be told about
+				// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+				// Left behind, an open one would arrive as a vote nobody can
+				// cast. Archives before it have no key.
+				def("sense_check", 0),
 				c("created_at"), c("updated_at")),
 		},
 		{
@@ -705,6 +711,17 @@ func Tables() []Table {
 			Query: `SELECT id, proposal_id, user_id, value, created_at, comment_id FROM votes`,
 			Columns: cols(id("id"), id("proposal_id"), id("user_id"), c("value"),
 				c("created_at"), Column{Name: "comment_id", Remap: true, Soft: true}),
+		},
+		{
+			// What a sense check was told (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+			// Travels with the question: a fork that kept the sense check and
+			// dropped its answers would show a count of zero for a question
+			// the community answered. After proposals, because of the FK.
+			File:  "sense_answers.json",
+			Name:  "sense_answers",
+			Query: `SELECT id, proposal_id, user_id, answer, created_at FROM sense_answers`,
+			Columns: cols(id("id"), id("proposal_id"), id("user_id"), c("answer"),
+				c("created_at")),
 		},
 		{
 			File: "comment_reactions.json",

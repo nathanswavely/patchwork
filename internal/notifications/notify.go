@@ -23,6 +23,21 @@ type Event struct {
 	// so answering that membership can take the line down (F-045). Set on
 	// membership.request only; see ClearMembershipRequest.
 	MembershipID string
+	// Recipients, when set, is an audience resolved earlier and replaces the
+	// audience query. For the one act that removes the rows the query reads:
+	// revising a sense check clears its answers, and the people who gave them
+	// are still the ones to tell.
+	Recipients []string
+}
+
+// Audience resolves who an event's type would reach right now, without
+// sending anything. The caller may pass the result back as Event.Recipients.
+func (n *Notifier) Audience(event Event) []string {
+	meta, ok := TypeRegistry[event.Type]
+	if !ok {
+		return nil
+	}
+	return n.resolveRecipients(event, meta.Audience)
 }
 
 // Notifier is the main entry point for sending notifications.
@@ -188,6 +203,9 @@ func (n *Notifier) hasBlocked(recipientID string, event Event) bool {
 
 // resolveRecipients returns user IDs based on audience type.
 func (n *Notifier) resolveRecipients(event Event, audience Audience) []string {
+	if len(event.Recipients) > 0 {
+		return event.Recipients
+	}
 	switch audience {
 	case AudienceSpecificUser:
 		if event.TargetID != "" {
@@ -231,12 +249,18 @@ func (n *Notifier) resolveRecipients(event Event, audience Audience) []string {
 		// interim ban, kept receiving the comments and revisions of a page
 		// that answers them 404.
 		//
+		// Somebody who answered a sense check took part in it though `votes`
+		// says nothing
+		// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+		//
 		// A deleted account keeps its votes (docs/adr/086) and reads nothing.
 		return n.queryUserIDs(
 			`SELECT DISTINCT user_id FROM (
 				SELECT user_id FROM votes WHERE proposal_id = ?
 				UNION
 				SELECT voter_id AS user_id FROM election_ballots WHERE proposal_id = ?
+				UNION
+				SELECT user_id FROM sense_answers WHERE proposal_id = ?
 				UNION
 				SELECT author_id AS user_id FROM proposal_comments WHERE proposal_id = ?
 				UNION
@@ -255,7 +279,7 @@ func (n *Notifier) resolveRecipients(event Event, audience Audience) []string {
 					WHERE p.id = ? AND COALESCE(p.removal, '') = ''
 					AND nd.public_governance_record = 'everyone')
 			)`,
-			event.EntityID, event.EntityID, event.EntityID, event.EntityID, model.SystemUserID,
+			event.EntityID, event.EntityID, event.EntityID, event.EntityID, event.EntityID, model.SystemUserID,
 			event.EntityID, event.EntityID, event.EntityID,
 		)
 

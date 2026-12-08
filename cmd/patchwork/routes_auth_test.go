@@ -260,6 +260,7 @@ func (f *routeFixture) call(t *testing.T, rt route, token string) (int, string) 
 // stranger, that is the finding.
 var bodyFields = map[string]map[string]any{
 	"POST /api/v1/proposals/{id}/decide":        {"decision": "approve"},
+	"PUT /api/v1/proposals/{id}/sense-answer":   {"answer": "good"},
 	"POST /api/v1/aggregator-holds/{id}/decide": {"decision": "same"},
 	"POST /api/v1/comments/{id}/reactions":      {"emoji": "👍"},
 	"PATCH /api/v1/events/{id}/review":          {"action": "approve"},
@@ -470,6 +471,15 @@ func (f *routeFixture) seed(t *testing.T) {
 	f.exec(t, `INSERT INTO proposals (id, node_id, author_id, title, seats_contested, nominations_close_at, voting_ends_at) VALUES (?, ?, ?, 'An election, voting', 1, ?, ?)`,
 		voting, node, owner, past, soon)
 	f.ids["/api/v1/proposals/{id}/ballot {id}"] = voting
+
+	// A sense check that is open, so the two answer routes get past "is this
+	// one" and "is it open" and the walk asks who is answering. On the
+	// ordinary proposal above they would answer 409 to everybody, which
+	// proves nothing about who may (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+	sounding := auth.NewUUIDv7()
+	f.exec(t, `INSERT INTO proposals (id, node_id, author_id, title, body, status, state, sense_check, voting_ends_at) VALUES (?, ?, ?, 'A sense check', 'Body', 'open', 'sounding', 1, ?)`,
+		sounding, node, owner, soon)
+	f.ids["/api/v1/proposals/{id}/sense-answer {id}"] = sounding
 
 	// A carried proposal with an outcome note on it, so the two outcome routes
 	// get past "is it settled" and find a note, and so the walk asks who is
