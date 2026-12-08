@@ -1010,10 +1010,14 @@ or holding an open request: the patch's membership policy, its lining
 state (including an amended lining, with the changes one link away), and
 its published charters. A lens over the patch's public face, never a
 bypass of document visibility — a members-only charter stays unseen.
-Informative, not contractual: no checkbox; joining informed is the
-agreement. On approval-required patches it carries the one optional intro
-message to the admins — a field, never a questionnaire. Follows never see it:
-following has no ceremony.
+Informative, not contractual: nothing is ticked to agree; joining informed
+is the agreement. It also says where the membership will be listed (the
+profile, and the patch's member list if the patch publishes one) and
+carries the member's own listing switch, which is a setting and not consent
+(docs/adr/2026-12-07-joining-says-where-you-are-listed.md). On
+approval-required patches it carries the one optional intro message to the
+admins — a field, never a questionnaire. Follows never see it: following
+has no ceremony.
 _Avoid_: join agreement, application form, consent modal, membership form
 
 **Unlock panel**:

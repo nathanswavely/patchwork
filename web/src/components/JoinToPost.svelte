@@ -55,10 +55,17 @@
     sheetOpen = true;
   }
 
-  async function handleJoin(message) {
+  // `listed` is the sheet's listing choice
+  // (docs/adr/2026-12-07-joining-says-where-you-are-listed.md), sent with
+  // the join exactly as the patch page sends it, so a membership made from
+  // here is never listed against the person's wish.
+  async function handleJoin(message, listed = true) {
     joining = true;
     try {
-      const result = await api(`nodes/${slug}/join`, { method: 'POST', body: message ? { message } : undefined });
+      const result = await api(`nodes/${slug}/join`, {
+        method: 'POST',
+        body: message ? { message, visible: listed } : { visible: listed },
+      });
       await loadMemberships();
       await onChanged();
       showToast(result.status === 'pending' ? 'Membership request sent' : 'You are now a member', 'success');

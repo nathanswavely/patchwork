@@ -6430,14 +6430,14 @@
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 963,
+          "line": 964,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 1142,
+          "line": 1158,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6633,7 +6633,7 @@
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 1117,
+          "line": 1169,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7288,28 +7288,28 @@
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 413,
+          "line": 465,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 460,
+          "line": 512,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 540,
+          "line": 592,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 1083,
+          "line": 1135,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -8300,7 +8300,7 @@
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 1089,
+          "line": 1141,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -10634,7 +10634,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 983,
+          "line": 999,
           "kind": "go-error-body",
           "raw": "failed to update where you moved to",
           "quote": null
@@ -10652,7 +10652,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 992,
+          "line": 1008,
           "kind": "go-error-body",
           "raw": "failed to update display name",
           "quote": null
@@ -10670,7 +10670,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1002,
+          "line": 1018,
           "kind": "go-error-body",
           "raw": "failed to update bio",
           "quote": null
@@ -10688,7 +10688,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1013,
+          "line": 1029,
           "kind": "go-error-body",
           "raw": "failed to update links",
           "quote": null
@@ -10706,7 +10706,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1021,
+          "line": 1037,
           "kind": "go-error-body",
           "raw": "failed to update landing preference",
           "quote": null
@@ -10724,21 +10724,21 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1035,
+          "line": 1051,
           "kind": "go-error-body",
           "raw": "failed to update setting",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 1042,
+          "line": 1058,
           "kind": "go-error-body",
           "raw": "failed to update setting",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 1049,
+          "line": 1065,
           "kind": "go-error-body",
           "raw": "failed to update setting",
           "quote": null
@@ -10756,7 +10756,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1098,
+          "line": 1114,
           "kind": "go-error-body",
           "raw": "failed to list credentials",
           "quote": null
@@ -10774,14 +10774,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1134,
+          "line": 1150,
           "kind": "go-error-body",
           "raw": "credential id required",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 1175,
+          "line": 1191,
           "kind": "go-error-body",
           "raw": "credential id required",
           "quote": null
@@ -10799,7 +10799,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1154,
+          "line": 1170,
           "kind": "go-error-body",
           "raw": "failed to rename credential",
           "quote": null
@@ -10817,14 +10817,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1158,
+          "line": 1174,
           "kind": "go-error-body",
           "raw": "credential not found",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 1189,
+          "line": 1205,
           "kind": "go-error-body",
           "raw": "credential not found",
           "quote": null
@@ -10842,7 +10842,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1184,
+          "line": 1200,
           "kind": "go-error-body",
           "raw": "failed to delete credential",
           "quote": null
@@ -14555,7 +14555,14 @@
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 117,
+          "line": 130,
+          "kind": "go-error-body",
+          "raw": "failed to accept invitation",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 134,
           "kind": "go-error-body",
           "raw": "failed to accept invitation",
           "quote": null
@@ -16684,7 +16691,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 54,
+          "line": 67,
           "kind": "go-error-body",
           "raw": "message must be 500 characters or fewer",
           "quote": null
@@ -16709,7 +16716,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 63,
+          "line": 76,
           "kind": "go-error-body",
           "raw": "can only follow public patches",
           "quote": null
@@ -16727,7 +16734,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 78,
+          "line": 91,
           "kind": "go-error-body",
           "raw": "Patch must be claimed to accept members",
           "quote": null
@@ -16749,14 +16756,14 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 108,
+          "line": 121,
           "kind": "go-error-body",
           "raw": "failed to follow",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 235,
+          "line": 260,
           "kind": "go-error-body",
           "raw": "failed to follow",
           "quote": null
@@ -16774,7 +16781,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 125,
+          "line": 142,
           "kind": "go-error-body",
           "raw": "this node is invite only",
           "quote": null
@@ -16792,7 +16799,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 142,
+          "line": 159,
           "kind": "go-error-body",
           "raw": "already following",
           "quote": null
@@ -16810,14 +16817,14 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 147,
+          "line": 164,
           "kind": "go-error-body",
           "raw": "already a member",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 219,
+          "line": 244,
           "kind": "go-error-body",
           "raw": "already a member",
           "quote": null
@@ -16835,14 +16842,14 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 152,
+          "line": 169,
           "kind": "go-error-body",
           "raw": "membership request already pending",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 243,
+          "line": 268,
           "kind": "go-error-body",
           "raw": "membership request already pending",
           "quote": null
@@ -16860,7 +16867,14 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 172,
+          "line": 185,
+          "kind": "go-error-body",
+          "raw": "failed to request membership",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 193,
           "kind": "go-error-body",
           "raw": "failed to request membership",
           "quote": null
@@ -16878,7 +16892,14 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 196,
+          "line": 213,
+          "kind": "go-error-body",
+          "raw": "failed to upgrade membership",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 221,
           "kind": "go-error-body",
           "raw": "failed to upgrade membership",
           "quote": null
@@ -16896,7 +16917,14 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 269,
+          "line": 288,
+          "kind": "go-error-body",
+          "raw": "failed to rejoin node",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 298,
           "kind": "go-error-body",
           "raw": "failed to rejoin node",
           "quote": null
@@ -16914,7 +16942,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 331,
+          "line": 360,
           "kind": "go-error-body",
           "raw": "failed to join node",
           "quote": null
@@ -16932,7 +16960,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 429,
+          "line": 481,
           "kind": "go-error-body",
           "raw": "no membership request to withdraw",
           "quote": null
@@ -16950,7 +16978,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 435,
+          "line": 487,
           "kind": "go-error-body",
           "raw": "failed to withdraw request",
           "quote": null
@@ -16968,7 +16996,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 474,
+          "line": 526,
           "kind": "go-error-body",
           "raw": "not a member",
           "quote": null
@@ -16986,7 +17014,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 489,
+          "line": 541,
           "kind": "go-error-body",
           "raw": "cannot leave as the only admin",
           "quote": null
@@ -17004,7 +17032,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 514,
+          "line": 566,
           "kind": "go-error-body",
           "raw": "failed to leave node",
           "quote": null
@@ -17022,21 +17050,21 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 750,
+          "line": 802,
           "kind": "go-error-body",
           "raw": "failed to list members",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 870,
+          "line": 922,
           "kind": "go-error-body",
           "raw": "failed to list members",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 874,
+          "line": 926,
           "kind": "go-error-body",
           "raw": "failed to list members",
           "quote": null
@@ -17054,7 +17082,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 964,
+          "line": 1016,
           "kind": "go-error-body",
           "raw": "role must be admin, member or follower",
           "quote": null
@@ -17072,7 +17100,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 984,
+          "line": 1036,
           "kind": "go-error-body",
           "raw": "failed to list memberships",
           "quote": null
@@ -17090,14 +17118,14 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1105,
+          "line": 1157,
           "kind": "go-error-body",
           "raw": "membership not found",
           "quote": null
         },
         {
           "file": "internal/handler/users.go",
-          "line": 150,
+          "line": 153,
           "kind": "go-error-body",
           "raw": "membership not found",
           "quote": null
@@ -17115,7 +17143,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1133,
+          "line": 1185,
           "kind": "go-error-body",
           "raw": "can only approve pending members",
           "quote": null
@@ -17133,7 +17161,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1141,
+          "line": 1193,
           "kind": "go-error-body",
           "raw": "failed to approve member",
           "quote": null
@@ -17151,7 +17179,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1180,
+          "line": 1232,
           "kind": "go-error-body",
           "raw": "only an admin of this patch can remove or ban its members",
           "quote": null
@@ -17169,7 +17197,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1184,
+          "line": 1236,
           "kind": "go-error-body",
           "raw": "can only remove or ban somebody active in this patch",
           "quote": null
@@ -17187,7 +17215,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1188,
+          "line": 1240,
           "kind": "go-error-body",
           "raw": "you can't remove yourself; leave the patch instead",
           "quote": null
@@ -17205,7 +17233,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1192,
+          "line": 1244,
           "kind": "go-error-body",
           "raw": "a follower can follow again at once, so a follower can only be banned",
           "quote": null
@@ -17223,7 +17251,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1201,
+          "line": 1253,
           "kind": "go-error-body",
           "raw": "cannot remove the last admin",
           "quote": null
@@ -17241,7 +17269,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1215,
+          "line": 1267,
           "kind": "go-error-body",
           "raw": "banned_until belongs to a ban",
           "quote": null
@@ -17259,7 +17287,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1225,
+          "line": 1277,
           "kind": "go-error-body",
           "raw": "failed to remove member",
           "quote": null
@@ -17277,7 +17305,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1249,
+          "line": 1301,
           "kind": "go-error-body",
           "raw": "failed to reject member",
           "quote": null
@@ -17295,7 +17323,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1268,
+          "line": 1320,
           "kind": "go-error-body",
           "raw": "failed to reinstate member",
           "quote": null
@@ -17313,7 +17341,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1288,
+          "line": 1340,
           "kind": "go-error-body",
           "raw": "can only reject pending or reinstate banned members",
           "quote": null
@@ -17331,7 +17359,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1293,
+          "line": 1345,
           "kind": "go-error-body",
           "raw": "invalid status value",
           "quote": null
@@ -17349,7 +17377,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1302,
+          "line": 1354,
           "kind": "go-error-body",
           "raw": "invalid role value",
           "quote": null
@@ -17367,7 +17395,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1311,
+          "line": 1363,
           "kind": "go-error-body",
           "raw": "they have not accepted the invitation yet",
           "quote": null
@@ -17385,7 +17413,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1338,
+          "line": 1390,
           "kind": "go-error-body",
           "raw": "they follow this patch: invite them to join, or let them become a member themselves",
           "quote": null
@@ -17403,7 +17431,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1347,
+          "line": 1399,
           "kind": "go-error-body",
           "raw": "cannot demote the last admin",
           "quote": null
@@ -17421,7 +17449,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1379,
+          "line": 1431,
           "kind": "go-error-body",
           "raw": "this patch chooses its admins elsewhere: record that decision instead",
           "quote": null
@@ -17439,7 +17467,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1391,
+          "line": 1443,
           "kind": "go-error-body",
           "raw": "this patch ratifies admins by proposal: nominate them instead",
           "quote": null
@@ -17457,7 +17485,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1434,
+          "line": 1486,
           "kind": "go-error-body",
           "raw": "failed to update role",
           "quote": null
@@ -22205,7 +22233,7 @@
       "occurrences": [
         {
           "file": "internal/handler/users.go",
-          "line": 76,
+          "line": 79,
           "kind": "go-error-body",
           "raw": "failed to load profile",
           "quote": null
@@ -22223,7 +22251,7 @@
       "occurrences": [
         {
           "file": "internal/handler/users.go",
-          "line": 138,
+          "line": 141,
           "kind": "go-error-body",
           "raw": "body must include visible: true|false",
           "quote": null
@@ -22241,7 +22269,7 @@
       "occurrences": [
         {
           "file": "internal/handler/users.go",
-          "line": 157,
+          "line": 160,
           "kind": "go-error-body",
           "raw": "failed to update visibility",
           "quote": null
@@ -25058,7 +25086,7 @@
         },
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 61,
+          "line": 66,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25074,7 +25102,7 @@
         },
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 161,
+          "line": 164,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25082,7 +25110,7 @@
         },
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 178,
+          "line": 183,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25090,7 +25118,7 @@
         },
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 196,
+          "line": 201,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25098,7 +25126,7 @@
         },
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 216,
+          "line": 221,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25106,7 +25134,7 @@
         },
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 229,
+          "line": 234,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25114,7 +25142,7 @@
         },
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 246,
+          "line": 251,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25450,7 +25478,7 @@
         },
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 81,
+          "line": 82,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25458,7 +25486,7 @@
         },
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 103,
+          "line": 104,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25466,7 +25494,7 @@
         },
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 111,
+          "line": 112,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25474,7 +25502,7 @@
         },
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 127,
+          "line": 128,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25722,7 +25750,7 @@
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 74,
+          "line": 75,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25730,7 +25758,7 @@
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 100,
+          "line": 101,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25738,7 +25766,7 @@
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 109,
+          "line": 110,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28964,7 +28992,7 @@
         },
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 101,
+          "line": 102,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -30895,7 +30923,7 @@
         },
         {
           "file": "web/src/components/JoinSheet.svelte",
-          "line": 126,
+          "line": 171,
           "kind": "markup",
           "raw": "Cancel",
           "quote": null
@@ -32988,6 +33016,78 @@
       }
     },
     {
+      "id": "b42b014edb60",
+      "text": "On your profile and on this patch's public member list.",
+      "words": 10,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "AI-drafted for docs/adr/2026-12-07-joining-says-where-you-are-listed.md; shown to Nathan in the running app and accepted as written.",
+      "occurrences": [
+        {
+          "file": "web/src/components/JoinSheet.svelte",
+          "line": 55,
+          "kind": "js-string",
+          "raw": "On your profile and on this patch's public member list.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "c8251df72253",
+      "text": "On your profile. This patch publishes only its admins.",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "AI-drafted for docs/adr/2026-12-07-joining-says-where-you-are-listed.md; shown to Nathan in the running app and accepted as written.",
+      "occurrences": [
+        {
+          "file": "web/src/components/JoinSheet.svelte",
+          "line": 57,
+          "kind": "js-string",
+          "raw": "On your profile. This patch publishes only its admins.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "115bb3e366e2",
+      "text": "On your profile. This patch does not publish its member list.",
+      "words": 11,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "AI-drafted for docs/adr/2026-12-07-joining-says-where-you-are-listed.md; shown to Nathan in the running app and accepted as written.",
+      "occurrences": [
+        {
+          "file": "web/src/components/JoinSheet.svelte",
+          "line": 59,
+          "kind": "js-string",
+          "raw": "On your profile. This patch does not publish its member list.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "7d9987db120f",
+      "text": "On your profile.",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "AI-drafted for docs/adr/2026-12-07-joining-says-where-you-are-listed.md; shown to Nathan in the running app and accepted as written.",
+      "occurrences": [
+        {
+          "file": "web/src/components/JoinSheet.svelte",
+          "line": 60,
+          "kind": "js-string",
+          "raw": "On your profile.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
       "id": "aed5ac35b077",
       "text": "Become a member of {patchName}",
       "words": 4,
@@ -32998,7 +33098,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinSheet.svelte",
-          "line": 76,
+          "line": 115,
           "kind": "markup",
           "raw": "Become a member of {patchName}",
           "quote": null
@@ -33016,7 +33116,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinSheet.svelte",
-          "line": 80,
+          "line": 119,
           "kind": "markup",
           "raw": "Membership is admin-approved. This sends a request.",
           "quote": null
@@ -33034,7 +33134,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinSheet.svelte",
-          "line": 82,
+          "line": 121,
           "kind": "markup",
           "raw": "Membership is open. Joining makes you a member.",
           "quote": null
@@ -33052,7 +33152,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinSheet.svelte",
-          "line": 88,
+          "line": 127,
           "kind": "markup",
           "raw": "This patch has amended the lining.",
           "quote": null
@@ -33070,7 +33170,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinSheet.svelte",
-          "line": 89,
+          "line": 128,
           "kind": "markup",
           "raw": "See the changes",
           "quote": null
@@ -33088,7 +33188,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinSheet.svelte",
-          "line": 93,
+          "line": 132,
           "kind": "markup",
           "raw": "Starts from the quilt's",
           "quote": null
@@ -33106,7 +33206,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinSheet.svelte",
-          "line": 93,
+          "line": 132,
           "kind": "markup",
           "raw": "lining",
           "quote": null
@@ -33124,7 +33224,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinSheet.svelte",
-          "line": 99,
+          "line": 138,
           "kind": "markup",
           "raw": "Published charters",
           "quote": null
@@ -33142,7 +33242,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinSheet.svelte",
-          "line": 114,
+          "line": 153,
           "kind": "markup",
           "raw": "Introduce yourself to the admins (optional)",
           "quote": null
@@ -33160,10 +33260,46 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinSheet.svelte",
-          "line": 121,
+          "line": 160,
           "kind": "attr:placeholder",
           "raw": "A line or two about why you'd like to join…",
           "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "9cdc6169d983",
+      "text": "List me publicly as a member",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "AI-drafted for docs/adr/2026-12-07-joining-says-where-you-are-listed.md; shown to Nathan in the running app and accepted as written.",
+      "occurrences": [
+        {
+          "file": "web/src/components/JoinSheet.svelte",
+          "line": 166,
+          "kind": "markup",
+          "raw": "List me publicly as a member",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "20d7500a082c",
+      "text": "{listingNote} Its admins and members see you either way.",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "AI-drafted for docs/adr/2026-12-07-joining-says-where-you-are-listed.md; shown to Nathan in the running app and accepted as written.",
+      "occurrences": [
+        {
+          "file": "web/src/components/JoinSheet.svelte",
+          "line": 168,
+          "kind": "markup",
+          "raw": "{listingNote} Its admins and members see you either way.",
+          "quote": null
         }
       ]
     },
@@ -33178,14 +33314,14 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 64,
+          "line": 71,
           "kind": "js-string",
           "raw": "Membership request sent",
           "quote": "'"
         },
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 165,
+          "line": 170,
           "kind": "js-string",
           "raw": "Membership request sent",
           "quote": "'"
@@ -33210,21 +33346,21 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 64,
+          "line": 71,
           "kind": "js-string",
           "raw": "You are now a member",
           "quote": "'"
         },
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 165,
+          "line": 170,
           "kind": "js-string",
           "raw": "You are now a member",
           "quote": "'"
         },
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 218,
+          "line": 223,
           "kind": "js-string",
           "raw": "You are now a member",
           "quote": "'"
@@ -33249,14 +33385,14 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 66,
+          "line": 73,
           "kind": "js-string",
           "raw": "Could not join",
           "quote": "'"
         },
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 167,
+          "line": 172,
           "kind": "js-string",
           "raw": "Could not join",
           "quote": "'"
@@ -33281,7 +33417,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 83,
+          "line": 90,
           "kind": "markup",
           "raw": "You've been invited to join. Answer on",
           "quote": null
@@ -33299,7 +33435,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 83,
+          "line": 90,
           "kind": "markup",
           "raw": "{patchName}'s page",
           "quote": null
@@ -33317,7 +33453,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 85,
+          "line": 92,
           "kind": "markup",
           "raw": "Your request to join is waiting for its admins.",
           "quote": null
@@ -33335,7 +33471,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 87,
+          "line": 94,
           "kind": "markup",
           "raw": "Anyone can join.",
           "quote": null
@@ -33353,7 +33489,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 89,
+          "line": 96,
           "kind": "markup",
           "raw": "Join {patchName}",
           "quote": null
@@ -33371,14 +33507,14 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 90,
+          "line": 97,
           "kind": "markup",
           "raw": "Back",
           "quote": null
         },
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 96,
+          "line": 103,
           "kind": "markup",
           "raw": "Back",
           "quote": null
@@ -33431,7 +33567,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 93,
+          "line": 100,
           "kind": "markup",
           "raw": "Its admins approve new members.",
           "quote": null
@@ -33449,7 +33585,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 95,
+          "line": 102,
           "kind": "markup",
           "raw": "Ask to join",
           "quote": null
@@ -33467,7 +33603,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 101,
+          "line": 108,
           "kind": "markup",
           "raw": "Members post events directly. You've been invited to join.",
           "quote": null
@@ -33485,7 +33621,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 102,
+          "line": 109,
           "kind": "markup",
           "raw": "Answer on the patch's page.",
           "quote": null
@@ -33503,7 +33639,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 105,
+          "line": 112,
           "kind": "markup",
           "raw": "Members post events directly. Your request to join is waiting.",
           "quote": null
@@ -33521,7 +33657,7 @@
       "occurrences": [
         {
           "file": "web/src/components/JoinToPost.svelte",
-          "line": 108,
+          "line": 115,
           "kind": "markup",
           "raw": "Members post events directly.",
           "quote": null
@@ -35778,7 +35914,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 178,
+          "line": 183,
           "kind": "js-string",
           "raw": "follower",
           "quote": "'",
@@ -35821,7 +35957,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 180,
+          "line": 185,
           "kind": "js-string",
           "raw": "Following patch",
           "quote": "'"
@@ -35839,7 +35975,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 182,
+          "line": 187,
           "kind": "js-string",
           "raw": "Could not follow",
           "quote": "'"
@@ -35857,7 +35993,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 198,
+          "line": 203,
           "kind": "js-string",
           "raw": "Request withdrawn",
           "quote": "'"
@@ -35882,7 +36018,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 200,
+          "line": 205,
           "kind": "js-string",
           "raw": "Could not withdraw request",
           "quote": "'"
@@ -35900,7 +36036,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 220,
+          "line": 225,
           "kind": "js-string",
           "raw": "Could not accept invitation",
           "quote": "'"
@@ -35918,7 +36054,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 231,
+          "line": 236,
           "kind": "js-string",
           "raw": "Invitation declined",
           "quote": "'"
@@ -35936,7 +36072,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 233,
+          "line": 238,
           "kind": "js-string",
           "raw": "Could not decline invitation",
           "quote": "'"
@@ -35954,7 +36090,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 248,
+          "line": 253,
           "kind": "js-string",
           "raw": "Unfollowed patch",
           "quote": "'"
@@ -35979,7 +36115,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 248,
+          "line": 253,
           "kind": "js-string",
           "raw": "Left patch",
           "quote": "'"
@@ -36004,7 +36140,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 250,
+          "line": 255,
           "kind": "js-string",
           "raw": "Could not leave",
           "quote": "'"
@@ -36022,7 +36158,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 259,
+          "line": 264,
           "kind": "markup",
           "raw": "Removed from this community",
           "quote": null
@@ -36040,7 +36176,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 290,
+          "line": 295,
           "kind": "markup",
           "raw": "Follow",
           "quote": null
@@ -36065,7 +36201,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 301,
+          "line": 306,
           "kind": "markup",
           "raw": "Accept",
           "quote": null
@@ -36083,7 +36219,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 302,
+          "line": 307,
           "kind": "markup",
           "raw": "Decline",
           "quote": null
@@ -36129,7 +36265,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 320,
+          "line": 325,
           "kind": "markup",
           "raw": "Membership requested",
           "quote": null
@@ -36147,7 +36283,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 324,
+          "line": 329,
           "kind": "markup",
           "raw": "Withdraw request",
           "quote": null
@@ -36165,7 +36301,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 334,
+          "line": 339,
           "kind": "markup",
           "raw": "Become a member",
           "quote": null
@@ -36190,7 +36326,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchRelationship.svelte",
-          "line": 337,
+          "line": 342,
           "kind": "markup",
           "raw": "Joining is a request a patch admin answers.",
           "quote": null
@@ -36870,6 +37006,24 @@
           "line": 356,
           "kind": "markup",
           "raw": "Withdrawn by the author.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "ecd8ace6df5f",
+      "text": "Your profile is public. It shows your name and the patches you are a member of. You can hide any membership. Patches you follow are never shown.",
+      "words": 27,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "AI-drafted for docs/adr/2026-12-07-joining-says-where-you-are-listed.md; shown to Nathan in the running app and accepted as written.",
+      "occurrences": [
+        {
+          "file": "web/src/components/PublicProfileNote.svelte",
+          "line": 18,
+          "kind": "markup",
+          "raw": "Your profile is public. It shows your name and the patches you are a member of.\n  You can hide any membership. Patches you follow are never shown.",
           "quote": null
         }
       ]
@@ -41409,7 +41563,7 @@
         },
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 286,
+          "line": 288,
           "kind": "markup",
           "raw": "Email",
           "quote": null
@@ -45010,7 +45164,7 @@
         },
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 222,
+          "line": 227,
           "kind": "markup",
           "raw": "admin",
           "quote": null
@@ -50011,7 +50165,7 @@
         },
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 253,
+          "line": 254,
           "kind": "markup",
           "raw": "Username",
           "quote": null
@@ -50025,7 +50179,7 @@
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 186,
+          "line": 187,
           "kind": "markup",
           "raw": "Username",
           "quote": null
@@ -50068,14 +50222,14 @@
         },
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 275,
+          "line": 276,
           "kind": "markup",
           "raw": "Display Name",
           "quote": null
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 208,
+          "line": 209,
           "kind": "markup",
           "raw": "Display Name",
           "quote": null
@@ -50132,7 +50286,7 @@
         },
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 203,
+          "line": 208,
           "kind": "markup",
           "raw": "Links",
           "quote": null
@@ -59444,7 +59598,7 @@
         },
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 104,
+          "line": 105,
           "kind": "js-string",
           "raw": "Could not unblock",
           "quote": "'"
@@ -60936,7 +61090,7 @@
         },
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 231,
+          "line": 236,
           "kind": "markup",
           "raw": "Member of",
           "quote": null
@@ -62885,7 +63039,7 @@
       "tier": "helper",
       "status": "ai-fine",
       "replacement": null,
-      "note": "Repeat hint on the event form, drafted by Claude; wording stated to Nathan for review.",
+      "note": "Patch-granted trust and the per-patch ask page (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md), drafted by Claude; listed to Nathan for review.",
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
@@ -65051,14 +65205,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 51,
+          "line": 52,
           "kind": "js-string",
           "raw": "At least 3 characters.",
           "quote": "'"
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 39,
+          "line": 40,
           "kind": "js-string",
           "raw": "At least 3 characters.",
           "quote": "'"
@@ -65076,14 +65230,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 53,
+          "line": 54,
           "kind": "js-string",
           "raw": "Lowercase letters, numbers, and hyphens only, starting and ending with a letter or number.",
           "quote": "'"
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 41,
+          "line": 42,
           "kind": "js-string",
           "raw": "Lowercase letters, numbers, and hyphens only, starting and ending with a letter or number.",
           "quote": "'"
@@ -65101,7 +65255,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 70,
+          "line": 71,
           "kind": "js-string",
           "raw": "Invalid or expired invite link",
           "quote": "'"
@@ -65119,7 +65273,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 92,
+          "line": 93,
           "kind": "js-string",
           "raw": "Registration failed",
           "quote": "'"
@@ -65137,7 +65291,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 130,
+          "line": 131,
           "kind": "js-string",
           "raw": "Could not generate recovery codes",
           "quote": "'"
@@ -65155,7 +65309,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 149,
+          "line": 150,
           "kind": "markup",
           "raw": "Checking your invite...",
           "quote": null
@@ -65173,7 +65327,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 153,
+          "line": 154,
           "kind": "markup",
           "raw": "This invite didn't work",
           "quote": null
@@ -65191,7 +65345,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 156,
+          "line": 157,
           "kind": "markup",
           "raw": "This invite link may have expired or already been used.\n          Ask your community admin for a new one.",
           "quote": null
@@ -65209,14 +65363,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 162,
+          "line": 163,
           "kind": "markup",
           "raw": "You're in",
           "quote": null
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 148,
+          "line": 149,
           "kind": "markup",
           "raw": "You're in",
           "quote": null
@@ -65234,14 +65388,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 164,
+          "line": 165,
           "kind": "markup",
           "raw": "Passkey saved.",
           "quote": null
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 150,
+          "line": 151,
           "kind": "markup",
           "raw": "Passkey saved.",
           "quote": null
@@ -65259,14 +65413,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 166,
+          "line": 167,
           "kind": "markup",
           "raw": "This device can sign you in from now on.",
           "quote": null
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 152,
+          "line": 153,
           "kind": "markup",
           "raw": "This device can sign you in from now on.",
           "quote": null
@@ -65284,21 +65438,21 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 169,
+          "line": 170,
           "kind": "markup",
           "raw": "Take a look around",
           "quote": null
         },
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 195,
+          "line": 196,
           "kind": "markup",
           "raw": "Take a look around",
           "quote": null
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 155,
+          "line": 156,
           "kind": "markup",
           "raw": "Take a look around",
           "quote": null
@@ -65316,7 +65470,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 172,
+          "line": 173,
           "kind": "markup",
           "raw": "Write these down before you go.",
           "quote": null
@@ -65334,7 +65488,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 174,
+          "line": 175,
           "kind": "markup",
           "raw": "This quilt cannot send email, so these codes are the only way back\n            into your account if you lose this device. Each one works once.",
           "quote": null
@@ -65352,7 +65506,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 183,
+          "line": 184,
           "kind": "markup",
           "raw": "Copy codes",
           "quote": null
@@ -65370,7 +65524,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 187,
+          "line": 188,
           "kind": "markup",
           "raw": "I have saved these somewhere safe",
           "quote": null
@@ -65388,14 +65542,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 199,
+          "line": 200,
           "kind": "markup",
           "raw": "Create a passkey and this device signs you in with one tap.",
           "quote": null
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 158,
+          "line": 159,
           "kind": "markup",
           "raw": "Create a passkey and this device signs you in with one tap.",
           "quote": null
@@ -65413,14 +65567,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 201,
+          "line": 202,
           "kind": "markup",
           "raw": "The key stays on your device, and we never hold a password for you.",
           "quote": null
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 160,
+          "line": 161,
           "kind": "markup",
           "raw": "The key stays on your device, and we never hold a password for you.",
           "quote": null
@@ -65442,7 +65596,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 215,
+          "line": 216,
           "kind": "markup",
           "raw": "This browser cannot create a passkey.",
           "quote": null
@@ -65460,14 +65614,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 220,
+          "line": 221,
           "kind": "markup",
           "raw": "Skip for now",
           "quote": null
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 174,
+          "line": 175,
           "kind": "markup",
           "raw": "Skip for now",
           "quote": null
@@ -65485,7 +65639,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 223,
+          "line": 224,
           "kind": "markup",
           "raw": "You can sign in with an email link any time, and add a passkey\n              later from Settings → Security.",
           "quote": null
@@ -65503,7 +65657,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 239,
+          "line": 240,
           "kind": "markup",
           "raw": "This quilt cannot send email, so a passkey or recovery codes are\n              the only ways back into your account.",
           "quote": null
@@ -65521,7 +65675,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 247,
+          "line": 248,
           "kind": "markup",
           "raw": "You're invited",
           "quote": null
@@ -65539,7 +65693,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 249,
+          "line": 250,
           "kind": "markup",
           "raw": "A patchwork user sent you this link. Pick a username to join.",
           "quote": null
@@ -65561,7 +65715,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 259,
+          "line": 260,
           "kind": "attr:placeholder",
           "raw": "Choose a username",
           "quote": "\""
@@ -65579,7 +65733,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 272,
+          "line": 273,
           "kind": "markup",
           "raw": "3-30 characters: lowercase letters, numbers, hyphens. This becomes your profile address and can't be changed later.",
           "quote": null
@@ -65597,14 +65751,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 281,
+          "line": 282,
           "kind": "attr:placeholder",
           "raw": "How you'd like to be known (optional)",
           "quote": "\""
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 214,
+          "line": 215,
           "kind": "attr:placeholder",
           "raw": "How you'd like to be known (optional)",
           "quote": "\""
@@ -65622,7 +65776,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 292,
+          "line": 294,
           "kind": "attr:placeholder",
           "raw": "you@example.com",
           "quote": "\""
@@ -65654,7 +65808,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 300,
+          "line": 302,
           "kind": "markup",
           "raw": "How you sign in if you ever lose your passkey. We send sign-in\n              links to it and nothing else.",
           "quote": null
@@ -65672,14 +65826,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 314,
+          "line": 316,
           "kind": "markup",
           "raw": "By creating an account you agree to the",
           "quote": null
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 249,
+          "line": 251,
           "kind": "markup",
           "raw": "By creating an account you agree to the",
           "quote": null
@@ -65697,7 +65851,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 315,
+          "line": 317,
           "kind": "markup",
           "raw": "User Agreement",
           "quote": null
@@ -65711,7 +65865,7 @@
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 250,
+          "line": 252,
           "kind": "markup",
           "raw": "User Agreement",
           "quote": null
@@ -65729,14 +65883,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 316,
+          "line": 318,
           "kind": "markup",
           "raw": "and",
           "quote": null
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 251,
+          "line": 253,
           "kind": "markup",
           "raw": "and",
           "quote": null
@@ -65754,7 +65908,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 316,
+          "line": 318,
           "kind": "markup",
           "raw": "Privacy Policy",
           "quote": null
@@ -65768,7 +65922,7 @@
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 251,
+          "line": 253,
           "kind": "markup",
           "raw": "Privacy Policy",
           "quote": null
@@ -75437,7 +75591,7 @@
         },
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 236,
+          "line": 241,
           "kind": "markup",
           "raw": "member",
           "quote": null
@@ -77114,7 +77268,7 @@
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 105,
+          "line": 106,
           "kind": "js-string",
           "raw": "Passkey setup was closed.",
           "quote": "'"
@@ -77874,7 +78028,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 51,
+          "line": 52,
           "kind": "js-string",
           "raw": "Missing signup token",
           "quote": "'"
@@ -77892,7 +78046,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 63,
+          "line": 64,
           "kind": "js-string",
           "raw": "Invalid or expired signup link",
           "quote": "'"
@@ -77910,7 +78064,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 89,
+          "line": 90,
           "kind": "js-string",
           "raw": "Signup failed",
           "quote": "'"
@@ -77928,7 +78082,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 131,
+          "line": 132,
           "kind": "markup",
           "raw": "Checking your link...",
           "quote": null
@@ -77946,7 +78100,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 135,
+          "line": 136,
           "kind": "markup",
           "raw": "Link expired",
           "quote": null
@@ -77964,7 +78118,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 138,
+          "line": 139,
           "kind": "markup",
           "raw": "No account was created yet. Request a new sign-in link and\n          you'll be right back here.",
           "quote": null
@@ -77982,7 +78136,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 180,
+          "line": 181,
           "kind": "markup",
           "raw": "Choose your username",
           "quote": null
@@ -78000,7 +78154,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 182,
+          "line": 183,
           "kind": "markup",
           "raw": "You're signing up as",
           "quote": null
@@ -78018,7 +78172,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 182,
+          "line": 183,
           "kind": "markup",
           "raw": ". Pick a username for your profile. Choose wisely, it can't be changed.",
           "quote": null
@@ -78036,7 +78190,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 192,
+          "line": 193,
           "kind": "attr:placeholder",
           "raw": "e.g. gallery-row-gal",
           "quote": "\""
@@ -78054,7 +78208,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 205,
+          "line": 206,
           "kind": "markup",
           "raw": "3-30 characters: lowercase letters, numbers, hyphens.",
           "quote": null
@@ -78072,7 +78226,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 222,
+          "line": 224,
           "kind": "markup",
           "raw": "Bootstrap token",
           "quote": null
@@ -78090,7 +78244,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 235,
+          "line": 237,
           "kind": "markup",
           "raw": "This account will run the quilt. The token is in the server's\n              first-run log, unless it was set in configuration.",
           "quote": null
@@ -78731,7 +78885,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 87,
+          "line": 88,
           "kind": "js-string",
           "raw": "Failed to load profile",
           "quote": "'"
@@ -78749,7 +78903,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 126,
+          "line": 131,
           "kind": "markup",
           "raw": "Person not found",
           "quote": null
@@ -78767,7 +78921,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 141,
+          "line": 146,
           "kind": "markup",
           "raw": "@{profile.username} &middot; here since {formatDate(profile.created_at)}",
           "quote": null
@@ -78785,7 +78939,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 158,
+          "line": 163,
           "kind": "markup",
           "raw": "You blocked {profile.display_name || profile.username}.",
           "quote": null
@@ -78803,7 +78957,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 159,
+          "line": 164,
           "kind": "markup",
           "raw": "Unblock",
           "quote": null
@@ -78821,7 +78975,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 170,
+          "line": 175,
           "kind": "markup",
           "raw": "Suspended. Only instance admins can open this profile.",
           "quote": null
@@ -78839,7 +78993,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 190,
+          "line": 195,
           "kind": "markup",
           "raw": "Reach {profile.display_name || profile.username}",
           "quote": null
@@ -78857,7 +79011,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 217,
+          "line": 222,
           "kind": "markup",
           "raw": "Runs",
           "quote": null
@@ -78875,7 +79029,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 245,
+          "line": 250,
           "kind": "markup",
           "raw": "Brought to the quilt",
           "quote": null
@@ -78893,7 +79047,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 263,
+          "line": 268,
           "kind": "markup",
           "raw": "Nothing here yet.",
           "quote": null
@@ -78911,7 +79065,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/UserProfile.svelte",
-          "line": 265,
+          "line": 270,
           "kind": "markup",
           "raw": "Memberships you've hidden don't appear on your profile. Manage them in",
           "quote": null
@@ -88425,27 +88579,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 752,
+          "line": 728,
           "kind": "markup",
           "raw": "Your last request was declined. You can ask again on {formatDay(trustCanAskAgainAt)}.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "01c42d6ea871",
-      "text": "Ask to be one.",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Repeat hint on the event form, drafted by Claude; wording stated to Nathan for review.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/EventForm.svelte",
-          "line": 1116,
-          "kind": "markup",
-          "raw": "Ask to be one.",
           "quote": null
         }
       ]

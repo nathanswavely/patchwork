@@ -41,10 +41,23 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 		var reqBody struct {
 			Role    string `json:"role"`
 			Message string `json:"message"`
+			// Visible is the join sheet's listing choice
+			// (docs/adr/2026-12-07-joining-says-where-you-are-listed.md):
+			// the member's own switch (docs/adr/006), set in the act that
+			// makes the membership instead of found afterwards. Absent
+			// leaves the row as it is, so an older client changes nothing.
+			Visible *bool `json:"visible"`
 		}
 		// Try to parse body for role; default to member.
 		json.NewDecoder(r.Body).Decode(&reqBody)
 		isFollow := reqBody.Role == "follower"
+
+		// The listing choice belongs to becoming a member. A follow is
+		// never listed anywhere, so there is nothing for it to decide.
+		listing := reqBody.Visible
+		if isFollow {
+			listing = nil
+		}
 
 		// The join sheet's optional intro message (docs/adr/040). Trimmed
 		// and length-checked regardless of path; only ever stored when
@@ -113,6 +126,10 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 			return
 		}
 		if err == nil && existingInvited && !isFollow {
+			if err := setJoinVisibility(db, r, user, existingID, listing); err != nil {
+				http.Error(w, `{"error":"failed to accept invitation"}`, http.StatusInternalServerError)
+				return
+			}
 			if err := acceptInvitedRow(db, r, user, existingID, nodeID); err != nil {
 				http.Error(w, `{"error":"failed to accept invitation"}`, http.StatusInternalServerError)
 				return
@@ -164,6 +181,10 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 					if joinMessage != "" {
 						storedMessage = joinMessage
 					}
+					if err := setJoinVisibility(db, r, user, existingID, listing); err != nil {
+						http.Error(w, `{"error":"failed to request membership"}`, http.StatusInternalServerError)
+						return
+					}
 					_, err = db.Exec(
 						"UPDATE memberships SET requested_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), join_message = ? WHERE id = ?",
 						storedMessage, existingID,
@@ -188,6 +209,10 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 					// members as they come — this is the "Become Member" flow.
 					// An approval_required patch never reaches here: a
 					// follower's request is handled above, beside the follow.
+					if err := setJoinVisibility(db, r, user, existingID, listing); err != nil {
+						http.Error(w, `{"error":"failed to upgrade membership"}`, http.StatusInternalServerError)
+						return
+					}
 					_, err = db.Exec(
 						"UPDATE memberships SET role = 'member', status = 'active', join_message = NULL, requested_at = NULL, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
 						existingID,
@@ -259,6 +284,10 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 			if newStatus == "pending" && joinMessage != "" {
 				storedMessage = joinMessage
 			}
+			if err := setJoinVisibility(db, r, user, existingID, listing); err != nil {
+				http.Error(w, `{"error":"failed to rejoin node"}`, http.StatusInternalServerError)
+				return
+			}
 			// requested_at marks the request, and only a request
 			// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
 			_, err = db.Exec(
@@ -323,13 +352,16 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 		// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
 		id := auth.NewUUIDv7()
 		_, err = db.Exec(
-			`INSERT INTO memberships (id, user_id, node_id, role, status, join_message, requested_at)
-			 VALUES (?, ?, ?, ?, ?, ?, CASE WHEN ? = 'pending' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') END)`,
-			id, user.ID, nodeID, role, newStatus, storedMessage, newStatus,
+			`INSERT INTO memberships (id, user_id, node_id, role, status, join_message, requested_at, visible)
+			 VALUES (?, ?, ?, ?, ?, ?, CASE WHEN ? = 'pending' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') END, ?)`,
+			id, user.ID, nodeID, role, newStatus, storedMessage, newStatus, listing == nil || *listing,
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to join node"}`, http.StatusInternalServerError)
 			return
+		}
+		if listing != nil && !*listing {
+			auth.LogAuditEvent(db, user.ID, "membership.visibility", "membership", id, `{"at":"join"}`, clientIP(r))
 		}
 
 		auth.LogAuditEvent(db, user.ID, auditAction, "membership", id, "{}", clientIP(r))
@@ -361,6 +393,26 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 		w.WriteHeader(http.StatusCreated)
 		json.NewEncoder(w).Encode(map[string]string{"status": newStatus, "membership_id": id})
 	}
+}
+
+// setJoinVisibility writes the join sheet's listing choice onto a row that
+// already exists, and is called before the write that makes the membership:
+// hidden first, then joined, so a failure between the two leaves a hidden
+// row that is not a membership rather than a membership the person asked not
+// to have listed. nil leaves the row alone. Audited like the switch in
+// Settings, and only when the value moves.
+func setJoinVisibility(db *database.DB, r *http.Request, user *model.User, memID string, visible *bool) error {
+	if visible == nil {
+		return nil
+	}
+	res, err := db.Exec("UPDATE memberships SET visible = ? WHERE id = ? AND visible != ?", *visible, memID, *visible)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n > 0 {
+		auth.LogAuditEvent(db, user.ID, "membership.visibility", "membership", memID, `{"at":"join"}`, clientIP(r))
+	}
+	return nil
 }
 
 // openRequest is the one test for an unanswered membership request, given

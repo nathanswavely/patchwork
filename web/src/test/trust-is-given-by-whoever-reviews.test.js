@@ -95,7 +95,12 @@ describe('the suggest form offers membership by the patch’s policy (decision 6
   });
 
   it('uses the existing join, and says so the way the patch page does', () => {
-    expect(join).toMatch(/api\(`nodes\/\$\{slug\}\/join`, \{ method: 'POST', body: message \? \{ message \} : undefined \}\)/);
+    expect(join).toMatch(/api\(`nodes\/\$\{slug\}\/join`, \{\s*method: 'POST',/);
+    // And carries the sheet's listing choice, as the patch page's join does
+    // (docs/adr/2026-12-07-joining-says-where-you-are-listed.md): a join
+    // from here must not list somebody who unticked it.
+    expect(join).toMatch(/async function handleJoin\(message, listed = true\)/);
+    expect(join).toMatch(/body: message \? \{ message, visible: listed \} : \{ visible: listed \},/);
     expect(join).toContain("result.status === 'pending' ? 'Membership request sent' : 'You are now a member'");
     expect(join).toMatch(/await loadMemberships\(\);\s*await onChanged\(\);/);
   });
