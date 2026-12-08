@@ -376,8 +376,9 @@ func UpdateComment(db *database.DB) http.HandlerFunc {
 		// An edit rings only somebody it newly names.
 		if rung := plan.save(db, user.ID); len(rung) > 0 {
 			var slug, nodeName, title string
-			db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName)
-			db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&title)
+			// Best effort: a missing name only makes the notification plainer.
+			_ = db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName)
+			_ = db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&title)
 			notifyWithMentions(mentionEvents(notifications.ProposalMention, rung, notifications.Event{
 				NodeID: nodeID, NodeSlug: slug, NodeName: nodeName, ActorID: user.ID, EntityID: proposalID,
 				Title: "You were mentioned under: " + title,

@@ -46,7 +46,7 @@ func GetPatchNotificationLevel(db *database.DB) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{
+		_ = json.NewEncoder(w).Encode(map[string]string{
 			"level": string(notifications.GetPatchLevel(db, user.ID, nodeID)),
 		})
 	}
@@ -78,7 +78,7 @@ func UpdatePatchNotificationLevel(db *database.DB) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"level": body.Level})
+		_ = json.NewEncoder(w).Encode(map[string]string{"level": body.Level})
 	}
 }
 
@@ -110,7 +110,7 @@ func ListMyPatchNotificationLevels(db *database.DB) http.HandlerFunc {
 			user.ID,
 		)
 		if err == nil {
-			defer rows.Close()
+			defer func() { _ = rows.Close() }()
 			for rows.Next() {
 				var it item
 				if rows.Scan(&it.NodeID, &it.NodeSlug, &it.NodeName, &it.Level) == nil {
@@ -119,6 +119,6 @@ func ListMyPatchNotificationLevels(db *database.DB) http.HandlerFunc {
 			}
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"items": items})
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{"items": items})
 	}
 }

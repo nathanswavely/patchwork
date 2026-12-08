@@ -85,7 +85,8 @@ func memberListedToOutsider(publicList, role string, visible bool) bool {
 
 func publicMemberListOf(db *database.DB, nodeID string) string {
 	publicList := "everyone"
-	db.QueryRow("SELECT public_member_list FROM nodes WHERE id = ?", nodeID).Scan(&publicList)
+	// No row leaves the default, which is the column's own.
+	_ = db.QueryRow("SELECT public_member_list FROM nodes WHERE id = ?", nodeID).Scan(&publicList)
 	return publicList
 }
 
@@ -138,7 +139,7 @@ func planMentions(db *database.DB, parent mentionParent, nodeID string, author *
 				}
 			}
 		}
-		rows.Close()
+		_ = rows.Close()
 	}
 
 	authorInRoom := userHasNodeRole(db, author.ID, nodeID, "member", "admin")
@@ -268,7 +269,7 @@ func renderMentions(db *database.DB, parent mentionParent, nodeID string, inRoom
 			}
 			people[slot] = w
 		}
-		rows.Close()
+		_ = rows.Close()
 	}
 
 	seen := map[string]bool{}

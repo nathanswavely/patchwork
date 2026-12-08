@@ -122,8 +122,12 @@ func TestDeletingAnAccountErasesItsLevelsAndTheExportCarriesThem(t *testing.T) {
 		t.Fatalf("delete: %d %s", w.Code, w.Body.String())
 	}
 	var mine, all int
-	rm.db.QueryRow(`SELECT COUNT(*) FROM patch_notification_levels WHERE user_id = ?`, rm.memberID).Scan(&mine)
-	rm.db.QueryRow(`SELECT COUNT(*) FROM patch_notification_levels`).Scan(&all)
+	if err := rm.db.QueryRow(`SELECT COUNT(*) FROM patch_notification_levels WHERE user_id = ?`, rm.memberID).Scan(&mine); err != nil {
+		t.Fatal(err)
+	}
+	if err := rm.db.QueryRow(`SELECT COUNT(*) FROM patch_notification_levels`).Scan(&all); err != nil {
+		t.Fatal(err)
+	}
 	if mine != 0 || all != 1 {
 		t.Errorf("deletion erases the leaver's rows and nobody else's: mine=%d all=%d", mine, all)
 	}

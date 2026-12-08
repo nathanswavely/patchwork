@@ -377,7 +377,7 @@ func UpdateNotice(db *database.DB) http.HandlerFunc {
 			if req.Body != nil {
 				if rung := plan.save(db, user.ID); len(rung) > 0 {
 					var slug, nodeName string
-					db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", n.NodeID).Scan(&slug, &nodeName)
+					_ = db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", n.NodeID).Scan(&slug, &nodeName)
 					notifyWithMentions(mentionEvents(notifications.NoticeMention, rung, notifications.Event{
 						NodeID: n.NodeID, NodeSlug: slug, NodeName: nodeName, ActorID: user.ID, EntityID: n.ID,
 						Title: "You were mentioned in: " + full.Title,
@@ -615,7 +615,7 @@ func UpdateReply(db *database.DB) http.HandlerFunc {
 		// An edit rings only somebody it newly names.
 		if rung := plan.save(db, user.ID); len(rung) > 0 {
 			var slug, nodeName string
-			db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", n.NodeID).Scan(&slug, &nodeName)
+			_ = db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", n.NodeID).Scan(&slug, &nodeName)
 			notifyWithMentions(mentionEvents(notifications.NoticeMention, rung, notifications.Event{
 				NodeID: n.NodeID, NodeSlug: slug, NodeName: nodeName, ActorID: user.ID, EntityID: n.ID,
 				Title: "You were mentioned in a reply on: " + n.Title,
