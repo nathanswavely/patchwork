@@ -350,7 +350,11 @@ func insertAttestationNames(db *database.DB, attestationID, nodeID, effect strin
 		if n.UserID != "" && isActivePatchPerson(db, n.UserID, nodeID) {
 			linked = n.UserID
 			if display == "" {
-				display = nameInPatch(db, n.UserID, nodeID)
+				// The account's name, not the one they go by here: this is
+				// stored text on a public record and outlives the membership,
+				// and a name in a patch ends with it (decision 10 of
+				// docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+				_ = db.QueryRow("SELECT COALESCE(display_name, username) FROM users WHERE id = ?", n.UserID).Scan(&display)
 			}
 		}
 		if display == "" {

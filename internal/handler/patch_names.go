@@ -8,6 +8,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"golang.org/x/text/cases"
+	"golang.org/x/text/unicode/norm"
+
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/model"
@@ -33,43 +36,129 @@ var (
 	errPatchNameReserved = errors.New("that name is one Patchwork uses itself")
 )
 
-// normalizePatchName trims a name, collapses its inner whitespace and refuses
-// what cannot be one. An empty result means "clear it".
-func normalizePatchName(raw string) (string, error) {
-	for _, r := range raw {
-		if unicode.IsControl(r) && !unicode.IsSpace(r) {
-			return "", errors.New("a name cannot hold control characters")
+// cleanShownText is the cleaning a patch name and a title share: text that
+// will be shown beside a person and must not be able to pass for something it
+// is not.
+//
+// It is normalized to NFKC, so a fullwidth or mathematical-alphabet letter is
+// the plain one it looks like. Characters that draw nothing are dropped:
+// Unicode format characters (zero-width space and joiners, the word joiner,
+// the byte order mark, the soft hyphen, the direction overrides), variation
+// selectors, the Hangul fillers and the blank braille cell. "Sam Rivera" with
+// a zero-width space in it is otherwise a second "Sam Rivera" to every
+// reader and a different string to every comparison. Whitespace of any kind
+// becomes single spaces. Control and private-use characters, and bytes that
+// are not UTF-8, are refused outright.
+//
+// What it does not catch: a lookalike from another script (a Cyrillic "а"
+// for a Latin "a"). That needs the Unicode confusables table, which is not a
+// dependency here. The username beside the name is what answers it.
+func cleanShownText(raw, what string) (string, error) {
+	if !utf8.ValidString(raw) {
+		return "", errors.New(what + " must be valid text")
+	}
+	var b strings.Builder
+	for _, r := range norm.NFKC.String(raw) {
+		switch {
+		case unicode.IsSpace(r):
+			b.WriteRune(' ')
+		case unicode.IsControl(r), unicode.Is(unicode.Co, r):
+			return "", errors.New(what + " cannot hold control characters")
+		case drawsNothing(r):
+			// dropped
+		default:
+			b.WriteRune(r)
 		}
 	}
-	name := strings.Join(strings.Fields(raw), " ")
+	return strings.Join(strings.Fields(b.String()), " "), nil
+}
+
+// drawsNothing reports a character that occupies no space on the page and is
+// not whitespace.
+func drawsNothing(r rune) bool {
+	if unicode.Is(unicode.Cf, r) || unicode.Is(unicode.Variation_Selector, r) {
+		return true
+	}
+	switch r {
+	case 0x034F, // combining grapheme joiner
+		0x115F, 0x1160, 0x3164, 0xFFA0, // Hangul fillers
+		0x2800: // blank braille cell
+		return true
+	}
+	return false
+}
+
+// foldShownText is the key two shown texts are compared by: cleaned, then
+// folded for case over the whole of Unicode ("ÉMILE" is "Émile", "STRASSE"
+// is "straße"), then normalized again because folding can denormalize.
+// SQLite's COLLATE NOCASE folds ASCII only, so this comparison is made in Go.
+func foldShownText(s string) string {
+	cleaned, err := cleanShownText(s, "text")
+	if err != nil {
+		cleaned = s
+	}
+	return norm.NFKC.String(cases.Fold().String(cleaned))
+}
+
+// reservedPersonWords are what a patch name may never be: the two labels the
+// product shows in place of a person, and the role words, which beside a
+// name read as a statement of who runs the patch.
+var reservedPersonWords = []string{DeletedAccountName, HiddenMemberName, "admin", "member", "follower"}
+
+// normalizePatchName cleans a name and refuses what cannot be one. An empty
+// result means "clear it".
+func normalizePatchName(raw string) (string, error) {
+	name, err := cleanShownText(raw, "a name")
+	if err != nil {
+		return "", err
+	}
 	if utf8.RuneCountInString(name) > maxPatchNameLen {
 		return "", errPatchNameTooLong
 	}
-	// The two labels the product itself shows in place of a person.
-	if strings.EqualFold(name, DeletedAccountName) || strings.EqualFold(name, HiddenMemberName) {
-		return "", errPatchNameReserved
+	key := foldShownText(name)
+	for _, w := range reservedPersonWords {
+		if key == foldShownText(w) {
+			return "", errPatchNameReserved
+		}
 	}
 	return name, nil
 }
 
 // patchNameTaken reports whether a name is already how somebody else in the
-// patch is known: their patch name, their account's display name or their
-// username, ignoring case (decision 8). Asked when a name is set and never
-// afterwards; the username beside the name is the standing answer.
+// patch is known (their patch name, their account's display name or their
+// username) or is the patch's own name (decision 8). Compared by
+// foldShownText, in Go. Asked when a name is set and never afterwards; the
+// username beside the name is the standing answer.
 func patchNameTaken(db *database.DB, nodeID, userID, name string) bool {
-	var taken bool
-	err := db.QueryRow(`SELECT EXISTS(
-		SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id
-		WHERE m.node_id = ? AND m.user_id <> ? AND m.status = 'active' AND m.role IN ('member','admin')
-		  AND (m.patch_name = ? COLLATE NOCASE OR u.display_name = ? COLLATE NOCASE OR u.username = ? COLLATE NOCASE))`,
-		nodeID, userID, name, name, name).Scan(&taken)
+	key := foldShownText(name)
+	var patch string
+	if err := db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&patch); err == nil && foldShownText(patch) == key {
+		return true
+	}
+	rows, err := db.Query(`SELECT COALESCE(m.patch_name,''), COALESCE(u.display_name,''), u.username
+		FROM memberships m JOIN users u ON u.id = m.user_id
+		WHERE m.node_id = ? AND m.user_id <> ? AND m.role IN ('member','admin')
+		  AND (m.status = 'active' OR (m.status = 'banned' AND m.patch_name IS NOT NULL))`,
+		nodeID, userID)
 	if err != nil {
 		// The check is a courtesy at write time (decision 8), so a read that
 		// fails does not refuse the name; the username beside it still answers.
 		log.Printf("patch name: checking whether %q is taken in %s: %v", name, nodeID, err)
 		return false
 	}
-	return taken
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var known [3]string
+		if rows.Scan(&known[0], &known[1], &known[2]) != nil {
+			continue
+		}
+		for _, k := range known {
+			if k != "" && foldShownText(k) == key {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // nameInPatch is the name one person goes by in one patch, for a sentence

@@ -54,6 +54,12 @@ func displayNameExpr(alias string) string {
 // tombstone label first, then the name on their active member or admin row in
 // that patch, then exactly what displayNameExpr yields.
 //
+// 'banned' is in the status list for one case only. The trigger in
+// migrations/20261208T060611_patch_name.sql clears the name on every row that
+// stops being an active membership except one held out by an interim ban
+// while its vote is open, so a banned row that still carries a name is that
+// row, and the room goes on reading the name it knows until the vote settles.
+//
 // This is the one place the rule is written. nodeExpr is SQL for the patch's
 // id as the surrounding query can name it: a column (`p.node_id`), a scalar
 // subquery, or `?` where the caller binds it. It is a correlated subquery and
@@ -67,7 +73,7 @@ func patchNameExpr(alias, nodeExpr string) string {
 	return "CASE WHEN " + alias + ".deleted_at IS NOT NULL THEN '" + DeletedAccountName + "'" +
 		" ELSE COALESCE((SELECT pnm.patch_name FROM memberships pnm" +
 		" WHERE pnm.user_id = " + alias + ".id AND pnm.node_id = " + nodeExpr +
-		" AND pnm.status = 'active' AND pnm.role IN ('member','admin') AND pnm.patch_name <> ''), " +
+		" AND pnm.status IN ('active','banned') AND pnm.role IN ('member','admin') AND pnm.patch_name <> ''), " +
 		alias + ".display_name, " + alias + ".username, '') END"
 }
 

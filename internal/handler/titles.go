@@ -4,8 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"strings"
-	"unicode"
 	"unicode/utf8"
 
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
@@ -47,16 +45,16 @@ const maxTitleLen = 40
 // role, and a member titled "admin" would make the two disagree in the one
 // place a reader looks to learn who runs the patch.
 func normalizeTitle(raw string) (string, error) {
-	for _, r := range raw {
-		if unicode.IsControl(r) && !unicode.IsSpace(r) {
-			return "", errors.New("a title cannot hold control characters")
-		}
+	// The same cleaning a patch name gets (cleanShownText): an invisible
+	// character or a fullwidth letter must not get "Admin" past this.
+	label, err := cleanShownText(raw, "a title")
+	if err != nil {
+		return "", err
 	}
-	label := strings.Join(strings.Fields(raw), " ")
 	if utf8.RuneCountInString(label) > maxTitleLen {
 		return "", errors.New("a title is at most 40 characters")
 	}
-	switch strings.ToLower(label) {
+	switch foldShownText(label) {
 	case "admin", "member", "follower":
 		return "", errors.New("a title cannot be the name of a role: it would read as one, and a title grants nothing")
 	}

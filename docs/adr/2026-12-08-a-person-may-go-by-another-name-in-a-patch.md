@@ -45,8 +45,8 @@ display name exactly as before. Only an active member or admin holds one:
 a follower is an observer and is not named in the room. It is set through
 the route that already carries the member's own switch,
 `PATCH /api/v1/users/me/memberships/{nodeId}`, as `patch_name` (an empty
-string clears it). At most 50 characters, trimmed, inner whitespace
-collapsed, no control characters.
+string clears it). At most 50 characters after the cleaning decision 8
+describes.
 
 **3. It ends with the membership.** When the row stops being an active
 member or admin (leaving, removal, a ban, demotion to follower), the name
@@ -55,6 +55,14 @@ there are many ways out of a patch and a name left on a `left` row would
 come back the day the person rejoined. After that the person's past acts
 in the patch read under their account name. So does every act of somebody
 who was never a member.
+
+One way out is not an ending yet. A removal proposal may open with an
+interim ban (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md):
+the person is held out while the members vote, and a vote that does not
+carry puts them "back as you were". So a row banned while such a proposal
+is open keeps its name, and the room goes on reading that name on what the
+person already wrote, the removal proposal included. If the vote carries,
+the ban or removal it writes is an ending like any other and clears it.
 
 **4. Where it is shown.** Wherever a person is named *as a participant in
 that patch*:
@@ -65,7 +73,7 @@ that patch*:
   comments, the voter list, candidates in an election;
 - the governance Record and overview: who proposed, applied, declined or
   recorded, the council's seats, the admins, the designated successor,
-  charter revision authors as the history view lists them;
+  and the author of each revision of a proposal;
 - the patch's activity list, and who invited whom;
 - notifications about something that happened in that patch, in the
   sentence that names who did it.
@@ -115,17 +123,33 @@ keeps its place at the front of both, so a deleted account can never be
 shown by a patch name, and account deletion deletes the memberships the
 name lived on.
 
-**8. Impersonation.** Four answers, the first of which is structural:
+**8. Impersonation.** Five answers, the first of which is structural:
 
 - the username beside the name on the member list, and the link on every
   name (decision 1);
-- at write time a patch name is refused (409) when it equals, ignoring
-  case, the patch name, account display name or username of another
-  active member or admin of that patch, or one of the two labels the
-  product itself uses for a person ("Deleted account", "Hidden member").
-  This is checked when the name is set and not afterwards: somebody may
-  later change their account name to match, and the username beside the
-  name is what answers that;
+- a name is cleaned before it is stored or compared. It is normalized
+  (NFKC), so a fullwidth or mathematical-alphabet letter becomes the
+  plain one it looks like. Characters that draw nothing are dropped: the
+  Unicode format characters (zero-width space and joiners, the word
+  joiner, the byte order mark, the soft hyphen, the direction overrides),
+  variation selectors, the Hangul fillers and the blank braille cell.
+  Every kind of whitespace becomes a single space, and control and
+  private-use characters are refused. What is stored is what is drawn.
+  The cost is that a zero-width non-joiner a Persian name legitimately
+  carries, and the joiner inside a compound emoji, are dropped too;
+- at write time a patch name is refused when, compared after that
+  cleaning and with case folded over the whole of Unicode (in Go:
+  SQLite's `NOCASE` folds ASCII only), it equals the patch name, account
+  display name or username of another member or admin of that patch, or
+  the patch's own name (409), or one of the words the product itself
+  uses: "Deleted account", "Hidden member", "admin", "member",
+  "follower" (400). This is checked when the name is set and not
+  afterwards: somebody may later change their account name to match, and
+  the username beside the name is what answers that;
+- **what is not caught:** a lookalike from another script, such as a
+  Cyrillic "а" standing in for a Latin "a". Catching it needs the Unicode
+  confusables table, which is not a dependency here and is not added for
+  this. The username beside the name is the answer to it too;
 - a patch's admins may **clear** a member's patch name, never set one:
   `PATCH /api/v1/nodes/{slug}/members/{userId}` with `patch_name: ""`.
   It is audited (`membership.patch_name_reset`) and the member is told.
@@ -144,11 +168,15 @@ test holds `internal/ap` to that.
   name that was true then, as it always has for the account name.
 - A governance commit keeps the **account's** display name in its author
   line. Commits are handed out in clones (docs/adr/110) and outlive the
-  membership; a patch name ends with it (decision 3). The history view in
-  the app, which joins the live row, shows the patch name while there is
-  one.
-- An attestation's names are text somebody typed (docs/adr/052) and are
-  untouched. The person who recorded it is named by the rule above.
+  membership; a patch name ends with it (decision 3). A charter's history
+  view in the app lists those commits, so it shows the account's name
+  too. It is the one patch surface that does.
+- An attestation's names are stored text on a public record
+  (docs/adr/052). Where one is filled in for a linked member it is the
+  **account's** name, for the same reason as the commit: the text
+  outlives the membership, a later reset and the trigger. The person who
+  recorded the attestation is read from the live row and is named by the
+  rule above.
 
 **11. Seamrip and exports.** The name travels with its membership row,
 in the admin seamrip and in a member seamrip wherever that row travels
@@ -190,7 +218,12 @@ left "server profile (avatar, bio, pronouns per server)" to this record.
   Two members can end up with the same shown name, as two accounts
   always could.
 - The trigger is the second in the schema. It is there because the rule
-  is about the row's state and not about any one handler's intent.
+  is about the row's state and not about any one handler's intent. It
+  reads `proposals` to tell an interim ban from a ban, and relies on a
+  carried vote leaving `open` before the removal is written, which
+  `resolveProposal` does and a test holds.
+- A name pasted with invisible characters is stored without them, so the
+  name read back can differ from the bytes sent.
 
 ## Not decided
 
