@@ -197,6 +197,7 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 						return
 					}
 					auth.LogAuditEvent(db, user.ID, "membership.join", "membership", existingID, `{"from":"follower"}`, clientIP(r))
+					dropPatchTrust(db, user.ID, nodeID)
 
 					var nodeSlugN, nodeNameN string
 					db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
@@ -269,6 +270,9 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 				return
 			}
 			auth.LogAuditEvent(db, user.ID, auditAction, "membership", existingID, "{}", clientIP(r))
+			if newStatus == "active" && !isFollow {
+				dropPatchTrust(db, user.ID, nodeID)
+			}
 
 			// Notify admins about the join/request (not for follows).
 			if !isFollow {
@@ -329,6 +333,9 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 		}
 
 		auth.LogAuditEvent(db, user.ID, auditAction, "membership", id, "{}", clientIP(r))
+		if newStatus == "active" && !isFollow {
+			dropPatchTrust(db, user.ID, nodeID)
+		}
 
 		// Notify admins about member join/request (not for follows).
 		if !isFollow {
@@ -1138,6 +1145,8 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 					reachDetail(map[string]any{"target_user_id": targetUserID}, without), clientIP(r))
 				// Answered, so no admin's bell should go on asking (F-045).
 				notifications.ClearMembershipRequest(db, memID)
+				// A membership replaces the patch's grant (patch_trust.go).
+				dropPatchTrust(db, targetUserID, nodeID)
 
 				// Notify the approved user.
 				var nodeSlugN, nodeNameN string

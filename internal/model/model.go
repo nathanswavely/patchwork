@@ -19,7 +19,8 @@ type User struct {
 	Role        string     `json:"role"`
 	// TrustedContributor is the instance-level grant from docs/adr/026:
 	// events this person records on unclaimed patches skip review. It is
-	// orthogonal to patch roles and worth nothing on active patches.
+	// orthogonal to patch roles and is never read on an active patch, where
+	// the grant is that patch's own admins' to give (PatchTrustedOn below).
 	TrustedContributor bool `json:"trusted_contributor"`
 	// TrustedPatches is the per-patch scope of the same grant
 	// (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-
@@ -31,6 +32,15 @@ type User struct {
 	// know — memberships list nothing here, since an unclaimed patch admits
 	// nobody.
 	TrustedPatches []TrustedPatch `json:"trusted_patches,omitempty"`
+	// PatchTrustedOn is the other granter's list
+	// (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md):
+	// the active patches whose own admins let this person post events
+	// without review. Kept apart from TrustedPatches on purpose. That list
+	// is the patches a person may speak for (feeds, the link handshake);
+	// this one opens posting their own events and nothing else, and a client
+	// that read the two as one would offer the wider reach on the narrower
+	// grant. Populated by the Me handler only.
+	PatchTrustedOn []TrustedPatch `json:"patch_trusted_on,omitempty"`
 	// StartOnMyQuilt is the per-person landing preference (docs/adr/035):
 	// when true, a cold visit to "/" redirects once to "/my". Default false
 	// — the whole quilt is the shared default landing.

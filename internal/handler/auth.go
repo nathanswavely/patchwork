@@ -882,7 +882,8 @@ func loadMovedTo(db *database.DB, user *model.User) {
 // loadTrustedPatches fills the per-patch scope of the trusted-contributor
 // grant (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-
 // calendar.md) — only the patches still unclaimed, because trustedNodesByUser
-// filters by status and the grant is worth nothing once a patch is claimed.
+// filters by status and the instance admin's grant ends when a patch is
+// claimed.
 // The Me payload is the one place a client learns this reach: memberships
 // cannot carry it, since an unclaimed patch admits nobody, and without it a
 // person trusted on one patch would be shown no way to speak for it from
@@ -892,6 +893,28 @@ func loadTrustedPatches(db *database.DB, user *model.User) {
 	user.TrustedPatches = nil
 	for _, n := range refs {
 		user.TrustedPatches = append(user.TrustedPatches, model.TrustedPatch{ID: n.ID, Slug: n.Slug, Name: n.Name})
+	}
+
+	// The grants active patches gave, as their own list (see
+	// model.User.PatchTrustedOn for why they are not folded in above).
+	user.PatchTrustedOn = nil
+	rows, err := db.Query(
+		`SELECT n.id, n.slug, n.name
+		 FROM node_trusted_contributors ntc JOIN nodes n ON n.id = ntc.node_id
+		 WHERE ntc.user_id = ? AND ntc.source = 'patch'
+		   AND n.status = 'active' AND n.removed_at IS NULL
+		 ORDER BY ntc.granted_at ASC`, user.ID,
+	)
+	if err != nil {
+		return
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var p model.TrustedPatch
+		if err := rows.Scan(&p.ID, &p.Slug, &p.Name); err != nil {
+			continue
+		}
+		user.PatchTrustedOn = append(user.PatchTrustedOn, p)
 	}
 }
 

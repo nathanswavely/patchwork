@@ -278,6 +278,8 @@ func acceptInvitedRow(db *database.DB, r *http.Request, user *model.User, memID,
 		detail = `{"from":"follower"}`
 	}
 	auth.LogAuditEvent(db, user.ID, "membership.accept_invite", "membership", memID, detail, clientIP(r))
+	// A membership replaces the patch's grant (patch_trust.go).
+	dropPatchTrust(db, user.ID, nodeID)
 
 	// The admins hear what they hear for any other join: the person is in.
 	var nodeSlug, nodeName string

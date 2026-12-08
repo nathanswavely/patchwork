@@ -258,6 +258,12 @@ const (
 	TrustRequestDeclined NotificationType = "trust_request.declined"
 	TrustRequestMoot     NotificationType = "trust_request.moot"
 
+	// An active patch's own admins gave somebody the grant
+	// (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md,
+	// decision 5). To that person only. Taking it back sends nothing: their
+	// form says "will be reviewed" again, which is the truth.
+	PatchTrustGranted NotificationType = "trust.granted"
+
 	// Claim lifecycle (docs/adr/039): a verified or approved claim opens a
 	// 14-day, single-use window into patch setup — these are claimant-facing,
 	// unlike AdminClaimRequest above.
@@ -436,6 +442,9 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	TrustRequestApproved: {CategoryEvents, "Your trust request was approved", AudienceSpecificUser, PriorityHigh},
 	TrustRequestDeclined: {CategoryEvents, "Your trust request was declined", AudienceSpecificUser, PriorityNormal},
 	TrustRequestMoot:     {CategoryEvents, "Your trust request no longer applies", AudienceSpecificUser, PriorityNormal},
+	// High for the reason an approved request is: it hands somebody
+	// standing they will act on.
+	PatchTrustGranted: {CategoryEvents, "A patch let you post events without review", AudienceSpecificUser, PriorityHigh},
 
 	ClaimApproved: {CategoryAdmin, "Your claim was approved", AudienceSpecificUser, PriorityHigh},
 
@@ -514,7 +523,7 @@ func TypesForCategory(cat Category) []NotificationType {
 		EventLinkRequested, EventLinkConfirmed, ProgramOffer,
 		AdminClaimRequest, AdminSubmission, AdminEventSubmission, AdminEventLinkRequest,
 		AdminTagSuggestion, TagSuggestionApproved, TagSuggestionRejected,
-		AdminTrustRequest, TrustRequestApproved, TrustRequestDeclined, TrustRequestMoot,
+		AdminTrustRequest, TrustRequestApproved, TrustRequestDeclined, TrustRequestMoot, PatchTrustGranted,
 		GovernanceSuccessionNeeded,
 		ClaimApproved, ClaimSetupExpiring,
 		QuiltBulletin,
