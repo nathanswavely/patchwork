@@ -292,6 +292,14 @@ const (
 	AdminReport          NotificationType = "admin.report"
 	AdminReportEscalated NotificationType = "admin.report_escalated"
 
+	// A mention (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).
+	// Two types because a type has one category and a mention belongs to the
+	// surface it was written on: a patch that switched its noticeboard
+	// category off sends no mentions from its noticeboard. Each reaches the
+	// one person named, once per post.
+	NoticeMention   NotificationType = "notice.mention"
+	ProposalMention NotificationType = "proposal.mention"
+
 	// Someone wrote to the people who run the quilt, through the Label's form
 	// (docs/adr/2026-12-02-the-label-takes-a-message.md). Rings the instance
 	// admins, and never carries the text, the sender or the address.
@@ -406,6 +414,11 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	NoticeReply:    {CategoryNoticeboard, "Reply on a notice you're in", AudienceNoticeParticipants, PriorityNormal},
 	NoticeReported: {CategoryNoticeboard, "A notice or reply was reported", AudienceAdminsOnly, PriorityHigh},
 
+	// Normal, for the reason the two above are: whether a mention reaches a
+	// mailbox is the recipient's to choose, not the author's.
+	NoticeMention:   {CategoryNoticeboard, "Someone mentioned you in a notice or a reply", AudienceSpecificUser, PriorityNormal},
+	ProposalMention: {CategoryProposals, "Someone mentioned you under a proposal", AudienceSpecificUser, PriorityNormal},
+
 	// Proposals, not Noticeboard: the comment lives under a proposal, and the
 	// room's admins answer it as the people who run that patch's deliberation.
 	CommentReported: {CategoryProposals, "A comment under a proposal was reported", AudienceAdminsOnly, PriorityHigh},
@@ -512,7 +525,7 @@ func TypesForCategory(cat Category) []NotificationType {
 	// Maintain a stable order by iterating a known list.
 	allTypes := []NotificationType{
 		ProposalNew, ProposalVoting, ProposalOpenToYou, ProposalVoteReceived, ProposalApproved,
-		ProposalRejected, ProposalApplied, ProposalComment, ProposalTurnout, ProposalDeadline,
+		ProposalRejected, ProposalApplied, ProposalComment, ProposalMention, ProposalTurnout, ProposalDeadline,
 		GovernanceDocUpdated, GovernanceRulesChanged, GovernanceRulesChangedMidVote, LiningUpdated,
 		GovernanceFollowerChartersClosed,
 		GovernanceInactivityWarning, GovernanceSeatUnavailable, GovernanceCouncilEmpty,
@@ -527,7 +540,7 @@ func TypesForCategory(cat Category) []NotificationType {
 		GovernanceSuccessionNeeded,
 		ClaimApproved, ClaimSetupExpiring,
 		QuiltBulletin,
-		NoticePosted, NoticeReply, NoticeReported,
+		NoticePosted, NoticeReply, NoticeMention, NoticeReported,
 		CommentReported, AdminReport, AdminReportEscalated, AdminLabelMessage,
 	}
 	for _, t := range allTypes {

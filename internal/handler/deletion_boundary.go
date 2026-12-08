@@ -124,6 +124,7 @@ func deletionRules() map[string]deletionRule {
 		"content_reports":        {kept, "a report is a moderation record; the queue must not lose its history."},
 		"label_messages":         {kept, "a message to the people who run the quilt is part of the queue's history, like a report; the account it came from is the tombstone's, and the admins clear what they have answered."},
 		"event_links":            {kept, "a link between an event and a patch, neither of which is the person."},
+		"mentions":               {kept, "part of what somebody else wrote. The row stays so the sentence still has somebody in it, and every read names the tombstone \"Deleted account\" (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md)."},
 		"election_ballots":       {kept, "an approval vote that stays counted."},
 		"election_abstentions":   {kept, "a ballot cast for nobody, which is a vote and stays counted: turnout is what decides a contest."},
 

@@ -324,6 +324,15 @@ func personalExportSections() []personalExportSection {
 				FROM remote_follows WHERE user_id = ? ORDER BY quilt_url, created_at`,
 		},
 		{
+			// Where they were mentioned, and when
+			// (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).
+			// The place, never the text: the sentence is its author's.
+			Key: "mentions_of_you", Args: 1,
+			Query: `SELECT CASE WHEN notice_id IS NOT NULL THEN 'notice' WHEN reply_id IS NOT NULL THEN 'reply' ELSE 'comment' END AS kind,
+					COALESCE(notice_id, reply_id, comment_id) AS post_id, created_at
+				FROM mentions WHERE user_id = ? ORDER BY created_at, id`,
+		},
+		{
 			// The people they have blocked, and when
 			// (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md).
 			// Only the rows where they are the blocker: who has blocked THEM

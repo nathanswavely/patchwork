@@ -6,6 +6,7 @@
   import { formatRelative } from '../lib/datetime.js';
   import HiddenByBlock from '../components/HiddenByBlock.svelte';
   import MarkdownRenderer from '../components/MarkdownRenderer.svelte';
+  import MentionField from '../components/MentionField.svelte';
   import SegmentedControl from '../components/SegmentedControl.svelte';
   import AIUseQuestion from '../components/AIUseQuestion.svelte';
   import MadeWithAI from '../components/MadeWithAI.svelte';
@@ -137,8 +138,8 @@
             {/if}
           </div>
         {:else}
-          <textarea class="lt-field" id="notice-body" bind:value={body} rows="8" disabled={submitting}
-            placeholder="Markdown is supported."></textarea>
+          <MentionField id="notice-body" bind:value={body} {slug} rows={8} disabled={submitting}
+            placeholder="Markdown is supported. Type @ to mention someone in this patch." />
         {/if}
       </div>
 

@@ -116,6 +116,7 @@ func ListPatchReports(db *database.DB) http.HandlerFunc {
 				if db.QueryRow("SELECT notice_id, body FROM notice_replies WHERE id = ?", rpt.EntityID).Scan(&rpt.NoticeID, &rpt.Target) != nil {
 					rpt.Gone = true
 				}
+				rpt.Target = quoteWithMentions(db, replyMentions(rpt.EntityID), rpt.Target)
 			case "comment":
 				if c, ok := loadReportedComment(db, rpt.EntityID); ok {
 					rpt.Target, rpt.ProposalID = c.Body, c.ProposalID

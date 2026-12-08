@@ -1,6 +1,7 @@
 <script>
   import { api } from '../lib/api.js';
   import MarkdownRenderer from './MarkdownRenderer.svelte';
+  import MentionField from './MentionField.svelte';
   import { showToast } from '../stores/toast.svelte.js';
   import { getUser } from '../stores/auth.svelte.js';
   import BlockButton from './BlockButton.svelte';
@@ -9,7 +10,9 @@
 
   // `oncount` hears how many comments the thread holds each time it loads,
   // so a badge counting them moves when somebody posts or deletes (#368).
-  let { proposalId = '', isMember = false, isAdmin = false, oncount = undefined } = $props();
+  // `slug` is the proposal's patch: the composer offers that patch's members
+  // after an "@" (MentionField). Without it the fields are plain textareas.
+  let { proposalId = '', slug = '', isMember = false, isAdmin = false, oncount = undefined } = $props();
 
   let comments = $state([]);
   let loading = $state(true);
@@ -186,13 +189,7 @@
 {#snippet replyForm(openOn, parentId)}
   {#if replyingTo === openOn}
     <div class="reply-form">
-      <textarea
-        class="lt-field"
-        bind:value={replyText}
-        rows="2"
-        placeholder="Write a reply..."
-        disabled={submitting}
-      ></textarea>
+      <MentionField bind:value={replyText} {slug} rows={2} placeholder="Write a reply..." disabled={submitting} />
       <div class="reply-form-actions">
         <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => postReply(parentId)} disabled={submitting || !replyText.trim()}>Reply</button>
         <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { replyingTo = null; replyText = ''; }}>Cancel</button>
@@ -236,7 +233,7 @@
 
         {#if editingId === comment.id}
           <div class="comment-edit">
-            <textarea class="lt-field" bind:value={editText} rows="3" disabled={submitting}></textarea>
+            <MentionField bind:value={editText} {slug} rows={3} disabled={submitting} />
             <div class="comment-edit-actions">
               <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => saveEdit(comment.id)} disabled={submitting}>Save</button>
               <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { editingId = null; editText = ''; }}>Cancel</button>
@@ -244,7 +241,7 @@
           </div>
         {:else}
           <div class="comment-body">
-            <MarkdownRenderer content={comment.body} />
+            <MarkdownRenderer content={comment.body} mentions={comment.mentions} />
           </div>
         {/if}
 
@@ -314,7 +311,7 @@
 
               {#if editingId === reply.id}
                 <div class="comment-edit">
-                  <textarea class="lt-field" bind:value={editText} rows="2" disabled={submitting}></textarea>
+                  <MentionField bind:value={editText} {slug} rows={2} disabled={submitting} />
                   <div class="comment-edit-actions">
                     <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => saveEdit(reply.id)} disabled={submitting}>Save</button>
                     <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { editingId = null; editText = ''; }}>Cancel</button>
@@ -322,7 +319,7 @@
                 </div>
               {:else}
                 <div class="comment-body">
-                  <MarkdownRenderer content={reply.body} />
+                  <MarkdownRenderer content={reply.body} mentions={reply.mentions} />
                 </div>
               {/if}
 
@@ -380,7 +377,7 @@
                     </div>
                     {#if editingId === nestedReply.id}
                       <div class="comment-edit">
-                        <textarea class="lt-field" bind:value={editText} rows="2" disabled={submitting}></textarea>
+                        <MentionField bind:value={editText} {slug} rows={2} disabled={submitting} />
                         <div class="comment-edit-actions">
                           <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => saveEdit(nestedReply.id)} disabled={submitting}>Save</button>
                           <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { editingId = null; editText = ''; }}>Cancel</button>
@@ -388,7 +385,7 @@
                       </div>
                     {:else}
                       <div class="comment-body">
-                        <MarkdownRenderer content={nestedReply.body} />
+                        <MarkdownRenderer content={nestedReply.body} mentions={nestedReply.mentions} />
                       </div>
                     {/if}
                     <div class="comment-footer">
@@ -443,13 +440,7 @@
 
     {#if isMember}
       <div class="new-comment">
-        <textarea
-          class="lt-field"
-          bind:value={newComment}
-          rows="3"
-          placeholder="Add a comment..."
-          disabled={submitting}
-        ></textarea>
+        <MentionField bind:value={newComment} {slug} rows={3} placeholder="Add a comment..." disabled={submitting} />
         <button class="lt-btn lt-btn-primary" onclick={postComment} disabled={submitting || !newComment.trim()}>
           {submitting ? 'Posting...' : 'Comment'}
         </button>
@@ -568,7 +559,7 @@
     border-radius: var(--radius);
   }
 
-  .reply-form textarea {
+  .reply-form :global(textarea) {
     width: 100%;
     resize: vertical;
     min-height: 60px;
@@ -580,7 +571,7 @@
     gap: 0.4rem;
   }
 
-  .comment-edit textarea {
+  .comment-edit :global(textarea) {
     width: 100%;
     resize: vertical;
     min-height: 60px;
@@ -598,7 +589,7 @@
     border-top: 1px solid var(--color-border);
   }
 
-  .new-comment textarea {
+  .new-comment :global(textarea) {
     width: 100%;
     resize: vertical;
     min-height: 80px;

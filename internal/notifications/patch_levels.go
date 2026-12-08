@@ -87,8 +87,14 @@ var addressedToThePerson = map[NotificationType]bool{
 }
 
 // ringsThroughImportant names types that are not high priority and still pass
-// "important only".
-var ringsThroughImportant = map[NotificationType]bool{}
+// "important only". A mention is what the middle state is for: somebody in
+// the room asked for this one person
+// (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md,
+// decision 12). It does not ring through "nothing".
+var ringsThroughImportant = map[NotificationType]bool{
+	NoticeMention:   true,
+	ProposalMention: true,
+}
 
 // GetPatchLevel returns userID's level for nodeID: everything when there is
 // no row.

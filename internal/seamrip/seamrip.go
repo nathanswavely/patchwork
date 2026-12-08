@@ -767,6 +767,19 @@ func Tables() []Table {
 				c("channel"), c("enabled"), c("created_at"), c("updated_at")),
 		},
 		{
+			// Who a notice, reply or comment mentions
+			// (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).
+			// The text carries a slot number and this row carries the
+			// person, so the import remaps ids here and leaves prose alone.
+			// After its three parents and after users.
+			File: "mentions.json",
+			Name: "mentions",
+			Query: `SELECT id, notice_id, reply_id, comment_id, slot, user_id, created_at
+				FROM mentions`,
+			Columns: cols(id("id"), id("notice_id"), id("reply_id"), id("comment_id"),
+				c("slot"), id("user_id"), c("created_at")),
+		},
+		{
 			// A person's own level for one patch (issue #557). It travels
 			// with an admin's export for the reason their account-wide
 			// preferences do: a fork that forgot it would start ringing
