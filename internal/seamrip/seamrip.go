@@ -730,6 +730,22 @@ func Tables() []Table {
 				c("created_at"), c("updated_at")),
 		},
 		{
+			File: "notice_reactions.json",
+			Name: "notice_reactions",
+			Query: `SELECT id, notice_id, user_id, emoji, created_at
+				FROM notice_reactions`,
+			Columns: cols(id("id"), id("notice_id"), id("user_id"), c("emoji"),
+				c("created_at")),
+		},
+		{
+			File: "notice_reply_reactions.json",
+			Name: "notice_reply_reactions",
+			Query: `SELECT id, reply_id, user_id, emoji, created_at
+				FROM notice_reply_reactions`,
+			Columns: cols(id("id"), id("reply_id"), id("user_id"), c("emoji"),
+				c("created_at")),
+		},
+		{
 			File: "proposal_revisions.json",
 			Name: "proposal_revisions",
 			Query: `SELECT id, proposal_id, title, body, proposed_body,

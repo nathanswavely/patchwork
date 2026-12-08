@@ -60,6 +60,8 @@ type noticeItem struct {
 	// the text is withheld and the row keeps its place
 	// (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md).
 	HiddenByBlock bool `json:"hidden_by_block,omitempty"`
+	// Reactions as counts (notice_reactions.go).
+	Reactions []reactionItem `json:"reactions"`
 }
 
 var noticeSelect = `SELECT n.id, n.node_id, n.author_id, n.title, n.body, n.image_url, n.image_alt,
@@ -73,6 +75,7 @@ func scanNotice(row interface{ Scan(...interface{}) error }) (noticeItem, error)
 	err := row.Scan(&n.ID, &n.NodeID, &n.AuthorID, &n.Title, &n.Body, &n.ImageURL, &n.ImageAlt,
 		&n.RepliesOpen, &n.MembersTold, &n.AIUse, &n.CreatedAt, &n.UpdatedAt, &n.PinnedAt,
 		&n.AuthorUsername, &n.AuthorDisplayName, &n.ReplyCount)
+	n.Reactions = []reactionItem{}
 	return n, err
 }
 
@@ -143,6 +146,7 @@ func ListNotices(db *database.DB) http.HandlerFunc {
 			}
 			items = append(pinned, items...)
 		}
+		addNoticeReactions(db, user.ID, items)
 
 		var posting string
 		var repliesDefault bool
@@ -272,6 +276,7 @@ func GetNotice(db *database.DB) http.HandlerFunc {
 			return
 		}
 		hideBlockedNotice(&n, blockedSetFor(db, user.ID))
+		n.Reactions = reactionsFor(db, onNotice, user.ID, []string{n.ID})[n.ID]
 		var slug string
 		db.QueryRow("SELECT slug FROM nodes WHERE id = ?", n.NodeID).Scan(&slug)
 		isAdmin := userHasNodeRole(db, user.ID, n.NodeID, "admin")
@@ -373,6 +378,7 @@ func UpdateNotice(db *database.DB) http.HandlerFunc {
 		// An admin who flips replies_open on a notice by someone they have
 		// blocked gets the same hidden notice back as on the board.
 		hideBlockedNotice(&out, blockedSetFor(db, user.ID))
+		out.Reactions = reactionsFor(db, onNotice, user.ID, []string{out.ID})[out.ID]
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(out)
 	}
@@ -408,7 +414,8 @@ type replyItem struct {
 	AuthorUsername    string `json:"author_username"`
 	AuthorDisplayName string `json:"author_display_name"`
 	// HiddenByBlock: see noticeItem.
-	HiddenByBlock bool `json:"hidden_by_block,omitempty"`
+	HiddenByBlock bool           `json:"hidden_by_block,omitempty"`
+	Reactions     []reactionItem `json:"reactions"`
 }
 
 var replySelect = `SELECT r.id, r.notice_id, r.author_id, r.body, r.created_at, r.updated_at, ` + usernameExpr("u") + `, ` + displayNameExpr("u") + `
@@ -417,6 +424,7 @@ var replySelect = `SELECT r.id, r.notice_id, r.author_id, r.body, r.created_at, 
 func scanReply(row interface{ Scan(...interface{}) error }) (replyItem, error) {
 	var x replyItem
 	err := row.Scan(&x.ID, &x.NoticeID, &x.AuthorID, &x.Body, &x.CreatedAt, &x.UpdatedAt, &x.AuthorUsername, &x.AuthorDisplayName)
+	x.Reactions = []reactionItem{}
 	return x, err
 }
 
@@ -459,6 +467,7 @@ func ListReplies(db *database.DB) http.HandlerFunc {
 			next = items[limit-1].ID
 			items = items[:limit]
 		}
+		addReplyReactions(db, user.ID, items)
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]interface{}{"items": items, "next_cursor": next})
 	}
@@ -564,6 +573,7 @@ func UpdateReply(db *database.DB) http.HandlerFunc {
 			return
 		}
 		out, _ := scanReply(db.QueryRow(replySelect+" WHERE r.id = ?", x.ID))
+		out.Reactions = reactionsFor(db, onReply, user.ID, []string{out.ID})[out.ID]
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(out)
 	}

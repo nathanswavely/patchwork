@@ -184,6 +184,16 @@ func personalExportSections() []personalExportSection {
 				FROM notice_replies WHERE author_id = ? ORDER BY created_at`,
 		},
 		{
+			Key: "notice_reactions", Args: 1,
+			Query: `SELECT id, notice_id, emoji, created_at
+				FROM notice_reactions WHERE user_id = ? ORDER BY created_at`,
+		},
+		{
+			Key: "notice_reply_reactions", Args: 1,
+			Query: `SELECT id, reply_id, emoji, created_at
+				FROM notice_reply_reactions WHERE user_id = ? ORDER BY created_at`,
+		},
+		{
 			// Events they put up. Imported rows carry their source ids so
 			// the person can tell what they typed from what a feed filled in
 			// under their name (docs/adr/031).

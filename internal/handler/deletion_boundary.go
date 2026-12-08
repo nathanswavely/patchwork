@@ -113,6 +113,8 @@ func deletionRules() map[string]deletionRule {
 		"event_series":           {kept, "a repeating event is the patch's calendar; who set it up is provenance, and its admins can still change or end it."},
 		"notices":                {kept, "a notice is addressed to a room and stays in it (docs/adr/081)."},
 		"notice_replies":         {kept, "part of the notice's record."},
+		"notice_reactions":       {kept, "part of the notice's record, as a comment's reactions are."},
+		"notice_reply_reactions": {kept, "part of the same record."},
 		"nodes":                  {kept, "a patch outlives its creator; deletion is refused while they are its only admin."},
 		"seats":                  {kept, "a seat outlives its holder; holder_id is nulled by hand because CASCADE cannot fire (docs/adr/086)."},
 		"attestations":           {kept, "a community's statement about a decision it made."},

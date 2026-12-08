@@ -9,6 +9,7 @@
   import ReportButton from '../components/ReportButton.svelte';
   import BlockButton from '../components/BlockButton.svelte';
   import HiddenByBlock from '../components/HiddenByBlock.svelte';
+  import ReactionBar from '../components/ReactionBar.svelte';
   import ConfirmAction from '../components/ConfirmAction.svelte';
   import AIUseQuestion from '../components/AIUseQuestion.svelte';
   import MadeWithAI from '../components/MadeWithAI.svelte';
@@ -16,8 +17,9 @@
   import { getAiDisclosure } from '../stores/quilt.svelte.js';
 
   // One notice and its replies (docs/adr/081). Replies are a flat list — no
-  // reply to a reply, no reactions — and the reply box is there only while
-  // the notice takes replies. Removal is a hard delete: the row goes.
+  // reply to a reply — and the reply box is there only while the notice takes
+  // replies. Reactions on both stay open either way. Removal is a hard
+  // delete: the row goes.
   const patch = getContext('patch');
   let slug = $derived(patch.value.slug);
   let isAdmin = $derived(patch.value.membershipRole === 'admin');
@@ -258,6 +260,11 @@
         </div>
       {/if}
 
+      <div class="notice-reactions">
+        <ReactionBar path={`notices/${notice.id}`} reactions={notice.reactions || []}
+          onchange={(reactions) => { notice = { ...notice, reactions }; }} />
+      </div>
+
       <div class="notice-actions">
         {#if mayEdit}
           <button class="action-link" onclick={startEdit}>Edit</button>
@@ -312,6 +319,8 @@
             <MarkdownRenderer content={reply.body} />
           </div>
           <div class="comment-footer">
+            <ReactionBar path={`replies/${reply.id}`} reactions={reply.reactions || []}
+              onchange={(reactions) => { replies = replies.map((r) => (r.id === reply.id ? { ...r, reactions } : r)); }} />
             <div class="comment-actions">
               {#if me && (reply.author_id === me.id || isAdmin)}
                 <button class="action-link danger" onclick={() => removeReply(reply.id)}>
@@ -366,8 +375,9 @@
   .comment-time { font-size: 0.75rem; color: var(--color-text-muted); }
   .comment-body { font-size: 0.9rem; line-height: 1.6; }
   .comment-body :global(p) { margin: 0.25rem 0; }
-  .comment-footer { display: flex; justify-content: flex-end; margin-top: 0.5rem; }
-  .comment-actions { display: flex; gap: 0.75rem; align-items: center; }
+  .comment-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+  .comment-actions { display: flex; gap: 0.75rem; align-items: center; margin-left: auto; }
+  .notice-reactions { margin-top: 0.75rem; }
 
   .reply-form, .edit-form { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem; }
   .edit-form { gap: 1rem; max-width: 40rem; }

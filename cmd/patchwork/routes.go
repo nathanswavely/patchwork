@@ -334,6 +334,10 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("POST /api/v1/notices/{id}/replies", middleware.AuthRequired(d.db, handler.CreateReply(d.db)))
 	t.handleFunc("PATCH /api/v1/replies/{id}", middleware.AuthRequired(d.db, handler.UpdateReply(d.db)))
 	t.handleFunc("DELETE /api/v1/replies/{id}", middleware.AuthRequired(d.db, handler.DeleteReply(d.db)))
+	t.handleFunc("POST /api/v1/notices/{id}/reactions", middleware.AuthRequired(d.db, handler.AddNoticeReaction(d.db)))
+	t.handleFunc("DELETE /api/v1/notices/{id}/reactions/{emoji}", middleware.AuthRequired(d.db, handler.RemoveNoticeReaction(d.db)))
+	t.handleFunc("POST /api/v1/replies/{id}/reactions", middleware.AuthRequired(d.db, handler.AddReplyReaction(d.db)))
+	t.handleFunc("DELETE /api/v1/replies/{id}/reactions/{emoji}", middleware.AuthRequired(d.db, handler.RemoveReplyReaction(d.db)))
 	// The patch's own report queue for its noticeboard (docs/adr/081, tool 3).
 	t.handleFunc("GET /api/v1/nodes/{slug}/reports", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.ListPatchReports(d.db))))
 	t.handleFunc("PATCH /api/v1/nodes/{slug}/reports/{id}", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.UpdatePatchReport(d.db))))
