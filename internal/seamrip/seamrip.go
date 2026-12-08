@@ -767,6 +767,18 @@ func Tables() []Table {
 				c("channel"), c("enabled"), c("created_at"), c("updated_at")),
 		},
 		{
+			// A person's own level for one patch (issue #557). It travels
+			// with an admin's export for the reason their account-wide
+			// preferences do: a fork that forgot it would start ringing
+			// people from a patch they had asked not to hear.
+			File: "patch_notification_levels.json",
+			Name: "patch_notification_levels",
+			Query: `SELECT id, user_id, node_id, level, created_at, updated_at
+				FROM patch_notification_levels`,
+			Columns: cols(id("id"), id("user_id"), id("node_id"), c("level"),
+				c("created_at"), c("updated_at")),
+		},
+		{
 			File: "patch_notification_config.json",
 			Name: "patch_notification_config",
 			Query: `SELECT id, node_id, category, enabled, created_at, updated_at

@@ -499,6 +499,10 @@ func memberViews() map[string]MemberView {
 			Rule:  "never: a person's own settings travel in their own export (docs/adr/012, affordance 1), not in somebody else's fork.",
 			Never: true,
 		},
+		"patch_notification_levels": {
+			Rule:  "never: which patches a person has quieted is their own setting, and travels in their own export, not in somebody else's fork (issue #557).",
+			Never: true,
+		},
 		"patch_notification_config": {
 			Rule:  "the notification categories of a patch the viewer is inside.",
 			Where: "node_id IN (" + sqlInsiderNodes + ")",

@@ -66,6 +66,7 @@ func deletionRules() map[string]deletionRule {
 		"recovery_codes":           {purged, "a way back into an account that no longer opens."},
 		"notifications":            {purged, "delivery state for a reader who will not read."},
 		"notification_preferences": {purged, "how to reach somebody who has asked not to be reached at all."},
+		"patch_notification_levels": {purged, "how loudly one patch may reach somebody who will not be reached at all (issue #557)."},
 
 		// Relationships that end when the person does.
 		"memberships":         {purged, "standing in a community is a relationship, and it ends. Removing it is also what ends every contact disclosure (docs/adr/083)."},
@@ -142,6 +143,7 @@ func deletionPurges() []string {
 		`DELETE FROM recovery_codes WHERE user_id = ?`,
 		`DELETE FROM notifications WHERE user_id = ?`,
 		`DELETE FROM notification_preferences WHERE user_id = ?`,
+		`DELETE FROM patch_notification_levels WHERE user_id = ?`,
 		`DELETE FROM memberships WHERE user_id = ?`,
 		`DELETE FROM user_quilts WHERE user_id = ?`,
 		`DELETE FROM remote_follows WHERE user_id = ?`,

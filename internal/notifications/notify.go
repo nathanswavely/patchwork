@@ -77,6 +77,9 @@ func (n *Notifier) Notify(event Event) {
 		if n.hasBlocked(uid, event) {
 			continue
 		}
+		if n.quietedByPatchLevel(uid, event, meta) {
+			continue
+		}
 		filtered = append(filtered, uid)
 	}
 
@@ -126,6 +129,9 @@ func (n *Notifier) NotifyCoalesced(events []Event, merge func(userEvents []Event
 				continue
 			}
 			if n.hasBlocked(uid, event) {
+				continue
+			}
+			if n.quietedByPatchLevel(uid, event, meta) {
 				continue
 			}
 			if len(perUser[uid]) == 0 {

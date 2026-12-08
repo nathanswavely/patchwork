@@ -292,6 +292,15 @@ func personalExportSections() []personalExportSection {
 				ORDER BY notification_type, channel`,
 		},
 		{
+			// The patches they have quieted, and how far (issue #557). Every
+			// row, including one for a patch they have since left: the
+			// setting is theirs whether or not there is anything to hear.
+			Key: "patch_notification_levels", Args: 1,
+			Query: `SELECT l.node_id, n.slug AS node_slug, n.name AS node_name, l.level, l.created_at, l.updated_at
+				FROM patch_notification_levels l JOIN nodes n ON n.id = l.node_id
+				WHERE l.user_id = ? ORDER BY n.name, l.node_id`,
+		},
+		{
 			// In-app notifications they received. ADR 002 leaves these behind
 			// on a seamrip because a fork rebuilds them from what travels;
 			// here there is nothing to rebuild them from, and they are the

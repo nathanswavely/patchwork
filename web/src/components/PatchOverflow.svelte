@@ -18,6 +18,8 @@
    *   publishing. The only way to answer that used to be to sign out
    *   (F-126), and one board member did: "signing out is how I lost my
    *   account this afternoon."
+   * - Notifications — a person's own level for this patch (issue #557),
+   *   for anyone holding a relationship here, a follower included.
    * - Report — signed-in visitors who don't run the patch.
    */
   import { DotsThree } from 'phosphor-svelte';
@@ -29,6 +31,8 @@
   import ReportButton from './ReportButton.svelte';
   import SubscribeFeeds from './SubscribeFeeds.svelte';
   import ShareLink from './ShareLink.svelte';
+  import PatchNotificationLevel from './PatchNotificationLevel.svelte';
+  import { getMembershipRoles } from '../stores/memberships.svelte.js';
 
   let {
     slug = '',
@@ -46,6 +50,14 @@
   let subscribeOpen = $state(false);
   let shareOpen = $state(false);
   let reportOpen = $state(false);
+  let notifyOpen = $state(false);
+
+  // Anyone with an active relationship, a follower included: a follower is
+  // who most wants to quiet a patch. Not in a visitor preview, which shows
+  // what somebody with no relationship sees.
+  let canSetLevel = $derived(
+    signedInForPatchView(isLoggedIn()) && getMembershipRoles().has(slug),
+  );
 
   // Subscribable feeds exist only for public patches (docs/adr/031).
   let feedAvailable = $derived(node?.visibility === 'public');
@@ -81,6 +93,9 @@
         <button class="lt-menu-item" onclick={() => { shareOpen = true; }}>Share</button>
         {#if feedAvailable}
           <button class="lt-menu-item" onclick={() => { subscribeOpen = true; }}>Subscribe</button>
+        {/if}
+        {#if canSetLevel}
+          <button class="lt-menu-item" onclick={() => { notifyOpen = true; }}>Notifications</button>
         {/if}
         {#if canEnterWorkspace}
           <a
@@ -122,6 +137,17 @@
     {#snippet children()}
       <h2 class="subscribe-title share-title">Share {node?.name || 'this patch'}</h2>
       <ShareLink {slug} patchName={node?.name || ''} />
+    {/snippet}
+  </Modal>
+
+  <Modal open={notifyOpen} label="Notifications from {node?.name || 'this patch'}" onClose={() => { notifyOpen = false; }}>
+    {#snippet children()}
+      <h2 class="subscribe-title share-title">Notifications from {node?.name || 'this patch'}</h2>
+      {#if notifyOpen}
+        <div class="share-title">
+          <PatchNotificationLevel {slug} patchName={node?.name || ''} />
+        </div>
+      {/if}
     {/snippet}
   </Modal>
 
