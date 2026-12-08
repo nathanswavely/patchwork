@@ -174,7 +174,7 @@ func TestSync_NewsFeedWithoutACalendarSaysSo(t *testing.T) {
 		t.Fatalf("error: %v, want a NewsFeedError naming %s/events", err, srv.URL)
 	}
 	status, lastError := sourceState(t, db, sourceID)
-	if status != "error" || lastError == nil || !strings.Contains(*lastError, "news feed (RSS or Atom), not a calendar") {
+	if status != "error" || lastError == nil || !strings.Contains(*lastError, "news feed, not a calendar") {
 		t.Errorf("source state: %s / %v", status, lastError)
 	}
 	var typ, url string

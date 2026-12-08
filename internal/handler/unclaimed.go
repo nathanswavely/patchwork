@@ -175,7 +175,7 @@ func SubmitPatch(db *database.DB, cfg *config.Config) http.HandlerFunc {
 				// fine; what they need to hear is that it is the wrong kind.
 				var newsFeed *eventsource.NewsFeedError
 				if errors.As(perr, &newsFeed) {
-					http.Error(w, `{"error":"that address is a news feed (RSS or Atom), not a calendar, and its site has no calendar Patchwork can read. Try the site's events page or its calendar (ICS) link instead"}`, http.StatusBadRequest)
+					http.Error(w, `{"error":"that's a news feed, not a calendar. Try the site's events page or ICS link"}`, http.StatusBadRequest)
 					return
 				}
 				http.Error(w, `{"error":"could not read a calendar at that address"}`, http.StatusBadRequest)

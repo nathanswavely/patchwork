@@ -148,7 +148,7 @@
                 bind:value={replies[m.id]}
                 disabled={busyId === m.id}
               ></textarea>
-              <span class="lt-hint">Sent when you mark this handled, as a notification and by email if they get email. They can't reply to it; to say more, they write again.</span>
+              <span class="lt-hint">They'll get it as a notification. They can't reply to it.</span>
             </div>
           {/if}
           <div class="msg-actions">

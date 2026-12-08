@@ -62,7 +62,7 @@ patch, the sync fails with a message saying so and moves nothing, rather
 than making two rows claim one address.
 
 **4. When it does not, the failure says what the address is.** The error
-is `NewsFeedError`: "this is a news feed (RSS or Atom), not a calendar"
+is `NewsFeedError`: "this is a news feed, not a calendar"
 and either the site it checked or that the feed names none. The suggestion
 form answers it in words that point to the next step: try the site's
 events page or its calendar (ICS) link. Every other failure keeps its old

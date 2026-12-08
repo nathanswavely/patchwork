@@ -358,7 +358,7 @@ func AdminAnswerLabelMessage(db *database.DB) http.HandlerFunc {
 		reply := strings.TrimSpace(req.Reply)
 		if reply != "" {
 			if newStatus != "handled" {
-				http.Error(w, `{"error":"a reply goes with handled; a dismissed message tells nobody"}`, http.StatusBadRequest)
+				http.Error(w, `{"error":"a dismissed message can't carry a reply"}`, http.StatusBadRequest)
 				return
 			}
 			if utf8.RuneCountInString(reply) > labelMessageMaxReply {
@@ -374,7 +374,7 @@ func AdminAnswerLabelMessage(db *database.DB) http.HandlerFunc {
 				}
 			}
 			if !live {
-				http.Error(w, `{"error":"this message came from no account, so there is nobody to reply to here"}`, http.StatusBadRequest)
+				http.Error(w, `{"error":"this sender has no account to reply to"}`, http.StatusBadRequest)
 				return
 			}
 		}
@@ -407,7 +407,7 @@ func AdminAnswerLabelMessage(db *database.DB) http.HandlerFunc {
 				ActorID:  admin.ID,
 				TargetID: senderID.String,
 				EntityID: id,
-				Title:    "The people who run this quilt replied to your message",
+				Title:    "Reply to your message",
 				Body:     reply,
 				Link:     weblink.Label(),
 			})

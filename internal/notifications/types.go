@@ -421,7 +421,7 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	// High so it can reach a mailbox, like an approval: it answers something
 	// the person did, and a reply left in a bell nobody opens is the silence
 	// it exists to end.
-	LabelReply: {CategoryAdmin, "The people who run this quilt replied to you", AudienceSpecificUser, PriorityHigh},
+	LabelReply: {CategoryAdmin, "A reply to your message", AudienceSpecificUser, PriorityHigh},
 
 	AdminClaimRequest:  {CategoryAdmin, "New patch claim request", AudienceSiteAdmins, PriorityHigh},
 	AdminSubmission:    {CategoryAdmin, "New patch submission", AudienceSiteAdmins, PriorityNormal},

@@ -14832,9 +14832,9 @@
       ]
     },
     {
-      "id": "43ac47a9e905",
-      "text": "a reply goes with handled; a dismissed message tells nobody",
-      "words": 10,
+      "id": "5898f1df4753",
+      "text": "a dismissed message can't carry a reply",
+      "words": 7,
       "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
@@ -14844,7 +14844,7 @@
           "file": "internal/handler/label_messages.go",
           "line": 361,
           "kind": "go-error-body",
-          "raw": "a reply goes with handled; a dismissed message tells nobody",
+          "raw": "a dismissed message can't carry a reply",
           "quote": null
         }
       ]
@@ -14893,9 +14893,9 @@
       ]
     },
     {
-      "id": "a2e426fb4f66",
-      "text": "this message came from no account, so there is nobody to reply to here",
-      "words": 14,
+      "id": "ba34bc7fa8e2",
+      "text": "this sender has no account to reply to",
+      "words": 8,
       "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
@@ -14905,7 +14905,7 @@
           "file": "internal/handler/label_messages.go",
           "line": 377,
           "kind": "go-error-body",
-          "raw": "this message came from no account, so there is nobody to reply to here",
+          "raw": "this sender has no account to reply to",
           "quote": null
         }
       ]
@@ -22176,10 +22176,10 @@
       ]
     },
     {
-      "id": "2bfc654c06ce",
-      "text": "that address is a news feed (RSS or Atom), not a calendar, and its site has no calendar Patchwork can read. Try the site's events page or its calendar (ICS) link instead",
-      "words": 32,
-      "tier": "prose",
+      "id": "14140637e021",
+      "text": "that's a news feed, not a calendar. Try the site's events page or ICS link",
+      "words": 15,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -22188,7 +22188,7 @@
           "file": "internal/handler/unclaimed.go",
           "line": 178,
           "kind": "go-error-body",
-          "raw": "that address is a news feed (RSS or Atom), not a calendar, and its site has no calendar Patchwork can read. Try the site's events page or its calendar (ICS) link instead",
+          "raw": "that's a news feed, not a calendar. Try the site's events page or ICS link",
           "quote": null
         }
       ]
@@ -23892,10 +23892,10 @@
       ]
     },
     {
-      "id": "c5c7ca3ec62e",
-      "text": "The people who run this quilt replied to you",
-      "words": 9,
-      "tier": "helper",
+      "id": "6c3f70343718",
+      "text": "A reply to your message",
+      "words": 5,
+      "tier": "label",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -23904,7 +23904,7 @@
           "file": "internal/notifications/types.go",
           "line": 424,
           "kind": "go-string",
-          "raw": "The people who run this quilt replied to you",
+          "raw": "A reply to your message",
           "quote": "\""
         }
       ]
@@ -34376,10 +34376,10 @@
       ]
     },
     {
-      "id": "ae8802d489f5",
-      "text": "Sent when you mark this handled, as a notification and by email if they get email. They can't reply to it; to say more, they write again.",
-      "words": 27,
-      "tier": "prose",
+      "id": "0342cdc10857",
+      "text": "They'll get it as a notification. They can't reply to it.",
+      "words": 11,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -34388,7 +34388,7 @@
           "file": "web/src/components/LabelMessagesQueue.svelte",
           "line": 151,
           "kind": "markup",
-          "raw": "Sent when you mark this handled, as a notification and by email if they get email. They can't reply to it; to say more, they write again.",
+          "raw": "They'll get it as a notification. They can't reply to it.",
           "quote": null
         }
       ]
@@ -78933,9 +78933,9 @@
       ]
     },
     {
-      "id": "69cb66670761",
-      "text": "A calendar Patchwork can read: an ICS address, a Squarespace events page, or a page with event markup. An RSS feed works if its site has one of those. Checked when you submit.",
-      "words": 33,
+      "id": "c9b2277c6f4b",
+      "text": "An ICS link or an events page. An RSS feed works if its site has a calendar.",
+      "words": 17,
       "tier": "prose",
       "status": "unreviewed",
       "replacement": null,
@@ -78945,7 +78945,7 @@
           "file": "web/src/pages/SubmitPatch.svelte",
           "line": 139,
           "kind": "markup",
-          "raw": "A calendar Patchwork can read: an ICS address, a Squarespace events page, or a page with event markup. An RSS feed works if its site has one of those. Checked when you submit.",
+          "raw": "An ICS link or an events page. An RSS feed works if its site has a calendar.",
           "quote": null
         }
       ]

@@ -176,7 +176,7 @@ describe('a message gets one answer', () => {
     expect(q).toContain('const body = reply ? { action, reply } : { action };');
   });
   it('says plainly that it is not a conversation', () => {
-    expect(q).toContain("They can't reply to it; to say more, they write again.");
+    expect(q).toContain("They can't reply to it.");
   });
   it('shows what was sent, as text, on a handled message', () => {
     expect(q).toContain('{#if m.reply}');

@@ -38,7 +38,7 @@ func TestAReplyReachesTheSenderInPlaceOfMessageRead(t *testing.T) {
 		lm.senderID, string(notifications.LabelReply)).Scan(&title, &body, &link); err != nil {
 		t.Fatal(err)
 	}
-	if title != "The people who run this quilt replied to your message" ||
+	if title != "Reply to your message" ||
 		body != "Not as a calendar, but it will follow a feed to its site now." || link != "/label" {
 		t.Errorf("reply notification = %q / %q / %q", title, body, link)
 	}
@@ -103,9 +103,9 @@ func TestAReplyIsRefusedWhereThereIsNobodyToReceiveIt(t *testing.T) {
 		want string
 	}{
 		{"with dismiss", signedIn, map[string]any{"action": "dismiss", "reply": "no"},
-			"a reply goes with handled"},
+			"a dismissed message can't carry a reply"},
 		{"to a signed-out sender", signedOut, map[string]any{"action": "handled", "reply": "hi"},
-			"there is nobody to reply to here"},
+			"this sender has no account to reply to"},
 		{"too long", signedIn, map[string]any{"action": "handled", "reply": strings.Repeat("a", 4001)},
 			"reply must be 4000 characters or fewer"},
 	}
@@ -128,7 +128,7 @@ func TestAReplyIsRefusedWhereThereIsNobodyToReceiveIt(t *testing.T) {
 		t.Fatal(err)
 	}
 	w := lm.answer(t, lm.adminTok, signedIn, map[string]any{"action": "handled", "reply": "hello?"})
-	if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "there is nobody to reply to here") {
+	if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "this sender has no account to reply to") {
 		t.Errorf("deleted sender: want 400, got %d %s", w.Code, w.Body.String())
 	}
 }

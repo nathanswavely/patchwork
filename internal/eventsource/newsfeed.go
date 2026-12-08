@@ -32,9 +32,9 @@ type NewsFeedError struct {
 
 func (e *NewsFeedError) Error() string {
 	if e.Site == "" {
-		return "this is a news feed (RSS or Atom), not a calendar, and it does not say which site it belongs to"
+		return "this is a news feed, not a calendar, and it names no site"
 	}
-	return "this is a news feed (RSS or Atom), not a calendar, and its site (" + e.Site + ") has no calendar Patchwork can read"
+	return "this is a news feed, not a calendar, and " + e.Site + " has no calendar Patchwork can read"
 }
 
 // newsFeedLink is a link element as both formats write it: RSS puts the

@@ -430,7 +430,7 @@ func TestSuggestedNewsFeedWithoutACalendarSaysWhatItIs(t *testing.T) {
 	if w.Code != http.StatusBadRequest {
 		t.Fatalf("submit: got %d %s, want 400", w.Code, w.Body.String())
 	}
-	if !bodyContains(w.Body.Bytes(), "news feed (RSS or Atom), not a calendar") {
+	if !bodyContains(w.Body.Bytes(), "news feed, not a calendar") {
 		t.Errorf("error body: %s", w.Body.String())
 	}
 }

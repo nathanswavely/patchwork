@@ -30,8 +30,7 @@ handled". `PATCH /api/v1/admin/label/messages/{id}` takes an optional
 as the message.
 
 **2. The reply replaces "Message read".** It reaches the sender as
-`label.reply`, titled "The people who run this quilt replied to your
-message", with the reply as the body and a link to the Label. It does not
+`label.reply`, titled "Reply to your message", with the reply as the body and a link to the Label. It does not
 come as well as "Message read". Handled without a reply still sends
 "Message read", unchanged.
 
@@ -40,8 +39,8 @@ priority, so email defaults on where the quilt has a mail relay and the
 recipient keeps the switch. "Message read" never could, being in-app only.
 A reply left in a bell nobody opens is the silence this exists to end.
 
-**4. One answer, from the role, and no thread.** The notification is
-signed by "the people who run this quilt" and names no admin, as the form
+**4. One answer, from the role, and no thread.** The notification
+names no admin, as the form
 is addressed to the role (Label record, decision 4). The sender cannot
 answer it. To say more they write through the Label again, which is a new
 message in the queue. There is no second reply to one message: a handled
