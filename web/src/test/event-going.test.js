@@ -53,3 +53,26 @@ describe('another quilt stays a doorway (docs/adr/024)', () => {
     expect(source('pages/RemotePatch.svelte')).not.toMatch(/\/going/);
   });
 });
+
+describe('a marked event on a patch you do not follow survives a filter', () => {
+  const src = source('pages/EventsPage.svelte');
+
+  it('adds that patch to the map the filter reads', () => {
+    // The scope=my tree deliberately leaves the patch out, so the page
+    // reads it by its own address when a filter is on.
+    expect(src).toContain("if (quiltScope === 'my' && filterActive) await addMarkedPatches(events);");
+    expect(src).toContain('const data = await api(`nodes/${e.node_slug}`);');
+  });
+
+  it('still finds it by name when the patch cannot be read', () => {
+    expect(src).toContain("return { id: e.node_id, name: e.node_name, description: '', tags: [] };");
+  });
+});
+
+describe('Home does not call a marked event one of your patches', () => {
+  it('says calendar, which is true of both kinds of row', () => {
+    const src = source('pages/Dashboard.svelte');
+    expect(src).toContain('upcoming on your calendar');
+    expect(src).not.toContain('upcoming on your patches');
+  });
+});

@@ -319,12 +319,18 @@ func personalExportSections() []personalExportSection {
 		{
 			// The events they said they are going to. Every mark is theirs,
 			// so every row is here; the title and time travel only while
-			// they can still read the event, the rule every event read asks.
+			// they can still read the event. That is the whole of what
+			// GetEvent asks, not the tier alone: published, on a patch that
+			// is neither archived nor removed, and visible to them. An
+			// export must not carry a title every read endpoint now 404s.
 			Key: "events_going", Args: 2,
 			Query: `SELECT g.event_id, g.created_at, r.title, r.starts_at
 				FROM event_going g LEFT JOIN (
 					SELECT e.id, e.title, e.starts_at FROM events e
-					WHERE e.removed_at IS NULL AND ` + exportEventReadable() + `) r ON r.id = g.event_id
+					JOIN nodes n ON n.id = e.node_id
+					WHERE e.removed_at IS NULL AND e.status = 'active'
+					  AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL
+					  AND ` + exportEventReadable() + `) r ON r.id = g.event_id
 				WHERE g.user_id = ? ORDER BY g.created_at, g.event_id`,
 		},
 		{

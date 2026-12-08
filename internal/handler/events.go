@@ -261,23 +261,29 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 		conditions = append(conditions, "n.status IN ('active','unclaimed')")
 		conditions = append(conditions, "n.removed_at IS NULL")
 		if nodeID == "" && !myScope {
-			// Discovery gates, and My Quilt is not discovery — it is the set
-			// of patches this person already stood up and joined, so both of
-			// these are skipped under scope=my.
+			// Discovery gates, and My Quilt is not discovery: it is the
+			// patches this person already stood up and joined, plus the
+			// events they said they are going to, so these are skipped
+			// under scope=my.
 
-			// Private is unlisted, not locked. Under scope=my every row is
-			// one the viewer holds an active membership on, so a private
-			// patch they belong to is already theirs to see — and the quilt,
-			// the map and this listing agree on that (see ListNodes).
+			// Private is unlisted, not locked. Under scope=my a row is one
+			// the viewer holds an active relationship with, so a private
+			// patch they belong to is already theirs to see (the quilt, the
+			// map and this listing agree on that, see ListNodes), or it is
+			// an event they marked as going, which they reached by its own
+			// address and chose themselves
+			// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
+			// Neither is discovery.
 			conditions = append(conditions, "n.visibility = 'public'")
 
 			// Amended-lining discovery filter (docs/adr/037): the instance-wide
 			// feed drops a diverged patch's events, except for viewers who
 			// knowingly joined or followed it — the filter protects browsers,
 			// not participants. A patch's own page (nodeID != "") is a direct
-			// link, and direct links always work. Under scope=my the whole
-			// list is patches they knowingly joined, which is the exemption —
-			// tree.go declines the filter for the same reason.
+			// link, and direct links always work. Under scope=my the list
+			// is patches they knowingly joined and events they marked
+			// themselves, which is the exemption; tree.go declines the
+			// filter for the same reason.
 			if hideAmendedLinings(db, r) {
 				for divergedID, status := range NodeLiningStatuses(db) {
 					if status != governance.LiningDiverged {

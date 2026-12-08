@@ -118,9 +118,11 @@
       } catch {}
     });
 
-    // Upcoming events on this person's own patches (scope=my, docs/adr/035),
-    // not the whole quilt's calendar: "Coming up" that lists strangers' shows
-    // is a calendar of somewhere else.
+    // Upcoming events on this person's own calendar (scope=my, docs/adr/035):
+    // their patches' events, and any event they said they are going to
+    // (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md). Not the
+    // whole quilt's: "Coming up" that lists shows they never chose is a
+    // calendar of somewhere else.
     const eventFetch = api(`events?scope=my&from=${encodeURIComponent(upcomingFrom())}&limit=${PAGE}`).then(data => {
       upcomingEvents = data.items || [];
       upcomingMore = !!data.next_cursor;
@@ -202,7 +204,8 @@
       </section>
     {/if}
 
-    <!-- Coming up: events on this person's own patches. Happening, not
+    <!-- Coming up: this person's own calendar, which is their patches'
+         events and the ones they said they are going to. Happening, not
          owed, so it sits apart from "Needs you". -->
     {#if upcomingEvents.length > 0}
       <section class="patch-section">
@@ -229,7 +232,7 @@
         </ul>
         {#if upcomingEvents.length > 5 || upcomingMore}
           <a href="/events/my" class="quick-link more-link" onclick={(e) => { e.preventDefault(); navigate('/events/my'); }}>
-            {countLabel(upcomingEvents.length, upcomingMore)} upcoming on your patches
+            {countLabel(upcomingEvents.length, upcomingMore)} upcoming on your calendar
           </a>
         {/if}
       </section>

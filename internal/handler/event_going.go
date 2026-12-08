@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"net/http"
 	"strings"
 	"time"
@@ -181,7 +182,9 @@ func hostsEvent(db *database.DB, user *model.User, eventID, nodeID string) bool 
 // goingForHost is what a host reads: a band, and a number only from
 // goingExactFrom up. It counts only marks whose owner can still read the
 // event, so a person the tier has since closed the event to has left the
-// count as well as lost it from their calendar.
+// count as well as lost it from their calendar. A suspended account cannot
+// sign in, so it reads nothing and is not counted either; the mark is kept
+// and counts again if the suspension is lifted.
 func goingForHost(db *database.DB, eventID string) (band string, count *int) {
 	var n int
 	// canReadEvent, per marker, in SQL: the same three branches as
@@ -189,7 +192,7 @@ func goingForHost(db *database.DB, eventID string) (band string, count *int) {
 	err := db.QueryRow(
 		`SELECT COUNT(*) FROM event_going eg
 		 JOIN events e ON e.id = eg.event_id
-		 JOIN users u ON u.id = eg.user_id AND u.deleted_at IS NULL
+		 JOIN users u ON u.id = eg.user_id AND u.deleted_at IS NULL AND u.suspended_at IS NULL
 		 WHERE eg.event_id = ?
 		   AND (e.visibility = 'public' OR EXISTS (
 		        SELECT 1 FROM memberships evm JOIN nodes evn ON evn.id = evm.node_id
@@ -206,6 +209,22 @@ func goingForHost(db *database.DB, eventID string) (band string, count *int) {
 		return "few", nil
 	}
 	return "count", &n
+}
+
+// carryGoingMarks moves every mark on one event to another, for the one
+// case where an event row is deleted and the night it stood for goes on as
+// a different row: a duplicate absorbed into the event it duplicated
+// (absorbDuplicate). A person already marked on both keeps the one they
+// have. The rows go from the table to the table and nothing is read back,
+// so this is not a query that names anybody. Whether a carried mark
+// shows or counts on the surviving event is decided where every mark is,
+// at read time.
+func carryGoingMarks(tx *sql.Tx, fromEventID, toEventID string) error {
+	_, err := tx.Exec(
+		`INSERT OR IGNORE INTO event_going (event_id, created_at, user_id)
+		 SELECT ?, eg.created_at, eg.user_id FROM event_going eg WHERE eg.event_id = ?`,
+		toEventID, fromEventID)
+	return err
 }
 
 // SweepGoing deletes every mark whose event ended more than goingKeptAfter

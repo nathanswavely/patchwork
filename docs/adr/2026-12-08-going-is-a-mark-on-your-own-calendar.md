@@ -97,14 +97,20 @@ is untouched.
 **10. On a repeating event it is one date.** A date is an ordinary
 `events` row, and the mark is on the row. A series edit that rewrites a
 date in place keeps the mark, because the row keeps its id; a date that
-is deleted takes its marks with it.
+is deleted takes its marks with it, since no row stands for that night
+any more. The one delete where the night goes on is a duplicate absorbed
+into the event it duplicated (docs/adr/032): there the marks are carried
+to the surviving event in the same transaction as the delete.
 
 **11. A mark the person can no longer read stops counting and stops
 showing.** If the event's tier later closes it to them, or they leave the
 patch, every read applies the reading rule at read time: the event leaves
 their calendar and their feed, and they leave the host's count. The row
 stays, so the mark returns if the door reopens, and they can still take
-it back.
+it back. A suspended account reads nothing, so its mark is not counted
+while the suspension stands. The personal export follows the same rule
+for what it names: every mark travels, and an event's title and time
+only while `GET /api/v1/events/{id}` would still answer the person.
 
 **12. On another quilt it stays a doorway** (docs/adr/024). A remote
 patch card offers no Going control; the person says so on that quilt,

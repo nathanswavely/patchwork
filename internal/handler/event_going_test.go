@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/patchwork-toolkit/patchwork/internal/clock"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/handler"
 )
@@ -413,4 +414,153 @@ func goingTableCount(t *testing.T, db *database.DB, table string) int {
 		t.Fatalf("count %s: %v", table, err)
 	}
 	return n
+}
+
+// Absorbing a duplicate deletes its row, but the night goes on as the event
+// it duplicated. Whoever said they were going to the duplicate is carried
+// over; somebody marked on both keeps one mark, not an error.
+func TestGoingMarksFollowAnAbsorbedDuplicate(t *testing.T) {
+	db := setupTestDB(t)
+	venueAdmin, venueToken := createTestUser(t, db, "absorb-venue-admin", "member")
+	bandAdmin, bandToken := createTestUser(t, db, "absorb-band-admin", "member")
+	onDup, onDupToken := createTestUser(t, db, "absorb-on-dup", "member")
+	onBoth, _ := createTestUser(t, db, "absorb-on-both", "member")
+
+	venue := createTestNode(t, db, venueAdmin.ID, "Venue", "absorb-venue", "open")
+	createTestMembership(t, db, venueAdmin.ID, venue, "admin", "active")
+	band := createTestNode(t, db, bandAdmin.ID, "Band", "absorb-band", "open")
+	createTestMembership(t, db, bandAdmin.ID, band, "admin", "active")
+
+	show := insertEvent(t, db, venue, venueAdmin.ID, "Friday Gig", soon(48))
+	dup := insertEvent(t, db, band, bandAdmin.ID, "Friday Gig (our listing)", soon(48))
+
+	for _, m := range []struct{ event, user string }{{dup, onDup.ID}, {dup, onBoth.ID}, {show, onBoth.ID}} {
+		if _, err := db.Exec(
+			`INSERT INTO event_going (event_id, user_id, created_at) VALUES (?, ?, ?)`,
+			m.event, m.user, clock.Now(),
+		); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if w, _ := requestLink(t, db, venueToken, show, "absorb-band", ""); w.Code != http.StatusCreated {
+		t.Fatalf("propose link: %d %s", w.Code, w.Body.String())
+	}
+	if w := confirmLink(t, db, bandToken, show, band, dup); w.Code != http.StatusOK {
+		t.Fatalf("confirm and absorb: %d %s", w.Code, w.Body.String())
+	}
+
+	var n int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM events WHERE id = ?`, dup).Scan(&n); err != nil || n != 0 {
+		t.Fatalf("the duplicate should be gone: n=%d err=%v", n, err)
+	}
+	if err := db.QueryRow(`SELECT COUNT(*) FROM event_going WHERE event_id = ?`, show).Scan(&n); err != nil || n != 2 {
+		t.Fatalf("both people should be going to the surviving event, once each: n=%d err=%v", n, err)
+	}
+	if got := eventPayload(t, db, show, onDupToken)["viewer_going"]; got != true {
+		t.Errorf("a person marked on the duplicate must still be going, got %v", got)
+	}
+	if got := goingTableCount(t, db, "event_going"); got != 2 {
+		t.Errorf("no mark should be left on the deleted row: %d rows", got)
+	}
+}
+
+// A suspended account cannot sign in and reads nothing, so its mark is not
+// part of what the host is told. It returns when the suspension is lifted.
+func TestGoingDoesNotCountASuspendedAccount(t *testing.T) {
+	db := setupTestDB(t)
+	owner, ownerToken := createTestUser(t, db, "susp-host", "member")
+	venue := createTestNode(t, db, owner.ID, "Venue", "susp-venue", "open")
+	createTestMembership(t, db, owner.ID, venue, "admin", "active")
+	show := insertEvent(t, db, venue, owner.ID, "Suspended Show", soon(48))
+
+	var last string
+	for _, name := range []string{"susp-m1", "susp-m2", "susp-m3"} {
+		u, tok := createTestUser(t, db, name, "member")
+		if code := markGoing(t, db, show, tok); code != http.StatusOK {
+			t.Fatalf("mark: %d", code)
+		}
+		last = u.ID
+	}
+	if p := eventPayload(t, db, show, ownerToken); p["going"] != "count" || p["going_count"] != float64(3) {
+		t.Fatalf("three marks: got %v/%v", p["going"], p["going_count"])
+	}
+
+	if _, err := db.Exec(`UPDATE users SET suspended_at = ? WHERE id = ?`, clock.Now(), last); err != nil {
+		t.Fatal(err)
+	}
+	if p := eventPayload(t, db, show, ownerToken); p["going"] != "few" || p["going_count"] != nil {
+		t.Errorf("a suspended person's mark must not count: got %v/%v", p["going"], p["going_count"])
+	}
+
+	if _, err := db.Exec(`UPDATE users SET suspended_at = NULL WHERE id = ?`, last); err != nil {
+		t.Fatal(err)
+	}
+	if p := eventPayload(t, db, show, ownerToken); p["going"] != "count" {
+		t.Errorf("the mark counts again once the suspension is lifted: got %v", p["going"])
+	}
+}
+
+// The export carries every mark, and an event's title only while the person
+// could still open it: the same answer GetEvent gives, which turns away an
+// unpublished event and one whose patch is archived or removed as well as
+// one the tier hides.
+func TestGoingExportNamesOnlyEventsStillReadable(t *testing.T) {
+	db := setupTestDB(t)
+	owner, _ := createTestUser(t, db, "exp-host", "member")
+	person, token := createTestUser(t, db, "exp-person", "member")
+
+	open := createTestNode(t, db, owner.ID, "Open", "exp-open", "open")
+	archived := createTestNode(t, db, owner.ID, "Archived", "exp-archived", "open")
+	removed := createTestNode(t, db, owner.ID, "Removed", "exp-removed", "open")
+
+	events := map[string]string{
+		"Readable Show":      insertEvent(t, db, open, owner.ID, "Readable Show", soon(48)),
+		"Unpublished Show":   insertEvent(t, db, open, owner.ID, "Unpublished Show", soon(48)),
+		"Archived Patch Gig": insertEvent(t, db, archived, owner.ID, "Archived Patch Gig", soon(48)),
+		"Removed Patch Gig":  insertEvent(t, db, removed, owner.ID, "Removed Patch Gig", soon(48)),
+	}
+	for _, id := range events {
+		if _, err := db.Exec(
+			`INSERT INTO event_going (event_id, user_id, created_at) VALUES (?, ?, ?)`, id, person.ID, clock.Now(),
+		); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, stmt := range []struct{ sql, arg string }{
+		{`UPDATE events SET status = 'pending_review' WHERE id = ?`, events["Unpublished Show"]},
+		{`UPDATE nodes SET status = 'archived' WHERE id = ?`, archived},
+		{`UPDATE nodes SET removed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`, removed},
+	} {
+		if _, err := db.Exec(stmt.sql, stmt.arg); err != nil {
+			t.Fatalf("%s: %v", stmt.sql, err)
+		}
+	}
+
+	w := requestExport(t, db, token)
+	if w.Code != http.StatusOK {
+		t.Fatalf("export: %d %s", w.Code, w.Body.String())
+	}
+	var doc map[string]interface{}
+	if err := json.Unmarshal(w.Body.Bytes(), &doc); err != nil {
+		t.Fatal(err)
+	}
+	rows := exportSection(t, doc, "events_going")
+	if len(rows) != len(events) {
+		t.Fatalf("every mark is the person's and travels: want %d rows, got %d", len(events), len(rows))
+	}
+	titled := 0
+	for _, r := range rows {
+		row := r.(map[string]interface{})
+		if row["title"] == nil {
+			continue
+		}
+		titled++
+		if row["title"] != "Readable Show" {
+			t.Errorf("the export names %q, which no read endpoint would hand over", row["title"])
+		}
+	}
+	if titled != 1 {
+		t.Errorf("want exactly the readable event named, got %d titles", titled)
+	}
 }

@@ -6549,14 +6549,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 573,
+          "line": 579,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 885,
+          "line": 891,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7218,7 +7218,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 623,
+          "line": 629,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7777,7 +7777,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1010,
+          "line": 1016,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -8279,21 +8279,21 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 841,
+          "line": 847,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 879,
+          "line": 885,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1127,
+          "line": 1133,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -8679,7 +8679,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 742,
+          "line": 748,
           "kind": "go-error-body",
           "raw": "failed to create event",
           "quote": null
@@ -9395,14 +9395,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 402,
+          "line": 408,
           "kind": "go-error-body",
           "raw": "event id required",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1106,
+          "line": 1112,
           "kind": "go-error-body",
           "raw": "event id required",
           "quote": null
@@ -9434,7 +9434,7 @@
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 397,
+          "line": 424,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -9455,42 +9455,42 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 455,
+          "line": 461,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 469,
+          "line": 475,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 482,
+          "line": 488,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 810,
+          "line": 816,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1119,
+          "line": 1125,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1159,
+          "line": 1165,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -12559,7 +12559,7 @@
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 418,
+          "line": 445,
           "kind": "go-error-body",
           "raw": "only the linked patch's admins choose an event to absorb",
           "quote": null
@@ -12584,7 +12584,7 @@
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 422,
+          "line": 449,
           "kind": "go-error-body",
           "raw": "absorb_event_id must be an event on the linked patch",
           "quote": null
@@ -12620,21 +12620,21 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 387,
+          "line": 414,
           "kind": "go-error-body",
           "raw": "link not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 464,
+          "line": 491,
           "kind": "go-error-body",
           "raw": "link not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_links.go",
-          "line": 539,
+          "line": 566,
           "kind": "go-error-body",
           "raw": "link not found",
           "quote": null
@@ -12652,7 +12652,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 391,
+          "line": 418,
           "kind": "go-error-body",
           "raw": "link is already confirmed",
           "quote": null
@@ -12670,7 +12670,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 407,
+          "line": 434,
           "kind": "go-error-body",
           "raw": "only the other patch's admins can confirm",
           "quote": null
@@ -12688,7 +12688,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 433,
+          "line": 460,
           "kind": "go-error-body",
           "raw": "failed to confirm link",
           "quote": null
@@ -12706,7 +12706,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 469,
+          "line": 496,
           "kind": "go-error-body",
           "raw": "only admins of either patch can remove a link",
           "quote": null
@@ -12724,7 +12724,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 474,
+          "line": 501,
           "kind": "go-error-body",
           "raw": "failed to remove link",
           "quote": null
@@ -12742,7 +12742,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 528,
+          "line": 555,
           "kind": "go-error-body",
           "raw": "can_edit is required",
           "quote": null
@@ -12760,7 +12760,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 543,
+          "line": 570,
           "kind": "go-error-body",
           "raw": "only the event's own patch can change edit rights",
           "quote": null
@@ -12778,7 +12778,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 557,
+          "line": 584,
           "kind": "go-error-body",
           "raw": "failed to change edit rights",
           "quote": null
@@ -12796,7 +12796,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 632,
+          "line": 659,
           "kind": "go-error-body",
           "raw": "mention not found",
           "quote": null
@@ -12814,7 +12814,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_links.go",
-          "line": 636,
+          "line": 663,
           "kind": "go-error-body",
           "raw": "only this patch's admins can remove a mention",
           "quote": null
@@ -13386,7 +13386,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 343,
+          "line": 349,
           "kind": "go-error-body",
           "raw": "failed to list events",
           "quote": null
@@ -13404,7 +13404,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 605,
+          "line": 611,
           "kind": "go-error-body",
           "raw": "node_id, title, and starts_at are required",
           "quote": null
@@ -13422,7 +13422,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 663,
+          "line": 669,
           "kind": "go-error-body",
           "raw": "community submissions are disabled on this instance",
           "quote": null
@@ -13447,7 +13447,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 667,
+          "line": 673,
           "kind": "go-error-body",
           "raw": "this patch does not accept event suggestions",
           "quote": null
@@ -13465,7 +13465,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 724,
+          "line": 730,
           "kind": "go-error-body",
           "raw": "the event was created but could not be read back",
           "quote": null
@@ -13483,7 +13483,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 818,
+          "line": 824,
           "kind": "go-error-body",
           "raw": "this event comes from an event source. Edit it in the source calendar, or detach it first",
           "quote": null
@@ -13505,14 +13505,14 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 1025,
+          "line": 1031,
           "kind": "go-error-body",
           "raw": "failed to update event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1034,
+          "line": 1040,
           "kind": "go-error-body",
           "raw": "failed to update event",
           "quote": null
@@ -13530,21 +13530,21 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 1138,
+          "line": 1144,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1147,
+          "line": 1153,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1154,
+          "line": 1160,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
@@ -19018,7 +19018,7 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 397,
+          "line": 403,
           "kind": "go-error-body",
           "raw": "you have downloaded your data several times just now — try again in a few minutes",
           "quote": null
@@ -19036,14 +19036,14 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 411,
+          "line": 417,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
         },
         {
           "file": "internal/handler/personal_export.go",
-          "line": 423,
+          "line": 429,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
@@ -34167,7 +34167,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 370,
+          "line": 406,
           "kind": "markup",
           "raw": "From",
           "quote": null
@@ -35106,7 +35106,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 344,
+          "line": 380,
           "kind": "markup",
           "raw": "Events",
           "quote": null
@@ -35138,7 +35138,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 458,
+          "line": 494,
           "kind": "markup",
           "raw": "Community-submitted",
           "quote": null
@@ -35752,7 +35752,7 @@
         },
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 306,
+          "line": 309,
           "kind": "markup",
           "raw": "Following",
           "quote": null
@@ -37250,7 +37250,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 412,
+          "line": 448,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -38374,7 +38374,7 @@
         },
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 139,
+          "line": 141,
           "kind": "markup",
           "raw": "Dashboard",
           "quote": null
@@ -41213,7 +41213,7 @@
         },
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 242,
+          "line": 245,
           "kind": "markup",
           "raw": "Add a patch",
           "quote": null
@@ -60890,7 +60890,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 141,
+          "line": 143,
           "kind": "markup",
           "raw": "Welcome back, {user.display_name || user.username}.",
           "quote": null
@@ -60908,7 +60908,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 156,
+          "line": 158,
           "kind": "markup",
           "raw": "Needs you",
           "quote": null
@@ -60929,7 +60929,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 162,
+          "line": 164,
           "kind": "markup",
           "raw": "{inv.invited_by.display_name || inv.invited_by.username} invited you to join",
           "quote": null
@@ -60947,7 +60947,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 164,
+          "line": 166,
           "kind": "markup",
           "raw": "Invitation to join",
           "quote": null
@@ -60965,7 +60965,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 191,
+          "line": 193,
           "kind": "markup",
           "raw": "Waiting on an answer",
           "quote": null
@@ -60983,7 +60983,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 196,
+          "line": 198,
           "kind": "markup",
           "raw": "is waiting on an admin.",
           "quote": null
@@ -61001,7 +61001,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 198,
+          "line": 200,
           "kind": "markup",
           "raw": "Sent {formatDay(m.requested_at)}",
           "quote": null
@@ -61019,7 +61019,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 209,
+          "line": 212,
           "kind": "markup",
           "raw": "Coming up",
           "quote": null
@@ -61040,14 +61040,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 225,
+          "line": 228,
           "kind": "markup",
           "raw": "Going",
           "quote": null
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 442,
+          "line": 478,
           "kind": "markup",
           "raw": "Going",
           "quote": null
@@ -61065,7 +61065,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 247,
+          "line": 250,
           "kind": "markup",
           "raw": "Create Event",
           "quote": null
@@ -61083,7 +61083,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 255,
+          "line": 258,
           "kind": "markup",
           "raw": "Managing",
           "quote": null
@@ -61108,7 +61108,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 264,
+          "line": 267,
           "kind": "markup",
           "raw": "{pendingCounts[m.node_slug]} pending",
           "quote": null
@@ -61126,7 +61126,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 281,
+          "line": 284,
           "kind": "markup",
           "raw": "Member of",
           "quote": null
@@ -61158,7 +61158,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 290,
+          "line": 293,
           "kind": "markup",
           "raw": "{proposalCounts[m.node_slug].count} to vote on",
           "quote": null
@@ -61176,7 +61176,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 290,
+          "line": 293,
           "kind": "attr:title",
           "raw": "Open proposals here that you have not voted on yet.",
           "quote": "\""
@@ -61194,7 +61194,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 327,
+          "line": 330,
           "kind": "markup",
           "raw": "You haven't joined any patches yet.",
           "quote": null
@@ -61219,7 +61219,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Dashboard.svelte",
-          "line": 328,
+          "line": 331,
           "kind": "markup",
           "raw": "The groups near you are on the quilt.",
           "quote": null
@@ -63316,7 +63316,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 326,
+          "line": 362,
           "kind": "js-string",
           "raw": "Any date",
           "quote": "'"
@@ -63341,7 +63341,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 329,
+          "line": 365,
           "kind": "js-string",
           "raw": "This weekend",
           "quote": "'"
@@ -63366,7 +63366,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 330,
+          "line": 366,
           "kind": "js-string",
           "raw": "This week",
           "quote": "'"
@@ -63391,7 +63391,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 331,
+          "line": 367,
           "kind": "js-string",
           "raw": "Next week",
           "quote": "'"
@@ -63416,7 +63416,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 332,
+          "line": 368,
           "kind": "js-string",
           "raw": "This month",
           "quote": "'"
@@ -63452,7 +63452,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 326,
+          "line": 362,
           "kind": "js-string",
           "raw": "any",
           "quote": "'",
@@ -63471,7 +63471,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 327,
+          "line": 363,
           "kind": "js-string",
           "raw": "today",
           "quote": "'",
@@ -63490,7 +63490,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 327,
+          "line": 363,
           "kind": "js-string",
           "raw": "Today",
           "quote": "'",
@@ -63509,7 +63509,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 328,
+          "line": 364,
           "kind": "js-string",
           "raw": "tomorrow",
           "quote": "'",
@@ -63528,7 +63528,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 328,
+          "line": 364,
           "kind": "js-string",
           "raw": "Tomorrow",
           "quote": "'",
@@ -63547,7 +63547,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 329,
+          "line": 365,
           "kind": "js-string",
           "raw": "weekend",
           "quote": "'",
@@ -63566,7 +63566,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 330,
+          "line": 366,
           "kind": "js-string",
           "raw": "week",
           "quote": "'",
@@ -63585,7 +63585,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 331,
+          "line": 367,
           "kind": "js-string",
           "raw": "nextweek",
           "quote": "'",
@@ -63604,7 +63604,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 332,
+          "line": 368,
           "kind": "js-string",
           "raw": "month",
           "quote": "'",
@@ -63623,14 +63623,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 366,
+          "line": 402,
           "kind": "markup",
           "raw": "Custom date range",
           "quote": null
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 389,
+          "line": 425,
           "kind": "markup",
           "raw": "Custom date range",
           "quote": null
@@ -63648,7 +63648,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 377,
+          "line": 413,
           "kind": "markup",
           "raw": "Apply",
           "quote": null
@@ -63666,7 +63666,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 402,
+          "line": 438,
           "kind": "markup",
           "raw": "Loading events...",
           "quote": null
@@ -63691,7 +63691,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 410,
+          "line": 446,
           "kind": "markup",
           "raw": "No events match your filter{datePreset !== 'any' ? ' for this date range' : ''}.",
           "quote": null
@@ -63709,7 +63709,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 414,
+          "line": 450,
           "kind": "markup",
           "raw": "No upcoming events{datePreset !== 'any' ? ' for this date range' : ''}.",
           "quote": null
@@ -63727,7 +63727,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 468,
+          "line": 504,
           "kind": "markup",
           "raw": "Load more events",
           "quote": null

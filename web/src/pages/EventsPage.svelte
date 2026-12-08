@@ -227,6 +227,9 @@
       if (seq !== loadSeq) return;
       listCursor = cursor;
       hasMore = !!cursor;
+      // Only a filter reads the map, so only a filter pays for the lookups.
+      if (quiltScope === 'my' && filterActive) await addMarkedPatches(events);
+      if (seq !== loadSeq) return;
 
       // My Quilt merges events from remote followed patches, date-sorted,
       // each carrying its source quilt (docs/adr/024). Unreachable quilts
@@ -267,6 +270,39 @@
     } finally {
       if (seq === loadSeq) loading = false;
     }
+  }
+
+  // My Quilt lists events the person said they are going to on patches they
+  // hold no relationship with
+  // (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md), and those
+  // patches are deliberately not in the scope=my tree: going to one night
+  // does not put a patch on your quilt. The tag and search filter resolves
+  // an event through patchMap, so without an entry such an event vanished
+  // the moment a filter was on. Each of those patches is read by its own
+  // address and added to the map; one that cannot be read still gets its
+  // name from the event row, so a search by name finds it.
+  async function addMarkedPatches(events) {
+    const known = untrack(() => patchMap);
+    const missing = new Map();
+    for (const e of events) {
+      if (e._source || !e.node_id || known.has(e.node_id) || missing.has(e.node_id)) continue;
+      missing.set(e.node_id, e);
+    }
+    if (missing.size === 0) return;
+    const found = await Promise.all(
+      [...missing.values()].map(async (e) => {
+        try {
+          const data = await api(`nodes/${e.node_slug}`);
+          const n = data.node || data;
+          return { id: e.node_id, name: n.name, description: n.description, tags: n.tags || [] };
+        } catch {
+          return { id: e.node_id, name: e.node_name, description: '', tags: [] };
+        }
+      })
+    );
+    const map = new Map(untrack(() => patchMap));
+    for (const patch of found) map.set(patch.id, patch);
+    patchMap = map;
   }
 
   async function loadMore() {
