@@ -8349,7 +8349,7 @@
         },
         {
           "file": "internal/handler/patch_names.go",
-          "line": 207,
+          "line": 225,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -8391,7 +8391,7 @@
         },
         {
           "file": "internal/handler/titles.go",
-          "line": 70,
+          "line": 72,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -19032,7 +19032,7 @@
       "occurrences": [
         {
           "file": "internal/handler/patch_names.go",
-          "line": 211,
+          "line": 229,
           "kind": "go-error-body",
           "raw": "an admin can clear a member's name in a patch, not set one",
           "quote": null
@@ -19050,14 +19050,14 @@
       "occurrences": [
         {
           "file": "internal/handler/patch_names.go",
-          "line": 216,
+          "line": 234,
           "kind": "go-error-body",
           "raw": "failed to reset the name",
           "quote": null
         },
         {
           "file": "internal/handler/patch_names.go",
-          "line": 221,
+          "line": 239,
           "kind": "go-error-body",
           "raw": "failed to reset the name",
           "quote": null
@@ -20757,7 +20757,7 @@
         },
         {
           "file": "internal/handler/titles.go",
-          "line": 143,
+          "line": 145,
           "kind": "go-error-body",
           "raw": "seat not found",
           "quote": null
@@ -21891,7 +21891,7 @@
       "occurrences": [
         {
           "file": "internal/handler/titles.go",
-          "line": 81,
+          "line": 83,
           "kind": "go-error-body",
           "raw": "only a member of the patch can be given a title",
           "quote": null
@@ -21909,14 +21909,14 @@
       "occurrences": [
         {
           "file": "internal/handler/titles.go",
-          "line": 85,
+          "line": 87,
           "kind": "go-error-body",
           "raw": "failed to save the title",
           "quote": null
         },
         {
           "file": "internal/handler/titles.go",
-          "line": 139,
+          "line": 141,
           "kind": "go-error-body",
           "raw": "failed to save the title",
           "quote": null
@@ -21934,7 +21934,7 @@
       "occurrences": [
         {
           "file": "internal/handler/titles.go",
-          "line": 129,
+          "line": 131,
           "kind": "go-error-body",
           "raw": "body must include title",
           "quote": null
@@ -22427,6 +22427,24 @@
       ]
     },
     {
+      "id": "ac8b2220d5c7",
+      "text": "that is the patch's own name, so a member cannot go by it",
+      "words": 13,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/users.go",
+          "line": 191,
+          "kind": "go-error-body",
+          "raw": "that is the patch's own name, so a member cannot go by it",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "db48eefe166b",
       "text": "someone else in this patch already goes by that name",
       "words": 10,
@@ -22437,7 +22455,7 @@
       "occurrences": [
         {
           "file": "internal/handler/users.go",
-          "line": 190,
+          "line": 194,
           "kind": "go-error-body",
           "raw": "someone else in this patch already goes by that name",
           "quote": null
@@ -22455,7 +22473,7 @@
       "occurrences": [
         {
           "file": "internal/handler/users.go",
-          "line": 200,
+          "line": 204,
           "kind": "go-error-body",
           "raw": "failed to update visibility",
           "quote": null
@@ -22473,7 +22491,7 @@
       "occurrences": [
         {
           "file": "internal/handler/users.go",
-          "line": 207,
+          "line": 211,
           "kind": "go-error-body",
           "raw": "failed to update the name",
           "quote": null
@@ -22491,7 +22509,7 @@
       "occurrences": [
         {
           "file": "internal/handler/users.go",
-          "line": 218,
+          "line": 222,
           "kind": "go-error-body",
           "raw": "failed to remove the title",
           "quote": null
@@ -22509,7 +22527,7 @@
       "occurrences": [
         {
           "file": "internal/handler/users.go",
-          "line": 226,
+          "line": 230,
           "kind": "go-error-body",
           "raw": "failed to read the membership",
           "quote": null

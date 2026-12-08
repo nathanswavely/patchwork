@@ -100,6 +100,17 @@ func foldShownText(s string) string {
 	return norm.NFKC.String(cases.Fold().String(cleaned))
 }
 
+// shownTextKey is what two shown texts are held to be the same by:
+// foldShownText with the spaces taken out. Cleaning drops an invisible
+// character where it stands, so "Super", a zero-width space, "Organizer" is
+// stored as "SuperOrganizer", which is "Super Organizer" with the gap closed
+// up; and "Ad min" is the role word with one opened. Neither is a different
+// name to a reader. Only the comparison ignores spacing: what is stored
+// keeps the spaces its owner typed.
+func shownTextKey(s string) string {
+	return strings.ReplaceAll(foldShownText(s), " ", "")
+}
+
 // reservedPersonWords are what a patch name may never be: the two labels the
 // product shows in place of a person, and the role words, which beside a
 // name read as a statement of who runs the patch.
@@ -115,25 +126,32 @@ func normalizePatchName(raw string) (string, error) {
 	if utf8.RuneCountInString(name) > maxPatchNameLen {
 		return "", errPatchNameTooLong
 	}
-	key := foldShownText(name)
+	key := shownTextKey(name)
 	for _, w := range reservedPersonWords {
-		if key == foldShownText(w) {
+		if key == shownTextKey(w) {
 			return "", errPatchNameReserved
 		}
 	}
 	return name, nil
 }
 
-// patchNameTaken reports whether a name is already how somebody else in the
-// patch is known (their patch name, their account's display name or their
-// username) or is the patch's own name (decision 8). Compared by
-// foldShownText, in Go. Asked when a name is set and never afterwards; the
+// The two ways a name can already be spoken for in a patch.
+const (
+	patchNameIsThePatchs = "patch"
+	patchNameIsSomeones  = "person"
+)
+
+// patchNameTaken reports whether a name is the patch's own name or is
+// already how somebody else in the patch is known (their patch name, their
+// account's display name or their username), and which (decision 8). Empty
+// means free. Compared by shownTextKey, in Go, so neither case nor spacing
+// makes a second name. Asked when a name is set and never afterwards; the
 // username beside the name is the standing answer.
-func patchNameTaken(db *database.DB, nodeID, userID, name string) bool {
-	key := foldShownText(name)
+func patchNameTaken(db *database.DB, nodeID, userID, name string) string {
+	key := shownTextKey(name)
 	var patch string
-	if err := db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&patch); err == nil && foldShownText(patch) == key {
-		return true
+	if err := db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&patch); err == nil && shownTextKey(patch) == key {
+		return patchNameIsThePatchs
 	}
 	rows, err := db.Query(`SELECT COALESCE(m.patch_name,''), COALESCE(u.display_name,''), u.username
 		FROM memberships m JOIN users u ON u.id = m.user_id
@@ -144,7 +162,7 @@ func patchNameTaken(db *database.DB, nodeID, userID, name string) bool {
 		// The check is a courtesy at write time (decision 8), so a read that
 		// fails does not refuse the name; the username beside it still answers.
 		log.Printf("patch name: checking whether %q is taken in %s: %v", name, nodeID, err)
-		return false
+		return ""
 	}
 	defer func() { _ = rows.Close() }()
 	for rows.Next() {
@@ -153,12 +171,12 @@ func patchNameTaken(db *database.DB, nodeID, userID, name string) bool {
 			continue
 		}
 		for _, k := range known {
-			if k != "" && foldShownText(k) == key {
-				return true
+			if k != "" && shownTextKey(k) == key {
+				return patchNameIsSomeones
 			}
 		}
 	}
-	return false
+	return ""
 }
 
 // nameInPatch is the name one person goes by in one patch, for a sentence

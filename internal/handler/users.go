@@ -186,7 +186,11 @@ func UpdateMyMembership(db *database.DB) http.HandlerFunc {
 					http.Error(w, `{"error":"only a member of a patch goes by a name in it"}`, http.StatusConflict)
 					return
 				}
-				if patchNameTaken(db, nodeID, user.ID, name) {
+				switch patchNameTaken(db, nodeID, user.ID, name) {
+				case patchNameIsThePatchs:
+					http.Error(w, `{"error":"that is the patch's own name, so a member cannot go by it"}`, http.StatusConflict)
+					return
+				case patchNameIsSomeones:
 					http.Error(w, `{"error":"someone else in this patch already goes by that name"}`, http.StatusConflict)
 					return
 				}

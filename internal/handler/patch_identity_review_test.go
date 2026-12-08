@@ -2,6 +2,7 @@ package handler_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/patchwork-toolkit/patchwork/internal/handler"
@@ -70,6 +71,105 @@ func TestPatchName_ALookalikeIsTheSameName(t *testing.T) {
 	scanOne(t, db, &stored, "SELECT COALESCE(patch_name,'') FROM memberships WHERE id = ?", mem)
 	if stored != "" {
 		t.Errorf("an invisible name was stored as %q", stored)
+	}
+}
+
+// Spacing does not make a second name. An invisible character is dropped
+// where it stands, so one put in place of the space closes the gap: the name
+// stored would be the other member's with the space taken out. Both
+// directions are refused, against a patch name, an account name, a username
+// and the patch's own name.
+func TestPatchName_SpacingDoesNotMakeASecondName(t *testing.T) {
+	db := setupTestDB(t)
+	owner, _ := createTestUser(t, db, "superorganizer", "member")
+	other, _ := createTestUser(t, db, "spother", "member")
+	sam, samTok := createTestUser(t, db, "spsam", "member")
+	node := createTestNode(t, db, owner.ID, "Orange Street Players", "sp-node", "open")
+	createTestMembership(t, db, owner.ID, node, "admin", "active")
+	createTestMembership(t, db, other.ID, node, "member", "active")
+	mem := createTestMembership(t, db, sam.ID, node, "member", "active")
+	mustExec(t, db, "UPDATE users SET display_name = 'Super Organizer' WHERE id = ?", owner.ID)
+	mustExec(t, db, "UPDATE users SET display_name = 'MaryAnn' WHERE id = ?", other.ID)
+	mustExec(t, db, "UPDATE memberships SET patch_name = 'The Chair' WHERE user_id = ? AND node_id = ?", owner.ID, node)
+	mustExec(t, db, "UPDATE memberships SET patch_name = 'Boxoffice' WHERE user_id = ? AND node_id = ?", other.ID, node)
+
+	try := func(name string) (int, string) {
+		r := authedRequest("PATCH", "/api/v1/users/me/memberships/"+node, map[string]string{"patch_name": name}, samTok)
+		w := serveMux(t, db, "PATCH", "/api/v1/users/me/memberships/{nodeId}", handler.UpdateMyMembership(db), r)
+		return w.Code, w.Body.String()
+	}
+	const someones = "someone else in this patch already goes by that name"
+	const thePatchs = "that is the patch's own name"
+	for _, c := range []struct {
+		why, name string
+		want      int
+		says      string
+	}{
+		{"an account name, a zero-width space for its space", "Super\u200bOrganizer", http.StatusConflict, someones},
+		{"an account name with the space taken out", "SuperOrganizer", http.StatusConflict, someones},
+		{"an account name, closed up and in capitals", "SUPERORGANIZER", http.StatusConflict, someones},
+		{"an account name with a space put in", "Mary Ann", http.StatusConflict, someones},
+		{"an account name with a space at every letter", "M a r y A n n", http.StatusConflict, someones},
+		{"a patch name with the space taken out", "TheChair", http.StatusConflict, someones},
+		{"a patch name with a space put in", "Box Office", http.StatusConflict, someones},
+		{"a username with a space put in", "Super Organizer", http.StatusConflict, someones},
+		{"a username with a space put in elsewhere", "sp other", http.StatusConflict, someones},
+		{"the patch's own name", "Orange Street Players", http.StatusConflict, thePatchs},
+		{"the patch's own name closed up", "OrangeStreetPlayers", http.StatusConflict, thePatchs},
+		{"the patch's own name, a zero-width space for a space", "Orange\u200bStreet Players", http.StatusConflict, thePatchs},
+		{"a role word with a space put in", "Ad min", http.StatusBadRequest, "Patchwork uses itself"},
+		{"the tombstone label closed up", "DeletedAccount", http.StatusBadRequest, "Patchwork uses itself"},
+		{"a name that only shares a word", "Super", http.StatusOK, ""},
+		{"a name of their own, with its spaces", "Mary Anne  Rivers", http.StatusOK, ""},
+	} {
+		got, body := try(c.name)
+		if got != c.want {
+			t.Errorf("%s (%q): got %d, want %d", c.why, c.name, got, c.want)
+			continue
+		}
+		if c.says != "" && !strings.Contains(body, c.says) {
+			t.Errorf("%s (%q): answered %s, want it to say %q", c.why, c.name, body, c.says)
+		}
+		if c.says == thePatchs && strings.Contains(body, "someone else") {
+			t.Errorf("%s (%q): blamed a member for the patch's own name: %s", c.why, c.name, body)
+		}
+	}
+	// Only the comparison ignores spacing: what is stored keeps its spaces.
+	var stored string
+	scanOne(t, db, &stored, "SELECT COALESCE(patch_name,'') FROM memberships WHERE id = ?", mem)
+	if stored != "Mary Anne Rivers" {
+		t.Errorf("stored %q, want the name with its spaces kept", stored)
+	}
+}
+
+// The role words are refused as a title whatever their spacing.
+func TestTitle_SpacingDoesNotHideARoleWord(t *testing.T) {
+	db := setupTestDB(t)
+	owner, ownerTok := createTestUser(t, db, "tsowner", "member")
+	sam, _ := createTestUser(t, db, "tssam", "member")
+	node := createTestNode(t, db, owner.ID, "Title Spacing", "ts-node", "open")
+	createTestMembership(t, db, owner.ID, node, "admin", "active")
+	mem := createTestMembership(t, db, sam.ID, node, "member", "active")
+
+	for _, c := range []struct {
+		why, title string
+		want       int
+	}{
+		{"a space put in", "Ad min", http.StatusBadRequest},
+		{"a space at every letter", "A D M I N", http.StatusBadRequest},
+		{"another role word, opened up", "Mem ber", http.StatusBadRequest},
+		{"a no-break space put in", "Follow\u00a0er", http.StatusBadRequest},
+		{"a title that holds a role word among others", "Admin Liaison", http.StatusOK},
+		{"an honest title of two words", "Box Office", http.StatusOK},
+	} {
+		if got := patchTitle(t, db, "ts-node", sam.ID, ownerTok, c.title); got != c.want {
+			t.Errorf("%s (%q): got %d, want %d", c.why, c.title, got, c.want)
+		}
+	}
+	var stored string
+	scanOne(t, db, &stored, "SELECT COALESCE(title_label,'') FROM memberships WHERE id = ?", mem)
+	if stored != "Box Office" {
+		t.Errorf("stored %q, want the title with its space kept", stored)
 	}
 }
 

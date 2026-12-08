@@ -54,7 +54,9 @@ func normalizeTitle(raw string) (string, error) {
 	if utf8.RuneCountInString(label) > maxTitleLen {
 		return "", errors.New("a title is at most 40 characters")
 	}
-	switch foldShownText(label) {
+	// Compared with spacing ignored (shownTextKey): "Ad min" reads as the
+	// role word too.
+	switch shownTextKey(label) {
 	case "admin", "member", "follower":
 		return "", errors.New("a title cannot be the name of a role: it would read as one, and a title grants nothing")
 	}

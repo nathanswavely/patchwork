@@ -138,13 +138,21 @@ name lived on.
   The cost is that a zero-width non-joiner a Persian name legitimately
   carries, and the joiner inside a compound emoji, are dropped too;
 - at write time a patch name is refused when, compared after that
-  cleaning and with case folded over the whole of Unicode (in Go:
-  SQLite's `NOCASE` folds ASCII only), it equals the patch name, account
-  display name or username of another member or admin of that patch, or
-  the patch's own name (409), or one of the words the product itself
-  uses: "Deleted account", "Hidden member", "admin", "member",
-  "follower" (400). This is checked when the name is set and not
-  afterwards: somebody may later change their account name to match, and
+  cleaning, with case folded over the whole of Unicode (in Go:
+  SQLite's `NOCASE` folds ASCII only) and with every space taken out, it
+  equals the patch name, account display name or username of another
+  member or admin of that patch (409), or the patch's own name (409,
+  with a message of its own that says so), or one of the words the
+  product itself uses: "Deleted account", "Hidden member", "admin",
+  "member", "follower" (400). The comparison ignores spacing because
+  cleaning drops an invisible character where it stands: a zero-width
+  space put where the space was leaves "SuperOrganizer", which is "Super
+  Organizer" to anybody reading a list. It runs both ways, so "Mary Ann"
+  is refused beside a "MaryAnn". Only the comparison does this; the name
+  stored keeps the spaces its owner typed. A title's check against the
+  three role words ignores spacing the same way. Punctuation is not
+  folded: "Super-Organizer" is a different name. This is checked when
+  the name is set and not afterwards: somebody may later change their account name to match, and
   the username beside the name is what answers that;
 - **what is not caught:** a lookalike from another script, such as a
   Cyrillic "а" standing in for a Latin "a". Catching it needs the Unicode
