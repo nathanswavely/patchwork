@@ -62,6 +62,19 @@ export function getTrustedPatches() {
 }
 
 /**
+ * The active patches whose own admins let this person post events without
+ * review (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md)
+ * — `{ id, slug, name }`. Kept apart from getTrustedPatches() on purpose:
+ * that list is the unclaimed patches a person may speak for (feeds, the link
+ * handshake), and this grant opens posting their own public events and
+ * nothing else. A caller that read the two as one would offer the wider
+ * reach on the narrower grant.
+ */
+export function getPatchTrustedOn() {
+  return user?.patch_trusted_on || [];
+}
+
+/**
  * Called after auth succeeds. Fetches user profile.
  */
 export async function login() {

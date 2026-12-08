@@ -83,6 +83,10 @@
           creatorRole === 'member'
           || event.status === 'pending_review'
           || event.node_status === 'unclaimed'
+          // A trusted contributor the patch's own admins named edits what
+          // they posted, while it is public
+          // (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md).
+          || (event.viewer_trusted === true && event.visibility === 'public')
         )
       )
     )
@@ -104,8 +108,18 @@
     const mine = event.created_by === getUser().id;
     if (event.node_status === 'unclaimed') return isAdmin() || (mine && event.viewer_trusted);
     const role = getMembershipRoles().get(event.node_slug);
-    return role === 'admin' || (mine && role === 'member');
+    return role === 'admin' || (mine && (role === 'member' || (event.viewer_trusted === true && event.visibility === 'public')));
   });
+
+  // The suggester who lands here from "Your event was approved" has just
+  // paid the review cost, which is the moment to say there is a way out of
+  // it (decision 11 of the same record). Shown to the person who made the
+  // event while they are still somebody whose events are reviewed.
+  let showSkipReview = $derived(
+    !!event && !!getUser() && event.created_by === getUser().id && !imported
+      && !isAdmin() && event.viewer_trusted !== true
+      && creatorRole !== 'member' && creatorRole !== 'admin'
+  );
 
   async function endSeries() {
     try {
@@ -198,6 +212,12 @@
           and the reviewers can see it for now.
         </span>
       </div>
+    {/if}
+    {#if showSkipReview}
+      <p class="skip-review lt-muted">
+        Add events here often?
+        <a href="/patches/{event.node_slug}/contribute" onclick={(e) => { e.preventDefault(); navigate(`/patches/${event.node_slug}/contribute`); }}>Skip the review.</a>
+      </p>
     {/if}
 
     <div class="lt-item detail-header">
@@ -349,6 +369,11 @@
 </div>
 
 <style>
+  .skip-review {
+    margin: 0 0 0.75rem;
+    font-size: 0.88rem;
+  }
+
   .event-detail {
     max-width: var(--pw-measure);
     margin: 0 auto;
