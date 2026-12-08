@@ -13,10 +13,10 @@ func TestNoticeAndReplyReactionsAreTheRooms(t *testing.T) {
 	notice := rm.post(t, rm.memberTok, map[string]interface{}{"title": "PA is broken", "replies_open": true})["id"].(string)
 	reply := decodeJSON(t, rm.reply(t, rm.otherTok, notice, "I have one"))["id"].(string)
 	// Reactions stay open when replies are off.
-	rm.db.Exec("UPDATE notices SET replies_open = 0 WHERE id = ?", notice)
-	rm.db.Exec("INSERT INTO blocked_people (blocker_id, blocked_id) VALUES (?, ?)", rm.memberID, rm.otherID)
+	mustExec(t, rm.db, "UPDATE notices SET replies_open = 0 WHERE id = ?", notice)
+	mustExec(t, rm.db, "INSERT INTO blocked_people (blocker_id, blocked_id) VALUES (?, ?)", rm.memberID, rm.otherID)
 	var bells int
-	rm.db.QueryRow("SELECT COUNT(*) FROM notifications").Scan(&bells)
+	bells = countRows(rm.db, "SELECT COUNT(*) FROM notifications")
 
 	for _, c := range []struct {
 		kind, id    string
@@ -61,7 +61,7 @@ func TestNoticeAndReplyReactionsAreTheRooms(t *testing.T) {
 	}
 
 	var after int
-	rm.db.QueryRow("SELECT COUNT(*) FROM notifications").Scan(&after)
+	after = countRows(rm.db, "SELECT COUNT(*) FROM notifications")
 	if after != bells {
 		t.Fatalf("a reaction rang a bell: %d then %d", bells, after)
 	}
@@ -70,7 +70,7 @@ func TestNoticeAndReplyReactionsAreTheRooms(t *testing.T) {
 		t.Fatal(err)
 	}
 	var left int
-	rm.db.QueryRow("SELECT (SELECT COUNT(*) FROM notice_reactions) + (SELECT COUNT(*) FROM notice_reply_reactions)").Scan(&left)
+	left = countRows(rm.db, "SELECT (SELECT COUNT(*) FROM notice_reactions) + (SELECT COUNT(*) FROM notice_reply_reactions)")
 	if left != 0 {
 		t.Fatalf("%d reactions outlived the notice", left)
 	}

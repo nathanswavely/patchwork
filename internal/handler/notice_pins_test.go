@@ -87,9 +87,9 @@ func TestPinnedNoticesLeadTheBoardAndPagingStaysWhole(t *testing.T) {
 		t.Fatalf("unpin: %d", code)
 	}
 	var pins, unpins, bells int
-	rm.db.QueryRow("SELECT COUNT(*) FROM audit_log WHERE action = 'notice.pin'").Scan(&pins)
-	rm.db.QueryRow("SELECT COUNT(*) FROM audit_log WHERE action = 'notice.unpin'").Scan(&unpins)
-	rm.db.QueryRow("SELECT COUNT(*) FROM notifications").Scan(&bells)
+	pins = countRows(rm.db, "SELECT COUNT(*) FROM audit_log WHERE action = 'notice.pin'")
+	unpins = countRows(rm.db, "SELECT COUNT(*) FROM audit_log WHERE action = 'notice.unpin'")
+	bells = countRows(rm.db, "SELECT COUNT(*) FROM notifications")
 	if pins != 3 || unpins != 1 || bells != 0 {
 		t.Fatalf("pins=%d unpins=%d notifications=%d", pins, unpins, bells)
 	}
