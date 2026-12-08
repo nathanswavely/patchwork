@@ -285,6 +285,9 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// clock on the seat). An admin may bring a chair's date forward; pushing a
 	// held one back would hand out a term nobody voted for, and is refused.
 	t.handleFunc("PATCH /api/v1/nodes/{slug}/seats/{id}", middleware.AuthRequired(d.db, handler.SetSeatTerm(d.db)))
+	// A seat's title: a label on the chair that grants nothing (GitHub
+	// issue 551). Behind the same room as the seat's other furniture.
+	t.handleFunc("PUT /api/v1/nodes/{slug}/seats/{id}/title", middleware.AuthRequired(d.db, handler.SetSeatTitle(d.db)))
 	t.handleFunc("PUT /api/v1/proposals/{id}/ballot", middleware.AuthRequired(d.db, handler.CastElectionBallot(d.db)))
 	// Attestations (docs/adr/052, docs/adr/053) — decisions a community made
 	// somewhere Patchwork was not. Public to read: the whole value is that the

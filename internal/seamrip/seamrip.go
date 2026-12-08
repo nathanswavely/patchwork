@@ -240,7 +240,7 @@ func Tables() []Table {
 			File: "memberships.json",
 			Name: "memberships",
 			Query: `SELECT id, user_id, node_id, role, status, visible, share_contact, joined_at, role_since,
-				invited_by, requested_at, invited_at, banned_until, patch_name
+				invited_by, requested_at, invited_at, banned_until, patch_name, title_label
 				FROM memberships`,
 			// `visible` is the member's own switch (docs/adr/006), and it
 			// defaults to 1. Leaving it behind meant a fork re-exposed every
@@ -290,7 +290,11 @@ func Tables() []Table {
 				// somewhere else, and its people should arrive called what
 				// they were called. NULL on older archives, which reads as
 				// the account's name.
-				def("patch_name", nil)),
+				def("patch_name", nil),
+				// A title the patch's admins gave this member (GitHub issue
+				// 551). A label and nothing more, and it travels with the
+				// membership it labels. NULL on older archives.
+				def("title_label", nil)),
 		},
 		{
 			// The contact card in the shape docs/adr/083 gives it: an ordered
@@ -588,10 +592,13 @@ func Tables() []Table {
 			// from the term ends alone.
 			File: "seats.json",
 			Name: "seats",
-			Query: `SELECT id, node_id, holder_id, term_ends_at, contested_in, created_at
+			// title_label is the chair's label and belongs to the seat
+			// (GitHub issue 551), so it travels with it. NULL on older
+			// archives.
+			Query: `SELECT id, node_id, holder_id, term_ends_at, contested_in, created_at, title_label
 				FROM seats`,
 			Columns: cols(id("id"), id("node_id"), id("holder_id"),
-				c("term_ends_at"), id("contested_in"), c("created_at")),
+				c("term_ends_at"), id("contested_in"), c("created_at"), def("title_label", nil)),
 		},
 		{
 			// A community's record of what it decided elsewhere travels with

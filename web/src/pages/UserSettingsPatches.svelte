@@ -247,6 +247,18 @@
   // (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
   // Presentation only: it still links to your profile, and the editor says so
   // in its own words so nobody takes it for a second identity.
+  // A title is given by a patch's admins and is the holder's to remove
+  // (GitHub issue 551). Nothing here can set one.
+  async function removeTitle(m) {
+    try {
+      await api(`users/me/memberships/${m.node_id}`, { method: 'PATCH', body: { title: '' } });
+      m.title = '';
+      showToast('Title removed', 'info');
+    } catch (e) {
+      showToast(e.message || 'Failed to remove the title', 'error');
+    }
+  }
+
   let namingFor = $state(null);
   let namingValue = $state('');
   let namingBusy = $state(false);
@@ -278,6 +290,13 @@
     }
   }
 </script>
+
+{#snippet titleMark(m)}
+  {#if m.title}
+    <span class="lt-pill own-title" title="A title this patch's admins gave you. It is a label and carries no powers.">{m.title}</span>
+    <ConfirmAction label="Remove title" confirmLabel="Remove title" variant="default" onConfirm={() => removeTitle(m)} />
+  {/if}
+{/snippet}
 
 {#snippet nameToggle(m)}
   <button
@@ -484,6 +503,7 @@
                   {m.node_name || m.node_slug}
                 </a>
                 <span class="lt-pill">admin</span>
+                {@render titleMark(m)}
                 <span class="lt-muted joined-date">{formatDate(m.joined_at)}</span>
               </div>
               <div class="lt-item-actions patch-actions">
@@ -510,6 +530,7 @@
                   {m.node_name || m.node_slug}
                 </a>
                 <span class="lt-pill">member</span>
+                {@render titleMark(m)}
                 <span class="lt-muted joined-date">{formatDate(m.joined_at)}</span>
               </div>
               <div class="lt-item-actions patch-actions">
@@ -756,6 +777,11 @@
   }
 
   .name-here-input {
+    width: 100%;
     max-width: 22rem;
+  }
+
+  .own-title {
+    font-style: italic;
   }
 </style>

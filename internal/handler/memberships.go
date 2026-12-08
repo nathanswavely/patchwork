@@ -749,7 +749,7 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 		// a client can tell the two apart without a second read
 		// (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
 		cols := "m.id, m.user_id, m.node_id, m.role, m.status, m.joined_at, u.username, " +
-			patchNameExpr("u", "m.node_id") + ", u.avatar_url, COALESCE(m.patch_name,'')"
+			patchNameExpr("u", "m.node_id") + ", u.avatar_url, COALESCE(m.patch_name,''), COALESCE(m.title_label,'')"
 		if includeMessage {
 			cols += ", m.join_message"
 		}
@@ -826,6 +826,10 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			// when they go by their account's. DisplayName already carries
 			// whichever applies.
 			PatchName string `json:"patch_name"`
+			// Title is a label this patch's admins gave the member
+			// ("Treasurer"). Display only: it grants nothing and nothing
+			// reads it to decide anything (titles.go).
+			Title string `json:"title"`
 			// JoinMessage is the join sheet's intro note. Present only on the
 			// admin-only pending listing (docs/adr/040).
 			JoinMessage string `json:"join_message,omitempty"`
@@ -842,7 +846,7 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 		var members []memberResponse
 		for rows.Next() {
 			var m memberResponse
-			dest := []interface{}{&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.JoinedAt, &m.Username, &m.DisplayName, &m.AvatarURL, &m.PatchName}
+			dest := []interface{}{&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.JoinedAt, &m.Username, &m.DisplayName, &m.AvatarURL, &m.PatchName, &m.Title}
 			var jm sql.NullString
 			if includeMessage {
 				dest = append(dest, &jm)
@@ -978,7 +982,7 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 		// patch can read (docs/adr/083). It answers the question this page
 		// exists for — what does each patch know about me — without a request
 		// per row.
-		query := `SELECT m.id, m.user_id, m.node_id, m.role, m.status, m.visible, m.share_contact, m.joined_at, COALESCE(m.patch_name,''),
+		query := `SELECT m.id, m.user_id, m.node_id, m.role, m.status, m.visible, m.share_contact, m.joined_at, COALESCE(m.patch_name,''), COALESCE(m.title_label,''),
 			` + openRequest("m") + `, m.requested_at,
 			n.name, n.slug, n.description, n.visibility, n.membership_policy, n.status,
 			(SELECT COUNT(*) FROM contact_item_shares s
@@ -1082,6 +1086,9 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 			// PatchName is the name the caller goes by in this patch, empty
 			// when it is their account's.
 			PatchName string `json:"patch_name"`
+			// Title is the label this patch's admins gave the caller, which
+			// the caller may remove (titles.go).
+			Title string `json:"title"`
 			NodeName         string `json:"node_name"`
 			NodeSlug         string `json:"node_slug"`
 			NodeDescription  string `json:"node_description"`
@@ -1100,7 +1107,7 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 		for rows.Next() {
 			var m membershipResponse
 			var requestedAt sql.NullString
-			if err := rows.Scan(&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.Visible, &m.ShareContact, &m.JoinedAt, &m.PatchName,
+			if err := rows.Scan(&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.Visible, &m.ShareContact, &m.JoinedAt, &m.PatchName, &m.Title,
 				&m.Requested, &requestedAt, &m.NodeName, &m.NodeSlug, &m.NodeDescription, &m.NodeVisibility, &m.MembershipPolicy,
 				&m.NodeStatus, &m.ContactItemsShared); err != nil {
 				continue
@@ -1183,6 +1190,8 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 			// an admin resets a name and never gives one
 			// (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
 			PatchName *string `json:"patch_name"`
+			// A display-only label ("Treasurer"); "" clears it (titles.go).
+			Title *string `json:"title"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
@@ -1192,9 +1201,13 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 		// How a member is shown, apart from whether they belong. Its own
 		// request: mixed with a role or status change it would be two acts
 		// under one audit line.
-		if req.PatchName != nil {
-			if req.Role != nil || req.Status != nil {
+		if req.PatchName != nil || req.Title != nil {
+			if req.Role != nil || req.Status != nil || (req.PatchName != nil && req.Title != nil) {
 				http.Error(w, `{"error":"change how a member is shown in a request of its own"}`, http.StatusBadRequest)
+				return
+			}
+			if req.Title != nil {
+				setMemberTitle(db, w, r, user, nodeID, targetUserID, memID, currentRole, currentStatus, *req.Title)
 				return
 			}
 			resetMemberPatchName(db, w, r, user, nodeID, targetUserID, memID, *req.PatchName)

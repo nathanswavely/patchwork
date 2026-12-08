@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
@@ -17,6 +18,10 @@ type profileMembership struct {
 	NodeName string `json:"node_name"`
 	Role     string `json:"role"`
 	JoinedAt string `json:"joined_at"`
+	// Title is a label the patch's admins gave this member (titles.go). It
+	// rides on a membership this list already decided to show, so a hidden
+	// membership shows no title.
+	Title string `json:"title,omitempty"`
 }
 
 // GetUserProfile handles GET /api/v1/users/{username} — the public profile.
@@ -67,7 +72,7 @@ func GetUserProfile(db *database.DB) http.HandlerFunc {
 		links = readableNodeLinks(links)
 
 		rows, err := db.Query(
-			`SELECT m.node_id, n.slug, n.name, m.role, m.joined_at
+			`SELECT m.node_id, n.slug, n.name, m.role, m.joined_at, COALESCE(m.title_label,'')
 			 FROM memberships m JOIN nodes n ON m.node_id = n.id
 			 WHERE m.user_id = ? AND m.status = 'active' AND m.visible = 1
 			   AND m.role IN ('member', 'admin')
@@ -84,7 +89,7 @@ func GetUserProfile(db *database.DB) http.HandlerFunc {
 		memberships := []profileMembership{}
 		for rows.Next() {
 			var m profileMembership
-			if err := rows.Scan(&m.NodeID, &m.NodeSlug, &m.NodeName, &m.Role, &m.JoinedAt); err != nil {
+			if err := rows.Scan(&m.NodeID, &m.NodeSlug, &m.NodeName, &m.Role, &m.JoinedAt, &m.Title); err != nil {
 				continue
 			}
 			memberships = append(memberships, m)
@@ -127,7 +132,9 @@ func GetUserProfile(db *database.DB) http.HandlerFunc {
 // — what a member owns on their own membership, never patch admins:
 // `visible`, the one membership-visibility switch (docs/adr/006), and
 // `patch_name`, the name they go by in that patch
-// (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+// (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md). A
+// `title` may be sent only as "": the holder removes a label an admin gave
+// them and never writes one (titles.go).
 // Either or both may be sent; a field left out is left alone. Contact sharing
 // moved off this endpoint with docs/adr/083: it is per item and per patch
 // now, at PUT /api/v1/nodes/{slug}/contact-shares.
@@ -139,9 +146,14 @@ func UpdateMyMembership(db *database.DB) http.HandlerFunc {
 		var req struct {
 			Visible   *bool   `json:"visible"`
 			PatchName *string `json:"patch_name"`
+			Title     *string `json:"title"`
 		}
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || (req.Visible == nil && req.PatchName == nil) {
-			http.Error(w, `{"error":"body must include visible: true|false or patch_name"}`, http.StatusBadRequest)
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || (req.Visible == nil && req.PatchName == nil && req.Title == nil) {
+			http.Error(w, `{"error":"body must include visible: true|false, patch_name or title"}`, http.StatusBadRequest)
+			return
+		}
+		if req.Title != nil && strings.TrimSpace(*req.Title) != "" {
+			http.Error(w, `{"error":"a title is given by a patch's admins: you can remove yours, not set it"}`, http.StatusForbidden)
 			return
 		}
 
@@ -201,11 +213,22 @@ func UpdateMyMembership(db *database.DB) http.HandlerFunc {
 			auth.LogAuditEvent(db, user.ID, "membership.patch_name", "membership", memID, "{}", clientIP(r))
 		}
 
+		if req.Title != nil {
+			if _, err := db.Exec("UPDATE memberships SET title_label = NULL WHERE id = ?", memID); err != nil {
+				http.Error(w, `{"error":"failed to remove the title"}`, http.StatusInternalServerError)
+				return
+			}
+			auth.LogAuditEvent(db, user.ID, "membership.title_removed", "membership", memID, "{}", clientIP(r))
+		}
+		var title string
+		db.QueryRow("SELECT COALESCE(title_label,'') FROM memberships WHERE id = ?", memID).Scan(&title)
+
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]interface{}{
 			"node_id":    nodeID,
 			"visible":    visible,
 			"patch_name": patchName,
+			"title":      title,
 		})
 	}
 }

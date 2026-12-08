@@ -96,6 +96,10 @@ type seatView struct {
 	// turns on it, and a client that inferred vacancy from a missing name
 	// would report a seated council as empty.
 	HolderWithheld bool `json:"holder_withheld,omitempty"`
+	// Title is the chair's label ("Treasurer"). It belongs to the seat, so a
+	// vacant chair and a withheld holder both keep it. Display only
+	// (titles.go).
+	Title string `json:"title,omitempty"`
 }
 
 // withholdSeatHolders takes the names out of a council's chairs for a viewer
@@ -153,7 +157,7 @@ func seatsOf(db *database.DB, nodeID string, gc model.GovernanceConfig) []seatVi
 	rows, err := db.Query(`
 		SELECT s.id, COALESCE(s.holder_id,''), COALESCE(`+usernameExpr("u")+`,''),
 		       COALESCE(`+patchNameExpr("u", "s.node_id")+`,''), COALESCE(s.term_ends_at,''),
-		       COALESCE(s.contested_in,'')
+		       COALESCE(s.contested_in,''), COALESCE(s.title_label,'')
 		FROM seats s LEFT JOIN users u ON u.id = s.holder_id
 		WHERE s.node_id = ? ORDER BY s.created_at ASC`, nodeID)
 	if err != nil {
@@ -163,7 +167,7 @@ func seatsOf(db *database.DB, nodeID string, gc model.GovernanceConfig) []seatVi
 	for rows.Next() {
 		var s seatView
 		var in string
-		if rows.Scan(&s.ID, &s.HolderID, &s.Username, &s.DisplayName, &s.TermEndsAt, &in) != nil {
+		if rows.Scan(&s.ID, &s.HolderID, &s.Username, &s.DisplayName, &s.TermEndsAt, &in, &s.Title) != nil {
 			continue
 		}
 		out = append(out, s)

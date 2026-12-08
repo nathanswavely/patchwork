@@ -253,6 +253,7 @@
   let termDraft = $state('');
 
   function editTerm(seat) {
+    titlingSeat = '';
     editingSeat = seat.id;
     termDraft = seat.term_ends_at || '';
     seatError = '';
@@ -268,6 +269,33 @@
       await loadOverview();
     } catch (e) {
       seatError = e.message || 'Could not set the term end';
+    } finally {
+      seatBusy = false;
+    }
+  }
+
+  // A seat's title: a label on the chair ("Treasurer") that stays with it
+  // when the holder changes and grants nothing (GitHub issue 551). Saving an
+  // empty one removes it.
+  let titlingSeat = $state('');
+  let seatTitleDraft = $state('');
+
+  function editSeatTitle(seat) {
+    titlingSeat = seat.id;
+    editingSeat = '';
+    seatTitleDraft = seat.title || '';
+    seatError = '';
+  }
+
+  async function saveSeatTitle(seatId) {
+    seatBusy = true;
+    seatError = '';
+    try {
+      await api(`nodes/${slug}/seats/${seatId}/title`, { method: 'PUT', body: { title: seatTitleDraft } });
+      titlingSeat = '';
+      await loadOverview();
+    } catch (e) {
+      seatError = e.message || 'Could not save the title';
     } finally {
       seatBusy = false;
     }
@@ -645,6 +673,11 @@
                          viewer is not shown is held, and rendering it from
                          an absent name would put it in the Vacant column
                          and report a seated council as empty. -->
+                    <!-- The chair's own label. It belongs to the seat, so a
+                         vacant chair keeps it, and it grants nothing. -->
+                    {#if seat.title}
+                      <span class="seat-title">{seat.title}</span>
+                    {/if}
                     <span class="seat-who" class:vacant={seat.vacant}>
                       {#if seat.vacant}Vacant{:else if seat.holder_withheld}Held{:else}{seat.display_name || seat.username}{/if}
                     </span>
@@ -672,7 +705,13 @@
                   </div>
                   {#if isPatchAdmin}
                     <div class="seat-controls">
-                      {#if editingSeat === seat.id}
+                      {#if titlingSeat === seat.id}
+                        <input class="lt-field" data-density="compact" type="text" maxlength="40" placeholder="Treasurer" bind:value={seatTitleDraft} disabled={seatBusy} aria-label="Seat title" />
+                        <button class="lt-btn lt-btn-sm lt-btn-primary" disabled={seatBusy} onclick={() => saveSeatTitle(seat.id)}>
+                          Save
+                        </button>
+                        <button class="lt-btn lt-btn-sm" disabled={seatBusy} onclick={() => { titlingSeat = ''; }}>Cancel</button>
+                      {:else if editingSeat === seat.id}
                         <input class="lt-field" data-density="compact" type="date" bind:value={termDraft} disabled={seatBusy} aria-label="Term end" />
                         <button class="lt-btn lt-btn-sm lt-btn-primary" disabled={seatBusy || !termDraft} onclick={() => saveTerm(seat.id)}>
                           Save
@@ -681,6 +720,14 @@
                       {:else}
                         <button class="lt-btn lt-btn-sm" disabled={seatBusy} onclick={() => editTerm(seat)}>
                           {seat.term_ends_at ? 'Change term end' : 'Set term end'}
+                        </button>
+                        <button
+                          class="lt-btn lt-btn-sm"
+                          disabled={seatBusy}
+                          title="A label for this seat, like Treasurer. It stays with the seat when its holder changes and carries no powers."
+                          onclick={() => editSeatTitle(seat)}
+                        >
+                          {seat.title ? 'Change title' : 'Give a title'}
                         </button>
                         <!-- The act this row has been describing. The page
                              said "You can nominate a member for a vacant
@@ -1129,5 +1176,10 @@
 
   .stat-sep {
     color: var(--color-text-muted);
+  }
+
+  .seat-title {
+    font-weight: 600;
+    margin-right: 0.4rem;
   }
 </style>
