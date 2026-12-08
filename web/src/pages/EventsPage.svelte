@@ -435,6 +435,12 @@
             <div class="event-title">
               {event.title}
               <EventTierChip visibility={event.visibility} />
+              {#if event.viewer_going}
+                <!-- The viewer's own mark, and why an event from a patch
+                     they do not follow is on My Quilt
+                     (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md). -->
+                <span class="lt-pill lt-tone-accent">Going</span>
+              {/if}
               <MadeWithAI value={listAiValue(event)} />
             </div>
             {#if event.location}

@@ -1,0 +1,55 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+// Going (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md): a
+// private mark and a blunt count. These hold the page to the record's
+// shape; whether it renders is checked in the running app.
+
+function source(relPath) {
+  return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
+}
+
+describe('the event page lets a person say they are going', () => {
+  const src = source('pages/EventDetail.svelte');
+
+  it('marks and unmarks through the one path', () => {
+    expect(src).toContain("await api(`events/${event.id}/going`, { method: next ? 'PUT' : 'DELETE' })");
+  });
+
+  it('offers it only to a signed-in reader of a published event', () => {
+    expect(src).toMatch(/canMarkGoing = \$derived\(\s*!!event && !!getUser\(\) && event\.status === 'active'/);
+  });
+
+  it('reads only the viewer\'s own state and the host\'s band', () => {
+    expect(src).toContain('event.viewer_going');
+    expect(src).toContain("event.going === 'count'");
+    expect(src).toContain("event.going === 'few'");
+  });
+
+  it('says who can see what', () => {
+    expect(src).toContain('Nobody can see that you are going.');
+    expect(src).toContain('never as names');
+  });
+
+  it('never asks for or draws a list of people going', () => {
+    for (const file of ['pages/EventDetail.svelte', 'pages/EventsPage.svelte', 'pages/Dashboard.svelte', 'pages/RemotePatch.svelte']) {
+      const text = source(file);
+      expect(text).not.toMatch(/going\/(people|names|list|attendees)/);
+      expect(text).not.toMatch(/attendees/i);
+    }
+  });
+});
+
+describe('a marked event says so on the viewer\'s own lists', () => {
+  it('on the events page and on Home', () => {
+    expect(source('pages/EventsPage.svelte')).toContain('{#if event.viewer_going}');
+    expect(source('pages/Dashboard.svelte')).toContain('{#if event.viewer_going}');
+  });
+});
+
+describe('another quilt stays a doorway (docs/adr/024)', () => {
+  it('the remote patch card offers no Going control', () => {
+    expect(source('pages/RemotePatch.svelte')).not.toMatch(/\/going/);
+  });
+});

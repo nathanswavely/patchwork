@@ -550,6 +550,7 @@ func TestEveryTableHasABoundaryDecision(t *testing.T) {
 		"aggregator_listings":         "the cache of one fetch, rebuilt when the fork's steward resumes the aggregator",
 		"ap_followers":                "remote followers belong to the old instance's identity",
 		"ap_following":                "same, outbound",
+		"event_going":                 "who said they are going to what; no surface lists it here and a fork has no use for where the old quilt's people meant to be (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md)",
 		"blocked_people":              "a person's private preference about another account on this instance (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md)",
 		"ap_outbox_queue":             "delivery state, not a record of anything",
 		"audit_log":                   "instance operations, not community data",

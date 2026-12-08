@@ -115,6 +115,15 @@ patch's visibility"; "private event" and "unlisted event" name nothing
 now, and a comment using either is about the node column or is stale.
 _Avoid_: private event, unlisted event, hidden event, secret event
 
+**Going**:
+A person's private mark that they mean to be at an event (`event_going`,
+docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md). It puts the
+event on that person's own My Quilt events and personal feed, and the
+event's hosts read a count that is "a few" below three. No surface lists
+who is going, to anyone. Not an RSVP: an RSVP answers an invitation, and
+there are none (docs/adr/093).
+_Avoid_: RSVP, attendee, attendance, interested, guest list
+
 **Event page** (the field):
 The event's own page out on the web, where its publisher put it — the
 ticket page, the venue's listing, the RSVP form (`events.event_url`,

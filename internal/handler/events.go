@@ -213,14 +213,21 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 			// non-public event is admitted only on the strength of a
 			// relationship with the event's OWN patch — a confirmed link
 			// never widens visibility.
-			conditions = append(conditions, `EXISTS (
+			//
+			// The second way in is the person's own mark: an event they said
+			// they are going to is on their calendar whatever their
+			// relationship with its patch, while they can still read it
+			// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
+			goingCond, goingArgs := goingOnOwnCalendarSQL("e", viewer)
+			conditions = append(conditions, `(EXISTS (
 				SELECT 1 FROM memberships m
 				WHERE m.user_id = ? AND m.status = 'active'
 				AND (m.node_id = e.node_id OR EXISTS (
 					SELECT 1 FROM event_links el WHERE el.event_id = e.id
 					AND el.node_id = m.node_id AND el.status = 'confirmed'))
-				AND `+eventVisibleToMatchedMembership("m", "e", "n")+`)`)
+				AND `+eventVisibleToMatchedMembership("m", "e", "n")+`) OR `+goingCond+`)`)
 			args = append(args, viewer.ID)
+			args = append(args, goingArgs...)
 		} else if nodeID != "" {
 			// One patch's own calendar, which is where a tier is for. The
 			// question here is only about the event's own patch, so the
@@ -346,6 +353,9 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 			NodeName   string `json:"node_name"`
 			NodeSlug   string `json:"node_slug"`
 			NodeStatus string `json:"node_status"`
+			// The viewer's own mark; false for a signed-out reader. No row
+			// of a list carries a count.
+			ViewerGoing bool `json:"viewer_going"`
 		}
 
 		var events []eventWithNode
@@ -364,6 +374,16 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 		}
 		if events == nil {
 			events = []eventWithNode{}
+		}
+		if viewer != nil {
+			ids := make([]string, len(events))
+			for i := range events {
+				ids[i] = events[i].ID
+			}
+			marked := viewerGoingAmong(db, viewer, ids)
+			for i := range events {
+				events[i].ViewerGoing = marked[events[i].ID]
+			}
 		}
 
 		w.Header().Set("Content-Type", "application/json")
@@ -415,6 +435,13 @@ func GetEvent(db *database.DB) http.HandlerFunc {
 			// "may edit everything but who it is for" without re-deriving
 			// either rule.
 			ViewerCoEdits bool `json:"viewer_co_edits"`
+			// ViewerGoing is the viewer's own mark, and the only thing about
+			// who is going that any reader is told. Going and GoingCount are
+			// the host side's blunt count and are absent for everyone else
+			// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
+			ViewerGoing bool   `json:"viewer_going"`
+			Going       string `json:"going,omitempty"`
+			GoingCount  *int   `json:"going_count,omitempty"`
 		}
 		// An archived or removed patch takes its events with it — same gate
 		// as GetNode, so an event link doesn't outlive its patch page.
@@ -466,6 +493,12 @@ func GetEvent(db *database.DB) http.HandlerFunc {
 		e.ViewerCoEdits = user != nil && e.Status == "active" &&
 			!eventDirectEditor(db, user, e.NodeID, e.NodeStatus, e.CreatedBy) &&
 			userCoEditsEvent(db, user, e.ID)
+		if e.Status == "active" {
+			e.ViewerGoing = viewerGoing(db, user, e.ID)
+			if hostsEvent(db, user, e.ID, e.NodeID) {
+				e.Going, e.GoingCount = goingForHost(db, e.ID)
+			}
+		}
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(e)

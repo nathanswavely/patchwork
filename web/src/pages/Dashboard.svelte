@@ -214,9 +214,16 @@
                 <strong>{event.title}</strong>
               </a>
               <span class="lt-muted line-meta">
-                {formatDate(event.starts_at, event.timezone)}{#if nameById.get(event.node_id)}{' · '}<a href="/patches/{slugById.get(event.node_id)}" class="patch-ref" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slugById.get(event.node_id)}`); }}>{nameById.get(event.node_id)}</a>{/if}
+                {formatDate(event.starts_at, event.timezone)}{#if nameById.get(event.node_id) || event.node_name}{' · '}<a href="/patches/{slugById.get(event.node_id) || event.node_slug}" class="patch-ref" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slugById.get(event.node_id) || event.node_slug}`); }}>{nameById.get(event.node_id) || event.node_name}</a>{/if}
               </span>
               <EventTierChip visibility={event.visibility} />
+              {#if event.viewer_going}
+                <!-- An event the person marked can be on a patch they hold
+                     no relationship with, so the row names the patch from
+                     the event itself
+                     (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md). -->
+                <span class="lt-pill lt-tone-accent">Going</span>
+              {/if}
             </li>
           {/each}
         </ul>

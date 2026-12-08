@@ -1,5 +1,5 @@
 <script>
-  import { CalendarBlank, CalendarPlus, MapPin, ArrowsClockwise, PencilSimple, ArrowSquareOut } from 'phosphor-svelte';
+  import { CalendarBlank, CalendarPlus, Check, MapPin, ArrowsClockwise, PencilSimple, ArrowSquareOut } from 'phosphor-svelte';
   import { api } from '../lib/api.js';
   import { navigate } from '../stores/router.svelte.js';
   import { isAdmin, getUser } from '../stores/auth.svelte.js';
@@ -50,6 +50,37 @@
       error = e.message || 'Event not found';
     } finally {
       loading = false;
+    }
+  }
+
+  // Going (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
+  // A private mark: the payload tells this viewer their own state and
+  // nothing about anyone else's. The host side is sent `going`, a band,
+  // and a number only from three up; nobody is ever sent names, so there
+  // is nothing here that could draw a list. Offered to a signed-in reader
+  // of a published event that has not ended, which is what the server
+  // accepts.
+  let goingBusy = $state(false);
+  let eventOver = $derived(
+    !!event && new Date(event.ends_at || event.starts_at).getTime() < Date.now()
+  );
+  let canMarkGoing = $derived(
+    !!event && !!getUser() && event.status === 'active' && (!eventOver || event.viewer_going === true)
+  );
+
+  async function toggleGoing() {
+    if (goingBusy) return;
+    goingBusy = true;
+    const next = !event.viewer_going;
+    try {
+      await api(`events/${event.id}/going`, { method: next ? 'PUT' : 'DELETE' });
+      // Reload rather than patch the flag: a host who marks themselves
+      // moves their own count, and the server is the one that says how.
+      await loadEvent(event.id);
+    } catch (e) {
+      showToast(e.message || 'Could not save that', 'error');
+    } finally {
+      goingBusy = false;
     }
   }
 
@@ -355,11 +386,45 @@
          review queue, where the endpoint 404s and nothing exists to add. -->
     {#if event.status !== 'pending_review'}
       <div class="calendar-actions">
+        {#if canMarkGoing}
+          <button
+            class="lt-btn lt-btn-sm {event.viewer_going ? 'lt-btn-primary' : 'lt-btn-secondary'}"
+            aria-pressed={event.viewer_going === true}
+            disabled={goingBusy}
+            onclick={toggleGoing}
+          >
+            {#if event.viewer_going}<Check size={14} weight="bold" />{/if}
+            {event.viewer_going ? 'Going' : "I'm going"}
+          </button>
+        {/if}
         <a class="lt-btn lt-btn-sm lt-btn-secondary" href="/api/v1/events/{event.id}/event.ics">
           <CalendarPlus size={14} weight="duotone" />
           Add to calendar
         </a>
       </div>
+      {#if canMarkGoing}
+        <p class="going-note lt-muted">
+          {#if event.viewer_going}
+            This is on your My Quilt events and in your calendar feed. Nobody can see that you are going. The hosts see how many people are, never who.
+          {:else}
+            Saying so puts this on your My Quilt events and in your calendar feed. Nobody can see that you are going. The hosts see how many people are, never who.
+          {/if}
+        </p>
+      {/if}
+      <!-- The host side's count. Absent from the payload for everyone
+           else, and below three it is only "a few". -->
+      {#if event.going}
+        <p class="going-count">
+          {#if event.going === 'count'}
+            {event.going_count} people say they are going.
+          {:else if event.going === 'few'}
+            A few people say they are going.
+          {:else}
+            Nobody has said they are going yet.
+          {/if}
+          <span class="lt-muted">Only this event's hosts see this, as a number and never as names. Fewer than three shows as "a few".</span>
+        </p>
+      {/if}
     {/if}
 
     <div class="report-row">
@@ -426,10 +491,27 @@
     margin-top: 1rem;
   }
 
+  .calendar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
   .calendar-actions .lt-btn {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+  }
+
+  .going-note,
+  .going-count {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    max-width: 40rem;
+  }
+
+  .going-count span {
+    display: block;
   }
 
   .edit-btn {
