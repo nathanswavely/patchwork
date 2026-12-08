@@ -84,6 +84,8 @@ var addressedToThePerson = map[NotificationType]bool{
 	TrustRequestMoot:        true,
 	ClaimApproved:           true,
 	ClaimSetupExpiring:      true,
+	TagSuggestionApproved:   true,
+	TagSuggestionRejected:   true,
 }
 
 // ringsThroughImportant names types that are not high priority and still pass

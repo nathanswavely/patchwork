@@ -275,7 +275,7 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 		}
 
 		id := auth.NewUUIDv7()
-		plan := planMentions(db, commentMentions(id), nodeID, user, req.Body)
+		plan := planMentions(db, commentMentions(id), nodeID, viewerIsInPatchRoom(db, r, nodeID), req.Body)
 		_, err = db.Exec(
 			`INSERT INTO proposal_comments (id, proposal_id, parent_id, author_id, body) VALUES (?, ?, ?, ?, ?)`,
 			id, proposalID, req.ParentID, user.ID, plan.Body,
@@ -305,14 +305,20 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 			ActorID:  user.ID,
 			EntityID: proposalID,
 			Title:    "New comment on: " + proposalTitle,
-			Body:     excerpt(req.Body, 200),
 			Link:     weblink.Proposal(nodeSlugN, proposalID),
 		}
+		rung := plan.save(db, user.ID)
+		// The participants of a public proposal include followers and
+		// people who have since left, so the line they are sent is the
+		// comment as somebody outside the room reads it (mentionExcerpt).
+		commented.Body = mentionExcerpt(db, commentMentions(id), nodeID, false, plan.Body, 200)
 		// Somebody a mention reached does not also hear proposal.comment
-		// for the same comment.
+		// for the same comment. They are in the room, or there would be no
+		// mention, so theirs is the comment as the room reads it.
 		mentioned := commented
 		mentioned.Title = "You were mentioned under: " + proposalTitle
-		notifyWithMentions(mentionEvents(notifications.ProposalMention, plan.save(db, user.ID), mentioned), &commented)
+		mentioned.Body = mentionExcerpt(db, commentMentions(id), nodeID, true, plan.Body, 200)
+		notifyWithMentions(mentionEvents(notifications.ProposalMention, rung, mentioned), &commented)
 
 		// Return the created comment.
 		var c commentItem
@@ -364,7 +370,7 @@ func UpdateComment(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		plan := planMentions(db, commentMentions(commentID), nodeID, user, req.Body)
+		plan := planMentions(db, commentMentions(commentID), nodeID, viewerIsInPatchRoom(db, r, nodeID), req.Body)
 		_, err = db.Exec(
 			`UPDATE proposal_comments SET body = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
 			plan.Body, commentID,
@@ -382,7 +388,7 @@ func UpdateComment(db *database.DB) http.HandlerFunc {
 			notifyWithMentions(mentionEvents(notifications.ProposalMention, rung, notifications.Event{
 				NodeID: nodeID, NodeSlug: slug, NodeName: nodeName, ActorID: user.ID, EntityID: proposalID,
 				Title: "You were mentioned under: " + title,
-				Body:  excerpt(req.Body, 200),
+				Body:  mentionExcerpt(db, commentMentions(commentID), nodeID, true, plan.Body, 200),
 				Link:  weblink.Proposal(slug, proposalID),
 			}), nil)
 		}

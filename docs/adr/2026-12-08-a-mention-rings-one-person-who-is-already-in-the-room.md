@@ -41,8 +41,10 @@ record says how a mention meets each.
    reach are already in it.
 
 4. **The author's side of the same gate.** Somebody inside the room (an
-   active admin or member) may mention anyone decision 2 admits, hidden
-   members included, since the room already sees them (006). Somebody
+   active admin or member, or an instance admin, who is handed the whole
+   roster by the members list and so is offered it by the autocomplete) may
+   mention anyone decision 2 admits, hidden members included, since the room
+   already sees them (006). Somebody
    commenting from outside it (a follower, where the patch lets followers
    join its proposals) may mention only the people
    `GET /api/v1/nodes/{slug}/members` would list to them: the patch's
@@ -68,7 +70,10 @@ record says how a mention meets each.
    nothing baked into the text (086). The slot, not the user id, is in the
    text so that a seamrip import, which gives every row a new id, has nothing
    inside prose to rewrite. A token whose row did not travel reads as
-   "@someone".
+   "@Someone". None of the three substitute labels ("Deleted account",
+   "Hidden member", "Someone") is a possible username, which is lowercase
+   with no spaces, so none can ever resolve to an account when it is typed
+   back.
 
 8. **A reader outside the room is shown only names they could list.** On a
    proposal whose record is public, a mention of a member the reader could
@@ -83,7 +88,13 @@ record says how a mention meets each.
     edit, so somebody mentioned, edited out and edited back in is not rung a
     second time. A person newly named by an edit is rung once. An edit keeps
     an existing mention even if its person has since left the patch, so
-    saving an old post never turns a reference back into a handle.
+    saving an old post never turns a reference back into a handle. And an
+    edit that does not touch a mention never drops it, whatever its author
+    was shown: an edit form is filled with the body as the author was sent
+    it, so a mention they could not be shown comes back as the words
+    "@Hidden member". The server matches each such label to the mention it
+    stood for by order, using the handles around it as anchors, and can only
+    ever hand back a slot the post already had.
 
 11. **A block wins.** `notice.mention` and `proposal.mention` join the types
     a block silences. The blocker already has the post's text withheld; the
@@ -118,12 +129,33 @@ record says how a mention meets each.
     only for comments in patches the exporter is inside, which is the gate
     of decision 8 drawn conservatively.
 
+17. **Nothing inside code or a link is a mention.** A handle in a code span,
+    a code block or a Markdown link is stored as typed, links nobody and
+    rings nobody, because the page draws no chip there and a person should
+    not be told of a mention the page does not show. A token somebody typed
+    inside code is left exactly as typed and is not substituted on the way
+    out. The reading of Markdown is approximate and errs toward calling
+    something code.
+
+18. **A notification says no more than the thread does.** The line a
+    notification or email carries is cut from the stored body rendered for a
+    reader, never from the text as typed. A proposal's participants include
+    followers and people who have left, so `proposal.comment` carries the
+    rendering somebody outside the room gets: a bell that said "@maya" beside
+    a thread that says "@Hidden member" would prove a membership the roster
+    withholds. A mention's own notification goes to somebody in the room and
+    carries the room's rendering, as do the noticeboard's.
+
 ## Consequences
 
-- The notification excerpt of a post is cut from the text as typed, so a
-  recipient's own notification row can hold an "@handle" as written, the way
-  it already holds any name somebody typed. That row is the recipient's and
-  is erased with their account, not the mentioned person's.
+- A notification row holds the name a mention read as when it was sent. If
+  that account is later deleted, a recipient's own old notification can still
+  show the handle, the way it already holds any name somebody typed. That row
+  is the recipient's and is erased with their account, not the mentioned
+  person's.
+- Somebody inside the room reads "@Hidden member" in the bell for a comment
+  whose thread shows them the name. The line is written once for everyone it
+  reaches, so it is written for the reader who may see least.
 - The personal export and the seamrip carry stored text, tokens included.
   The export is a record, not a reading surface; the seamrip needs them.
 - A follower cannot be mentioned back by the people they are talking to under

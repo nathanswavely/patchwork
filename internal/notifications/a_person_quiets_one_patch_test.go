@@ -30,6 +30,11 @@ func TestNothingDropsThePatchAndKeepsWhatIsAddressedToThePerson(t *testing.T) {
 		t.Errorf("a quiet setting is one person's: the fellow has %d proposal.new, want 1", got)
 	}
 
+	// An answer to a tag suggestion goes to the patch's admins, who are the
+	// ones who suggested it, so the quiet person has to be one to be asked.
+	if _, err := f.db.Exec(`UPDATE memberships SET role = 'admin' WHERE user_id = ? AND node_id = ?`, f.blocker, f.node); err != nil {
+		t.Fatal(err)
+	}
 	for typ := range addressedToThePerson {
 		e := f.event(typ)
 		e.TargetID = f.blocker

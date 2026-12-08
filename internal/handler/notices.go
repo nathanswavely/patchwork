@@ -231,7 +231,7 @@ func CreateNotice(db *database.DB) http.HandlerFunc {
 		now := clock.Now()
 		// The stored body carries a token where the typed one names somebody
 		// in the room; the rows are written once the notice exists.
-		plan := planMentions(db, noticeMentions(id), nodeID, user, req.Body)
+		plan := planMentions(db, noticeMentions(id), nodeID, true, req.Body)
 		_, err := db.Exec(`INSERT INTO notices (id, node_id, author_id, title, body, image_url, image_alt, replies_open, members_told, ai_use, created_at, updated_at)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			id, nodeID, user.ID, req.Title, plan.Body, req.ImageURL, req.ImageAlt, repliesOpen, req.TellMembers, aiAnswerValue(req.AIUse), now, now)
@@ -252,9 +252,12 @@ func CreateNotice(db *database.DB) http.HandlerFunc {
 			ActorID:  user.ID,
 			EntityID: id,
 			Title:    req.Title,
-			Body:     excerpt(req.Body, 200),
 			Link:     weblink.Notice(slug, id),
 		}
+		// The board is the room's, so the line is the notice as the room
+		// reads it, and never the text as typed (mentionExcerpt).
+		rung := plan.save(db, user.ID)
+		posted.Body = mentionExcerpt(db, noticeMentions(id), nodeID, true, plan.Body, 200)
 		// A mention rings the person it names whether or not the author
 		// told the room, and somebody it reached does not also hear
 		// notice.posted for the same notice.
@@ -264,7 +267,7 @@ func CreateNotice(db *database.DB) http.HandlerFunc {
 		if req.TellMembers {
 			thread = &posted
 		}
-		notifyWithMentions(mentionEvents(notifications.NoticeMention, plan.save(db, user.ID), mentioned), thread)
+		notifyWithMentions(mentionEvents(notifications.NoticeMention, rung, mentioned), thread)
 
 		n, _ := scanNotice(db.QueryRow(noticeSelect+" WHERE n.id = ?", id))
 		n.readMentions(db)
@@ -340,7 +343,6 @@ func UpdateNotice(db *database.DB) http.HandlerFunc {
 			if req.Body != nil {
 				full.Body = *req.Body
 			}
-			typedBody := full.Body
 			if req.ImageURL != nil {
 				full.ImageURL = *req.ImageURL
 			}
@@ -364,8 +366,7 @@ func UpdateNotice(db *database.DB) http.HandlerFunc {
 			// alone. An edit rings only somebody it newly names.
 			var plan mentionPlan
 			if req.Body != nil {
-				plan = planMentions(db, noticeMentions(n.ID), n.NodeID, user, full.Body)
-				typedBody = full.Body
+				plan = planMentions(db, noticeMentions(n.ID), n.NodeID, true, full.Body)
 				full.Body = plan.Body
 			}
 			if _, err := db.Exec(`UPDATE notices SET title = ?, body = ?, image_url = ?, image_alt = ?, ai_use = ?, updated_at = ? WHERE id = ?`,
@@ -381,7 +382,7 @@ func UpdateNotice(db *database.DB) http.HandlerFunc {
 					notifyWithMentions(mentionEvents(notifications.NoticeMention, rung, notifications.Event{
 						NodeID: n.NodeID, NodeSlug: slug, NodeName: nodeName, ActorID: user.ID, EntityID: n.ID,
 						Title: "You were mentioned in: " + full.Title,
-						Body:  excerpt(typedBody, 200),
+						Body:  mentionExcerpt(db, noticeMentions(n.ID), n.NodeID, true, plan.Body, 200),
 						Link:  weblink.Notice(slug, n.ID),
 					}), nil)
 				}
@@ -533,7 +534,7 @@ func CreateReply(db *database.DB) http.HandlerFunc {
 
 		id := auth.NewUUIDv7()
 		now := clock.Now()
-		plan := planMentions(db, replyMentions(id), n.NodeID, user, req.Body)
+		plan := planMentions(db, replyMentions(id), n.NodeID, true, req.Body)
 		if _, err := db.Exec(`INSERT INTO notice_replies (id, notice_id, author_id, body, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)`,
 			id, n.ID, user.ID, plan.Body, now, now); err != nil {
 			http.Error(w, `{"error":"failed to create reply"}`, http.StatusInternalServerError)
@@ -554,14 +555,15 @@ func CreateReply(db *database.DB) http.HandlerFunc {
 			ActorID:  user.ID,
 			EntityID: n.ID,
 			Title:    "Reply on: " + n.Title,
-			Body:     excerpt(req.Body, 200),
 			Link:     weblink.Notice(slug, n.ID),
 		}
+		rung := plan.save(db, user.ID)
+		replied.Body = mentionExcerpt(db, replyMentions(id), n.NodeID, true, plan.Body, 200)
 		// A mention is the one way a reply reaches somebody who has not
 		// joined the conversation, and they are in the room already.
 		mentioned := replied
 		mentioned.Title = "You were mentioned in a reply on: " + n.Title
-		notifyWithMentions(mentionEvents(notifications.NoticeMention, plan.save(db, user.ID), mentioned), &replied)
+		notifyWithMentions(mentionEvents(notifications.NoticeMention, rung, mentioned), &replied)
 
 		x, _ := scanReply(db.QueryRow(replySelect+" WHERE r.id = ?", id))
 		x.readMentions(db, n.NodeID)
@@ -606,7 +608,7 @@ func UpdateReply(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"a reply needs a body under 5000 characters"}`, http.StatusBadRequest)
 			return
 		}
-		plan := planMentions(db, replyMentions(x.ID), n.NodeID, user, req.Body)
+		plan := planMentions(db, replyMentions(x.ID), n.NodeID, true, req.Body)
 		if _, err := db.Exec("UPDATE notice_replies SET body = ?, updated_at = ? WHERE id = ?",
 			plan.Body, clock.Now(), x.ID); err != nil {
 			http.Error(w, `{"error":"failed to update reply"}`, http.StatusInternalServerError)
@@ -619,7 +621,7 @@ func UpdateReply(db *database.DB) http.HandlerFunc {
 			notifyWithMentions(mentionEvents(notifications.NoticeMention, rung, notifications.Event{
 				NodeID: n.NodeID, NodeSlug: slug, NodeName: nodeName, ActorID: user.ID, EntityID: n.ID,
 				Title: "You were mentioned in a reply on: " + n.Title,
-				Body:  excerpt(req.Body, 200),
+				Body:  mentionExcerpt(db, replyMentions(x.ID), n.NodeID, true, plan.Body, 200),
 				Link:  weblink.Notice(slug, n.ID),
 			}), nil)
 		}
