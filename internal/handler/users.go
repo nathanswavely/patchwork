@@ -62,6 +62,9 @@ func GetUserProfile(db *database.DB) http.HandlerFunc {
 
 		links := []model.NodeLink{}
 		json.Unmarshal([]byte(linksJSON), &links)
+		// Rows written before profile links were checked may hold any
+		// scheme. They never reach a response, as for a patch.
+		links = readableNodeLinks(links)
 
 		rows, err := db.Query(
 			`SELECT m.node_id, n.slug, n.name, m.role, m.joined_at
