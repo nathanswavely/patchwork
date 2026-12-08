@@ -240,7 +240,7 @@ func Tables() []Table {
 			File: "memberships.json",
 			Name: "memberships",
 			Query: `SELECT id, user_id, node_id, role, status, visible, share_contact, joined_at, role_since,
-				invited_by, requested_at, invited_at, banned_until
+				invited_by, requested_at, invited_at, banned_until, patch_name
 				FROM memberships`,
 			// `visible` is the member's own switch (docs/adr/006), and it
 			// defaults to 1. Leaving it behind meant a fork re-exposed every
@@ -283,7 +283,14 @@ func Tables() []Table {
 				// When a ban ends (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
 				// Left behind, a ban with an end would arrive on the fork as
 				// a ban with none.
-				def("banned_until", nil)),
+				def("banned_until", nil),
+				// The name a member goes by in this patch
+				// (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+				// It travels with its row: a fork is the community going on
+				// somewhere else, and its people should arrive called what
+				// they were called. NULL on older archives, which reads as
+				// the account's name.
+				def("patch_name", nil)),
 		},
 		{
 			// The contact card in the shape docs/adr/083 gives it: an ordered

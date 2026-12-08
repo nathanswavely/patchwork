@@ -29,7 +29,7 @@ func ListRevisions(db *database.DB) http.HandlerFunc {
 
 		rows, err := db.Query(
 			`SELECT r.id, r.proposal_id, r.title, r.body, COALESCE(r.proposed_body,''), r.revision_number, r.author_id, r.change_note, r.created_at,
-			 `+displayNameExpr("u")+` as author_name
+			 `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = r.proposal_id)")+` as author_name
 			 FROM proposal_revisions r
 			 LEFT JOIN users u ON u.id = r.author_id
 			 WHERE r.proposal_id = ?

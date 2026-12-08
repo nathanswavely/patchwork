@@ -49,6 +49,28 @@ func displayNameExpr(alias string) string {
 		" ELSE COALESCE(" + alias + ".display_name, " + alias + ".username, '') END"
 }
 
+// patchNameExpr renders the name a person goes by in one patch
+// (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md): the
+// tombstone label first, then the name on their active member or admin row in
+// that patch, then exactly what displayNameExpr yields.
+//
+// This is the one place the rule is written. nodeExpr is SQL for the patch's
+// id as the surrounding query can name it: a column (`p.node_id`), a scalar
+// subquery, or `?` where the caller binds it. It is a correlated subquery and
+// not a join so that a query gains no rows and loses none, and a LEFT JOIN
+// that matched nobody still falls through to ''.
+//
+// Use it on a surface that names a person as a participant in that patch.
+// Anything about the account itself (the profile, the admin screens, the
+// instance's report queues) keeps displayNameExpr.
+func patchNameExpr(alias, nodeExpr string) string {
+	return "CASE WHEN " + alias + ".deleted_at IS NOT NULL THEN '" + DeletedAccountName + "'" +
+		" ELSE COALESCE((SELECT pnm.patch_name FROM memberships pnm" +
+		" WHERE pnm.user_id = " + alias + ".id AND pnm.node_id = " + nodeExpr +
+		" AND pnm.status = 'active' AND pnm.role IN ('member','admin') AND pnm.patch_name <> ''), " +
+		alias + ".display_name, " + alias + ".username, '') END"
+}
+
 // usernameExpr renders the username, blank for a tombstone. Blank rather
 // than the label because this value is what profile links are built from:
 // a surface that renders a handle at all has to be able to tell that there

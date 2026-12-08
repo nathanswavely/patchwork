@@ -64,7 +64,7 @@ type noticeItem struct {
 
 var noticeSelect = `SELECT n.id, n.node_id, n.author_id, n.title, n.body, n.image_url, n.image_alt,
 	n.replies_open, n.members_told, n.ai_use, n.created_at, n.updated_at,
-	` + usernameExpr("u") + `, ` + displayNameExpr("u") + `,
+	` + usernameExpr("u") + `, ` + patchNameExpr("u", "n.node_id") + `,
 	(SELECT COUNT(*) FROM notice_replies r WHERE r.notice_id = n.id)
 	FROM notices n JOIN users u ON u.id = n.author_id`
 
@@ -395,7 +395,7 @@ type replyItem struct {
 	HiddenByBlock bool `json:"hidden_by_block,omitempty"`
 }
 
-var replySelect = `SELECT r.id, r.notice_id, r.author_id, r.body, r.created_at, r.updated_at, ` + usernameExpr("u") + `, ` + displayNameExpr("u") + `
+var replySelect = `SELECT r.id, r.notice_id, r.author_id, r.body, r.created_at, r.updated_at, ` + usernameExpr("u") + `, ` + patchNameExpr("u", "(SELECT nn.node_id FROM notices nn WHERE nn.id = r.notice_id)") + `
 	FROM notice_replies r JOIN users u ON u.id = r.author_id`
 
 func scanReply(row interface{ Scan(...interface{}) error }) (replyItem, error) {

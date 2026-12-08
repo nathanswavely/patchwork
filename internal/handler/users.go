@@ -124,34 +124,62 @@ func GetUserProfile(db *database.DB) http.HandlerFunc {
 }
 
 // UpdateMyMembership handles PATCH /api/v1/users/me/memberships/{nodeId}
-// — the two switches a member owns on their own membership, never patch
-// admins: `visible`, the one membership-visibility switch (docs/adr/006),
-// (docs/adr/006). Contact sharing moved off this endpoint with
-// docs/adr/083: it is per item and per patch now, at
-// PUT /api/v1/nodes/{slug}/contact-shares.
+// — what a member owns on their own membership, never patch admins:
+// `visible`, the one membership-visibility switch (docs/adr/006), and
+// `patch_name`, the name they go by in that patch
+// (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+// Either or both may be sent; a field left out is left alone. Contact sharing
+// moved off this endpoint with docs/adr/083: it is per item and per patch
+// now, at PUT /api/v1/nodes/{slug}/contact-shares.
 func UpdateMyMembership(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
 		nodeID := r.PathValue("nodeId")
 
 		var req struct {
-			Visible *bool `json:"visible"`
+			Visible   *bool   `json:"visible"`
+			PatchName *string `json:"patch_name"`
 		}
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Visible == nil {
-			http.Error(w, `{"error":"body must include visible: true|false"}`, http.StatusBadRequest)
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || (req.Visible == nil && req.PatchName == nil) {
+			http.Error(w, `{"error":"body must include visible: true|false or patch_name"}`, http.StatusBadRequest)
 			return
 		}
 
 		var (
-			memID, role string
-			visible     bool
+			memID, role, status, patchName string
+			visible                        bool
 		)
 		if err := db.QueryRow(
-			"SELECT id, role, visible FROM memberships WHERE user_id = ? AND node_id = ?",
+			"SELECT id, role, status, visible, COALESCE(patch_name,'') FROM memberships WHERE user_id = ? AND node_id = ?",
 			user.ID, nodeID,
-		).Scan(&memID, &role, &visible); err != nil {
+		).Scan(&memID, &role, &status, &visible, &patchName); err != nil {
 			http.Error(w, `{"error":"membership not found"}`, http.StatusNotFound)
 			return
+		}
+
+		// Everything is checked before anything is written, so a refused
+		// name does not leave the switch half moved.
+		newName := patchName
+		if req.PatchName != nil {
+			name, err := normalizePatchName(*req.PatchName)
+			if err != nil {
+				writeJSONError(w, http.StatusBadRequest, err.Error())
+				return
+			}
+			if name != "" {
+				// A name is for somebody named in the room: an active
+				// member or admin. A follower is an observer, and a
+				// request or an invitation is not a membership yet.
+				if status != "active" || (role != "member" && role != "admin") {
+					http.Error(w, `{"error":"only a member of a patch goes by a name in it"}`, http.StatusConflict)
+					return
+				}
+				if patchNameTaken(db, nodeID, user.ID, name) {
+					http.Error(w, `{"error":"someone else in this patch already goes by that name"}`, http.StatusConflict)
+					return
+				}
+			}
+			newName = name
 		}
 
 		if req.Visible != nil {
@@ -162,11 +190,22 @@ func UpdateMyMembership(db *database.DB) http.HandlerFunc {
 			}
 			auth.LogAuditEvent(db, user.ID, "membership.visibility", "membership", memID, "{}", clientIP(r))
 		}
+		if req.PatchName != nil && newName != patchName {
+			if _, err := db.Exec("UPDATE memberships SET patch_name = NULLIF(?, '') WHERE id = ?", newName, memID); err != nil {
+				http.Error(w, `{"error":"failed to update the name"}`, http.StatusInternalServerError)
+				return
+			}
+			patchName = newName
+			// The log says a name changed and not what to: instance admins
+			// read it, and the name belongs to the room.
+			auth.LogAuditEvent(db, user.ID, "membership.patch_name", "membership", memID, "{}", clientIP(r))
+		}
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]interface{}{
-			"node_id": nodeID,
-			"visible": visible,
+			"node_id":    nodeID,
+			"visible":    visible,
+			"patch_name": patchName,
 		})
 	}
 }

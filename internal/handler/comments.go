@@ -86,7 +86,7 @@ func ListComments(db *database.DB) http.HandlerFunc {
 
 		// Fetch all comments for this proposal.
 		rows, err := db.Query(
-			`SELECT c.id, c.body, `+displayNameExpr("u")+` as author_name, `+usernameExpr("u")+` as author_username, c.author_id, c.created_at, c.updated_at, c.parent_id
+			`SELECT c.id, c.body, `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+` as author_name, `+usernameExpr("u")+` as author_username, c.author_id, c.created_at, c.updated_at, c.parent_id
 			 FROM proposal_comments c
 			 LEFT JOIN users u ON u.id = c.author_id
 			 WHERE c.proposal_id = ?
@@ -302,7 +302,7 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 		// Return the created comment.
 		var c commentItem
 		db.QueryRow(
-			`SELECT c.id, c.body, `+displayNameExpr("u")+`, `+usernameExpr("u")+`, c.author_id, c.created_at, c.updated_at, c.parent_id
+			`SELECT c.id, c.body, `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+`, `+usernameExpr("u")+`, c.author_id, c.created_at, c.updated_at, c.parent_id
 			 FROM proposal_comments c LEFT JOIN users u ON u.id = c.author_id
 			 WHERE c.id = ?`, id,
 		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID)
@@ -358,7 +358,7 @@ func UpdateComment(db *database.DB) http.HandlerFunc {
 
 		var c commentItem
 		db.QueryRow(
-			`SELECT c.id, c.body, `+displayNameExpr("u")+`, `+usernameExpr("u")+`, c.author_id, c.created_at, c.updated_at, c.parent_id
+			`SELECT c.id, c.body, `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+`, `+usernameExpr("u")+`, c.author_id, c.created_at, c.updated_at, c.parent_id
 			 FROM proposal_comments c LEFT JOIN users u ON u.id = c.author_id
 			 WHERE c.id = ?`, commentID,
 		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID)

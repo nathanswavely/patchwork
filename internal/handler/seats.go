@@ -152,7 +152,7 @@ func seatsOf(db *database.DB, nodeID string, gc model.GovernanceConfig) []seatVi
 	var contestedIn []string
 	rows, err := db.Query(`
 		SELECT s.id, COALESCE(s.holder_id,''), COALESCE(`+usernameExpr("u")+`,''),
-		       COALESCE(`+displayNameExpr("u")+`,''), COALESCE(s.term_ends_at,''),
+		       COALESCE(`+patchNameExpr("u", "s.node_id")+`,''), COALESCE(s.term_ends_at,''),
 		       COALESCE(s.contested_in,'')
 		FROM seats s LEFT JOIN users u ON u.id = s.holder_id
 		WHERE s.node_id = ? ORDER BY s.created_at ASC`, nodeID)
@@ -390,7 +390,7 @@ func RemoveSeat(db *database.DB) http.HandlerFunc {
 
 		var holderID, holderName, contestedIn string
 		err := db.QueryRow(
-			`SELECT COALESCE(s.holder_id,''), COALESCE(`+displayNameExpr("u")+`,''), COALESCE(s.contested_in,'')
+			`SELECT COALESCE(s.holder_id,''), COALESCE(`+patchNameExpr("u", "s.node_id")+`,''), COALESCE(s.contested_in,'')
 			 FROM seats s LEFT JOIN users u ON u.id = s.holder_id
 			 WHERE s.id = ? AND s.node_id = ?`, seatID, nodeID,
 		).Scan(&holderID, &holderName, &contestedIn)
@@ -488,7 +488,7 @@ func SetSeatTerm(db *database.DB) http.HandlerFunc {
 
 		var holderID, holderName, currentEnd, contestedIn string
 		if err := db.QueryRow(
-			`SELECT COALESCE(s.holder_id,''), COALESCE(`+displayNameExpr("u")+`,''),
+			`SELECT COALESCE(s.holder_id,''), COALESCE(`+patchNameExpr("u", "s.node_id")+`,''),
 			        COALESCE(s.term_ends_at,''), COALESCE(s.contested_in,'')
 			 FROM seats s LEFT JOIN users u ON u.id = s.holder_id
 			 WHERE s.id = ? AND s.node_id = ?`, seatID, nodeID,

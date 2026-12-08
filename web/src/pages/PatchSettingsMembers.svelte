@@ -371,6 +371,22 @@
     }
   }
 
+  // Clearing the name a member goes by here, as moderation: an admin resets
+  // a name and never gives one
+  // (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+  async function resetPatchName(member) {
+    try {
+      await api(`nodes/${slug}/members/${member.user_id}`, {
+        method: 'PATCH',
+        body: { patch_name: '' },
+      });
+      showToast('Name reset. They are shown by their account\'s name and have been told.', 'success');
+      await loadMembers();
+    } catch (e) {
+      showToast(e.message || 'Failed to reset the name', 'error');
+    }
+  }
+
   function setRoleEdit(userId, newRole) {
     roleEdits = { ...roleEdits, [userId]: newRole };
   }
@@ -566,6 +582,9 @@
             <div class="lt-item member-row-main">
               <div class="lt-item-main member-info">
                 <span class="member-name">{member.display_name || member.username}</span>
+                {#if member.patch_name}
+                  <span class="lt-muted member-handle" title="The name this member chose for this patch. Their account is @{member.username}.">@{member.username}</span>
+                {/if}
                 <span class="lt-pill">{member.role}</span>
               </div>
               <div class="lt-item-actions member-actions">
@@ -590,6 +609,14 @@
                   <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => saveRole(member.user_id)}>
                     Save
                   </button>
+                {/if}
+                {#if member.patch_name && member.user_id !== myId}
+                  <ConfirmAction
+                    label="Reset name"
+                    confirmLabel="Reset name"
+                    variant="default"
+                    onConfirm={() => resetPatchName(member)}
+                  />
                 {/if}
                 {#if member.user_id !== myId}
                   {#if removalByVote}
@@ -926,5 +953,9 @@
     font-size: 0.7rem;
     color: var(--color-text-muted);
     margin-left: 0.25rem;
+  }
+
+  .member-handle {
+    font-size: 0.8rem;
   }
 </style>

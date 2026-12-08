@@ -175,6 +175,12 @@
                  carries the shared items, so the list stays a list. -->
             <span class="member-name">
               <PersonCard person={member} role={member.role} />
+              <!-- A name set for this patch is not a second identity, so the
+                   handle sits beside it
+                   (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md). -->
+              {#if member.patch_name}
+                <span class="lt-muted member-handle">@{member.username}</span>
+              {/if}
             </span>
             <span class="member-marks">
               <span class="lt-pill">{member.role}</span>
@@ -315,4 +321,9 @@
     padding: 0.05rem 0.4rem;
   }
 
+
+  .member-handle {
+    font-size: 0.8rem;
+    margin-left: 0.35rem;
+  }
 </style>

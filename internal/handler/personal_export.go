@@ -80,7 +80,7 @@ func personalExportSections() []personalExportSection {
 			// have already read on the patch page. Blank on every other row.
 			Key: "memberships", Args: 1,
 			Query: `SELECT m.id, m.node_id, n.slug AS node_slug, n.name AS node_name,
-				m.role, m.status, m.visible, m.share_contact, m.join_message, m.joined_at, m.requested_at, m.invited_at,
+				m.role, m.status, m.visible, m.share_contact, m.patch_name, m.join_message, m.joined_at, m.requested_at, m.invited_at,
 				m.invited_by, CASE WHEN m.invited_by IS NULL THEN NULL ELSE ` + displayNameExpr("iu") + ` END AS invited_by_name
 				FROM memberships m JOIN nodes n ON n.id = m.node_id
 				LEFT JOIN users iu ON iu.id = m.invited_by

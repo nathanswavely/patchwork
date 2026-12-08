@@ -170,6 +170,9 @@ const (
 	// Separate from MembershipBanned so the title never tells somebody they
 	// were removed when every door is in fact closed to them, or the reverse.
 	MembershipRemoved NotificationType = "membership.removed"
+	// MembershipNameReset reaches a member whose per-patch name an admin
+	// cleared (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+	MembershipNameReset NotificationType = "membership.name_reset"
 	// MembershipInvited reaches the one person an admin invited by username
 	// (docs/adr/098). Consent stays with them: the row is 'invited' until
 	// they accept or decline, and this is how they learn there is anything
@@ -378,6 +381,7 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	MembershipRoleChanged:  {CategoryMembership, "Your role was changed", AudienceSpecificUser, PriorityHigh},
 	MembershipBanned:       {CategoryMembership, "You were banned", AudienceSpecificUser, PriorityHigh},
 	MembershipRemoved:      {CategoryMembership, "You were removed", AudienceSpecificUser, PriorityHigh},
+	MembershipNameReset:    {CategoryMembership, "Your name in a patch was reset", AudienceSpecificUser, PriorityNormal},
 	MembershipReinstated:   {CategoryMembership, "You have been reinstated", AudienceSpecificUser, PriorityHigh},
 	MembershipInvited:      {CategoryMembership, "You're invited to join a patch", AudienceSpecificUser, PriorityHigh},
 	MembershipInterimOffer: {CategoryMembership, "You're asked to step in as an interim admin", AudienceSpecificUser, PriorityHigh},
@@ -517,7 +521,7 @@ func TypesForCategory(cat Category) []NotificationType {
 		GovernanceFollowerChartersClosed,
 		GovernanceInactivityWarning, GovernanceSeatUnavailable, GovernanceCouncilEmpty,
 		MembershipJoined, MembershipRequest, MembershipApproved, MembershipRoleChanged, MembershipBanned, MembershipReinstated,
-		MembershipRemoved, MembershipInvited, MembershipInterimOffer,
+		MembershipRemoved, MembershipNameReset, MembershipInvited, MembershipInterimOffer,
 		EventSuggested, EventSubmissionApproved, EventSubmissionRejected,
 		SubmissionApproved, SubmissionRejected, SubmissionClaimed,
 		EventLinkRequested, EventLinkConfirmed, ProgramOffer,

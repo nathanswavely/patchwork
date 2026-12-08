@@ -211,7 +211,7 @@ func GovernanceOverview(db *database.DB) http.HandlerFunc {
 		var rosterSetting string
 		db.QueryRow("SELECT public_member_list FROM nodes WHERE id = ?", nodeID).Scan(&rosterSetting)
 		adminInsider := viewerIsInPatchRoom(db, r, nodeID)
-		adminQuery := `SELECT u.id, u.username, u.display_name, u.avatar_url, m.joined_at
+		adminQuery := `SELECT u.id, u.username, ` + patchNameExpr("u", "m.node_id") + `, u.avatar_url, m.joined_at
 			 FROM memberships m JOIN users u ON m.user_id = u.id
 			 WHERE m.node_id = ? AND m.role = 'admin' AND m.status = 'active'`
 		if !adminInsider {
@@ -306,7 +306,7 @@ func GovernanceOverview(db *database.DB) http.HandlerFunc {
 		if gcLeadership := leadershipModel(db, nodeID); gcLeadership == "maintainer" {
 			if sid := designatedSuccessor(db, nodeID); sid != "" {
 				var username, displayName string
-				db.QueryRow("SELECT username, COALESCE(display_name,'') FROM users WHERE id = ?", sid).Scan(&username, &displayName)
+				db.QueryRow("SELECT u.username, "+patchNameExpr("u", "?")+" FROM users u WHERE u.id = ?", nodeID, sid).Scan(&username, &displayName)
 				successor = map[string]string{"user_id": sid, "username": username, "display_name": displayName}
 			}
 		}
