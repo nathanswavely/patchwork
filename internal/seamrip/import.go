@@ -103,7 +103,23 @@ func Import(db *database.DB, read func(file string) ([]map[string]any, error), n
 						args[i] = v
 					}
 				}
-				if _, err := db.Exec(insert, args...); err != nil {
+				_, err := db.Exec(insert, args...)
+				if err != nil {
+					// Retry once without the soft references, which are
+					// the only thing this row can be missing that another
+					// pass would not supply.
+					softened := false
+					for i, col := range t.Columns {
+						if col.Soft && args[i] != nil {
+							args[i] = nil
+							softened = true
+						}
+					}
+					if softened {
+						_, err = db.Exec(insert, args...)
+					}
+				}
+				if err != nil {
 					failed = append(failed, item)
 					continue
 				}

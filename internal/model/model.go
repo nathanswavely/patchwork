@@ -216,8 +216,13 @@ type GovernanceConfig struct {
 	// SubjectRecusal bars the person a proposal is *about* from voting on it
 	// — a nomination's nominee (docs/adr/051). A term of the contest, so it
 	// freezes with the rest of the config when voting opens (docs/adr/047).
-	SubjectRecusal  bool   `json:"subject_recusal,omitempty"`
-	LeadershipModel string `json:"leadership_model,omitempty"`
+	SubjectRecusal bool `json:"subject_recusal,omitempty"`
+	// RejectNeedsReason is stamped onto a proposal's frozen terms when it is created,
+	// never set on a patch: a reject on a proposal judged by consensus owes the
+	// discussion a reason, because one reject defeats it. Computed by
+	// stampRejectReason and read only from the frozen terms (docs/adr/047).
+	RejectNeedsReason bool   `json:"reject_needs_reason,omitempty"`
+	LeadershipModel   string `json:"leadership_model,omitempty"`
 	// LeadershipVenue is where admins are actually chosen: "patchwork" (or
 	// empty, the default) or "elsewhere" (docs/adr/052). Where it is
 	// elsewhere, Patchwork conducts nothing and records attestations

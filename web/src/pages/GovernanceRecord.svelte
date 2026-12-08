@@ -191,6 +191,7 @@
                    line out and initials it, and the line stays readable. -->
               <p class="outcome">{outcomeLine(e)}</p>
               {#if e.summary}<p class="summary lt-muted">{e.summary}</p>{/if}
+              {#if e.note}<p class="summary lt-muted">{'Latest note: '}{e.note}</p>{/if}
               {#if e.entered_in_error}<p class="struck-note">Entered in error. This record counts for nothing.</p>{/if}
             </li>
           {/each}
