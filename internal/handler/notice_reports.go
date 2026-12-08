@@ -259,7 +259,7 @@ func UpdatePatchReport(db *database.DB) http.HandlerFunc {
 			}
 			db.Exec("UPDATE notices SET replies_open = 0 WHERE id = ? AND node_id = ?", noticeID, nodeID)
 			auth.LogAuditEventJSON(db, user.ID, "notice.replies", "notice", noticeID,
-				map[string]any{"replies_open": false, "report_id": reportID}, clientIP(r))
+				map[string]any{"node_id": nodeID, "replies_open": false, "report_id": reportID}, clientIP(r))
 		case "label":
 			if _, err := db.Exec("UPDATE notices SET ai_use = 'generated', updated_at = ? WHERE id = ? AND node_id = ?", clock.Now(), rpt.EntityID, nodeID); err != nil {
 				reopen()
