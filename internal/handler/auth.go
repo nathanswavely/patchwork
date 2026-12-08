@@ -850,6 +850,7 @@ func loadUserLinks(db *database.DB, user *model.User) {
 	db.QueryRow("SELECT COALESCE(links,'[]') FROM users WHERE id = ?", user.ID).Scan(&linksJSON)
 	user.Links = []model.NodeLink{}
 	json.Unmarshal([]byte(linksJSON), &user.Links)
+	user.Links = readableNodeLinks(user.Links)
 }
 
 // loadContactCard populates user.ContactItems with the person's own card
@@ -939,6 +940,21 @@ func UpdateMe(db *database.DB) http.HandlerFunc {
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
 			return
+		}
+
+		// A person's links are hrefs on a public page exactly as a patch's
+		// are, and take the same rule (node_links.go): http(s) only, checked
+		// before anything in this request is written, so a refused list
+		// does not leave the name half saved beside it. Until this they
+		// were stored as sent, and `javascript:` on a profile ran for
+		// whoever clicked it.
+		if req.Links != nil {
+			links, msg := normalizeProfileLinks(*req.Links)
+			if msg != "" {
+				writeJSONError(w, http.StatusBadRequest, msg)
+				return
+			}
+			req.Links = &links
 		}
 
 		// The moved-to pointer (docs/adr/090). Checked here because the
