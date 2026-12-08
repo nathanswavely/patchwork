@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -1513,6 +1514,29 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 		// about the row *and* the viewer, and a per-viewer CASE is a worse
 		// place to read that than a named boolean here.
 		inRoom := viewerIsInPatchRoom(db, r, p.NodeID)
+		removal, isRemoval := loadRemoval(db, proposalID)
+
+		// Who is asking, by id, for the removal rule below and for my_vote.
+		var myVote, viewerID string
+		var myReasonCommentID *string
+		cookie, _ := r.Cookie(auth.CookieName)
+		if cookie != nil {
+			if u, _ := auth.ValidateSession(db, cookie.Value); u != nil {
+				viewerID = u.ID
+				// No row is no ballot: the zero values stand.
+				_ = db.QueryRow(`SELECT v.value, CASE WHEN v.value = 'reject' THEN c.id END
+					FROM votes v LEFT JOIN proposal_comments c ON c.id = v.comment_id
+					WHERE v.proposal_id = ? AND v.user_id = ?`, proposalID, u.ID).Scan(&myVote, &myReasonCommentID)
+			}
+		}
+
+		// A removal is a vote about a person, so its names are withheld while
+		// it runs, from everybody, and afterwards from the person it names
+		// (docs/adr/2026-12-07-a-removal-vote-shows-names-after-it-closes.md).
+		// The entries stay, one per ballot, because an empty list reads as "no
+		// vote was held" (docs/adr/041).
+		voterNames := voterNamesFor(db, removal, isRemoval, p.NodeID, p.Status, viewerID)
+		withhold := voterNames != "shown"
 
 		type voterInfo struct {
 			UserID      string `json:"user_id"`
@@ -1520,6 +1544,7 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			Username    string `json:"username"`
 			Value       string `json:"value"`
 			Counted     bool   `json:"counted"`
+			Withheld    bool   `json:"withheld,omitempty"`
 			// The comment a reject was posted as, while it exists
 			// (docs/adr/2026-12-06-a-reject-under-consensus-says-why.md); null otherwise.
 			ReasonCommentID *string `json:"reason_comment_id"`
@@ -1548,7 +1573,18 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 					// row reads as visible. That is deliberate: they left, and
 					// a departed voter has no membership to hide. ADR 006
 					// governs a switch on a row that exists.
-					if !membershipVisible && !inRoom {
+					if withhold {
+						// No identity at all, and no link to a comment that
+						// carries one. Not the hidden-member stand-in: that
+						// names a kind of person, this names nobody.
+						// A ballot that no longer counts is dropped: in a small room
+						// everyone knows who voted and then left, so its entry would
+						// name it. What is left is exactly what the counts add up to.
+						if !vi.Counted {
+							continue
+						}
+						vi = voterInfo{Value: vi.Value, Counted: vi.Counted, Withheld: true}
+					} else if !membershipVisible && !inRoom {
 						// The id goes with the name. Left in place it would
 						// link one anonymous ballot to another across every
 						// proposal this patch has run, which is the member
@@ -1566,19 +1602,19 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 		if voters == nil {
 			voters = []voterInfo{}
 		}
-
-		// Check current user's vote if logged in.
-		var myVote, viewerID string
-		var myReasonCommentID *string
-		cookie, _ := r.Cookie(auth.CookieName)
-		if cookie != nil {
-			if u, _ := auth.ValidateSession(db, cookie.Value); u != nil {
-				viewerID = u.ID
-				// No row is no ballot: the zero values stand.
-				_ = db.QueryRow(`SELECT v.value, CASE WHEN v.value = 'reject' THEN c.id END
-					FROM votes v LEFT JOIN proposal_comments c ON c.id = v.comment_id
-					WHERE v.proposal_id = ? AND v.user_id = ?`, proposalID, u.ID).Scan(&myVote, &myReasonCommentID)
-			}
+		if withhold {
+			// Cast order is the one thing left that could name somebody: the
+			// same list read again after the names come out, or beside the
+			// audit trail, would line up by position. Entries that differ only
+			// in value and counted are identical, so sorting on exactly those
+			// leaves nothing else to order by.
+			rank := map[string]int{"approve": 0, "reject": 1, "abstain": 2}
+			sort.SliceStable(voters, func(i, j int) bool {
+				if voters[i].Value != voters[j].Value {
+					return rank[voters[i].Value] < rank[voters[j].Value]
+				}
+				return voters[i].Counted && !voters[j].Counted
+			})
 		}
 
 		// Electorate size — drives the sole-voter notice in the UI
@@ -1689,7 +1725,10 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			"reject_count":   rejectCount,
 			"abstain_count":  abstainCount,
 			"voters":         voters,
-			"my_vote":        myVote,
+			// shown, after_close or never, for this viewer, so the page can
+			// say why a roster is not there.
+			"voter_names": voterNames,
+			"my_vote":     myVote,
 			// Whether a reject on this proposal must carry a reason, from its
 			// frozen terms and only while there is a ballot to cast; and the
 			// viewer's own live reason, so a re-cast knows it needs no new one.
@@ -1725,7 +1764,7 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			// What a removal does, when this is one: remove or ban, for how
 			// long, and whether its subject is banned while the vote runs
 			// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
-			"removal": removalPayload(db, proposalID),
+			"removal": removalPayload(removal, isRemoval),
 			// What happens next, once settled (docs/adr/2026-12-06-a-decision-says-what-happens-next.md).
 			// Never null, and the viewer's own answers are the server's:
 			// the page offers a form only where the endpoint will take it.
@@ -2026,7 +2065,16 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 			announceProposalComment(db, r, user, nodeID, proposalID, res.reasonID, reasonBody)
 		}
 
-		auth.LogAuditEvent(db, user.ID, "proposal.vote", "proposal", proposalID, `{"value":"`+req.Value+`"}`, clientIP(r))
+		// The audit log is read live by instance admins, who are often that
+		// patch's admins too. A removal's ballot is recorded as having been
+		// cast and not which way, or the log is the roster the page withholds
+		// (docs/adr/2026-12-07-a-removal-vote-shows-names-after-it-closes.md).
+		_, voteIsRemoval := loadRemoval(db, proposalID)
+		voteDetail := `{"value":"` + req.Value + `"}`
+		if voteIsRemoval {
+			voteDetail = `{"removal":true}`
+		}
+		auth.LogAuditEvent(db, user.ID, "proposal.vote", "proposal", proposalID, voteDetail, clientIP(r))
 
 		// Unanimous turnout closes the vote
 		// (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md):
@@ -2077,22 +2125,27 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 			}
 		}
 
-		// Notify proposal author about the vote.
-		var authorID, proposalTitle, nodeSlug, nodeName string
-		db.QueryRow("SELECT author_id, title FROM proposals WHERE id = ?", proposalID).Scan(&authorID, &proposalTitle)
-		db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName)
-		notify(notifications.Event{
-			Type:     notifications.ProposalVoteReceived,
-			NodeID:   nodeID,
-			NodeSlug: nodeSlug,
-			NodeName: nodeName,
-			ActorID:  user.ID,
-			TargetID: authorID,
-			EntityID: proposalID,
-			Title:    "New vote on: " + proposalTitle,
-			Body:     user.DisplayName + " voted " + req.Value,
-			Link:     weblink.Proposal(nodeSlug, proposalID),
-		})
+		// A removal's ballots are not told to anyone while it runs, and its
+		// author is the person who asked for it
+		// (docs/adr/2026-12-07-a-removal-vote-shows-names-after-it-closes.md).
+		if !voteIsRemoval {
+			// Notify proposal author about the vote.
+			var authorID, proposalTitle, nodeSlug, nodeName string
+			db.QueryRow("SELECT author_id, title FROM proposals WHERE id = ?", proposalID).Scan(&authorID, &proposalTitle)
+			db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName)
+			notify(notifications.Event{
+				Type:     notifications.ProposalVoteReceived,
+				NodeID:   nodeID,
+				NodeSlug: nodeSlug,
+				NodeName: nodeName,
+				ActorID:  user.ID,
+				TargetID: authorID,
+				EntityID: proposalID,
+				Title:    "New vote on: " + proposalTitle,
+				Body:     user.DisplayName + " voted " + req.Value,
+				Link:     weblink.Proposal(nodeSlug, proposalID),
+			})
+		}
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "ok", "vote_id": existingID})
@@ -2136,8 +2189,22 @@ func WithdrawProposal(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		// The person a removal is about may not take it back: a withdrawn
+		// removal can be filed again, so it would be the subject's own act on
+		// their own case.
+		rp, isRemoval := loadRemoval(db, proposalID)
+		if isRemoval && rp.TargetID == user.ID {
+			http.Error(w, `{"error":"the person a removal is about cannot withdraw it"}`, http.StatusForbidden)
+			return
+		}
+
 		isAuthor := user.ID == authorID
-		isAdmin := user.Role == "admin" || userHasNodeRole(db, user.ID, nodeID, "admin")
+		isAdmin := userHasNodeRole(db, user.ID, nodeID, "admin")
+		// A removal is the room's, so the instance role does not reach it:
+		// only its author or an active admin of the patch.
+		if !isRemoval && user.Role == "admin" {
+			isAdmin = true
+		}
 
 		if !isAuthor && !isAdmin {
 			http.Error(w, `{"error":"insufficient permissions"}`, http.StatusForbidden)

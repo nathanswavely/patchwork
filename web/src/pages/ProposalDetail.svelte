@@ -469,6 +469,7 @@
               showTimeLeft={false}
               state={effectiveState}
               voters={proposal.voters || []}
+              voterNames={proposal.voter_names || 'shown'}
               {canVote}
               {advisory}
               proposalType={proposal.proposal_type || ''}

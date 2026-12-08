@@ -28,6 +28,10 @@
     showTimeLeft = true,
     state: propState = 'voting',
     voters = [],
+    // Whether this viewer is sent names with the ballots: 'shown', or
+    // 'after_close' / 'withdrawn' / 'room_only' / 'never' on a removal
+    // (docs/adr/2026-12-07-a-removal-vote-shows-names-after-it-closes.md).
+    voterNames = 'shown',
     canVote = false,
     // Whether this tally is advice to a maintainer rather than the decision
     // (docs/adr/092), and what kind of proposal it is, which decides which
@@ -368,7 +372,15 @@
   {/if}
 
   <!-- Voter list -->
-  {#if voters.length > 0}
+  {#if voterNames === 'after_close'}
+    <p class="voter-names-note lt-muted">Names are shown when voting closes.</p>
+  {:else if voterNames === 'withdrawn'}
+    <p class="voter-names-note lt-muted">This vote was withdrawn, so names are not shown.</p>
+  {:else if voterNames === 'room_only'}
+    <p class="voter-names-note lt-muted">Names on this vote are shown to the patch's members.</p>
+  {:else if voterNames === 'never'}
+    <p class="voter-names-note lt-muted">You won't see names on a vote about you.</p>
+  {:else if voters.length > 0}
     <button class="toggle-voters" onclick={() => showVoters = !showVoters}>
       {showVoters ? 'Hide' : 'Show'} voters ({voters.length})
     </button>
@@ -571,6 +583,11 @@
   .closing-warning {
     font-size: 0.85rem;
     margin: 0 0 0.5rem;
+  }
+
+  .voter-names-note {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
   }
 
   .toggle-voters {
