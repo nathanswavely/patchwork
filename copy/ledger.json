@@ -71696,11 +71696,11 @@
       ]
     },
     {
-      "id": "9e66fb8203ba",
-      "text": "The old link keeps working, so anything already printed or shared still finds this patch.",
-      "words": 15,
-      "tier": "helper",
-      "status": "unreviewed",
+      "id": "0c1298370521",
+      "text": "Old links will still work.",
+      "words": 5,
+      "tier": "label",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -71708,10 +71708,13 @@
           "file": "web/src/pages/PatchSettingsInfo.svelte",
           "line": 1038,
           "kind": "markup",
-          "raw": "The old link keeps working, so anything already printed or shared still finds this patch.",
+          "raw": "Old links will still work.",
           "quote": null
         }
-      ]
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
     },
     {
       "id": "39390c4e13ed",

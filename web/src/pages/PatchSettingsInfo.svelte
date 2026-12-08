@@ -1035,7 +1035,7 @@
           />
         </div>
         <p id="patch-slug-hint" class="lt-muted slug-hint">
-          The old link keeps working, so anything already printed or shared still finds this patch.
+          Old links will still work.
         </p>
         {#if slugError}
           <p id="patch-slug-error" class="lt-error-text slug-hint" role="alert">{slugError}</p>
