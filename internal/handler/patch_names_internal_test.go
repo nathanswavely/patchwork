@@ -42,7 +42,9 @@ func TestPatchNameExpr_TombstoneFirstThenPatchThenAccount(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	db.Exec("UPDATE users SET deleted_at = '2026-12-08T00:00:00Z' WHERE id = ?", gone)
+	if _, err := db.Exec("UPDATE users SET deleted_at = '2026-12-08T00:00:00Z' WHERE id = ?", gone); err != nil {
+		t.Fatal(err)
+	}
 
 	for _, c := range []struct{ why, user, node, want string }{
 		{"a member with a name here", live, here, "In The Room"},

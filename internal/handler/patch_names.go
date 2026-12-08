@@ -1,8 +1,8 @@
 package handler
 
 import (
-	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"strings"
 	"unicode"
@@ -58,11 +58,17 @@ func normalizePatchName(raw string) (string, error) {
 // afterwards; the username beside the name is the standing answer.
 func patchNameTaken(db *database.DB, nodeID, userID, name string) bool {
 	var taken bool
-	db.QueryRow(`SELECT EXISTS(
+	err := db.QueryRow(`SELECT EXISTS(
 		SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id
 		WHERE m.node_id = ? AND m.user_id <> ? AND m.status = 'active' AND m.role IN ('member','admin')
 		  AND (m.patch_name = ? COLLATE NOCASE OR u.display_name = ? COLLATE NOCASE OR u.username = ? COLLATE NOCASE))`,
 		nodeID, userID, name, name, name).Scan(&taken)
+	if err != nil {
+		// The check is a courtesy at write time (decision 8), so a read that
+		// fails does not refuse the name; the username beside it still answers.
+		log.Printf("patch name: checking whether %q is taken in %s: %v", name, nodeID, err)
+		return false
+	}
 	return taken
 }
 
@@ -71,7 +77,9 @@ func patchNameTaken(db *database.DB, nodeID, userID, name string) bool {
 // account.
 func nameInPatch(db *database.DB, userID, nodeID string) string {
 	var name string
-	db.QueryRow("SELECT "+patchNameExpr("u", "?")+" FROM users u WHERE u.id = ?", nodeID, userID).Scan(&name)
+	if err := db.QueryRow("SELECT "+patchNameExpr("u", "?")+" FROM users u WHERE u.id = ?", nodeID, userID).Scan(&name); err != nil {
+		return ""
+	}
 	return name
 }
 
@@ -115,7 +123,10 @@ func resetMemberPatchName(db *database.DB, w http.ResponseWriter, r *http.Reques
 		return
 	}
 	var had string
-	db.QueryRow("SELECT COALESCE(patch_name,'') FROM memberships WHERE id = ?", memID).Scan(&had)
+	if err := db.QueryRow("SELECT COALESCE(patch_name,'') FROM memberships WHERE id = ?", memID).Scan(&had); err != nil {
+		http.Error(w, `{"error":"failed to reset the name"}`, http.StatusInternalServerError)
+		return
+	}
 	if had != "" {
 		if _, err := db.Exec("UPDATE memberships SET patch_name = NULL WHERE id = ?", memID); err != nil {
 			http.Error(w, `{"error":"failed to reset the name"}`, http.StatusInternalServerError)
@@ -127,6 +138,5 @@ func resetMemberPatchName(db *database.DB, w http.ResponseWriter, r *http.Reques
 			notifyPatchNameReset(db, nodeID, user.ID, targetUserID)
 		}
 	}
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]string{"status": "ok", "patch_name": ""})
+	writeJSONStatus(w, http.StatusOK, map[string]interface{}{"status": "ok", "patch_name": ""})
 }

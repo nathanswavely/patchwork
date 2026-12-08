@@ -29,7 +29,7 @@ func TestTitle_SetByAdminsShownWhereTheMembershipIs(t *testing.T) {
 	other, otherTok := createTestUser(t, db, "ttother", "member")
 	_, stewardTok := createTestUser(t, db, "ttsteward", "admin")
 	node := createTestNode(t, db, owner.ID, "Titled", "tt-node", "open")
-	db.Exec("UPDATE nodes SET public_member_list = 'everyone' WHERE id = ?", node)
+	mustExec(t, db, "UPDATE nodes SET public_member_list = 'everyone' WHERE id = ?", node)
 	createTestMembership(t, db, owner.ID, node, "admin", "active")
 	mem := createTestMembership(t, db, sam.ID, node, "member", "active")
 	createTestMembership(t, db, other.ID, node, "member", "active")
@@ -37,7 +37,7 @@ func TestTitle_SetByAdminsShownWhereTheMembershipIs(t *testing.T) {
 	// Who may write one.
 	for _, c := range []struct {
 		why, token, title string
-		want             int
+		want              int
 	}{
 		{"a member titling a member", otherTok, "Treasurer", http.StatusForbidden},
 		{"the holder titling themselves", samTok, "Treasurer", http.StatusForbidden},
@@ -91,7 +91,7 @@ func TestTitle_SetByAdminsShownWhereTheMembershipIs(t *testing.T) {
 
 	// A hidden membership shows neither itself nor its title outside the
 	// room, and still shows both inside it (docs/adr/006).
-	db.Exec("UPDATE memberships SET visible = 0 WHERE id = ?", mem)
+	mustExec(t, db, "UPDATE memberships SET visible = 0 WHERE id = ?", mem)
 	if _, ok := listTitle(""); ok {
 		t.Error("a hidden member is on the public list")
 	}
@@ -101,11 +101,11 @@ func TestTitle_SetByAdminsShownWhereTheMembershipIs(t *testing.T) {
 	if title, ok := listTitle(ownerTok); !ok || title != "Treasurer" {
 		t.Errorf("inside the room: title %q, listed %v", title, ok)
 	}
-	db.Exec("UPDATE memberships SET visible = 1 WHERE id = ?", mem)
+	mustExec(t, db, "UPDATE memberships SET visible = 1 WHERE id = ?", mem)
 
 	// A patch that publishes no member list publishes no titles on it
 	// (docs/adr/095).
-	db.Exec("UPDATE nodes SET public_member_list = 'nobody' WHERE id = ?", node)
+	mustExec(t, db, "UPDATE nodes SET public_member_list = 'nobody' WHERE id = ?", node)
 	if _, ok := listTitle(""); ok {
 		t.Error("a withheld roster still lists a titled member")
 	}
@@ -132,9 +132,9 @@ func TestTitle_SetByAdminsShownWhereTheMembershipIs(t *testing.T) {
 
 	// And it ends with the membership.
 	patchTitle(t, db, "tt-node", sam.ID, ownerTok, "Treasurer")
-	db.Exec("UPDATE memberships SET status = 'left' WHERE id = ?", mem)
+	mustExec(t, db, "UPDATE memberships SET status = 'left' WHERE id = ?", mem)
 	var kept int
-	db.QueryRow("SELECT COUNT(*) FROM memberships WHERE id = ? AND title_label IS NOT NULL", mem).Scan(&kept)
+	scanOne(t, db, &kept, "SELECT COUNT(*) FROM memberships WHERE id = ? AND title_label IS NOT NULL", mem)
 	if kept != 0 {
 		t.Error("a title stayed on a membership that ended")
 	}
@@ -148,7 +148,7 @@ func TestSeatTitle_BelongsToTheChair(t *testing.T) {
 	createTestMembership(t, db, admin.ID, node, "admin", "active")
 	createTestMembership(t, db, member.ID, node, "member", "active")
 	seat := makeVacantSeat(t, db, node, "2099-01-01")
-	db.Exec("UPDATE seats SET holder_id = ? WHERE id = ?", admin.ID, seat)
+	mustExec(t, db, "UPDATE seats SET holder_id = ? WHERE id = ?", admin.ID, seat)
 
 	put := func(token, title string) int {
 		r := authedRequest("PUT", "/api/v1/nodes/st-node/seats/"+seat+"/title", map[string]string{"title": title}, token)
@@ -182,7 +182,7 @@ func TestSeatTitle_BelongsToTheChair(t *testing.T) {
 		t.Errorf("the council shows %q", got)
 	}
 	// The chair keeps it when its holder goes.
-	db.Exec("UPDATE seats SET holder_id = NULL WHERE id = ?", seat)
+	mustExec(t, db, "UPDATE seats SET holder_id = NULL WHERE id = ?", seat)
 	if got := seatTitle(); got != "Treasurer" {
 		t.Errorf("a vacant chair lost its title: %q", got)
 	}

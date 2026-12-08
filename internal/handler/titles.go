@@ -105,8 +105,7 @@ func setMemberTitle(db *database.DB, w http.ResponseWriter, r *http.Request, use
 			Link:     weblink.Patch(slug),
 		})
 	}
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]string{"status": "ok", "title": label})
+	writeJSONStatus(w, http.StatusOK, map[string]interface{}{"status": "ok", "title": label})
 }
 
 // SetSeatTitle handles PUT /api/v1/nodes/{slug}/seats/{id}/title.
@@ -148,7 +147,6 @@ func SetSeatTitle(db *database.DB) http.HandlerFunc {
 		}
 		auth.LogAuditEventJSON(db, user.ID, "seat.title_set", "seat", seatID,
 			map[string]any{"node_id": nodeID, "title": label}, clientIP(r))
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"id": seatID, "title": label})
+		writeJSONStatus(w, http.StatusOK, map[string]interface{}{"id": seatID, "title": label})
 	}
 }

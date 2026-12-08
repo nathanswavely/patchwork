@@ -31,7 +31,7 @@ func TestPatchName_ShownInThatPatchAndNowhereElse(t *testing.T) {
 	sam, samTok := createTestUser(t, db, "pnsam", "member")
 	band := createTestNode(t, db, owner.ID, "The Band", "pn-band", "open")
 	assoc := createTestNode(t, db, owner.ID, "The Association", "pn-assoc", "open")
-	db.Exec("UPDATE nodes SET public_member_list = 'everyone' WHERE id IN (?, ?)", band, assoc)
+	mustExec(t, db, "UPDATE nodes SET public_member_list = 'everyone' WHERE id IN (?, ?)", band, assoc)
 	createTestMembership(t, db, owner.ID, band, "admin", "active")
 	createTestMembership(t, db, sam.ID, band, "member", "active")
 	createTestMembership(t, db, sam.ID, assoc, "member", "active")
@@ -87,7 +87,7 @@ func TestPatchName_Refusals(t *testing.T) {
 	createTestMembership(t, db, owner.ID, node, "admin", "active")
 	createTestMembership(t, db, sam.ID, node, "member", "active")
 	createTestMembership(t, db, fan.ID, node, "follower", "active")
-	db.Exec("UPDATE memberships SET patch_name = 'The Chair' WHERE user_id = ? AND node_id = ?", owner.ID, node)
+	mustExec(t, db, "UPDATE memberships SET patch_name = 'The Chair' WHERE user_id = ? AND node_id = ?", owner.ID, node)
 
 	try := func(token, name string) int {
 		r := authedRequest("PATCH", "/api/v1/users/me/memberships/"+node, map[string]string{"patch_name": name}, token)
@@ -124,12 +124,12 @@ func TestPatchName_EndsWithTheMembership(t *testing.T) {
 	} {
 		u, _ := createTestUser(t, db, "enuser"+string(rune('a'+i)), "member")
 		mem := createTestMembership(t, db, u.ID, node, "member", "active")
-		db.Exec("UPDATE memberships SET patch_name = 'Someone' WHERE id = ?", mem)
+		mustExec(t, db, "UPDATE memberships SET patch_name = 'Someone' WHERE id = ?", mem)
 		if _, err := db.Exec("UPDATE memberships SET "+change+" WHERE id = ?", mem); err != nil {
 			t.Fatal(err)
 		}
 		var left int
-		db.QueryRow("SELECT COUNT(*) FROM memberships WHERE id = ? AND patch_name IS NOT NULL", mem).Scan(&left)
+		scanOne(t, db, &left, "SELECT COUNT(*) FROM memberships WHERE id = ? AND patch_name IS NOT NULL", mem)
 		if left != 0 {
 			t.Errorf("after %s the name is still on the row", change)
 		}
@@ -137,10 +137,10 @@ func TestPatchName_EndsWithTheMembership(t *testing.T) {
 	// A promotion is not an ending.
 	u, _ := createTestUser(t, db, "enkept", "member")
 	mem := createTestMembership(t, db, u.ID, node, "member", "active")
-	db.Exec("UPDATE memberships SET patch_name = 'Kept' WHERE id = ?", mem)
-	db.Exec("UPDATE memberships SET role = 'admin' WHERE id = ?", mem)
+	mustExec(t, db, "UPDATE memberships SET patch_name = 'Kept' WHERE id = ?", mem)
+	mustExec(t, db, "UPDATE memberships SET role = 'admin' WHERE id = ?", mem)
 	var name string
-	db.QueryRow("SELECT COALESCE(patch_name,'') FROM memberships WHERE id = ?", mem).Scan(&name)
+	scanOne(t, db, &name, "SELECT COALESCE(patch_name,'') FROM memberships WHERE id = ?", mem)
 	if name != "Kept" {
 		t.Errorf("a promotion cleared the name")
 	}
@@ -155,7 +155,7 @@ func TestPatchName_AnAdminClearsAndNeverSets(t *testing.T) {
 	node := createTestNode(t, db, owner.ID, "Resets", "ar-node", "open")
 	createTestMembership(t, db, owner.ID, node, "admin", "active")
 	mem := createTestMembership(t, db, sam.ID, node, "member", "active")
-	db.Exec("UPDATE memberships SET patch_name = 'Not The Owner' WHERE id = ?", mem)
+	mustExec(t, db, "UPDATE memberships SET patch_name = 'Not The Owner' WHERE id = ?", mem)
 
 	patch := func(token, name string) int {
 		r := authedRequest("PATCH", "/api/v1/nodes/ar-node/members/"+sam.ID, map[string]string{"patch_name": name}, token)
@@ -171,7 +171,7 @@ func TestPatchName_AnAdminClearsAndNeverSets(t *testing.T) {
 		t.Fatalf("an admin clearing a name: got %d", got)
 	}
 	var name string
-	db.QueryRow("SELECT COALESCE(patch_name,'') FROM memberships WHERE id = ?", mem).Scan(&name)
+	scanOne(t, db, &name, "SELECT COALESCE(patch_name,'') FROM memberships WHERE id = ?", mem)
 	if name != "" {
 		t.Errorf("the name survived the reset: %q", name)
 	}
@@ -179,7 +179,7 @@ func TestPatchName_AnAdminClearsAndNeverSets(t *testing.T) {
 		t.Errorf("the member was told %q", title)
 	}
 	var logged int
-	db.QueryRow("SELECT COUNT(*) FROM audit_log WHERE action = 'membership.patch_name_reset' AND entity_id = ?", mem).Scan(&logged)
+	scanOne(t, db, &logged, "SELECT COUNT(*) FROM audit_log WHERE action = 'membership.patch_name_reset' AND entity_id = ?", mem)
 	if logged != 1 {
 		t.Errorf("reset audited %d times", logged)
 	}

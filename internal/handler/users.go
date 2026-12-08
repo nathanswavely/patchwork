@@ -221,7 +221,11 @@ func UpdateMyMembership(db *database.DB) http.HandlerFunc {
 			auth.LogAuditEvent(db, user.ID, "membership.title_removed", "membership", memID, "{}", clientIP(r))
 		}
 		var title string
-		db.QueryRow("SELECT COALESCE(title_label,'') FROM memberships WHERE id = ?", memID).Scan(&title)
+		err := db.QueryRow("SELECT COALESCE(title_label,'') FROM memberships WHERE id = ?", memID).Scan(&title)
+		if err != nil {
+			http.Error(w, `{"error":"failed to read the membership"}`, http.StatusInternalServerError)
+			return
+		}
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]interface{}{

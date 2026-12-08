@@ -306,8 +306,9 @@ func GovernanceOverview(db *database.DB) http.HandlerFunc {
 		if gcLeadership := leadershipModel(db, nodeID); gcLeadership == "maintainer" {
 			if sid := designatedSuccessor(db, nodeID); sid != "" {
 				var username, displayName string
-				db.QueryRow("SELECT u.username, "+patchNameExpr("u", "?")+" FROM users u WHERE u.id = ?", nodeID, sid).Scan(&username, &displayName)
-				successor = map[string]string{"user_id": sid, "username": username, "display_name": displayName}
+				if err := db.QueryRow("SELECT u.username, "+patchNameExpr("u", "?")+" FROM users u WHERE u.id = ?", nodeID, sid).Scan(&username, &displayName); err == nil {
+					successor = map[string]string{"user_id": sid, "username": username, "display_name": displayName}
+				}
 			}
 		}
 
