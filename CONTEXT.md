@@ -911,39 +911,57 @@ take the patch out of the adder's list. A list, never a count
 _Avoid_: founder, creator, owner, contributor score, points
 
 **Trusted contributor**:
-An instance admin's grant, given and revoked explicitly and never earned
-automatically, that lets a person record events on unclaimed patches
-without review. It has a scope: the whole quilt, or one patch. The
-quilt-wide grant waives every queue the instance admin holds alone: events
-on any unclaimed patch, and the review of a suggested listing, which lands
-as an unclaimed patch at once. The per-patch grant is the same
-standing on one unclaimed patch and nothing else, and the ordinary way it
-is given is at the moment an instance admin approves that person's patch
-suggestion, where it is offered as a checked line the admin may uncheck:
-approving a listing is a judgement about the place, and letting its
-suggester keep its calendar is a second judgement the admin should see
-before making. Either scope is orthogonal to patch roles: not a rung
-between member and admin, and worth nothing on active patches, where every
-suggestion still goes through that patch's admins. A per-patch grant ends
-when the patch is claimed, because the calendar it opened now has an owner.
-Review is owed to whoever owns the calendar; the grant only waives the
-instance admin's own queue. Trust is per-instance, and standing on another
-quilt earns it nowhere.
+A person the calendar's reviewer has said need not be reviewed. The grant
+is given by whoever would otherwise review, explicitly, and never earned
+automatically
+(docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md).
+
+On an unclaimed patch that is an instance admin. Their grant has a scope:
+the whole quilt, or one patch. The quilt-wide grant waives every queue the
+instance admin holds alone: events on any unclaimed patch, and the review
+of a suggested listing, which lands as an unclaimed patch at once. The
+per-patch grant is the same standing on one unclaimed patch and nothing
+else, and the ordinary way it is given is at the moment an instance admin
+approves that person's patch suggestion, where it is offered as a checked
+line the admin may uncheck: approving a listing is a judgement about the
+place, and letting its suggester keep its calendar is a second judgement
+the admin should see before making. It ends when the patch is claimed,
+because the calendar it opened now has an owner.
+
+On an active patch it is that patch's own admins, and never an instance
+admin: the quilt-wide grant is not read there. It is offered on the review
+card, as an unchecked line beside approving a suggestion, with "Invite to
+join" next to it. It is narrower than on an unclaimed patch: the holder
+posts their own events without review, makes them repeat, and edits what
+they made, all of it public. Feeds, CSV upload and co-host links stay with
+the patch's admins.
+
+Either way it is orthogonal to patch roles and is not a rung between
+follower and member. It adds no vote, no place in the member list or the
+member count, no thread, and no reading of what the room keeps. A
+membership replaces it, and a ban ends it. Trust is per-instance, and
+standing on another quilt earns it nowhere.
 _Avoid_: correspondent, steward, keeper, moderator, contributor (alone),
 trusted user, patch contributor, suggester's rights
 
 **Trust request**:
-A person's ask to become a trusted contributor, made from the one place
-the review cost is being paid: the event form, when the event is about to
-queue on an unclaimed patch. It names a scope, that patch by default, more
-unclaimed patches, or the whole quilt, and may carry a short message. One
-open request per person. It is answered, never merely seen: an instance
-admin approves it at whatever scope they judge right, wider or narrower
-than what was asked, or declines it, and the requester is told either way.
-A declined person may ask again after a while, because a person is not a
-word to be spent. A named patch that is claimed before the answer drops
-off the request, and a request with nothing left resolves itself as moot.
-Active patches are never askable, since the grant is worth nothing there.
+A person's ask to an instance admin to become a trusted contributor on
+unclaimed patches. It is made in two places, which are one component: the
+event form, when the event is about to queue on an unclaimed patch, and
+that patch's own page at `/patches/{slug}/contribute`, which other surfaces
+link to. Neither is in navigation or account settings: nobody should go
+looking for a rank. From the form it names a scope, that patch by default,
+more unclaimed patches, or the whole quilt; from the page it names that
+patch and no other. It may carry a short message. One open request per
+person. It is answered, never merely seen: an instance admin approves it at
+whatever scope they judge right, wider or narrower than what was asked, or
+declines it, and the requester is told either way. A declined person may
+ask again after a while, because a person is not a word to be spent. The
+asker may withdraw a waiting request, which tells nobody and starts no
+wait. A named patch that is claimed before the answer drops off the
+request, and a request with nothing left resolves itself as moot. Active
+patches are never askable: there the grant is the patch's own admins' to
+offer, and what a suggester is offered is membership.
 _Avoid_: application, apply (both read as a job posting), trust
 application, contributor request, promotion request
 

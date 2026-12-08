@@ -130,6 +130,7 @@
       loadMembers();
       loadPendingMembers();
       loadBannedMembers();
+      loadTrusted();
     }
   });
 
@@ -139,6 +140,41 @@
   let invited = $state([]);
   let inviteUsername = $state('');
   let inviting = $state(false);
+
+  // Trusted contributors
+  // (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md):
+  // people this patch's admins have let post events without review. They
+  // are not members, so they are listed apart, as followers are. The grant
+  // is given on the review card where a suggestion is approved; here it is
+  // seen and taken back. The read is for the patch's own admins, and anyone
+  // else (an instance admin with no role here) is answered with a refusal,
+  // which reads as an empty list.
+  let trusted = $state([]);
+  let removingTrust = $state('');
+
+  async function loadTrusted() {
+    try {
+      const data = await api(`nodes/${slug}/trusted-contributors`);
+      trusted = data.items || [];
+    } catch {
+      trusted = [];
+    }
+  }
+
+  // Taking it back tells nobody and leaves what they posted (decisions 5
+  // and 9): the events are the patch's, and its admins keep any series.
+  async function removeTrust(userId) {
+    removingTrust = userId;
+    try {
+      await api(`nodes/${slug}/trusted-contributors/${userId}`, { method: 'DELETE' });
+      showToast('Their events will be reviewed again', 'success');
+      await loadTrusted();
+    } catch (err) {
+      showToast(err.message || 'Could not remove', 'error');
+    } finally {
+      removingTrust = '';
+    }
+  }
 
   // Followers are their own relationship, listed apart and with no role
   // control (docs/adr/117). They used to arrive in the same array as the
@@ -608,6 +644,46 @@
     </div>
   {/snippet}
 
+  {#if trusted.length > 0}
+    <section class="members-section">
+      <h3 class="section-heading">Trusted contributors</h3>
+      <p class="setting-desc lt-muted">
+        They post their own events here without review. They are not members.
+      </p>
+      <ul class="member-list">
+        {#each trusted as person (person.user_id)}
+          <li class="stacked-row">
+            <div class="lt-item member-row-main">
+              <div class="lt-item-main member-info">
+                <span class="member-name">{person.display_name || person.username}</span>
+                <span class="lt-muted trusted-since">
+                  {#if person.granted_by_name}Added by {person.granted_by_name}{' · '}{/if}{formatDay(person.granted_at)}
+                </span>
+                {#if invitedIds.has(person.user_id)}
+                  <span class="lt-pill lt-tone-muted">invited</span>
+                {/if}
+              </div>
+              <div class="lt-item-actions member-actions">
+                {#if !invitedIds.has(person.user_id) && person.username}
+                  <button
+                    class="lt-btn lt-btn-secondary lt-btn-sm"
+                    onclick={() => inviteFollower(person.username)}
+                    disabled={inviting}
+                  >Invite to join</button>
+                {/if}
+                <button
+                  class="lt-btn lt-btn-secondary lt-btn-sm"
+                  onclick={() => removeTrust(person.user_id)}
+                  disabled={removingTrust === person.user_id}
+                >Remove</button>
+              </div>
+            </div>
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
+
   <section class="members-section">
     <h3 class="section-heading">Followers</h3>
     <p class="setting-desc lt-muted">
@@ -710,6 +786,7 @@
   }
   .setting-info { display: flex; flex-direction: column; gap: 0.1rem; }
   .setting-desc { font-size: 0.8rem; max-width: 42rem; }
+  .trusted-since { font-size: 0.8rem; }
 
   .settings-members {
     max-width: var(--pw-measure-narrow);

@@ -87,6 +87,7 @@
   import AiPage from './pages/AiPage.svelte';
   import SubmitPatch from './pages/SubmitPatch.svelte';
   import ClaimPatch from './pages/ClaimPatch.svelte';
+  import PatchContribute from './pages/PatchContribute.svelte';
   import ClaimVerifyEmail from './pages/ClaimVerifyEmail.svelte';
   import AmendmentEditor from './pages/AmendmentEditor.svelte';
   import RulesProposalEditor from './pages/RulesProposalEditor.svelte';
@@ -141,6 +142,11 @@
   // Patch routes
   addRoute('/patches/new', 'patchNew');
   addRoute('/patches/:slug/claim', 'claimPatch');
+  // How to add this patch's events without review: the trust ask on an
+  // unclaimed patch, joining on an active one
+  // (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md,
+  // decision 11). Public, and inside the patch shell like the claim.
+  addRoute('/patches/:slug/contribute', 'patchContribute');
   // The page a visitor sends to whoever runs an unclaimed patch
   // (docs/adr/2026-12-05-anyone-can-tell-the-owner.md). Public and
   // standalone: it is a doorway for someone with no account, and the link
@@ -315,7 +321,7 @@
 
   // Patch shell routes (governance participation + admin settings)
   const patchShellRoutes = new Set([
-    'claimPatch',
+    'claimPatch', 'patchContribute',
     'governanceHub', 'governanceProposals', 'governanceProposalNew', 'governanceProposal',
     'governanceRecord',
     'governanceDocs', 'governanceDocNew', 'governanceDocDetail', 'governanceDocHistory', 'governanceDocPropose', 'governanceRulesPropose', 'governanceRules',
@@ -351,6 +357,9 @@
     if (name.startsWith('patchSettings')) return 'settings';
     if (name.startsWith('patchNotice')) return 'noticeboard';
     if (name === 'claimPatch') return 'claim';
+    // Its own id for the reason the claim has one: an unclaimed patch must
+    // render it, and a 'governance' tab is redirected away from one.
+    if (name === 'patchContribute') return 'contribute';
     return 'governance';
   }
   let patchTab = $derived(derivePatchTab(routeName));
@@ -557,7 +566,7 @@
       // 'discover' is exempt for the same reason 'patchNew' is: it is a
       // place a new person can deliberately go, and yanking them back to
       // orientation from the surface orientation hands off to is a loop.
-      if (!['welcome', 'discover', 'login', 'invite', 'signupComplete', 'claimPatch', 'patchSetup', 'patchNew', 'signInLink', 'patchForOwner'].includes(routeName)
+      if (!['welcome', 'discover', 'login', 'invite', 'signupComplete', 'claimPatch', 'patchSetup', 'patchNew', 'signInLink', 'patchForOwner', 'patchContribute'].includes(routeName)
           && !isOnboardingDismissed(getUser()?.id)) {
         // The address they asked for rides along (F-053): someone who
         // followed a link to a patch is returned there, not to /discover.
@@ -697,6 +706,8 @@
           <NoticeDetail />
         {:else if routeName === 'claimPatch'}
           <ClaimPatch />
+        {:else if routeName === 'patchContribute'}
+          <PatchContribute />
         {:else if routeName.startsWith('patchSettings')}
           <PatchSettings />
         {/if}
