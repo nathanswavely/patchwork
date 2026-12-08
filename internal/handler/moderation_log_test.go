@@ -22,9 +22,9 @@ type modLog struct {
 		Kind    string `json:"kind"`
 		Actor   *struct{ Name, Username string }
 		Subject *struct{ Name, Username string }
-		Ended   bool   `json:"ended"`
-		Until   string `json:"banned_until"`
-		Notice  string `json:"notice_id"`
+		Ended   bool                        `json:"ended"`
+		Until   string                      `json:"banned_until"`
+		Notice  string                      `json:"notice_id"`
 		Prop    *struct{ ID, Title string } `json:"proposal"`
 	} `json:"items"`
 	Next     string `json:"next_cursor"`

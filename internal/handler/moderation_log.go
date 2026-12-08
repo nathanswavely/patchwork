@@ -2,7 +2,6 @@ package handler
 
 import (
 	"database/sql"
-	"encoding/json"
 	"net/http"
 
 	"github.com/patchwork-toolkit/patchwork/internal/clock"
@@ -242,6 +241,10 @@ func ModerationLog(db *database.DB) http.HandlerFunc {
 			}
 			items = append(items, e)
 		}
+		if err := rows.Err(); err != nil {
+			http.Error(w, `{"error":"failed to read the moderation log"}`, http.StatusInternalServerError)
+			return
+		}
 		var next string
 		if len(items) > limit {
 			next = items[limit-1].ID
@@ -252,10 +255,12 @@ func ModerationLog(db *database.DB) http.HandlerFunc {
 		// spotless history: the log can only show what audit_log kept.
 		var earliest sql.NullString
 		earliestArgs := args[:len(moderationActions)+1]
-		db.QueryRow(moderationLogCTE+" SELECT MIN(created_at) FROM log", earliestArgs...).Scan(&earliest)
+		if err := db.QueryRow(moderationLogCTE+" SELECT MIN(created_at) FROM log", earliestArgs...).Scan(&earliest); err != nil {
+			http.Error(w, `{"error":"failed to read the moderation log"}`, http.StatusInternalServerError)
+			return
+		}
 
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		writeJSONStatus(w, http.StatusOK, map[string]interface{}{
 			"items":       items,
 			"next_cursor": next,
 			"earliest_at": earliest.String,
