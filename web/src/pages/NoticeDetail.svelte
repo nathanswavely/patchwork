@@ -23,6 +23,10 @@
   let isAdmin = $derived(patch.value.membershipRole === 'admin');
   let noticeId = $derived(getParams().id || '');
   let me = $derived(getUser());
+  // The same rule the proposal form states for itself: a proposal is raised
+  // by a member or an admin of the patch, never a follower.
+  let membershipRole = $derived(patch.value.membershipRole);
+  let canPropose = $derived(membershipRole === 'member' || membershipRole === 'admin');
 
   let notice = $state(null);
   let mayEdit = $state(false);
@@ -240,6 +244,11 @@
       {/if}
 
       <div class="notice-actions">
+        {#if canPropose}
+          <!-- Only the id travels: a notice is members-only, so its words
+               never ride in an address. The form fetches them itself. -->
+          <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => navigate(`/patches/${slug}/governance/new?from_notice=${encodeURIComponent(noticeId)}`)}>Propose this</button>
+        {/if}
         {#if mayEdit}
           <button class="action-link" onclick={startEdit}>Edit</button>
         {/if}

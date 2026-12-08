@@ -44,6 +44,11 @@ type Column struct {
 	Name    string
 	Remap   bool
 	Default any
+	// Soft marks a nullable reference that is not worth losing the row over:
+	// if the row only fails to insert because of it, the importer retries
+	// with the column NULL. A reject's reason comment is one: the vote
+	// counts, and dropping it could flip a consensus outcome on the fork.
+	Soft bool
 }
 
 // Table binds an export file to the query that fills it and the insert that
@@ -636,13 +641,6 @@ func Tables() []Table {
 				c("display_name"), c("position"), def("effect", "seated")),
 		},
 		{
-			File:  "votes.json",
-			Name:  "votes",
-			Query: `SELECT id, proposal_id, user_id, value, created_at FROM votes`,
-			Columns: cols(id("id"), id("proposal_id"), id("user_id"), c("value"),
-				c("created_at")),
-		},
-		{
 			// Who is standing in an election (docs/adr/051). Before
 			// `election_ballots` below, because a ballot names a candidate and
 			// the FK is enforced at insert.
@@ -698,6 +696,17 @@ func Tables() []Table {
 				id("author_id"), c("body"), c("created_at"), c("updated_at")),
 		},
 		{
+			// After proposal_comments, because a reject's reason is a comment
+			// and the FK is enforced at insert (docs/adr/2026-12-06-a-reject-under-consensus-says-why.md).
+			// comment_id is nullable and remapped; an archive that predates
+			// the column imports it as NULL.
+			File:  "votes.json",
+			Name:  "votes",
+			Query: `SELECT id, proposal_id, user_id, value, created_at, comment_id FROM votes`,
+			Columns: cols(id("id"), id("proposal_id"), id("user_id"), c("value"),
+				c("created_at"), Column{Name: "comment_id", Remap: true, Soft: true}),
+		},
+		{
 			File: "comment_reactions.json",
 			Name: "comment_reactions",
 			Query: `SELECT id, comment_id, user_id, emoji, created_at
@@ -738,6 +747,21 @@ func Tables() []Table {
 			Columns: cols(id("id"), id("proposal_id"), c("title"), c("body"),
 				c("proposed_body"), c("revision_number"), id("author_id"),
 				c("change_note"), c("created_at")),
+		},
+		{
+			// What happens next, written after a proposal settled
+			// (docs/adr/2026-12-06-a-decision-says-what-happens-next.md). It
+			// travels with the proposal it answers: a fork that kept the
+			// decision and dropped the plan would have a record that says a
+			// thing carried and nothing about what followed. A struck note
+			// travels struck (blank body, who and when), because the strike is
+			// part of the record.
+			File: "proposal_outcomes.json",
+			Name: "proposal_outcomes",
+			Query: `SELECT id, proposal_id, author_id, body, review_on, created_at,
+				struck_at, struck_by FROM proposal_outcomes`,
+			Columns: cols(id("id"), id("proposal_id"), id("author_id"), c("body"),
+				c("review_on"), c("created_at"), c("struck_at"), id("struck_by")),
 		},
 		{
 			File: "governance.json",

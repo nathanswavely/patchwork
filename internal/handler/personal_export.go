@@ -133,7 +133,7 @@ func personalExportSections() []personalExportSection {
 		{
 			// A vote is the plainest thing a person owns here.
 			Key: "votes", Args: 1,
-			Query: `SELECT v.id, v.proposal_id, p.title AS proposal_title, v.value, v.created_at
+			Query: `SELECT v.id, v.proposal_id, p.title AS proposal_title, v.value, v.created_at, v.comment_id
 				FROM votes v JOIN proposals p ON p.id = v.proposal_id
 				WHERE v.user_id = ? ORDER BY v.created_at`,
 		},
@@ -165,6 +165,16 @@ func personalExportSections() []personalExportSection {
 			Query: `SELECT id, proposal_id, title, body, proposed_body, revision_number,
 				change_note, created_at
 				FROM proposal_revisions WHERE author_id = ? ORDER BY created_at`,
+		},
+		{
+			// What the person wrote about what happens next after a proposal
+			// settled. A struck note keeps its row, so it is listed with the
+			// moment it was struck and an empty body.
+			Key: "outcomes_written", Args: 1,
+			Query: `SELECT o.id, o.proposal_id, p.title AS proposal_title, o.body,
+				o.review_on, o.created_at, o.struck_at
+				FROM proposal_outcomes o JOIN proposals p ON p.id = o.proposal_id
+				WHERE o.author_id = ? ORDER BY o.created_at`,
 		},
 		{
 			// The noticeboard (docs/adr/081). A notice is readable only

@@ -115,6 +115,23 @@ func TestRulesChangeBody_NamesTheVotesItDoesNotReach(t *testing.T) {
 		}
 	})
 
+	t.Run("a stamped copy of the same rules is not under old terms", func(t *testing.T) {
+		// Changed away and back: the config the vote opened under is the
+		// current one again. The stamp re-orders and adds a computed key, so
+		// the strings differ and the rules do not.
+		db := newRulesNoticeTestDB(t)
+		same := `{"decision_method":"consensus","quorum_percent":50,"min_voting_tenure_days":0}`
+		stamped := `{"min_voting_tenure_days":0,"quorum_percent":50,"decision_method":"consensus","reject_needs_reason":true}`
+		insertTestProposal(t, db, "p6", nodeID, "open", stamped)
+		if got := proposalsUnderOldTerms(db, nodeID, same, ""); got != 0 {
+			t.Errorf("diverging count = %d, want 0 — the rules are the ones it opened under", got)
+		}
+		away := `{"decision_method":"majority","quorum_percent":50,"min_voting_tenure_days":0}`
+		if got := proposalsUnderOldTerms(db, nodeID, away, ""); got != 1 {
+			t.Errorf("diverging count = %d, want 1 — the rules really moved", got)
+		}
+	})
+
 	t.Run("a vote with no terms of its own is not counted", func(t *testing.T) {
 		// It follows the live config, so there is nothing for it to diverge
 		// from — the seeder and fixtures insert proposals this way.

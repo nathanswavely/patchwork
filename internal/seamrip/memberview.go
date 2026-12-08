@@ -146,10 +146,21 @@ const sqlRecordNodes = `SELECT rn2.id FROM nodes rn2
 
 // A removal is the room's even on an open record
 // (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), so
-// it travels only out of a patch the viewer is inside.
+// it travels only out of a patch the viewer is inside, and never for the
+// person it is about: their copy would hold a vote nobody cast, since the
+// ballots stay behind (docs/adr/2026-12-07-a-removal-vote-shows-names-after-it-closes.md).
+// The one `?` there is the viewer. Every table that follows a proposal
+// follows this set, so a removal about the exporter leaves no row anywhere.
 const sqlVisibleProposals = `SELECT vp.id FROM proposals vp
 	WHERE vp.node_id IN (` + sqlRecordNodes + `)
-	AND (vp.removal IS NULL OR vp.node_id IN (` + sqlInsiderNodes + `))`
+	AND (vp.removal IS NULL OR vp.node_id IN (` + sqlInsiderNodes + `))
+	AND NOT (COALESCE(vp.removal,'') <> '' AND vp.target_user_id = ?)`
+
+// sqlConcealedBallots: removals whose ballots a member does not carry out,
+// because the vote is still running or was taken back and never settled.
+const sqlConcealedBallots = `SELECT cb.id FROM proposals cb
+	WHERE cb.removal IS NOT NULL AND cb.removal <> ''
+	AND cb.status IN ('open', 'withdrawn')`
 
 // sqlVisibleSources: the calendar feeds this viewer may carry — theirs to
 // see because they administer the patch, and never a crosswalk entry, whose
@@ -418,7 +429,7 @@ func memberViews() map[string]MemberView {
 			Where: "event_id IN (" + sqlVisibleEvents + ")",
 		},
 		"proposals": {
-			Rule:  "on a patch whose record this viewer may read, and a removal only from a patch they are inside; the mirrored charter text follows the charter's visibility (docs/adr/036).",
+			Rule:  "on a patch whose record this viewer may read, and a removal only from a patch they are inside and never one about the viewer themselves; the mirrored charter text follows the charter's visibility (docs/adr/036).",
 			Where: "id IN (" + sqlVisibleProposals + ")",
 			Cols:  map[string]string{"proposed_body": charterText("proposed_body")},
 		},
@@ -442,8 +453,11 @@ func memberViews() map[string]MemberView {
 			Where: "attestation_id IN (SELECT va.id FROM attestations va WHERE va.node_id IN (" + sqlVisibleNodes + "))",
 		},
 		"votes": {
-			Rule:  "the votes on a proposal that travelled: a tally is what makes the record a decision.",
-			Where: "proposal_id IN (" + sqlVisibleProposals + ")",
+			// A removal's ballots are not carried while it is open or if it was
+			// withdrawn (docs/adr/2026-12-07-a-removal-vote-shows-names-after-it-closes.md).
+			// The proposal itself travels, except one about the exporter.
+			Rule:  "the votes on a proposal that travelled: a tally is what makes the record a decision. Not a removal's while it is open or if it was withdrawn.",
+			Where: "proposal_id IN (" + sqlVisibleProposals + ") AND proposal_id NOT IN (" + sqlConcealedBallots + ")",
 		},
 		"election_candidates": {
 			Rule:  "the slate of a proposal that travelled.",
@@ -485,6 +499,19 @@ func memberViews() map[string]MemberView {
 					OR NOT EXISTS (SELECT 1 FROM proposals rp JOIN governance_docs rg ON rg.node_id = rp.node_id
 						WHERE rp.id = mv.proposal_id AND rg.visibility = 'members')
 					THEN proposed_body ELSE '' END`,
+			},
+		},
+		"proposal_outcomes": {
+			Rule:  "the notes on what happens next under a proposal that travelled; the words of a note an admin struck stay with the room.",
+			Where: "proposal_id IN (" + sqlVisibleProposals + ")",
+			Cols: map[string]string{
+				// An author's own strike has already blanked the row. An
+				// admin's strike keeps the words so the room can read what was
+				// withdrawn, and that is the room's, not a fork's.
+				"body": `CASE WHEN mv.struck_at IS NULL
+					OR EXISTS (SELECT 1 FROM proposals op WHERE op.id = mv.proposal_id
+						AND op.node_id IN (` + sqlInsiderNodes + `))
+					THEN mv.body ELSE '' END`,
 			},
 		},
 		"governance_docs": {

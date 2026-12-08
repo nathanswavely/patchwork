@@ -41,6 +41,15 @@
   // role, so without asking the store by name a requester read "Follow or
   // join this patch to get started" about the patch they had just asked to
   // join (F-055).
+  // The feed exists only where the patch itself publishes its record and is
+  // public and active. The list's own `public_governance_record` says
+  // whether the viewer may read it, which is not the same thing: a member of
+  // a closed patch is told "everyone" about what they can read.
+  let feedAvailable = $derived(
+    patch.value.node?.public_governance_record === 'everyone' &&
+    patch.value.node?.visibility === 'public' &&
+    patch.value.node?.status === 'active'
+  );
   let requestPending = $derived(getPendingMembershipSlugs().has(slug));
   let statusFilter = $state('open');
   // On an admin-decides patch an admin's new proposal is a change they
@@ -157,6 +166,9 @@
 <div class="lt-fade-in">
   <div>
       <div class="page-header">
+        {#if feedAvailable}
+          <a class="lt-btn lt-btn-link lt-btn-sm" href="{location.origin}/api/v1/nodes/{slug}/proposals.rss">Proposals feed (RSS)</a>
+        {/if}
         {#if isMember && membershipRole !== 'follower'}
           <a
             href="/patches/{slug}/governance/new"
@@ -287,6 +299,8 @@
   .page-header {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
+    gap: 0.75rem;
     margin-bottom: 1.5rem;
   }
 

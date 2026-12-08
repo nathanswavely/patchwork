@@ -471,6 +471,19 @@ func (f *routeFixture) seed(t *testing.T) {
 		voting, node, owner, past, soon)
 	f.ids["/api/v1/proposals/{id}/ballot {id}"] = voting
 
+	// A carried proposal with an outcome note on it, so the two outcome routes
+	// get past "is it settled" and find a note, and so the walk asks who is
+	// speaking rather than which moment it is.
+	settled := auth.NewUUIDv7()
+	f.exec(t, `INSERT INTO proposals (id, node_id, author_id, title, body, status, state) VALUES (?, ?, ?, 'A carried proposal', 'Body', 'approved', 'in_effect')`,
+		settled, node, owner)
+	outcome := auth.NewUUIDv7()
+	f.exec(t, `INSERT INTO proposal_outcomes (id, proposal_id, author_id, body) VALUES (?, ?, ?, 'The treasurer buys the lock.')`,
+		outcome, settled, owner)
+	f.ids["/api/v1/proposals/{id}/outcomes {id}"] = settled
+	f.ids["/api/v1/proposals/{id}/outcomes/{outcomeId}/strike {id}"] = settled
+	f.ids["/api/v1/proposals/{id}/outcomes/{outcomeId}/strike {outcomeId}"] = outcome
+
 	comment := id("comments")
 	f.exec(t, `INSERT INTO proposal_comments (id, proposal_id, author_id, body) VALUES (?, ?, ?, 'A comment')`,
 		comment, proposal, owner)
