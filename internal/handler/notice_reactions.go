@@ -62,7 +62,9 @@ func addNoticeReactions(db *database.DB, viewerID string, items []noticeItem) {
 	}
 	by := reactionsFor(db, onNotice, viewerID, ids)
 	for i := range items {
-		items[i].Reactions = by[items[i].ID]
+		if !items[i].HiddenByBlock {
+			items[i].Reactions = by[items[i].ID]
+		}
 	}
 }
 
@@ -73,7 +75,9 @@ func addReplyReactions(db *database.DB, viewerID string, items []replyItem) {
 	}
 	by := reactionsFor(db, onReply, viewerID, ids)
 	for i := range items {
-		items[i].Reactions = by[items[i].ID]
+		if !items[i].HiddenByBlock {
+			items[i].Reactions = by[items[i].ID]
+		}
 	}
 }
 

@@ -39,7 +39,10 @@
     try {
       const q = after ? `?after=${encodeURIComponent(after)}` : '';
       const data = await api(`nodes/${slug}/notices${q}`);
-      notices = after ? [...notices, ...(data.items || [])] : (data.items || []);
+      // A notice unpinned since page one comes round again here.
+      const seen = new Set(after ? notices.map((n) => n.id) : []);
+      const items = (data.items || []).filter((n) => !seen.has(n.id));
+      notices = after ? [...notices, ...items] : items;
       nextCursor = data.next_cursor || '';
       mayPost = !!data.may_post;
       noticePosting = data.notice_posting || 'members';

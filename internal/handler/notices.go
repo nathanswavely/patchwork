@@ -276,7 +276,9 @@ func GetNotice(db *database.DB) http.HandlerFunc {
 			return
 		}
 		hideBlockedNotice(&n, blockedSetFor(db, user.ID))
-		n.Reactions = reactionsFor(db, onNotice, user.ID, []string{n.ID})[n.ID]
+		if !n.HiddenByBlock {
+			n.Reactions = reactionsFor(db, onNotice, user.ID, []string{n.ID})[n.ID]
+		}
 		var slug string
 		db.QueryRow("SELECT slug FROM nodes WHERE id = ?", n.NodeID).Scan(&slug)
 		isAdmin := userHasNodeRole(db, user.ID, n.NodeID, "admin")
@@ -378,7 +380,9 @@ func UpdateNotice(db *database.DB) http.HandlerFunc {
 		// An admin who flips replies_open on a notice by someone they have
 		// blocked gets the same hidden notice back as on the board.
 		hideBlockedNotice(&out, blockedSetFor(db, user.ID))
-		out.Reactions = reactionsFor(db, onNotice, user.ID, []string{out.ID})[out.ID]
+		if !out.HiddenByBlock {
+			out.Reactions = reactionsFor(db, onNotice, user.ID, []string{out.ID})[out.ID]
+		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(out)
 	}

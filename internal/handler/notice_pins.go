@@ -90,7 +90,9 @@ func setPin(db *database.DB, pin bool) http.HandlerFunc {
 		}
 
 		hideBlockedNotice(&out, blockedSetFor(db, user.ID))
-		out.Reactions = reactionsFor(db, onNotice, user.ID, []string{out.ID})[out.ID]
+		if !out.HiddenByBlock {
+			out.Reactions = reactionsFor(db, onNotice, user.ID, []string{out.ID})[out.ID]
+		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(out)
 	}

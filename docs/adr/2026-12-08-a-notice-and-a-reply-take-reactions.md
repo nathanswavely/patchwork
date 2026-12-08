@@ -24,3 +24,6 @@ each of which notifies the participants (issue 554, from the survey in issue
 - Account deletion keeps them with the record; the personal export carries
   the person's own; an admin seamrip carries them and a member seamrip never
   does, as with the rest of the noticeboard.
+
+A post hidden by a block is different from a reaction by a blocked person: the
+reads send the blocker an empty `reactions` list for it, as the page draws none.
