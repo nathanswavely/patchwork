@@ -11,9 +11,11 @@
   import DiffView from '../components/DiffView.svelte';
   import CommentThread from '../components/CommentThread.svelte';
   import RevisionHistory from '../components/RevisionHistory.svelte';
+  import ReviseProposal from '../components/ReviseProposal.svelte';
   import StructuredRulesDiff from '../components/StructuredRulesDiff.svelte';
   import ProposalStatusBanner from '../components/ProposalStatusBanner.svelte';
   import VoteSection from '../components/VoteSection.svelte';
+  import ProposalOutcomes from '../components/ProposalOutcomes.svelte';
   import ElectionPanel from '../components/ElectionPanel.svelte';
   import StickyVoteBar from '../components/StickyVoteBar.svelte';
   import MadeWithAI from '../components/MadeWithAI.svelte';
@@ -107,6 +109,13 @@
   // ballot is approval over a slate, not approve/reject on a question, so the
   // ordinary vote section is replaced rather than sitting alongside it.
   let isElection = $derived(!!proposal?.election_phase);
+  // What happens next is kept on a settled proposal, and never on an election
+  // or a removal. Shown when there is a note to read or the viewer may write one.
+  let showsOutcomes = $derived(
+    !!proposal && (proposal.status === 'approved' || proposal.status === 'rejected') &&
+    !isElection && !proposal.removal &&
+    ((proposal.outcomes?.length ?? 0) > 0 || proposal.can_add_outcome === true)
+  );
   // Nominating is a member act, like raising a proposal — the same gate, and
   // never a follower's. Not `is_member`, which the node payload sets for
   // followers too.
@@ -125,11 +134,25 @@
   let diffBase = $derived(settledDiff ? proposal?.prior_doc_content : proposal?.current_doc_content);
   let changeApplied = $derived(effectiveState === 'in_effect');
 
+  // The author may reword an open proposal, and only through a revision,
+  // which keeps the earlier text (CreateRevision). Never an election: its
+  // named author stands in for the calendar that opened it (docs/adr/051),
+  // and the server refuses that too.
+  let canRevise = $derived(!!isAuthor && proposal?.status === 'open' && !proposal?.election_phase);
+  let revising = $state(false);
+
+  async function handleRevised() {
+    revising = false;
+    await refreshAfterVote();
+  }
+
   // Tabs.
   let activeTab = $state('overview');
   // The server's count until the thread has loaded, then the thread's own,
   // so posting a comment moves the badge without reloading the proposal.
   let threadCount = $state(null);
+  // The comment the discussion scrolls to when it opens from a "Reason" link.
+  let focusCommentId = $state(null);
 
   let tabs = $derived.by(() => {
     const t = [{ id: 'overview', label: 'Overview' }];
@@ -159,6 +182,7 @@
     loading = true;
     error = '';
     threadCount = null;
+    revising = false;
     try {
       proposal = await api(`proposals/${proposalId}`);
     } catch (e) {
@@ -224,6 +248,9 @@
   async function refreshAfterVote() {
     try {
       proposal = await api(`proposals/${proposalId}`);
+      // The server's comment count again: a reject's reason is a new comment
+      // the thread has not loaded.
+      threadCount = null;
     } catch {
       /* keep what we have */
     }
@@ -272,6 +299,16 @@
     />
 
     <!-- Title + meta — always visible -->
+    {#if revising}
+      <ReviseProposal
+        proposalId={proposal.id}
+        title={proposal.title}
+        body={proposal.body || ''}
+        {hasBallots}
+        onSaved={handleRevised}
+        onCancel={() => (revising = false)}
+      />
+    {/if}
     <div class="proposal-header">
       <h1>{proposal.title}</h1>
       <div class="proposal-meta">
@@ -296,6 +333,9 @@
         {/if}
         <span class="lt-muted">{formatDay(proposal.created_at)}</span>
         <MadeWithAI value={proposal.ai_use} />
+        {#if canRevise && !revising}
+          <button class="lt-btn-link" onclick={() => (revising = true)}>Edit</button>
+        {/if}
         <ReportButton entityType="proposal" entityId={proposal.id} entityName={proposal.title} />
       </div>
     </div>
@@ -422,6 +462,9 @@
               couldHaveVoted={proposal.could_have_voted === true}
               closesOnTurnout={proposal.closes_on_turnout === true}
               closingBallots={proposal.closing_ballots || []}
+              rejectNeedsReason={proposal.reject_needs_reason === true}
+              myReasonCommentId={proposal.my_reason_comment_id || null}
+              onShowReason={(id) => { focusCommentId = id; activeTab = 'discussion'; }}
               votingEndsAt={proposal.voting_ends_at}
               showTimeLeft={false}
               state={effectiveState}
@@ -430,6 +473,18 @@
               {advisory}
               proposalType={proposal.proposal_type || ''}
               onVote={handleVote}
+            />
+          </section>
+        {/if}
+
+        {#if showsOutcomes}
+          <section class="proposal-section">
+            <h2>What happens next</h2>
+            <ProposalOutcomes
+              proposalId={proposal.id}
+              outcomes={proposal.outcomes || []}
+              canAdd={proposal.can_add_outcome === true}
+              onChanged={refreshAfterVote}
             />
           </section>
         {/if}
@@ -459,12 +514,18 @@
 
       {:else if activeTab === 'discussion'}
         <section class="proposal-section">
-          <CommentThread proposalId={proposal.id} isMember={hasStanding} isAdmin={!!patchIsAdmin} oncount={(n) => (threadCount = n)} />
+          <CommentThread proposalId={proposal.id} isMember={hasStanding} isAdmin={!!patchIsAdmin} focusId={focusCommentId} oncount={(n) => (threadCount = n)} />
         </section>
 
       {:else if activeTab === 'history'}
         <section class="proposal-section">
-          <RevisionHistory proposalId={proposal.id} />
+          <RevisionHistory
+            proposalId={proposal.id}
+            title={proposal.title}
+            body={proposal.body}
+            proposedBody={proposal.proposed_body || ''}
+            updatedAt={proposal.updated_at}
+          />
         </section>
       {/if}
     </div>
@@ -478,8 +539,10 @@
      an election never counts (docs/adr/051).
      Nor where this viewer's ballot would close the vote: the bar shows only
      once the panel has scrolled away, and the panel is where the warning is
-     (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md). -->
-{#if proposal && !isElection && isVoting && canVote && activeTab === 'overview' && !(proposal.closing_ballots?.length > 0)}
+     (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md).
+     Nor where a reject must say why: the bar posts a bare value, and the
+     reason is a form only the panel has (docs/adr/2026-12-06-a-reject-under-consensus-says-why.md). -->
+{#if proposal && !isElection && isVoting && canVote && activeTab === 'overview' && !(proposal.closing_ballots?.length > 0) && !proposal.reject_needs_reason}
   <StickyVoteBar
     proposalId={proposal.id}
     approveCount={proposal.approve_count || 0}

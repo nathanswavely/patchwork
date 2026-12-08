@@ -1,20 +1,28 @@
 <script>
   import { api } from '../lib/api.js';
   import { formatDay } from '../lib/datetime.js';
+  import DiffView from './DiffView.svelte';
 
-  let { proposalId = '' } = $props();
+  // title, body and updatedAt are the proposal as it reads now. Each revision
+  // row holds the text from before its edit, so the "after" of the last one is
+  // the live proposal. updatedAt only exists to reload the list when a new
+  // revision is saved while this tab is open.
+  let { proposalId = '', title = '', body = '', proposedBody = '', updatedAt = '' } = $props();
 
   let revisions = $state([]);
   let loading = $state(true);
 
   $effect(() => {
+    updatedAt;
     if (proposalId) {
       loadRevisions();
     }
   });
 
   async function loadRevisions() {
-    loading = true;
+    // Only the first load shows nothing: a reload after a save keeps the
+    // list on screen instead of blinking it away.
+    loading = revisions.length === 0;
     try {
       const res = await api(`proposals/${proposalId}/revisions`);
       revisions = res.items || [];
@@ -23,6 +31,15 @@
     } finally {
       loading = false;
     }
+  }
+
+  // Revision i changed revisions[i] into revisions[i + 1], or into the
+  // current text for the last one.
+  function afterOf(i) {
+    const next = revisions[i + 1];
+    return next
+      ? { title: next.title, body: next.body, proposed: next.proposed_body || '' }
+      : { title, body, proposed: proposedBody || '' };
   }
 
   function timeAgo(dateStr) {
@@ -53,15 +70,33 @@
   <div class="revision-history">
     <h3>Revision History</h3>
     <div class="timeline">
-      {#each revisions as rev}
+      {#each revisions as rev, i (rev.id)}
+        {@const after = afterOf(i)}
+        {@const titleChanged = rev.title !== after.title}
+        {@const bodyChanged = rev.body !== after.body}
+        {@const proposedChanged = (rev.proposed_body || '') !== after.proposed}
         <div class="timeline-entry">
           <div class="timeline-dot"></div>
           <div class="timeline-content">
-            <span class="revision-label">Revision {rev.revision_number}</span>
+            <span class="revision-label">Revision {rev.revision_number}{rev.change_note ? ':' : ''}</span>
             {#if rev.change_note}
-              <span class="revision-note"> &mdash; {rev.change_note}</span>
+              <span class="revision-note">{rev.change_note}</span>
             {/if}
             <span class="revision-meta">by {rev.author_name} &middot; {timeAgo(rev.created_at)}</span>
+            <details class="revision-changes">
+              <summary>What changed</summary>
+              {#if titleChanged}
+                <p class="title-was">Title was: {rev.title}</p>
+              {/if}
+              {#if bodyChanged}
+                <DiffView oldText={rev.body} newText={after.body} oldLabel="Before" newLabel="After" />
+              {/if}
+              {#if proposedChanged}
+                <p class="lt-muted">The proposed document text changed.</p>
+              {:else if !titleChanged && !bodyChanged}
+                <p class="lt-muted">No change to the text.</p>
+              {/if}
+            </details>
           </div>
         </div>
       {/each}
@@ -132,6 +167,20 @@
 
   .revision-note {
     color: var(--color-text);
+  }
+
+  .revision-changes {
+    margin-top: 0.35rem;
+    font-size: 0.82rem;
+  }
+
+  .revision-changes summary {
+    cursor: pointer;
+    color: var(--color-text-muted);
+  }
+
+  .title-was {
+    margin: 0.4rem 0;
   }
 
   .revision-meta {
