@@ -277,6 +277,7 @@ func ListReports(db *database.DB) http.HandlerFunc {
 				db.QueryRow("SELECT title FROM notices WHERE id = ?", rpt.EntityID).Scan(&rpt.TargetName)
 			case "reply":
 				db.QueryRow("SELECT body FROM notice_replies WHERE id = ?", rpt.EntityID).Scan(&rpt.TargetName)
+				rpt.TargetName = quoteWithMentions(db, replyMentions(rpt.EntityID), rpt.TargetName)
 				rpt.TargetName = excerpt(rpt.TargetName, 120)
 			case "comment":
 				if c, ok := loadReportedComment(db, rpt.EntityID); ok {

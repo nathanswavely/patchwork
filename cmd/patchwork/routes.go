@@ -466,6 +466,12 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/notifications/preferences", middleware.AuthRequired(d.db, handler.GetNotificationPreferences(d.db, d.notifier)))
 	t.handleFunc("PUT /api/v1/notifications/preferences", middleware.AuthRequired(d.db, handler.UpdateNotificationPreferences(d.db)))
 
+	// A person's own level for one patch (issue #557): theirs to set with any
+	// active relationship, a follower's included. The handler checks it.
+	t.handleFunc("GET /api/v1/nodes/{slug}/notification-level", middleware.AuthRequired(d.db, handler.GetPatchNotificationLevel(d.db)))
+	t.handleFunc("PUT /api/v1/nodes/{slug}/notification-level", middleware.AuthRequired(d.db, handler.UpdatePatchNotificationLevel(d.db)))
+	t.handleFunc("GET /api/v1/users/me/patch-notification-levels", middleware.AuthRequired(d.db, handler.ListMyPatchNotificationLevels(d.db)))
+
 	// Patch notification config — admin required on the patch.
 	t.handleFunc("GET /api/v1/nodes/{slug}/notification-config", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.GetPatchNotifConfig(d.db))))
 	t.handleFunc("PUT /api/v1/nodes/{slug}/notification-config", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.UpdatePatchNotifConfig(d.db))))
