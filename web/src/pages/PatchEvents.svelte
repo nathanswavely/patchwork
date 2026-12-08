@@ -179,13 +179,54 @@
     }
   }
 
+  // The patch's own grant, offered where the cost it waives is being paid
+  // (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md,
+  // decision 6): a line under Approve, unchecked, because approving one
+  // event is a judgement about the event. Only a patch admin is offered it.
+  // An instance admin who can still review here does not decide who keeps
+  // this calendar, and the server refuses them.
+  let canGiveTrust = $derived(patch.value.isAdmin === true && !isUnclaimed);
+  let trustOffer = $state({});
+  let invitedSubmitters = $state({});
+  let invitingSubmitter = $state(false);
+
+  function submitterName(sub) {
+    return sub.submitter_display_name || sub.submitter_username || 'this person';
+  }
+
+  // Membership offered beside the grant: an admin handing somebody the
+  // calendar is shown, at that moment, that a say in the patch is also
+  // theirs to offer. The existing invitation, which the person accepts.
+  async function inviteSubmitter(sub) {
+    if (invitingSubmitter || !sub.submitter_username) return;
+    invitingSubmitter = true;
+    try {
+      await api(`nodes/${slug}/invitations`, { method: 'POST', body: { username: sub.submitter_username } });
+      invitedSubmitters = { ...invitedSubmitters, [sub.created_by]: true };
+      showToast('Invitation sent', 'success');
+    } catch (e) {
+      showToast(e.message || 'Could not invite', 'error');
+    } finally {
+      invitingSubmitter = false;
+    }
+  }
+
   async function review(id, action, note = '') {
     reviewing = true;
     try {
       const body = { action };
       if (note.trim()) body.note = note.trim();
-      await api(`events/${id}/review`, { method: 'PATCH', body });
-      showToast(action === 'approve' ? 'Event approved' : 'Suggestion declined', 'success');
+      const reviewed = submissions.find((s) => s.id === id);
+      if (action === 'approve' && canGiveTrust && trustOffer[id]) body.grant_trust = true;
+      const res = await api(`events/${id}/review`, { method: 'PATCH', body });
+      showToast(
+        action !== 'approve'
+          ? 'Suggestion declined'
+          : res?.trust === 'granted' && reviewed
+            ? `Event approved. ${submitterName(reviewed)} now posts here without review.`
+            : 'Event approved',
+        'success'
+      );
       decliningId = '';
       declineNote = '';
       await Promise.all([loadSubmissions(), loadEvents()]);
@@ -357,6 +398,14 @@
     <p class="role-prompt lt-muted">
       {membershipRole === 'follower' ? 'Become a member to create events.' : 'Join this patch to create events.'}
     </p>
+  {:else if postingRight === 'suggest'}
+    <!-- The way out of the review queue, for somebody who keeps meeting it
+         (decision 11): the trust ask on an unclaimed patch, joining on an
+         active one. The page decides which. -->
+    <p class="role-prompt lt-muted">
+      Add events here often?
+      <a href="/patches/{slug}/contribute" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/contribute`); }}>Skip the review.</a>
+    </p>
   {/if}
 
   {#if showUpload && canBulkUpload}
@@ -444,6 +493,19 @@
               Suggested by {sub.submitter_display_name || sub.submitter_username || 'unknown'}
             </span>
           </div>
+          {#if canGiveTrust && sub.submitter_standing === 'none' && decliningId !== sub.id}
+            <label class="trust-offer">
+              <input
+                type="checkbox"
+                checked={trustOffer[sub.id] === true}
+                onchange={(e) => { trustOffer = { ...trustOffer, [sub.id]: e.currentTarget.checked }; }}
+                disabled={reviewing}
+              />
+              Let {submitterName(sub)} post events here without review
+            </label>
+          {:else if canGiveTrust && sub.submitter_standing === 'trusted'}
+            <span class="suggested-meta lt-muted">{submitterName(sub)} now posts here without review.</span>
+          {/if}
           {#if decliningId === sub.id}
             <div class="decline-form">
               <textarea
@@ -462,6 +524,18 @@
             <div class="suggested-actions">
               <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => review(sub.id, 'approve')} disabled={reviewing}>Approve</button>
               <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { decliningId = sub.id; declineNote = ''; }} disabled={reviewing}>Decline</button>
+              {#if canGiveTrust && sub.submitter_username && (sub.submitter_standing === 'none' || sub.submitter_standing === 'trusted')}
+                {#if invitedSubmitters[sub.created_by]}
+                  <span class="suggested-meta lt-muted invite-aside">Invited to join</span>
+                {:else}
+                  <button
+                    type="button"
+                    class="lt-btn lt-btn-link lt-btn-sm invite-aside"
+                    onclick={() => inviteSubmitter(sub)}
+                    disabled={invitingSubmitter}
+                  >Invite to join</button>
+                {/if}
+              {/if}
             </div>
           {/if}
         </div>
@@ -680,7 +754,20 @@
 
   .suggested-actions {
     display: flex;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 0.5rem;
+  }
+
+  .trust-offer {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+  }
+
+  .invite-aside {
+    margin-left: auto;
   }
 
   .decline-form {

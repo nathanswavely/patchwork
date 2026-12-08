@@ -206,14 +206,14 @@
   let joinTarget = $state(null);
   let joining = $state(false);
 
-  async function handleJoin(message) {
+  async function handleJoin(message, listed = true) {
     const target = joinTarget;
     if (!target) return;
     joining = true;
     try {
       const result = await api(`nodes/${target.node_slug}/join`, {
         method: 'POST',
-        body: message ? { message } : undefined,
+        body: message ? { message, visible: listed } : { visible: listed },
       });
       await loadMemberships();
       await loadPatches();

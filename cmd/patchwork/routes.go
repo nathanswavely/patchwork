@@ -361,6 +361,15 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// into these: nobody should go looking for a rank.
 	t.handleFunc("GET /api/v1/users/me/trust-request", middleware.AuthRequired(d.db, handler.GetMyTrustRequest(d.db)))
 	t.handleFunc("POST /api/v1/users/me/trust-request", middleware.AuthRequired(d.db, handler.CreateTrustRequest(d.db)))
+	// Taking a waiting ask back, as a claim and a join request can be
+	// (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md, decision 12).
+	t.handleFunc("POST /api/v1/users/me/trust-request/withdraw", middleware.AuthRequired(d.db, handler.WithdrawTrustRequest(d.db)))
+	// The trusted-contributor grant an active patch's own admins give
+	// (same record, decisions 1 to 10). Each handler checks the room: an
+	// active admin of that patch, never an instance admin with no role there.
+	t.handleFunc("GET /api/v1/nodes/{slug}/trusted-contributors", middleware.AuthRequired(d.db, handler.ListPatchTrustedContributors(d.db)))
+	t.handleFunc("POST /api/v1/nodes/{slug}/trusted-contributors", middleware.AuthRequired(d.db, handler.GrantPatchTrust(d.db)))
+	t.handleFunc("DELETE /api/v1/nodes/{slug}/trusted-contributors/{userId}", middleware.AuthRequired(d.db, handler.RevokePatchTrust(d.db)))
 	t.handleFunc("PATCH /api/v1/nodes/{slug}/members/{userId}", middleware.AuthRequired(d.db, handler.UpdateMember(d.db)))
 
 	// Proposal routes — public, but amendment text follows the target

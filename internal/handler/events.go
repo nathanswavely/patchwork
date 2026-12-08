@@ -390,15 +390,19 @@ func GetEvent(db *database.DB) http.HandlerFunc {
 			NodeStatus string               `json:"node_status"`
 			Links      []model.EventLink    `json:"links"`
 			Mentions   []model.EventMention `json:"mentions"`
-			// ViewerTrusted: does this viewer's trusted-contributor grant,
-			// quilt-wide or scoped to this one patch, reach the event's own
-			// patch (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-
-			// carries-its-calendar.md)? Same answer GetNode gives beside
-			// is_unclaimed, carried here so the event page can decide the
-			// owner side of the link handshake (docs/adr/057) from the
-			// payload it already has, without a second fetch it would only
-			// make to read one bit. Always stated, never absent; false on
-			// an active patch, where either scope is worth nothing.
+			// ViewerTrusted: does the trusted-contributor grant that applies
+			// to the event's own patch reach this viewer? On an unclaimed
+			// patch that is the instance admin's grant at either scope
+			// (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-
+			// carries-its-calendar.md); on an active one it is the grant that
+			// patch's own admins gave
+			// (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md).
+			// Same answer GetNode gives beside is_unclaimed, carried here so
+			// the event page can decide what this viewer may do from the
+			// payload it already has. A reader that means the link handshake
+			// (docs/adr/057) must also check the patch is unclaimed: the
+			// patch's own grant opens posting and not speaking for it.
+			// Always stated, never absent.
 			ViewerTrusted bool `json:"viewer_trusted"`
 			// Repeat is the rule behind a date of a repeating event, with
 			// series_id beside it; absent on an ordinary event.
@@ -458,7 +462,7 @@ func GetEvent(db *database.DB) http.HandlerFunc {
 		e.Links = eventLinksForViewer(db, user, e.ID, e.NodeID)
 		e.Mentions = eventMentions(db, e.ID)
 		e.SeriesID, e.Repeat = eventRepeat(db, e.ID)
-		e.ViewerTrusted = e.NodeStatus == "unclaimed" && userTrustedOn(db, user, e.NodeID)
+		e.ViewerTrusted = viewerTrustedOn(db, user, e.NodeID, e.NodeStatus)
 		e.ViewerCoEdits = user != nil && e.Status == "active" &&
 			!eventDirectEditor(db, user, e.NodeID, e.NodeStatus, e.CreatedBy) &&
 			userCoEditsEvent(db, user, e.ID)
@@ -597,7 +601,13 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		direct := user.Role == "admin"
 		switch nodeStatus {
 		case "active":
-			direct = direct || userHasNodeRole(db, user.ID, req.NodeID, "member", "admin")
+			// Members and admins, and whoever the patch's own admins have
+			// excused from review
+			// (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md).
+			// Never the quilt-wide flag: that grant is an instance admin's,
+			// and this calendar has owners.
+			direct = direct || userHasNodeRole(db, user.ID, req.NodeID, "member", "admin") ||
+				userTrustedByPatch(db, user, req.NodeID)
 		case "unclaimed":
 			// Either scope of the trusted-contributor grant: quilt-wide, or
 			// this one patch (docs/adr/2026-09-18-trust-has-a-scope-and-a-
@@ -643,6 +653,16 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 				writeJSONError(w, http.StatusForbidden, suggestionRepeatsMessage)
 				return
 			}
+		}
+
+		// The patch's grant opens its calendar and not its room: what a
+		// trusted contributor posts is public, by the rule that governs a
+		// suggestion. Refused, not rewritten, as an edit through the review
+		// door is: a form that reports success and stores something else is
+		// worse than one that says no.
+		if nodeStatus == "active" && req.Visibility != "public" && postsOnPatchGrant(db, user, req.NodeID) {
+			writeJSONError(w, http.StatusForbidden, trustedEventIsPublicMessage)
+			return
 		}
 
 		// Posting one event to a patch and standing a rule on its calendar
@@ -774,8 +794,20 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 		// whether standing or the instance role opened it.
 		onRole := (nodeStatus == "active" && userHasNodeRole(db, user.ID, nodeID, "admin")) ||
 			(nodeStatus == "active" && isCreator && userHasNodeRole(db, user.ID, nodeID, "member"))
-		onGrant := nodeStatus == "unclaimed" && isCreator && userTrustedOn(db, user, nodeID)
+		onGrant := isCreator && viewerTrustedOn(db, user, nodeID, nodeStatus)
 		direct := eventDirectEditor(db, user, nodeID, nodeStatus, createdBy)
+		// Whether the patch's grant is all that opens this edit. Such an
+		// editor stands outside the room, so they edit only what is public
+		// and keep it public (decision 3). An event the patch's admins have
+		// since moved inside is theirs alone until it is public again, the
+		// way a co-host's rights pause on a narrowed event: this handler
+		// answers with the whole stored event, so a door that let them write
+		// would also let them read.
+		grantOnly := nodeStatus == "active" && direct && postsOnPatchGrant(db, user, nodeID)
+		if grantOnly && storedVisibility != "public" {
+			http.Error(w, `{"error":"insufficient permissions"}`, http.StatusForbidden)
+			return
+		}
 		// The instance role is what let this edit through when no standing
 		// would have, and the creator's free edit of their own waiting
 		// submission is not it either. Being the creator alone is not
@@ -886,6 +918,10 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 			// one that says no.
 			if !direct && v != "public" {
 				writeJSONError(w, http.StatusForbidden, "a suggested event is public; the patch chooses its tier once it is approved")
+				return
+			}
+			if grantOnly && v != "public" {
+				writeJSONError(w, http.StatusForbidden, trustedEventIsPublicMessage)
 				return
 			}
 		}
@@ -1013,6 +1049,10 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 // stops at the event they created, which is the same line DeleteEvent
 // draws. This used to say admins only, so a member could publish an event
 // and then get a 403 editing it a minute later.
+//
+// A trusted contributor edits what they made, on either kind of patch: the
+// instance admin's grant on an unclaimed one, the patch's own on an active
+// one (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md).
 func eventDirectEditor(db *database.DB, user *model.User, nodeID, nodeStatus, createdBy string) bool {
 	if user == nil {
 		return false
@@ -1021,7 +1061,7 @@ func eventDirectEditor(db *database.DB, user *model.User, nodeID, nodeStatus, cr
 	return user.Role == "admin" ||
 		(nodeStatus == "active" && userHasNodeRole(db, user.ID, nodeID, "admin")) ||
 		(nodeStatus == "active" && isCreator && userHasNodeRole(db, user.ID, nodeID, "member")) ||
-		(nodeStatus == "unclaimed" && isCreator && userTrustedOn(db, user, nodeID))
+		(isCreator && viewerTrustedOn(db, user, nodeID, nodeStatus))
 }
 
 // DeleteEvent handles DELETE /api/v1/events/{id}.

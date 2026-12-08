@@ -92,16 +92,24 @@ describe('the row and the button say what will happen', () => {
   });
 
   it('mirrors CreateEvent on who posts directly (docs/adr/026)', () => {
-    // Instance admin anywhere; trusted contributor on unclaimed only;
-    // member or admin of an active patch. A follower is none of these.
-    // Trust is scoped per patch now (docs/adr/2026-09-18-trust-has-a-scope-
-    // and-a-suggestion-carries-its-calendar): the third parameter carries a
-    // patch's own fetched viewer_trusted, defaulting to the quilt-wide flag
-    // for the picker's bulk preview, where nothing has been fetched yet.
-    expect(form).toMatch(/function postsDirectly\(status, slug, unclaimedTrusted = isTrustedContributor\(\)\)/);
+    // Instance admin anywhere; member or admin of an active patch; and a
+    // trusted contributor, whose grant comes from whoever would otherwise
+    // review (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md):
+    // an instance admin on an unclaimed patch, the patch's own admins on an
+    // active one. A follower is none of these.
+    //
+    // The third parameter carries a patch's own fetched viewer_trusted. The
+    // picker's bulk preview has fetched nothing and passes nothing, so it
+    // falls back to what the signed-in user carries: the quilt-wide flag for
+    // an unclaimed patch, and for an active one the list of patches that
+    // gave the grant. Never the flag for an active patch.
+    expect(form).toMatch(/function postsDirectly\(status, slug, viewerTrusted\)/);
     expect(form).toMatch(/if \(isAdmin\(\)\) return true/);
-    expect(form).toMatch(/if \(status === 'unclaimed'\) return unclaimedTrusted/);
-    expect(form).toMatch(/role === 'member' \|\| role === 'admin'/);
+    expect(form).toMatch(/if \(status === 'unclaimed'\) return viewerTrusted \?\? isTrustedContributor\(\)/);
+    expect(form).toMatch(
+      /return role === 'member' \|\| role === 'admin' \|\| \(viewerTrusted \?\? patchTrustedSlugs\.has\(slug\)\)/
+    );
+    expect(form).toMatch(/let patchTrustedSlugs = \$derived\(new Set\(getPatchTrustedOn\(\)\.map\(\(p\) => p\.slug\)\)\)/);
   });
 
   it('answers the chosen patch with its own fetched trust, not the flag', () => {

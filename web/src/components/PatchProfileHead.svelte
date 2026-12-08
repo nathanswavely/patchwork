@@ -87,6 +87,9 @@
   let storeRole = $derived(getMembershipRoles().get(slug) || '');
   let membershipRole = $derived(loaded ? loaded.membershipRole : storeRole);
   let isAdmin = $derived(loaded ? loaded.isAdmin : storeRole === 'admin');
+  // Whether the trusted-contributor grant already reaches this viewer here.
+  // Only the payload knows, so it is false until the patch has loaded.
+  let viewerTrusted = $derived(loaded?.viewerTrusted === true);
   // Only the payload knows a viewer is banned from this patch: me/nodes
   // sends active and pending rows, never banned ones. So the relationship
   // row is right for everyone else on the first frame, and right for a
@@ -350,6 +353,15 @@
         {/if}
         {#if outreachOn && !hasOpenClaim}
           <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { tellOwnerOpen = true; }}>I know whose it is</button>
+        {/if}
+        <!-- The third thing a visitor to an unclaimed patch may be: neither
+             its owner nor somebody who knows them, but the person who keeps
+             putting its events up. Leads to the trust ask
+             (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md,
+             decision 11). Not offered to somebody the grant already reaches,
+             or to an instance admin, who posts here without it. -->
+        {#if !isAdmin && !viewerTrusted}
+          <a class="lt-btn lt-btn-secondary lt-btn-sm" href="/patches/{slug}/contribute" onclick={go(`/patches/${slug}/contribute`)}>I post its events</a>
         {/if}
       </p>
       {#if outreachOn && !hasOpenClaim}

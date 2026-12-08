@@ -324,6 +324,15 @@ func CreateTrustRequest(db *database.DB) http.HandlerFunc {
 			}
 		}
 
+		// Last, so only an ask that would ring the admins spends an
+		// allowance: one refused above for a waiting request, a cooldown or
+		// a bad scope cost the stewards nothing.
+		if !middleware.TrustRequestRateLimit(r) {
+			w.Header().Set("Retry-After", "3600")
+			writeJSONError(w, http.StatusTooManyRequests, "you have asked several times just now. Try again in an hour")
+			return
+		}
+
 		id := auth.NewUUIDv7()
 		now := trustNow()
 		if _, err := db.Exec(
@@ -363,6 +372,52 @@ func CreateTrustRequest(db *database.DB) http.HandlerFunc {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
 		json.NewEncoder(w).Encode(trustRequestPayload(db, user.ID))
+	}
+}
+
+// WithdrawTrustRequest handles POST /api/v1/users/me/trust-request/withdraw
+// (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md,
+// decision 12).
+//
+// The caller's own waiting request and nothing else. It takes no id, because
+// a person has one open request. It follows the membership withdrawal
+// (WithdrawMembershipRequest) point for point: the row is kept, so the audit
+// log can tell "changed their mind before anyone answered" from a decline
+// and from `moot`; the message is cleared, having been written for an ask
+// that no longer stands; nobody is told; and no cooldown starts, because the
+// thirty days follow a decline and nobody declined.
+//
+// The UPDATE names `status = 'pending'`, as an admin's answer does
+// (DecideTrustRequest), so whichever of the two lands first stands and the
+// other is told there is nothing waiting.
+func WithdrawTrustRequest(db *database.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		user := middleware.UserFromContext(r.Context())
+
+		var id string
+		if err := db.QueryRow(
+			`SELECT id FROM trust_requests WHERE user_id = ? AND status = 'pending' LIMIT 1`, user.ID,
+		).Scan(&id); err != nil {
+			writeJSONError(w, http.StatusConflict, "you have no request waiting")
+			return
+		}
+		res, err := db.Exec(
+			`UPDATE trust_requests SET status = 'withdrawn', message = '', decided_at = ?
+			 WHERE id = ? AND status = 'pending'`, trustNow(), id,
+		)
+		if err != nil {
+			writeJSONError(w, http.StatusInternalServerError, "failed to withdraw the request")
+			return
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			writeJSONError(w, http.StatusConflict, "you have no request waiting")
+			return
+		}
+
+		auth.LogAuditEventJSON(db, user.ID, "trust.withdrawn", "trust_request", id, map[string]any{}, clientIP(r))
+
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(trustRequestPayload(db, user.ID))
 	}
 }
 
@@ -651,8 +706,11 @@ func RevokeTrustedPatch(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		// Never a grant an active patch's own admins gave: that one is
+		// theirs to take back (patch_trust.go), and an instance admin with
+		// no role there does neither (docs/adr/115).
 		if _, err := db.Exec(
-			`DELETE FROM node_trusted_contributors WHERE user_id = ? AND node_id = ?`, targetID, nodeID,
+			`DELETE FROM node_trusted_contributors WHERE user_id = ? AND node_id = ? AND source != 'patch'`, targetID, nodeID,
 		); err != nil {
 			http.Error(w, `{"error":"failed to revoke"}`, http.StatusInternalServerError)
 			return

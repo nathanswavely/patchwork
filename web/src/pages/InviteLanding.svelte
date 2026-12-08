@@ -1,5 +1,6 @@
 <script>
   import { api } from '../lib/api.js';
+  import PublicProfileNote from '../components/PublicProfileNote.svelte';
   import { login } from '../stores/auth.svelte.js';
   import { getParams, navigate } from '../stores/router.svelte.js';
   import { getEmailEnabled } from '../stores/quilt.svelte.js';
@@ -281,6 +282,7 @@
             placeholder="How you'd like to be known (optional)"
             disabled={submitting}
           />
+          <PublicProfileNote />
 
           {#if emailIsFloor}
             <label for="invite-email">Email <span class="required">*</span></label>

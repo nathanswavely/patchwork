@@ -86,6 +86,22 @@ func normalizeNodeLinks(in []model.NodeLink) ([]model.NodeLink, string) {
 	return out, ""
 }
 
+// normalizeProfileLinks is normalizeNodeLinks for a person's profile: the
+// same addresses, labels and cap, with the cap's message naming a profile.
+// One rule for both because both are drawn as hrefs on a public page.
+func normalizeProfileLinks(in []model.NodeLink) ([]model.NodeLink, string) {
+	filled := 0
+	for _, l := range in {
+		if strings.TrimSpace(l.URL) != "" {
+			filled++
+		}
+	}
+	if filled > maxNodeLinks {
+		return nil, fmt.Sprintf("a profile can have at most %d links", maxNodeLinks)
+	}
+	return normalizeNodeLinks(in)
+}
+
 // nodeLinksFromJSON reads the `links` value of a PATCH body, which arrives
 // as decoded JSON and not as a typed struct. Anything that is not a list
 // of {url, label} objects is refused: the column used to store whatever it

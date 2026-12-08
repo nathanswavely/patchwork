@@ -3,12 +3,21 @@
    * Join sheet (CONTEXT.md "Join sheet", docs/adr/040): the statement shown
    * between clicking Join and standing as a member or requester. A lens
    * over what this viewer could already see — never a bypass of document
-   * visibility (docs/adr/036) — and never a signature: no checkbox, joining
-   * informed is the agreement.
+   * visibility (docs/adr/036) — and never a signature: nothing here is
+   * ticked to agree, joining informed is the agreement.
+   *
+   * The one control is the listing choice
+   * (docs/adr/2026-12-07-joining-says-where-you-are-listed.md): the member's
+   * own visibility switch (docs/adr/006), offered in the act that makes the
+   * membership, beside a plain statement of whether this patch publishes its
+   * member list. It is a setting, not consent — the sheet confirms the same
+   * either way — and it starts ticked because listed is what a membership
+   * has always been born as.
    *
    * Presentational only. It fetches the patch's own published-charter list
    * (the governance endpoint already filters to what this viewer may see)
-   * but leaves the actual join call, its toasts, and post-join state
+   * and the patch's public member list setting, but leaves the actual join
+   * call, its toasts, and post-join state
    * refresh to the caller via onConfirm — those already exist and this
    * component has no reason to duplicate them.
    */
@@ -33,12 +42,42 @@
   let charters = $state([]);
   let loadingCharters = $state(true);
 
+  // Listed unless the person says otherwise, every time the sheet opens.
+  let listed = $state(true);
+  // '' until the patch answers: the note then says only what is certain.
+  let publicMemberList = $state('');
+
+  // The patch's setting decides which public surfaces a listed membership
+  // reaches (docs/adr/095). The profile is always one of them: the patch's
+  // setting stops at /users/{username}.
+  let listingNote = $derived(
+    publicMemberList === 'everyone'
+      ? "On your profile and on this patch's public member list."
+      : publicMemberList === 'admins'
+        ? 'On your profile. This patch publishes only its admins.'
+        : publicMemberList === 'nobody'
+          ? 'On your profile. This patch does not publish its member list.'
+          : 'On your profile.'
+  );
+
   $effect(() => {
     if (open && slug) {
       message = '';
+      listed = true;
       loadCharters();
+      loadMemberListSetting();
     }
   });
+
+  async function loadMemberListSetting() {
+    publicMemberList = '';
+    try {
+      const data = await api(`nodes/${slug}`);
+      publicMemberList = (data.node || data).public_member_list || '';
+    } catch {
+      publicMemberList = '';
+    }
+  }
 
   async function loadCharters() {
     loadingCharters = true;
@@ -67,7 +106,7 @@
 
   function handleConfirm() {
     const trimmed = message.trim();
-    onConfirm(isApproval && trimmed ? trimmed : undefined);
+    onConfirm(isApproval && trimmed ? trimmed : undefined, listed);
   }
 </script>
 
@@ -121,6 +160,12 @@
         placeholder="A line or two about why you'd like to join…"
       ></textarea>
     {/if}
+
+    <label class="lt-check join-listing">
+      <input type="checkbox" bind:checked={listed} disabled={submitting} />
+      <span>List me publicly as a member</span>
+    </label>
+    <p class="join-listing-note">{listingNote} Its admins and members see you either way.</p>
 
     <div class="join-actions">
       <button class="lt-btn lt-btn-secondary" onclick={onClose} disabled={submitting}>Cancel</button>
@@ -194,6 +239,18 @@
 
   .join-message-input {
     width: 100%;
+  }
+
+  .join-listing {
+    margin-top: 0.9rem;
+    font-size: 0.88rem;
+  }
+
+  .join-listing-note {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+    margin: 0.25rem 0 0;
   }
 
   .join-actions {

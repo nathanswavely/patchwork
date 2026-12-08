@@ -155,10 +155,15 @@
     joinSheetOpen = true;
   }
 
-  async function handleJoin(message) {
+  // `listed` is the sheet's listing choice, sent with the join so the
+  // membership is never listed for a moment before it is hidden.
+  async function handleJoin(message, listed = true) {
     joining = true;
     try {
-      const result = await api(`nodes/${slug}/join`, { method: 'POST', body: message ? { message } : undefined });
+      const result = await api(`nodes/${slug}/join`, {
+        method: 'POST',
+        body: message ? { message, visible: listed } : { visible: listed },
+      });
       await onChanged();
       // One wording for one event — the profile and the shell used to
       // disagree here ("Now a member" vs "You are now a member").

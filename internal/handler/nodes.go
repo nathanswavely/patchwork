@@ -819,14 +819,16 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			// signed-in user, which cannot see a per-patch grant — so the
 			// patch payload has to answer it.
 			//
-			// Only on an unclaimed patch, because that is the only place
-			// either scope is worth anything, and the answer here is the same
-			// one CreateEvent's gate gives. Deliberately not set for an
-			// instance admin holding no grant: their reach is a different
-			// fact, already on `is_admin`, and folding the two together would
-			// make a UI that says "you are trusted here" to somebody who is
-			// not.
-			resp["viewer_trusted"] = isUnclaimed && userTrustedOn(db, user, n.ID)
+			// On an unclaimed patch it is the instance admin's grant at
+			// either scope; on an active one it is the grant that patch's own
+			// admins gave, and never the quilt-wide flag
+			// (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md).
+			// Either way the answer is the one CreateEvent's gate gives.
+			// Deliberately not set for an instance admin holding no grant:
+			// their reach is a different fact, already on `is_admin`, and
+			// folding the two together would make a UI that says "you are
+			// trusted here" to somebody who is not.
+			resp["viewer_trusted"] = viewerTrustedOn(db, user, n.ID, n.Status)
 		}
 
 		w.Header().Set("Content-Type", "application/json")

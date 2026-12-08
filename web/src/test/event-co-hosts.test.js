@@ -44,7 +44,10 @@ describe('EventForm chooses co-hosts', () => {
   });
 
   it('hides who-can-see-this from a co-host editor, whom the server refuses', () => {
-    expect(src).toMatch(/let showTierControl = \$derived\(!!hostingPatch && !willReview && !coEditing\);/);
+    // And from somebody posting on the patch's own grant, who stands outside
+    // the room and whose events are public
+    // (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md).
+    expect(src).toMatch(/let showTierControl = \$derived\(!!hostingPatch && !willReview && !coEditing && !onPatchGrant\);/);
     expect(src).toMatch(/coEditing = event\.viewer_co_edits === true;/);
   });
 

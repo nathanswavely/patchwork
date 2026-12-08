@@ -168,6 +168,8 @@ func banMembership(db *database.DB, actorID, nodeID, userID string, wasAdmin boo
 	// A banned person is out of the room, so the room stops being able to
 	// reach them (docs/adr/083).
 	DropContactSharesFor(db, userID, nodeID)
+	// And a ban closes every door, the calendar's included (patch_trust.go).
+	dropPatchTrust(db, userID, nodeID)
 	if wasAdmin {
 		vacateSeatsOf(db, actorID, nodeID, userID, "banned")
 	}
