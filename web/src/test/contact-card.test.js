@@ -46,8 +46,11 @@ describe('Account settings: the card is items, and this page cannot grant', () =
   });
 });
 
-describe('My Patches: sharing is patch-first, per item', () => {
-  const src = source('pages/UserSettingsPatches.svelte');
+describe('You in this patch: sharing is patch-first, per item', () => {
+  // The picker moved from the My Patches row into the per-patch sheet
+  // (GitHub issue 567). The rule did not move: one patch, the whole set.
+  const src = source('components/YouInPatchSheet.svelte');
+  const page = source('pages/UserSettingsPatches.svelte');
 
   it('shares per item, into one patch, by replacing the whole set', () => {
     // docs/adr/083: PUT of the set, not a boolean per membership — and a
@@ -56,13 +59,17 @@ describe('My Patches: sharing is patch-first, per item', () => {
     expect(src).toContain("method: 'PUT'");
     expect(src).toContain('body: { item_ids: sharingIds }');
     expect(src).not.toContain('share_contact');
+    // One write path: the list that opens the sheet has none of its own.
+    expect(page).not.toContain('contact-shares');
   });
 
-  it('offers the switch on admin and member rows only — followers are not in the room', () => {
-    const rendered = src.match(/\{@render contactToggle\(m\)\}/g) || [];
-    expect(rendered).toHaveLength(2);
-    const following = src.slice(src.indexOf('<h3 class="section-heading">Following</h3>'));
-    expect(following).not.toContain('contactToggle');
+  it('offers the control to admins and members only — followers are not in the room', () => {
+    expect(src).toContain("let inRoom = $derived(m?.status === 'active' && (m?.role === 'member' || m?.role === 'admin'));");
+    const contact = src.indexOf('Contact shared here');
+    const gate = src.lastIndexOf('{#if inRoom}', contact);
+    expect(gate).toBeGreaterThan(-1);
+    // Nothing closes that gate between it and the control.
+    expect(src.slice(gate, contact)).not.toMatch(/^    \{\/if\}/m);
   });
 
   it('warns that sharing reaches people who join later', () => {
