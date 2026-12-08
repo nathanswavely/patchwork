@@ -297,9 +297,7 @@ func TestGoingRefusesWhatItShould(t *testing.T) {
 			t.Errorf("unmark %s: want 200, got %d", id, code)
 		}
 	}
-	var n int
-	db.QueryRow(`SELECT COUNT(*) FROM event_going`).Scan(&n)
-	if n != 0 {
+	if n := goingTableCount(t, db, "event_going"); n != 0 {
 		t.Errorf("no refused mark may leave a row, found %d", n)
 	}
 }
@@ -313,16 +311,13 @@ func TestGoingWritesNoAuditLine(t *testing.T) {
 	venue := createTestNode(t, db, owner.ID, "Venue", "going-audit-venue", "open")
 	show := insertEvent(t, db, venue, owner.ID, "Quiet Show", soon(48))
 
-	var before, after, notes int
-	db.QueryRow(`SELECT COUNT(*) FROM audit_log`).Scan(&before)
+	before := goingTableCount(t, db, "audit_log")
 	markGoing(t, db, show, token)
 	unmarkGoing(t, db, show, token)
-	db.QueryRow(`SELECT COUNT(*) FROM audit_log`).Scan(&after)
-	if after != before {
+	if after := goingTableCount(t, db, "audit_log"); after != before {
 		t.Errorf("marking and unmarking wrote %d audit lines", after-before)
 	}
-	db.QueryRow(`SELECT COUNT(*) FROM notifications`).Scan(&notes)
-	if notes != 0 {
+	if notes := goingTableCount(t, db, "notifications"); notes != 0 {
 		t.Errorf("going notified somebody: %d notifications", notes)
 	}
 }
@@ -343,26 +338,23 @@ func TestGoingMarksAreNotKept(t *testing.T) {
 			t.Fatalf("mark: %d", code)
 		}
 	}
-	db.Exec(`UPDATE events SET starts_at = ? WHERE id = ?`, soon(-24*40).Format(time.RFC3339), old)
-	db.Exec(`UPDATE events SET starts_at = ? WHERE id = ?`, soon(-24*7).Format(time.RFC3339), recent)
+	for id, hoursAgo := range map[string]int{old: 24 * 40, recent: 24 * 7} {
+		if _, err := db.Exec(`UPDATE events SET starts_at = ? WHERE id = ?`, soon(-hoursAgo).Format(time.RFC3339), id); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if _, err := db.Exec(`DELETE FROM events WHERE id = ?`, doomed); err != nil {
 		t.Fatal(err)
 	}
 	handler.SweepGoing(db)
 
-	rows, err := db.Query(`SELECT event_id FROM event_going WHERE user_id = ?`, person.ID)
-	if err != nil {
-		t.Fatal(err)
+	// One mark should be left, and it should be the recent event's.
+	var left string
+	if err := db.QueryRow(`SELECT event_id FROM event_going WHERE user_id = ?`, person.ID).Scan(&left); err != nil {
+		t.Fatalf("reading the mark that should be kept: %v", err)
 	}
-	defer rows.Close()
-	var left []string
-	for rows.Next() {
-		var id string
-		rows.Scan(&id)
-		left = append(left, id)
-	}
-	if len(left) != 1 || left[0] != recent {
-		t.Errorf("want only the recent event's mark kept, got %v", left)
+	if n := goingTableCount(t, db, "event_going"); n != 1 || left != recent {
+		t.Errorf("want only the recent event's mark kept, got %d row(s), first %s", n, left)
 	}
 }
 
@@ -379,7 +371,7 @@ func TestNoEndpointNamesWhoIsGoing(t *testing.T) {
 	}
 	var found []string
 	for _, root := range []string{"../../internal", "../../cmd"} {
-		filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
+		err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
 			if err != nil || info.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
 				return nil
 			}
@@ -389,6 +381,9 @@ func TestNoEndpointNamesWhoIsGoing(t *testing.T) {
 			}
 			return nil
 		})
+		if err != nil {
+			t.Fatalf("walking %s: %v", root, err)
+		}
 	}
 	sort.Strings(found)
 	for _, f := range found {
@@ -408,4 +403,14 @@ func TestNoEndpointNamesWhoIsGoing(t *testing.T) {
 			t.Errorf("event_going.go contains %q: it must never select a person out of the table", banned)
 		}
 	}
+}
+
+// goingTableCount counts a table whose name the test itself wrote.
+func goingTableCount(t *testing.T, db *database.DB, table string) int {
+	t.Helper()
+	var n int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM ` + table).Scan(&n); err != nil {
+		t.Fatalf("count %s: %v", table, err)
+	}
+	return n
 }

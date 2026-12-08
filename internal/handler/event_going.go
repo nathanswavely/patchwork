@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"encoding/json"
 	"net/http"
 	"strings"
 	"time"
@@ -101,8 +100,7 @@ func UnmarkGoing(db *database.DB) http.HandlerFunc {
 }
 
 func writeViewerGoing(w http.ResponseWriter, going bool) {
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]bool{"viewer_going": going})
+	writeJSONStatus(w, http.StatusOK, map[string]interface{}{"viewer_going": going})
 }
 
 // viewerGoing reports the viewer's own mark on one event.
