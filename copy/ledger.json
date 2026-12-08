@@ -6731,21 +6731,21 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 333,
+          "line": 338,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2029,
+          "line": 2034,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2302,
+          "line": 2307,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7386,14 +7386,14 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 80,
+          "line": 85,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 285,
+          "line": 290,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7791,7 +7791,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2322,
+          "line": 2327,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -8363,14 +8363,14 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2210,
+          "line": 2215,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2286,
+          "line": 2291,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -9568,42 +9568,42 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1437,
+          "line": 1442,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1450,
+          "line": 1455,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1955,
+          "line": 1960,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2165,
+          "line": 2170,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2278,
+          "line": 2283,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2372,
+          "line": 2377,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
@@ -11585,7 +11585,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 302,
+          "line": 307,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
@@ -13548,14 +13548,14 @@
       "occurrences": [
         {
           "file": "internal/handler/feeds.go",
-          "line": 579,
+          "line": 592,
           "kind": "go-error-body",
           "raw": "failed to generate feed secret",
           "quote": null
         },
         {
           "file": "internal/handler/feeds.go",
-          "line": 584,
+          "line": 597,
           "kind": "go-error-body",
           "raw": "failed to generate feed secret",
           "quote": null
@@ -13573,7 +13573,7 @@
       "occurrences": [
         {
           "file": "internal/handler/feeds.go",
-          "line": 601,
+          "line": 614,
           "kind": "go-error-body",
           "raw": "failed to disable feed",
           "quote": null
@@ -13771,7 +13771,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 337,
+          "line": 342,
           "kind": "go-error-body",
           "raw": "title is required",
           "quote": null
@@ -19288,7 +19288,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2402,
+          "line": 2407,
           "kind": "go-error-body",
           "raw": "an election is closed by the electorate, not by an admin (docs/adr/051)",
           "quote": null
@@ -19414,7 +19414,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 186,
+          "line": 191,
           "kind": "go-error-body",
           "raw": "failed to list proposals",
           "quote": null
@@ -19432,7 +19432,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 351,
+          "line": 356,
           "kind": "go-error-body",
           "raw": "invalid proposal_type",
           "quote": null
@@ -19450,7 +19450,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 365,
+          "line": 370,
           "kind": "go-error-body",
           "raw": "ban_days and interim_ban belong to a removal proposal",
           "quote": null
@@ -19468,7 +19468,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 370,
+          "line": 375,
           "kind": "go-error-body",
           "raw": "a removal is a membership proposal naming the person it is about",
           "quote": null
@@ -19486,7 +19486,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 379,
+          "line": 384,
           "kind": "go-error-body",
           "raw": "a proposal about a person must be of type membership",
           "quote": null
@@ -19504,7 +19504,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 395,
+          "line": 400,
           "kind": "go-error-body",
           "raw": "a membership proposal has to name the person it is about",
           "quote": null
@@ -19522,7 +19522,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 447,
+          "line": 452,
           "kind": "go-error-body",
           "raw": "this patch decides at meetings, and the governance rules are not something a meeting adopts. Ask an admin to apply the change directly (docs/adr/053).",
           "quote": null
@@ -19540,7 +19540,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 557,
+          "line": 562,
           "kind": "go-error-body",
           "raw": "failed to create proposal",
           "quote": null
@@ -19558,7 +19558,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1960,
+          "line": 1965,
           "kind": "go-error-body",
           "raw": "proposal is not open for voting",
           "quote": null
@@ -19576,7 +19576,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1971,
+          "line": 1976,
           "kind": "go-error-body",
           "raw": "this patch decides elsewhere; the decision is recorded here after it is made",
           "quote": null
@@ -19594,7 +19594,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1978,
+          "line": 1983,
           "kind": "go-error-body",
           "raw": "this proposal is waiting on the maintainer; there is no vote open on it",
           "quote": null
@@ -19612,7 +19612,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1986,
+          "line": 1991,
           "kind": "go-error-body",
           "raw": "voting period has ended",
           "quote": null
@@ -19630,7 +19630,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2033,
+          "line": 2038,
           "kind": "go-error-body",
           "raw": "value must be approve, reject, or abstain",
           "quote": null
@@ -19648,7 +19648,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2044,
+          "line": 2049,
           "kind": "go-error-body",
           "raw": "a reason is at most 2000 characters",
           "quote": null
@@ -19666,7 +19666,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2170,
+          "line": 2175,
           "kind": "go-error-body",
           "raw": "can only withdraw open proposals",
           "quote": null
@@ -19684,7 +19684,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2188,
+          "line": 2193,
           "kind": "go-error-body",
           "raw": "an election cannot be withdrawn: the calendar opens it and the electorate closes it (docs/adr/051)",
           "quote": null
@@ -19702,7 +19702,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2197,
+          "line": 2202,
           "kind": "go-error-body",
           "raw": "the person a removal is about cannot withdraw it",
           "quote": null
@@ -19720,7 +19720,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2221,
+          "line": 2226,
           "kind": "go-error-body",
           "raw": "failed to withdraw proposal",
           "quote": null
@@ -19738,7 +19738,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2309,
+          "line": 2314,
           "kind": "go-error-body",
           "raw": "state is not settable: proposals open for voting when they are created (docs/adr/048)",
           "quote": null
@@ -19756,7 +19756,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2313,
+          "line": 2318,
           "kind": "go-error-body",
           "raw": "status is not settable: a proposal is settled by its vote or by the maintainer's decision, and withdrawn with DELETE",
           "quote": null
@@ -19774,7 +19774,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2317,
+          "line": 2322,
           "kind": "go-error-body",
           "raw": "title and body are not settable here: revise an open proposal with POST /api/v1/proposals/{id}/revisions",
           "quote": null
@@ -19792,7 +19792,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2335,
+          "line": 2340,
           "kind": "go-error-body",
           "raw": "failed to update proposal",
           "quote": null
@@ -19817,7 +19817,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2381,
+          "line": 2386,
           "kind": "go-error-body",
           "raw": "only this patch's admins can make proposals official",
           "quote": null
@@ -19835,7 +19835,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2407,
+          "line": 2412,
           "kind": "go-error-body",
           "raw": "this patch decides proposals by vote; wait for the window to close",
           "quote": null
@@ -19853,7 +19853,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2410,
+          "line": 2415,
           "kind": "go-error-body",
           "raw": "proposal cannot be applied in its current state",
           "quote": null
@@ -25621,7 +25621,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 141,
+          "line": 145,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25749,7 +25749,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 320,
+          "line": 345,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -26644,7 +26644,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 71,
+          "line": 75,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -26652,7 +26652,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 114,
+          "line": 118,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27587,14 +27587,14 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 415,
+          "line": 443,
           "kind": "markup",
           "raw": "Choose a member",
           "quote": null
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 446,
+          "line": 474,
           "kind": "markup",
           "raw": "Choose a member",
           "quote": null
@@ -28986,7 +28986,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 80,
+          "line": 84,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -28994,7 +28994,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 156,
+          "line": 160,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -29304,7 +29304,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 164,
+          "line": 189,
           "kind": "js-string",
           "raw": "Action",
           "quote": "'",
@@ -29312,7 +29312,7 @@
         },
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 97,
+          "line": 106,
           "kind": "js-string",
           "raw": "Action",
           "quote": "'",
@@ -32892,7 +32892,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 244,
+          "line": 253,
           "kind": "markup",
           "raw": "Edit",
           "quote": null
@@ -34300,7 +34300,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 171,
+          "line": 175,
           "kind": "markup",
           "raw": "Loading...",
           "quote": null
@@ -34349,7 +34349,7 @@
         },
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 196,
+          "line": 208,
           "kind": "markup",
           "raw": "Loading...",
           "quote": null
@@ -36387,7 +36387,7 @@
         },
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 104,
+          "line": 113,
           "kind": "js-string",
           "raw": "Voting ended",
           "quote": "'"
@@ -37618,7 +37618,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 177,
+          "line": 181,
           "kind": "markup",
           "raw": "Title",
           "quote": null
@@ -37639,7 +37639,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 347,
+          "line": 375,
           "kind": "markup",
           "raw": "Title",
           "quote": null
@@ -37692,7 +37692,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 353,
+          "line": 381,
           "kind": "markup",
           "raw": "Description",
           "quote": null
@@ -45399,7 +45399,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 93,
+          "line": 118,
           "kind": "js-string",
           "raw": "24 hours",
           "quote": "'",
@@ -45426,7 +45426,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 94,
+          "line": 119,
           "kind": "js-string",
           "raw": "48 hours",
           "quote": "'",
@@ -45453,7 +45453,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 95,
+          "line": 120,
           "kind": "js-string",
           "raw": "72 hours (3 days)",
           "quote": "'",
@@ -45480,7 +45480,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 96,
+          "line": 121,
           "kind": "js-string",
           "raw": "1 week",
           "quote": "'",
@@ -45507,7 +45507,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 97,
+          "line": 122,
           "kind": "js-string",
           "raw": "2 weeks",
           "quote": "'",
@@ -46666,7 +46666,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 174,
+          "line": 199,
           "kind": "js-string",
           "raw": "other",
           "quote": "'",
@@ -59172,7 +59172,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 262,
+          "line": 287,
           "kind": "js-string",
           "raw": "Title is required",
           "quote": "'"
@@ -59254,7 +59254,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 325,
+          "line": 350,
           "kind": "js-string",
           "raw": "Failed to create proposal",
           "quote": "'"
@@ -59304,7 +59304,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 337,
+          "line": 362,
           "kind": "markup",
           "raw": "Become a member to take part in how this patch governs itself.",
           "quote": null
@@ -62680,7 +62680,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 191,
+          "line": 195,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
@@ -62779,7 +62779,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 190,
+          "line": 194,
           "kind": "markup",
           "raw": "Image address",
           "quote": null
@@ -62836,7 +62836,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 195,
+          "line": 199,
           "kind": "markup",
           "raw": "Describe the image",
           "quote": null
@@ -64283,7 +64283,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 366,
+          "line": 394,
           "kind": "markup",
           "raw": "Nothing to preview",
           "quote": null
@@ -67115,7 +67115,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 53,
+          "line": 57,
           "kind": "js-string",
           "raw": "Notice not found",
           "quote": "'"
@@ -67133,7 +67133,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 72,
+          "line": 76,
           "kind": "js-string",
           "raw": "Replies are on",
           "quote": "'"
@@ -67151,7 +67151,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 72,
+          "line": 76,
           "kind": "js-string",
           "raw": "Replies are off. Existing replies stay.",
           "quote": "'"
@@ -67169,7 +67169,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 74,
+          "line": 78,
           "kind": "js-string",
           "raw": "Could not change replies",
           "quote": "'"
@@ -67187,7 +67187,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 81,
+          "line": 85,
           "kind": "js-string",
           "raw": "Notice taken down",
           "quote": "'"
@@ -67205,7 +67205,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 84,
+          "line": 88,
           "kind": "js-string",
           "raw": "Could not take the notice down",
           "quote": "'"
@@ -67223,7 +67223,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 124,
+          "line": 128,
           "kind": "js-string",
           "raw": "Notice updated",
           "quote": "'"
@@ -67241,7 +67241,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 126,
+          "line": 130,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
@@ -67259,7 +67259,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 146,
+          "line": 150,
           "kind": "js-string",
           "raw": "Could not reply",
           "quote": "'"
@@ -67277,7 +67277,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 160,
+          "line": 164,
           "kind": "js-string",
           "raw": "Could not remove the reply",
           "quote": "'"
@@ -67295,7 +67295,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 181,
+          "line": 185,
           "kind": "markup",
           "raw": "Notice",
           "quote": null
@@ -67320,14 +67320,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 216,
+          "line": 220,
           "kind": "attr:label",
           "raw": "Take down",
           "quote": "\""
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 250,
+          "line": 259,
           "kind": "attr:label",
           "raw": "Take down",
           "quote": "\""
@@ -67345,7 +67345,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 227,
+          "line": 231,
           "kind": "markup",
           "raw": "members told",
           "quote": null
@@ -67370,7 +67370,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 228,
+          "line": 232,
           "kind": "markup",
           "raw": "replies off",
           "quote": null
@@ -67395,7 +67395,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 265,
+          "line": 274,
           "kind": "markup",
           "raw": "{' · '}Replies are off on this notice.",
           "quote": null
@@ -67413,7 +67413,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 314,
+          "line": 323,
           "kind": "attr:placeholder",
           "raw": "Reply to this notice",
           "quote": "\""
@@ -69435,7 +69435,7 @@
         },
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 149,
+          "line": 158,
           "kind": "markup",
           "raw": "This content is only visible to members.",
           "quote": null
@@ -69834,7 +69834,7 @@
         },
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 357,
+          "line": 385,
           "kind": "attr:label",
           "raw": "Write or preview",
           "quote": "\""
@@ -71998,19 +71998,19 @@
       ]
     },
     {
-      "id": "87271b523db2",
-      "text": "Anyone can read the proposals and decisions here",
-      "words": 8,
+      "id": "a931f38f21f4",
+      "text": "Anyone can read the proposals and decisions here, and follow them in a feed",
+      "words": 14,
       "tier": "helper",
       "status": "ai-fine",
       "replacement": null,
-      "note": "approved as drafted, 2026-09-18",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
           "line": 50,
           "kind": "js-string",
-          "raw": "Anyone can read the proposals and decisions here",
+          "raw": "Anyone can read the proposals and decisions here, and follow them in a feed",
           "quote": "'"
         }
       ]
@@ -72412,19 +72412,19 @@
       ]
     },
     {
-      "id": "fa6a9b964123",
-      "text": "Who can read the proposals here, the discussion under them, and decisions recorded from meetings. Admins and members always can.",
-      "words": 20,
+      "id": "899189f78b91",
+      "text": "Who can read the proposals here, the discussion under them, and decisions recorded from meetings. Admins and members always can. Everyone else can also follow the proposals in a feed; copies others have already fetched stay with them if you close it later.",
+      "words": 43,
       "tier": "prose",
       "status": "ai-fine",
       "replacement": null,
-      "note": "approved as drafted, 2026-09-18",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
           "line": 395,
           "kind": "markup",
-          "raw": "Who can read the proposals here, the discussion under them, and decisions recorded from meetings. Admins and members always can.",
+          "raw": "Who can read the proposals here, the discussion under them, and decisions recorded from meetings. Admins and members always can. Everyone else can also follow the proposals in a feed; copies others have already fetched stay with them if you close it later.",
           "quote": null
         }
       ]
@@ -74798,7 +74798,7 @@
         },
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 50,
+          "line": 59,
           "kind": "js-string",
           "raw": "New change",
           "quote": "'"
@@ -74823,7 +74823,7 @@
         },
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 50,
+          "line": 59,
           "kind": "js-string",
           "raw": "New Proposal",
           "quote": "'"
@@ -74841,7 +74841,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 164,
+          "line": 189,
           "kind": "js-string",
           "raw": "Propose a concrete action for the community to take",
           "quote": "'"
@@ -74859,7 +74859,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 164,
+          "line": 189,
           "kind": "js-string",
           "raw": "action",
           "quote": "'",
@@ -74878,7 +74878,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 166,
+          "line": 191,
           "kind": "js-string",
           "raw": "Nominate an active member for admin",
           "quote": "'"
@@ -74896,7 +74896,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 166,
+          "line": 191,
           "kind": "js-string",
           "raw": "membership",
           "quote": "'",
@@ -74915,7 +74915,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 166,
+          "line": 191,
           "kind": "js-string",
           "raw": "Membership",
           "quote": "'",
@@ -74934,7 +74934,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 169,
+          "line": 194,
           "kind": "js-string",
           "raw": "Stand for a seat",
           "quote": "'"
@@ -74952,7 +74952,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 169,
+          "line": 194,
           "kind": "js-string",
           "raw": "Put yourself forward for a vacant seat on the council. The members ratify it.",
           "quote": "'"
@@ -74970,7 +74970,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 169,
+          "line": 194,
           "kind": "js-string",
           "raw": "stand",
           "quote": "'",
@@ -74989,7 +74989,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 172,
+          "line": 197,
           "kind": "js-string",
           "raw": "Ask the members to remove someone from this patch, or ban them",
           "quote": "'"
@@ -75007,7 +75007,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 172,
+          "line": 197,
           "kind": "js-string",
           "raw": "removal",
           "quote": "'",
@@ -75026,7 +75026,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 172,
+          "line": 197,
           "kind": "js-string",
           "raw": "Removal",
           "quote": "'",
@@ -75045,7 +75045,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 174,
+          "line": 199,
           "kind": "js-string",
           "raw": "Any other proposal that needs community input",
           "quote": "'"
@@ -75063,7 +75063,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 174,
+          "line": 199,
           "kind": "js-string",
           "raw": "Other",
           "quote": "'",
@@ -75082,7 +75082,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 251,
+          "line": 276,
           "kind": "js-string",
           "raw": "member",
           "quote": "'",
@@ -75115,7 +75115,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 266,
+          "line": 291,
           "kind": "js-string",
           "raw": "Choose the member this nomination is about",
           "quote": "'"
@@ -75133,7 +75133,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 270,
+          "line": 295,
           "kind": "js-string",
           "raw": "Choose who this removal is about",
           "quote": "'"
@@ -75151,7 +75151,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 275,
+          "line": 300,
           "kind": "js-string",
           "raw": "Enter the number of days, or leave it empty for a ban with no end",
           "quote": "'"
@@ -75169,7 +75169,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 336,
+          "line": 361,
           "kind": "markup",
           "raw": "Only members can create proposals.",
           "quote": null
@@ -75187,7 +75187,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 343,
+          "line": 368,
           "kind": "markup",
           "raw": "Want to change a governance document or rules? Go to the",
           "quote": null
@@ -75205,7 +75205,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 343,
+          "line": 368,
           "kind": "markup",
           "raw": "page and click \"{docDoor}\" on the document you want to change.",
           "quote": null
@@ -75213,19 +75213,37 @@
       ]
     },
     {
-      "id": "689a959e70b5",
-      "text": "Explain your proposal and why it matters... Use **bold**, *italic*, and - lists.",
-      "words": 13,
-      "tier": "helper",
+      "id": "3f4ee0d5b96e",
+      "text": "Started from a notice. The notice stays on the noticeboard for members; a proposal may be readable more widely.",
+      "words": 19,
+      "tier": "prose",
       "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 375,
+          "line": 372,
+          "kind": "markup",
+          "raw": "Started from a notice. The notice stays on the noticeboard for members; a proposal may be readable more widely.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3c5443a99ff2",
+      "text": "What you are proposing, why, and what happens if it passes. Use **bold**, *italic*, and - lists.",
+      "words": 17,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 403,
           "kind": "attr:placeholder",
-          "raw": "Explain your proposal and why it matters... Use **bold**, *italic*, and - lists.",
+          "raw": "What you are proposing, why, and what happens if it passes. Use **bold**, *italic*, and - lists.",
           "quote": "\""
         }
       ]
@@ -75241,7 +75259,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 388,
+          "line": 416,
           "kind": "markup",
           "raw": "Type",
           "quote": null
@@ -75259,7 +75277,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 412,
+          "line": 440,
           "kind": "markup",
           "raw": "Nominate for admin",
           "quote": null
@@ -75277,7 +75295,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 422,
+          "line": 450,
           "kind": "markup",
           "raw": "If this passes, they take the vacant seat and serve out its term. Nobody has to approve it afterwards.",
           "quote": null
@@ -75295,7 +75313,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 424,
+          "line": 452,
           "kind": "markup",
           "raw": "If this passes, they become an admin. Nobody has to approve it afterwards.",
           "quote": null
@@ -75313,7 +75331,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 428,
+          "line": 456,
           "kind": "markup",
           "raw": "There is nobody to nominate yet.",
           "quote": null
@@ -75331,7 +75349,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 438,
+          "line": 466,
           "kind": "markup",
           "raw": "If this passes, you take the vacant seat and serve out its term. Nobody has to approve it afterwards.",
           "quote": null
@@ -75349,7 +75367,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 444,
+          "line": 472,
           "kind": "markup",
           "raw": "Who",
           "quote": null
@@ -75367,7 +75385,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 455,
+          "line": 483,
           "kind": "attr:label",
           "raw": "Remove or ban",
           "quote": "\""
@@ -75385,7 +75403,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 460,
+          "line": 488,
           "kind": "markup",
           "raw": "Days",
           "quote": null
@@ -75403,7 +75421,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 461,
+          "line": 489,
           "kind": "attr:placeholder",
           "raw": "No end",
           "quote": "\""
@@ -75421,7 +75439,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 465,
+          "line": 493,
           "kind": "markup",
           "raw": "If this passes, they are out and can't join, follow or ask to join until the ban ends.",
           "quote": null
@@ -75439,7 +75457,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 467,
+          "line": 495,
           "kind": "markup",
           "raw": "If this passes, they are out of the patch, and can come back the way anyone joins it.",
           "quote": null
@@ -75457,7 +75475,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 469,
+          "line": 497,
           "kind": "markup",
           "raw": "They can read this proposal but don't vote on it.",
           "quote": null
@@ -75475,7 +75493,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 474,
+          "line": 502,
           "kind": "markup",
           "raw": "Ban them now while the members vote",
           "quote": null
@@ -75493,7 +75511,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 477,
+          "line": 505,
           "kind": "markup",
           "raw": "The vote runs for 48 hours. If it doesn't pass, the ban lifts and they are back as they were.",
           "quote": null
@@ -75511,7 +75529,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 486,
+          "line": 514,
           "kind": "markup",
           "raw": "Admins here hold seats on the council, and none is vacant to stand for now.",
           "quote": null
@@ -75529,7 +75547,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 487,
+          "line": 515,
           "kind": "markup",
           "raw": "The next election opens {formatDay(nextContestOpens)}, and any member may stand in it.",
           "quote": null
@@ -75547,7 +75565,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 487,
+          "line": 515,
           "kind": "markup",
           "raw": "A seat comes up at an election any member may stand in.",
           "quote": null
@@ -75565,7 +75583,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 489,
+          "line": 517,
           "kind": "markup",
           "raw": "Every seat on the council is held, so there is nobody to nominate. The next election opens {formatDay(nextContestOpens)}. You can add a seat on the Governance page.",
           "quote": null
@@ -75583,7 +75601,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 491,
+          "line": 519,
           "kind": "markup",
           "raw": "Every seat on the council is held, so there is nobody to nominate. You can add a seat on the Governance page.",
           "quote": null
@@ -75601,7 +75619,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 503,
+          "line": 531,
           "kind": "markup",
           "raw": "How this gets decided",
           "quote": null
@@ -75619,7 +75637,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 508,
+          "line": 536,
           "kind": "markup",
           "raw": "Apply it now",
           "quote": null
@@ -75637,7 +75655,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 509,
+          "line": 537,
           "kind": "markup",
           "raw": "You decide this patch's proposals. This takes effect as soon as you save it.",
           "quote": null
@@ -75655,7 +75673,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 516,
+          "line": 544,
           "kind": "markup",
           "raw": "Open it for discussion",
           "quote": null
@@ -75673,7 +75691,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 517,
+          "line": 545,
           "kind": "markup",
           "raw": "Nobody votes here. It stays open for discussion until the meeting's decision is recorded.",
           "quote": null
@@ -75691,7 +75709,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 519,
+          "line": 547,
           "kind": "markup",
           "raw": "Ask the members first",
           "quote": null
@@ -75709,7 +75727,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 520,
+          "line": 548,
           "kind": "markup",
           "raw": "Opens an advisory vote. You still decide, at any time, with the tally in front of you.",
           "quote": null
@@ -75727,7 +75745,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 528,
+          "line": 556,
           "kind": "markup",
           "raw": "This patch's maintainer decides proposals. Yours goes to them, and they may ask the members before deciding.",
           "quote": null
@@ -75745,7 +75763,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 532,
+          "line": 560,
           "kind": "markup",
           "raw": "This patch decides its proposals at its meetings. Yours opens here for discussion, with no vote, and the decision is recorded once the meeting has made it.",
           "quote": null
@@ -75763,7 +75781,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalForm.svelte",
-          "line": 544,
+          "line": 572,
           "kind": "markup",
           "raw": "This patch's default is {hoursLabel(defaultDuration)}.",
           "quote": null
@@ -75781,14 +75799,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 151,
+          "line": 160,
           "kind": "markup",
           "raw": "Your request to join is waiting on an admin.",
           "quote": null
         },
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 169,
+          "line": 181,
           "kind": "markup",
           "raw": "Your request to join is waiting on an admin.",
           "quote": null
@@ -75806,9 +75824,27 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 153,
+          "line": 162,
           "kind": "markup",
           "raw": "Become a member to access proposals.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "56bdf0ab4dee",
+      "text": "Proposals feed (RSS)",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalList.svelte",
+          "line": 170,
+          "kind": "markup",
+          "raw": "Proposals feed (RSS)",
           "quote": null
         }
       ]
@@ -75824,7 +75860,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 171,
+          "line": 183,
           "kind": "markup",
           "raw": "Become a member to create proposals and vote.",
           "quote": null
@@ -75842,7 +75878,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 173,
+          "line": 185,
           "kind": "markup",
           "raw": "Follow or join this patch to get started.",
           "quote": null
@@ -75860,7 +75896,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 200,
+          "line": 212,
           "kind": "markup",
           "raw": "Nothing here has lapsed or settled nothing.",
           "quote": null
@@ -75878,7 +75914,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 202,
+          "line": 214,
           "kind": "markup",
           "raw": "No {statusFilter} proposals.",
           "quote": null
@@ -75896,7 +75932,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 204,
+          "line": 216,
           "kind": "markup",
           "raw": "No proposals.",
           "quote": null
@@ -75914,7 +75950,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 231,
+          "line": 243,
           "kind": "markup",
           "raw": "opened by the election calendar",
           "quote": null
@@ -75932,7 +75968,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 239,
+          "line": 251,
           "kind": "markup",
           "raw": "waiting on the maintainer",
           "quote": null
@@ -75950,7 +75986,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ProposalList.svelte",
-          "line": 248,
+          "line": 260,
           "kind": "markup",
           "raw": "closed {formatDay(proposal.decided_at)}",
           "quote": null
@@ -88154,6 +88190,60 @@
           "kind": "go-error-body",
           "raw": "failed to cast vote",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "87271b523db2",
+      "text": "Anyone can read the proposals and decisions here",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "approved as drafted, 2026-09-18",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 50,
+          "kind": "js-string",
+          "raw": "Anyone can read the proposals and decisions here",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "fa6a9b964123",
+      "text": "Who can read the proposals here, the discussion under them, and decisions recorded from meetings. Admins and members always can.",
+      "words": 20,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "approved as drafted, 2026-09-18",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 395,
+          "kind": "markup",
+          "raw": "Who can read the proposals here, the discussion under them, and decisions recorded from meetings. Admins and members always can.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "689a959e70b5",
+      "text": "Explain your proposal and why it matters... Use **bold**, *italic*, and - lists.",
+      "words": 13,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ProposalForm.svelte",
+          "line": 375,
+          "kind": "attr:placeholder",
+          "raw": "Explain your proposal and why it matters... Use **bold**, *italic*, and - lists.",
+          "quote": "\""
         }
       ]
     }

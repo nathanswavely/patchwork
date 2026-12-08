@@ -440,10 +440,10 @@ func SweepOutcomeReviewsAt(db *database.DB, now time.Time) {
 	}
 }
 
-// plainNote strips markdown markup so a note's excerpt reads as plain text on
-// the Record, where it sits under a decision and must not look like part of
-// one (docs/adr/055).
-func plainNote(s string) string {
+// plainText strips markdown markup so an excerpt reads as plain text: on
+// the Record, where a note sits under a decision and must not look like part
+// of one (docs/adr/055), and in the proposals feed.
+func plainText(s string) string {
 	s = mdLink.ReplaceAllString(s, "$1")
 	s = mdLineMark.ReplaceAllString(s, "")
 	s = mdMark.Replace(s)

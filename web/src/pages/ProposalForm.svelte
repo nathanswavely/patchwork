@@ -65,6 +65,31 @@
   // (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md). Null until
   // somebody answers.
   let aiUse = $state(null);
+  // "Propose this" on a notice links here with ?from_notice=<id> and nothing
+  // else: the notice is members-only, so its words never ride in the address.
+  // The form reads it once, through the room-gated notice route, and keeps no
+  // link to it afterwards (nothing about the notice is sent with the proposal).
+  let noticeId = $derived(getQuery().get('from_notice') || '');
+  let startedFromNotice = $state(false);
+  let noticeTried = '';
+  $effect(() => {
+    // Keyed on the id, so a form reused for another notice reads that one.
+    if (!noticeId || !slug || noticeTried === noticeId) return;
+    const asked = noticeId;
+    noticeTried = asked;
+    api(`notices/${encodeURIComponent(asked)}`)
+      .then((data) => {
+        // A notice from another patch is not this form's to quote, and one
+        // hidden by a block has no text to quote.
+        if (!data || data.node_slug !== slug || !data.notice || data.notice.hidden_by_block) return;
+        if (title.trim() || body.trim()) return;
+        title = data.notice.title || '';
+        body = data.notice.body || '';
+        startedFromNotice = true;
+      })
+      .catch(() => {});
+  });
+
   // The council page links here with ?type=membership from a vacant chair's
   // "Nominate a member", so the form opens on the thing that was clicked
   // rather than on Action with the reader hunting for the radio they just
@@ -343,6 +368,9 @@
       <p class="amendment-hint lt-muted">Want to change a governance document or rules? Go to the <a href="/patches/{slug}/governance/docs" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/docs`); }}>Documents</a> page and click "{docDoor}" on the document you want to change.</p>
 
       <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+        {#if startedFromNotice}
+          <p class="notice-origin lt-muted">Started from a notice. The notice stays on the noticeboard for members; a proposal may be readable more widely.</p>
+        {/if}
         <div class="field">
           <label class="lt-label" for="title"><span>Title <span class="lt-required">*</span></span></label>
           <input class="lt-field" id="title" type="text" bind:value={title} disabled={submitting} required />
@@ -372,7 +400,7 @@
               id="body"
               bind:value={body}
               rows="8"
-              placeholder="Explain your proposal and why it matters... Use **bold**, *italic*, and - lists."
+              placeholder="What you are proposing, why, and what happens if it passes. Use **bold**, *italic*, and - lists."
               disabled={submitting}
             ></textarea>
           {/if}
@@ -620,6 +648,11 @@
   .preview-pane :global(em) { font-style: italic; }
   .preview-pane :global(ul) { padding-left: 1.5rem; margin: 0.5rem 0; }
   .preview-pane :global(p) { margin: 0.5rem 0; }
+
+  .notice-origin {
+    font-size: 0.85rem;
+    margin: 0;
+  }
 
   .nominee-field {
     margin-top: 0.75rem;

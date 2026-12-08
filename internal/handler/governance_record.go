@@ -221,7 +221,7 @@ func settledProposals(db *database.DB, nodeID, slug string, inRoom bool) []recor
 		// the moment of assembly, never stored (docs/adr/055); an election
 		// cannot carry one.
 		if e.Kind != "election" && latestOutcome != "" {
-			e.Note = excerpt(plainNote(latestOutcome), 200)
+			e.Note = excerpt(plainText(latestOutcome), 200)
 		}
 		out = append(out, e)
 	}

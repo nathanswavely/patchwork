@@ -210,6 +210,8 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// subscribable; the personal feed's URL secret is its credential.
 	t.handleFunc("GET /api/v1/nodes/{slug}/events.ics", handler.NodeICSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/nodes/{slug}/events.rss", handler.NodeRSSFeed(d.db, d.cfg))
+	// A patch's proposals, only where it is public and publishes its record.
+	t.handleFunc("GET /api/v1/nodes/{slug}/proposals.rss", handler.ProposalsRSSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/feeds/{secret}/events.ics", rl(handler.PersonalICSFeed(d.db, d.cfg)))
 	// The whole quilt's and one tag's, as a signed-out reader lists them
 	// (docs/adr/2026-12-04-a-tag-and-the-quilt-keep-a-calendar.md).

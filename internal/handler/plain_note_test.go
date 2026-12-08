@@ -11,8 +11,8 @@ func TestPlainNote(t *testing.T) {
 		"plain text":                                            "plain text",
 	}
 	for in, want := range cases {
-		if got := plainNote(in); got != want {
-			t.Errorf("plainNote(%q) = %q, want %q", in, got, want)
+		if got := plainText(in); got != want {
+			t.Errorf("plainText(%q) = %q, want %q", in, got, want)
 		}
 	}
 }

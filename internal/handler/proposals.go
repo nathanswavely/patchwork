@@ -71,6 +71,11 @@ func CreateDefaultLining(db *database.DB, nodeID, userID string) {
 	}
 }
 
+// outsiderProposalFilter is what a reader outside the room never gets: a
+// removal is the room's on every surface, even on a public record. The public
+// proposals feed reads the same fragment, so the two cannot disagree.
+const outsiderProposalFilter = " AND p.removal IS NULL"
+
 // ListProposals handles GET /api/v1/nodes/{slug}/proposals.
 func ListProposals(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -149,7 +154,7 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 		// (canReadProposal), so outside the room it is neither listed nor
 		// counted.
 		if !viewerIsInPatchRoom(db, r, nodeID) {
-			filter += " AND p.removal IS NULL"
+			filter += outsiderProposalFilter
 		}
 		// A search is part of the filter, so `total` counts the matches and
 		// the finder's question gets the same answer the list would.
