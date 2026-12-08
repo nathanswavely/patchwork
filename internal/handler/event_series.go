@@ -214,6 +214,11 @@ func leaveSeries(db *database.DB, eventID, seriesID, occurrence string, detach b
 // standing machinery on a calendar, so it is not handed to somebody with
 // no role on a patch that has people to answer for it. There is no review
 // door either: a suggestion is never a series.
+//
+// A trusted contributor the patch's own admins named is not that somebody:
+// the patch gave them standing on its calendar, which is what decision 10
+// of the repeating-events record asks for
+// (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md).
 func seriesEditable(db *database.DB, user *model.User, nodeID, createdBy string) bool {
 	var nodeStatus string
 	if err := db.QueryRow("SELECT status FROM nodes WHERE id = ?", nodeID).Scan(&nodeStatus); err != nil {
@@ -223,7 +228,8 @@ func seriesEditable(db *database.DB, user *model.User, nodeID, createdBy string)
 	switch nodeStatus {
 	case "active":
 		return userHasNodeRole(db, user.ID, nodeID, "admin") ||
-			(isCreator && userHasNodeRole(db, user.ID, nodeID, "member"))
+			(isCreator && userHasNodeRole(db, user.ID, nodeID, "member")) ||
+			(isCreator && userTrustedByPatch(db, user, nodeID))
 	case "unclaimed":
 		return user.Role == "admin" || (isCreator && userTrustedOn(db, user, nodeID))
 	}
@@ -291,6 +297,13 @@ func loadEditableSeries(w http.ResponseWriter, r *http.Request, db *database.DB)
 		http.Error(w, `{"error":"repeating event not found"}`, http.StatusNotFound)
 		return nil, nil, false
 	}
+	// A series the patch's admins have moved inside the room is not read or
+	// changed on the patch's grant, which opens the calendar and not the
+	// room. The same 404: to this caller it has no address.
+	if s.Visibility != "public" && postsOnPatchGrant(db, user, s.NodeID) {
+		http.Error(w, `{"error":"repeating event not found"}`, http.StatusNotFound)
+		return nil, nil, false
+	}
 	return s, user, true
 }
 
@@ -351,6 +364,10 @@ func UpdateEventSeries(db *database.DB) http.HandlerFunc {
 			v, _ := raw.(string)
 			if !validEventVisibility(v) {
 				writeJSONError(w, http.StatusBadRequest, badVisibilityMessage)
+				return
+			}
+			if v != "public" && postsOnPatchGrant(db, user, s.NodeID) {
+				writeJSONError(w, http.StatusForbidden, trustedEventIsPublicMessage)
 				return
 			}
 			s.Visibility = v

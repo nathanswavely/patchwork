@@ -27,6 +27,10 @@ import (
 // domain from a new suggestion's website, unclaimed.go) still reads the
 // quilt-wide flag directly, because a suggestion is not the patch it names.
 //
+// A row an active patch's own admins wrote (`source = 'patch'`) is not this
+// grant and is left out: it is asked for by userTrustedByPatch (patch_trust.go),
+// on an active patch, and never here.
+//
 // A nil user is never trusted: an anonymous caller holds no grant.
 func userTrustedOn(db *database.DB, user *model.User, nodeID string) bool {
 	if user == nil || nodeID == "" {
@@ -37,15 +41,17 @@ func userTrustedOn(db *database.DB, user *model.User, nodeID string) bool {
 	}
 	var count int
 	db.QueryRow(
-		`SELECT COUNT(*) FROM node_trusted_contributors WHERE user_id = ? AND node_id = ?`,
+		`SELECT COUNT(*) FROM node_trusted_contributors
+		 WHERE user_id = ? AND node_id = ? AND source != 'patch'`,
 		user.ID, nodeID,
 	).Scan(&count)
 	return count > 0
 }
 
 // grantFromAnother reports whether a user holds a per-patch trusted-contributor
-// grant for this patch that somebody else gave them, while the patch is still
-// unclaimed (the only place the grant opens anything).
+// grant for this patch that somebody else gave them, where the grant opens
+// anything: an unclaimed patch, or an active one whose own admins gave it
+// (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md).
 //
 // It is not a gate and nothing is allowed or refused by it. It answers one
 // question for the audit mark (audit_reach.go): whether an instance admin's act
@@ -65,7 +71,8 @@ func grantFromAnother(db *database.DB, userID, nodeID string) bool {
 		 JOIN nodes n ON n.id = ntc.node_id
 		 WHERE ntc.user_id = ? AND ntc.node_id = ?
 		   AND ntc.granted_by != ntc.user_id
-		   AND n.status = 'unclaimed' AND n.removed_at IS NULL`,
+		   AND (n.status = 'unclaimed' OR (n.status = 'active' AND ntc.source = 'patch'))
+		   AND n.removed_at IS NULL`,
 		userID, nodeID,
 	).Scan(&count); err != nil {
 		// Failing to read the grant leaves the mark on: an unexplained

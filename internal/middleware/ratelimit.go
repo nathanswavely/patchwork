@@ -300,6 +300,27 @@ func ReportRateLimit(r *http.Request) bool {
 	return reportLimiter.Allow("ip:" + ClientIP(r))
 }
 
+// trustRequestLimiter throttles asking to be a trusted contributor
+// (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md,
+// decision 12). Each ask rings every instance admin. One open request per
+// person and the thirty days after a decline used to be the only brakes, and
+// they were enough while an ask could not be taken back. Now it can, so a
+// person could ask, withdraw and ask again for as long as they liked. Three
+// up front and one back an hour: somebody who withdrew to fix the patch they
+// named asks again at once, and a script cannot ring the stewards all day.
+var trustRequestLimiter = NewRateLimiterStore(rate.Every(time.Hour), 3)
+
+// TrustRequestRateLimit reports whether this caller may make another trust
+// request. Keyed on the account, like the report limiter: the route is
+// behind AuthRequired, and rationing by address would ration a shared
+// network's members against each other.
+func TrustRequestRateLimit(r *http.Request) bool {
+	if user := UserFromContext(r.Context()); user != nil {
+		return trustRequestLimiter.Allow("user:" + user.ID)
+	}
+	return trustRequestLimiter.Allow("ip:" + ClientIP(r))
+}
+
 // memberSeamripLimiter throttles the member seamrip (docs/adr/089). Tighter
 // than the personal export above, because the bundle is the whole quilt as
 // this person can see it rather than one person's rows: every travelling
