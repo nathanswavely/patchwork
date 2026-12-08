@@ -849,6 +849,12 @@
         <a class="stat-link" href="/patches/{slug}/governance/proposals" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/proposals`); }}>
           {overview.open_proposals} open proposal{overview.open_proposals !== 1 ? 's' : ''}
         </a>
+        {#if overview.open_sense_checks > 0}
+          <span class="stat-sep">&middot;</span>
+          <a class="stat-link" href="/patches/{slug}/governance/proposals" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/proposals`); }}>
+            {overview.open_sense_checks} sense check{overview.open_sense_checks !== 1 ? 's' : ''}
+          </a>
+        {/if}
       {/if}
       <span class="stat-sep">&middot;</span>
       <span class="lt-muted">{overview.member_count} member{overview.member_count !== 1 ? 's' : ''}</span>

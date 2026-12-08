@@ -69,13 +69,32 @@ type NotificationType string
 
 const (
 	ProposalNew          NotificationType = "proposal.new"
+	// ProposalSenseCheck is what a sense check sends in place of ProposalNew
+	// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md): the
+	// same audience, said differently, because "new proposal" would tell
+	// people a vote is open. ProposalSenseCheckClosed goes to the person who
+	// asked, once, when the window ends. Neither is High, so neither emails
+	// by default.
+	ProposalSenseCheck       NotificationType = "proposal.sense_check"
+	ProposalSenseCheckClosed NotificationType = "proposal.sense_check_closed"
 	ProposalVoting       NotificationType = "proposal.voting"
 	ProposalVoteReceived NotificationType = "proposal.vote_received"
 	ProposalApproved     NotificationType = "proposal.approved"
 	ProposalRejected     NotificationType = "proposal.rejected"
 	ProposalApplied      NotificationType = "proposal.applied"
 	ProposalComment      NotificationType = "proposal.comment"
-	ProposalDeadline     NotificationType = "proposal.deadline"
+	// ProposalRevised tells the people who already voted or commented that the
+	// text they took part in has changed under them. Participants, like a
+	// comment, and Normal: it is news about a vote they hold, not a decision.
+	ProposalRevised  NotificationType = "proposal.revised"
+	// ProposalOutcome tells the people who took part in a proposal what its
+	// author or an admin wrote about what happens next, once it settled.
+	// Participants and Normal, like a comment: news about a vote they held.
+	ProposalOutcome NotificationType = "proposal.outcome"
+	// ProposalReviewDue is the one reminder a note's review date earns, to
+	// the writer or, once they have left, to the patch's admins.
+	ProposalReviewDue NotificationType = "proposal.review_due"
+	ProposalDeadline NotificationType = "proposal.deadline"
 	// ProposalOpenToYou reaches one person who may vote on a proposal that
 	// was already open before they could: they joined after it was raised,
 	// or their voting tenure began while it ran (docs/adr/098, where
@@ -325,12 +344,17 @@ type TypeMeta struct {
 // TypeRegistry is the single source of truth for all notification types.
 var TypeRegistry = map[NotificationType]TypeMeta{
 	ProposalNew:          {CategoryProposals, "New proposal in your patch", AudienceAllMembers, PriorityNormal},
+	ProposalSenseCheck:       {CategoryProposals, "A sense check in your patch", AudienceAllMembers, PriorityNormal},
+	ProposalSenseCheckClosed: {CategoryProposals, "A sense check you asked has closed", AudienceSpecificUser, PriorityNormal},
 	ProposalVoting:       {CategoryProposals, "Voting has started", AudienceAllMembers, PriorityNormal},
 	ProposalVoteReceived: {CategoryProposals, "Vote received on your proposal", AudienceSpecificUser, PriorityLow},
 	ProposalApproved:     {CategoryProposals, "Proposal approved", AudienceAllMembers, PriorityHigh},
 	ProposalRejected:     {CategoryProposals, "Proposal rejected", AudienceAllMembers, PriorityHigh},
 	ProposalApplied:      {CategoryProposals, "Amendment applied", AudienceAllMembers, PriorityHigh},
 	ProposalComment:      {CategoryProposals, "Comment on a proposal you're in", AudienceParticipants, PriorityNormal},
+	ProposalRevised:      {CategoryProposals, "A proposal you're in was revised", AudienceParticipants, PriorityNormal},
+	ProposalOutcome:      {CategoryProposals, "What happens next on a proposal you're in", AudienceParticipants, PriorityNormal},
+	ProposalReviewDue:    {CategoryProposals, "A note you wrote is due for review", AudienceSpecificUser, PriorityNormal},
 	// Addressed, not broadcast. This went to every member including the ones
 	// who had already voted and the person who wrote the proposal, and it is
 	// the one proposal type email is on for by default — so the mailing this
@@ -502,8 +526,8 @@ func TypesForCategory(cat Category) []NotificationType {
 	var types []NotificationType
 	// Maintain a stable order by iterating a known list.
 	allTypes := []NotificationType{
-		ProposalNew, ProposalVoting, ProposalOpenToYou, ProposalVoteReceived, ProposalApproved,
-		ProposalRejected, ProposalApplied, ProposalComment, ProposalTurnout, ProposalDeadline,
+		ProposalNew, ProposalSenseCheck, ProposalSenseCheckClosed, ProposalVoting, ProposalOpenToYou, ProposalVoteReceived, ProposalApproved,
+		ProposalRejected, ProposalApplied, ProposalComment, ProposalRevised, ProposalOutcome, ProposalReviewDue, ProposalTurnout, ProposalDeadline,
 		GovernanceDocUpdated, GovernanceRulesChanged, GovernanceRulesChangedMidVote, LiningUpdated,
 		GovernanceFollowerChartersClosed,
 		GovernanceInactivityWarning, GovernanceSeatUnavailable, GovernanceCouncilEmpty,

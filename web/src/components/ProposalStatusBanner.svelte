@@ -60,6 +60,18 @@
     return `${timeLeftPhrase(left)} left`;
   });
 
+  // A sense check has its own clock phrase: nothing is voted, so nothing
+  // "ended" the way a vote does (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+  let senseLeft = $derived.by(() => {
+    const left = timeLeftFor(votingEndsAt);
+    if (!left) return '';
+    if (left.ended) return 'The time is up';
+    return `${timeLeftPhrase(left)} left`;
+  });
+  let senseLine = $derived(
+    (senseLeft ? `Sense check. ${senseLeft}. ` : 'Sense check. ') + 'Nothing is decided by it.'
+  );
+
   // "Cast your vote below" only when there is a vote below. A viewer outside
   // the electorate has the buttons hidden, and an instruction pointing at
   // nothing is the same dead end one sentence over (docs/adr/044).
@@ -130,7 +142,7 @@
   async function handleWithdraw() {
     try {
       await api(`proposals/${proposalId}`, { method: 'DELETE' });
-      showToast('Proposal withdrawn', 'info');
+      showToast(effectiveState === 'sounding' ? 'Sense check withdrawn' : 'Proposal withdrawn', 'info');
       onStateChange('withdrawn');
     } catch (e) {
       showToast(e.message || 'Failed to withdraw', 'error');
@@ -166,6 +178,31 @@
         />
       </div>
     {/if}
+  </div>
+
+{:else if effectiveState === 'sounding'}
+  <!-- A question, not a vote. It never reads "Voting is open", and the
+       sentence says what it is not before anybody has to ask. -->
+  <div class="status-banner lt-banner lt-tone-primary sounding">
+    <p>{senseLine}</p>
+    {#if mayWithdraw}
+      <div class="banner-actions">
+        <ConfirmAction
+          label="Withdraw this sense check"
+          confirmLabel="Withdraw"
+          variant="danger"
+          onConfirm={handleWithdraw}
+        />
+      </div>
+    {/if}
+  </div>
+
+{:else if effectiveState === 'sounded'}
+  <!-- Closed by its clock. The row's status is `withdrawn`, which is the
+       schema's only terminal status that is neither a yes nor a no, so the
+       state is what this reads and the withdrawn branch below never sees it. -->
+  <div class="status-banner lt-banner lt-tone-muted sounded">
+    <p>This sense check has closed. Nothing was decided.</p>
   </div>
 
 {:else if effectiveState === 'voting' && advisory}
@@ -370,6 +407,10 @@
      vote with something missing (docs/adr/092). */
   .voting.advisory {
     border-style: dashed;
+  }
+
+  .sounded {
+    color: var(--color-text-muted);
   }
 
   .rejected,

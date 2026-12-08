@@ -45,6 +45,10 @@
   // patch that decides elsewhere discusses, whoever raised it; and only
   // then does admin-decides send a member's to the maintainer or let an
   // admin ask the members first.
+  // A sense check asks and decides nothing, so none of the rest applies to
+  // it: no direct change, no maintainer, no meeting, and a window that is
+  // always asked for (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+  let isSense = $derived(proposalType === 'sense');
   let directChange = $derived(adminDecides && isPatchAdmin && !putToVote);
   let forDiscussion = $derived(decidesElsewhere && !directChange);
   let advisoryVote = $derived(adminDecides && isPatchAdmin && putToVote && !decidesElsewhere);
@@ -65,6 +69,56 @@
   // (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md). Null until
   // somebody answers.
   let aiUse = $state(null);
+  // "Propose this" on a notice links here with ?from_notice=<id> and nothing
+  // else: the notice is members-only, so its words never ride in the address.
+  // The form reads it once, through the room-gated notice route, and keeps no
+  // link to it afterwards (nothing about the notice is sent with the proposal).
+  let noticeId = $derived(getQuery().get('from_notice') || '');
+  let startedFromNotice = $state(false);
+  let noticeTried = '';
+  $effect(() => {
+    // Keyed on the id, so a form reused for another notice reads that one.
+    if (!noticeId || !slug || noticeTried === noticeId) return;
+    const asked = noticeId;
+    noticeTried = asked;
+    api(`notices/${encodeURIComponent(asked)}`)
+      .then((data) => {
+        // A notice from another patch is not this form's to quote, and one
+        // hidden by a block has no text to quote.
+        if (!data || data.node_slug !== slug || !data.notice || data.notice.hidden_by_block) return;
+        if (title.trim() || body.trim()) return;
+        title = data.notice.title || '';
+        body = data.notice.body || '';
+        startedFromNotice = true;
+      })
+      .catch(() => {});
+  });
+
+  // "Raise as a proposal" on a sense check links here with
+  // ?from_proposal=<id>, the way a notice does: the form reads the sense
+  // check once, through the proposal's own read gate, prefills an untouched
+  // form with its title and text, and keeps no link to it. Nothing about the
+  // sense check is sent with the new proposal, which is born voting on
+  // today's terms like any other (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+  let sourceId = $derived(getQuery().get('from_proposal') || '');
+  let startedFromSense = $state(false);
+  let sourceTried = '';
+  $effect(() => {
+    if (!sourceId || !slug || sourceTried === sourceId) return;
+    const asked = sourceId;
+    sourceTried = asked;
+    api(`proposals/${encodeURIComponent(asked)}`)
+      .then((data) => {
+        // Only a sense check, and only this patch's own.
+        if (!data || data.sense_check == null || data.node_id !== patch.value.node?.id) return;
+        if (title.trim() || body.trim()) return;
+        title = data.title || '';
+        body = data.body || '';
+        startedFromSense = true;
+      })
+      .catch(() => {});
+  });
+
   // The council page links here with ?type=membership from a vacant chair's
   // "Nominate a member", so the form opens on the thing that was clicked
   // rather than on Action with the reader hunting for the radio they just
@@ -162,6 +216,9 @@
   // no way to ask for a seat except a targetless vote on his own name.
   let typeOptions = $derived([
     { value: 'action', label: 'Action', description: 'Propose a concrete action for the community to take' },
+    // Offered to everyone who sees this form, on every patch: it decides
+    // nothing, so no decision method, venue or leadership model applies.
+    { value: 'sense', label: 'Sense check', description: 'Ask what people think. Nothing is decided.' },
     ...(canNominate
       ? [{ value: 'membership', label: 'Membership', description: 'Nominate an active member for admin' }]
       : []),
@@ -316,9 +373,18 @@
         if (interimBan) payload.interim_ban = true;
         if (durationFixed) delete payload.duration_hours;
       }
+      // A sense check carries a title, a description and a window, and the
+      // server refuses anything else by name.
+      const sensePayload = {
+        title: title.trim(),
+        body: body.trim() || '',
+        sense_check: true,
+        duration_hours: durationHours,
+        ai_use: aiField(getAiDisclosure(), aiUse),
+      };
       const result = await api(`nodes/${slug}/proposals`, {
         method: 'POST',
-        body: payload,
+        body: isSense ? sensePayload : payload,
       });
       navigate(`/patches/${slug}/governance/${result.id}`);
     } catch (e) {
@@ -343,6 +409,12 @@
       <p class="amendment-hint lt-muted">Want to change a governance document or rules? Go to the <a href="/patches/{slug}/governance/docs" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/docs`); }}>Documents</a> page and click "{docDoor}" on the document you want to change.</p>
 
       <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+        {#if startedFromSense}
+          <p class="notice-origin lt-muted">Started from a sense check. This is a new proposal.</p>
+        {/if}
+        {#if startedFromNotice}
+          <p class="notice-origin lt-muted">Started from a notice. The notice stays on the noticeboard for members; a proposal may be readable more widely.</p>
+        {/if}
         <div class="field">
           <label class="lt-label" for="title"><span>Title <span class="lt-required">*</span></span></label>
           <input class="lt-field" id="title" type="text" bind:value={title} disabled={submitting} required />
@@ -366,13 +438,22 @@
                 <span class="lt-muted">Nothing to preview</span>
               {/if}
             </div>
+          {:else if isSense}
+            <textarea
+              class="lt-field"
+              id="body"
+              bind:value={body}
+              rows="8"
+              placeholder="What you are asking and why. Use **bold**, *italic*, and - lists."
+              disabled={submitting}
+            ></textarea>
           {:else}
             <textarea
               class="lt-field"
               id="body"
               bind:value={body}
               rows="8"
-              placeholder="Explain your proposal and why it matters... Use **bold**, *italic*, and - lists."
+              placeholder="What you are proposing, why, and what happens if it passes. Use **bold**, *italic*, and - lists."
               disabled={submitting}
             ></textarea>
           {/if}
@@ -480,6 +561,7 @@
             </div>
           {/if}
 
+          {#if !isSense}
           {#if isElected && !canNominate && !canStand}
             <p class="nominee-hint lt-muted">
               {#if !isPatchAdmin}
@@ -492,12 +574,16 @@
               {/if}
             </p>
           {/if}
+          {/if}
         </div>
 
         <!-- Who decides this (docs/adr/092). On an admin-decides patch an
              admin chooses between applying now and asking the members first;
              a member is told their proposal goes to the maintainer. On every
              voting patch nothing appears here: the vote is the decision. -->
+        {#if !isSense}
+        <!-- Nobody decides a sense check, so there is no ceremony to choose
+             and nothing to say about who does: this whole block is not its. -->
         {#if adminDecides && isPatchAdmin}
           <div class="field">
             <label class="lt-label">How this gets decided</label>
@@ -532,10 +618,11 @@
             This patch decides its proposals at its meetings. Yours opens here for discussion, with no vote, and the decision is recorded once the meeting has made it.
           </p>
         {/if}
+        {/if}
 
-        {#if asksDuration && !durationFixed}
+        {#snippet durationField(label)}
           <div class="field">
-            <label class="lt-label" for="duration">{advisoryVote ? 'How long to ask' : 'Voting Duration'}</label>
+            <label class="lt-label" for="duration">{label}</label>
             <select class="lt-field" id="duration" bind:value={durationHours} onchange={() => { durationTouched = true; }} disabled={submitting}>
               {#each durationOptions as opt}
                 <option value={opt.value}>{opt.label}</option>
@@ -543,6 +630,13 @@
             </select>
             <span class="duration-tip">This patch's default is {hoursLabel(defaultDuration)}.</span>
           </div>
+        {/snippet}
+        {#if isSense}
+          {@render durationField('How long to ask')}
+        {:else}
+        {#if asksDuration && !durationFixed}
+          {@render durationField(advisoryVote ? 'How long to ask' : 'Voting Duration')}
+        {/if}
         {/if}
 
         {#if error}
@@ -551,6 +645,9 @@
 
         <div class="lt-actions field-actions">
           <button type="submit" class="lt-btn lt-btn-primary" disabled={submitting}>
+            {#if isSense}
+              {submitting ? 'Asking...' : 'Ask'}
+            {:else}
             {#if directChange}
               {submitting ? 'Applying...' : 'Apply change'}
             {:else if advisoryVote}
@@ -561,6 +658,7 @@
               {submitting ? 'Opening...' : 'Open for discussion'}
             {:else}
               {submitting ? 'Creating...' : 'Submit Proposal'}
+            {/if}
             {/if}
           </button>
           <button
@@ -620,6 +718,11 @@
   .preview-pane :global(em) { font-style: italic; }
   .preview-pane :global(ul) { padding-left: 1.5rem; margin: 0.5rem 0; }
   .preview-pane :global(p) { margin: 0.5rem 0; }
+
+  .notice-origin {
+    font-size: 0.85rem;
+    margin: 0;
+  }
 
   .nominee-field {
     margin-top: 0.75rem;

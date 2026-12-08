@@ -28,7 +28,7 @@
   }
 
   function typeLabel(type) {
-    const labels = { proposal: 'Proposal', event: 'Event', governance: 'Document', membership: 'Membership' };
+    const labels = { proposal: 'Proposal', sense_check: 'Sense check', event: 'Event', governance: 'Document', membership: 'Membership' };
     return labels[type] || type;
   }
 
@@ -93,7 +93,7 @@
                 class="activity-item"
                 onclick={(e) => { e.preventDefault(); navigate(item.link); }}
               >
-                <span class="item-icon"><NotifIcon type={`${item.type}.`} size={16} /></span>
+                <span class="item-icon"><NotifIcon type={item.type === 'sense_check' ? 'proposal.' : `${item.type}.`} size={16} /></span>
                 <div class="item-content">
                   <div class="item-title">{item.title}</div>
                   <div class="item-meta">

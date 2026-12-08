@@ -179,6 +179,54 @@ func electionCandidates(db *database.DB, proposalID, viewerID string) []candidat
 	return out
 }
 
+// electionTieAt names the candidates tied on approvals across the last
+// contested seat, in the order the tally ranks them (who stood first leads).
+// Nil when there is no such tie. Candidates must already be ranked as
+// tallyElection ranks them. A tie at zero approvals is not one: nobody is
+// seated on no approvals, so nothing is being broken.
+//
+// resolveElection does not consult this and is not changed by it: the seat
+// still goes to whoever stood first, and this only lets the page say so.
+func electionTieAt(cands []candidateView, chairs int) []candidateView {
+	if chairs <= 0 || chairs >= len(cands) {
+		return nil
+	}
+	edge := cands[chairs-1].Approvals
+	if edge == 0 || cands[chairs].Approvals != edge {
+		return nil
+	}
+	var tied []candidateView
+	for _, c := range cands {
+		if c.Approvals == edge {
+			tied = append(tied, c)
+		}
+	}
+	return tied
+}
+
+// electionTieNames is electionTieAt for the proposal payload: the tied
+// candidates' display names, or nil where there is no tie or no election.
+//
+// Only while the contest is open. Once it has resolved, who was seated is
+// stored (candidateView.Seated) and the live tally is not: it moves when a
+// voter leaves the patch, and the contested chairs are no longer marked. A
+// tie read off it afterwards could name a seat as going to somebody other
+// than the person sitting in it.
+func electionTieNames(db *database.DB, nodeID, proposalID string, seatsContested int, open bool, cands []candidateView) []string {
+	if seatsContested <= 0 || !open {
+		return nil
+	}
+	tied := electionTieAt(cands, len(contestedSeats(db, nodeID, proposalID, seatsContested)))
+	if tied == nil {
+		return nil
+	}
+	names := make([]string, 0, len(tied))
+	for _, c := range tied {
+		names = append(names, c.DisplayName)
+	}
+	return names
+}
+
 // liveElection describes the contest a patch is currently running, for the
 // governance hub. Nil where there isn't one.
 type liveElection struct {

@@ -106,9 +106,11 @@ func deletionRules() map[string]deletionRule {
 		// row stays: this is the whole design (docs/adr/086).
 		"proposals":              {kept, "a proposal is an act; the community's record cannot lose its author."},
 		"votes":                  {kept, "a ballot is a decision that stays counted."},
+		"sense_answers":          {kept, "the count is the record: removing a leaver's answer would change what the community was told. The row keeps pointing at the tombstone and is never shown by name (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md)."},
 		"proposal_comments":      {kept, "said in a room, and the room's record keeps it."},
 		"comment_reactions":      {kept, "part of the same record."},
 		"proposal_revisions":     {kept, "the history of a text the community edited."},
+		"proposal_outcomes":      {kept, "a note on what happens next is an act on the community's record; author_id and struck_by keep pointing at the tombstone, whose name every read substitutes."},
 		"events":                 {kept, "an event happened; who posted it is provenance."},
 		"event_series":           {kept, "a repeating event is the patch's calendar; who set it up is provenance, and its admins can still change or end it."},
 		"notices":                {kept, "a notice is addressed to a room and stays in it (docs/adr/081)."},

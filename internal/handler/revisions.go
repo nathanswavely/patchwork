@@ -1,13 +1,18 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
+	"log"
 	"net/http"
+	"strings"
 
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/governance"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
+	"github.com/patchwork-toolkit/patchwork/internal/notifications"
+	"github.com/patchwork-toolkit/patchwork/internal/weblink"
 )
 
 // ListRevisions handles GET /api/v1/proposals/{id}/revisions.
@@ -85,10 +90,11 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 		// Get proposal details.
 		var authorID, nodeID, status, currentTitle, currentBody string
 		var currentProposedBody, targetDoc, proposedBranch string
+		var seatsContested int
 		err := db.QueryRow(
-			`SELECT author_id, node_id, status, title, body, COALESCE(proposed_body,''), COALESCE(target_doc,''), COALESCE(proposed_branch,'')
+			`SELECT author_id, node_id, status, title, body, COALESCE(proposed_body,''), COALESCE(target_doc,''), COALESCE(proposed_branch,''), seats_contested
 			 FROM proposals WHERE id = ?`, proposalID,
-		).Scan(&authorID, &nodeID, &status, &currentTitle, &currentBody, &currentProposedBody, &targetDoc, &proposedBranch)
+		).Scan(&authorID, &nodeID, &status, &currentTitle, &currentBody, &currentProposedBody, &targetDoc, &proposedBranch, &seatsContested)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
@@ -104,6 +110,14 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		// An election's author is a stand-in for the calendar that opened it
+		// (docs/adr/051), so it carries no author's power to reword the
+		// contest, for the reason it carries none to withdraw it.
+		if seatsContested > 0 {
+			http.Error(w, `{"error":"an election cannot be revised: the calendar opens it (docs/adr/051)"}`, http.StatusConflict)
+			return
+		}
+
 		var req struct {
 			Title        *string `json:"title"`
 			Body         *string `json:"body"`
@@ -114,9 +128,20 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
 			return
 		}
+		req.ChangeNote = strings.TrimSpace(req.ChangeNote)
 		if req.ChangeNote == "" {
 			http.Error(w, `{"error":"change_note is required"}`, http.StatusBadRequest)
 			return
+		}
+		// This is the only way a proposal's text is written after creation, so
+		// it holds the one rule creation holds about a title.
+		if req.Title != nil {
+			trimmed := strings.TrimSpace(*req.Title)
+			if trimmed == "" {
+				http.Error(w, `{"error":"title is required"}`, http.StatusBadRequest)
+				return
+			}
+			req.Title = &trimmed
 		}
 		// The same check a rules proposal meets when it is created: a
 		// revision is the other way its text is written.
@@ -127,14 +152,55 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 			}
 		}
 
+		// A field sent back as it stands is not a change. A client that posts
+		// the whole form would otherwise snapshot an unchanged proposal and
+		// tell every participant that nothing moved, as often as it liked.
+		if req.Title != nil && *req.Title == currentTitle {
+			req.Title = nil
+		}
+		if req.Body != nil && *req.Body == currentBody {
+			req.Body = nil
+		}
+		if req.ProposedBody != nil && *req.ProposedBody == currentProposedBody {
+			req.ProposedBody = nil
+		}
+		if req.Title == nil && req.Body == nil && req.ProposedBody == nil {
+			writeJSONError(w, http.StatusBadRequest, "nothing to revise")
+			return
+		}
+
 		// Get current max revision number.
 		var maxRevision int
 		db.QueryRow("SELECT COALESCE(MAX(revision_number), 0) FROM proposal_revisions WHERE proposal_id = ?", proposalID).Scan(&maxRevision)
 		nextRevision := maxRevision + 1
 
+		// A sense check's answers were given to the old words, so revising it
+		// clears them, in the same transaction as the text change. The people
+		// who answered are resolved first, because the notice reaches them
+		// through the rows that are about to go. An ordinary proposal keeps
+		// its structure and its votes.
+		sense := isSenseCheck(db, proposalID)
+		var q sqlExecer = db
+		var tx *sql.Tx
+		var senseAudience []string
+		if sense {
+			if pkgNotifier != nil {
+				senseAudience = pkgNotifier.Audience(notifications.Event{
+					Type: notifications.ProposalRevised, NodeID: nodeID, ActorID: user.ID, EntityID: proposalID,
+				})
+			}
+			tx, err = db.Begin()
+			if err != nil {
+				http.Error(w, `{"error":"failed to create revision"}`, http.StatusInternalServerError)
+				return
+			}
+			defer func() { _ = tx.Rollback() }()
+			q = tx
+		}
+
 		// Snapshot the current proposal state as a revision.
 		revID := auth.NewUUIDv7()
-		_, err = db.Exec(
+		_, err = q.Exec(
 			`INSERT INTO proposal_revisions (id, proposal_id, title, body, proposed_body, revision_number, author_id, change_note)
 			 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
 			revID, proposalID, currentTitle, currentBody, currentProposedBody, nextRevision, user.ID, req.ChangeNote,
@@ -163,11 +229,21 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 		if len(setClauses) > 0 {
 			setClauses = append(setClauses, "updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')")
 			args = append(args, proposalID)
-			_, err = db.Exec(
+			_, err = q.Exec(
 				"UPDATE proposals SET "+join(setClauses, ", ")+" WHERE id = ?",
 				args...,
 			)
 			if err != nil {
+				http.Error(w, `{"error":"failed to update proposal"}`, http.StatusInternalServerError)
+				return
+			}
+		}
+		if sense {
+			if _, err = q.Exec(`DELETE FROM sense_answers WHERE proposal_id = ?`, proposalID); err != nil {
+				http.Error(w, `{"error":"failed to update proposal"}`, http.StatusInternalServerError)
+				return
+			}
+			if err = tx.Commit(); err != nil {
 				http.Error(w, `{"error":"failed to update proposal"}`, http.StatusInternalServerError)
 				return
 			}
@@ -179,6 +255,39 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 			revName, revEmail := commitIdentity(user)
 			governance.CreateBranch(governance.GetDataDir(), nodeID, proposedBranch, targetDoc, *req.ProposedBody, revName, revEmail, req.ChangeNote)
 		}
+
+		// Tell the people who already took part. The audience is the comment
+		// notice's (voters, commenters, author, minus the actor), which the
+		// notifier cuts down to whoever may still read the proposal. The note
+		// is excerpted as a comment is: it goes into a row and an email per
+		// participant.
+		var nodeSlugN, nodeNameN, newTitle string
+		if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN); err != nil {
+			log.Printf("revision %s: node lookup for notice: %v", revID, err)
+		}
+		if err := db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&newTitle); err != nil {
+			log.Printf("revision %s: title lookup for notice: %v", revID, err)
+		}
+		revisedEvent := notifications.Event{
+			Type:     notifications.ProposalRevised,
+			NodeID:   nodeID,
+			NodeSlug: nodeSlugN,
+			NodeName: nodeNameN,
+			ActorID:  user.ID,
+			EntityID: proposalID,
+			Title:    "Proposal revised: " + newTitle,
+			Body:     excerpt(req.ChangeNote, 200),
+			Link:     weblink.Proposal(nodeSlugN, proposalID),
+		}
+		if sense {
+			revisedEvent.Title = "Sense check revised: " + newTitle
+			revisedEvent.Body += " Answers were cleared; answer again if you want to."
+			revisedEvent.Recipients = senseAudience
+			if len(senseAudience) == 0 {
+				revisedEvent.Recipients = nil
+			}
+		}
+		notify(revisedEvent)
 
 		auth.LogAuditEvent(db, user.ID, "proposal.revise", "proposal", proposalID, `{"revision_number":`+json.Number(itoa(nextRevision)).String()+`}`, clientIP(r))
 

@@ -316,12 +316,10 @@ func NodeRSSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 // is, whichever feed carried it.
 func writeRSS(w http.ResponseWriter, r *http.Request, cfg *config.Config, channel rssChannel, events []feedEvent) {
 	etag := feedEtag(events)
-	if r.Header.Get("If-None-Match") == etag {
-		w.WriteHeader(http.StatusNotModified)
+	if rssNotModified(w, r, etag) {
 		return
 	}
 
-	doc := rssDoc{Version: "2.0", Channel: channel}
 	for _, e := range events {
 		desc := feedDescription(e)
 		if when, err := clock.Parse(e.StartsAt); err == nil {
@@ -341,13 +339,28 @@ func writeRSS(w http.ResponseWriter, r *http.Request, cfg *config.Config, channe
 		if created, err := clock.Parse(e.CreatedAt); err == nil {
 			item.PubDate = created.UTC().Format(time.RFC1123Z)
 		}
-		doc.Channel.Items = append(doc.Channel.Items, item)
+		channel.Items = append(channel.Items, item)
 	}
+	writeRSSBody(w, etag, channel)
+}
 
+// rssNotModified answers a conditional request for an unchanged feed.
+func rssNotModified(w http.ResponseWriter, r *http.Request, etag string) bool {
+	if r.Header.Get("If-None-Match") == etag {
+		w.WriteHeader(http.StatusNotModified)
+		return true
+	}
+	return false
+}
+
+// writeRSSBody is the part of an RSS response every feed shares, event or
+// proposal: the same headers and the same document shape.
+func writeRSSBody(w http.ResponseWriter, etag string, channel rssChannel) {
 	w.Header().Set("Content-Type", "application/rss+xml; charset=utf-8")
 	w.Header().Set("ETag", etag)
 	w.Header().Set("Cache-Control", "public, max-age=300")
 	w.Write([]byte(xml.Header))
+	doc := rssDoc{Version: "2.0", Channel: channel}
 	xml.NewEncoder(w).Encode(doc)
 }
 
