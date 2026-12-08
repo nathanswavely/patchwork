@@ -1,5 +1,6 @@
 <script>
   import { api } from '../lib/api.js';
+  import PublicProfileNote from '../components/PublicProfileNote.svelte';
   import { login } from '../stores/auth.svelte.js';
   import { getQuery, navigate } from '../stores/router.svelte.js';
   import {
@@ -214,6 +215,7 @@
             placeholder="How you'd like to be known (optional)"
             disabled={submitting}
           />
+          <PublicProfileNote />
 
           {#if needsBootstrapToken}
             <!-- Nobody has claimed this quilt yet, so this account becomes

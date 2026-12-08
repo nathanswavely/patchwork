@@ -9,6 +9,7 @@
   import MovedNotice from '../components/MovedNotice.svelte';
   import ContactItems from '../components/ContactItems.svelte';
   import { formatMonth as formatDate } from '../lib/datetime.js';
+  import { httpHref, linkHost } from '../lib/links.js';
 
   let { username = '' } = $props();
 
@@ -107,10 +108,14 @@
     }
   }
 
-  function extractDomain(url) {
-    try { return new URL(url).hostname.replace(/^www\./, ''); }
-    catch { return url; }
-  }
+  // A stored address becomes an href only through httpHref
+  // (web/src/lib/links.js): the server refuses anything but http(s) and
+  // drops old rows on read, and this holds the same rule at the href.
+  let profileLinks = $derived(
+    (profile?.links || [])
+      .map((l) => ({ href: httpHref(l.url), text: l.label || linkHost(l.url) }))
+      .filter((l) => l.href)
+  );
 
 </script>
 
@@ -198,13 +203,13 @@
     {/if}
 
     <!-- Links -->
-    {#if profile.links && profile.links.length > 0}
+    {#if profileLinks.length > 0}
       <section class="profile-section">
         <h3 class="section-title">Links</h3>
         <div class="link-list">
-          {#each profile.links as link}
-            <a href={link.url} class="about-link" target="_blank" rel="noopener">
-              {link.label || extractDomain(link.url)}
+          {#each profileLinks as link}
+            <a href={link.href} class="about-link" target="_blank" rel="noopener">
+              {link.text}
             </a>
           {/each}
         </div>
@@ -258,7 +263,7 @@
       </section>
     {/if}
 
-    {#if !suspended && adminOf.length === 0 && memberOf.length === 0 && !profile.bio && (!profile.links || profile.links.length === 0) && addedPatches.length === 0}
+    {#if !suspended && adminOf.length === 0 && memberOf.length === 0 && !profile.bio && profileLinks.length === 0 && addedPatches.length === 0}
       <div class="profile-empty">
         <p class="lt-muted">Nothing here yet.</p>
         {#if isSelf}
