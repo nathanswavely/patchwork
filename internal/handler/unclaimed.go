@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/patchwork-toolkit/patchwork/internal/ap"
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
@@ -75,6 +76,11 @@ func attachSuggestedFeed(db *database.DB, r *http.Request, nodeID, feedURL, adde
 
 // SubmitPatch handles POST /api/v1/submissions.
 // Community members submit places/orgs to add to the quilt.
+// maxMissingTagsNote bounds the free-text "a tag I couldn't find" note on a
+// suggestion. A few words is the expected answer; the bound is there so the
+// review card stays a card.
+const maxMissingTagsNote = 200
+
 func SubmitPatch(db *database.DB, cfg *config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !cfg.Submissions.Enabled {
@@ -108,9 +114,21 @@ func SubmitPatch(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			// answer for what they wrote and nothing else: a listing carries
 			// no AI work declaration, which waits for whoever claims it.
 			AIUse *string `json:"ai_use"`
+			// A word the suggester looked for in the tag list and did not
+			// find, in their own words, for the admin who reviews the
+			// listing (docs/adr/2026-12-09-a-suggestion-can-name-a-word-the-
+			// list-lacks.md). A note, never a tag: it does not pass through
+			// resolveTagIDs and never reaches the tags table, so a typo in it
+			// coins nothing. The admin reads it and decides at review.
+			MissingTags string `json:"missing_tags"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
+			return
+		}
+		req.MissingTags = strings.TrimSpace(req.MissingTags)
+		if utf8.RuneCountInString(req.MissingTags) > maxMissingTagsNote {
+			writeJSONError(w, http.StatusBadRequest, fmt.Sprintf("missing tags note must be at most %d characters", maxMissingTagsNote))
 			return
 		}
 		if req.Name == "" {
@@ -212,6 +230,13 @@ func SubmitPatch(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		if attachNow {
 			storedFeedURL, storedFeedCount = "", 0
 		}
+		// The note is for a reviewer, so a listing that publishes now has
+		// nobody to read it and keeps none. The form does not offer the
+		// field to a quilt-wide trusted contributor for this reason.
+		missingTags := req.MissingTags
+		if status != "pending_review" {
+			missingTags = ""
+		}
 
 		id := auth.NewUUIDv7()
 		linksStr := "[]"
@@ -242,9 +267,9 @@ func SubmitPatch(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		// patch went live admitting anyone, chosen by nobody. Same at the
 		// two admin-side listing inserts below.
 		_, err := db.Exec(
-			`INSERT INTO nodes (id, owner_id, name, slug, description, latitude, longitude, address, website, links, visibility, membership_policy, status, submitted_by, submission_source, verification_domain, ap_id, created_at, updated_at, follower_permissions, suggested_feed_url, suggested_feed_count, nonprofit, ai_use)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'public', 'invite_only', ?, ?, 'community', ?, ?, ?, ?, '{}', ?, ?, ?, ?)`,
-			id, model.SystemUserID, req.Name, slug, req.Description, req.Latitude, req.Longitude, req.Address, req.Website, linksStr, status, user.ID, verificationDomain, apID, now, now, storedFeedURL, storedFeedCount, req.Nonprofit, aiAnswerValue(req.AIUse),
+			`INSERT INTO nodes (id, owner_id, name, slug, description, latitude, longitude, address, website, links, visibility, membership_policy, status, submitted_by, submission_source, verification_domain, ap_id, created_at, updated_at, follower_permissions, suggested_feed_url, suggested_feed_count, nonprofit, ai_use, missing_tags)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'public', 'invite_only', ?, ?, 'community', ?, ?, ?, ?, '{}', ?, ?, ?, ?, ?)`,
+			id, model.SystemUserID, req.Name, slug, req.Description, req.Latitude, req.Longitude, req.Address, req.Website, linksStr, status, user.ID, verificationDomain, apID, now, now, storedFeedURL, storedFeedCount, req.Nonprofit, aiAnswerValue(req.AIUse), missingTags,
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to create submission"}`, http.StatusInternalServerError)
@@ -518,6 +543,7 @@ func ListSubmissions(db *database.DB) http.HandlerFunc {
 		query := `SELECT n.id, n.name, n.slug, n.description, n.website, COALESCE(n.links,'[]'), n.address, n.submitted_by, n.created_at,
 			` + usernameExpr("u") + `, ` + displayNameExpr("u") + `,
 			COALESCE(n.suggested_feed_url,''), COALESCE(n.suggested_feed_count,0), n.nonprofit,
+			COALESCE(n.missing_tags,''),
 			(SELECT COUNT(*) FROM nodes added WHERE added.submitted_by = n.submitted_by
 				AND added.status IN ('unclaimed','active') AND added.removed_at IS NULL),
 			COALESCE(u.trusted_contributor, 0)
@@ -576,6 +602,11 @@ func ListSubmissions(db *database.DB) http.HandlerFunc {
 			// shown so the reviewer can see what was claimed and correct it
 			// at approval.
 			Nonprofit bool `json:"nonprofit"`
+			// The word the suggester could not find in the tag list, in
+			// their own words (docs/adr/2026-12-09-a-suggestion-can-name-a-
+			// word-the-list-lacks.md). Empty when they named none. The
+			// reviewer creates the tag, picks an existing one, or neither.
+			MissingTags string `json:"missing_tags"`
 			// The suggester's record, for the reviewer only
 			// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md,
 			// decision 8): how many patches the same person added are on
@@ -590,7 +621,7 @@ func ListSubmissions(db *database.DB) http.HandlerFunc {
 		for rows.Next() {
 			var s submission
 			var linksStr string
-			if err := rows.Scan(&s.ID, &s.Name, &s.Slug, &s.Description, &s.Website, &linksStr, &s.Address, &s.SubmittedBy, &s.CreatedAt, &s.SubmitterName, &s.SubmitterDisplay, &s.FeedURL, &s.FeedUpcomingCount, &s.Nonprofit, &s.SubmitterAddedCount, &s.SubmitterTrusted); err != nil {
+			if err := rows.Scan(&s.ID, &s.Name, &s.Slug, &s.Description, &s.Website, &linksStr, &s.Address, &s.SubmittedBy, &s.CreatedAt, &s.SubmitterName, &s.SubmitterDisplay, &s.FeedURL, &s.FeedUpcomingCount, &s.Nonprofit, &s.MissingTags, &s.SubmitterAddedCount, &s.SubmitterTrusted); err != nil {
 				continue
 			}
 			s.Links = json.RawMessage(linksStr)
@@ -703,7 +734,7 @@ func ReviewSubmission(db *database.DB) http.HandlerFunc {
 			// pending decision on it.
 			db.Exec(
 				`UPDATE nodes SET status = 'unclaimed', verification_domain = ?, updated_at = ?,
-				 suggested_feed_url = '', suggested_feed_count = 0 WHERE id = ?`,
+				 suggested_feed_url = '', suggested_feed_count = 0, missing_tags = '' WHERE id = ?`,
 				verificationDomain, now, nodeID,
 			)
 			if req.Tags != nil {
@@ -750,7 +781,7 @@ func ReviewSubmission(db *database.DB) http.HandlerFunc {
 
 			notifySubmissionApproved(submittedBy, user.ID, nodeID, slug, name, holdsTrust, attached)
 		case "reject":
-			db.Exec("UPDATE nodes SET archived_from = status, status = 'archived', removed_at = ?, updated_at = ? WHERE id = ?", now, now, nodeID)
+			db.Exec("UPDATE nodes SET archived_from = status, status = 'archived', removed_at = ?, updated_at = ?, missing_tags = '' WHERE id = ?", now, now, nodeID)
 			auth.LogAuditEventJSON(db, user.ID, "node.submission_rejected", "node", nodeID, map[string]any{"note": req.Note}, clientIP(r))
 
 			// The note the review form already collected, said to the person
