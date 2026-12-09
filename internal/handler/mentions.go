@@ -575,15 +575,60 @@ func (p mentionPlan) save(db *database.DB, authorID string) []string {
 	return rung
 }
 
+// mentionReader is who a stored body is being rendered for.
+type mentionReader int
+
+const (
+	// readerOutside is anybody outside the patch's room where nothing has
+	// been published to them: they are shown only the names the members
+	// list would hand them (decision 8). The zero value, so a caller that
+	// says nothing gets the narrowest reading.
+	readerOutside mentionReader = iota
+	// readerOfPublicThread is somebody outside the room reading a proposal
+	// thread the patch publishes (publicThreadReader). A mention there is
+	// named whatever public_member_list says, because the thread itself is
+	// public and its composer said so before the comment was posted. The
+	// member's own switch still hides them (memberNamedOnPublicThread).
+	readerOfPublicThread
+	// readerInRoom is an active admin or member of the patch, or an
+	// instance admin: every name.
+	readerInRoom
+)
+
+// commentReader is the reader of a comment under one proposal: the room, or
+// somebody outside it who is reading a published thread. A removal is the
+// room's even on a public record (proposalFederates asks both), so an
+// outsider there, the person it is about, gets the narrowest reading.
+func commentReader(db *database.DB, nodeID, proposalID string, inRoom bool) mentionReader {
+	switch {
+	case inRoom:
+		return readerInRoom
+	case proposalFederates(db, nodeID, proposalID):
+		return readerOfPublicThread
+	}
+	return readerOutside
+}
+
+// memberNamedOnPublicThread is whether a mention under a published proposal
+// names its person to a reader outside the room. The patch's
+// public_member_list is not asked: that setting governs the patch's own
+// list, and the patch has separately chosen to publish this thread. The
+// member's own switch (docs/adr/006) is asked, because it is theirs, and a
+// mention somebody else wrote must not undo it. Somebody who holds no
+// active role any more has no switch to read and stays unnamed.
+func memberNamedOnPublicThread(role string, visible bool) bool {
+	return visible && (role == "member" || role == "admin")
+}
+
 // renderMentions turns a stored body into the body a reader is sent, with
-// the people it links. inRoom is whether the reader is inside the patch (an
-// active admin or member, or an instance admin): somebody outside it is
-// shown only names the members list would hand them (decision 8).
+// the people it links. The reader decides whose names are shown: all of
+// them inside the room, the members list's outside it, and on a published
+// proposal thread everybody but a member who hid themselves.
 //
 // The third value is where the returned body has a substitute label in
 // place of a person (mentionSpan). Neither slice is ever nil, so both
 // fields are always arrays.
-func renderMentions(db *database.DB, parent mentionParent, nodeID string, inRoom bool, body string) (string, []mentionItem, []mentionSpan) {
+func renderMentions(db *database.DB, parent mentionParent, nodeID string, reader mentionReader, body string) (string, []mentionItem, []mentionSpan) {
 	items := []mentionItem{}
 	unnamed := []mentionSpan{}
 	if !strings.Contains(body, "@{m:") {
@@ -596,7 +641,7 @@ func renderMentions(db *database.DB, parent mentionParent, nodeID string, inRoom
 	}
 	people := map[int]who{}
 	publicList := ""
-	if !inRoom {
+	if reader == readerOutside {
 		publicList = publicMemberListOf(db, nodeID)
 	}
 	if rows, err := db.Query(
@@ -618,7 +663,9 @@ func renderMentions(db *database.DB, parent mentionParent, nodeID string, inRoom
 			switch {
 			case w.item.Username == "":
 				w.label = DeletedAccountName
-			case !inRoom && !memberListedToOutsider(publicList, role, visible):
+			case reader == readerOfPublicThread && !memberNamedOnPublicThread(role, visible):
+				w.label = HiddenMemberName
+			case reader == readerOutside && !memberListedToOutsider(publicList, role, visible):
 				w.label = HiddenMemberName
 			default:
 				w.label = w.item.Username
@@ -673,12 +720,12 @@ func renderMentions(db *database.DB, parent mentionParent, nodeID string, inRoom
 // body rendered for a reader, then cut. The typed text is never used, because
 // it holds the handles as typed, and a bell that says "@maya" beside a thread
 // that says "@Hidden member" tells a follower that maya is a member of a
-// patch whose roster is withheld. inRoom false is the rendering somebody
-// outside the room gets, and is what any notification that can reach an
-// outsider must carry. Call it after the plan is saved: a token whose row is
+// patch whose roster is withheld. The reader is whoever the notification can
+// reach: one that can reach somebody outside the room carries the
+// outsider's rendering (commentReader with inRoom false). Call it after the plan is saved: a token whose row is
 // not written yet reads as "@Someone".
-func mentionExcerpt(db *database.DB, parent mentionParent, nodeID string, inRoom bool, stored string, n int) string {
-	out, _, _ := renderMentions(db, parent, nodeID, inRoom, stored)
+func mentionExcerpt(db *database.DB, parent mentionParent, nodeID string, reader mentionReader, stored string, n int) string {
+	out, _, _ := renderMentions(db, parent, nodeID, reader, stored)
 	return excerpt(out, n)
 }
 
@@ -686,7 +733,7 @@ func mentionExcerpt(db *database.DB, parent mentionParent, nodeID string, inRoom
 // shown, because the people reading a queue are the room's admins or the
 // instance's stewards.
 func quoteWithMentions(db *database.DB, parent mentionParent, body string) string {
-	out, _, _ := renderMentions(db, parent, "", true, body)
+	out, _, _ := renderMentions(db, parent, "", readerInRoom, body)
 	return out
 }
 

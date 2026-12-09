@@ -128,6 +128,20 @@ describe('where mentions are wired', () => {
     expect(thread).toContain('unnamed={nestedReply.unnamed_mentions}');
   });
 
+  it('tells a commenter on a published thread that it is public, and only there', () => {
+    const thread = src('../components/CommentThread.svelte');
+    expect(thread).toContain('publicThread = false');
+    expect(thread).toMatch(/\{#if publicThread\}\s*<p class="public-note/);
+    // Both composers that post something new carry it.
+    expect(thread.match(/\{@render publicNote\(\)\}/g)).toHaveLength(2);
+    // True only on a public record, and never for a removal.
+    expect(src('../pages/ProposalDetail.svelte')).toContain(
+      "publicThread={patch.value.node?.public_governance_record === 'everyone' && !proposal.removal}",
+    );
+    // The noticeboard is members only and says nothing of the kind.
+    expect(src('../pages/NoticeDetail.svelte')).not.toContain('public-note');
+  });
+
   it('draws an unnamed mention as a chip with no link, found by its place', () => {
     const lib = src('../lib/mentions.js');
     expect(lib).toContain("chip.className = 'mention mention-unnamed'");

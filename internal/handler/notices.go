@@ -78,7 +78,7 @@ type noticeItem struct {
 // reader of a notice is in the room, so every name is shown. Call it after
 // the block check: a hidden notice has no body and so no mentions.
 func (n *noticeItem) readMentions(db *database.DB) {
-	n.Body, n.Mentions, n.UnnamedMentions = renderMentions(db, noticeMentions(n.ID), n.NodeID, true, n.Body)
+	n.Body, n.Mentions, n.UnnamedMentions = renderMentions(db, noticeMentions(n.ID), n.NodeID, readerInRoom, n.Body)
 }
 
 var noticeSelect = `SELECT n.id, n.node_id, n.author_id, n.title, n.body, n.image_url, n.image_alt,
@@ -264,7 +264,7 @@ func CreateNotice(db *database.DB) http.HandlerFunc {
 		// The board is the room's, so the line is the notice as the room
 		// reads it, and never the text as typed (mentionExcerpt).
 		rung := plan.save(db, user.ID)
-		posted.Body = mentionExcerpt(db, noticeMentions(id), nodeID, true, plan.Body, 200)
+		posted.Body = mentionExcerpt(db, noticeMentions(id), nodeID, readerInRoom, plan.Body, 200)
 		// A mention rings the person it names whether or not the author
 		// told the room, and somebody it reached does not also hear
 		// notice.posted for the same notice.
@@ -389,7 +389,7 @@ func UpdateNotice(db *database.DB) http.HandlerFunc {
 					notifyWithMentions(mentionEvents(notifications.NoticeMention, rung, notifications.Event{
 						NodeID: n.NodeID, NodeSlug: slug, NodeName: nodeName, ActorID: user.ID, EntityID: n.ID,
 						Title: "You were mentioned in: " + full.Title,
-						Body:  mentionExcerpt(db, noticeMentions(n.ID), n.NodeID, true, plan.Body, 200),
+						Body:  mentionExcerpt(db, noticeMentions(n.ID), n.NodeID, readerInRoom, plan.Body, 200),
 						Link:  weblink.Notice(slug, n.ID),
 					}), nil)
 				}
@@ -459,7 +459,7 @@ type replyItem struct {
 
 // readMentions: see noticeItem.readMentions. nodeID is the notice's patch.
 func (x *replyItem) readMentions(db *database.DB, nodeID string) {
-	x.Body, x.Mentions, x.UnnamedMentions = renderMentions(db, replyMentions(x.ID), nodeID, true, x.Body)
+	x.Body, x.Mentions, x.UnnamedMentions = renderMentions(db, replyMentions(x.ID), nodeID, readerInRoom, x.Body)
 }
 
 var replySelect = `SELECT r.id, r.notice_id, r.author_id, r.body, r.created_at, r.updated_at, ` + usernameExpr("u") + `, ` + patchNameExpr("u", "(SELECT nn.node_id FROM notices nn WHERE nn.id = r.notice_id)") + `, ` + ownPatchNameExpr("u", "(SELECT nn.node_id FROM notices nn WHERE nn.id = r.notice_id)") + `
@@ -568,7 +568,7 @@ func CreateReply(db *database.DB) http.HandlerFunc {
 			Link:     weblink.Notice(slug, n.ID),
 		}
 		rung := plan.save(db, user.ID)
-		replied.Body = mentionExcerpt(db, replyMentions(id), n.NodeID, true, plan.Body, 200)
+		replied.Body = mentionExcerpt(db, replyMentions(id), n.NodeID, readerInRoom, plan.Body, 200)
 		// A mention is the one way a reply reaches somebody who has not
 		// joined the conversation, and they are in the room already.
 		mentioned := replied
@@ -631,7 +631,7 @@ func UpdateReply(db *database.DB) http.HandlerFunc {
 			notifyWithMentions(mentionEvents(notifications.NoticeMention, rung, notifications.Event{
 				NodeID: n.NodeID, NodeSlug: slug, NodeName: nodeName, ActorID: user.ID, EntityID: n.ID,
 				Title: "You were mentioned in a reply on: " + n.Title,
-				Body:  mentionExcerpt(db, replyMentions(x.ID), n.NodeID, true, plan.Body, 200),
+				Body:  mentionExcerpt(db, replyMentions(x.ID), n.NodeID, readerInRoom, plan.Body, 200),
 				Link:  weblink.Notice(slug, n.ID),
 			}), nil)
 		}
