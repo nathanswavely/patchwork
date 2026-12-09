@@ -81,6 +81,13 @@ const (
 	// or code, and an invite link is the only way to a new account. Absent
 	// or anything else means open, which is what the software ships.
 	KeyInviteOnly = "invite_only"
+
+	// The home patch
+	// (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md): the
+	// id of one ordinary patch that first-run surfaces offer a newcomer to
+	// join. No key means no offer anywhere, which is what the software
+	// ships. An id and not a slug, so it never comes to mean another patch.
+	KeyHomePatch = "home_patch"
 )
 
 // The three AI disclosure modes. Optional is the default.

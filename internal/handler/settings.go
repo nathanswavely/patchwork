@@ -86,6 +86,9 @@ func AdminGetSettings(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			// New accounts by invitation only
 			// (docs/adr/2026-12-04-a-quilt-can-take-new-accounts-by-invitation-only.md).
 			"invite_only": settings.InviteOnly(db),
+			// The patch newcomers are offered, and whether they are being
+			// offered it (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md).
+			"home_patch": adminHomePatch(db),
 		})
 	}
 }
@@ -132,6 +135,9 @@ func AdminUpdateSettings(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			// (docs/adr/2026-12-04-a-quilt-can-take-new-accounts-by-invitation-only.md).
 			// Audited on its own line: it decides who can join the quilt.
 			InviteOnly *bool `json:"invite_only"`
+			// The home patch, by slug; "" clears it
+			// (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md).
+			HomePatch *string `json:"home_patch"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
@@ -142,6 +148,22 @@ func AdminUpdateSettings(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		if req.AIDisclosure != nil && !settings.ValidAIDisclosure(*req.AIDisclosure) {
 			http.Error(w, `{"error":"ai_disclosure must be off, optional or required"}`, http.StatusBadRequest)
 			return
+		}
+		// Resolved and checked before anything is written, like the mode
+		// above. A patch that would not be offered is refused with the
+		// reason, so no setting is saved that silently does nothing.
+		homePatchID := ""
+		if req.HomePatch != nil {
+			if slug := strings.TrimSpace(*req.HomePatch); slug != "" {
+				if err := db.QueryRow("SELECT id FROM nodes WHERE slug = ? AND removed_at IS NULL", slug).Scan(&homePatchID); err != nil {
+					writeJSONError(w, http.StatusBadRequest, "no patch has that address")
+					return
+				}
+				if _, reason := homePatchReason(db, homePatchID); reason != "" {
+					writeJSONError(w, http.StatusBadRequest, "Newcomers cannot be offered it: "+homePatchReasonText[reason]+".")
+					return
+				}
+			}
 		}
 
 		if len(req.Name) > 0 {
@@ -346,6 +368,21 @@ func AdminUpdateSettings(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			auth.LogAuditEvent(db, adminUser.ID, "admin.invite_only_set", "instance", "", `{"enabled":`+v+`}`, clientIP(r))
 		}
 
+		if req.HomePatch != nil {
+			var err error
+			if homePatchID == "" {
+				err = settings.Unset(db, settings.KeyHomePatch)
+			} else {
+				err = settings.Set(db, settings.KeyHomePatch, homePatchID)
+			}
+			if err != nil {
+				http.Error(w, `{"error":"failed to save the home patch"}`, http.StatusInternalServerError)
+				return
+			}
+			auth.LogAuditEventJSON(db, adminUser.ID, "admin.home_patch_set", "instance", "",
+				map[string]any{"node_id": homePatchID}, clientIP(r))
+		}
+
 		auth.LogAuditEvent(db, adminUser.ID, "admin.instance_settings_update", "instance", "", "{}", clientIP(r))
 
 		_, nameOverridden := settings.Get(db, settings.KeyName)
@@ -359,6 +396,7 @@ func AdminUpdateSettings(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			"name_overridden":        nameOverridden,
 			"description_overridden": descOverridden,
 			"icon":                   currentIconState(db, cfg),
+			"home_patch":             adminHomePatch(db),
 		}
 		// What was done, and to how many. The panel says it back rather than
 		// leaving an admin who has just moved nine patches' calendars to

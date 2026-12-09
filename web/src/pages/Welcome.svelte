@@ -4,6 +4,7 @@
   import { getInstanceName } from '../stores/quilt.svelte.js';
   import { dismissOnboarding, welcomeNext } from '../lib/onboarding.js';
   import { getLabel, loadLabel, formatMoney } from '../stores/label.svelte.js';
+  import HomePatchOffer from '../components/HomePatchOffer.svelte';
 
   let user = $derived(getUser());
   // Where the person was going when the zero-membership redirect sent them
@@ -69,6 +70,12 @@
         <p>Each patch here is a group. Follow the ones you care about and your corner of the quilt takes shape.</p>
         <p><a href="/about" target="_blank" rel="noopener">What is Patchwork? &rarr;</a></p>
       </div>
+
+      <!-- One real patch to join, if this quilt's stewards named one
+           (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md).
+           Renders nothing otherwise. Joining from here is leaving this
+           screen, so it dismisses onboarding the way the buttons below do. -->
+      <HomePatchOffer card onJoined={() => dismissOnboarding(user?.id)} />
 
       {#if label?.published}
         <div class="label-panel">
@@ -163,7 +170,7 @@
   }
 
   .explainer {
-    margin-bottom: 2rem;
+    margin-bottom: 1rem;
   }
 
   .explainer p {
@@ -176,7 +183,7 @@
   /* The Label panel (docs/adr/023): the gist next to the agreement;
      the page holds the detail. */
   .label-panel {
-    margin: -1rem 0 2rem;
+    margin: 0 0 2rem;
     padding: 1rem 1.25rem;
     border: 1px dashed var(--color-border);
     border-radius: 8px;

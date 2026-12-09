@@ -6808,14 +6808,14 @@
         },
         {
           "file": "internal/handler/settings.go",
-          "line": 137,
+          "line": 143,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/settings.go",
-          "line": 409,
+          "line": 447,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -19207,7 +19207,7 @@
         },
         {
           "file": "internal/handler/settings.go",
-          "line": 150,
+          "line": 172,
           "kind": "go-error-body",
           "raw": "failed to reset the name",
           "quote": null
@@ -21116,7 +21116,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 143,
+          "line": 149,
           "kind": "go-error-body",
           "raw": "ai_disclosure must be off, optional or required",
           "quote": null
@@ -21134,7 +21134,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 156,
+          "line": 178,
           "kind": "go-error-body",
           "raw": "invalid name",
           "quote": null
@@ -21152,7 +21152,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 161,
+          "line": 183,
           "kind": "go-error-body",
           "raw": "name cannot be empty",
           "quote": null
@@ -21170,7 +21170,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 165,
+          "line": 187,
           "kind": "go-error-body",
           "raw": "name must be 100 characters or fewer",
           "quote": null
@@ -21188,7 +21188,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 169,
+          "line": 191,
           "kind": "go-error-body",
           "raw": "failed to save name",
           "quote": null
@@ -21206,7 +21206,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 183,
+          "line": 205,
           "kind": "go-error-body",
           "raw": "invalid description",
           "quote": null
@@ -21224,7 +21224,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 189,
+          "line": 211,
           "kind": "go-error-body",
           "raw": "description must be 500 characters or fewer",
           "quote": null
@@ -21242,7 +21242,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 194,
+          "line": 216,
           "kind": "go-error-body",
           "raw": "failed to reset the description",
           "quote": null
@@ -21260,7 +21260,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 198,
+          "line": 220,
           "kind": "go-error-body",
           "raw": "failed to save description",
           "quote": null
@@ -21278,7 +21278,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 221,
+          "line": 243,
           "kind": "go-error-body",
           "raw": "failed to read this quilt's calendars",
           "quote": null
@@ -21296,7 +21296,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 252,
+          "line": 274,
           "kind": "go-error-body",
           "raw": "failed to clear the timezone",
           "quote": null
@@ -21314,7 +21314,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 256,
+          "line": 278,
           "kind": "go-error-body",
           "raw": "failed to save the timezone",
           "quote": null
@@ -21332,7 +21332,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 266,
+          "line": 288,
           "kind": "go-error-body",
           "raw": "the timezone was saved but its events could not all be moved",
           "quote": null
@@ -21350,7 +21350,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 284,
+          "line": 306,
           "kind": "go-error-body",
           "raw": "invalid icon_design",
           "quote": null
@@ -21368,7 +21368,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 289,
+          "line": 311,
           "kind": "go-error-body",
           "raw": "failed to clear the icon",
           "quote": null
@@ -21386,7 +21386,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 299,
+          "line": 321,
           "kind": "go-error-body",
           "raw": "failed to save the icon",
           "quote": null
@@ -21404,7 +21404,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 311,
+          "line": 333,
           "kind": "go-error-body",
           "raw": "failed to save policy",
           "quote": null
@@ -21422,7 +21422,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 322,
+          "line": 344,
           "kind": "go-error-body",
           "raw": "failed to save usage setting",
           "quote": null
@@ -21440,7 +21440,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 330,
+          "line": 352,
           "kind": "go-error-body",
           "raw": "failed to save the AI disclosure setting",
           "quote": null
@@ -21458,9 +21458,27 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 343,
+          "line": 365,
           "kind": "go-error-body",
           "raw": "failed to save the invitation setting",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "6a619908f46b",
+      "text": "failed to save the home patch",
+      "words": 6,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/settings.go",
+          "line": 379,
+          "kind": "go-error-body",
+          "raw": "failed to save the home patch",
           "quote": null
         }
       ]
@@ -21476,7 +21494,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 415,
+          "line": 453,
           "kind": "go-error-body",
           "raw": "confirmation name does not match the quilt name",
           "quote": null
@@ -21494,7 +21512,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 426,
+          "line": 464,
           "kind": "go-error-body",
           "raw": "wipe failed, no data was deleted",
           "quote": null
@@ -25647,6 +25665,14 @@
           "at": "method"
         },
         {
+          "file": "web/src/components/HomePatchOffer.svelte",
+          "line": 92,
+          "kind": "js-string",
+          "raw": "POST",
+          "quote": "'",
+          "at": "method"
+        },
+        {
           "file": "web/src/components/InterimOffer.svelte",
           "line": 36,
           "kind": "js-string",
@@ -25920,7 +25946,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 342,
+          "line": 370,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -26999,7 +27025,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 72,
+          "line": 79,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27007,7 +27033,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 90,
+          "line": 97,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27015,7 +27041,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 113,
+          "line": 120,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27023,7 +27049,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 126,
+          "line": 133,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27031,7 +27057,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 141,
+          "line": 148,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27039,7 +27065,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 213,
+          "line": 164,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27047,7 +27073,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 234,
+          "line": 241,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27055,7 +27081,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 278,
+          "line": 262,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27063,7 +27089,15 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 294,
+          "line": 306,
+          "kind": "js-string",
+          "raw": "PATCH",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 322,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27590,42 +27624,49 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 81,
+          "line": 88,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 104,
+          "line": 111,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 117,
+          "line": 124,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 131,
+          "line": 138,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 146,
+          "line": 153,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 219,
+          "line": 172,
+          "kind": "js-string",
+          "raw": "Failed to save",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 247,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
@@ -31028,7 +31069,7 @@
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2927,
+          "line": 2928,
           "kind": "markup",
           "raw": "Try Again",
           "quote": null
@@ -33420,6 +33461,184 @@
       ]
     },
     {
+      "id": "9747f9872b36",
+      "text": "Membership request sent",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/HomePatchOffer.svelte",
+          "line": 98,
+          "kind": "js-string",
+          "raw": "Membership request sent",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/components/JoinToPost.svelte",
+          "line": 71,
+          "kind": "js-string",
+          "raw": "Membership request sent",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/components/PatchRelationship.svelte",
+          "line": 170,
+          "kind": "js-string",
+          "raw": "Membership request sent",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/UserSettingsPatches.svelte",
+          "line": 220,
+          "kind": "js-string",
+          "raw": "Membership request sent",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "ff99f0f6cc25",
+      "text": "You are now a member",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HomePatchOffer.svelte",
+          "line": 102,
+          "kind": "js-string",
+          "raw": "You are now a member",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/components/JoinToPost.svelte",
+          "line": 71,
+          "kind": "js-string",
+          "raw": "You are now a member",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/components/PatchRelationship.svelte",
+          "line": 170,
+          "kind": "js-string",
+          "raw": "You are now a member",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/components/PatchRelationship.svelte",
+          "line": 223,
+          "kind": "js-string",
+          "raw": "You are now a member",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/UserSettingsPatches.svelte",
+          "line": 220,
+          "kind": "js-string",
+          "raw": "You are now a member",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "18030fa28592",
+      "text": "Could not join",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/HomePatchOffer.svelte",
+          "line": 106,
+          "kind": "js-string",
+          "raw": "Could not join",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/components/JoinToPost.svelte",
+          "line": 73,
+          "kind": "js-string",
+          "raw": "Could not join",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/components/PatchRelationship.svelte",
+          "line": 172,
+          "kind": "js-string",
+          "raw": "Could not join",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/UserSettingsPatches.svelte",
+          "line": 222,
+          "kind": "js-string",
+          "raw": "Could not join",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "e19914e16c77",
+      "text": "is a patch for talking about this quilt itself. {offer.kind === 'join' ? 'Anyone can become a member.' : 'Its admins approve new members.'}",
+      "words": 9,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HomePatchOffer.svelte",
+          "line": 123,
+          "kind": "markup",
+          "raw": "is a patch for talking about this quilt itself.\n        {offer.kind === 'join' ? 'Anyone can become a member.' : 'Its admins approve new members.'}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3aa5e3d37234",
+      "text": "is a patch for talking about this quilt itself.",
+      "words": 9,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HomePatchOffer.svelte",
+          "line": 132,
+          "kind": "markup",
+          "raw": "is a patch for talking about this quilt itself.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f9ac0b5b8231",
+      "text": "Request sent. {home.name}'s admins will answer.",
+      "words": 6,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HomePatchOffer.svelte",
+          "line": 150,
+          "kind": "markup",
+          "raw": "Request sent. {home.name}'s admins will answer.",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "982d9e3eb996",
       "text": "text",
       "words": 1,
@@ -34015,109 +34234,6 @@
       ]
     },
     {
-      "id": "9747f9872b36",
-      "text": "Membership request sent",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/JoinToPost.svelte",
-          "line": 71,
-          "kind": "js-string",
-          "raw": "Membership request sent",
-          "quote": "'"
-        },
-        {
-          "file": "web/src/components/PatchRelationship.svelte",
-          "line": 170,
-          "kind": "js-string",
-          "raw": "Membership request sent",
-          "quote": "'"
-        },
-        {
-          "file": "web/src/pages/UserSettingsPatches.svelte",
-          "line": 220,
-          "kind": "js-string",
-          "raw": "Membership request sent",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "ff99f0f6cc25",
-      "text": "You are now a member",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/JoinToPost.svelte",
-          "line": 71,
-          "kind": "js-string",
-          "raw": "You are now a member",
-          "quote": "'"
-        },
-        {
-          "file": "web/src/components/PatchRelationship.svelte",
-          "line": 170,
-          "kind": "js-string",
-          "raw": "You are now a member",
-          "quote": "'"
-        },
-        {
-          "file": "web/src/components/PatchRelationship.svelte",
-          "line": 223,
-          "kind": "js-string",
-          "raw": "You are now a member",
-          "quote": "'"
-        },
-        {
-          "file": "web/src/pages/UserSettingsPatches.svelte",
-          "line": 220,
-          "kind": "js-string",
-          "raw": "You are now a member",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "18030fa28592",
-      "text": "Could not join",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/JoinToPost.svelte",
-          "line": 73,
-          "kind": "js-string",
-          "raw": "Could not join",
-          "quote": "'"
-        },
-        {
-          "file": "web/src/components/PatchRelationship.svelte",
-          "line": 172,
-          "kind": "js-string",
-          "raw": "Could not join",
-          "quote": "'"
-        },
-        {
-          "file": "web/src/pages/UserSettingsPatches.svelte",
-          "line": 222,
-          "kind": "js-string",
-          "raw": "Could not join",
-          "quote": "'"
-        }
-      ]
-    },
-    {
       "id": "f77000d033cd",
       "text": "You've been invited to join. Answer on",
       "words": 7,
@@ -34561,7 +34677,7 @@
         },
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 83,
+          "line": 90,
           "kind": "markup",
           "raw": "Read the Label &rarr;",
           "quote": null
@@ -37811,7 +37927,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 762,
+          "line": 763,
           "kind": "js-string",
           "raw": "This quilt",
           "quote": "'"
@@ -37829,7 +37945,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1151,
+          "line": 1152,
           "kind": "js-string",
           "raw": "'Space Grotesk Variable', system-ui, sans-serif",
           "quote": "\""
@@ -37847,7 +37963,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2114,
+          "line": 2115,
           "kind": "js-string",
           "raw": "Find more patches",
           "quote": "'"
@@ -37872,7 +37988,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2136,
+          "line": 2137,
           "kind": "js-string",
           "raw": "Find more",
           "quote": "'"
@@ -37890,7 +38006,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2636,
+          "line": 2637,
           "kind": "js-string",
           "raw": "You're an admin here",
           "quote": "\""
@@ -37908,7 +38024,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2637,
+          "line": 2638,
           "kind": "js-string",
           "raw": "You're a member here",
           "quote": "\""
@@ -37926,7 +38042,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2638,
+          "line": 2639,
           "kind": "js-string",
           "raw": "You follow this patch",
           "quote": "'"
@@ -37944,7 +38060,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2922,
+          "line": 2923,
           "kind": "markup",
           "raw": "Loading quilt...",
           "quote": null
@@ -37962,14 +38078,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2933,
+          "line": 2934,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2973,
+          "line": 2977,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
@@ -37990,14 +38106,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2940,
+          "line": 2941,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2980,
+          "line": 2984,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -38029,14 +38145,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2943,
+          "line": 2944,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2983,
+          "line": 2987,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
@@ -38061,7 +38177,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2954,
+          "line": 2955,
           "kind": "markup",
           "raw": "Your quilt is empty for now.",
           "quote": null
@@ -38079,7 +38195,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2955,
+          "line": 2956,
           "kind": "markup",
           "raw": "It fills in with the patches you follow and join.",
           "quote": null
@@ -38097,7 +38213,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2961,
+          "line": 2965,
           "kind": "markup",
           "raw": "This quilt is empty.",
           "quote": null
@@ -38115,7 +38231,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2962,
+          "line": 2966,
           "kind": "markup",
           "raw": "Create the first patch to get started.",
           "quote": null
@@ -45669,7 +45785,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 359,
+          "line": 387,
           "kind": "markup",
           "raw": "Quilt Settings",
           "quote": null
@@ -48480,7 +48596,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 648,
+          "line": 723,
           "kind": "markup",
           "raw": "Danger Zone",
           "quote": null
@@ -49985,7 +50101,7 @@
         },
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 97,
+          "line": 104,
           "kind": "markup",
           "raw": "the lining",
           "quote": null
@@ -51569,7 +51685,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 597,
+          "line": 672,
           "kind": "markup",
           "raw": "Hide patches that amended the lining",
           "quote": null
@@ -56302,6 +56418,13 @@
           "kind": "markup",
           "raw": "Patch",
           "quote": null
+        },
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 618,
+          "kind": "markup",
+          "raw": "Patch",
+          "quote": null
         }
       ]
     },
@@ -56539,7 +56662,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 67,
+          "line": 74,
           "kind": "js-string",
           "raw": "That is not a place this quilt can keep time in. Try America/New_York.",
           "quote": "'"
@@ -56557,7 +56680,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 74,
+          "line": 81,
           "kind": "js-string",
           "raw": "Timezone saved",
           "quote": "'"
@@ -56575,7 +56698,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 74,
+          "line": 81,
           "kind": "js-string",
           "raw": "Timezone reset to the configured default",
           "quote": "'"
@@ -56593,23 +56716,59 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 115,
+          "line": 122,
           "kind": "js-string",
           "raw": "Policy saved",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 128,
+          "line": 135,
           "kind": "js-string",
           "raw": "Policy saved",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 144,
+          "line": 151,
           "kind": "js-string",
           "raw": "Policy saved",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "7a9b1c9f2004",
+      "text": "Home patch saved",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 170,
+          "kind": "js-string",
+          "raw": "Home patch saved",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "7bda8bf64134",
+      "text": "Home patch cleared",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 170,
+          "kind": "js-string",
+          "raw": "Home patch cleared",
           "quote": "'"
         }
       ]
@@ -56625,7 +56784,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 217,
+          "line": 245,
           "kind": "js-string",
           "raw": "Quilt identity saved",
           "quote": "'"
@@ -56643,7 +56802,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 236,
+          "line": 264,
           "kind": "js-string",
           "raw": "Quilt name reset to the deployment default",
           "quote": "'"
@@ -56661,7 +56820,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 236,
+          "line": 264,
           "kind": "js-string",
           "raw": "Description reset to the deployment default",
           "quote": "'"
@@ -56679,7 +56838,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 238,
+          "line": 266,
           "kind": "js-string",
           "raw": "Failed to reset",
           "quote": "'"
@@ -56697,7 +56856,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 284,
+          "line": 312,
           "kind": "js-string",
           "raw": "Quilt icon saved",
           "quote": "'"
@@ -56715,7 +56874,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 286,
+          "line": 314,
           "kind": "js-string",
           "raw": "Failed to save the icon",
           "quote": "'"
@@ -56733,7 +56892,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 298,
+          "line": 326,
           "kind": "js-string",
           "raw": "Quilt icon reset",
           "quote": "'"
@@ -56751,7 +56910,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 300,
+          "line": 328,
           "kind": "js-string",
           "raw": "Failed to reset the icon",
           "quote": "'"
@@ -56769,7 +56928,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 333,
+          "line": 361,
           "kind": "js-string",
           "raw": "Export failed",
           "quote": "'"
@@ -56787,7 +56946,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 350,
+          "line": 378,
           "kind": "js-string",
           "raw": "Wipe failed",
           "quote": "'"
@@ -56805,7 +56964,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 360,
+          "line": 388,
           "kind": "markup",
           "raw": "How this quilt presents itself, here and on other quilts.",
           "quote": null
@@ -56823,7 +56982,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 370,
+          "line": 398,
           "kind": "markup",
           "raw": "Identity",
           "quote": null
@@ -56841,7 +57000,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 373,
+          "line": 401,
           "kind": "markup",
           "raw": "Quilt name",
           "quote": null
@@ -56859,7 +57018,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 377,
+          "line": 405,
           "kind": "markup",
           "raw": "Set here in the admin panel. Overrides the name in patchwork.yaml.",
           "quote": null
@@ -56877,7 +57036,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 385,
+          "line": 413,
           "kind": "markup",
           "raw": "Description",
           "quote": null
@@ -56930,7 +57089,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 389,
+          "line": 417,
           "kind": "markup",
           "raw": "Set here in the admin panel. Overrides the description in patchwork.yaml.",
           "quote": null
@@ -56948,7 +57107,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 397,
+          "line": 425,
           "kind": "markup",
           "raw": "Domain",
           "quote": null
@@ -56966,7 +57125,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 399,
+          "line": 427,
           "kind": "markup",
           "raw": "The domain is deployment configuration (patchwork.yaml) and cannot be changed here. Federation identities minted with it are permanent.",
           "quote": null
@@ -56984,7 +57143,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 411,
+          "line": 439,
           "kind": "markup",
           "raw": "Quilt Icon",
           "quote": null
@@ -57002,7 +57161,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 414,
+          "line": 442,
           "kind": "markup",
           "raw": "Represents this quilt in the quilt switcher and in other people's Connected Quilts.\n          Draft it here, in the same drafter patches use for their tiles.",
           "quote": null
@@ -57020,7 +57179,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 420,
+          "line": 448,
           "kind": "attr:label",
           "raw": "Quilt icon preview",
           "quote": "\""
@@ -57038,7 +57197,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 425,
+          "line": 453,
           "kind": "markup",
           "raw": "Drafted for this quilt.",
           "quote": null
@@ -57056,7 +57215,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 427,
+          "line": 455,
           "kind": "markup",
           "raw": "Assigned from the quilt's name. Draft your own below.",
           "quote": null
@@ -57074,7 +57233,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 436,
+          "line": 464,
           "kind": "markup",
           "raw": "Reset icon",
           "quote": null
@@ -57092,7 +57251,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 444,
+          "line": 472,
           "kind": "markup",
           "raw": "Start from a block",
           "quote": null
@@ -57110,7 +57269,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 455,
+          "line": 483,
           "kind": "markup",
           "raw": "Starting over replaces what's on the canvas. Nothing is saved until you save.",
           "quote": null
@@ -57128,7 +57287,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 474,
+          "line": 502,
           "kind": "markup",
           "raw": "Timekeeping",
           "quote": null
@@ -57146,7 +57305,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 476,
+          "line": 504,
           "kind": "markup",
           "raw": "Where this quilt keeps time. An event shows the wall clock of the place\n        it happens, so this is what a patch falls back to when it has not named\n        a timezone of its own, and what a calendar feed's zoneless times mean\n        when it is imported. Everyone reading from elsewhere sees the event's\n        own clock, with the zone named next to it.",
           "quote": null
@@ -57164,7 +57323,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 483,
+          "line": 511,
           "kind": "markup",
           "raw": "Timezone",
           "quote": null
@@ -57203,7 +57362,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 493,
+          "line": 521,
           "kind": "markup",
           "raw": "An IANA name, like America/New_York or Europe/Berlin.",
           "quote": null
@@ -57221,7 +57380,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 495,
+          "line": 523,
           "kind": "markup",
           "raw": "Clear it to go back to {timezoneConfigured.replace(/_/g, ' ')} from patchwork.yaml.",
           "quote": null
@@ -57239,7 +57398,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 498,
+          "line": 526,
           "kind": "markup",
           "raw": "Not a place this quilt can keep time in.",
           "quote": null
@@ -57257,7 +57416,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 513,
+          "line": 541,
           "kind": "markup",
           "raw": "{zoneChoice.events_affected} event{zoneChoice.events_affected === 1 ? '' : 's'}",
           "quote": null
@@ -57275,7 +57434,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 515,
+          "line": 543,
           "kind": "markup",
           "raw": "across {zoneChoice.patches_affected} patch{zoneChoice.patches_affected === 1 ? '' : 'es'}",
           "quote": null
@@ -57293,7 +57452,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 517,
+          "line": 545,
           "kind": "markup",
           "raw": "inherit{zoneChoice.events_affected === 1 ? 's' : ''} this quilt's timezone.\n              Moving from {zoneChoice.from.replace(/_/g, ' ')} to {zoneChoice.to.replace(/_/g, ' ')}\n              changes what time {zoneChoice.events_affected === 1 ? 'it reads' : 'they read'} as.",
           "quote": null
@@ -57311,7 +57470,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 550,
+          "line": 578,
           "kind": "markup",
           "raw": "Keeping listed times moves each event to the new zone, so 7pm stays 7pm.\n              Leaving them where they are keeps the exact moment and changes the clock time shown.\n              Patches with a timezone of their own, events with one, and events from\n              a calendar feed are not touched.",
           "quote": null
@@ -57329,7 +57488,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 561,
+          "line": 589,
           "kind": "markup",
           "raw": "Accounts",
           "quote": null
@@ -57347,7 +57506,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 563,
+          "line": 591,
           "kind": "markup",
           "raw": "Who can create an account on this quilt. Each patch still decides who\n        can join it.",
           "quote": null
@@ -57365,7 +57524,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 573,
+          "line": 601,
           "kind": "markup",
           "raw": "New accounts by invitation only",
           "quote": null
@@ -57383,9 +57542,117 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 577,
+          "line": 605,
           "kind": "markup",
           "raw": "Only someone with an invite link from Users can create an account. Existing accounts sign in as before.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "6f1182ff9d22",
+      "text": "Home patch",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 611,
+          "kind": "markup",
+          "raw": "Home patch",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "0bc6b8d50262",
+      "text": "One patch that new accounts are offered to join, on the welcome screen and on an empty My Quilt. It stays an ordinary patch. Joining it gives nobody a say over this quilt's settings or its admins.",
+      "words": 37,
+      "tier": "prose",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 613,
+          "kind": "markup",
+          "raw": "One patch that new accounts are offered to join, on the welcome screen\n        and on an empty My Quilt. It stays an ordinary patch. Joining it gives\n        nobody a say over this quilt's settings or its admins.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "c08d12b0a180",
+      "text": "A link to the patch, or its address",
+      "words": 8,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 625,
+          "kind": "attr:placeholder",
+          "raw": "A link to the patch, or its address",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "a4c829ab6677",
+      "text": "New accounts are offered {homePatch.name}{homePatch.membership_policy === 'approval_required' ? ', and its admins approve each request' : ''}.",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 629,
+          "kind": "markup",
+          "raw": "New accounts are offered {homePatch.name}{homePatch.membership_policy === 'approval_required' ? ', and its admins approve each request' : ''}.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "84325bc525c4",
+      "text": "Nobody is being offered it: {HOME_PATCH_REASONS[homePatch.reason] || 'that patch cannot be joined'}.",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 633,
+          "kind": "markup",
+          "raw": "Nobody is being offered it: {HOME_PATCH_REASONS[homePatch.reason] || 'that patch cannot be joined'}.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8d033e5d0206",
+      "text": "None set, so nothing is offered.",
+      "words": 6,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminQuiltSettings.svelte",
+          "line": 636,
+          "kind": "markup",
+          "raw": "None set, so nothing is offered.",
           "quote": null
         }
       ]
@@ -57401,7 +57668,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 583,
+          "line": 658,
           "kind": "markup",
           "raw": "The Lining",
           "quote": null
@@ -57419,7 +57686,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 585,
+          "line": 660,
           "kind": "markup",
           "raw": "Every patch starts with the lining and can amend its copy by proposal.\n        Amended patches always wear a public badge; this policy also keeps them\n        out of the quilt, search, the map, and public feeds for everyone.\n        Direct links still work.",
           "quote": null
@@ -57437,7 +57704,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 602,
+          "line": 677,
           "kind": "markup",
           "raw": "AI Labels",
           "quote": null
@@ -57455,7 +57722,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 604,
+          "line": 679,
           "kind": "markup",
           "raw": "Whether forms ask if AI was used to make a description, image, proposal\n        or notice. Only \"AI made this\" is shown to readers.",
           "quote": null
@@ -57473,7 +57740,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 608,
+          "line": 683,
           "kind": "attr:label",
           "raw": "Ask about AI use",
           "quote": "\""
@@ -57491,7 +57758,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 619,
+          "line": 694,
           "kind": "markup",
           "raw": "The question is not asked anywhere.",
           "quote": null
@@ -57509,7 +57776,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 621,
+          "line": 696,
           "kind": "markup",
           "raw": "The question is asked and must be answered before posting.",
           "quote": null
@@ -57527,7 +57794,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 623,
+          "line": 698,
           "kind": "markup",
           "raw": "The question is asked and may be left unanswered.",
           "quote": null
@@ -57545,7 +57812,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 629,
+          "line": 704,
           "kind": "markup",
           "raw": "Data Export (Seamrip)",
           "quote": null
@@ -57563,7 +57830,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 637,
+          "line": 712,
           "kind": "markup",
           "raw": "Download this quilt's portable community data as a zip: patches, people, memberships, events, proposals with votes, and governance records. Credentials, sessions, and federation keys deliberately stay behind, as do followers from other sites, since the addresses they follow belong to this quilt rather than to the patches. For a full backup of the deployment itself, back up the server's data directory.",
           "quote": null
@@ -57585,7 +57852,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 650,
+          "line": 725,
           "kind": "markup",
           "raw": "Wipe this quilt",
           "quote": null
@@ -57603,7 +57870,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 653,
+          "line": 728,
           "kind": "markup",
           "raw": "Erases",
           "quote": null
@@ -57621,7 +57888,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 653,
+          "line": 728,
           "kind": "markup",
           "raw": "all community data",
           "quote": null
@@ -57639,7 +57906,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 653,
+          "line": 728,
           "kind": "markup",
           "raw": ": every patch, person, event,\n          proposal, and governance record. The deployment returns to first-run.\n          The server, domain, and configuration survive. The community's data\n          does not. This cannot be undone. Download an export first.",
           "quote": null
@@ -57660,7 +57927,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 659,
+          "line": 734,
           "kind": "markup",
           "raw": "Type the quilt name to confirm:",
           "quote": null
@@ -57678,7 +57945,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 679,
+          "line": 754,
           "kind": "markup",
           "raw": "Really erase everything? You will be signed out.",
           "quote": null
@@ -81447,7 +81714,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 66,
+          "line": 67,
           "kind": "markup",
           "raw": "Welcome to {instanceName}",
           "quote": null
@@ -81465,7 +81732,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 69,
+          "line": 70,
           "kind": "markup",
           "raw": "Each patch here is a group. Follow the ones you care about and your corner of the quilt takes shape.",
           "quote": null
@@ -81483,7 +81750,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 70,
+          "line": 71,
           "kind": "markup",
           "raw": "What is Patchwork? &rarr;",
           "quote": null
@@ -81501,7 +81768,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 76,
+          "line": 83,
           "kind": "markup",
           "raw": "This quilt is stewarded by",
           "quote": null
@@ -81519,7 +81786,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 76,
+          "line": 83,
           "kind": "markup",
           "raw": "&nbsp;and costs\n            about",
           "quote": null
@@ -81537,7 +81804,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 77,
+          "line": 84,
           "kind": "markup",
           "raw": "{formatMoney(label.total_monthly_minor, label.currency)}/month",
           "quote": null
@@ -81555,7 +81822,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 77,
+          "line": 84,
           "kind": "markup",
           "raw": "to run",
           "quote": null
@@ -81573,7 +81840,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 89,
+          "line": 96,
           "kind": "markup",
           "raw": "What's expected here",
           "quote": null
@@ -81591,7 +81858,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 90,
+          "line": 97,
           "kind": "markup",
           "raw": "The heart of the",
           "quote": null
@@ -81609,7 +81876,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 90,
+          "line": 97,
           "kind": "markup",
           "raw": "agreement",
           "quote": null
@@ -81627,7 +81894,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 90,
+          "line": 97,
           "kind": "markup",
           "raw": "you accepted when you created your account:",
           "quote": null
@@ -81645,7 +81912,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 92,
+          "line": 99,
           "kind": "markup",
           "raw": "Treat every person with dignity and respect",
           "quote": null
@@ -81663,7 +81930,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 93,
+          "line": 100,
           "kind": "markup",
           "raw": "Participate in good faith",
           "quote": null
@@ -81681,7 +81948,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 94,
+          "line": 101,
           "kind": "markup",
           "raw": "Support the communities you join",
           "quote": null
@@ -81699,7 +81966,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 95,
+          "line": 102,
           "kind": "markup",
           "raw": "Report harmful behavior instead of ignoring it",
           "quote": null
@@ -81717,7 +81984,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 97,
+          "line": 104,
           "kind": "markup",
           "raw": "Every patch starts from",
           "quote": null
@@ -81735,7 +82002,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 97,
+          "line": 104,
           "kind": "markup",
           "raw": ", the shared baseline behind these.",
           "quote": null
@@ -81753,7 +82020,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 102,
+          "line": 109,
           "kind": "markup",
           "raw": "Continue &rarr;",
           "quote": null
@@ -81771,7 +82038,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 105,
+          "line": 112,
           "kind": "markup",
           "raw": "Build your quilt instead",
           "quote": null
@@ -81789,7 +82056,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 109,
+          "line": 116,
           "kind": "markup",
           "raw": "Build your quilt &rarr;",
           "quote": null
@@ -81807,7 +82074,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 115,
+          "line": 122,
           "kind": "markup",
           "raw": "I'll explore on my own",
           "quote": null

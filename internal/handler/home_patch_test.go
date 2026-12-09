@@ -1,0 +1,239 @@
+package handler_test
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/patchwork-toolkit/patchwork/internal/database"
+	"github.com/patchwork-toolkit/patchwork/internal/handler"
+	"github.com/patchwork-toolkit/patchwork/internal/settings"
+)
+
+// The home patch (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md).
+
+type homePatchJSON struct {
+	Slug             string `json:"slug"`
+	Name             string `json:"name"`
+	MembershipPolicy string `json:"membership_policy"`
+	Offered          bool   `json:"offered"`
+	Reason           string `json:"reason"`
+}
+
+func publicHome(t *testing.T, db *database.DB) (present bool, hp *homePatchJSON) {
+	t.Helper()
+	w := httptest.NewRecorder()
+	handler.Instance(db, testConfig())(w, httptest.NewRequest("GET", "/api/v1/instance", nil))
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(w.Body.Bytes(), &raw); err != nil {
+		t.Fatalf("instance: %v", err)
+	}
+	v, present := raw["home_patch"]
+	if !present || string(v) == "null" {
+		return present, nil
+	}
+	hp = &homePatchJSON{}
+	if err := json.Unmarshal(v, hp); err != nil {
+		t.Fatalf("home_patch: %v", err)
+	}
+	return present, hp
+}
+
+func adminHome(t *testing.T, db *database.DB, token string) *homePatchJSON {
+	t.Helper()
+	w := serveAdmin(db, "GET", "/api/v1/admin/settings", handler.AdminGetSettings(db, testConfig()),
+		authedRequest("GET", "/api/v1/admin/settings", nil, token))
+	var resp struct {
+		HomePatch *homePatchJSON `json:"home_patch"`
+	}
+	json.NewDecoder(w.Body).Decode(&resp)
+	return resp.HomePatch
+}
+
+func setHome(db *database.DB, token, slug string) *httptest.ResponseRecorder {
+	return serveAdmin(db, "PATCH", "/api/v1/admin/settings", handler.AdminUpdateSettings(db, testConfig()),
+		authedRequest("PATCH", "/api/v1/admin/settings", map[string]string{"home_patch": slug}, token))
+}
+
+// With nothing set, the key is there and says null: a client never has to
+// read an absent key as "none".
+func TestNoHomePatchByDefault(t *testing.T) {
+	db := setupTestDB(t)
+	_, token := createTestUser(t, db, "boss", "admin")
+	present, hp := publicHome(t, db)
+	if !present || hp != nil {
+		t.Fatalf("instance home_patch: present=%v value=%+v, want present and null", present, hp)
+	}
+	if got := adminHome(t, db, token); got != nil {
+		t.Fatalf("admin home_patch = %+v, want null", got)
+	}
+}
+
+func TestAdminSetsAndClearsTheHomePatch(t *testing.T) {
+	db := setupTestDB(t)
+	boss, token := createTestUser(t, db, "boss", "admin")
+	id := createTestNode(t, db, boss.ID, "Our Quilt", "our-quilt", "open")
+
+	if w := setHome(db, token, " our-quilt "); w.Code != http.StatusOK {
+		t.Fatalf("set: got %d: %s", w.Code, w.Body.String())
+	}
+	// The id is what is stored, so the setting never comes to mean another patch.
+	if v, _ := settings.Get(db, settings.KeyHomePatch); v != id {
+		t.Fatalf("stored %q, want the patch id %q", v, id)
+	}
+	_, hp := publicHome(t, db)
+	if hp == nil || hp.Slug != "our-quilt" || hp.Name != "Our Quilt" || hp.MembershipPolicy != "open" {
+		t.Fatalf("instance home_patch = %+v", hp)
+	}
+	if got := adminHome(t, db, token); got == nil || !got.Offered || got.Reason != "" {
+		t.Fatalf("admin home_patch = %+v, want offered", got)
+	}
+	var audited int
+	db.QueryRow("SELECT COUNT(*) FROM audit_log WHERE action = 'admin.home_patch_set'").Scan(&audited)
+	if audited != 1 {
+		t.Fatalf("audit lines = %d, want 1", audited)
+	}
+
+	// A settings write that does not mention it leaves it alone.
+	serveAdmin(db, "PATCH", "/api/v1/admin/settings", handler.AdminUpdateSettings(db, testConfig()),
+		authedRequest("PATCH", "/api/v1/admin/settings", map[string]any{"invite_only": false}, token))
+	if _, hp := publicHome(t, db); hp == nil {
+		t.Fatal("an unrelated settings write cleared the home patch")
+	}
+
+	if w := setHome(db, token, ""); w.Code != http.StatusOK {
+		t.Fatalf("clear: got %d: %s", w.Code, w.Body.String())
+	}
+	if _, ok := settings.Get(db, settings.KeyHomePatch); ok {
+		t.Fatal("clearing left the key behind")
+	}
+	if _, hp := publicHome(t, db); hp != nil {
+		t.Fatalf("after clear, instance home_patch = %+v", hp)
+	}
+}
+
+// Every state in the ADR's table: the write refuses it with the reason, and
+// a patch that falls into it after being set stops being offered while the
+// admin read says why.
+func TestHomePatchIsOfferedOnlyWhenItWouldBeTrue(t *testing.T) {
+	cases := []struct {
+		reason string
+		spoil  string // SQL run with the node id
+		quilt  bool   // also turn on the quilt's hide-amended policy
+	}{
+		{"private", `UPDATE nodes SET visibility = 'private' WHERE id = ?`, false},
+		{"unclaimed", `UPDATE nodes SET status = 'unclaimed' WHERE id = ?`, false},
+		{"archived", `UPDATE nodes SET status = 'archived' WHERE id = ?`, false},
+		{"gone", `UPDATE nodes SET removed_at = '2026-12-09T00:00:00Z' WHERE id = ?`, false},
+		{"moved", `UPDATE nodes SET moved_to = 'https://elsewhere.example/' WHERE id = ?`, false},
+		{"invite_only", `UPDATE nodes SET membership_policy = 'invite_only' WHERE id = ?`, false},
+		{"amended_lining_hidden", `UPDATE governance_docs SET body = 'our own rules', version = 3 WHERE node_id = ? AND kind = 'lining'`, true},
+	}
+	for _, c := range cases {
+		t.Run(c.reason, func(t *testing.T) {
+			db := setupTestDB(t)
+			boss, token := createTestUser(t, db, "boss", "admin")
+			id := createTestNode(t, db, boss.ID, "Our Quilt", "our-quilt", "approval_required")
+			handler.CreateDefaultLining(db, id, boss.ID)
+			if w := setHome(db, token, "our-quilt"); w.Code != http.StatusOK {
+				t.Fatalf("set while suitable: got %d: %s", w.Code, w.Body.String())
+			}
+			if _, hp := publicHome(t, db); hp == nil || hp.MembershipPolicy != "approval_required" {
+				t.Fatalf("before: instance home_patch = %+v", hp)
+			}
+
+			if _, err := db.Exec(c.spoil, id); err != nil {
+				t.Fatal(err)
+			}
+			if c.quilt {
+				settings.Set(db, settings.KeyHideAmendedLinings, "true")
+			}
+
+			if _, hp := publicHome(t, db); hp != nil {
+				t.Fatalf("still offered publicly: %+v", hp)
+			}
+			got := adminHome(t, db, token)
+			if got == nil || got.Offered || got.Reason != c.reason {
+				t.Fatalf("admin home_patch = %+v, want reason %q", got, c.reason)
+			}
+			// The setting is kept, not cleared: it works again if the patch does.
+			if v, _ := settings.Get(db, settings.KeyHomePatch); v != id {
+				t.Fatalf("the setting was changed to %q", v)
+			}
+
+			// Naming it afresh in this state is refused, and nothing is written.
+			settings.Unset(db, settings.KeyHomePatch)
+			w := setHome(db, token, "our-quilt")
+			if w.Code != http.StatusBadRequest {
+				t.Fatalf("set while %s: got %d: %s", c.reason, w.Code, w.Body.String())
+			}
+			if _, ok := settings.Get(db, settings.KeyHomePatch); ok {
+				t.Fatal("a refused write stored the setting")
+			}
+		})
+	}
+}
+
+// An amended lining keeps a patch out only where the quilt hides those. A
+// person's own switch is theirs, and the client reads it.
+func TestAmendedHomePatchIsOfferedWhereTheQuiltShowsThem(t *testing.T) {
+	db := setupTestDB(t)
+	boss, token := createTestUser(t, db, "boss", "admin")
+	id := createTestNode(t, db, boss.ID, "Our Quilt", "our-quilt", "open")
+	handler.CreateDefaultLining(db, id, boss.ID)
+	db.Exec(`UPDATE governance_docs SET body = 'our own rules', version = 3 WHERE node_id = ? AND kind = 'lining'`, id)
+	if w := setHome(db, token, "our-quilt"); w.Code != http.StatusOK {
+		t.Fatalf("got %d: %s", w.Code, w.Body.String())
+	}
+	if _, hp := publicHome(t, db); hp == nil {
+		t.Fatal("not offered, though the quilt shows amended linings")
+	}
+}
+
+func TestHomePatchUnknownSlugIsRefused(t *testing.T) {
+	db := setupTestDB(t)
+	_, token := createTestUser(t, db, "boss", "admin")
+	if w := setHome(db, token, "nowhere"); w.Code != http.StatusBadRequest {
+		t.Fatalf("got %d: %s", w.Code, w.Body.String())
+	}
+}
+
+// A patch whose row is gone altogether offers nothing and breaks nothing.
+func TestDanglingHomePatchOffersNothing(t *testing.T) {
+	db := setupTestDB(t)
+	_, token := createTestUser(t, db, "boss", "admin")
+	settings.Set(db, settings.KeyHomePatch, "01900000-0000-7000-8000-000000000000")
+	if _, hp := publicHome(t, db); hp != nil {
+		t.Fatalf("instance home_patch = %+v", hp)
+	}
+	if got := adminHome(t, db, token); got == nil || got.Offered || got.Reason != "gone" {
+		t.Fatalf("admin home_patch = %+v, want gone", got)
+	}
+}
+
+// The home patch is an ordinary patch: the setting changes what first-run
+// surfaces offer and nothing else. A handler that reads it to decide
+// anything is the patch-above-the-others this project does not have, so
+// the key is read in the files listed here and no others.
+func TestOnlyTheSettingsReadsConsultTheHomePatch(t *testing.T) {
+	allowed := map[string]bool{"home_patch.go": true, "settings.go": true}
+	for _, dir := range []string{".", "../middleware", "../auth", "../ap", "../notifications", "../governance", "../eventsource"} {
+		files, _ := filepath.Glob(filepath.Join(dir, "*.go"))
+		for _, f := range files {
+			if strings.HasSuffix(f, "_test.go") {
+				continue
+			}
+			src, err := os.ReadFile(f)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(string(src), "KeyHomePatch") && !(dir == "." && allowed[filepath.Base(f)]) {
+				t.Errorf("%s reads the home patch setting; it gives a patch no power, see docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md", f)
+			}
+		}
+	}
+}

@@ -46,6 +46,10 @@ let instanceOutreachEnabled = $state(false);
 // (docs/adr/2026-12-06-a-short-domain-is-a-way-in.md). Empty when there is
 // none, and then a patch's link to hand out is its page's own address.
 let instanceShortDomain = $state('');
+// The one patch this quilt offers a newcomer to join, or null
+// (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md). Null
+// until the instance answers, so nothing is offered on a guess.
+let instanceHomePatch = $state(null);
 
 // --- Filter state (docs/adr/033) ---
 // The filter — tag selection plus the search chip — is standing state that
@@ -81,6 +85,10 @@ export function getInstanceFederation() { return instanceFederation; }
 export function getEmailEnabled() { return instanceEmailEnabled; }
 export function getAiDisclosure() { return instanceAiDisclosure; }
 export function getInviteOnly() { return instanceInviteOnly; }
+export function getHomePatch() { return instanceHomePatch; }
+// Set by Quilt settings after a save, so the admin sees the offer change
+// without a reload. `hp` is the public shape or null.
+export function setHomePatch(hp) { instanceHomePatch = hp || null; }
 export function getOutreachEnabled() { return instanceOutreachEnabled; }
 export function getShortDomain() { return instanceShortDomain; }
 // Called after the admin changes the switch so open forms follow it without
@@ -277,6 +285,7 @@ export async function loadInstance() {
     if (data?.invite_only !== undefined) instanceInviteOnly = data.invite_only;
     if (data?.outreach_enabled !== undefined) instanceOutreachEnabled = data.outreach_enabled;
     if (typeof data?.short_domain === 'string') instanceShortDomain = data.short_domain;
+    instanceHomePatch = data?.home_patch?.slug ? data.home_patch : null;
     if (data?.geography?.timezone) instanceTimezone = data.geography.timezone;
     instanceLoaded = true;
   } catch { /* keep defaults */ }
