@@ -70383,7 +70383,7 @@
       "text": "An instance admin",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -70401,7 +70401,7 @@
       "text": "An admin",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -70437,7 +70437,7 @@
       "text": "What this patch’s admins did to keep order, newest first. Only its admins and members can read it. Removed posts are listed without who wrote them or what they said.",
       "words": 30,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -70455,7 +70455,7 @@
       "text": "The moderation log is for this patch’s members.",
       "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -70491,7 +70491,7 @@
       "text": "Nothing in the log.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -70509,7 +70509,7 @@
       "text": "No removals, bans or takedowns to show.",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -70527,7 +70527,7 @@
       "text": "ended",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -70545,7 +70545,7 @@
       "text": "Earliest entry: {formatDay(earliest)}.",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -70980,7 +70980,7 @@
       "text": ": what this patch's admins did to keep order.",
       "words": 9,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
