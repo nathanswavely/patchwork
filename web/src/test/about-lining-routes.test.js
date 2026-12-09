@@ -44,11 +44,29 @@ describe('The sidebar exposes "What is Patchwork?" to anonymous visitors', () =>
   const shell = source('components/SocialShell.svelte');
   const bar = source('components/GlobalBar.svelte');
 
-  it('links to /about from the sidebar rail, not the bar', () => {
+  it('links to /about from the sidebar rail', () => {
     expect(shell).toContain('href="/about"');
     expect(shell).toContain('What is Patchwork?');
-    // The bar carries no /about link anymore (a comment may still name it).
-    expect(bar).not.toContain('href="/about"');
+  });
+
+  // This used to require the bar to carry no /about link at all. That rule
+  // was about the anonymous bar, which has no room (docs/adr/040), and it
+  // still holds there. Signed in is different: a newcomer looked in the user
+  // menu for "what is this", and "The Label" did not read as the answer
+  // (GitHub issue 576), so About is a row of that menu, above the Label.
+  it('keeps the anonymous bar free of /about and puts About in the user menu, above the Label', () => {
+    const anonymous = bar.indexOf('<!-- Anonymous: auth entries only');
+    expect(anonymous).toBeGreaterThan(-1);
+    const signedOut = bar.slice(anonymous);
+    expect(signedOut).toContain('class="bar-display-btn"');
+    expect(signedOut).not.toContain('href="/about"');
+
+    const menu = bar.slice(bar.indexOf('class="lt-popover user-dropdown"'), anonymous);
+    const about = menu.indexOf('href="/about"');
+    const label = menu.indexOf('href="/label"');
+    expect(about).toBeGreaterThan(-1);
+    expect(label).toBeGreaterThan(about);
+    expect(menu).toMatch(/href="\/about".*>About<\/a>/);
   });
 });
 
