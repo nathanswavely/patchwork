@@ -540,9 +540,9 @@
   }
 
   /* A phone, where the controls are always on the line under the name:
-     the joined date is the first thing to give up its room, and the one
-     act that ends the relationship (Leave, or its confirm) sits apart
-     from the two that tune it. */
+     the joined date is the first thing to give up its room, and the last
+     control (Manage, or Withdraw and its confirm on a request) sits at
+     the row's far edge, apart from anything before it. */
   @media (max-width: 640px) {
     .joined-date {
       display: none;
@@ -552,7 +552,7 @@
       flex-grow: 1;
     }
 
-    .patch-actions > :global(.lt-btn-warning),
+    .patch-actions > :global(.lt-btn:last-child),
     .patch-actions > :global(.lt-confirm) {
       margin-left: auto;
     }
