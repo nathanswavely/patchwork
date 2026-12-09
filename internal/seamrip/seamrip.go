@@ -735,10 +735,10 @@ func Tables() []Table {
 			File: "notices.json",
 			Name: "notices",
 			Query: `SELECT id, node_id, author_id, title, body, image_url, image_alt,
-				replies_open, members_told, ai_use, created_at, updated_at FROM notices`,
+				replies_open, members_told, ai_use, pinned_at, created_at, updated_at FROM notices`,
 			Columns: cols(id("id"), id("node_id"), id("author_id"), c("title"), c("body"),
 				def("image_url", ""), def("image_alt", ""), def("replies_open", 1),
-				def("members_told", 0), def("ai_use", nil), c("created_at"), c("updated_at")),
+				def("members_told", 0), def("ai_use", nil), def("pinned_at", nil), c("created_at"), c("updated_at")),
 		},
 		{
 			File: "notice_replies.json",
@@ -747,6 +747,22 @@ func Tables() []Table {
 				FROM notice_replies`,
 			Columns: cols(id("id"), id("notice_id"), id("author_id"), c("body"),
 				c("created_at"), c("updated_at")),
+		},
+		{
+			File: "notice_reactions.json",
+			Name: "notice_reactions",
+			Query: `SELECT id, notice_id, user_id, emoji, created_at
+				FROM notice_reactions`,
+			Columns: cols(id("id"), id("notice_id"), id("user_id"), c("emoji"),
+				c("created_at")),
+		},
+		{
+			File: "notice_reply_reactions.json",
+			Name: "notice_reply_reactions",
+			Query: `SELECT id, reply_id, user_id, emoji, created_at
+				FROM notice_reply_reactions`,
+			Columns: cols(id("id"), id("reply_id"), id("user_id"), c("emoji"),
+				c("created_at")),
 		},
 		{
 			File: "proposal_revisions.json",
