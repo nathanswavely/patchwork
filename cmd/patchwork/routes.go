@@ -331,10 +331,16 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/notices/{id}", middleware.AuthRequired(d.db, handler.GetNotice(d.db)))
 	t.handleFunc("PATCH /api/v1/notices/{id}", middleware.AuthRequired(d.db, handler.UpdateNotice(d.db)))
 	t.handleFunc("DELETE /api/v1/notices/{id}", middleware.AuthRequired(d.db, handler.DeleteNotice(d.db)))
+	t.handleFunc("PUT /api/v1/notices/{id}/pin", middleware.AuthRequired(d.db, handler.PinNotice(d.db)))
+	t.handleFunc("DELETE /api/v1/notices/{id}/pin", middleware.AuthRequired(d.db, handler.UnpinNotice(d.db)))
 	t.handleFunc("GET /api/v1/notices/{id}/replies", middleware.AuthRequired(d.db, handler.ListReplies(d.db)))
 	t.handleFunc("POST /api/v1/notices/{id}/replies", middleware.AuthRequired(d.db, handler.CreateReply(d.db)))
 	t.handleFunc("PATCH /api/v1/replies/{id}", middleware.AuthRequired(d.db, handler.UpdateReply(d.db)))
 	t.handleFunc("DELETE /api/v1/replies/{id}", middleware.AuthRequired(d.db, handler.DeleteReply(d.db)))
+	t.handleFunc("POST /api/v1/notices/{id}/reactions", middleware.AuthRequired(d.db, handler.AddNoticeReaction(d.db)))
+	t.handleFunc("DELETE /api/v1/notices/{id}/reactions/{emoji}", middleware.AuthRequired(d.db, handler.RemoveNoticeReaction(d.db)))
+	t.handleFunc("POST /api/v1/replies/{id}/reactions", middleware.AuthRequired(d.db, handler.AddReplyReaction(d.db)))
+	t.handleFunc("DELETE /api/v1/replies/{id}/reactions/{emoji}", middleware.AuthRequired(d.db, handler.RemoveReplyReaction(d.db)))
 	// The patch's own report queue for its noticeboard (docs/adr/081, tool 3).
 	t.handleFunc("GET /api/v1/nodes/{slug}/reports", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.ListPatchReports(d.db))))
 	t.handleFunc("PATCH /api/v1/nodes/{slug}/reports/{id}", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.UpdatePatchReport(d.db))))
@@ -469,6 +475,12 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("DELETE /api/v1/notifications", middleware.AuthRequired(d.db, handler.ClearNotifications(d.db)))
 	t.handleFunc("GET /api/v1/notifications/preferences", middleware.AuthRequired(d.db, handler.GetNotificationPreferences(d.db, d.notifier)))
 	t.handleFunc("PUT /api/v1/notifications/preferences", middleware.AuthRequired(d.db, handler.UpdateNotificationPreferences(d.db)))
+
+	// A person's own level for one patch (issue #557): theirs to set with any
+	// active relationship, a follower's included. The handler checks it.
+	t.handleFunc("GET /api/v1/nodes/{slug}/notification-level", middleware.AuthRequired(d.db, handler.GetPatchNotificationLevel(d.db)))
+	t.handleFunc("PUT /api/v1/nodes/{slug}/notification-level", middleware.AuthRequired(d.db, handler.UpdatePatchNotificationLevel(d.db)))
+	t.handleFunc("GET /api/v1/users/me/patch-notification-levels", middleware.AuthRequired(d.db, handler.ListMyPatchNotificationLevels(d.db)))
 
 	// Patch notification config — admin required on the patch.
 	t.handleFunc("GET /api/v1/nodes/{slug}/notification-config", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.GetPatchNotifConfig(d.db))))
