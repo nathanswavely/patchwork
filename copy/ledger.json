@@ -29277,9 +29277,9 @@
       ]
     },
     {
-      "id": "f69487762a47",
-      "text": "This proposal is public. Your name and anyone you mention can be seen by anyone.",
-      "words": 15,
+      "id": "c340914f682b",
+      "text": "This proposal is public. Anyone can see your name and who you mention.",
+      "words": 13,
       "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
@@ -29289,7 +29289,7 @@
           "file": "web/src/components/CommentThread.svelte",
           "line": 196,
           "kind": "markup",
-          "raw": "This proposal is public. Your name and anyone you mention can be seen by anyone.",
+          "raw": "This proposal is public. Anyone can see your name and who you mention.",
           "quote": null
         }
       ]
@@ -35454,9 +35454,9 @@
       ]
     },
     {
-      "id": "5d106e38e671",
-      "text": "You hear everything this patch sends that your notification preferences allow.",
-      "words": 11,
+      "id": "31fba41baf6a",
+      "text": "Everything this patch sends, within your notification preferences.",
+      "words": 8,
       "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
@@ -35466,15 +35466,15 @@
           "file": "web/src/components/PatchNotificationLevel.svelte",
           "line": 72,
           "kind": "markup",
-          "raw": "You hear everything this patch sends that your notification preferences allow.",
+          "raw": "Everything this patch sends, within your notification preferences.",
           "quote": null
         }
       ]
     },
     {
-      "id": "f3165921ffec",
-      "text": "You hear only what matters most here: a vote decided, a deadline on a vote you have not cast, a change to the rules while votes are open.",
-      "words": 28,
+      "id": "c89a9eecae6a",
+      "text": "Only what matters most: votes decided, deadlines on votes you haven't cast, and rule changes while votes are open.",
+      "words": 19,
       "tier": "prose",
       "status": "unreviewed",
       "replacement": null,
@@ -35484,15 +35484,15 @@
           "file": "web/src/components/PatchNotificationLevel.svelte",
           "line": 74,
           "kind": "markup",
-          "raw": "You hear only what matters most here: a vote decided, a deadline on a vote you have not cast, a change to the rules while votes are open.",
+          "raw": "Only what matters most: votes decided, deadlines on votes you haven't cast, and rule changes while votes are open.",
           "quote": null
         }
       ]
     },
     {
-      "id": "3ba757f1259f",
-      "text": "You hear nothing this patch sends to its people.",
-      "words": 9,
+      "id": "941f2c9a8901",
+      "text": "Nothing this patch sends to its people.",
+      "words": 7,
       "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
@@ -35502,15 +35502,15 @@
           "file": "web/src/components/PatchNotificationLevel.svelte",
           "line": 76,
           "kind": "markup",
-          "raw": "You hear nothing this patch sends to its people.",
+          "raw": "Nothing this patch sends to its people.",
           "quote": null
         }
       ]
     },
     {
-      "id": "3e566529ec22",
-      "text": "Whatever you choose, you are still told what is about you alone: an answer to a request you made, a change to your role, or being removed. This covers the bell and email.",
-      "words": 33,
+      "id": "cf3f25a0fa96",
+      "text": "You're always told what's about you alone: answers to your requests, role changes, or being removed. Applies to the bell and email.",
+      "words": 22,
       "tier": "prose",
       "status": "unreviewed",
       "replacement": null,
@@ -35520,7 +35520,7 @@
           "file": "web/src/components/PatchNotificationLevel.svelte",
           "line": 80,
           "kind": "markup",
-          "raw": "Whatever you choose, you are still told what is about you alone: an answer to a request you made, a change to your role, or being removed. This covers the bell and email.",
+          "raw": "You're always told what's about you alone: answers to your requests, role changes, or being removed. Applies to the bell and email.",
           "quote": null
         }
       ]
@@ -68160,10 +68160,10 @@
       ]
     },
     {
-      "id": "051541879498",
-      "text": "None. To hear less from one patch without leaving it, open that patch's menu and choose Notifications.",
-      "words": 17,
-      "tier": "prose",
+      "id": "9a8690eb4e37",
+      "text": "None. To hear less from one patch, open its menu and choose Notifications.",
+      "words": 13,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -68172,16 +68172,16 @@
           "file": "web/src/pages/NotificationPreferences.svelte",
           "line": 116,
           "kind": "markup",
-          "raw": "None. To hear less from one patch without leaving it, open that patch's menu and choose Notifications.",
+          "raw": "None. To hear less from one patch, open its menu and choose Notifications.",
           "quote": null
         }
       ]
     },
     {
-      "id": "ab88a8f93e11",
-      "text": "These patches reach you less than the settings below allow. A patch set back to Everything leaves this list the next time you open this page.",
-      "words": 26,
-      "tier": "prose",
+      "id": "c5093f01b840",
+      "text": "These patches are quieter than the settings below allow.",
+      "words": 9,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -68190,7 +68190,7 @@
           "file": "web/src/pages/NotificationPreferences.svelte",
           "line": 120,
           "kind": "markup",
-          "raw": "These patches reach you less than the settings below allow. A patch set back to Everything leaves this list the next time you open this page.",
+          "raw": "These patches are quieter than the settings below allow.",
           "quote": null
         }
       ]

@@ -69,15 +69,15 @@
   />
   <p class="level-says">
     {#if level === 'everything'}
-      You hear everything this patch sends that your notification preferences allow.
+      Everything this patch sends, within your notification preferences.
     {:else if level === 'important'}
-      You hear only what matters most here: a vote decided, a deadline on a vote you have not cast, a change to the rules while votes are open.
+      Only what matters most: votes decided, deadlines on votes you haven't cast, and rule changes while votes are open.
     {:else}
-      You hear nothing this patch sends to its people.
+      Nothing this patch sends to its people.
     {/if}
   </p>
   <p class="lt-muted level-note">
-    Whatever you choose, you are still told what is about you alone: an answer to a request you made, a change to your role, or being removed. This covers the bell and email.
+    You're always told what's about you alone: answers to your requests, role changes, or being removed. Applies to the bell and email.
   </p>
 {/if}
 
