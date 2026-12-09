@@ -222,9 +222,22 @@
     try {
       await api(`users/me/memberships/${m.node_id}`, { method: 'PATCH', body: { title: '' } });
       m.title = '';
+      // Removing sticks: the patch's admins cannot give another until this
+      // person allows it, here, where they removed it.
+      m.title_declined = true;
       dirty = true;
     } catch (e) {
       showToast(e.message || 'Could not remove the title', 'error');
+    }
+  }
+
+  async function allowTitle() {
+    try {
+      await api(`users/me/memberships/${m.node_id}`, { method: 'PATCH', body: { allow_title: true } });
+      m.title_declined = false;
+      dirty = true;
+    } catch (e) {
+      showToast(e.message || 'Could not allow a title', 'error');
     }
   }
 
@@ -365,6 +378,14 @@
             <p class="lt-muted you-note">Given by this patch's admins. It is a label and carries no powers.</p>
           </div>
           <ConfirmAction label="Remove" confirmLabel="Remove title" variant="default" onConfirm={removeTitle} />
+        </div>
+      {:else if m.title_declined}
+        <div class="you-row you-split">
+          <div>
+            <p class="you-heading">No title</p>
+            <p class="lt-muted you-note">You removed the title this patch's admins gave you, so they can't give you another.</p>
+          </div>
+          <button class="lt-btn lt-btn-sm" type="button" onclick={allowTitle}>Allow a title</button>
         </div>
       {/if}
     {/if}

@@ -70,7 +70,7 @@ describe('each control writes when it is changed', () => {
 
   it('never sets a title: the holder may only hand one back', () => {
     expect(sheet).toContain("body: { title: '' }");
-    expect(sheet.match(/title:/g)).toHaveLength(1);
+    expect(sheet.match(/\btitle:/g)).toHaveLength(1);
   });
 
   it('states the patch\'s own member-list setting beside the listing switch', () => {
