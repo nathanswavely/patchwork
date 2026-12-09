@@ -277,6 +277,7 @@ func ListReports(db *database.DB) http.HandlerFunc {
 				db.QueryRow("SELECT title FROM notices WHERE id = ?", rpt.EntityID).Scan(&rpt.TargetName)
 			case "reply":
 				db.QueryRow("SELECT body FROM notice_replies WHERE id = ?", rpt.EntityID).Scan(&rpt.TargetName)
+				rpt.TargetName = quoteWithMentions(db, replyMentions(rpt.EntityID), rpt.TargetName)
 				rpt.TargetName = excerpt(rpt.TargetName, 120)
 			case "comment":
 				if c, ok := loadReportedComment(db, rpt.EntityID); ok {
@@ -533,7 +534,7 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 			case "remove_content":
 				switch rpt.EntityType {
 				case "comment":
-					if removeReportedComment(db, r, user.ID, rpt.EntityID, reportID) {
+					if removeReportedComment(db, r, user, rpt.EntityID, reportID) {
 						// Handed back, as the patch's queue does, so the report
 						// is still there to answer.
 						if _, err := db.Exec(`UPDATE content_reports SET status = 'pending', reviewed_by = NULL WHERE id = ?`, reportID); err != nil {

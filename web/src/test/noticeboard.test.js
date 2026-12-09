@@ -56,9 +56,11 @@ describe('The board: born quiet, composer says so', () => {
 describe('The notice: flat replies, the kit and nothing more', () => {
   const src = source('pages/NoticeDetail.svelte');
 
-  it('has no reply-to-a-reply and no reactions', () => {
+  // Reactions: docs/adr/2026-12-08-a-notice-and-a-reply-take-reactions.md.
+  it('has no reply-to-a-reply, and reactions on the notice and each reply', () => {
     expect(src).not.toMatch(/parent_id/);
-    expect(src).not.toMatch(/\/reactions|reaction-bar|allowedEmoji/);
+    expect(src).toContain('<ReactionBar path={`notices/${notice.id}`}');
+    expect(src).toContain('<ReactionBar path={`replies/${reply.id}`}');
     expect(src).not.toMatch(/@mention|@patch/);
   });
 

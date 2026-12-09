@@ -164,7 +164,7 @@ func DecideProposal(db *database.DB) http.HandlerFunc {
 			TargetID: p.AuthorID,
 			EntityID: proposalID,
 			Title:    "Proposal declined: " + title,
-			Body:     user.DisplayName + " declined this proposal.",
+			Body:     personNameIn(db, user, p.NodeID) + " declined this proposal.",
 			Link:     weblink.Proposal(nodeSlug, proposalID),
 		})
 

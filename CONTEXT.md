@@ -115,6 +115,15 @@ patch's visibility"; "private event" and "unlisted event" name nothing
 now, and a comment using either is about the node column or is stale.
 _Avoid_: private event, unlisted event, hidden event, secret event
 
+**Going**:
+A person's private mark that they mean to be at an event (`event_going`,
+docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md). It puts the
+event on that person's own My Quilt events and personal feed, and the
+event's hosts read how many people are going, exactly. No surface lists
+who is going, to anyone. Not an RSVP: an RSVP answers an invitation, and
+there are none (docs/adr/093).
+_Avoid_: RSVP, attendee, attendance, interested, guest list
+
 **Event page** (the field):
 The event's own page out on the web, where its publisher put it — the
 ticket page, the venue's listing, the RSVP form (`events.event_url`,
@@ -1425,6 +1434,10 @@ _Avoid_: board (a governing body), bulletin (the monthly broadcast),
 feed (the calendar feeds, and the thing the front door promises not to
 be), forum, wall, timeline, channel
 
+**Pinned notice**:
+A notice a patch admin keeps at the top of the noticeboard, at most three to a
+patch. Pinning tells nobody. Not a map pin, and never a word for an event.
+
 **Notice**:
 Something put up on the noticeboard by an admin or member — a title and a
 markdown body with, at most, one image reference (docs/adr/007), read by
@@ -1442,8 +1455,8 @@ notice that told members is still a notice, not a second kind), pin
 (retired, docs/adr/027), message, update, status
 
 **Reply**:
-A member's response under a notice, in a flat list — no reply to a reply,
-no reactions. Made by anyone who can read the room. Reaches the bell only
+A member's response under a notice, in a flat list — no reply to a reply.
+A notice and a reply both take reactions, which tell nobody. Made by anyone who can read the room. Reaches the bell only
 for the notice's participants: its author and the people who already
 replied; nobody is told about a conversation they have not joined, and
 there is no way to summon someone into one (no @mentions, no @patch —

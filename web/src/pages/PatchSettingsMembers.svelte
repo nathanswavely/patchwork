@@ -371,6 +371,50 @@
     }
   }
 
+  // Clearing the name a member goes by here, as moderation: an admin resets
+  // a name and never gives one
+  // (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+  async function resetPatchName(member) {
+    try {
+      await api(`nodes/${slug}/members/${member.user_id}`, {
+        method: 'PATCH',
+        body: { patch_name: '' },
+      });
+      showToast("Name reset. They've been told.", 'success');
+      await loadMembers();
+    } catch (e) {
+      showToast(e.message || 'Failed to reset the name', 'error');
+    }
+  }
+
+  // A title: a display-only label an admin gives a member (GitHub issue
+  // 551). It grants nothing, and the form says so where it is given.
+  let titlingId = $state('');
+  let titleDraft = $state('');
+  let titleBusy = $state(false);
+
+  function openTitle(member) {
+    titlingId = member.user_id;
+    titleDraft = member.title || '';
+  }
+
+  async function saveTitle(member, value) {
+    titleBusy = true;
+    try {
+      await api(`nodes/${slug}/members/${member.user_id}`, {
+        method: 'PATCH',
+        body: { title: value },
+      });
+      titlingId = '';
+      showToast(value.trim() ? 'Title saved' : 'Title removed', 'success');
+      await loadMembers();
+    } catch (e) {
+      showToast(e.message || 'Failed to save the title', 'error');
+    } finally {
+      titleBusy = false;
+    }
+  }
+
   function setRoleEdit(userId, newRole) {
     roleEdits = { ...roleEdits, [userId]: newRole };
   }
@@ -566,9 +610,29 @@
             <div class="lt-item member-row-main">
               <div class="lt-item-main member-info">
                 <span class="member-name">{member.display_name || member.username}</span>
+                {#if member.patch_name}
+                  <span class="lt-muted member-handle" title="The name this member chose for this patch. Their account is @{member.username}.">@{member.username}</span>
+                {/if}
                 <span class="lt-pill">{member.role}</span>
+                {#if member.title}
+                  <span class="lt-pill member-title">{member.title}</span>
+                {/if}
               </div>
               <div class="lt-item-actions member-actions">
+                <!-- A member who removed their title has refused the next
+                     one too, and only they can allow it again, so there is
+                     no control to offer here. -->
+                {#if member.title_declined}
+                  <span class="lt-muted title-declined" title="This member removed their title. Only they can allow another, under My Patches.">Removed their title</span>
+                {:else}
+                  <button
+                    class="lt-btn lt-btn-sm"
+                    aria-expanded={titlingId === member.user_id}
+                    onclick={() => (titlingId === member.user_id ? (titlingId = '') : openTitle(member))}
+                  >
+                    {member.title ? 'Change title' : 'Give a title'}
+                  </button>
+                {/if}
                 <select
                   data-density="compact" class="lt-field role-select"
                   value={roleEdits[member.user_id] ?? member.role}
@@ -591,6 +655,14 @@
                     Save
                   </button>
                 {/if}
+                {#if member.patch_name && member.user_id !== myId}
+                  <ConfirmAction
+                    label="Reset name"
+                    confirmLabel="Reset name"
+                    variant="default"
+                    onConfirm={() => resetPatchName(member)}
+                  />
+                {/if}
                 {#if member.user_id !== myId}
                   {#if removalByVote}
                     <button class="lt-btn lt-btn-danger lt-btn-sm" onclick={() => proposeRemoval(member.user_id)}>
@@ -612,6 +684,30 @@
             </div>
             {#if banningId === member.user_id}
               {@render banForm(member)}
+            {/if}
+            {#if titlingId === member.user_id}
+              <form class="title-form" onsubmit={(e) => { e.preventDefault(); saveTitle(member, titleDraft); }}>
+                <label class="lt-label" for="title-{member.user_id}">Title</label>
+                <input
+                  data-density="compact" class="lt-field title-input"
+                  id="title-{member.user_id}"
+                  type="text"
+                  maxlength="40"
+                  placeholder="Treasurer"
+                  bind:value={titleDraft}
+                  disabled={titleBusy}
+                />
+                <button class="lt-btn lt-btn-primary lt-btn-sm" type="submit" disabled={titleBusy}>Save</button>
+                {#if member.title}
+                  <button class="lt-btn lt-btn-sm" type="button" disabled={titleBusy} onclick={() => saveTitle(member, '')}>Remove</button>
+                {/if}
+                <button class="lt-btn lt-btn-sm" type="button" disabled={titleBusy} onclick={() => (titlingId = '')}>Cancel</button>
+                <p class="setting-desc lt-muted title-note">
+                  A label like Treasurer or Booking, shown beside their name here and on
+                  their profile. It gives no powers. They're told and can remove it.
+                  After that, only they can allow another.
+                </p>
+              </form>
             {/if}
           </li>
         {/each}
@@ -926,5 +1022,30 @@
     font-size: 0.7rem;
     color: var(--color-text-muted);
     margin-left: 0.25rem;
+  }
+
+  .member-handle {
+    font-size: 0.8rem;
+  }
+
+  .member-title {
+    font-style: italic;
+  }
+  .title-declined {
+    font-size: 0.85rem;
+  }
+  .title-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0 0.75rem;
+  }
+  .title-input {
+    max-width: 16rem;
+  }
+  .title-note {
+    flex-basis: 100%;
+    margin: 0;
   }
 </style>
