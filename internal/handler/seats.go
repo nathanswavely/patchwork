@@ -74,6 +74,9 @@ type seatView struct {
 	HolderID    string `json:"holder_id,omitempty"`
 	Username    string `json:"username,omitempty"`
 	DisplayName string `json:"display_name,omitempty"`
+	// PatchName is the name the holder set for this patch, absent when they
+	// set none or the holder is withheld (ownPatchNameExpr).
+	PatchName string `json:"patch_name,omitempty"`
 	TermEndsAt  string `json:"term_ends_at,omitempty"`
 	// Vacant is stated rather than left to the client to infer from an absent
 	// holder, because it is the fact the rest of the row turns on.
@@ -139,6 +142,7 @@ func withholdSeatHolders(db *database.DB, seats []seatView, nodeID string, insid
 		}
 		seats[i].HolderID = ""
 		seats[i].Username = ""
+		seats[i].PatchName = ""
 		seats[i].DisplayName = HiddenMemberName
 		seats[i].HolderWithheld = true
 	}
@@ -157,7 +161,8 @@ func seatsOf(db *database.DB, nodeID string, gc model.GovernanceConfig) []seatVi
 	rows, err := db.Query(`
 		SELECT s.id, COALESCE(s.holder_id,''), COALESCE(`+usernameExpr("u")+`,''),
 		       COALESCE(`+patchNameExpr("u", "s.node_id")+`,''), COALESCE(s.term_ends_at,''),
-		       COALESCE(s.contested_in,''), COALESCE(s.title_label,'')
+		       COALESCE(s.contested_in,''), COALESCE(s.title_label,''),
+		       COALESCE(`+ownPatchNameExpr("u", "s.node_id")+`,'')
 		FROM seats s LEFT JOIN users u ON u.id = s.holder_id
 		WHERE s.node_id = ? ORDER BY s.created_at ASC`, nodeID)
 	if err != nil {
@@ -167,7 +172,7 @@ func seatsOf(db *database.DB, nodeID string, gc model.GovernanceConfig) []seatVi
 	for rows.Next() {
 		var s seatView
 		var in string
-		if rows.Scan(&s.ID, &s.HolderID, &s.Username, &s.DisplayName, &s.TermEndsAt, &in, &s.Title) != nil {
+		if rows.Scan(&s.ID, &s.HolderID, &s.Username, &s.DisplayName, &s.TermEndsAt, &in, &s.Title, &s.PatchName) != nil {
 			continue
 		}
 		out = append(out, s)

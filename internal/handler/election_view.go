@@ -125,6 +125,9 @@ type candidateView struct {
 	UserID      string `json:"user_id"`
 	Username    string `json:"username"`
 	DisplayName string `json:"display_name"`
+	// PatchName is the name the candidate set for this patch, blank when
+	// they stand under their account's (ownPatchNameExpr).
+	PatchName string `json:"patch_name"`
 	Approvals   int    `json:"approvals"`
 	// ApprovedByMe is this viewer's own ballot, so the page can render the set
 	// they currently hold rather than an empty form they have to rebuild.
@@ -149,7 +152,7 @@ type candidateView struct {
 func electionCandidates(db *database.DB, proposalID, viewerID string) []candidateView {
 	out := []candidateView{}
 	rows, err := db.Query(`
-		SELECT c.id, c.user_id, `+usernameExpr("u")+`, `+patchNameExpr("u", "p.node_id")+`,
+		SELECT c.id, c.user_id, `+usernameExpr("u")+`, `+patchNameExpr("u", "p.node_id")+`, `+ownPatchNameExpr("u", "p.node_id")+`,
 		       (SELECT COUNT(*) FROM election_ballots b
 		          JOIN memberships m ON m.user_id = b.voter_id AND m.node_id = p.node_id
 		          WHERE b.candidate_id = c.id AND `+countedBallot+`) AS approvals,
@@ -169,7 +172,7 @@ func electionCandidates(db *database.DB, proposalID, viewerID string) []candidat
 		var c candidateView
 		var mine int
 		var seated int
-		if rows.Scan(&c.ID, &c.UserID, &c.Username, &c.DisplayName, &c.Approvals, &mine, &seated, &c.Statement) != nil {
+		if rows.Scan(&c.ID, &c.UserID, &c.Username, &c.DisplayName, &c.PatchName, &c.Approvals, &mine, &seated, &c.Statement) != nil {
 			continue
 		}
 		c.ApprovedByMe = mine > 0

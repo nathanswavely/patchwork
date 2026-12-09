@@ -55,6 +55,9 @@ type noticeItem struct {
 	model.Notice
 	AuthorUsername    string `json:"author_username"`
 	AuthorDisplayName string `json:"author_display_name"`
+	// AuthorPatchName: the name the author set for this patch, blank when
+	// they go by their account's (ownPatchNameExpr).
+	AuthorPatchName string `json:"author_patch_name"`
 	ReplyCount        int    `json:"reply_count"`
 	// HiddenByBlock is true when the signed-in viewer has blocked the author:
 	// the text is withheld and the row keeps its place
@@ -64,7 +67,7 @@ type noticeItem struct {
 
 var noticeSelect = `SELECT n.id, n.node_id, n.author_id, n.title, n.body, n.image_url, n.image_alt,
 	n.replies_open, n.members_told, n.ai_use, n.created_at, n.updated_at,
-	` + usernameExpr("u") + `, ` + patchNameExpr("u", "n.node_id") + `,
+	` + usernameExpr("u") + `, ` + patchNameExpr("u", "n.node_id") + `, ` + ownPatchNameExpr("u", "n.node_id") + `,
 	(SELECT COUNT(*) FROM notice_replies r WHERE r.notice_id = n.id)
 	FROM notices n JOIN users u ON u.id = n.author_id`
 
@@ -72,7 +75,7 @@ func scanNotice(row interface{ Scan(...interface{}) error }) (noticeItem, error)
 	var n noticeItem
 	err := row.Scan(&n.ID, &n.NodeID, &n.AuthorID, &n.Title, &n.Body, &n.ImageURL, &n.ImageAlt,
 		&n.RepliesOpen, &n.MembersTold, &n.AIUse, &n.CreatedAt, &n.UpdatedAt,
-		&n.AuthorUsername, &n.AuthorDisplayName, &n.ReplyCount)
+		&n.AuthorUsername, &n.AuthorDisplayName, &n.AuthorPatchName, &n.ReplyCount)
 	return n, err
 }
 
@@ -391,16 +394,18 @@ type replyItem struct {
 	model.NoticeReply
 	AuthorUsername    string `json:"author_username"`
 	AuthorDisplayName string `json:"author_display_name"`
+	// AuthorPatchName: see noticeItem.
+	AuthorPatchName string `json:"author_patch_name"`
 	// HiddenByBlock: see noticeItem.
 	HiddenByBlock bool `json:"hidden_by_block,omitempty"`
 }
 
-var replySelect = `SELECT r.id, r.notice_id, r.author_id, r.body, r.created_at, r.updated_at, ` + usernameExpr("u") + `, ` + patchNameExpr("u", "(SELECT nn.node_id FROM notices nn WHERE nn.id = r.notice_id)") + `
+var replySelect = `SELECT r.id, r.notice_id, r.author_id, r.body, r.created_at, r.updated_at, ` + usernameExpr("u") + `, ` + patchNameExpr("u", "(SELECT nn.node_id FROM notices nn WHERE nn.id = r.notice_id)") + `, ` + ownPatchNameExpr("u", "(SELECT nn.node_id FROM notices nn WHERE nn.id = r.notice_id)") + `
 	FROM notice_replies r JOIN users u ON u.id = r.author_id`
 
 func scanReply(row interface{ Scan(...interface{}) error }) (replyItem, error) {
 	var x replyItem
-	err := row.Scan(&x.ID, &x.NoticeID, &x.AuthorID, &x.Body, &x.CreatedAt, &x.UpdatedAt, &x.AuthorUsername, &x.AuthorDisplayName)
+	err := row.Scan(&x.ID, &x.NoticeID, &x.AuthorID, &x.Body, &x.CreatedAt, &x.UpdatedAt, &x.AuthorUsername, &x.AuthorDisplayName, &x.AuthorPatchName)
 	return x, err
 }
 

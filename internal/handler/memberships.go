@@ -749,7 +749,7 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 		// a client can tell the two apart without a second read
 		// (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
 		cols := "m.id, m.user_id, m.node_id, m.role, m.status, m.joined_at, u.username, " +
-			patchNameExpr("u", "m.node_id") + ", u.avatar_url, COALESCE(m.patch_name,''), COALESCE(m.title_label,'')"
+			patchNameExpr("u", "m.node_id") + ", u.avatar_url, COALESCE(m.patch_name,''), COALESCE(m.title_label,''), m.declines_title"
 		if includeMessage {
 			cols += ", m.join_message"
 		}
@@ -830,6 +830,11 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			// ("Treasurer"). Display only: it grants nothing and nothing
 			// reads it to decide anything (titles.go).
 			Title string `json:"title"`
+			// TitleDeclined says the member removed a title and has not
+			// allowed another, so giving one would be refused. Sent to the
+			// patch's own admins only: it is why their control is off, and
+			// nobody else's to know.
+			TitleDeclined bool `json:"title_declined,omitempty"`
 			// JoinMessage is the join sheet's intro note. Present only on the
 			// admin-only pending listing (docs/adr/040).
 			JoinMessage string `json:"join_message,omitempty"`
@@ -843,10 +848,11 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			// Attached after the page loads, in one batched query.
 			Contact []model.ContactItem `json:"contact,omitempty"`
 		}
+		viewerRunsPatch := user != nil && userHasNodeRole(db, user.ID, nodeID, "admin")
 		var members []memberResponse
 		for rows.Next() {
 			var m memberResponse
-			dest := []interface{}{&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.JoinedAt, &m.Username, &m.DisplayName, &m.AvatarURL, &m.PatchName, &m.Title}
+			dest := []interface{}{&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.JoinedAt, &m.Username, &m.DisplayName, &m.AvatarURL, &m.PatchName, &m.Title, &m.TitleDeclined}
 			var jm sql.NullString
 			if includeMessage {
 				dest = append(dest, &jm)
@@ -862,6 +868,9 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			}
 			if listingBans {
 				m.InterimProposalID = openInterimBan(db, nodeID, m.UserID)
+			}
+			if !viewerRunsPatch {
+				m.TitleDeclined = false
 			}
 			members = append(members, m)
 		}
@@ -982,7 +991,7 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 		// patch can read (docs/adr/083). It answers the question this page
 		// exists for — what does each patch know about me — without a request
 		// per row.
-		query := `SELECT m.id, m.user_id, m.node_id, m.role, m.status, m.visible, m.share_contact, m.joined_at, COALESCE(m.patch_name,''), COALESCE(m.title_label,''),
+		query := `SELECT m.id, m.user_id, m.node_id, m.role, m.status, m.visible, m.share_contact, m.joined_at, COALESCE(m.patch_name,''), COALESCE(m.title_label,''), m.declines_title,
 			` + openRequest("m") + `, m.requested_at,
 			n.name, n.slug, n.description, n.visibility, n.membership_policy, n.status,
 			(SELECT COUNT(*) FROM contact_item_shares s
@@ -1089,6 +1098,9 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 			// Title is the label this patch's admins gave the caller, which
 			// the caller may remove (titles.go).
 			Title string `json:"title"`
+			// TitleDeclined: the caller removed a title here and has not
+			// allowed another (allow_title on their membership turns it off).
+			TitleDeclined    bool   `json:"title_declined"`
 			NodeName         string `json:"node_name"`
 			NodeSlug         string `json:"node_slug"`
 			NodeDescription  string `json:"node_description"`
@@ -1107,7 +1119,7 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 		for rows.Next() {
 			var m membershipResponse
 			var requestedAt sql.NullString
-			if err := rows.Scan(&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.Visible, &m.ShareContact, &m.JoinedAt, &m.PatchName, &m.Title,
+			if err := rows.Scan(&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.Visible, &m.ShareContact, &m.JoinedAt, &m.PatchName, &m.Title, &m.TitleDeclined,
 				&m.Requested, &requestedAt, &m.NodeName, &m.NodeSlug, &m.NodeDescription, &m.NodeVisibility, &m.MembershipPolicy,
 				&m.NodeStatus, &m.ContactItemsShared); err != nil {
 				continue

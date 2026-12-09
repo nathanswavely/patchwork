@@ -25,7 +25,11 @@ import (
 // TestNoHandlerBranchesOnATitle fails the build when that stops being true.
 //
 // Who writes it: a patch's own admins set one; the holder of a membership
-// may clear theirs and may not set it. A seat's title belongs to the seat
+// may clear theirs and may not set it. The holder's removal sticks:
+// memberships.declines_title is set with it, and while it stands the admins'
+// write is refused. Only the holder turns it off (allow_title on their own
+// membership). That column is the holder's wish and is read as one; the
+// title itself is still never read to decide anything. A seat's title belongs to the seat
 // and outlives its holder; a membership's belongs to that membership and
 // ends with it (a trigger in the migration clears it).
 //
@@ -81,6 +85,17 @@ func setMemberTitle(db *database.DB, w http.ResponseWriter, r *http.Request, use
 	// an invitation are not rows the member list shows.
 	if label != "" && (memStatus != "active" || (memRole != "member" && memRole != "admin")) {
 		http.Error(w, `{"error":"only a member of the patch can be given a title"}`, http.StatusConflict)
+		return
+	}
+	// The holder removed one and has not allowed another. Clearing is never
+	// refused: there is nothing it could put back.
+	var declined bool
+	if err := db.QueryRow("SELECT declines_title FROM memberships WHERE id = ?", memID).Scan(&declined); err != nil {
+		http.Error(w, `{"error":"failed to save the title"}`, http.StatusInternalServerError)
+		return
+	}
+	if label != "" && declined {
+		http.Error(w, `{"error":"this member removed their title, and only they can allow another"}`, http.StatusConflict)
 		return
 	}
 	if _, err := db.Exec("UPDATE memberships SET title_label = NULLIF(?, '') WHERE id = ?", label, memID); err != nil {

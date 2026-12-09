@@ -29,6 +29,10 @@ type commentItem struct {
 	// AuthorUsername is blank for a deleted account (usernameExpr), so a
 	// client has nowhere to link; it stays present on a hidden comment.
 	AuthorUsername string `json:"author_username"`
+	// AuthorPatchName is the name the author set for this patch, blank when
+	// they go by their account's. It says whether to show the handle beside
+	// the name (ownPatchNameExpr).
+	AuthorPatchName string `json:"author_patch_name"`
 	AuthorID   string         `json:"author_id"`
 	CreatedAt  string         `json:"created_at"`
 	UpdatedAt  string         `json:"updated_at"`
@@ -86,7 +90,7 @@ func ListComments(db *database.DB) http.HandlerFunc {
 
 		// Fetch all comments for this proposal.
 		rows, err := db.Query(
-			`SELECT c.id, c.body, `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+` as author_name, `+usernameExpr("u")+` as author_username, c.author_id, c.created_at, c.updated_at, c.parent_id
+			`SELECT c.id, c.body, `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+` as author_name, `+usernameExpr("u")+` as author_username, `+ownPatchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+`, c.author_id, c.created_at, c.updated_at, c.parent_id
 			 FROM proposal_comments c
 			 LEFT JOIN users u ON u.id = c.author_id
 			 WHERE c.proposal_id = ?
@@ -109,7 +113,7 @@ func ListComments(db *database.DB) http.HandlerFunc {
 		blocked := blockedSetFor(db, currentUserID)
 		for rows.Next() {
 			var c flatComment
-			if err := rows.Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.parentID); err != nil {
+			if err := rows.Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorPatchName, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.parentID); err != nil {
 				continue
 			}
 			// Each comment is judged on its own author, and before any reply
@@ -301,11 +305,15 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 
 		// Return the created comment.
 		var c commentItem
-		db.QueryRow(
-			`SELECT c.id, c.body, `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+`, `+usernameExpr("u")+`, c.author_id, c.created_at, c.updated_at, c.parent_id
+		err = db.QueryRow(
+			`SELECT c.id, c.body, `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+`, `+usernameExpr("u")+`, `+ownPatchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+`, c.author_id, c.created_at, c.updated_at, c.parent_id
 			 FROM proposal_comments c LEFT JOIN users u ON u.id = c.author_id
 			 WHERE c.id = ?`, id,
-		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID)
+		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorPatchName, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID)
+		if err != nil {
+			http.Error(w, `{"error":"failed to read the comment"}`, http.StatusInternalServerError)
+			return
+		}
 		c.Replies = []commentItem{}
 		c.Reactions = []reactionItem{}
 
@@ -357,11 +365,15 @@ func UpdateComment(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEvent(db, user.ID, "comment.update", "comment", commentID, "{}", clientIP(r))
 
 		var c commentItem
-		db.QueryRow(
-			`SELECT c.id, c.body, `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+`, `+usernameExpr("u")+`, c.author_id, c.created_at, c.updated_at, c.parent_id
+		err = db.QueryRow(
+			`SELECT c.id, c.body, `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+`, `+usernameExpr("u")+`, `+ownPatchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+`, c.author_id, c.created_at, c.updated_at, c.parent_id
 			 FROM proposal_comments c LEFT JOIN users u ON u.id = c.author_id
 			 WHERE c.id = ?`, commentID,
-		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID)
+		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorPatchName, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID)
+		if err != nil {
+			http.Error(w, `{"error":"failed to read the comment"}`, http.StatusInternalServerError)
+			return
+		}
 		c.Replies = []commentItem{}
 		c.Reactions = []reactionItem{}
 

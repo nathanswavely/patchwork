@@ -1,4 +1,5 @@
 <script>
+  import PersonName from '../components/PersonName.svelte';
   import { getContext } from 'svelte';
   import { api } from '../lib/api.js';
   import { navigate, getPath } from '../stores/router.svelte.js';
@@ -227,7 +228,7 @@
               {n.title}
             </a>
             <div class="notice-meta lt-muted">
-              <span>{n.author_display_name || n.author_username}</span>
+              <span><PersonName name={n.author_display_name} username={n.author_username} patchName={n.author_patch_name} /></span>
               <span>{formatRelative(n.created_at)}</span>
               {#if n.members_told}<span class="mark">members told</span>{/if}
               <MadeWithAI value={n.ai_use} />

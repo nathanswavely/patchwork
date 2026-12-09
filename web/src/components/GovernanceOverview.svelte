@@ -1,4 +1,5 @@
 <script>
+  import PersonName from './PersonName.svelte';
   import { CheckSquare, UsersThree } from 'phosphor-svelte';
   import { getContext } from 'svelte';
   import { api } from '../lib/api.js';
@@ -679,7 +680,7 @@
                       <span class="seat-title">{seat.title}</span>
                     {/if}
                     <span class="seat-who" class:vacant={seat.vacant}>
-                      {#if seat.vacant}Vacant{:else if seat.holder_withheld}Held{:else}{seat.display_name || seat.username}{/if}
+                      {#if seat.vacant}Vacant{:else if seat.holder_withheld}Held{:else}<PersonName name={seat.display_name} username={seat.username} patchName={seat.patch_name} />{/if}
                     </span>
                     <span class="seat-fate lt-muted">{seatLine(seat)}</span>
                     {#if seat.fill === 'contest_open' && seat.contest_id}

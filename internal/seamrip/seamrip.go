@@ -240,7 +240,7 @@ func Tables() []Table {
 			File: "memberships.json",
 			Name: "memberships",
 			Query: `SELECT id, user_id, node_id, role, status, visible, share_contact, joined_at, role_since,
-				invited_by, requested_at, invited_at, banned_until, patch_name, title_label
+				invited_by, requested_at, invited_at, banned_until, patch_name, title_label, declines_title
 				FROM memberships`,
 			// `visible` is the member's own switch (docs/adr/006), and it
 			// defaults to 1. Leaving it behind meant a fork re-exposed every
@@ -294,7 +294,12 @@ func Tables() []Table {
 				// A title the patch's admins gave this member (GitHub issue
 				// 551). A label and nothing more, and it travels with the
 				// membership it labels. NULL on older archives.
-				def("title_label", nil)),
+				def("title_label", nil),
+				// The holder's own refusal of another title, set when they
+				// removed one. It travels with the membership: left behind,
+				// a fork's admins could put back a label its holder took
+				// off. 0 on older archives.
+				def("declines_title", 0)),
 		},
 		{
 			// The contact card in the shape docs/adr/083 gives it: an ordered

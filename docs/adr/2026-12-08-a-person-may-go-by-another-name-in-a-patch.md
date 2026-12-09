@@ -210,7 +210,105 @@ left "server profile (avatar, bio, pronouns per server)" to this record.
   for the name itself.
 - A **title** ("Treasurer") is not part of this. It is the patch's word
   about a person, not the person's about themselves, and has its own
-  record (issue 551).
+  record (issue 551). One rule about it is recorded below, because it
+  was decided in the review of this one.
+
+## Decided on review
+
+A review of the first build left two questions open. Both were answered
+the same day and both are built.
+
+**13. The link and the handle are on every surface, not only the member
+lists.** Decision 1 says the name links to the profile and the username
+sits beside it. The first build did that on the two member lists and
+drew a bare name everywhere else, so the sentence beside the field was
+true in two places. Now every payload that names a participant in a
+patch carries three things: the name shown (`patchNameExpr`), the
+username (`usernameExpr`, blank for a deleted account) and the name the
+person set for this patch (`ownPatchNameExpr`, blank when they set
+none). One component, `PersonName`, draws them: the name is always a
+link to the profile, and the handle is shown beside it when the name is
+one of this patch's, as the member lists show it. A person going by
+their account's name gets the link and no handle, because the name
+already says who they are. One place draws the name as plain text with
+the handle and no link: the proposal list, where the whole card is
+already a link to the proposal and a link inside a link would go two
+places. The proposal's page carries the link.
+
+Where: the author of a proposal comment and its replies, a notice and
+its replies, a proposal (in the list and on its page) and each of its
+revisions; whoever a nomination or a removal is about; each voter; each
+candidate in an election; each seat's holder. Fields: `author_username`
+and `author_patch_name` beside `author_name` or `author_display_name`,
+`target_user_username` and `target_user_patch_name` beside
+`target_user_name`, and `patch_name` beside `display_name` on voters,
+candidates and seats.
+
+Two rules ride along. A ballot or a seat withheld from a reader outside
+the room (docs/adr/006) loses the patch name with the handle, because a
+name somebody chose for the room names them as surely as the handle
+does. And a hidden member who writes a proposal or a comment on a public
+record was already named there by their account; the link now makes the
+account one click away, which is what decision 1 always said.
+
+Where the name is still plain text: the governance Record and the
+activity list, which are sentences built on the server; attestations,
+which store the name they were recorded with (decision 10); the charter
+history, which shows the account name from git; and notifications and
+emails. The Record's entries link to the proposal, where the name is a
+link.
+
+**14. What the uniqueness check does not cover, now that the handle is
+beside every name.** Decision 8 checks a patch name when it is set. Three
+later ways to the same collision are deliberately not refused:
+
+- an account changes its display name to one a co-member already goes by
+  in a shared patch;
+- a person joins a patch where somebody already goes by their account's
+  name;
+- a patch is renamed to a name one of its members goes by.
+
+A refusal at any of these would let one member's choice in one patch
+block another person's account name, a newcomer's joining or the
+patch's own name, which is more power than a courtesy check should
+hand anybody. With the handle shown beside every patch name and the
+name always linking to the account, two people who read alike are told
+apart at a glance, and a patch's admins can clear a name that is being
+used to pass for someone (decision 8).
+
+**15. A holder's removal of their title sticks.** A title is given by a
+patch's admins and shown beside the holder's name, there and on their
+profile. The holder could remove it, and an admin could put it straight
+back. So removing is also refusing the next one:
+
+- `memberships.declines_title` (0 by default) is set when the holder
+  sends `title: ""` on `PATCH /api/v1/users/me/memberships/{nodeId}`.
+  It is set whether or not a title was there, because the handler never
+  reads the title to decide anything; it is only set on a row that can
+  hold a title at all (an active member or admin);
+- while it stands, an admin's `title` on
+  `PATCH /api/v1/nodes/{slug}/members/{userId}` is a 409 saying the
+  member removed their title and only they can allow another. Clearing
+  (`title: ""`) is never refused, since it can put nothing back;
+- the holder turns it off with `allow_title: true` on their own
+  membership, under My Patches where they removed the title. `false` is
+  a 400: the way to refuse a title is to remove it. It only allows; the
+  admins still have to give one;
+- it ends with the membership, by a trigger with the same exception for
+  an interim ban as the title's own (decision 3), so a person who leaves
+  and comes back starts with nothing refused;
+- the holder reads it as `title_declined` on `GET /api/v1/me/nodes` and
+  on the PATCH's answer. The patch's own admins read it on the members
+  list, where it replaces the control that would be refused. Nobody else
+  is sent it;
+- it travels in a seamrip with its row and is in the personal export. A
+  seat's title is the chair's and is not affected.
+
+The flag is the holder's wish and is read as one. The title itself is
+still never read to decide anything, and `TestNoHandlerBranchesOnATitle`
+still holds that. What this does not stop: an admin giving a title the
+holder never removed, which the holder is told about and can remove
+once, for good.
 
 ## Consequences
 
