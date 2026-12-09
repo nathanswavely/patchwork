@@ -113,7 +113,7 @@
         <h3>Patches you have quieted</h3>
         {#if quieted.length === 0}
           <p class="lt-muted quieted-note">
-            None. To hear less from one patch, open its menu and choose Notifications.
+            None. To hear less from one patch, open its menu and choose You in this patch.
           </p>
         {:else}
           <p class="lt-muted quieted-note">
