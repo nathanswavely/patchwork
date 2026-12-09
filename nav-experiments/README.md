@@ -54,3 +54,9 @@ Trade-offs:
 
 Re-run: start the app on http://127.0.0.1:8080 from a `-dev-sessions` seed,
 then `node nav-experiments/shoot.js`.
+
+## Also here
+
+`label-sheet-390.png` and `label-sheet-360.png`: the Label sheet the mobile
+quilt's info button opens, after its sentence was removed and the About link
+added. Screenshots only, for the report; remove with the rest.

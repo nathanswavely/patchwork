@@ -530,14 +530,25 @@
           About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running
         </p>
       {/if}
-      <p class="label-sheet-line muted-line">Run by real people and open source. Feel free to build your own if you don't like this one.</p>
-      <a
-        href="/label"
-        class="label-sheet-link"
-        onclick={(e) => { e.preventDefault(); labelSheetOpen = false; navigate('/label'); }}
-      >
-        Read the Label &rarr;
-      </a>
+      <!-- Two ways onward, About first: what this is, then who runs it.
+           "About" is the user menu's word for the same page, so the two
+           agree. -->
+      <div class="label-sheet-links">
+        <a
+          href="/about"
+          class="label-sheet-link"
+          onclick={(e) => { e.preventDefault(); labelSheetOpen = false; navigate('/about'); }}
+        >
+          About
+        </a>
+        <a
+          href="/label"
+          class="label-sheet-link"
+          onclick={(e) => { e.preventDefault(); labelSheetOpen = false; navigate('/label'); }}
+        >
+          Read the Label &rarr;
+        </a>
+      </div>
     </div>
   {/if}
 
@@ -1296,12 +1307,18 @@
       margin: 0 0 4px;
       font-size: 0.85rem;
     }
-    .muted-line {
-      opacity: 0.7;
+    /* Two links side by side, each a full thumb's height and at least
+       half the row apart, so neither is hit for the other at 360px. */
+    .label-sheet-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 24px;
+      margin-top: 4px;
     }
     .label-sheet-link {
-      display: inline-block;
-      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--lt-target);
       font-size: 0.85rem;
       font-weight: 600;
       color: var(--color-primary);

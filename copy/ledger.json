@@ -39818,28 +39818,6 @@
       ]
     },
     {
-      "id": "ee032aeb93a3",
-      "text": "Run by real people and open source. Feel free to build your own if you don't like this one.",
-      "words": 19,
-      "tier": "prose",
-      "status": "human",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/SocialShell.svelte",
-          "line": 533,
-          "kind": "markup",
-          "raw": "Run by real people and open source. Feel free to build your own if you don't like this one.",
-          "quote": null
-        }
-      ],
-      "previous_ai_text": "Run by real people. Yours to seamrip if it ever comes to that.",
-      "authorship": {
-        "kind": "written"
-      }
-    },
-    {
       "id": "d086520f1ff9",
       "text": "That passkey check did not go through.",
       "words": 7,
@@ -91727,6 +91705,28 @@
           "at": "id"
         }
       ]
+    },
+    {
+      "id": "ee032aeb93a3",
+      "text": "Run by real people and open source. Feel free to build your own if you don't like this one.",
+      "words": 19,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/SocialShell.svelte",
+          "line": 533,
+          "kind": "markup",
+          "raw": "Run by real people and open source. Feel free to build your own if you don't like this one.",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": "Run by real people. Yours to seamrip if it ever comes to that.",
+      "authorship": {
+        "kind": "written"
+      }
     }
   ],
   "baseline": [
