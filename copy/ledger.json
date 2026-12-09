@@ -17695,21 +17695,21 @@
       "occurrences": [
         {
           "file": "internal/handler/moderation_log.go",
-          "line": 218,
+          "line": 220,
           "kind": "go-error-body",
           "raw": "failed to read the moderation log",
           "quote": null
         },
         {
           "file": "internal/handler/moderation_log.go",
-          "line": 241,
+          "line": 243,
           "kind": "go-error-body",
           "raw": "failed to read the moderation log",
           "quote": null
         },
         {
           "file": "internal/handler/moderation_log.go",
-          "line": 267,
+          "line": 269,
           "kind": "go-error-body",
           "raw": "failed to read the moderation log",
           "quote": null
