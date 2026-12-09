@@ -194,7 +194,7 @@
      replies rather than making a fourth level nothing would show. -->
 {#snippet publicNote()}
   {#if publicThread}
-    <p class="public-note lt-muted">This proposal is public. Your name and anyone you mention can be seen by anyone.</p>
+    <p class="public-note lt-muted">This proposal is public. Anyone can see your name and who you mention.</p>
   {/if}
 {/snippet}
 

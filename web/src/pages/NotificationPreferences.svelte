@@ -113,11 +113,11 @@
         <h3>Patches you have quieted</h3>
         {#if quieted.length === 0}
           <p class="lt-muted quieted-note">
-            None. To hear less from one patch without leaving it, open that patch's menu and choose Notifications.
+            None. To hear less from one patch, open its menu and choose Notifications.
           </p>
         {:else}
           <p class="lt-muted quieted-note">
-            These patches reach you less than the settings below allow. A patch set back to Everything leaves this list the next time you open this page.
+            These patches are quieter than the settings below allow.
           </p>
           {#each quieted as item (item.node_id)}
             <div class="prefs-row quieted-row">
