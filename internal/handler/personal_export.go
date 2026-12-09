@@ -11,6 +11,7 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/config"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
+	"github.com/patchwork-toolkit/patchwork/internal/model"
 	"github.com/patchwork-toolkit/patchwork/internal/settings"
 )
 
@@ -44,9 +45,10 @@ import (
 // reviewer, and the reported material certainly is not theirs to carry.
 // Reports the person FILED are here — those they wrote.
 //
-// There is no RSVP table in this schema. Attendance is not recorded by
-// Patchwork; `events.event_url` points out at whatever form the organizer
-// uses (docs/adr/079), so there is nothing here to export.
+// Attendance is not recorded by Patchwork and there is still no RSVP
+// (docs/adr/093). The person's own marks that they are going are theirs and
+// are here as `events_going`
+// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
 //
 // ActivityPub plumbing (`ap_followers`, `ap_following`, `ap_outbox_queue`)
 // keys on actor URLs rather than user ids and holds delivery state rather
@@ -315,6 +317,23 @@ func personalExportSections() []personalExportSection {
 				FROM remote_follows WHERE user_id = ? ORDER BY quilt_url, created_at`,
 		},
 		{
+			// The events they said they are going to. Every mark is theirs,
+			// so every row is here; the title and time travel only while
+			// they can still read the event. That is the whole of what
+			// GetEvent asks, not the tier alone: published, on a patch that
+			// is neither archived nor removed, and visible to them. An
+			// export must not carry a title every read endpoint now 404s.
+			Key: "events_going", Args: 2,
+			Query: `SELECT g.event_id, g.created_at, r.title, r.starts_at
+				FROM event_going g LEFT JOIN (
+					SELECT e.id, e.title, e.starts_at FROM events e
+					JOIN nodes n ON n.id = e.node_id
+					WHERE e.removed_at IS NULL AND e.status = 'active'
+					  AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL
+					  AND ` + exportEventReadable() + `) r ON r.id = g.event_id
+				WHERE g.user_id = ? ORDER BY g.created_at, g.event_id`,
+		},
+		{
 			// The people they have blocked, and when
 			// (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md).
 			// Only the rows where they are the blocker: who has blocked THEM
@@ -543,4 +562,11 @@ func exportFilenameSafe(username string) string {
 		return "export"
 	}
 	return safe
+}
+
+// exportEventReadable is eventVisibleSQL for the export's own sections,
+// where every placeholder binds the caller's id: the fragment carries one.
+func exportEventReadable() string {
+	cond, _ := eventVisibleSQL("e", &model.User{})
+	return cond
 }

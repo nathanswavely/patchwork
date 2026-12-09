@@ -805,6 +805,7 @@ internal/handler/empty_council_test.go:	db.Exec(`UPDATE nodes SET governance_con
 internal/handler/empty_council_test.go:	db.Exec(`UPDATE nodes SET governance_config = ? WHERE id = ?`,
 internal/handler/empty_council_test.go:	db.QueryRow(`SELECT role FROM memberships WHERE user_id = ? AND node_id = ?`, member.ID, nodeID).Scan(&role)
 internal/handler/empty_council_test.go:	userID, nodeID).Scan(&since)
+internal/handler/event_going.go:	defer rows.Close()
 internal/handler/event_links.go:	).Scan(&l.ID, &l.EventID, &l.NodeID, &l.Status, &l.InitiatedBy, &l.RequestedBy, &l.CreatedAt, &l.NodeName, &l.NodeSlug)
 internal/handler/event_links.go:	ap.BroadcastToFollowers(db, "node", linkedNodeID, activity)
 internal/handler/event_links.go:	db.Exec(`DELETE FROM event_mentions WHERE id = ?`, mentionID)

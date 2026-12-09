@@ -311,19 +311,46 @@ func validAbsorbTarget(db *database.DB, absorbID, linkedNodeID, eventID string) 
 // absorbDuplicate deletes the linked side's duplicate event, skip-listing
 // its feed item first if it was imported, so the next sync doesn't
 // resurrect it (docs/adr/031, docs/adr/032).
-func absorbDuplicate(db *database.DB, absorbID string) {
+//
+// The night itself survives as eventID, so anybody who said they were going
+// to the duplicate is carried over to it before the row goes: without that
+// the delete's cascade would take their marks for an event that is still
+// on (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md). One
+// transaction, so a failure leaves the duplicate and its marks where they
+// were rather than a deleted event and nobody going.
+func absorbDuplicate(db *database.DB, absorbID, eventID string) {
+	tx, err := db.Begin()
+	if err != nil {
+		log.Printf("event links: absorb %s: %v", absorbID, err)
+		return
+	}
+	defer func() { _ = tx.Rollback() }()
+
 	var sourceID, sourceUID *string
 	var sourceOccurrence string
-	if err := db.QueryRow(
+	if err := tx.QueryRow(
 		`SELECT source_id, source_uid, source_occurrence FROM events WHERE id = ?`, absorbID,
 	).Scan(&sourceID, &sourceUID, &sourceOccurrence); err != nil {
 		return
 	}
 	if sourceID != nil && sourceUID != nil {
-		db.Exec(`INSERT OR IGNORE INTO event_source_skips (source_id, uid, occurrence) VALUES (?, ?, ?)`,
-			*sourceID, *sourceUID, sourceOccurrence)
+		if _, err := tx.Exec(`INSERT OR IGNORE INTO event_source_skips (source_id, uid, occurrence) VALUES (?, ?, ?)`,
+			*sourceID, *sourceUID, sourceOccurrence); err != nil {
+			log.Printf("event links: absorb %s: %v", absorbID, err)
+			return
+		}
 	}
-	db.Exec(`DELETE FROM events WHERE id = ?`, absorbID)
+	if err := carryGoingMarks(tx, absorbID, eventID); err != nil {
+		log.Printf("event links: absorb %s: %v", absorbID, err)
+		return
+	}
+	if _, err := tx.Exec(`DELETE FROM events WHERE id = ?`, absorbID); err != nil {
+		log.Printf("event links: absorb %s: %v", absorbID, err)
+		return
+	}
+	if err := tx.Commit(); err != nil {
+		log.Printf("event links: absorb %s: %v", absorbID, err)
+	}
 }
 
 // finalizeConfirmedLink runs everything a link confirmation owes: the
@@ -332,7 +359,7 @@ func absorbDuplicate(db *database.DB, absorbID string) {
 // the object stays attributed to the owner).
 func finalizeConfirmedLink(db *database.DB, actorID, eventID, eventTitle, ownerNodeID, ownerSlug, linkedNodeID string, absorb *string) {
 	if absorb != nil {
-		absorbDuplicate(db, *absorb)
+		absorbDuplicate(db, *absorb, eventID)
 	}
 
 	var linkedSlug, linkedName string
