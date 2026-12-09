@@ -473,6 +473,14 @@ func memberViews() map[string]MemberView {
 			Rule:  "never, with the noticeboard.",
 			Never: true,
 		},
+		"notice_reactions": {
+			Rule:  "never, with the noticeboard.",
+			Never: true,
+		},
+		"notice_reply_reactions": {
+			Rule:  "never, with the noticeboard.",
+			Never: true,
+		},
 		"proposal_revisions": {
 			Rule:  "the revision history of a proposal that travelled; mirrored charter text follows the charter's visibility.",
 			Where: "proposal_id IN (" + sqlVisibleProposals + ")",
@@ -497,6 +505,14 @@ func memberViews() map[string]MemberView {
 		},
 		"notification_preferences": {
 			Rule:  "never: a person's own settings travel in their own export (docs/adr/012, affordance 1), not in somebody else's fork.",
+			Never: true,
+		},
+		"mentions": {
+			Rule: "mentions in comments under a proposal that travelled, in a patch the viewer is inside; never one on the noticeboard, which does not travel. Outside the room a mention can name a member the viewer could not list, so those stay and the text reads \"@Someone\" (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).",
+			Where: "comment_id IN (SELECT mc.id FROM proposal_comments mc JOIN proposals mp ON mp.id = mc.proposal_id WHERE mp.node_id IN (" + sqlInsiderNodes + ") AND mp.id IN (" + sqlVisibleProposals + "))",
+		},
+		"patch_notification_levels": {
+			Rule:  "never: which patches a person has quieted is their own setting, and travels in their own export, not in somebody else's fork (issue #557).",
 			Never: true,
 		},
 		"patch_notification_config": {

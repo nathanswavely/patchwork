@@ -103,7 +103,8 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 
 		query := `SELECT p.id, p.node_id, p.author_id, p.title, p.body, p.status, COALESCE(p.state,''), p.proposal_type, p.duration_hours, p.voting_ends_at, p.created_at, p.updated_at,
 			COALESCE(p.target_doc,''), COALESCE(p.proposed_branch,''), COALESCE(p.proposed_body,''), COALESCE(p.proposed_title,''), COALESCE(p.git_sha,''), p.ai_use,
-			` + displayNameExpr("u") + ` as author_name,
+			` + patchNameExpr("u", "p.node_id") + ` as author_name,
+			` + usernameExpr("u") + `, ` + ownPatchNameExpr("u", "p.node_id") + `,
 			(SELECT COUNT(*) FROM votes v JOIN memberships m ON m.user_id = v.user_id AND m.node_id = p.node_id
 				WHERE v.proposal_id = p.id AND v.value = 'approve' AND ` + countedBallot + `) as approve_count,
 			(SELECT COUNT(*) FROM votes v JOIN memberships m ON m.user_id = v.user_id AND m.node_id = p.node_id
@@ -187,6 +188,10 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 		type proposalItem struct {
 			model.Proposal
 			AuthorName   string `json:"author_name"`
+			// The handle (blank for a deleted account) and the name the
+			// author set for this patch (blank when they set none).
+			AuthorUsername  string `json:"author_username"`
+			AuthorPatchName string `json:"author_patch_name"`
 			ApproveCount int    `json:"approve_count"`
 			RejectCount  int    `json:"reject_count"`
 			AbstainCount int    `json:"abstain_count"`
@@ -214,7 +219,7 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 		for rows.Next() {
 			var p proposalItem
 			var decidedAt, nominationsCloseAt string
-			if err := rows.Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.State, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.TargetDoc, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.GitSHA, &p.AIUse, &p.AuthorName, &p.ApproveCount, &p.RejectCount, &p.AbstainCount, &decidedAt, &p.SeatsContested, &nominationsCloseAt, &p.Removal); err != nil {
+			if err := rows.Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.State, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.TargetDoc, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.GitSHA, &p.AIUse, &p.AuthorName, &p.AuthorUsername, &p.AuthorPatchName, &p.ApproveCount, &p.RejectCount, &p.AbstainCount, &decidedAt, &p.SeatsContested, &nominationsCloseAt, &p.Removal); err != nil {
 				continue
 			}
 			p.ElectionPhase = electionPhase(p.SeatsContested, nominationsCloseAt, p.Status)
@@ -1363,17 +1368,20 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 
 		var p model.Proposal
 		var authorName, appliedAt, targetUserName, nominationsCloseAt string
+		var authorUsername, authorPatchName, targetUsername, targetPatchName string
 		var seatsContested int
 		err := db.QueryRow(
 			`SELECT p.id, p.node_id, p.author_id, p.title, p.body, p.status, COALESCE(p.state,''), COALESCE(p.applied_at,''), p.proposal_type, p.duration_hours, p.voting_ends_at, p.created_at, p.updated_at,
 			 COALESCE(p.target_doc,''), COALESCE(p.target_user_id,''), COALESCE(p.proposed_branch,''), COALESCE(p.proposed_body,''), COALESCE(p.proposed_title,''), COALESCE(p.git_sha,''),
 			 p.seats_contested, COALESCE(p.nominations_close_at,''), p.ai_use,
-			 `+displayNameExpr("u")+` as author_name,
-			 `+displayNameExpr("tu")+` as target_user_name
+			 `+patchNameExpr("u", "p.node_id")+` as author_name,
+			 `+patchNameExpr("tu", "p.node_id")+` as target_user_name,
+			 COALESCE(`+usernameExpr("u")+`,''), COALESCE(`+ownPatchNameExpr("u", "p.node_id")+`,''),
+			 COALESCE(`+usernameExpr("tu")+`,''), COALESCE(`+ownPatchNameExpr("tu", "p.node_id")+`,'')
 			 FROM proposals p LEFT JOIN users u ON u.id = p.author_id
 			 LEFT JOIN users tu ON tu.id = p.target_user_id
 			 WHERE p.id = ?`, proposalID,
-		).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.State, &appliedAt, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.TargetDoc, &p.TargetUserID, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.GitSHA, &seatsContested, &nominationsCloseAt, &p.AIUse, &authorName, &targetUserName)
+		).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.State, &appliedAt, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.TargetDoc, &p.TargetUserID, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.GitSHA, &seatsContested, &nominationsCloseAt, &p.AIUse, &authorName, &targetUserName, &authorUsername, &authorPatchName, &targetUsername, &targetPatchName)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
@@ -1460,12 +1468,13 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			UserID      string `json:"user_id"`
 			DisplayName string `json:"display_name"`
 			Username    string `json:"username"`
+			PatchName   string `json:"patch_name"`
 			Value       string `json:"value"`
 			Counted     bool   `json:"counted"`
 		}
 		var voters []voterInfo
 		rows, err := db.Query(
-			`SELECT v.user_id, `+displayNameExpr("u")+` as display_name, `+usernameExpr("u")+` as username, v.value,
+			`SELECT v.user_id, `+patchNameExpr("u", "p.node_id")+` as display_name, `+usernameExpr("u")+` as username, `+ownPatchNameExpr("u", "p.node_id")+`, v.value,
 			        CASE WHEN `+countedBallot+` THEN 1 ELSE 0 END as counted,
 			        COALESCE(m.visible, 1) as membership_visible
 			 FROM votes v
@@ -1480,7 +1489,7 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			for rows.Next() {
 				var vi voterInfo
 				var membershipVisible bool
-				if err := rows.Scan(&vi.UserID, &vi.DisplayName, &vi.Username, &vi.Value, &vi.Counted, &membershipVisible); err == nil {
+				if err := rows.Scan(&vi.UserID, &vi.DisplayName, &vi.Username, &vi.PatchName, &vi.Value, &vi.Counted, &membershipVisible); err == nil {
 					// COALESCE(...,1) above means a voter with no membership
 					// row reads as visible. That is deliberate: they left, and
 					// a departed voter has no membership to hide. ADR 006
@@ -1490,7 +1499,7 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 						// link one anonymous ballot to another across every
 						// proposal this patch has run, which is the member
 						// list again, assembled from the other end.
-						vi.UserID, vi.Username = "", ""
+						vi.UserID, vi.Username, vi.PatchName = "", "", ""
 						vi.DisplayName = HiddenMemberName
 					}
 					voters = append(voters, vi)
@@ -1569,7 +1578,7 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			(p.State == "voting" || p.State == "awaiting_admin") && viewerID != "" &&
 			userHasNodeRole(db, viewerID, p.NodeID, "admin")
 		var declinedBy string
-		db.QueryRow(`SELECT COALESCE(`+displayNameExpr("u")+`,'') FROM proposals p
+		db.QueryRow(`SELECT COALESCE(`+patchNameExpr("u", "p.node_id")+`,'') FROM proposals p
 		             JOIN users u ON u.id = p.declined_by WHERE p.id = ?`, proposalID).Scan(&declinedBy)
 
 		result := map[string]interface{}{
@@ -1577,6 +1586,13 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			"node_id":     p.NodeID,
 			"author_id":   p.AuthorID,
 			"author_name": authorName,
+			// The handle and the name set for this patch, for the author
+			// and for whoever the proposal is about: the page links the
+			// name to the profile and shows the handle beside a patch name.
+			"author_username":        authorUsername,
+			"author_patch_name":      authorPatchName,
+			"target_user_username":   targetUsername,
+			"target_user_patch_name": targetPatchName,
 			// Who the proposal is *about*, when it is about anyone — a
 			// meritocratic nomination (docs/adr/051). Empty on every proposal
 			// that decides a thing rather than a person.
@@ -1910,7 +1926,7 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 			TargetID: authorID,
 			EntityID: proposalID,
 			Title:    "New vote on: " + proposalTitle,
-			Body:     user.DisplayName + " voted " + req.Value,
+			Body:     personNameIn(db, user, nodeID) + " voted " + req.Value,
 			Link:     weblink.Proposal(nodeSlug, proposalID),
 		})
 
