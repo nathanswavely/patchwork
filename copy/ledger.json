@@ -15465,7 +15465,7 @@
       "text": "**Events you say you are going to.** If you mark that you are going to an event, the site keeps that mark so the event shows on your own calendar. Nobody is shown your name, and nothing lists who is going. The event's hosts see how many people are going; on a small event that can be one, so a host may guess who. The mark is deleted 30 days after the event, when you take it back, or when you delete your account. It is never sent to other servers. Whoever runs the database can read it, like everything stored here.",
       "words": 102,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -62127,7 +62127,7 @@
       "text": "On your My Quilt events and calendar feed. Hosts see a count, never your name.",
       "words": 15,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -62145,7 +62145,7 @@
       "text": "Adds this to your My Quilt events and calendar feed. Hosts see a count, never your name.",
       "words": 17,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -62163,7 +62163,7 @@
       "text": "Nobody has said they are going yet.",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -62181,7 +62181,7 @@
       "text": "1 person says they are going.",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -62199,7 +62199,7 @@
       "text": "{event.going_count} people say they are going.",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -62217,7 +62217,7 @@
       "text": "Only hosts see this number. Nobody sees names.",
       "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
