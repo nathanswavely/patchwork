@@ -348,10 +348,11 @@ func personalExportSections() []personalExportSection {
 			// Their own words, when, and what the site kept with a bug
 			// report: the page, the site's version and their browser or
 			// app, which the privacy policy tells them are kept about them.
-			// How the admins answered is the instance's handling, not the
-			// sender's record.
+			// Who answered is the instance's handling, not the sender's
+			// record, but a reply was written to them and is theirs
+			// (docs/adr/2026-12-08-a-message-gets-one-answer.md).
 			Key: "label_messages_sent", Args: 1,
-			Query: `SELECT id, topic, body, page, quilt_version, client, status, created_at
+			Query: `SELECT id, topic, body, page, quilt_version, client, status, reply, created_at
 				FROM label_messages WHERE sender_id = ? ORDER BY created_at`,
 		},
 		{
