@@ -23881,7 +23881,7 @@
       "text": "Someone mentioned you in a notice or a reply",
       "words": 9,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -23899,7 +23899,7 @@
       "text": "Someone mentioned you under a proposal",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -29281,7 +29281,7 @@
       "text": "This proposal is public. Anyone can see your name and who you mention.",
       "words": 13,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35458,7 +35458,7 @@
       "text": "Everything this patch sends, within your notification preferences.",
       "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35476,7 +35476,7 @@
       "text": "Only what matters most: votes decided, deadlines on votes you haven't cast, and rule changes while votes are open.",
       "words": 19,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35494,7 +35494,7 @@
       "text": "Nothing this patch sends to its people.",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35512,7 +35512,7 @@
       "text": "You're always told what's about you alone: answers to your requests, role changes, or being removed. Applies to the bell and email.",
       "words": 22,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -68164,7 +68164,7 @@
       "text": "None. To hear less from one patch, open its menu and choose Notifications.",
       "words": 13,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -68182,7 +68182,7 @@
       "text": "These patches are quieter than the settings below allow.",
       "words": 9,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -70990,7 +70990,7 @@
       "text": "Markdown is supported. Type @ to mention someone in this patch.",
       "words": 11,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
