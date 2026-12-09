@@ -781,7 +781,10 @@ func ReviewSubmission(db *database.DB) http.HandlerFunc {
 
 			notifySubmissionApproved(submittedBy, user.ID, nodeID, slug, name, holdsTrust, attached)
 		case "reject":
-			db.Exec("UPDATE nodes SET archived_from = status, status = 'archived', removed_at = ?, updated_at = ?, missing_tags = '' WHERE id = ?", now, now, nodeID)
+			if _, err := db.Exec("UPDATE nodes SET archived_from = status, status = 'archived', removed_at = ?, updated_at = ?, missing_tags = '' WHERE id = ?", now, now, nodeID); err != nil {
+				http.Error(w, `{"error":"failed to reject submission"}`, http.StatusInternalServerError)
+				return
+			}
 			auth.LogAuditEventJSON(db, user.ID, "node.submission_rejected", "node", nodeID, map[string]any{"note": req.Note}, clientIP(r))
 
 			// The note the review form already collected, said to the person

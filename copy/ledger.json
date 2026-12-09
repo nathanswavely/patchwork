@@ -11398,7 +11398,7 @@
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 802,
+          "line": 805,
           "kind": "go-error-body",
           "raw": "action must be 'approve' or 'reject'",
           "quote": null
@@ -22279,6 +22279,24 @@
           "line": 702,
           "kind": "go-error-body",
           "raw": "submission not found",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4c1e085872ae",
+      "text": "failed to reject submission",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/unclaimed.go",
+          "line": 785,
+          "kind": "go-error-body",
+          "raw": "failed to reject submission",
           "quote": null
         }
       ]

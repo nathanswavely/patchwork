@@ -36,7 +36,9 @@ func queuedMissingTags(t *testing.T, db *database.DB, adminToken, nodeID string)
 			MissingTags string `json:"missing_tags"`
 		} `json:"items"`
 	}
-	json.Unmarshal(w.Body.Bytes(), &resp)
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("decode submissions: %v", err)
+	}
 	for _, it := range resp.Items {
 		if it.ID == nodeID {
 			return it.MissingTags
@@ -63,7 +65,9 @@ func TestMissingTagsNoteReachesTheReviewerAndCoinsNothing(t *testing.T) {
 		t.Errorf("queue missing_tags = %q, want the trimmed note", got)
 	}
 	var tags int
-	db.QueryRow(`SELECT COUNT(*) FROM tags WHERE name IN ('risograph','zines','risograph, zines')`).Scan(&tags)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM tags WHERE name IN ('risograph','zines','risograph, zines')`).Scan(&tags); err != nil {
+		t.Fatalf("count tags: %v", err)
+	}
 	if tags != 0 {
 		t.Errorf("tags rows coined by a note: %d, want 0", tags)
 	}
