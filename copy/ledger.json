@@ -41846,7 +41846,7 @@
       "text": "Adds events on unclaimed patches without review. Trusted on every unclaimed patch, the patches they suggest are also listed without review.",
       "words": 21,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
