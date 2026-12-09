@@ -13650,14 +13650,14 @@
       "occurrences": [
         {
           "file": "internal/handler/feeds.go",
-          "line": 590,
+          "line": 612,
           "kind": "go-error-body",
           "raw": "failed to generate feed secret",
           "quote": null
         },
         {
           "file": "internal/handler/feeds.go",
-          "line": 595,
+          "line": 617,
           "kind": "go-error-body",
           "raw": "failed to generate feed secret",
           "quote": null
@@ -13675,7 +13675,7 @@
       "occurrences": [
         {
           "file": "internal/handler/feeds.go",
-          "line": 612,
+          "line": 634,
           "kind": "go-error-body",
           "raw": "failed to disable feed",
           "quote": null
@@ -15440,7 +15440,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 30,
+          "line": 35,
           "kind": "go-doc-block",
           "raw": "*This is the default privacy policy that ships with the Patchwork software. It describes what the software actually does. The people who run {quilt_name} can replace it with their own, and if they have, this notice won't be here.*",
           "quote": null
@@ -15461,14 +15461,14 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 32,
+          "line": 37,
           "kind": "go-doc-block",
           "raw": "## The short version",
           "quote": null
         },
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 131,
+          "line": 138,
           "kind": "go-doc-block",
           "raw": "## The short version",
           "quote": null
@@ -15486,7 +15486,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 34,
+          "line": 39,
           "kind": "go-doc-block",
           "raw": "This site, {quilt_name}, is not for profit and there is no monetization. There are no ads or trackers, no analytics scripts, and none of your data gets sold or rented to anyone (even in anonymized form). The site keeps the bare minimum it needs to function: an email address to sign you in, your submitted profile details, and a record of which patches you join and what you post there. Real people run this server. The [Label](/label) is where you can find their info.",
           "quote": null
@@ -15508,7 +15508,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 36,
+          "line": 41,
           "kind": "go-doc-block",
           "raw": "## What this site collects",
           "quote": null
@@ -15526,7 +15526,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 38,
+          "line": 43,
           "kind": "go-doc-block",
           "raw": "**Account information.** Your email address, if provided, which is used to send sign-in links and any notifications you turn on, plus your chosen username. A display name, bio, and avatar are stored only if you add them. Passkeys are stored as public keys. The private key never leaves your device, and there are no passwords anywhere in the system.",
           "quote": null
@@ -15548,7 +15548,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 40,
+          "line": 45,
           "kind": "go-doc-block",
           "raw": "**Activity.** The patches you join, follow, or administer, the proposals and votes you take part in, and anything you post or edit, events included. There is no RSVP on this site and no record of whether you went to anything.",
           "quote": null
@@ -15566,7 +15566,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 42,
+          "line": 47,
           "kind": "go-doc-block",
           "raw": "**Events you say you are going to.** If you mark that you are going to an event, the site keeps that mark so the event shows on your own calendar. Nobody is shown your name, and nothing lists who is going. The event's hosts see how many people are going; on a small event that can be one, so a host may guess who. The mark is deleted 30 days after the event, when you take it back, or when you delete your account. It is never sent to other servers. Whoever runs the database can read it, like everything stored here.",
           "quote": null
@@ -15584,7 +15584,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 44,
+          "line": 49,
           "kind": "go-doc-block",
           "raw": "**People you block.** If you block someone, the site keeps that list. It is private to you, no patch admin or site admin screen shows it and it writes nothing to the audit log, and the person who runs the database can read it, as they can everything else stored here.",
           "quote": null
@@ -15602,7 +15602,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 46,
+          "line": 51,
           "kind": "go-doc-block",
           "raw": "**Messages to the people who run this site.** If you write to them through the form on the [Label](/label), the site keeps the message, the account it came from or the address you gave for an answer, and when you sent it. If you chose \"something is broken\", it also keeps the page you sent it from, the version of this site and the browser or app you used. Only this site's administrators can read it.",
           "quote": null
@@ -15620,9 +15620,27 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 48,
+          "line": 53,
           "kind": "go-doc-block",
           "raw": "**Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "29e5fe58af14",
+      "text": "**Events shown on other websites.** A patch can show its public events on its own website, in a frame this site serves. That frame runs no script, sets no cookie and stores nothing in your browser. It is not counted, whether or not visitor counting is on, and this site keeps no record that you saw it. Loading it sends this server your IP address, the way any server your browser fetches from receives it.",
+      "words": 75,
+      "tier": "prose",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/legal_defaults.go",
+          "line": 57,
+          "kind": "go-doc-block",
+          "raw": "**Events shown on other websites.** A patch can show its public events on its own website, in a frame this site serves. That frame runs no script, sets no cookie and stores nothing in your browser. It is not counted, whether or not visitor counting is on, and this site keeps no record that you saw it. Loading it sends this server your IP address, the way any server your browser fetches from receives it.",
           "quote": null
         }
       ]
@@ -15638,7 +15656,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 52,
+          "line": 59,
           "kind": "go-doc-block",
           "raw": "## What other people can see",
           "quote": null
@@ -15656,7 +15674,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 54,
+          "line": 61,
           "kind": "go-doc-block",
           "raw": "Profiles are public pages showing your username, display name, bio, avatar, and whichever memberships you have chosen to show. Each membership has its own visibility switch, and you hold it. The same switch controls both your profile and the patch's public member list, so the two never disagree. A membership you hide stays visible to that patch's admins and members inside the patch workspace, since the people you organize with can already see you in the room. The list of patches you follow never appears on your profile.",
           "quote": null
@@ -15677,7 +15695,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 56,
+          "line": 63,
           "kind": "go-doc-block",
           "raw": "Your email address is never shown publicly. Only this site's administrators can see it.",
           "quote": null
@@ -15695,7 +15713,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 58,
+          "line": 65,
           "kind": "go-doc-block",
           "raw": "A patch's noticeboard, meaning its notices and the replies under them, is visible only to that patch's admins and members. Nothing on it appears publicly, reaches followers, or leaves this site. A report about a notice goes to that patch's admins, who are the only people besides its members who can read it.",
           "quote": null
@@ -15713,7 +15731,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 60,
+          "line": 67,
           "kind": "go-doc-block",
           "raw": "You can add a contact card (a phone number, an email address to reach you at, and a short note) and share it patch by patch. It is shown only to the admins and members of the patches you switch sharing on for, inside that patch's Members room. It never appears on your profile, in a public member list, or anywhere outside this site, and sharing is off for every patch until you turn it on.",
           "quote": null
@@ -15731,7 +15749,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 62,
+          "line": 69,
           "kind": "go-doc-block",
           "raw": "## Federation: where your public content travels",
           "quote": null
@@ -15749,7 +15767,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 64,
+          "line": 71,
           "kind": "go-doc-block",
           "raw": "This site can speak ActivityPub, the protocol behind Mastodon and similar networks. With federation enabled, public content can be copied to other servers when someone there follows a patch here. That covers patch profiles, public events, and public posts. Two things to understand:",
           "quote": null
@@ -15770,7 +15788,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 66,
+          "line": 73,
           "kind": "go-doc-block",
           "raw": "- Other servers keep their own copies under their own policies. Deleting something here sends a deletion notice, but this site cannot force another server to honor it.\n- When you follow a patch on another quilt, the follow is relayed through this site's shared service account rather than your own identity, so your name never appears in a remote follower list.",
           "quote": null
@@ -15791,7 +15809,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 69,
+          "line": 76,
           "kind": "go-doc-block",
           "raw": "Membership records never federate. What leaves this server is only what was already public on it.",
           "quote": null
@@ -15812,7 +15830,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 71,
+          "line": 78,
           "kind": "go-doc-block",
           "raw": "## Maps",
           "quote": null
@@ -15830,7 +15848,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 73,
+          "line": 80,
           "kind": "go-doc-block",
           "raw": "The map is drawn from tiles fetched from OpenFreeMap, or from OpenStreetMap's own tile server on a browser that cannot draw the vector kind. Opening a map page sends those servers your IP address, the way any server your browser fetches from receives it, and nothing else. Apart from map tiles, a page here fetches only from this site, unless you have connected another quilt in your settings, in which case your browser reads that quilt's public pages directly.",
           "quote": null
@@ -15848,7 +15866,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 75,
+          "line": 82,
           "kind": "go-doc-block",
           "raw": "## Cookies",
           "quote": null
@@ -15866,7 +15884,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 77,
+          "line": 84,
           "kind": "go-doc-block",
           "raw": "This site sets one cookie. It's the HTTP-only session cookie that keeps you signed in. That's it. There are no advertising or third-party cookies here, and no cross-site tracking of any kind. There is no cookie banner because there is nothing to consent to.",
           "quote": null
@@ -15884,7 +15902,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 79,
+          "line": 86,
           "kind": "go-doc-block",
           "raw": "A few conveniences are kept in your browser's own storage rather than on the server: whether you collapsed the sidebar, a draft you were writing, that you have seen the introduction. That storage never leaves your browser, nobody here reads it, and it is yours to clear.",
           "quote": null
@@ -15902,7 +15920,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 81,
+          "line": 88,
           "kind": "go-doc-block",
           "raw": "## Email",
           "quote": null
@@ -15920,7 +15938,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 83,
+          "line": 90,
           "kind": "go-doc-block",
           "raw": "Sign-in links and any notifications you turn on go out through the email server this site's stewards configured. Email always passes through the providers involved on both ends, yours and this site's.",
           "quote": null
@@ -15941,7 +15959,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 85,
+          "line": 92,
           "kind": "go-doc-block",
           "raw": "## The seamrip: data portability",
           "quote": null
@@ -15959,7 +15977,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 87,
+          "line": 94,
           "kind": "go-doc-block",
           "raw": "Patchwork is built so a community can pack up and leave. Site administrators can export the instance's data, membership records included, to start a successor site. That is deliberate: it is the safety valve if this community's leadership goes sideways. The community can fork itself under new stewards, and the connections between people and patches survive the move. Sessions, passkeys, email delivery settings, and federation keys never travel in an export. A deleted account travels as the emptied record it became, not as an account, so the successor site inherits the erasure along with everything else.",
           "quote": null
@@ -15977,7 +15995,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 89,
+          "line": 96,
           "kind": "go-doc-block",
           "raw": "You do not need an administrator to get your own copy. **Download my data** in your account settings hands you one file with everything this site holds about you: your profile and contact card, every membership including the ones you keep hidden, the proposals, votes, comments, notices and events you wrote, your settings and notifications, and the log of your own sign-ins. It contains nothing anyone else wrote and no sign-in secrets, so the file cannot be used to get into your account.",
           "quote": null
@@ -15995,7 +16013,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 91,
+          "line": 98,
           "kind": "go-doc-block",
           "raw": "The same goes for the quilt itself. **Member seamrip** in your account settings hands you this site as you can already see it, in the format a new Patchwork reads. It holds the patches, events, charters, proposals and member lists that are open to you. It holds no email addresses, no contact cards, no noticeboards, and nothing from a patch you are not in. Other people appear in it as a username, a display name and an avatar, which is enough for a new site to invite them back. Nobody can be signed in from that file either. Taking a copy is recorded in the audit log, and there is a limit of two a day.",
           "quote": null
@@ -16013,7 +16031,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 93,
+          "line": 100,
           "kind": "go-doc-block",
           "raw": "## How long things are kept, and deletion",
           "quote": null
@@ -16031,7 +16049,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 95,
+          "line": 102,
           "kind": "go-doc-block",
           "raw": "Your content and account stay until you delete the account yourself, from Settings. Deleting is immediate and cannot be undone. It asks you to confirm with a passkey and to type your username. It treats two kinds of data differently.",
           "quote": null
@@ -16049,7 +16067,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 97,
+          "line": 104,
           "kind": "go-doc-block",
           "raw": "**Erased.** Your email address, display name, bio, links, avatar, and contact card. Your passkeys, recovery codes, and sessions, so nobody can sign in as you again. Your personal calendar link, your notification settings, and any unread notifications. The quilts you had connected, the patches you followed on other quilts, and every membership you held here. Any claim on a patch still waiting for review, and any candidacy in an election that had not closed.",
           "quote": null
@@ -16067,7 +16085,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 99,
+          "line": 106,
           "kind": "go-doc-block",
           "raw": "**Kept, with your name removed.** The things you took part in: proposals you wrote, votes and ballots you cast, comments, notices and replies, events you posted, calendar feeds you attached, and decisions you recorded on a patch's behalf. This site exists to hold a community's record of what it decided. A tally that quietly loses a voter is not a record anyone can check. Those entries stay, and they now read as \"Deleted account\" with no name and no link. Your account row survives with nothing in it. Your username stays retired rather than freed, so no stranger inherits links that pointed at you. Your profile page stops existing.",
           "quote": null
@@ -16085,7 +16103,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 101,
+          "line": 108,
           "kind": "go-doc-block",
           "raw": "One consequence is worth stating plainly. A vote of yours on a proposal that is still open stops counting toward its result, because the tally counts current members and you are no longer one. This is exactly what happens when anybody leaves a patch. Anything already decided stays decided.",
           "quote": null
@@ -16103,7 +16121,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 103,
+          "line": 110,
           "kind": "go-doc-block",
           "raw": "**Two refusals.** You cannot delete your account while you are the only admin of a patch. The site names those patches and asks you to hand them over first, because the alternative is a community nobody can administer. The last remaining administrator of the whole site cannot delete their account either.",
           "quote": null
@@ -16121,7 +16139,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 105,
+          "line": 112,
           "kind": "go-doc-block",
           "raw": "Deletion cannot reach outside this server. Anything federation already copied elsewhere is held by those servers under their policies. This site sends a deletion notice for your account to every server known to follow it and stops answering for it afterwards, but it cannot make anyone honor that notice. Data that went out in an export made before you deleted is likewise a copy nobody here can reach.",
           "quote": null
@@ -16139,7 +16157,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 107,
+          "line": 114,
           "kind": "go-doc-block",
           "raw": "If you would rather have a steward do this, or want specific content removed without closing your account, the people on the [Label](/label) can help. Their tools can hide content and suspend an account. The erasure described above is the one you perform yourself.",
           "quote": null
@@ -16157,7 +16175,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 109,
+          "line": 116,
           "kind": "go-doc-block",
           "raw": "## Age",
           "quote": null
@@ -16175,7 +16193,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 111,
+          "line": 118,
           "kind": "go-doc-block",
           "raw": "This site is not directed at children under 13, and nobody under 13 may create an account.",
           "quote": null
@@ -16196,7 +16214,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 113,
+          "line": 120,
           "kind": "go-doc-block",
           "raw": "## Changes",
           "quote": null
@@ -16214,7 +16232,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 115,
+          "line": 122,
           "kind": "go-doc-block",
           "raw": "If this policy changes, the change shows up on this page. The software keeps no hidden version of it. What you read here is what the site operates under.",
           "quote": null
@@ -16235,7 +16253,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 117,
+          "line": 124,
           "kind": "go-doc-block",
           "raw": "## Who to talk to",
           "quote": null
@@ -16253,7 +16271,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 119,
+          "line": 126,
           "kind": "go-doc-block",
           "raw": "The stewards named on the [Label](/label) run {quilt_name}. For any question about your data, they are the people to ask.",
           "quote": null
@@ -16274,7 +16292,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 125,
+          "line": 132,
           "kind": "go-doc-block",
           "raw": "**Visitor counts.** The stewards have turned on visitor counting. The server counts how many times each kind of page was loaded on each day, and how many different browsers loaded any page that day. To tell browsers apart within a day it hashes your address and browser type with a secret it draws at random, keeps only in memory, and replaces every midnight, so the count cannot be turned back into you and no two days can be joined. No script runs in your browser for this, nothing is stored there, only daily totals are ever written down, and they are deleted after 13 months. Pages are counted by their shape, never with anything typed after a question mark.",
           "quote": null
@@ -16292,7 +16310,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 127,
+          "line": 134,
           "kind": "go-doc-block",
           "raw": "**Visitor counts.** This site does not count its visitors. The software can keep daily page-view totals, computed on the server with no script and no cookie, but the stewards have not turned that on. If they do, this paragraph will say so.",
           "quote": null
@@ -16310,7 +16328,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 129,
+          "line": 136,
           "kind": "go-doc-block",
           "raw": "*This is the default user agreement that ships with the Patchwork software. The people who run {quilt_name} can replace it with their own, and if they have, this notice won't be here.*",
           "quote": null
@@ -16331,7 +16349,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 133,
+          "line": 140,
           "kind": "go-doc-block",
           "raw": "Be someone your community would vouch for. Your posts are yours, the stewards can moderate the site, and since this is run by your community, uptime may not be guaranteed. If you ever stop trusting how the place is run, the software guarantees your community the right to leave with its data.",
           "quote": null
@@ -16353,7 +16371,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 135,
+          "line": 142,
           "kind": "go-doc-block",
           "raw": "## What this is",
           "quote": null
@@ -16371,7 +16389,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 139,
+          "line": 146,
           "kind": "go-doc-block",
           "raw": "Every group here is a patch, and the patches govern themselves. People and shared events are the only thing connecting them: nothing on this site ranks what you (individually) see or competes for your attention. [What is Patchwork?](/about) explains how the place works.",
           "quote": null
@@ -16393,7 +16411,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 141,
+          "line": 148,
           "kind": "go-doc-block",
           "raw": "## Who can join",
           "quote": null
@@ -16411,7 +16429,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 143,
+          "line": 150,
           "kind": "go-doc-block",
           "raw": "You must be at least 13 years old to have an account. Accounts are for people. Bots and automated posters don't get one.",
           "quote": null
@@ -16432,7 +16450,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 145,
+          "line": 152,
           "kind": "go-doc-block",
           "raw": "## Your account",
           "quote": null
@@ -16450,7 +16468,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 147,
+          "line": 154,
           "kind": "go-doc-block",
           "raw": "Sign-in is by email links and passkeys, so there is no password to guard. The email account and devices you use to sign in are still your responsibility, and what happens through your account is yours to answer for. Don't share access to your account or use someone else's.",
           "quote": null
@@ -16471,7 +16489,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 149,
+          "line": 156,
           "kind": "go-doc-block",
           "raw": "## Your content",
           "quote": null
@@ -16489,7 +16507,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 151,
+          "line": 158,
           "kind": "go-doc-block",
           "raw": "What you post is yours, and you keep every right you already had. So the site can function, you give {quilt_name} permission to store your content, show it to the people it's addressed to, and, where federation applies to public content, pass it along to other servers that follow this one. The same permission covers the seamrip: if this community exports its data to continue elsewhere, public content and membership records go with it, as described in the privacy policy. Anything you post publicly can be seen, copied, and shared the way public things on the internet are, and you agree to that too.",
           "quote": null
@@ -16510,7 +16528,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 153,
+          "line": 160,
           "kind": "go-doc-block",
           "raw": "## Conduct",
           "quote": null
@@ -16528,7 +16546,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 155,
+          "line": 162,
           "kind": "go-doc-block",
           "raw": "These rules apply everywhere on this site:",
           "quote": null
@@ -16546,7 +16564,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 157,
+          "line": 164,
           "kind": "go-doc-block",
           "raw": "- No harassment, and no content that attacks people for who they are. Racism, antisemitism, misogyny, homophobia, transphobia, ableism, and fascist organizing are not welcome here. \n- No illegal content, no spam, no impersonation, and no attempts to break or abuse the platform or other people's accounts.\n- Every patch starts from [the lining](/lining), the shared community-standards baseline that ships with the software. A patch can amend its copy, but amendments are public and the patch is visibly marked as having changed them. Joining a patch means playing by its standards and published charters, whatever they currently say.",
           "quote": null
@@ -16568,7 +16586,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 161,
+          "line": 168,
           "kind": "go-doc-block",
           "raw": "These expectations don't wait for you to join anything. They cover every way you use the site, from following and reading to commenting and voting, member of a patch or not.",
           "quote": null
@@ -16586,7 +16604,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 163,
+          "line": 170,
           "kind": "go-doc-block",
           "raw": "## Moderation",
           "quote": null
@@ -16604,7 +16622,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 165,
+          "line": 172,
           "kind": "go-doc-block",
           "raw": "The stewards can remove content, restrict accounts, or close accounts that violate this agreement, without prior notice where they judge that necessary to protect people or the site. Posting content that infringes someone else's copyright will, if repeated, cost you your account. To report copyright infringement or any other abuse, contact the stewards through the [Label](/label).",
           "quote": null
@@ -16625,7 +16643,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 167,
+          "line": 174,
           "kind": "go-doc-block",
           "raw": "## If you don't like how this place is run",
           "quote": null
@@ -16643,7 +16661,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 169,
+          "line": 176,
           "kind": "go-doc-block",
           "raw": "Disagreement is not a violation. Patchwork keeps governance visible and makes leaving real: any member can export what they can already see, and a community can seamrip itself to new stewards. The [Label](/label) explains how this site is run, what it costs, and where the exit is.",
           "quote": null
@@ -16664,7 +16682,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 171,
+          "line": 178,
           "kind": "go-doc-block",
           "raw": "## No warranty",
           "quote": null
@@ -16682,7 +16700,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 173,
+          "line": 180,
           "kind": "go-doc-block",
           "raw": "Volunteers run this site on real hardware, with no promise of uptime, availability, or permanence. It is provided **as is**, without warranty of any kind. To the fullest extent permitted by law, the stewards are not liable for damages arising from your use of the site or from content other people post, so back up anything you can't afford to lose.",
           "quote": null
@@ -16703,7 +16721,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 175,
+          "line": 182,
           "kind": "go-doc-block",
           "raw": "## Changes and ending",
           "quote": null
@@ -16721,7 +16739,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 177,
+          "line": 184,
           "kind": "go-doc-block",
           "raw": "This agreement can change, and the current version is always this page. Using the site after a change means accepting it. You can stop using the site whenever you like, and you can delete your account yourself from Settings. The privacy policy sets out exactly what that erases and what stays in the community's record. Two things it will not let you do: walk out as the only admin of a patch, or as the last administrator of the site. Hand those over first. The stewards can end the agreement on their side by closing your account, as described under Moderation.",
           "quote": null
@@ -27415,7 +27433,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 106,
+          "line": 107,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27423,7 +27441,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 123,
+          "line": 124,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27431,7 +27449,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 180,
+          "line": 181,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27439,7 +27457,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 201,
+          "line": 202,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27447,7 +27465,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 253,
+          "line": 254,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27455,7 +27473,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 284,
+          "line": 285,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27463,7 +27481,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 295,
+          "line": 296,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27471,7 +27489,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 310,
+          "line": 311,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27479,7 +27497,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 376,
+          "line": 377,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27487,7 +27505,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 474,
+          "line": 475,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27495,7 +27513,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 508,
+          "line": 509,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27503,7 +27521,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 525,
+          "line": 526,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27807,42 +27825,42 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 288,
+          "line": 289,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 320,
+          "line": 321,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 332,
+          "line": 333,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 432,
+          "line": 433,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 447,
+          "line": 448,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 531,
+          "line": 532,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
@@ -29738,7 +29756,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 210,
+          "line": 211,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -30297,6 +30315,13 @@
           "raw": "Light",
           "quote": "'",
           "at": "label"
+        },
+        {
+          "file": "web/src/components/EmbedSnippet.svelte",
+          "line": 51,
+          "kind": "markup",
+          "raw": "Light",
+          "quote": null
         }
       ]
     },
@@ -30335,6 +30360,13 @@
           "raw": "Dark",
           "quote": "'",
           "at": "label"
+        },
+        {
+          "file": "web/src/components/EmbedSnippet.svelte",
+          "line": 52,
+          "kind": "markup",
+          "raw": "Dark",
+          "quote": null
         }
       ]
     },
@@ -30485,6 +30517,13 @@
           "kind": "markup",
           "raw": "Colors",
           "quote": null
+        },
+        {
+          "file": "web/src/components/EmbedSnippet.svelte",
+          "line": 49,
+          "kind": "markup",
+          "raw": "Colors",
+          "quote": null
         }
       ]
     },
@@ -30616,7 +30655,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 214,
+          "line": 215,
           "kind": "js-string",
           "raw": "Failed to withdraw",
           "quote": "'"
@@ -31201,6 +31240,156 @@
       "authorship": {
         "kind": "written"
       }
+    },
+    {
+      "id": "46d9bfd90f55",
+      "text": "Couldn't copy. Select it and copy by hand.",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/EmbedSnippet.svelte",
+          "line": 29,
+          "kind": "js-string",
+          "raw": "Couldn't copy. Select it and copy by hand.",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/ShareLink.svelte",
+          "line": 43,
+          "kind": "js-string",
+          "raw": "Couldn't copy. Select it and copy by hand.",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/TellTheOwner.svelte",
+          "line": 43,
+          "kind": "js-string",
+          "raw": "Couldn't copy. Select it and copy by hand.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "ac42cf1fdc40",
+      "text": "Paste this into your site's HTML to show this patch's upcoming public events there. It runs no script and sets no cookie.",
+      "words": 22,
+      "tier": "prose",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/EmbedSnippet.svelte",
+          "line": 36,
+          "kind": "markup",
+          "raw": "Paste this into your site's HTML to show this patch's upcoming public events there.\n    It runs no script and sets no cookie.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "7cf09dee037b",
+      "text": "Embed code",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/EmbedSnippet.svelte",
+          "line": 44,
+          "kind": "attr:aria-label",
+          "raw": "Embed code",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "4be1b92fce45",
+      "text": "Match the visitor",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/EmbedSnippet.svelte",
+          "line": 53,
+          "kind": "markup",
+          "raw": "Match the visitor",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "324b134f57c7",
+      "text": "Preview",
+      "words": 1,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/EmbedSnippet.svelte",
+          "line": 56,
+          "kind": "markup",
+          "raw": "Preview",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e21f935f11d7",
+      "text": "Copy",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/EmbedSnippet.svelte",
+          "line": 57,
+          "kind": "markup",
+          "raw": "Copy",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/ShareLink.svelte",
+          "line": 85,
+          "kind": "markup",
+          "raw": "Copy",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/AccountSettings.svelte",
+          "line": 732,
+          "kind": "markup",
+          "raw": "Copy",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/AdminAttestation.svelte",
+          "line": 119,
+          "kind": "markup",
+          "raw": "Copy",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 382,
+          "kind": "markup",
+          "raw": "Copy",
+          "quote": null
+        }
+      ]
     },
     {
       "id": "0c953ab32c60",
@@ -31828,14 +32017,14 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 888,
+          "line": 889,
           "kind": "markup",
           "raw": "Cancel",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 987,
+          "line": 999,
           "kind": "markup",
           "raw": "Cancel",
           "quote": null
@@ -36757,7 +36946,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 964,
+          "line": 976,
           "kind": "markup",
           "raw": "Tags",
           "quote": null
@@ -36789,7 +36978,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 795,
+          "line": 796,
           "kind": "markup",
           "raw": "Nonprofit",
           "quote": null
@@ -39328,70 +39517,6 @@
       ]
     },
     {
-      "id": "46d9bfd90f55",
-      "text": "Couldn't copy. Select it and copy by hand.",
-      "words": 8,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/ShareLink.svelte",
-          "line": 43,
-          "kind": "js-string",
-          "raw": "Couldn't copy. Select it and copy by hand.",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/components/TellTheOwner.svelte",
-          "line": 43,
-          "kind": "js-string",
-          "raw": "Couldn't copy. Select it and copy by hand.",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "e21f935f11d7",
-      "text": "Copy",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/ShareLink.svelte",
-          "line": 85,
-          "kind": "markup",
-          "raw": "Copy",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AccountSettings.svelte",
-          "line": 732,
-          "kind": "markup",
-          "raw": "Copy",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminAttestation.svelte",
-          "line": 119,
-          "kind": "markup",
-          "raw": "Copy",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 382,
-          "kind": "markup",
-          "raw": "Copy",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "29887a5ff984",
       "text": "Share",
       "words": 1,
@@ -41274,7 +41399,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 893,
+          "line": 894,
           "kind": "attr:label",
           "raw": "Remove",
           "quote": "\""
@@ -44765,7 +44890,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 867,
+          "line": 868,
           "kind": "markup",
           "raw": "Label",
           "quote": null
@@ -51773,7 +51898,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 479,
+          "line": 480,
           "kind": "js-string",
           "raw": "Could not save that link",
           "quote": "'"
@@ -52102,7 +52227,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 853,
+          "line": 854,
           "kind": "markup",
           "raw": "Links",
           "quote": null
@@ -52177,7 +52302,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 948,
+          "line": 949,
           "kind": "markup",
           "raw": "Add link",
           "quote": null
@@ -57955,7 +58080,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 597,
+          "line": 598,
           "kind": "attr:label",
           "raw": "Description",
           "quote": "\""
@@ -58242,7 +58367,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 637,
+          "line": 638,
           "kind": "attr:label",
           "raw": "Timezone",
           "quote": "\""
@@ -60749,7 +60874,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 589,
+          "line": 590,
           "kind": "attr:label",
           "raw": "Name",
           "quote": "\""
@@ -64649,7 +64774,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 616,
+          "line": 617,
           "kind": "markup",
           "raw": "Location",
           "quote": null
@@ -64738,21 +64863,21 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 753,
+          "line": 754,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 828,
+          "line": 829,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 880,
+          "line": 881,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
@@ -64887,7 +65012,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 830,
+          "line": 831,
           "kind": "attr:placeholder",
           "raw": "Describe the image",
           "quote": "\""
@@ -68288,7 +68413,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 749,
+          "line": 750,
           "kind": "attr:label",
           "raw": "Website",
           "quote": "\""
@@ -70827,7 +70952,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 235,
+          "line": 236,
           "kind": "js-string",
           "raw": "That is not a place this quilt keeps time in. Try America/New_York.",
           "quote": "'"
@@ -71219,14 +71344,14 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 619,
+          "line": 620,
           "kind": "attr:label",
           "raw": "Address",
           "quote": "\""
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 875,
+          "line": 876,
           "kind": "markup",
           "raw": "Address",
           "quote": null
@@ -71384,7 +71509,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 970,
+          "line": 982,
           "kind": "markup",
           "raw": "Missing a word? Suggest it, and an admin decides whether it joins the\n        quilt's tags.",
           "quote": null
@@ -71409,7 +71534,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 804,
+          "line": 805,
           "kind": "markup",
           "raw": "This is a nonprofit organisation",
           "quote": null
@@ -71477,7 +71602,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 716,
+          "line": 717,
           "kind": "markup",
           "raw": "Looking for this address...",
           "quote": null
@@ -73337,7 +73462,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 35,
+          "line": 36,
           "kind": "js-string",
           "raw": "Open. Anyone can join without approval.",
           "quote": "'"
@@ -73355,7 +73480,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 36,
+          "line": 37,
           "kind": "js-string",
           "raw": "Approval required. Anyone can ask; an admin answers each request.",
           "quote": "'"
@@ -73373,7 +73498,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 37,
+          "line": 38,
           "kind": "js-string",
           "raw": "Invite only. Only people an admin invites can join.",
           "quote": "'"
@@ -73391,7 +73516,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 109,
+          "line": 110,
           "kind": "js-string",
           "raw": "Map location saved",
           "quote": "'"
@@ -73409,7 +73534,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 113,
+          "line": 114,
           "kind": "js-string",
           "raw": "Failed to save map location",
           "quote": "'"
@@ -73427,7 +73552,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 126,
+          "line": 127,
           "kind": "js-string",
           "raw": "Removed from map",
           "quote": "'"
@@ -73445,7 +73570,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 130,
+          "line": 131,
           "kind": "js-string",
           "raw": "Failed to remove from map",
           "quote": "'"
@@ -73463,7 +73588,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 181,
+          "line": 182,
           "kind": "js-string",
           "raw": "Tags saved",
           "quote": "'"
@@ -73481,7 +73606,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 185,
+          "line": 186,
           "kind": "js-string",
           "raw": "Failed to save tags",
           "quote": "'"
@@ -73499,14 +73624,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 245,
+          "line": 246,
           "kind": "js-string",
           "raw": "Failed to save the timezone",
           "quote": "'"
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 267,
+          "line": 268,
           "kind": "js-string",
           "raw": "Failed to save the timezone",
           "quote": "'"
@@ -73524,7 +73649,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 387,
+          "line": 388,
           "kind": "js-string",
           "raw": "Could not save the image",
           "quote": "'"
@@ -73542,7 +73667,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 397,
+          "line": 398,
           "kind": "js-string",
           "raw": "public",
           "quote": "'",
@@ -73561,7 +73686,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 398,
+          "line": 399,
           "kind": "js-string",
           "raw": "Public",
           "quote": "'",
@@ -73580,7 +73705,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 400,
+          "line": 401,
           "kind": "js-string",
           "raw": "On the quilt. Anyone can find this patch through the quilt, search, the map, and public event feeds, and other quilts can follow it.",
           "quote": "'"
@@ -73598,7 +73723,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 403,
+          "line": 404,
           "kind": "js-string",
           "raw": "private",
           "quote": "'",
@@ -73617,7 +73742,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 404,
+          "line": 405,
           "kind": "js-string",
           "raw": "Private",
           "quote": "'",
@@ -73636,7 +73761,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 406,
+          "line": 407,
           "kind": "js-string",
           "raw": "Off the quilt. Kept out of the quilt, search, the map, and public feeds, and it does not federate.",
           "quote": "'"
@@ -73654,7 +73779,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 418,
+          "line": 419,
           "kind": "js-string",
           "raw": "Failed to save visibility",
           "quote": "'"
@@ -73672,7 +73797,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 513,
+          "line": 514,
           "kind": "js-string",
           "raw": "Could not save that date",
           "quote": "'"
@@ -73690,7 +73815,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 540,
+          "line": 541,
           "kind": "js-string",
           "raw": "Link removed",
           "quote": "'"
@@ -73708,7 +73833,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 583,
+          "line": 584,
           "kind": "js-string",
           "raw": "Link added",
           "quote": "'"
@@ -73726,7 +73851,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 593,
+          "line": 594,
           "kind": "attr:placeholder",
           "raw": "Patch name",
           "quote": "\""
@@ -73744,7 +73869,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 601,
+          "line": 602,
           "kind": "attr:placeholder",
           "raw": "Describe this patch",
           "quote": "\""
@@ -73762,7 +73887,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 623,
+          "line": 624,
           "kind": "attr:placeholder",
           "raw": "e.g. Lancaster, PA",
           "quote": "\""
@@ -73780,7 +73905,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 644,
+          "line": 645,
           "kind": "markup",
           "raw": "An IANA place name. Leave it empty to follow the quilt{instanceTimezone\n        ? `, which keeps time in ${instanceTimezone.replace(/_/g, ' ')}`\n        : ''}.",
           "quote": null
@@ -73798,7 +73923,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 658,
+          "line": 659,
           "kind": "markup",
           "raw": "{zoneChoice.events_affected} event{zoneChoice.events_affected === 1 ? '' : 's'}\n          follow{zoneChoice.events_affected === 1 ? 's' : ''} this patch's timezone.\n          Moving from {zoneChoice.from.replace(/_/g, ' ')} to {zoneChoice.to.replace(/_/g, ' ')}\n          changes what time {zoneChoice.events_affected === 1 ? 'it reads' : 'they read'} as.",
           "quote": null
@@ -73816,7 +73941,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 692,
+          "line": 693,
           "kind": "markup",
           "raw": "Keeping listed times moves each event to the new zone, so 7pm stays 7pm.\n          Leaving them where they are keeps the exact moment and changes the clock time shown.\n          Events with a timezone of their own, and events from a calendar feed, are not touched.",
           "quote": null
@@ -73834,7 +73959,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 702,
+          "line": 703,
           "kind": "markup",
           "raw": "Map location",
           "quote": null
@@ -73852,7 +73977,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 705,
+          "line": 706,
           "kind": "markup",
           "raw": "On the map at",
           "quote": null
@@ -73870,7 +73995,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 708,
+          "line": 709,
           "kind": "markup",
           "raw": "Not on the map.",
           "quote": null
@@ -73888,7 +74013,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 711,
+          "line": 712,
           "kind": "markup",
           "raw": "Placing a marker adds this patch to the map. The marker can be\n        approximate, and is separate from the address above.",
           "quote": null
@@ -73906,7 +74031,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 736,
+          "line": 737,
           "kind": "attr:label",
           "raw": "Remove from map",
           "quote": "\""
@@ -73924,7 +74049,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 761,
+          "line": 762,
           "kind": "markup",
           "raw": "Founded",
           "quote": null
@@ -73942,7 +74067,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 771,
+          "line": 772,
           "kind": "markup",
           "raw": "When this group started, if it predates its patch. Voting tenure is never\n      required to be longer than the group has existed.",
           "quote": null
@@ -73960,7 +74085,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 807,
+          "line": 808,
           "kind": "markup",
           "raw": "Shown as a badge on this patch's page.",
           "quote": null
@@ -73981,7 +74106,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 827,
+          "line": 828,
           "kind": "markup",
           "raw": "Image",
           "quote": null
@@ -73999,7 +74124,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 834,
+          "line": 835,
           "kind": "markup",
           "raw": "Link a picture you already have online. Patchwork points at it and never\n      keeps a copy, so it stays yours.",
           "quote": null
@@ -74017,9 +74142,27 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 956,
+          "line": 957,
           "kind": "markup",
           "raw": "Share link",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1f8476be4baa",
+      "text": "Events on your website",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsInfo.svelte",
+          "line": 967,
+          "kind": "markup",
+          "raw": "Events on your website",
           "quote": null
         }
       ]
@@ -74035,7 +74178,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 967,
+          "line": 979,
           "kind": "markup",
           "raw": "Tags help people find this patch, and the quilt places patches with\n      shared tags near each other. The first tag decides the default motif.",
           "quote": null
@@ -74053,7 +74196,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 999,
+          "line": 1011,
           "kind": "markup",
           "raw": "Visibility",
           "quote": null
@@ -74071,7 +74214,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1002,
+          "line": 1014,
           "kind": "markup",
           "raw": "Patch specific configuration. Events, members, and documents carry their own visibility.",
           "quote": null
@@ -74093,7 +74236,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1023,
+          "line": 1035,
           "kind": "markup",
           "raw": "Either way, anyone holding a direct link can open this patch's page. Private\n      keeps it from being found, not from being visited.",
           "quote": null
@@ -74111,7 +74254,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1034,
+          "line": 1046,
           "kind": "markup",
           "raw": "Membership policy",
           "quote": null
@@ -74129,7 +74272,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1046,
+          "line": 1058,
           "kind": "markup",
           "raw": "This is part of the patch's rules. Changing it applies immediately or\n        goes to a vote, depending on the patch's decision method.",
           "quote": null
@@ -74147,7 +74290,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1051,
+          "line": 1063,
           "kind": "markup",
           "raw": "Changed in Governance, by an admin of this patch.",
           "quote": null
@@ -74165,7 +74308,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1059,
+          "line": 1071,
           "kind": "markup",
           "raw": "Event suggestions",
           "quote": null
@@ -74183,7 +74326,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1068,
+          "line": 1080,
           "kind": "markup",
           "raw": "Let non-members suggest events to this patch",
           "quote": null
@@ -74201,7 +74344,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1071,
+          "line": 1083,
           "kind": "markup",
           "raw": "Suggestions wait in your events queue until an admin approves them.",
           "quote": null
@@ -74219,7 +74362,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1078,
+          "line": 1090,
           "kind": "markup",
           "raw": "Who added this patch",
           "quote": null
@@ -74237,7 +74380,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1081,
+          "line": 1093,
           "kind": "markup",
           "raw": "{addedBy.display_name || addedBy.username} added this patch to the quilt before it was claimed.",
           "quote": null
@@ -74255,7 +74398,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1090,
+          "line": 1102,
           "kind": "markup",
           "raw": "Hide this patch from their profile",
           "quote": null
@@ -74273,7 +74416,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1099,
+          "line": 1111,
           "kind": "markup",
           "raw": "We have moved",
           "quote": null
@@ -74291,7 +74434,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1102,
+          "line": 1114,
           "kind": "markup",
           "raw": "Point this patch at its new home. The page here keeps working and stays\n      readable, with a banner saying where the patch went. New joins, new\n      follows and event suggestions from outside are turned away and sent to\n      the new address. Members and admins keep everything they had. Clear the\n      field to undo it.",
           "quote": null
@@ -74309,7 +74452,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1113,
+          "line": 1125,
           "kind": "attr:placeholder",
           "raw": "https://their-quilt.example.com/patches/gallery-row",
           "quote": "\""
