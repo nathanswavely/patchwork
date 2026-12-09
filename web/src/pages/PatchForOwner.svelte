@@ -26,7 +26,6 @@
   let failed = $state(false);
   let node = $state(null);
   let unclaimed = $state(false);
-  let labelPublished = $state(false);
 
   $effect(() => {
     if (slug) load(slug);
@@ -37,13 +36,9 @@
     notFound = false;
     failed = false;
     try {
-      const [data, instance] = await Promise.all([
-        api(`nodes/${s}`),
-        api('instance').catch(() => null),
-      ]);
+      const data = await api(`nodes/${s}`);
       node = data.node || data;
       unclaimed = data.is_unclaimed === true;
-      labelPublished = instance?.label?.published === true;
     } catch (e) {
       if (e.status === 404) notFound = true;
       else failed = true;
@@ -60,8 +55,8 @@
     isLoggedIn() ? claimPath : `/login?context=owner&redirect=${encodeURIComponent(claimPath)}`
   );
   let signInHref = $derived(`/login?mode=signin&redirect=${encodeURIComponent(claimPath)}`);
-  let takedownHref = $derived(`/label/write?topic=person_or_post&from=${encodeURIComponent(patchPath)}`);
-  let accountHref = $derived(`/label/write?topic=account&from=${encodeURIComponent(patchPath)}`);
+  let takedownHref = $derived(`/feedback?topic=person_or_post&from=${encodeURIComponent(patchPath)}`);
+  let accountHref = $derived(`/feedback?topic=account&from=${encodeURIComponent(patchPath)}`);
 
   let eventCount = $derived(node?.upcoming_event_count || 0);
   let followerCount = $derived(node?.follower_count || 0);
@@ -117,11 +112,7 @@
       {:else if inviteOnly}
         <p class="lt-muted">
           New accounts here are by invitation.
-          {#if labelPublished}
-            <a href={accountHref} onclick={go(accountHref)}>Ask for one</a>.
-          {:else}
-            Ask whoever sent you this for one.
-          {/if}
+          <a href={accountHref} onclick={go(accountHref)}>Ask for one</a>.
         </p>
         <a class="lt-btn lt-btn-secondary" href={signInHref} onclick={go(signInHref)}>I have an account</a>
       {:else}
@@ -130,9 +121,7 @@
 
       <p class="owner-aside lt-muted">
         Not yours? Ignore this.
-        {#if labelPublished}
-          <a href={takedownHref} onclick={go(takedownHref)}>Ask to have it taken down</a>.
-        {/if}
+        <a href={takedownHref} onclick={go(takedownHref)}>Ask to have it taken down</a>.
       </p>
     </div>
   {/if}

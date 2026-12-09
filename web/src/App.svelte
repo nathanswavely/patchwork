@@ -76,7 +76,7 @@
   import AdminAggregators from './pages/AdminAggregators.svelte';
   import AdminLabel from './pages/AdminLabel.svelte';
   import Label from './pages/Label.svelte';
-  import LabelWrite from './pages/LabelWrite.svelte';
+  import Feedback from './pages/Feedback.svelte';
   import About from './pages/About.svelte';
   import Lining from './pages/Lining.svelte';
   import Governance from './pages/Governance.svelte';
@@ -129,14 +129,17 @@
 
   // The Label (docs/adr/023) — public, readable logged out.
   addRoute('/label', 'label');
-  // Writing to the people who run it (docs/adr/2026-12-02-the-label-takes-a-message.md).
-  addRoute('/label/write', 'labelWrite');
 
   // Onboarding-as-statement public surfaces (docs/adr/040) — public,
   // readable logged out, same register as /label.
   addRoute('/about', 'about');
   addRoute('/lining', 'lining');
   addRoute('/governance', 'governance');
+
+  // Feedback to the people who run this quilt — public, readable logged
+  // out, and the quilt's rather than the Label's
+  // (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md).
+  addRoute('/feedback', 'feedback');
 
   // Legal documents (docs/adr/028) — public, readable logged out.
   addRoute('/privacy', 'privacy');
@@ -779,8 +782,8 @@
       <!-- ===== THE LABEL (docs/adr/023) ===== -->
       {:else if routeName === 'label'}
         <Label />
-      {:else if routeName === 'labelWrite'}
-        <LabelWrite />
+      {:else if routeName === 'feedback'}
+        <Feedback />
 
       <!-- ===== ABOUT + THE LINING (docs/adr/040) ===== -->
       {:else if routeName === 'discover'}

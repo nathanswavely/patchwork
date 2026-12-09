@@ -165,11 +165,15 @@ func GetLabel(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		// what decides whether another quilt's site may read this one at all.
 		multiQuilt := cfg != nil && cfg.MultiQuilt
 		if !ok || !published {
+			// feedback_url is sent here too: the feedback page offers it as
+			// the public way to say something, and feedback does not wait
+			// for a Label (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md).
 			json.NewEncoder(w).Encode(map[string]any{
-				"published":   false,
-				"version":     Version,
-				"federation":  federation,
-				"multi_quilt": multiQuilt,
+				"published":    false,
+				"version":      Version,
+				"federation":   federation,
+				"multi_quilt":  multiQuilt,
+				"feedback_url": feedbackURL,
 			})
 			return
 		}

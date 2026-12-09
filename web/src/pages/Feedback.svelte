@@ -1,20 +1,25 @@
 <script>
   /**
-   * Write to the people who run this quilt
-   * (docs/adr/2026-12-02-the-label-takes-a-message.md). Its own page, linked
-   * from the Label and from "Report a problem" in the page footer: the Label
-   * is the quilt's statement of how it is run, and opening it on a form made
-   * the statement read like a contact page. Readable logged out, like the
-   * Label, and only where a Label is published.
+   * Feedback (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md): a
+   * message to the people who run this quilt, written here and read in the
+   * admins' queue (docs/adr/2026-12-02-the-label-takes-a-message.md). It is
+   * the quilt's, not the Label's: it works whether or not a Label is
+   * published, and is linked from every page's footer as well as from the
+   * Label. Open to anyone, signed in or not.
+   *
+   * A quilt that also takes feedback in public (the Label's feedback link,
+   * usually an issue tracker) is offered under the form as the other way,
+   * never beside it as a second button nobody can choose between.
    */
   import { tick } from 'svelte';
-  import { navigate, getQuery, isSafeRedirectPath } from '../stores/router.svelte.js';
+  import { getQuery, isSafeRedirectPath } from '../stores/router.svelte.js';
   import { api } from '../lib/api.js';
   import { isLoggedIn } from '../stores/auth.svelte.js';
   import { LABEL_MESSAGE_TOPICS } from '../lib/labelMessage.js';
   import { getInstanceName } from '../stores/quilt.svelte.js';
   import { getLabel, loadLabel } from '../stores/label.svelte.js';
   import Skeleton from '../components/Skeleton.svelte';
+  import { httpHref, linkHost } from '../lib/links.js';
 
   let instanceName = $derived(getInstanceName());
   let label = $derived(getLabel());
@@ -30,7 +35,7 @@
   let body = $state('');
   let replyTo = $state('');
   let website = $state('');
-  let pageValue = $state('/label/write');
+  let pageValue = $state('/feedback');
   let sending = $state(false);
   let sent = $state(false);
   let sendError = $state('');
@@ -42,14 +47,14 @@
   let canSend = $derived(topic !== '' && body.trim() !== '' && !sending);
   let userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : '';
 
-  // /label/write?topic=broken&from=%2Fpatches%2Ffoo. `from` is taken only
+  // /feedback?topic=broken&from=%2Fpatches%2Ffoo. `from` is taken only
   // when it is a path on this site, so the page value cannot be made to say
   // anything else.
   let appliedQuery = '';
   $effect(() => {
     const q = getQuery();
     const key = q.toString();
-    if (loading || !label?.published || key === appliedQuery) return;
+    if (loading || key === appliedQuery) return;
     appliedQuery = key;
     const from = q.get('from') || '';
     if (isSafeRedirectPath(from)) pageValue = from.slice(0, 300);
@@ -91,31 +96,22 @@
     sent = false;
   }
 
-  function goLabel(e) {
-    e.preventDefault();
-    navigate('/label');
-  }
+  // The public way, if this quilt has one. Named by its host so the reader
+  // knows where they are going before they leave.
+  let publicHref = $derived(httpHref(label?.feedback_url || ''));
+  let publicHost = $derived(publicHref ? linkHost(publicHref) : '');
 </script>
 
 <svelte:head>
-  <title>Write to the people who run this quilt | {instanceName}</title>
+  <title>Feedback | {instanceName}</title>
 </svelte:head>
 
 <div class="write-page lt-fade-in">
   {#if loading}
     <Skeleton lines={6} />
-  {:else if !label?.published}
-    <div class="write-empty">
-      <h1>No Label yet</h1>
-      <p class="lt-muted">
-        Nobody has written this quilt's Label yet.
-      </p>
-    </div>
   {:else}
-    <a href="/label" class="back-link" onclick={goLabel}>&larr; The Label</a>
-
     <section class="write" id="write">
-      <h1>Write to the people who run this quilt</h1>
+      <h1>Send feedback</h1>
       {#if sent}
         <p class="write-sent" role="status">Sent. The people who run this quilt will see it.</p>
         <button type="button" class="lt-btn lt-btn-secondary" onclick={writeAnother}>Write another</button>
@@ -158,7 +154,7 @@
               <h3>Sent with your message</h3>
               <dl>
                 <dt>The page you were on</dt><dd>{pageValue}</dd>
-                <dt>This quilt's version</dt><dd>{label.version}</dd>
+                <dt>This quilt's version</dt><dd>{label?.version}</dd>
                 <dt>Your browser</dt><dd>{userAgent}</dd>
               </dl>
             </div>
@@ -166,6 +162,12 @@
           {#if sendError}<p class="write-error" role="alert">{sendError}</p>{/if}
           <button type="submit" class="lt-btn lt-btn-primary" disabled={!canSend}>Send</button>
         </form>
+      {/if}
+      {#if publicHref && publicHost}
+        <p class="write-public lt-muted">
+          Rather say it in public? This quilt also takes feedback at
+          <a href={publicHref} target="_blank" rel="noopener">{publicHost}</a>.
+        </p>
       {/if}
     </section>
   {/if}
@@ -177,22 +179,6 @@
     max-width: var(--pw-measure);
     margin: 0 auto;
     padding: 32px 0 64px;
-  }
-
-  .write-empty {
-    text-align: center;
-    padding: 64px 0;
-  }
-
-  .back-link {
-    display: inline-block;
-    font-size: 0.85rem;
-    color: var(--color-text-muted, var(--color-text));
-    text-decoration: none;
-    margin-bottom: 16px;
-  }
-  .back-link:hover {
-    color: var(--color-primary);
   }
 
   .write h1 {
@@ -255,6 +241,10 @@
     color: var(--color-error);
     font-size: 0.85rem;
     margin: 0 0 12px;
+  }
+  .write-public {
+    font-size: 0.85rem;
+    margin: 20px 0 0;
   }
   .write-sent {
     margin: 0 0 12px;

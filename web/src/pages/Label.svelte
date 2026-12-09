@@ -8,7 +8,7 @@
    * their own words; more and it opens with the roster. Same data, the
    * layout just leads with whoever is smallest in number.
    */
-  import { Coffee, ChatCircleText, EnvelopeSimple, Scissors, Clock } from 'phosphor-svelte';
+  import { Coffee, ChatCircleText, Scissors, Clock } from 'phosphor-svelte';
   import { navigate, getQuery, replaceRoute } from '../stores/router.svelte.js';
   import { getInstanceName } from '../stores/quilt.svelte.js';
   import { getLabel, loadLabel, formatMoney } from '../stores/label.svelte.js';
@@ -31,20 +31,22 @@
     return p === 'yearly' ? '/year' : '/month';
   }
 
-  // The form has its own page now (/label/write). An older link,
-  // /label?write=broken&from=..., still lands on it with what it carried.
+  // The form that used to open this page is Feedback now, the quilt's and
+  // not the Label's (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md).
+  // An older link, /label?write=broken&from=..., still lands on it with
+  // what it carried.
   $effect(() => {
     const q = getQuery();
     const write = q.get('write');
     if (!write) return;
     const next = new URLSearchParams({ topic: write });
     if (q.get('from')) next.set('from', q.get('from'));
-    replaceRoute(`/label/write?${next}`);
+    replaceRoute(`/feedback?${next}`);
   });
 
-  function goWrite(e) {
+  function goFeedback(e) {
     e.preventDefault();
-    navigate('/label/write');
+    navigate('/feedback');
   }
 </script>
 
@@ -162,23 +164,18 @@
       </p>
     </section>
 
-    <!-- Support, feedback, and a way to reach the people who run it
-         (docs/adr/2026-12-02-the-label-takes-a-message.md). The form is
-         its own page: the Label states how the quilt is run, and opening
-         it on a form made it read like a contact page. -->
+    <!-- Support, and feedback. Feedback is the quilt's own page
+         (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md); the
+         feedback link a steward may set (a public tracker) is offered
+         there, under the form, rather than here as a second button. -->
     <section class="label-links">
       {#if label.support_url}
         <a class="lt-btn lt-btn-primary" href={label.support_url} target="_blank" rel="noopener">
           <Coffee size={16} weight="duotone" /> Support this quilt
         </a>
       {/if}
-      {#if label.feedback_url}
-        <a class="lt-btn lt-btn-secondary" href={label.feedback_url} target="_blank" rel="noopener">
-          <ChatCircleText size={16} weight="duotone" /> Send feedback
-        </a>
-      {/if}
-      <a class="lt-btn lt-btn-secondary" href="/label/write" onclick={goWrite}>
-        <EnvelopeSimple size={16} weight="duotone" /> Write to the people who run this quilt
+      <a class="lt-btn lt-btn-secondary" href="/feedback" onclick={goFeedback}>
+        <ChatCircleText size={16} weight="duotone" /> Send feedback
       </a>
     </section>
 

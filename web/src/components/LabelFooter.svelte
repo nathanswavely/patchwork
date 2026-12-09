@@ -16,6 +16,12 @@
    * workspaces and the admin panel by construction: only SocialShell
    * mounts this.
    *
+   * "Feedback" renders regardless too, in both variants: it is the quilt's
+   * own form and not the Label's
+   * (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md). It replaced
+   * "Report a problem", which opened the same form on a bug and so named
+   * one of its four uses as if it were the whole door.
+   *
    * "About Patchwork" also renders regardless, and stands where a second
    * link to the Label ("yours to seamrip") used to: the sidebar's "What is
    * Patchwork?" entry is anonymous-only (docs/adr/040), so signing in used
@@ -45,12 +51,13 @@
     e.preventDefault();
     navigate('/label');
   }
-  // Page variant only: a person who hit a fault is at the foot of the page
-  // they hit it on. The form at /label/write takes the path as the page it
-  // was sent from.
-  function reportProblem(e) {
+  // A person with something to say is at the foot of the page it is about.
+  // Feedback takes the path as the page it was sent from, and attaches it
+  // only if they choose "something is broken".
+  let feedbackHref = $derived(`/feedback?from=${encodeURIComponent(getPath())}`);
+  function goFeedback(e) {
     e.preventDefault();
-    navigate(`/label/write?topic=broken&from=${encodeURIComponent(getPath())}`, { force: true });
+    navigate(feedbackHref, { force: true });
   }
   function goTo(e, href) {
     e.preventDefault();
@@ -75,6 +82,8 @@
     <a href="/privacy" onclick={(e) => goTo(e, '/privacy')}>Privacy</a>
     <span class="strip-sep">&middot;</span>
     <a href="/terms" onclick={(e) => goTo(e, '/terms')}>Terms</a>
+    <span class="strip-sep">&middot;</span>
+    <a href={feedbackHref} onclick={goFeedback}>Feedback</a>
   </div>
 {:else}
   <footer class="label-footer">
@@ -95,10 +104,8 @@
       <a href="/privacy" onclick={(e) => goTo(e, '/privacy')}>Privacy</a>
       <span class="strip-sep">&middot;</span>
       <a href="/terms" onclick={(e) => goTo(e, '/terms')}>Terms</a>
-      {#if label?.published}
-        <span class="strip-sep">&middot;</span>
-        <a href={`/label/write?topic=broken&from=${encodeURIComponent(getPath())}`} onclick={reportProblem}>Report a problem</a>
-      {/if}
+      <span class="strip-sep">&middot;</span>
+      <a href={feedbackHref} onclick={goFeedback}>Feedback</a>
     </span>
   </footer>
 {/if}

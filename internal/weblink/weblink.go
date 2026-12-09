@@ -130,12 +130,12 @@ func AdminReports() string {
 	return "/admin/review/reports"
 }
 
-// Label is the quilt's Label — SPA route /label. Where a reply to a message
-// sent through its form points (docs/adr/2026-12-08-a-message-gets-one-answer.md).
-// The form itself is /label/write, one link down from the Label; this stays
-// /label because native clients route the Label and not the form.
-func Label() string {
-	return "/label"
+// Feedback is the quilt's feedback form — SPA route /feedback
+// (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md). Where a reply to
+// a message sent through it points, so the next thing to do is write again
+// (docs/adr/2026-12-08-a-message-gets-one-answer.md).
+func Feedback() string {
+	return "/feedback"
 }
 
 // AdminReportMessages is the messages tab of the instance admins' queue —
