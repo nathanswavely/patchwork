@@ -95,6 +95,17 @@ Acceptable. Much of Patchwork is built via AI coding. Two rules: disclose it
 submit. You are the author of your PR; "the model wrote it" is not a
 review process.
 
+## Proposing an AI feature
+
+Patchwork doesn't use AI to evaluate, train on, or compile any user
+behavior or attributes. There may be AI tools that promise to help with
+things like moderation or aggregation, and extra caution is applied there
+because society has not effectively negotiated equitable use of the
+technology. If you truly believe a particular AI tool aligns with the
+mission, you are free to suggest it. Be warned that you will need to make a
+case that goes beyond convenience and considers the ethical and
+community-impact externalities.
+
 ## Security issues
 
 Never through the public tracker. See [SECURITY.md](SECURITY.md).

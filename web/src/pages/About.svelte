@@ -15,14 +15,18 @@
    * what a given instance does (a sweep, a review process), and nothing may
    * assert what the platform does not enforce (docs/adr/049).
    *
-   * "Where do patches come from?" exists because no other surface carries a
-   * listing's provenance: a visitor meeting an unclaimed patch cold reads
-   * the quilt as a roster of groups that opted in, and concludes the quilt
-   * vouches for every tile on it. The claims it makes are load-bearing —
+   * The page is an opening paragraph and a list of questions that open on
+   * click. Each idea is stated once and the page that owns it is linked:
+   * the lining, the Label, the governance page, the AI page, the privacy
+   * policy.
+   *
+   * The "unclaimed" and "endorsed" questions exist because no other surface
+   * carries a listing's provenance: a visitor meeting an unclaimed patch
+   * cold reads the quilt as a roster of groups that opted in, and concludes
+   * the quilt vouches for every tile on it. The claims are load-bearing:
    * unclaimed patches carry no lining and no members (docs/adr/039),
-   * claiming adopts the lining at setup (docs/adr/030), dissent brands
-   * rather than bans (docs/adr/037), and export is whole-instance and
-   * admin-only behind a step-up gate (docs/adr/017).
+   * claiming adopts the lining at setup (docs/adr/030), and dissent marks
+   * a patch rather than banning it (docs/adr/037).
    */
   import { navigate } from '../stores/router.svelte.js';
   import { isLoggedIn, isAuthChecked } from '../stores/auth.svelte.js';
@@ -62,6 +66,14 @@
     e.preventDefault();
     navigate('/ai');
   }
+  function goPrivacy(e) {
+    e.preventDefault();
+    navigate('/privacy');
+  }
+  function goLabel(e) {
+    e.preventDefault();
+    navigate('/label');
+  }
 </script>
 
 <svelte:head>
@@ -97,13 +109,11 @@
   </div>
 
   <section class="about-section">
-    <h2>What is this?</h2>
     <p>
-      A Patchwork is a hyper-local-by-design platform built to enable
-      discovery, connection, and community building without relying on
-      billionaire owned, algorithm powered, attention-economy-buttressed
-      apps and social media sites. Patchwork is an open source codebase
-      that can be hosted by anyone. No ads and no monetization strategy.
+      A Patchwork is a hyper-local place to find what is happening near
+      you and the people making it happen, without relying on billionaire
+      owned, algorithm powered social media. No ads and no monetization
+      strategy. It is open source, and anyone can host one.
     </p>
     <!-- The instance's own words, and the only place on this page a quilt
          speaks for itself. Attributed rather than blended into the prose
@@ -116,81 +126,128 @@
     {/if}
   </section>
 
-  <section class="about-section">
-    <h2>How does it work?</h2>
-    <p>
-      Every community, group, or entity on the "quilt" is a patch. It
-      could be a music venue, a food bank, a local union chapter, an
-      artist, a coalition, a band... you get the picture. Every patch is
-      equal in ability to use the features of the platform and its
-      discoverability, though some patches may grow or move depending on
-      their activity or relationships to other patches.
-    </p>
-    <p>You can interact with patches in a few ways:</p>
-    <ul>
-      <li>Follow a patch to see events and public notifications from it in your own personal quilt.</li>
-      <li>Join a patch as a member to be involved in non-public activities.</li>
-      <li>Create or manage a patch to update members, document policies, and even run internal elections and governance.</li>
-    </ul>
-    <p>
-      Patches are arranged on the quilt near other patches that share
-      members, followers, and events. Patchwork also has a robust
-      governance system that allows patches to elect leaders, vote on
-      policies, and attest to shared values. If you're interested in
-      transparent, open-source governance through Patchwork,
-      <a href="/governance" onclick={goGovernance}>read more here</a>.
-    </p>
-  </section>
+  <!-- Questions that open on click. One answer per question, and each
+       idea is explained here once: the lining, the Label, the governance
+       page and the AI page own their subjects and are linked, never
+       restated. The first question is open because it is the one a cold
+       reader arrives with. -->
+  <section class="about-section about-faq">
+    <h2>Questions</h2>
 
-  <section class="about-section">
-    <h2>Where do patches come from?</h2>
-    <p>
-      Patches are created either by their owner or as "unclaimed" by an
-      admin or a community suggestion. Unclaimed patches can be acquired
-      and verified by their owners. However, any claimed patch must make a
-      choice: adopt <a href="/lining" onclick={goLining}>the lining</a>,
-      or adopt and then publicly dissent. The lining is the "baseline"
-      commitment that Patchwork expects, and any dissent or modifications
-      thereof will not result in a ban, but instead a brand. Patchwork was
-      designed to be a community building tool, and therefore has
-      intentional biases towards fostering community according to values
-      held by the contributors. Neighbors with differing values are
-      welcome to use the tools, as they are welcome to participate in
-      society and use shared public infrastructure, but the admin(s) will
-      take steps to enforce rules or remove individuals and entities if
-      significant breach occurs.
-    </p>
-    <p>
-      Patch presence on this quilt does not indicate an endorsement by this
-      Patchwork or the people who run it. It only means the person, place,
-      or group exists and that somebody recorded it, like a modern phone
-      book. Nothing reaches your personal quilt except the patches you
-      choose to follow, and anything that has no business being here at all
-      can be reported to the admins.
-    </p>
-  </section>
+    <details class="lt-fold" open>
+      <summary><h3>How am I supposed to use this?</h3></summary>
+      <p>
+        Look around. The quilt, the map and the events list all show the
+        same groups and what they have coming up, and you need no account
+        to read them. When you find a group you care about, follow it, and
+        its events gather in your own personal quilt and calendar.
+      </p>
+    </details>
 
-  <section class="about-section">
-    <h2>What makes Patchwork different</h2>
-    <ul>
-      <li>No ads, and no data collection beyond what the platform needs to function.</li>
-      <li>No algorithm that decides what you should see.</li>
-      <li>Run by community members.</li>
-      <li>
-        Creating a patch requires adopting
-        <a href="/lining" onclick={goLining}>the lining</a>, and
-        amendments to it for your community are public.
-      </li>
-      <li>
+    <details class="lt-fold">
+      <summary><h3>What is a patch?</h3></summary>
+      <p>
+        Every community, group, or entity on the quilt is a patch. It
+        could be a music venue, a food bank, a local union chapter, an
+        artist, a coalition, a band... you get the picture. Every patch is
+        equal in its ability to use the features of the platform and to be
+        found.
+      </p>
+      <p>
+        Patches are arranged on the quilt near other patches that share
+        members, followers, and events.
+      </p>
+    </details>
+
+    <details class="lt-fold">
+      <summary><h3>What is the difference between following and joining?</h3></summary>
+      <p>
+        Follow a patch to see its events in your own personal quilt.
+        Anyone can follow, and it asks nothing of you.
+      </p>
+      <p>
+        Join a patch as a member to be involved in what is not public: its
+        noticeboard, its members-only events, and a vote where the patch
+        holds votes. You join from the patch's own page. Some patches let
+        anyone in, some approve each request, and some are by invitation.
+      </p>
+    </details>
+
+    <details class="lt-fold">
+      <summary><h3>What does "unclaimed" mean?</h3></summary>
+      <p>
+        Patches are created either by their owner or as "unclaimed" by an
+        admin or a community suggestion. An unclaimed patch is a listing
+        nobody from the group runs yet, so it has events to follow and no
+        members to join. Its owner can claim it and verify that it is
+        theirs.
+      </p>
+    </details>
+
+    <details class="lt-fold">
+      <summary><h3>Is everything on the quilt endorsed by it?</h3></summary>
+      <p>
+        No. Patch presence on this quilt does not indicate an endorsement
+        by this Patchwork or the people who run it. It only means the
+        person, place, or group exists and that somebody recorded it, like
+        a modern phone book. Nothing reaches your personal quilt except
+        the patches you choose to follow, and anything that has no
+        business being here at all can be reported to the admins.
+      </p>
+    </details>
+
+    <details class="lt-fold">
+      <summary><h3>Why would a patch need governance?</h3></summary>
+      <p>
+        Most never will. A band just runs itself. A larger group can elect
+        leaders, vote on policies, and keep its charters where every
+        member can read what was decided and how.
+        <a href="/governance" onclick={goGovernance}>How governance works</a>
+        has the rest.
+      </p>
+    </details>
+
+    <details class="lt-fold">
+      <summary><h3>What rules does everyone agree to?</h3></summary>
+      <p>
+        <a href="/lining" onclick={goLining}>The lining</a>. It is the
+        baseline commitment Patchwork expects, and every patch adopts it
+        when it is created or claimed. A patch that changes its copy is
+        not banned, but the change is public and the patch is marked.
+      </p>
+      <p>
+        Patchwork was designed to be a community building tool, and it has
+        intentional biases towards the values held by its contributors.
+        Neighbors with differing values are welcome to use the tools, but
+        the admins will enforce the rules or remove people and patches if
+        a significant breach occurs.
+      </p>
+    </details>
+
+    <details class="lt-fold">
+      <summary><h3>What about ads, my data, and AI?</h3></summary>
+      <p>
+        No ads, and no data collection beyond what the platform needs to
+        function. No algorithm decides what you should see. The
+        <a href="/privacy" onclick={goPrivacy}>privacy policy</a> lists
+        what is kept, and
+        <a href="/ai" onclick={goAi}>Patchwork and AI</a> says where AI is
+        used here and how posts made with it are labelled.
+      </p>
+    </details>
+
+    <details class="lt-fold">
+      <summary><h3>Who runs this, and what if I don't like how?</h3></summary>
+      <p>
+        Community members run it.
+        <a href="/label" onclick={goLabel}>The Label</a> says who they are
+        and what it costs to keep going.
+      </p>
+      <p>
         Leaving is made intentionally easy. If this place is not for you,
         but you like some of it, take it with you and start another quilt.
-        It's open source, and this quilt's data can be exported whole and
-        stood up somewhere else.
-      </li>
-      <li>
-        <a href="/ai" onclick={goAi}>Where AI is used here</a>, and how posts made with it are labelled.
-      </li>
-    </ul>
+      </p>
+    </details>
   </section>
 
   <LabelGist />
@@ -277,6 +334,25 @@
 
   .about-section a {
     color: var(--color-primary);
+  }
+
+  /* One ruled row per question. The question is an h3 at body size, so the
+     list reads as questions and not as a column of headings. */
+  .about-faq details {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .about-faq details:first-of-type {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .about-faq summary h3 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .about-faq details p:last-child {
+    margin-bottom: 14px;
   }
 
   /* The instance speaking in its own voice, marked as a quotation so it
