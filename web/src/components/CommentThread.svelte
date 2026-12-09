@@ -12,7 +12,12 @@
   // so a badge counting them moves when somebody posts or deletes (#368).
   // `slug` is the proposal's patch: the composer offers that patch's members
   // after an "@" (MentionField). Without it the fields are plain textareas.
-  let { proposalId = '', slug = '', isMember = false, isAdmin = false, oncount = undefined } = $props();
+  // `publicThread` is true where this thread is published: the patch's
+  // record is public and the proposal is not a removal. There a comment's
+  // author and whoever it mentions are named to every reader, and the
+  // composer says so before anything is posted. The server draws the same
+  // line (commentReader in internal/handler/mentions.go).
+  let { proposalId = '', slug = '', isMember = false, isAdmin = false, publicThread = false, oncount = undefined } = $props();
 
   let comments = $state([]);
   let loading = $state(true);
@@ -186,10 +191,17 @@
      (`openOn`) and posts to `parentId`. They differ on a reply to a reply:
      the thread draws three levels, so answering one joins its parent's
      replies rather than making a fourth level nothing would show. -->
+{#snippet publicNote()}
+  {#if publicThread}
+    <p class="public-note lt-muted">This proposal is public. Your name and anyone you mention can be seen by anyone.</p>
+  {/if}
+{/snippet}
+
 {#snippet replyForm(openOn, parentId)}
   {#if replyingTo === openOn}
     <div class="reply-form">
       <MentionField bind:value={replyText} {slug} rows={2} placeholder="Write a reply..." disabled={submitting} />
+      {@render publicNote()}
       <div class="reply-form-actions">
         <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => postReply(parentId)} disabled={submitting || !replyText.trim()}>Reply</button>
         <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { replyingTo = null; replyText = ''; }}>Cancel</button>
@@ -441,6 +453,7 @@
     {#if isMember}
       <div class="new-comment">
         <MentionField bind:value={newComment} {slug} rows={3} placeholder="Add a comment..." disabled={submitting} />
+        {@render publicNote()}
         <button class="lt-btn lt-btn-primary" onclick={postComment} disabled={submitting || !newComment.trim()}>
           {submitting ? 'Posting...' : 'Comment'}
         </button>
@@ -581,6 +594,11 @@
   .comment-edit-actions {
     display: flex;
     gap: 0.4rem;
+  }
+
+  .public-note {
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
   }
 
   .new-comment {

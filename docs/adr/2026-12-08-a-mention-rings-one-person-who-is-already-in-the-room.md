@@ -75,10 +75,12 @@ record says how a mention meets each.
    with no spaces, so none can ever resolve to an account when it is typed
    back.
 
-8. **A reader outside the room is shown only names they could list.** On a
-   proposal whose record is public, a mention of a member the reader could
-   not list (decision 4's gate, asked of the reader) reads as
-   "@Hidden member" with no link, the label docs/adr/006 already uses.
+8. **A reader outside the room is shown only names they could list.** A
+   mention of a member the reader could not list (decision 4's gate, asked
+   of the reader) reads as "@Hidden member" with no link, the label
+   docs/adr/006 already uses. *Amended by decision 20:* under a proposal on
+   a public record the patch's `public_member_list` is no longer part of
+   that gate, and only the member's own switch is.
 
 9. **One ring per person per post.** A person named three times in one
    comment hears once. Mentioning yourself links and rings nobody. A post
@@ -141,9 +143,9 @@ record says how a mention meets each.
     notification or email carries is cut from the stored body rendered for a
     reader, never from the text as typed. A proposal's participants include
     followers and people who have left, so `proposal.comment` carries the
-    rendering somebody outside the room gets: a bell that said "@maya" beside
-    a thread that says "@Hidden member" would prove a membership the roster
-    withholds. A mention's own notification goes to somebody in the room and
+    rendering somebody outside the room gets on the page (decision 20
+    included): a bell that said "@maya" beside a thread that says
+    "@Hidden member" would prove a membership its holder hid. A mention's own notification goes to somebody in the room and
     carries the room's rendering, as do the noticeboard's.
 
 19. **A mention that names nobody is still drawn as a mention.** "@Hidden
@@ -161,7 +163,47 @@ record says how a mention meets each.
     body had not already. A label somebody typed has no entry and stays
     plain text.
 
+20. **A public thread names who it mentions.** Decided by Nathan on
+    2026-12-08, after the first build. A patch whose governance record is
+    public has published its proposals' threads: every comment there already
+    carries its author's name to anyone, signed out included. Under such a
+    proposal a mention of a member is named and linked for every reader,
+    whatever `public_member_list` says. That setting governs the patch's own
+    list (docs/adr/095); it stops deciding what a thread the patch chose to
+    publish may say, because on the default (`nobody`) it turned every
+    mention on a public thread into "@Hidden member" and the feature read as
+    broken. `proposal.comment` follows the page. Four things do not move:
+
+    - **The member's own switch still hides them.** Somebody whose
+      `memberships.visible` is off (docs/adr/006) reads "@Hidden member" to
+      anyone outside the room, public thread or not. The switch is the
+      person's, and a mention somebody else wrote must not undo it, which is
+      the rule the voter roster already keeps on a public record
+      (docs/adr/2026-09-18-a-vote-is-a-membership-said-out-loud.md).
+    - **Somebody who holds no active role any more is not named outside the
+      room.** There is no switch of theirs left to read, so the narrower
+      answer stands.
+    - **Writing is unchanged.** A follower or other outsider who may comment
+      can still mention only people the members list would hand them
+      (decision 4), and the autocomplete is still that list (decision 5).
+      Otherwise typing a handle and seeing whether it became a chip would
+      answer "is this person a member" for a roster the patch withholds.
+    - **A removal is the room's** even on a public record, so nothing about
+      it is published (`commentReader` asks `proposalFederates`). The
+      noticeboard is members only and is untouched.
+
+    The composer says so before anything is posted: on a published thread
+    the comment and reply fields carry one line saying the proposal is
+    public and that the author's name and anyone they mention can be seen by
+    anyone. It is shown only where it is true, which is the same line the
+    server draws.
+
 ## Consequences
+
+- On a public record, mentioning a member tells every reader that person is
+  a member, even where the patch's list is withheld. The author is told
+  before posting, the person can hide themselves with their own switch, and
+  the patch can close its record.
 
 - A notification row holds the name a mention read as when it was sent. If
   that account is later deleted, a recipient's own old notification can still

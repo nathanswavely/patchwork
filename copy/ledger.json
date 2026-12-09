@@ -6486,14 +6486,14 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 368,
+          "line": 370,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 508,
+          "line": 510,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -8216,7 +8216,7 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 437,
+          "line": 439,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -11585,14 +11585,14 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 492,
+          "line": 494,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 550,
+          "line": 552,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
@@ -11624,14 +11624,14 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 496,
+          "line": 498,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 554,
+          "line": 556,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
@@ -11656,7 +11656,7 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 372,
+          "line": 374,
           "kind": "go-error-body",
           "raw": "body is required",
           "quote": null
@@ -11717,42 +11717,42 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 355,
+          "line": 357,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 425,
+          "line": 427,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 483,
+          "line": 485,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 500,
+          "line": 502,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 546,
+          "line": 548,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 558,
+          "line": 560,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
@@ -11770,7 +11770,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 360,
+          "line": 362,
           "kind": "go-error-body",
           "raw": "only the author can edit this comment",
           "quote": null
@@ -11788,7 +11788,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 382,
+          "line": 384,
           "kind": "go-error-body",
           "raw": "failed to update comment",
           "quote": null
@@ -11806,14 +11806,14 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 444,
+          "line": 446,
           "kind": "go-error-body",
           "raw": "failed to delete comment",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 449,
+          "line": 451,
           "kind": "go-error-body",
           "raw": "failed to delete comment",
           "quote": null
@@ -11831,7 +11831,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 512,
+          "line": 514,
           "kind": "go-error-body",
           "raw": "invalid emoji",
           "quote": null
@@ -11849,7 +11849,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 523,
+          "line": 525,
           "kind": "go-error-body",
           "raw": "failed to add reaction",
           "quote": null
@@ -11867,7 +11867,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 567,
+          "line": 569,
           "kind": "go-error-body",
           "raw": "failed to remove reaction",
           "quote": null
@@ -25107,7 +25107,7 @@
         },
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 71,
+          "line": 76,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25115,7 +25115,7 @@
         },
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 89,
+          "line": 94,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25123,7 +25123,7 @@
         },
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 148,
+          "line": 153,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -26338,7 +26338,7 @@
         },
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 108,
+          "line": 113,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -28639,7 +28639,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 59,
+          "line": 64,
           "kind": "js-string",
           "raw": "Failed to load comments",
           "quote": "'"
@@ -28657,7 +28657,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 76,
+          "line": 81,
           "kind": "js-string",
           "raw": "Comment posted",
           "quote": "'"
@@ -28675,7 +28675,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 78,
+          "line": 83,
           "kind": "js-string",
           "raw": "Failed to post comment",
           "quote": "'"
@@ -28693,7 +28693,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 95,
+          "line": 100,
           "kind": "js-string",
           "raw": "Reply posted",
           "quote": "'"
@@ -28711,7 +28711,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 97,
+          "line": 102,
           "kind": "js-string",
           "raw": "Failed to post reply",
           "quote": "'"
@@ -28729,7 +28729,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 114,
+          "line": 119,
           "kind": "js-string",
           "raw": "Comment updated",
           "quote": "'"
@@ -28747,7 +28747,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 116,
+          "line": 121,
           "kind": "js-string",
           "raw": "Failed to update comment",
           "quote": "'"
@@ -28765,7 +28765,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 129,
+          "line": 134,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -28773,7 +28773,7 @@
         },
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 144,
+          "line": 149,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -29136,7 +29136,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 132,
+          "line": 137,
           "kind": "js-string",
           "raw": "Comment deleted",
           "quote": "'"
@@ -29154,7 +29154,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 134,
+          "line": 139,
           "kind": "js-string",
           "raw": "Failed to delete comment",
           "quote": "'"
@@ -29172,10 +29172,28 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 154,
+          "line": 159,
           "kind": "js-string",
           "raw": "Failed to update reaction",
           "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "f69487762a47",
+      "text": "This proposal is public. Your name and anyone you mention can be seen by anyone.",
+      "words": 15,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/CommentThread.svelte",
+          "line": 196,
+          "kind": "markup",
+          "raw": "This proposal is public. Your name and anyone you mention can be seen by anyone.",
+          "quote": null
         }
       ]
     },
@@ -29190,7 +29208,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 192,
+          "line": 203,
           "kind": "attr:placeholder",
           "raw": "Write a reply...",
           "quote": "\""
@@ -29208,7 +29226,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 203,
+          "line": 215,
           "kind": "markup",
           "raw": "Loading comments...",
           "quote": null
@@ -29226,7 +29244,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 208,
+          "line": 220,
           "kind": "markup",
           "raw": "No comments yet.",
           "quote": null
@@ -29244,7 +29262,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 443,
+          "line": 455,
           "kind": "attr:placeholder",
           "raw": "Add a comment...",
           "quote": "\""

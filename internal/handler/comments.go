@@ -115,7 +115,7 @@ func ListComments(db *database.DB) http.HandlerFunc {
 		byID := make(map[string]int) // id -> index in all
 
 		blocked := blockedSetFor(db, currentUserID)
-		inRoom := viewerIsInPatchRoom(db, r, commentNodeID)
+		reader := commentReader(db, commentNodeID, proposalID, viewerIsInPatchRoom(db, r, commentNodeID))
 		for rows.Next() {
 			var c flatComment
 			if err := rows.Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.parentID); err != nil {
@@ -128,9 +128,9 @@ func ListComments(db *database.DB) http.HandlerFunc {
 				c.Body = ""
 				c.HiddenByBlock = true
 			}
-			// A reader outside the room is shown only the names the
-			// members list would hand them.
-			c.Body, c.Mentions, c.UnnamedMentions = renderMentions(db, commentMentions(c.ID), commentNodeID, inRoom, c.Body)
+			// Outside the room, a published thread names everybody but a
+			// member who hid themselves (commentReader).
+			c.Body, c.Mentions, c.UnnamedMentions = renderMentions(db, commentMentions(c.ID), commentNodeID, reader, c.Body)
 			c.ParentID = c.parentID
 			c.Replies = []commentItem{}
 			c.Reactions = []reactionItem{}
@@ -313,14 +313,16 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 		rung := plan.save(db, user.ID)
 		// The participants of a public proposal include followers and
 		// people who have since left, so the line they are sent is the
-		// comment as somebody outside the room reads it (mentionExcerpt).
-		commented.Body = mentionExcerpt(db, commentMentions(id), nodeID, false, plan.Body, 200)
+		// comment as somebody outside the room reads it on the page: the
+		// names a published thread shows, and on a closed record only the
+		// members list's (commentReader).
+		commented.Body = mentionExcerpt(db, commentMentions(id), nodeID, commentReader(db, nodeID, proposalID, false), plan.Body, 200)
 		// Somebody a mention reached does not also hear proposal.comment
 		// for the same comment. They are in the room, or there would be no
 		// mention, so theirs is the comment as the room reads it.
 		mentioned := commented
 		mentioned.Title = "You were mentioned under: " + proposalTitle
-		mentioned.Body = mentionExcerpt(db, commentMentions(id), nodeID, true, plan.Body, 200)
+		mentioned.Body = mentionExcerpt(db, commentMentions(id), nodeID, readerInRoom, plan.Body, 200)
 		notifyWithMentions(mentionEvents(notifications.ProposalMention, rung, mentioned), &commented)
 
 		// Return the created comment.
@@ -332,7 +334,7 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID)
 		c.Replies = []commentItem{}
 		c.Reactions = []reactionItem{}
-		c.Body, c.Mentions, c.UnnamedMentions = renderMentions(db, commentMentions(c.ID), nodeID, viewerIsInPatchRoom(db, r, nodeID), c.Body)
+		c.Body, c.Mentions, c.UnnamedMentions = renderMentions(db, commentMentions(c.ID), nodeID, commentReader(db, nodeID, proposalID, viewerIsInPatchRoom(db, r, nodeID)), c.Body)
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
@@ -391,7 +393,7 @@ func UpdateComment(db *database.DB) http.HandlerFunc {
 			notifyWithMentions(mentionEvents(notifications.ProposalMention, rung, notifications.Event{
 				NodeID: nodeID, NodeSlug: slug, NodeName: nodeName, ActorID: user.ID, EntityID: proposalID,
 				Title: "You were mentioned under: " + title,
-				Body:  mentionExcerpt(db, commentMentions(commentID), nodeID, true, plan.Body, 200),
+				Body:  mentionExcerpt(db, commentMentions(commentID), nodeID, readerInRoom, plan.Body, 200),
 				Link:  weblink.Proposal(slug, proposalID),
 			}), nil)
 		}
@@ -406,7 +408,7 @@ func UpdateComment(db *database.DB) http.HandlerFunc {
 		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID)
 		c.Replies = []commentItem{}
 		c.Reactions = []reactionItem{}
-		c.Body, c.Mentions, c.UnnamedMentions = renderMentions(db, commentMentions(c.ID), nodeID, viewerIsInPatchRoom(db, r, nodeID), c.Body)
+		c.Body, c.Mentions, c.UnnamedMentions = renderMentions(db, commentMentions(c.ID), nodeID, commentReader(db, nodeID, proposalID, viewerIsInPatchRoom(db, r, nodeID)), c.Body)
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(c)

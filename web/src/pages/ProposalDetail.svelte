@@ -459,7 +459,7 @@
 
       {:else if activeTab === 'discussion'}
         <section class="proposal-section">
-          <CommentThread proposalId={proposal.id} slug={patch.value.slug} isMember={hasStanding} isAdmin={!!patchIsAdmin} oncount={(n) => (threadCount = n)} />
+          <CommentThread proposalId={proposal.id} slug={patch.value.slug} isMember={hasStanding} isAdmin={!!patchIsAdmin} publicThread={patch.value.node?.public_governance_record === 'everyone' && !proposal.removal} oncount={(n) => (threadCount = n)} />
         </section>
 
       {:else if activeTab === 'history'}

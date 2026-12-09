@@ -2,10 +2,12 @@ package handler_test
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
 	"github.com/patchwork-toolkit/patchwork/internal/handler"
+	"github.com/patchwork-toolkit/patchwork/internal/middleware"
 	"github.com/patchwork-toolkit/patchwork/internal/notifications"
 )
 
@@ -90,6 +92,11 @@ func TestAFollowersBellSaysNoMoreThanTheThreadDoes(t *testing.T) {
 // write the label over the mention.
 func TestAnEditKeepsAMentionItsAuthorCouldNotBeShown(t *testing.T) {
 	rm, proposalID := proposalRoom(t, "nobody")
+	// Both people mentioned have hidden themselves, which is the one thing
+	// that leaves a mention unnamed on a published thread.
+	if _, err := rm.db.Exec(`UPDATE memberships SET visible = 0 WHERE user_id = ? AND node_id = ?`, rm.adminID, rm.nodeID); err != nil {
+		t.Fatal(err)
+	}
 	c := rm.comment(t, proposalID, rm.memberTok, "over to @nbother, then @nbadmin")
 	id := c["id"].(string)
 	if _, err := rm.db.Exec(`UPDATE memberships SET status = 'left' WHERE user_id = ? AND node_id = ?`, rm.memberID, rm.nodeID); err != nil {
@@ -346,5 +353,61 @@ func TestTheServerSaysWhereAMentionNamesNobody(t *testing.T) {
 	inside = read(rm.adminTok)
 	if spans := inside["unnamed_mentions"].([]interface{}); len(spans) != 1 || !strings.Contains(inside["body"].(string), "@Deleted account, not") {
 		t.Errorf("a deleted account's mention is marked for the room too: %v %q", spans, inside["body"])
+	}
+}
+
+// A patch that publishes its record has published the thread, so a mention
+// under one of its proposals is named to every reader whatever
+// public_member_list says. The member's own switch is theirs and still
+// hides them, and nothing about who an outsider may mention has moved.
+func TestAPublicThreadNamesWhoItMentions(t *testing.T) {
+	rm, proposalID := proposalRoom(t, "nobody")
+	rm.comment(t, proposalID, rm.followerTok, "a question from outside")
+	rm.comment(t, proposalID, rm.adminTok, "ask @nbmember, or @nbother")
+
+	for who, token := range map[string]string{"a follower": rm.followerTok, "a signed-out reader": ""} {
+		// The route's own middleware: a signed-out reader is let through.
+		mux := http.NewServeMux()
+		mux.HandleFunc("GET /api/v1/proposals/{id}/comments", middleware.AuthOptional(rm.db, handler.ListComments(rm.db)))
+		list := httptest.NewRecorder()
+		mux.ServeHTTP(list, authedRequest("GET", "/api/v1/proposals/"+proposalID+"/comments", nil, token))
+		if list.Code != http.StatusOK {
+			t.Fatalf("%s reads a published thread: %d", who, list.Code)
+		}
+		body := list.Body.String()
+		if !strings.Contains(body, "ask @nbmember, or @Hidden member") {
+			t.Errorf("%s is shown the listed member's name and not the hidden one's: %s", who, body)
+		}
+		if !strings.Contains(body, `"username":"nbmember"`) {
+			t.Errorf("%s is sent the link for the member named: %s", who, body)
+		}
+		if strings.Contains(body, "nbother") {
+			t.Errorf("%s is sent a member who hid themselves: %s", who, body)
+		}
+	}
+
+	// The follower's bell says what the thread says.
+	if got := bellLine(t, rm, rm.followerID, notifications.ProposalComment); got != "ask @nbmember, or @Hidden member" {
+		t.Errorf("the notification is the comment as the follower reads it: %q", got)
+	}
+
+	// Reading is not writing: the members list still offers a follower
+	// nobody here, so a follower's handle links and rings nobody.
+	before := mentionRows(t, rm)
+	f := rm.comment(t, proposalID, rm.followerTok, "is @nbadmin a member?")
+	if len(mentionNames(f)) != 0 || mentionRows(t, rm) != before {
+		t.Errorf("a follower cannot mention somebody the members list withholds: %v", mentionNames(f))
+	}
+	if stored := storedBody(t, rm, "proposal_comments", f["id"].(string)); stored != "is @nbadmin a member?" {
+		t.Errorf("the handle stays as typed: %q", stored)
+	}
+
+	// Somebody who has left holds no role, so no switch says to name them.
+	if _, err := rm.db.Exec(`UPDATE memberships SET status = 'left' WHERE user_id = ? AND node_id = ?`, rm.memberID, rm.nodeID); err != nil {
+		t.Fatal(err)
+	}
+	list := rm.do(t, "GET", "/api/v1/proposals/{id}/comments", "/api/v1/proposals/"+proposalID+"/comments", nil, rm.followerTok, handler.ListComments(rm.db))
+	if !strings.Contains(list.Body.String(), "ask @Hidden member, or @Hidden member") {
+		t.Errorf("a mention of somebody no longer in the patch is not named outside the room: %s", list.Body.String())
 	}
 }
