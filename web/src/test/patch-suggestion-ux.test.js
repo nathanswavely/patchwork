@@ -42,7 +42,7 @@ describe('SubmitPatch.svelte: a suggestion may carry a feed (decision 6)', () =>
 
   it('hints at what is checked, and when', () => {
     expect(src).toContain(
-      'A calendar Patchwork can read: an ICS address, a Squarespace events page, or a page with event markup. Checked when you submit.'
+      'An ICS link or an events page. An RSS feed works if its site has a calendar.'
     );
   });
 

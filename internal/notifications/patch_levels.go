@@ -86,6 +86,10 @@ var addressedToThePerson = map[NotificationType]bool{
 	ClaimSetupExpiring:      true,
 	TagSuggestionApproved:   true,
 	TagSuggestionRejected:   true,
+	// The stewards' answer to a message the person sent the Label. It names
+	// no patch today, so no level reaches it; it is listed so that stays
+	// true if one ever does.
+	LabelReply: true,
 }
 
 // ringsThroughImportant names types that are not high priority and still pass

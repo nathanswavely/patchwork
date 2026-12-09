@@ -118,7 +118,7 @@ describe('the Messages tab', () => {
   it('sends the two actions and shows who answered', () => {
     expect(q).toContain("answer(m, 'handled')");
     expect(q).toContain("answer(m, 'dismiss')");
-    expect(q).toContain('method: \'PATCH\', body: { action }');
+    expect(q).toContain("method: 'PATCH', body });");
     expect(q).toContain('Handled by @{m.handled_by_username}');
     expect(q).toContain('Dismissed by @{m.handled_by_username}');
     expect(q).toContain('No messages waiting.');
@@ -159,5 +159,27 @@ describe('mailtoSafe matches the server rule', async () => {
     for (const bad of ['a@b.org?bcc=x%40evil.org', 'a@b.org&body=hi', 'a,b@c.org', 'a@b.org;c@d.org', 'a@b@c', 'x y@z.org', '', null]) {
       expect(mailtoSafe(bad)).toBe(false);
     }
+  });
+});
+
+// docs/adr/2026-12-08-a-message-gets-one-answer.md
+describe('a message gets one answer', () => {
+  const q = shipped('components/LabelMessagesQueue.svelte');
+  it('offers a reply only to a signed-in sender, on a waiting message', () => {
+    const pending = q.slice(q.indexOf("{#if m.status === 'pending'}"), q.indexOf("{:else if m.status === 'handled'}"));
+    expect(pending).toContain('{#if m.sender}');
+    expect(pending).toContain('Reply to @{m.sender.username}');
+    expect(pending).toContain('maxlength="4000"');
+  });
+  it('sends the reply with handled and never with dismiss', () => {
+    expect(q).toContain("const reply = action === 'handled' ? (replies[m.id] || '').trim() : '';");
+    expect(q).toContain('const body = reply ? { action, reply } : { action };');
+  });
+  it('says plainly that it is not a conversation', () => {
+    expect(q).toContain("They can't reply to it.");
+  });
+  it('shows what was sent, as text, on a handled message', () => {
+    expect(q).toContain('{#if m.reply}');
+    expect(q).toContain('<p class="msg-text">{m.reply}</p>');
   });
 });
