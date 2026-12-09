@@ -737,6 +737,8 @@ func TestEveryColumnHasABoundaryDecision(t *testing.T) {
 			"suggested_feed_url": "a feed waiting on this instance's listing review; it is review state, not the patch's data, and once the listing publishes the feed is an event_sources row that travels " +
 				"(docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar.md)",
 			"suggested_feed_count": "the count one fetch found for that pending feed, for the admin reading the queue",
+			"missing_tags": "a note to this instance's listing reviewer about a word its tag list lacks; review state, cleared when the review ends " +
+				"(docs/adr/2026-12-09-a-suggestion-can-name-a-word-the-list-lacks.md)",
 			"contact_email": "an address a person gave this steward for one correspondence; a fork is a steward the giver never heard of " +
 				"(docs/adr/2026-10-16-a-page-made-for-someone-tells-them-so.md)",
 			"contact_url": "the link to message them on, given for the same one correspondence; same reason",
