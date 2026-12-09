@@ -187,7 +187,7 @@
               <!-- A label the patch's admins gave: it grants nothing, so it
                    sits beside the role and never replaces it. -->
               {#if member.title}
-                <span class="lt-pill member-title" title="A title this patch gave. It is a label and carries no powers.">{member.title}</span>
+                <span class="lt-pill member-title" title="A title from this patch. A label only, no powers.">{member.title}</span>
               {/if}
               {#if (member.contact || []).length > 0}
                 <span class="reachable" title="Shares contact details with this patch">reachable</span>

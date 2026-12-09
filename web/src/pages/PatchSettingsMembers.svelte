@@ -380,7 +380,7 @@
         method: 'PATCH',
         body: { patch_name: '' },
       });
-      showToast('Name reset. They are shown by their account\'s name and have been told.', 'success');
+      showToast("Name reset. They've been told.", 'success');
       await loadMembers();
     } catch (e) {
       showToast(e.message || 'Failed to reset the name', 'error');
@@ -703,10 +703,9 @@
                 {/if}
                 <button class="lt-btn lt-btn-sm" type="button" disabled={titleBusy} onclick={() => (titlingId = '')}>Cancel</button>
                 <p class="setting-desc lt-muted title-note">
-                  A title is a label, like Treasurer or Booking. It is shown beside this
-                  member's name here and on their profile, and it gives them no powers.
-                  They are told, and they can remove it. If they do, you can't give
-                  them another unless they allow it.
+                  A label like Treasurer or Booking, shown beside their name here and on
+                  their profile. It gives no powers. They're told and can remove it.
+                  After that, only they can allow another.
                 </p>
               </form>
             {/if}

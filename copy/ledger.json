@@ -32842,9 +32842,9 @@
       ]
     },
     {
-      "id": "c018269022e5",
-      "text": "A label for this seat, like Treasurer. It stays with the seat when its holder changes and carries no powers.",
-      "words": 20,
+      "id": "3bb097005c79",
+      "text": "A label for this seat, like Treasurer. It stays with the seat and carries no powers.",
+      "words": 16,
       "tier": "prose",
       "status": "unreviewed",
       "replacement": null,
@@ -32854,7 +32854,7 @@
           "file": "web/src/components/GovernanceOverview.svelte",
           "line": 728,
           "kind": "attr:title",
-          "raw": "A label for this seat, like Treasurer. It stays with the seat when its holder changes and carries no powers.",
+          "raw": "A label for this seat, like Treasurer. It stays with the seat and carries no powers.",
           "quote": "\""
         }
       ]
@@ -70757,9 +70757,9 @@
       ]
     },
     {
-      "id": "c399baba0232",
-      "text": "A title this patch gave. It is a label and carries no powers.",
-      "words": 13,
+      "id": "3009e5a3a2aa",
+      "text": "A title from this patch. A label only, no powers.",
+      "words": 10,
       "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
@@ -70769,21 +70769,21 @@
           "file": "web/src/pages/PatchMembers.svelte",
           "line": 190,
           "kind": "attr:title",
-          "raw": "A title this patch gave. It is a label and carries no powers.",
+          "raw": "A title from this patch. A label only, no powers.",
           "quote": "\""
         },
         {
           "file": "web/src/pages/UserProfile.svelte",
           "line": 228,
           "kind": "attr:title",
-          "raw": "A title this patch gave. It is a label and carries no powers.",
+          "raw": "A title from this patch. A label only, no powers.",
           "quote": "\""
         },
         {
           "file": "web/src/pages/UserProfile.svelte",
           "line": 245,
           "kind": "attr:title",
-          "raw": "A title this patch gave. It is a label and carries no powers.",
+          "raw": "A title from this patch. A label only, no powers.",
           "quote": "\""
         }
       ]
@@ -73488,10 +73488,10 @@
       ]
     },
     {
-      "id": "99e2d4b77971",
-      "text": "Name reset. They are shown by their account's name and have been told.",
-      "words": 13,
-      "tier": "helper",
+      "id": "967d0f07b18a",
+      "text": "Name reset. They've been told.",
+      "words": 5,
+      "tier": "label",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -73500,8 +73500,8 @@
           "file": "web/src/pages/PatchSettingsMembers.svelte",
           "line": 383,
           "kind": "js-string",
-          "raw": "Name reset. They are shown by their account\\'s name and have been told.",
-          "quote": "'"
+          "raw": "Name reset. They've been told.",
+          "quote": "\""
         }
       ]
     },
@@ -73905,14 +73905,14 @@
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 760,
+          "line": 759,
           "kind": "markup",
           "raw": "invited",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 801,
+          "line": 800,
           "kind": "markup",
           "raw": "invited",
           "quote": null
@@ -74114,9 +74114,9 @@
       ]
     },
     {
-      "id": "ac85c0085e94",
-      "text": "A title is a label, like Treasurer or Booking. It is shown beside this member's name here and on their profile, and it gives them no powers. They are told, and they can remove it. If they do, you can't give them another unless they allow it.",
-      "words": 47,
+      "id": "14032b3760d6",
+      "text": "A label like Treasurer or Booking, shown beside their name here and on their profile. It gives no powers. They're told and can remove it. After that, only they can allow another.",
+      "words": 32,
       "tier": "prose",
       "status": "unreviewed",
       "replacement": null,
@@ -74126,7 +74126,7 @@
           "file": "web/src/pages/PatchSettingsMembers.svelte",
           "line": 706,
           "kind": "markup",
-          "raw": "A title is a label, like Treasurer or Booking. It is shown beside this\n                  member's name here and on their profile, and it gives them no powers.\n                  They are told, and they can remove it. If they do, you can't give\n                  them another unless they allow it.",
+          "raw": "A label like Treasurer or Booking, shown beside their name here and on\n                  their profile. It gives no powers. They're told and can remove it.\n                  After that, only they can allow another.",
           "quote": null
         }
       ]
@@ -74142,7 +74142,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 717,
+          "line": 716,
           "kind": "markup",
           "raw": "This patch decides removals by vote. Proposing one lets an admin ban the person at once while the members vote.",
           "quote": null
@@ -74160,7 +74160,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 719,
+          "line": 718,
           "kind": "markup",
           "raw": "This patch is open, so someone removed can rejoin right away. Ban them to keep them out.",
           "quote": null
@@ -74178,7 +74178,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 726,
+          "line": 725,
           "kind": "markup",
           "raw": "Ban until",
           "quote": null
@@ -74196,7 +74196,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 736,
+          "line": 735,
           "kind": "attr:label",
           "raw": "Ban",
           "quote": "\""
@@ -74214,7 +74214,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 746,
+          "line": 745,
           "kind": "markup",
           "raw": "Trusted contributors",
           "quote": null
@@ -74232,7 +74232,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 748,
+          "line": 747,
           "kind": "markup",
           "raw": "They post their own events here without review. They are not members.",
           "quote": null
@@ -74250,7 +74250,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 757,
+          "line": 756,
           "kind": "markup",
           "raw": "Added by {person.granted_by_name}{' · '}",
           "quote": null
@@ -74268,7 +74268,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 785,
+          "line": 784,
           "kind": "markup",
           "raw": "Followers",
           "quote": null
@@ -74286,7 +74286,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 787,
+          "line": 786,
           "kind": "markup",
           "raw": "Followers see only this patch's events and public pages.",
           "quote": null
@@ -74308,7 +74308,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 792,
+          "line": 791,
           "kind": "markup",
           "raw": "No followers yet.",
           "quote": null
@@ -74326,7 +74326,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 831,
+          "line": 830,
           "kind": "markup",
           "raw": "Banned ({bannedMembers.length})",
           "quote": null
@@ -74344,7 +74344,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 840,
+          "line": 839,
           "kind": "markup",
           "raw": "Nobody is banned.",
           "quote": null
@@ -74362,7 +74362,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 847,
+          "line": 846,
           "kind": "markup",
           "raw": "banned",
           "quote": null
@@ -74380,7 +74380,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 855,
+          "line": 854,
           "kind": "markup",
           "raw": "until {formatDay(member.banned_until)}",
           "quote": null
@@ -74398,7 +74398,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 860,
+          "line": 859,
           "kind": "attr:label",
           "raw": "Lift ban",
           "quote": "\""
@@ -80352,9 +80352,9 @@
       ]
     },
     {
-      "id": "4464d8fd921c",
-      "text": "A title this patch's admins gave you. It is a label and carries no powers.",
-      "words": 15,
+      "id": "46dc15a83c9c",
+      "text": "A title from this patch's admins. A label only, no powers.",
+      "words": 11,
       "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
@@ -80364,7 +80364,7 @@
           "file": "web/src/pages/UserSettingsPatches.svelte",
           "line": 309,
           "kind": "attr:title",
-          "raw": "A title this patch's admins gave you. It is a label and carries no powers.",
+          "raw": "A title from this patch's admins. A label only, no powers.",
           "quote": "\""
         }
       ]

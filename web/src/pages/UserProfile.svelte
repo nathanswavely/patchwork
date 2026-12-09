@@ -225,7 +225,7 @@
             <a href="/patches/{m.node_slug}" class="patch-item" onclick={(e) => { e.preventDefault(); navigate(`/patches/${m.node_slug}`); }}>
               <span class="patch-item-name">{m.node_name}</span>
               <span class="patch-item-marks">
-                {#if m.title}<span class="lt-pill patch-item-title" title="A title this patch gave. It is a label and carries no powers.">{m.title}</span>{/if}
+                {#if m.title}<span class="lt-pill patch-item-title" title="A title from this patch. A label only, no powers.">{m.title}</span>{/if}
                 <span class="lt-pill lt-tone-primary">admin</span>
               </span>
             </a>
@@ -242,7 +242,7 @@
             <a href="/patches/{m.node_slug}" class="patch-item" onclick={(e) => { e.preventDefault(); navigate(`/patches/${m.node_slug}`); }}>
               <span class="patch-item-name">{m.node_name}</span>
               <span class="patch-item-marks">
-                {#if m.title}<span class="lt-pill patch-item-title" title="A title this patch gave. It is a label and carries no powers.">{m.title}</span>{/if}
+                {#if m.title}<span class="lt-pill patch-item-title" title="A title from this patch. A label only, no powers.">{m.title}</span>{/if}
                 <span class="lt-pill">member</span>
               </span>
             </a>

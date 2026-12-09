@@ -306,7 +306,7 @@
 
 {#snippet titleMark(m)}
   {#if m.title}
-    <span class="lt-pill own-title" title="A title this patch's admins gave you. It is a label and carries no powers.">{m.title}</span>
+    <span class="lt-pill own-title" title="A title from this patch's admins. A label only, no powers.">{m.title}</span>
     <ConfirmAction label="Remove title" confirmLabel="Remove title" variant="default" onConfirm={() => removeTitle(m)} />
   {:else if m.title_declined}
     <span class="lt-muted own-title" title="You removed the title this patch's admins gave you, so they can't give you another.">no title</span>
