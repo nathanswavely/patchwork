@@ -1,48 +1,49 @@
 /**
- * Design experiments for the quilt view (issue #581). Exploration to look
- * at, not a decision: nothing here runs unless the page address carries
- * `?quiltx=...`, and the default quilt never reads past `QX.gap`/`QX.names`.
+ * The gap between tiles, and the quilt's remaining design experiments.
  *
- * Values combine with commas, e.g. `?quiltx=gap2,dark,names`.
+ * Tiles stand a small gap apart and the page shows through
+ * (docs/adr/2026-12-09-tiles-stand-a-small-gap-apart.md, which amends
+ * docs/adr/066). The gap is geometry, not paint. ADR 066 stretches a tile's
+ * block onto the lattice cells it covers; here the block is stretched onto
+ * an INSET of that same field, so each tile's edge is an offset of the
+ * shared seam curve. Two neighbours read one curve and step back from it, so
+ * they cannot overlap and the gap between them follows the wobble. The
+ * lattice itself is untouched.
  *
- *   gap1     a hairline between tiles (1.5 px at the scale the quilt opens at)
- *   gap2     a clear gap (5 px)
- *   gap3     a wide gap (9 px)
+ * The gap is GAP_PX screen pixels at every zoom. A tile's inset is world
+ * geometry, so holding it means re-cutting the fabric, and that happens
+ * only when the scale crosses a power of two: inside a tier the gap drifts
+ * between about 0.7x and 1.4x of GAP_PX, and a zoom is still a transform.
+ *
+ * `?quiltx=...` on the page address tries the alternatives that were looked
+ * at for issue #581 and not adopted. Values combine with commas.
+ *
+ *   gap0     no gap: the shared seam of ADR 066, with its ink and binding
+ *   gap1     a hairline, 1.5 px        gap3   a wide gap, 9 px
  *   gapaff   gap width by affinity: a hairline between strongly connected
  *            neighbours, wide between unconnected ones
- *   px       hold the gap at its screen width at every zoom, by re-cutting
- *            the quilt when the scale crosses a power of two. Without it the
- *            gap is world geometry and grows as you zoom in
- *   dark     what shows through a gap is a dark backing cloth
- *   sash     what shows through a gap is a pale sashing cloth
- *            (default: nothing, the page shows through)
- *   tagsash  the backing under each tile is its category's colour, so a tile
- *            wears a border and neighbours of one category fuse into a region
+ *   world    do not hold the gap: it is world geometry and grows with zoom
+ *   dark     a dark backing cloth shows through the gap
+ *   sash     a pale sashing cloth shows through the gap
+ *   tagsash  the backing under each tile is its category's colour
  *   names    every tile big enough carries its name as a caption inside its
  *            own bottom edge, in place of the floating badges
- *
- * The gap is geometry, not paint. docs/adr/066 stretches a tile's block onto
- * the lattice cells it covers; here the block is stretched onto an INSET of
- * that same field, so each tile's edge is an offset of the shared seam curve.
- * Two neighbours read one curve and step back from it, so they cannot
- * overlap and the gap between them follows the wobble. The lattice itself is
- * untouched: a backing cloth, when there is one, is cut to the true seams.
  */
 const raw = typeof location !== 'undefined'
   ? new URLSearchParams(location.search).get('quiltx') || ''
   : '';
 const flags = new Set(raw.split(',').map(s => s.trim()).filter(Boolean));
 
-const WIDTHS = { gap1: 1.5, gap2: 5, gap3: 9 };
+/** The gap between two tiles, in screen pixels. */
+export const GAP_PX = 5;
+
+const WIDTHS = { gap0: 0, gap1: 1.5, gap2: GAP_PX, gap3: 9 };
 const fixed = Object.keys(WIDTHS).find(k => flags.has(k));
 
 export const QX = {
-  /** 0 (none), a width in px, or 'aff'. */
-  gap: flags.has('gapaff') ? 'aff'
-    : fixed ? WIDTHS[fixed]
-    : flags.has('tagsash') || flags.has('dark') || flags.has('sash') ? 5
-    : 0,
-  holdPx: flags.has('px'),
+  /** 0 (the shared seam), a width in px, or 'aff'. */
+  gap: flags.has('gapaff') ? 'aff' : fixed ? WIDTHS[fixed] : GAP_PX,
+  holdPx: !flags.has('world'),
   ground: flags.has('dark') ? 'dark' : flags.has('sash') ? 'sash' : 'page',
   tagSash: flags.has('tagsash'),
   names: flags.has('names'),

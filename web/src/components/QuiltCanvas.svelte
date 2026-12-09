@@ -14,7 +14,7 @@
   import { quiltLayout, OPEN_SQUARE_ID } from '../lib/quiltLayout.js';
   import {
     QX, gapInsets, insetWarp, gapTier, backingColour, categoriesFor,
-  } from '../lib/quiltExperiments.js';
+  } from '../lib/quiltGap.js';
   import { colorForTag } from '../lib/quiltTheme.js';
   import { showsOpenSquare, OPEN_SQUARE_HREF } from '../lib/openSquare.js';
   import { scopedPath } from '../lib/scope.js';
@@ -1088,7 +1088,29 @@
       py: (t.gridPos.row - layout.minRow) * bu,
       pxSize: t.currentSize * bu,
     }));
-    qxPrepare(qxTiles(layout));
+
+    // The scale the quilt is about to open at, worked out before any fabric
+    // is cut: the gap is cut for a scale (lib/quiltGap.js), and cutting at
+    // identity only to re-cut at the fit would paint a large quilt twice.
+    const fit = (() => {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const tile of pixelTiles) {
+        // The open square is in the fit: it is the one filler meant to be seen.
+        if (tile.isFiller && !tile.isOpen) continue;
+        minX = Math.min(minX, tile.px);
+        minY = Math.min(minY, tile.py);
+        maxX = Math.max(maxX, tile.px + tile.pxSize);
+        maxY = Math.max(maxY, tile.py + tile.pxSize);
+      }
+      if (minX === Infinity) return null;
+      const { fitPadLeft, padding, narrow } = fitInsets(vw);
+      const fitPadRight = padRight;
+      const availW = vw - fitPadLeft - fitPadRight - padding * 2;
+      const availH = vh - insetTop - padding * 2;
+      const targetK = Math.min(availW / (maxX - minX), availH / (maxY - minY), 2.0);
+      return { minX, minY, maxX, maxY, fitPadLeft, fitPadRight, k: clampFitScale(targetK, narrow) };
+    })();
+    qxPrepare(qxTiles(layout), fit ? fit.k : currentTransform.k);
 
     const totalW = (layout.maxCol - layout.minCol) * bu;
     const totalH = (layout.maxRow - layout.minRow) * bu;
@@ -1235,8 +1257,12 @@
 
         // The scrim this tile takes while another tile is hovered
         // (docs/adr/112). Transparent at rest; see the hover dim above.
+        // Held to the fabric, so the gap beside a dimmed tile stays clear.
+        const scrim = qxInsets?.get(`${tile.nc},${tile.nr}`);
         inner.append('rect').attr('class', 'overlay')
-          .attr('width', s).attr('height', s)
+          .attr('x', scrim ? scrim.l : 0).attr('y', scrim ? scrim.t : 0)
+          .attr('width', scrim ? s - scrim.l - scrim.r : s)
+          .attr('height', scrim ? s - scrim.t - scrim.b : s)
           .attr('fill', 'transparent')
           .style('pointer-events', 'none');
 
@@ -1416,24 +1442,8 @@
     // Default zoom: fit the quilt to the visible area rather than starting at
     // identity. A small or uniformly-sized quilt otherwise renders too small
     // for any label to clear the reveal threshold.
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    for (const tile of pixelTiles) {
-      // The open square is in the fit: it is the one filler meant to be seen.
-      if (tile.isFiller && !tile.isOpen) continue;
-      minX = Math.min(minX, tile.px);
-      minY = Math.min(minY, tile.py);
-      maxX = Math.max(maxX, tile.px + tile.pxSize);
-      maxY = Math.max(maxY, tile.py + tile.pxSize);
-    }
-
-    if (minX < Infinity) {
-      const { fitPadLeft, padding, narrow } = fitInsets(vw);
-      const fitPadRight = padRight;
-      const availW = vw - fitPadLeft - fitPadRight - padding * 2;
-      const availH = vh - insetTop - padding * 2;
-      const targetK = Math.min(availW / (maxX - minX), availH / (maxY - minY), 2.0);
-      const clampedK = clampFitScale(targetK, narrow);
-
+    if (fit) {
+      const { minX, minY, maxX, maxY, fitPadLeft, fitPadRight, k: clampedK } = fit;
       const bcx = oX + (minX + maxX) / 2;
       const bcy = oY + (minY + maxY) / 2;
       const tx = (vw + fitPadLeft - fitPadRight) / 2 - bcx * clampedK;
@@ -2218,7 +2228,7 @@
     // clipped. Clipping leaves the fabric short wherever a seam bows outward
     // — measured at 23% of the tile boundary uncovered — and the clip path
     // itself was one masking operation per tile, on every frame.
-    // Experiment (issue #581): the same stretch, onto an inset of the tile.
+    // The same stretch, onto an inset of the tile: the gap (lib/quiltGap.js).
     const qxInset = QX.gap
       ? (qxInsets?.get(`${tile.nc},${tile.nr}`) || { l: 0, t: 0, r: 0, b: 0 })
       : null;
@@ -2265,6 +2275,11 @@
     }
 
     if (qxInset) {
+      const span = sz * lattice.bu;
+      inner.select('.overlay')
+        .attr('x', qxInset.l).attr('y', qxInset.t)
+        .attr('width', span - qxInset.l - qxInset.r)
+        .attr('height', span - qxInset.t - qxInset.b);
       const edge = insetWarp(lattice.makeWarp(tile.nc, tile.nr, sz, 0), qxInset, sz * lattice.bu, 0);
       const outline = warpPolygon([[0, 0], [1, 0], [1, 1], [0, 1]], edge, sz, CLOTH.quality);
       if (!filler) {
@@ -2344,7 +2359,7 @@
     const cols = layout.maxCol - layout.minCol;
     const rows = layout.maxRow - layout.minRow;
     // The open square is not sewn in, so it takes no seams.
-    // Experiment (issue #581): with a gap, a tile's edge is its own inset
+    // With a gap (lib/quiltGap.js), a tile's edge is its own inset
     // outline, so the bevel, light and ink run along that instead of along
     // the shared seam. No boundary is shared, so nothing needs deduplicating,
     // and there is no binding: every tile already ends at an edge of its own.
@@ -2514,7 +2529,7 @@
     applyClothTiers();
   }
 
-  /** Experiment tiles: the sewn tiles of a layout, in lattice coordinates. */
+  /** The sewn tiles of a layout, in lattice coordinates. */
   function qxTiles(layout) {
     return layout.tiles.filter(t => !t.isOpen && t.gridPos).map(t => ({
       col: t.gridPos.col - layout.minCol,
@@ -2526,20 +2541,20 @@
   }
 
   /**
-   * Experiment: decide every tile's inset before any fabric is cut, and
-   * start a fresh set of tile outlines for the cloth to be drawn along.
+   * Decide every tile's inset before any fabric is cut, and start a fresh
+   * set of tile outlines for the cloth to be drawn along (lib/quiltGap.js).
    */
   let qxInsets = null;
   let qxOutlines = new Map();
   let qxTier = 1;
-  function qxPrepare(tiles) {
+  function qxPrepare(tiles, k = currentTransform.k) {
     if (!QX.gap) return;
-    qxTier = gapTier(currentTransform.k);
-    qxInsets = gapInsets(tiles, affinityData, currentTransform.k);
+    qxTier = gapTier(k);
+    qxInsets = gapInsets(tiles, affinityData, k);
     qxOutlines = new Map();
   }
 
-  /** Experiment: with `px`, re-cut the quilt when the scale crosses a tier. */
+  /** Hold the gap's screen width: re-cut when the scale crosses a tier. */
   let qxTierTimer = null;
   function qxWatchTier() {
     if (!QX.gap || !QX.holdPx || !lattice) return;

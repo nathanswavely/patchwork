@@ -2014,20 +2014,27 @@ A patch as rendered in the quilt: its palette, block, and rotation.
 _Avoid_: square, cell
 
 **Tile seam**:
-The line where two tiles meet. It belongs to the boundary, not to either
-tile — both neighbours read the same wandering lattice, so they meet
-exactly and the seam is stitched *on top* rather than being a gap left
-underneath (docs/adr/066). Drawn in screen pixels, so it reads the same
-however far in the quilt is zoomed; the fabric's own depth either side of
-it — the bevel, the batting puff, the light — is drawn in world units,
-because that is a property of cloth rather than a mark on a map. The
-quilt's outer edge wears a heavier one, the **binding**.
+The line two neighbouring tiles share. It belongs to the boundary, not to
+either tile: both neighbours read the same wandering lattice
+(docs/adr/066). Since
+docs/adr/2026-12-09-tiles-stand-a-small-gap-apart.md the tiles no longer
+meet on it. Each steps back half a **tile gap** from the seam, so the seam
+is the centre line of the gap and is not itself drawn.
+
+**Tile gap**:
+The space between two tiles, 5 screen pixels, with the page showing
+through. Cut from the lattice, so it follows the seam's wobble and two
+tiles can never overlap; held at its width by re-cutting the fabric when
+the zoom crosses a power of two. Each tile's own edge carries the stitch
+ink (screen pixels) and the bevel, puff and light (world units, a
+property of cloth). There is no **binding** any more: a quilt of separate
+tiles has no outer join to bind.
 
 Plain "seam" is the block drafter's (below): a line sewn *within* one
 block. Same word, two scales, as in real quilting — say which when both
 are in play. The quilt canvas draws the drafter's seams too, as the
 hairlines between fabrics inside a tile.
-_Avoid_: border, gap, gutter, raw edge (the retired per-tile outline),
+_Avoid_: border, gutter, raw edge (the retired per-tile outline),
 sashing (that is the framing between remote-quilt regions — see above)
 
 **Name badge**:
