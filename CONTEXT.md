@@ -1041,18 +1041,17 @@ _Avoid_: join agreement, application form, consent modal, membership form
 **Home patch**:
 The one patch a quilt's stewards name for newcomers to start in
 (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md): an
-instance setting, empty by default, chosen at Admin → Quilt settings. It
-is an ordinary patch and the word is an admin's and a developer's: no
+instance setting, empty by default, chosen at Admin → Quilt settings. A
+new account follows it from signup, so a person's quilt holds one real
+patch from the first minute, and Welcome says so. A follow and never a
+membership: becoming a member is the ordinary join on the patch's page.
+It is an ordinary patch and the word is an admin's and a developer's: no
 page a visitor reads says "home patch", and the patch wears nothing that
-marks it. Welcome and an empty My Quilt offer it, through the ordinary
-Join sheet, only while the offer would be true (active, public, not
-moved, taking members) and only to someone who could take it up. The
-offer says the patch is for talking about the quilt and never that it
-runs it, and it says "become a member", never "join", because the reader
-has just created an account and the patch is likely named after the
-quilt.
+marks it. Copy says it is for talking about the quilt and never that it
+runs it, and says "become a member", never "join", because the reader
+has an account on a quilt the patch is likely named after.
 _Avoid_: official patch, main patch, default patch, meta patch, quilt
-government, auto-join
+government, auto-join, auto-member
 
 **Unlock panel**:
 The dismissible panel a new member meets on their first workspace visit

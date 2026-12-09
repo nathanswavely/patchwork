@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"strings"
 
+	"github.com/patchwork-toolkit/patchwork/internal/auth"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/governance"
 	"github.com/patchwork-toolkit/patchwork/internal/settings"
@@ -14,6 +15,12 @@ import (
 // a newcomer to join. Nothing but the two settings reads consults it. The
 // patch has no type, no badge and no power, and a handler that branches on
 // it is the hierarchy this project does not have.
+//
+// A new account also starts by following it (decision 5), so a person's
+// quilt holds one patch from the first minute. A follow and never a
+// membership: a follow has no vote, shows on no profile and does not count
+// toward the tile's size, so the patch's members stay the people who chose
+// to be, and its quorum stays one they can meet.
 
 // HomePatchPublic is what GET /api/v1/instance says about the home patch,
 // and only while it is offered.
@@ -117,4 +124,46 @@ func adminHomePatch(db *database.DB) *HomePatchAdmin {
 	}
 	p, reason := homePatchReason(db, id)
 	return &HomePatchAdmin{HomePatchPublic: p, Offered: reason == "", Reason: reason}
+}
+
+// followHomePatch gives a newly made account its first follow: the home
+// patch, when one is set and offered. Called by the two doors an account is
+// made through, after the account exists. It tells nobody, since a follow
+// never does, and a failure is not the signup's failure: the person has an
+// account either way and can follow the patch themselves.
+//
+// The audit line is the ordinary follow with where it came from, so the log
+// can tell a follow a person made from one the quilt made for them.
+func followHomePatch(db *database.DB, userID, ip string) {
+	id, ok := settings.Get(db, settings.KeyHomePatch)
+	if !ok || id == "" {
+		return
+	}
+	if _, reason := homePatchReason(db, id); reason != "" {
+		return
+	}
+	membershipID := auth.NewUUIDv7()
+	res, err := db.Exec(
+		`INSERT INTO memberships (id, user_id, node_id, role, status)
+		 SELECT ?, ?, ?, 'follower', 'active'
+		 WHERE NOT EXISTS (SELECT 1 FROM memberships WHERE user_id = ? AND node_id = ?)`,
+		membershipID, userID, id, userID, id,
+	)
+	if err != nil {
+		return
+	}
+	if n, _ := res.RowsAffected(); n == 1 {
+		auth.LogAuditEvent(db, userID, "membership.follow", "membership", membershipID, `{"at":"signup"}`, ip)
+	}
+}
+
+// homePatchForPlacement is the home patch's id for the one thing the quilt's
+// layout does with it: leave its follows out of the shared-follower term
+// (tree.go). Every new account follows it, so those follows say nothing
+// about which patches share an audience, and counting them would draw the
+// home patch toward every patch anybody follows. "" when none is set, which
+// excludes nothing. Its members still place like any patch's.
+func homePatchForPlacement(db *database.DB) string {
+	id, _ := settings.Get(db, settings.KeyHomePatch)
+	return id
 }

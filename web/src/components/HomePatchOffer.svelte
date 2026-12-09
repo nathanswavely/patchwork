@@ -2,9 +2,11 @@
   /**
    * The home patch offer
    * (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md): one
-   * real patch a quilt's stewards chose for a newcomer to join, shown on
-   * Welcome (`card`) and on an empty My Quilt (the line). Renders nothing
-   * unless the quilt names one *and* this person could take it up — see
+   * real patch a quilt's stewards chose for a newcomer to start in, as one
+   * more way out of an empty My Quilt. A new account follows the patch from
+   * signup and so never sees this; it is for an account made before the
+   * quilt named one, or a person who unfollowed. Renders nothing unless the
+   * quilt names one *and* this person could take it up — see
    * lib/homePatch.js for the rule.
    *
    * The join is the ordinary one: the same sheet, endpoint and listing
@@ -13,11 +15,10 @@
    * a member" on an open patch, "Ask to become a member" where its admins
    * approve.
    *
-   * It never says "join" and never repeats the quilt's name. The person
-   * reading Welcome created an account on this quilt a screen ago, the
-   * intro card called that "Join", and a home patch is likely to be named
-   * after its quilt: "Join" and a name like the quilt's, under "Welcome to"
-   * the quilt, reads as being asked to sign up twice (decision 8).
+   * It never says "join" and never repeats the quilt's name. The intro
+   * card calls making an account "Join", and a home patch is likely to be
+   * named after its quilt: "Join" and a name like the quilt's, under "Welcome to"
+   * the quilt, reads as being asked to sign up twice (decision 9).
    * "Become a member" is the join sheet's own title and the patch page's
    * own verb, so the account and the membership keep different words.
    *
@@ -39,14 +40,6 @@
   } from '../stores/memberships.svelte.js';
   import { homePatchOffer } from '../lib/homePatch.js';
   import JoinSheet from './JoinSheet.svelte';
-
-  let {
-    card = false,
-    // Called once a join has made a member, before the person is taken to
-    // the patch. Welcome dismisses onboarding here, or the zero-membership
-    // redirect would pull them back.
-    onJoined = () => {},
-  } = $props();
 
   let home = $derived(getHomePatch());
   let user = $derived(getUser());
@@ -98,7 +91,6 @@
         showToast('Membership request sent', 'success');
       } else {
         await loadMemberships();
-        await onJoined();
         showToast('You are now a member', 'success');
         navigate(`/patches/${slug}`);
       }
@@ -117,24 +109,12 @@
 </script>
 
 {#if offer}
-  {#if card}
-    <div class="home-offer">
-      <p class="home-offer-what">
-        <a href={patchHref} target="_blank" rel="noopener">{offer.name}</a> is a patch for talking about this quilt itself.
-        {offer.kind === 'join' ? 'Anyone can become a member.' : 'Its admins approve new members.'}
-      </p>
-      <button type="button" class="lt-btn lt-btn-secondary" disabled={joining} onclick={() => (sheetOpen = true)}>
-        {offer.kind === 'join' ? 'Become a member' : 'Ask to become a member'}
-      </button>
-    </div>
-  {:else}
-    <p class="lt-muted home-offer-line">
-      <a href={patchHref} onclick={goPatch}>{offer.name}</a> is a patch for talking about this quilt itself.
-      <button type="button" class="home-offer-btn" disabled={joining} onclick={() => (sheetOpen = true)}>
-        {offer.kind === 'join' ? 'Become a member.' : 'Ask to become a member.'}
-      </button>
-    </p>
-  {/if}
+  <p class="lt-muted home-offer-line">
+    <a href={patchHref} onclick={goPatch}>{offer.name}</a> is a patch for talking about this quilt itself.
+    <button type="button" class="home-offer-btn" disabled={joining} onclick={() => (sheetOpen = true)}>
+      {offer.kind === 'join' ? 'Become a member.' : 'Ask to become a member.'}
+    </button>
+  </p>
   <JoinSheet
     open={sheetOpen}
     onClose={() => { sheetOpen = false; }}
@@ -146,24 +126,12 @@
     submitting={joining}
   />
 {:else if asked && home}
-  <p class="lt-muted" class:home-offer={card} class:home-offer-line={!card}>
+  <p class="lt-muted home-offer-line">
     Request sent. {home.name}'s admins will answer.
   </p>
 {/if}
 
 <style>
-  .home-offer {
-    margin: 0 0 1rem;
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    font-size: 0.9rem;
-  }
-  .home-offer-what {
-    margin: 0 0 0.75rem;
-    line-height: 1.5;
-  }
-  .home-offer-what a,
   .home-offer-line a {
     font-weight: 600;
     color: var(--color-primary);

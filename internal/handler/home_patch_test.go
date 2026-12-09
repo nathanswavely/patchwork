@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -215,11 +216,133 @@ func TestDanglingHomePatchOffersNothing(t *testing.T) {
 	}
 }
 
+// How a new account stands with a patch, as "role/status", or "" for no row.
+func standingOn(t *testing.T, db *database.DB, username, nodeID string) string {
+	t.Helper()
+	var role, status string
+	err := db.QueryRow(
+		`SELECT m.role, m.status FROM memberships m JOIN users u ON u.id = m.user_id
+		 WHERE u.username = ? AND m.node_id = ?`, username, nodeID,
+	).Scan(&role, &status)
+	if err != nil {
+		return ""
+	}
+	return role + "/" + status
+}
+
+func signUpByLink(t *testing.T, db *database.DB, email, username string) {
+	t.Helper()
+	link := requestSignInLink(t, db, email, "203.0.113.90:1", nil)
+	_, got := openLink(t, db, link.token, false, link.cookie)
+	token, _ := got["signup_token"].(string)
+	if token == "" {
+		t.Fatalf("no signup token: %v", got)
+	}
+	body := `{"token":` + strconv.Quote(token) + `,"username":` + strconv.Quote(username) + `}`
+	w := httptest.NewRecorder()
+	handler.CompleteSignup(db)(w, httptest.NewRequest(http.MethodPost, "/api/v1/auth/signup", strings.NewReader(body)))
+	if w.Code != http.StatusOK && w.Code != http.StatusCreated {
+		t.Fatalf("signup: got %d: %s", w.Code, w.Body.String())
+	}
+}
+
+// A new account starts by following the home patch, through both doors an
+// account is made by. A follow and never a membership: nobody is made a
+// member of anything by signing up.
+func TestNewAccountFollowsTheHomePatch(t *testing.T) {
+	db := setupTestDB(t)
+	token := inviteToken(t, db) // also makes the first account, an admin
+	var bossID string
+	db.QueryRow(`SELECT id FROM users WHERE username = 'inviter'`).Scan(&bossID)
+	id := createTestNode(t, db, bossID, "Our Quilt", "our-quilt", "open")
+	settings.Set(db, settings.KeyHomePatch, id)
+
+	if code, out := redeemInvite(t, db, testConfig(), map[string]any{"token": token, "username": "by-invite"}); code != http.StatusOK && code != http.StatusCreated {
+		t.Fatalf("invite: got %d: %v", code, out)
+	}
+	signUpByLink(t, db, "by-link@example.com", "by-link")
+
+	for _, who := range []string{"by-invite", "by-link"} {
+		if got := standingOn(t, db, who, id); got != "follower/active" {
+			t.Errorf("%s stands as %q on the home patch, want follower/active", who, got)
+		}
+	}
+	var members int
+	db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role != 'follower'`, id).Scan(&members)
+	if members != 0 {
+		t.Errorf("signing up made %d member(s) of the home patch", members)
+	}
+	// The log tells a follow the quilt made from one a person made.
+	var audited int
+	db.QueryRow(`SELECT COUNT(*) FROM audit_log WHERE action = 'membership.follow' AND metadata LIKE '%signup%'`).Scan(&audited)
+	if audited != 2 {
+		t.Errorf("audit lines for the signup follow = %d, want 2", audited)
+	}
+}
+
+// No home patch, or one that would not be offered: signing up follows nothing.
+func TestNewAccountFollowsNothingWithoutAnOfferedHomePatch(t *testing.T) {
+	db := setupTestDB(t)
+	boss, _ := createTestUser(t, db, "boss", "admin")
+	id := createTestNode(t, db, boss.ID, "Our Quilt", "our-quilt", "open")
+
+	signUpByLink(t, db, "unset@example.com", "unset-person")
+
+	settings.Set(db, settings.KeyHomePatch, id)
+	db.Exec(`UPDATE nodes SET visibility = 'private' WHERE id = ?`, id)
+	signUpByLink(t, db, "private@example.com", "private-person")
+
+	var rows int
+	db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ?`, id).Scan(&rows)
+	if rows != 0 {
+		t.Fatalf("%d membership row(s) on a patch nobody should have been given", rows)
+	}
+}
+
+// Every new account follows the home patch, so those follows say nothing
+// about a shared audience, and the quilt's layout leaves them out. A shared
+// member of the home patch still places, like any patch's.
+func TestHomePatchFollowsDoNotPlace(t *testing.T) {
+	db := setupTestDB(t)
+	owner, _ := createTestUser(t, db, "hp-owner", "member")
+	fan, _ := createTestUser(t, db, "hp-fan", "member")
+	home := createTestNode(t, db, owner.ID, "Our Quilt", "our-quilt", "open")
+	other := createTestNode(t, db, owner.ID, "Other", "other", "open")
+	createTestMembership(t, db, fan.ID, home, "follower", "active")
+	createTestMembership(t, db, fan.ID, other, "follower", "active")
+
+	if got := treeAffinity(t, db, home, other); got != 1 {
+		t.Fatalf("before it is the home patch: strength %v, want 1", got)
+	}
+	settings.Set(db, settings.KeyHomePatch, home)
+	if got := treeAffinity(t, db, home, other); got != 0 {
+		t.Errorf("shared follower of the home patch placed it: strength %v, want 0", got)
+	}
+
+	db.Exec(`UPDATE memberships SET role = 'member' WHERE user_id = ?`, fan.ID)
+	if got := treeAffinity(t, db, home, other); got != 3 {
+		t.Errorf("shared member of the home patch: strength %v, want 3", got)
+	}
+}
+
 // The home patch is an ordinary patch: the setting changes what first-run
 // surfaces offer and nothing else. A handler that reads it to decide
 // anything is the patch-above-the-others this project does not have, so
 // the key is read in the files listed here and no others.
 func TestOnlyTheSettingsReadsConsultTheHomePatch(t *testing.T) {
+	// The helpers built on it are held the same way: the two signup doors
+	// (the first follow) and the layout (which only ever subtracts).
+	helperCallers := map[string]bool{"home_patch.go": true, "settings.go": true, "instance.go": true, "auth.go": true, "tree.go": true}
+	here, _ := filepath.Glob("*.go")
+	for _, f := range here {
+		if strings.HasSuffix(f, "_test.go") || helperCallers[f] {
+			continue
+		}
+		src, _ := os.ReadFile(f)
+		if strings.Contains(string(src), "HomePatch") {
+			t.Errorf("%s names the home patch; see docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md before giving it another effect", f)
+		}
+	}
 	allowed := map[string]bool{"home_patch.go": true, "settings.go": true}
 	for _, dir := range []string{".", "../middleware", "../auth", "../ap", "../notifications", "../governance", "../eventsource"} {
 		files, _ := filepath.Glob(filepath.Join(dir, "*.go"))

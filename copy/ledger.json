@@ -6423,21 +6423,21 @@
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 529,
+          "line": 533,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 964,
+          "line": 972,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 1158,
+          "line": 1166,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -10315,14 +10315,14 @@
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 319,
+          "line": 323,
           "kind": "go-error-body",
           "raw": "token required",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 491,
+          "line": 495,
           "kind": "go-error-body",
           "raw": "token required",
           "quote": null
@@ -10347,7 +10347,7 @@
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 533,
+          "line": 537,
           "kind": "go-error-body",
           "raw": "token and username are required",
           "quote": null
@@ -10383,21 +10383,21 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 156,
+          "line": 160,
           "kind": "go-error-body",
           "raw": "failed to create session",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 554,
+          "line": 562,
           "kind": "go-error-body",
           "raw": "failed to create session",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 835,
+          "line": 843,
           "kind": "go-error-body",
           "raw": "failed to create session",
           "quote": null
@@ -10422,7 +10422,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 580,
+          "line": 588,
           "kind": "go-error-body",
           "raw": "failed to begin registration",
           "quote": null
@@ -10440,14 +10440,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 599,
+          "line": 607,
           "kind": "go-error-body",
           "raw": "invalid credential response",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 610,
+          "line": 618,
           "kind": "go-error-body",
           "raw": "invalid credential response",
           "quote": null
@@ -10465,7 +10465,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 676,
+          "line": 684,
           "kind": "go-error-body",
           "raw": "failed to begin step-up",
           "quote": null
@@ -10483,14 +10483,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 693,
+          "line": 701,
           "kind": "go-error-body",
           "raw": "invalid assertion response",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 821,
+          "line": 829,
           "kind": "go-error-body",
           "raw": "invalid assertion response",
           "quote": null
@@ -10508,14 +10508,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 706,
+          "line": 714,
           "kind": "go-error-body",
           "raw": "no session",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 759,
+          "line": 767,
           "kind": "go-error-body",
           "raw": "no session",
           "quote": null
@@ -10540,14 +10540,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 711,
+          "line": 719,
           "kind": "go-error-body",
           "raw": "failed to open confirmation window",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 785,
+          "line": 793,
           "kind": "go-error-body",
           "raw": "failed to open confirmation window",
           "quote": null
@@ -10565,7 +10565,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 743,
+          "line": 751,
           "kind": "go-error-body",
           "raw": "a recovery code is required",
           "quote": null
@@ -10583,7 +10583,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 753,
+          "line": 761,
           "kind": "go-error-body",
           "raw": "too many attempts. Wait a couple of minutes",
           "quote": null
@@ -10612,7 +10612,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 774,
+          "line": 782,
           "kind": "go-error-body",
           "raw": "failed to check that code",
           "quote": null
@@ -10630,7 +10630,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 807,
+          "line": 815,
           "kind": "go-error-body",
           "raw": "failed to begin login",
           "quote": null
@@ -10648,7 +10648,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 999,
+          "line": 1007,
           "kind": "go-error-body",
           "raw": "failed to update where you moved to",
           "quote": null
@@ -10666,7 +10666,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1008,
+          "line": 1016,
           "kind": "go-error-body",
           "raw": "failed to update display name",
           "quote": null
@@ -10684,7 +10684,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1018,
+          "line": 1026,
           "kind": "go-error-body",
           "raw": "failed to update bio",
           "quote": null
@@ -10702,7 +10702,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1029,
+          "line": 1037,
           "kind": "go-error-body",
           "raw": "failed to update links",
           "quote": null
@@ -10720,7 +10720,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1037,
+          "line": 1045,
           "kind": "go-error-body",
           "raw": "failed to update landing preference",
           "quote": null
@@ -10738,21 +10738,21 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1051,
+          "line": 1059,
           "kind": "go-error-body",
           "raw": "failed to update setting",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 1058,
+          "line": 1066,
           "kind": "go-error-body",
           "raw": "failed to update setting",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 1065,
+          "line": 1073,
           "kind": "go-error-body",
           "raw": "failed to update setting",
           "quote": null
@@ -10770,7 +10770,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1114,
+          "line": 1122,
           "kind": "go-error-body",
           "raw": "failed to list credentials",
           "quote": null
@@ -10788,14 +10788,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1150,
+          "line": 1158,
           "kind": "go-error-body",
           "raw": "credential id required",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 1191,
+          "line": 1199,
           "kind": "go-error-body",
           "raw": "credential id required",
           "quote": null
@@ -10813,7 +10813,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1170,
+          "line": 1178,
           "kind": "go-error-body",
           "raw": "failed to rename credential",
           "quote": null
@@ -10831,14 +10831,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1174,
+          "line": 1182,
           "kind": "go-error-body",
           "raw": "credential not found",
           "quote": null
         },
         {
           "file": "internal/handler/auth.go",
-          "line": 1205,
+          "line": 1213,
           "kind": "go-error-body",
           "raw": "credential not found",
           "quote": null
@@ -10856,7 +10856,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth.go",
-          "line": 1200,
+          "line": 1208,
           "kind": "go-error-body",
           "raw": "failed to delete credential",
           "quote": null
@@ -25666,7 +25666,7 @@
         },
         {
           "file": "web/src/components/HomePatchOffer.svelte",
-          "line": 92,
+          "line": 85,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -33471,7 +33471,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HomePatchOffer.svelte",
-          "line": 98,
+          "line": 91,
           "kind": "js-string",
           "raw": "Membership request sent",
           "quote": "'"
@@ -33510,7 +33510,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HomePatchOffer.svelte",
-          "line": 102,
+          "line": 94,
           "kind": "js-string",
           "raw": "You are now a member",
           "quote": "'"
@@ -33556,7 +33556,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HomePatchOffer.svelte",
-          "line": 106,
+          "line": 98,
           "kind": "js-string",
           "raw": "Could not join",
           "quote": "'"
@@ -33585,24 +33585,6 @@
       ]
     },
     {
-      "id": "e19914e16c77",
-      "text": "is a patch for talking about this quilt itself. {offer.kind === 'join' ? 'Anyone can become a member.' : 'Its admins approve new members.'}",
-      "words": 9,
-      "tier": "helper",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HomePatchOffer.svelte",
-          "line": 123,
-          "kind": "markup",
-          "raw": "is a patch for talking about this quilt itself.\n        {offer.kind === 'join' ? 'Anyone can become a member.' : 'Its admins approve new members.'}",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "3aa5e3d37234",
       "text": "is a patch for talking about this quilt itself.",
       "words": 9,
@@ -33613,7 +33595,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HomePatchOffer.svelte",
-          "line": 132,
+          "line": 113,
           "kind": "markup",
           "raw": "is a patch for talking about this quilt itself.",
           "quote": null
@@ -33631,7 +33613,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HomePatchOffer.svelte",
-          "line": 150,
+          "line": 130,
           "kind": "markup",
           "raw": "Request sent. {home.name}'s admins will answer.",
           "quote": null
@@ -34677,7 +34659,7 @@
         },
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 90,
+          "line": 97,
           "kind": "markup",
           "raw": "Read the Label &rarr;",
           "quote": null
@@ -50101,7 +50083,7 @@
         },
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 104,
+          "line": 111,
           "kind": "markup",
           "raw": "the lining",
           "quote": null
@@ -57568,9 +57550,9 @@
       ]
     },
     {
-      "id": "0bc6b8d50262",
-      "text": "One patch that new accounts are offered to join, on the welcome screen and on an empty My Quilt. It stays an ordinary patch. Joining it gives nobody a say over this quilt's settings or its admins.",
-      "words": 37,
+      "id": "3c66d93d20f5",
+      "text": "One patch that every new account starts out following. Becoming a member of it stays each person's choice. It is an ordinary patch, and being in it gives nobody a say over this quilt's settings or its admins.",
+      "words": 38,
       "tier": "prose",
       "status": "unreviewed",
       "replacement": null,
@@ -57580,7 +57562,7 @@
           "file": "web/src/pages/AdminQuiltSettings.svelte",
           "line": 613,
           "kind": "markup",
-          "raw": "One patch that new accounts are offered to join, on the welcome screen\n        and on an empty My Quilt. It stays an ordinary patch. Joining it gives\n        nobody a say over this quilt's settings or its admins.",
+          "raw": "One patch that every new account starts out following. Becoming a\n        member of it stays each person's choice. It is an ordinary patch, and\n        being in it gives nobody a say over this quilt's settings or its admins.",
           "quote": null
         }
       ]
@@ -57604,10 +57586,10 @@
       ]
     },
     {
-      "id": "a4c829ab6677",
-      "text": "New accounts are offered {homePatch.name}{homePatch.membership_policy === 'approval_required' ? ', and its admins approve each request' : ''}.",
-      "words": 4,
-      "tier": "label",
+      "id": "26773dd8bce4",
+      "text": "New accounts follow {homePatch.name}. Accounts that already exist are not changed.",
+      "words": 10,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -57616,16 +57598,16 @@
           "file": "web/src/pages/AdminQuiltSettings.svelte",
           "line": 629,
           "kind": "markup",
-          "raw": "New accounts are offered {homePatch.name}{homePatch.membership_policy === 'approval_required' ? ', and its admins approve each request' : ''}.",
+          "raw": "New accounts follow {homePatch.name}. Accounts that already exist are not changed.",
           "quote": null
         }
       ]
     },
     {
-      "id": "84325bc525c4",
-      "text": "Nobody is being offered it: {HOME_PATCH_REASONS[homePatch.reason] || 'that patch cannot be joined'}.",
-      "words": 5,
-      "tier": "label",
+      "id": "ef342c976472",
+      "text": "New accounts are not following it: {HOME_PATCH_REASONS[homePatch.reason] || 'that patch cannot be joined'}.",
+      "words": 6,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -57634,15 +57616,15 @@
           "file": "web/src/pages/AdminQuiltSettings.svelte",
           "line": 633,
           "kind": "markup",
-          "raw": "Nobody is being offered it: {HOME_PATCH_REASONS[homePatch.reason] || 'that patch cannot be joined'}.",
+          "raw": "New accounts are not following it: {HOME_PATCH_REASONS[homePatch.reason] || 'that patch cannot be joined'}.",
           "quote": null
         }
       ]
     },
     {
-      "id": "8d033e5d0206",
-      "text": "None set, so nothing is offered.",
-      "words": 6,
+      "id": "7c091440c6d3",
+      "text": "None set, so a new account follows nothing.",
+      "words": 8,
       "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
@@ -57652,7 +57634,7 @@
           "file": "web/src/pages/AdminQuiltSettings.svelte",
           "line": 636,
           "kind": "markup",
-          "raw": "None set, so nothing is offered.",
+          "raw": "None set, so a new account follows nothing.",
           "quote": null
         }
       ]
@@ -81714,7 +81696,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 67,
+          "line": 76,
           "kind": "markup",
           "raw": "Welcome to {instanceName}",
           "quote": null
@@ -81732,9 +81714,45 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 70,
+          "line": 79,
           "kind": "markup",
           "raw": "Each patch here is a group. Follow the ones you care about and your corner of the quilt takes shape.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "0fbb0d081c12",
+      "text": "Your quilt starts with one:",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Welcome.svelte",
+          "line": 81,
+          "kind": "markup",
+          "raw": "Your quilt starts with one:",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "7ab0670d1d40",
+      "text": ", a patch for talking about this quilt itself. Unfollow it any time.",
+      "words": 13,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Welcome.svelte",
+          "line": 81,
+          "kind": "markup",
+          "raw": ", a patch for talking about this quilt itself. Unfollow it any time.",
           "quote": null
         }
       ]
@@ -81750,7 +81768,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 71,
+          "line": 83,
           "kind": "markup",
           "raw": "What is Patchwork? &rarr;",
           "quote": null
@@ -81768,7 +81786,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 83,
+          "line": 90,
           "kind": "markup",
           "raw": "This quilt is stewarded by",
           "quote": null
@@ -81786,7 +81804,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 83,
+          "line": 90,
           "kind": "markup",
           "raw": "&nbsp;and costs\n            about",
           "quote": null
@@ -81804,7 +81822,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 84,
+          "line": 91,
           "kind": "markup",
           "raw": "{formatMoney(label.total_monthly_minor, label.currency)}/month",
           "quote": null
@@ -81822,7 +81840,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 84,
+          "line": 91,
           "kind": "markup",
           "raw": "to run",
           "quote": null
@@ -81840,7 +81858,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 96,
+          "line": 103,
           "kind": "markup",
           "raw": "What's expected here",
           "quote": null
@@ -81858,7 +81876,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 97,
+          "line": 104,
           "kind": "markup",
           "raw": "The heart of the",
           "quote": null
@@ -81876,7 +81894,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 97,
+          "line": 104,
           "kind": "markup",
           "raw": "agreement",
           "quote": null
@@ -81894,7 +81912,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 97,
+          "line": 104,
           "kind": "markup",
           "raw": "you accepted when you created your account:",
           "quote": null
@@ -81912,7 +81930,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 99,
+          "line": 106,
           "kind": "markup",
           "raw": "Treat every person with dignity and respect",
           "quote": null
@@ -81930,7 +81948,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 100,
+          "line": 107,
           "kind": "markup",
           "raw": "Participate in good faith",
           "quote": null
@@ -81948,7 +81966,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 101,
+          "line": 108,
           "kind": "markup",
           "raw": "Support the communities you join",
           "quote": null
@@ -81966,7 +81984,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 102,
+          "line": 109,
           "kind": "markup",
           "raw": "Report harmful behavior instead of ignoring it",
           "quote": null
@@ -81984,7 +82002,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 104,
+          "line": 111,
           "kind": "markup",
           "raw": "Every patch starts from",
           "quote": null
@@ -82002,7 +82020,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 104,
+          "line": 111,
           "kind": "markup",
           "raw": ", the shared baseline behind these.",
           "quote": null
@@ -82020,7 +82038,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 109,
+          "line": 116,
           "kind": "markup",
           "raw": "Continue &rarr;",
           "quote": null
@@ -82038,7 +82056,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 112,
+          "line": 119,
           "kind": "markup",
           "raw": "Build your quilt instead",
           "quote": null
@@ -82056,7 +82074,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 116,
+          "line": 123,
           "kind": "markup",
           "raw": "Build your quilt &rarr;",
           "quote": null
@@ -82074,7 +82092,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 122,
+          "line": 129,
           "kind": "markup",
           "raw": "I'll explore on my own",
           "quote": null

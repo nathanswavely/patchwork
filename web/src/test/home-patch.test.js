@@ -86,14 +86,14 @@ describe('the offer component', () => {
 
   it('never says "join" and never repeats the name of the quilt', () => {
     // A newcomer created an account a screen ago, and the home patch is
-    // likely named after its quilt (decision 8). The membership keeps the
+    // likely named after its quilt (decision 9). The membership keeps the
     // join sheet's own words, "Become a member".
     // `kind === 'join'` is the rule's own value, not a word anyone reads.
     const words = src.slice(src.indexOf('{#if offer}'), src.indexOf('<JoinSheet')).replaceAll("offer.kind === 'join'", '');
     expect(words).not.toMatch(/\bjoin\b/i);
     expect(words).not.toMatch(/instanceName/);
-    expect(words).toMatch(/'Become a member'/);
-    expect(words).toMatch(/'Ask to become a member'/);
+    expect(words).toMatch(/'Become a member\.'/);
+    expect(words).toMatch(/'Ask to become a member\.'/);
   });
 
   it('names no quilt and no patch', () => {
@@ -103,9 +103,19 @@ describe('the offer component', () => {
 });
 
 describe('where the offer appears', () => {
-  it('is on Welcome, and joining from there dismisses onboarding', () => {
+  it('is not on Welcome, which says what the account already follows', () => {
+    // A new account follows the home patch from signup, so Welcome asks for
+    // nothing: it tells the person the patch is on their quilt, and only
+    // when their own memberships say the follow is there.
     const src = read('../pages/Welcome.svelte');
-    expect(src).toMatch(/<HomePatchOffer card onJoined=\{\(\) => dismissOnboarding\(user\?\.id\)\} \/>/);
+    expect(src).not.toMatch(/HomePatchOffer/);
+    expect(src).toMatch(/getMembershipRoles\(\)\.get\(home\.slug\) === 'follower'/);
+    expect(src).toMatch(/\{#if followsHome\}/);
+    const line = src.slice(src.indexOf('{#if followsHome}'), src.indexOf('What is Patchwork?'));
+    expect(line).toMatch(/Unfollow it any time/);
+    expect(line).not.toMatch(/\bjoin\b/i);
+    expect(line).not.toMatch(/instanceName/);
+    expect(line).not.toMatch(/\b(runs?|governs?|decides?|official)\b/i);
   });
 
   it('is a third way out of an empty My Quilt, once', () => {
@@ -137,5 +147,6 @@ describe('Quilt settings', () => {
   });
   it('says joining it gives nobody a say over the quilt', () => {
     expect(src).toMatch(/gives\s+nobody a say over this quilt's settings or its admins/);
+    expect(src).toMatch(/every new account starts out following/);
   });
 });

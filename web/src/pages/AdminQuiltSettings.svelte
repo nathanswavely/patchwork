@@ -610,9 +610,9 @@
     <section class="section">
       <h2>Home patch</h2>
       <p class="section-desc">
-        One patch that new accounts are offered to join, on the welcome screen
-        and on an empty My Quilt. It stays an ordinary patch. Joining it gives
-        nobody a say over this quilt's settings or its admins.
+        One patch that every new account starts out following. Becoming a
+        member of it stays each person's choice. It is an ordinary patch, and
+        being in it gives nobody a say over this quilt's settings or its admins.
       </p>
       <div class="settings-card">
         <label class="lt-label" for="home-patch">Patch</label>
@@ -626,14 +626,14 @@
         />
         {#if homePatch?.offered}
           <p class="section-desc">
-            New accounts are offered {homePatch.name}{homePatch.membership_policy === 'approval_required' ? ', and its admins approve each request' : ''}.
+            New accounts follow {homePatch.name}. Accounts that already exist are not changed.
           </p>
         {:else if homePatch}
           <p class="section-desc">
-            <span class="zone-invalid">Nobody is being offered it: {HOME_PATCH_REASONS[homePatch.reason] || 'that patch cannot be joined'}.</span>
+            <span class="zone-invalid">New accounts are not following it: {HOME_PATCH_REASONS[homePatch.reason] || 'that patch cannot be joined'}.</span>
           </p>
         {:else}
-          <p class="section-desc">None set, so nothing is offered.</p>
+          <p class="section-desc">None set, so a new account follows nothing.</p>
         {/if}
         <div class="lt-actions">
           <button
