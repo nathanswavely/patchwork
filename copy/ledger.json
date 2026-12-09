@@ -6857,28 +6857,28 @@
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 113,
+          "line": 126,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 358,
+          "line": 383,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 449,
+          "line": 474,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 659,
+          "line": 690,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -11398,7 +11398,7 @@
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 771,
+          "line": 805,
           "kind": "go-error-body",
           "raw": "action must be 'approve' or 'reject'",
           "quote": null
@@ -13429,7 +13429,7 @@
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 81,
+          "line": 87,
           "kind": "go-error-body",
           "raw": "community submissions are disabled on this instance",
           "quote": null
@@ -17678,14 +17678,14 @@
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 117,
+          "line": 135,
           "kind": "go-error-body",
           "raw": "name is required",
           "quote": null
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 362,
+          "line": 387,
           "kind": "go-error-body",
           "raw": "name is required",
           "quote": null
@@ -17965,7 +17965,7 @@
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 696,
+          "line": 727,
           "kind": "go-error-body",
           "raw": "failed to update node",
           "quote": null
@@ -22207,7 +22207,7 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 166,
+          "line": 184,
           "kind": "go-error-body",
           "raw": "feed url must be http(s)",
           "quote": null
@@ -22225,7 +22225,7 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 178,
+          "line": 196,
           "kind": "go-error-body",
           "raw": "that's a news feed, not a calendar. Try the site's events page or ICS link",
           "quote": null
@@ -22243,7 +22243,7 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 181,
+          "line": 199,
           "kind": "go-error-body",
           "raw": "could not read a calendar at that address",
           "quote": null
@@ -22261,7 +22261,7 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 250,
+          "line": 275,
           "kind": "go-error-body",
           "raw": "failed to create submission",
           "quote": null
@@ -22279,7 +22279,7 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 407,
+          "line": 432,
           "kind": "go-error-body",
           "raw": "failed to create unclaimed patch",
           "quote": null
@@ -22297,7 +22297,7 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 542,
+          "line": 568,
           "kind": "go-error-body",
           "raw": "failed to query submissions",
           "quote": null
@@ -22315,9 +22315,27 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 671,
+          "line": 702,
           "kind": "go-error-body",
           "raw": "submission not found",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4c1e085872ae",
+      "text": "failed to reject submission",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/unclaimed.go",
+          "line": 785,
+          "kind": "go-error-body",
+          "raw": "failed to reject submission",
           "quote": null
         }
       ]
@@ -25926,7 +25944,7 @@
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 90,
+          "line": 96,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -26997,7 +27015,7 @@
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 76,
+          "line": 81,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30319,21 +30337,28 @@
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 137,
+          "line": 143,
           "kind": "markup",
           "raw": "(optional)",
           "quote": null
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 157,
+          "line": 163,
           "kind": "markup",
           "raw": "(optional)",
           "quote": null
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 162,
+          "line": 168,
+          "kind": "markup",
+          "raw": "(optional)",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/SubmitPatch.svelte",
+          "line": 174,
           "kind": "markup",
           "raw": "(optional)",
           "quote": null
@@ -30514,7 +30539,7 @@
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 102,
+          "line": 108,
           "kind": "js-string",
           "raw": "Something went wrong.",
           "quote": "'"
@@ -35621,7 +35646,7 @@
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 162,
+          "line": 168,
           "kind": "markup",
           "raw": "Tags",
           "quote": null
@@ -37475,7 +37500,7 @@
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 111,
+          "line": 117,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
@@ -50502,7 +50527,7 @@
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 143,
+          "line": 149,
           "kind": "markup",
           "raw": "Links",
           "quote": null
@@ -50796,7 +50821,7 @@
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 147,
+          "line": 153,
           "kind": "attr:placeholder",
           "raw": "Label (optional)",
           "quote": "\""
@@ -54144,7 +54169,7 @@
         },
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 159,
+          "line": 166,
           "kind": "markup",
           "raw": "Submitted by {sub.submitter_display_name || sub.submitter_username || 'unknown'}",
           "quote": null
@@ -56362,7 +56387,7 @@
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 121,
+          "line": 127,
           "kind": "markup",
           "raw": "Description",
           "quote": null
@@ -57720,6 +57745,42 @@
       ]
     },
     {
+      "id": "66b3c1c537d4",
+      "text": "Couldn't find",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminSubmissions.svelte",
+          "line": 152,
+          "kind": "markup",
+          "raw": "Couldn't find",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a314f41fac79",
+      "text": "In the submitter's words. Add a tag above if the quilt should have it.",
+      "words": 14,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminSubmissions.svelte",
+          "line": 155,
+          "kind": "markup",
+          "raw": "In the submitter's words. Add a tag above if the quilt should have it.",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "eee6fdc62c3d",
       "text": "Nonprofit organisation",
       "words": 2,
@@ -57730,7 +57791,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 154,
+          "line": 161,
           "kind": "markup",
           "raw": "Nonprofit organisation",
           "quote": null
@@ -57748,7 +57809,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 161,
+          "line": 168,
           "kind": "markup",
           "raw": "{' · '}A trusted contributor.",
           "quote": null
@@ -57766,7 +57827,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 168,
+          "line": 175,
           "kind": "markup",
           "raw": "Verified domain for claims",
           "quote": null
@@ -57784,7 +57845,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 173,
+          "line": 180,
           "kind": "attr:placeholder",
           "raw": "none (admin review only)",
           "quote": "\""
@@ -57802,7 +57863,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 176,
+          "line": 183,
           "kind": "markup",
           "raw": "Owners prove control of this domain to claim the patch. Leave empty if you can't vouch for it.",
           "quote": null
@@ -57820,7 +57881,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 181,
+          "line": 188,
           "kind": "markup",
           "raw": "Let {submitterName(sub)} add events here without review until it is claimed",
           "quote": null
@@ -57838,7 +57899,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 183,
+          "line": 190,
           "kind": "markup",
           "raw": "A per-patch trusted-contributor grant. Revocable from Users.",
           "quote": null
@@ -57856,7 +57917,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 187,
+          "line": 194,
           "kind": "markup",
           "raw": "Attach the events feed",
           "quote": null
@@ -57874,7 +57935,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 194,
+          "line": 201,
           "kind": "markup",
           "raw": "Note to the suggester (optional)",
           "quote": null
@@ -57892,7 +57953,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 199,
+          "line": 206,
           "kind": "attr:placeholder",
           "raw": "Why this one isn't joining the quilt",
           "quote": "\""
@@ -57910,7 +57971,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminSubmissions.svelte",
-          "line": 202,
+          "line": 209,
           "kind": "markup",
           "raw": "Sent with a rejection. Approvals don't carry it.",
           "quote": null
@@ -59113,7 +59174,7 @@
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 116,
+          "line": 122,
           "kind": "markup",
           "raw": "Name",
           "quote": null
@@ -62958,21 +63019,21 @@
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 133,
+          "line": 139,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 138,
+          "line": 144,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 146,
+          "line": 152,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
@@ -66494,7 +66555,7 @@
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 132,
+          "line": 138,
           "kind": "markup",
           "raw": "Website",
           "quote": null
@@ -68872,7 +68933,7 @@
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 65,
+          "line": 70,
           "kind": "js-string",
           "raw": "Name is required",
           "quote": "'"
@@ -69310,7 +69371,7 @@
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 157,
+          "line": 163,
           "kind": "markup",
           "raw": "Address",
           "quote": null
@@ -69493,7 +69554,7 @@
         },
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 168,
+          "line": 182,
           "kind": "markup",
           "raw": "This is a nonprofit organisation",
           "quote": null
@@ -79086,7 +79147,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 92,
+          "line": 98,
           "kind": "js-string",
           "raw": "Patch added to the quilt!",
           "quote": "'"
@@ -79104,7 +79165,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 95,
+          "line": 101,
           "kind": "js-string",
           "raw": "Suggested. An admin will review it and you'll be notified.",
           "quote": "\""
@@ -79122,7 +79183,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 100,
+          "line": 106,
           "kind": "js-string",
           "raw": "A patch with a similar name already exists.",
           "quote": "'"
@@ -79140,7 +79201,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 112,
+          "line": 118,
           "kind": "markup",
           "raw": "Know a place or group that should be on the map? Suggest it here and the real owner can claim it later.",
           "quote": null
@@ -79162,7 +79223,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 117,
+          "line": 123,
           "kind": "attr:placeholder",
           "raw": "e.g. Gallery Row",
           "quote": "\""
@@ -79180,7 +79241,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 122,
+          "line": 128,
           "kind": "attr:placeholder",
           "raw": "What is this place/group about?",
           "quote": "\""
@@ -79198,7 +79259,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 137,
+          "line": 143,
           "kind": "markup",
           "raw": "Events feed",
           "quote": null
@@ -79216,7 +79277,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 139,
+          "line": 145,
           "kind": "markup",
           "raw": "An ICS link or an events page. An RSS feed works if its site has a calendar.",
           "quote": null
@@ -79234,7 +79295,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 153,
+          "line": 159,
           "kind": "markup",
           "raw": "+ Add link",
           "quote": null
@@ -79252,10 +79313,64 @@
       "occurrences": [
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 158,
+          "line": 164,
           "kind": "attr:placeholder",
           "raw": "123 Main St, Lancaster, PA",
           "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "4646832bd65d",
+      "text": "A tag you couldn't find",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/SubmitPatch.svelte",
+          "line": 174,
+          "kind": "markup",
+          "raw": "A tag you couldn't find",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "88989f7a6560",
+      "text": "e.g. risograph",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/SubmitPatch.svelte",
+          "line": 175,
+          "kind": "attr:placeholder",
+          "raw": "e.g. risograph",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "a45d43c60c7e",
+      "text": "The admin who reviews this will see it and decide whether to add it.",
+      "words": 14,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/SubmitPatch.svelte",
+          "line": 176,
+          "kind": "markup",
+          "raw": "The admin who reviews this will see it and decide whether to add it.",
+          "quote": null
         }
       ]
     },
@@ -79270,7 +79385,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 173,
+          "line": 187,
           "kind": "markup",
           "raw": "Show my name as the person who added this",
           "quote": null
@@ -79288,7 +79403,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 175,
+          "line": 189,
           "kind": "markup",
           "raw": "This applies to everything you add. You can change it any time in Account settings.",
           "quote": null
@@ -79306,7 +79421,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 183,
+          "line": 197,
           "kind": "markup",
           "raw": "As a trusted contributor, your suggestion joins the quilt at once.",
           "quote": null
@@ -79324,7 +79439,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 185,
+          "line": 199,
           "kind": "markup",
           "raw": "An instance admin reviews suggestions. Once it's approved, you can add its events without review until its owner claims it.",
           "quote": null
