@@ -61454,19 +61454,19 @@
       ]
     },
     {
-      "id": "a0311260046a",
-      "text": "What are you drawn to?",
+      "id": "e49711726ac4",
+      "text": "What are you interested in?",
       "words": 5,
       "tier": "label",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "Discovery mode's one question (docs/adr/075) — the surface asks before it shows.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
           "line": 306,
           "kind": "markup",
-          "raw": "What are you drawn to?",
+          "raw": "What are you interested in?",
           "quote": null
         }
       ]
@@ -89943,6 +89943,24 @@
           "line": 308,
           "kind": "markup",
           "raw": "Pick a few and we'll pull up the patches that match. These are the\n        tags this quilt actually wears, most-worn first.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a0311260046a",
+      "text": "What are you drawn to?",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Discovery mode's one question (docs/adr/075) — the surface asks before it shows.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Discover.svelte",
+          "line": 306,
+          "kind": "markup",
+          "raw": "What are you drawn to?",
           "quote": null
         }
       ]

@@ -303,7 +303,7 @@
 <div class="discover">
   {#if phase === 'ask'}
     <div class="panel">
-      <h1>What are you drawn to?</h1>
+      <h1>What are you interested in?</h1>
       <p class="subtitle">
         Choose a few to see matching patches.
       </p>
