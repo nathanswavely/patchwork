@@ -56,7 +56,7 @@ func UserActivityFeed(db *database.DB) http.HandlerFunc {
 				SELECT p.id, 'proposal' AS type, p.title,
 					COALESCE(p.proposal_type, '') AS body,
 					n.slug AS patch_slug, n.name AS patch_name,
-					`+displayNameExpr("u")+` AS actor_name,
+					`+patchNameExpr("u", "p.node_id")+` AS actor_name,
 					p.created_at
 				FROM proposals p
 				JOIN nodes n ON n.id = p.node_id

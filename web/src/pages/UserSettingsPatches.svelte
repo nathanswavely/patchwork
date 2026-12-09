@@ -242,7 +242,123 @@
     }
   }
 
+
+  // The name you go by in one patch
+  // (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+  // Presentation only: it still links to your profile, and the editor says so
+  // in its own words so nobody takes it for a second identity.
+  // A title is given by a patch's admins and is the holder's to remove
+  // (GitHub issue 551). Nothing here can set one.
+  async function removeTitle(m) {
+    try {
+      await api(`users/me/memberships/${m.node_id}`, { method: 'PATCH', body: { title: '' } });
+      m.title = '';
+      // Removing sticks: the patch's admins cannot give another until this
+      // person allows it, here, where they removed it.
+      m.title_declined = true;
+      showToast("Title removed. This patch's admins can't give you another unless you allow it.", 'info');
+    } catch (e) {
+      showToast(e.message || 'Failed to remove the title', 'error');
+    }
+  }
+
+  async function allowTitle(m) {
+    try {
+      await api(`users/me/memberships/${m.node_id}`, { method: 'PATCH', body: { allow_title: true } });
+      m.title_declined = false;
+      showToast("This patch's admins can give you a title again", 'info');
+    } catch (e) {
+      showToast(e.message || 'Failed to allow a title', 'error');
+    }
+  }
+
+  let namingFor = $state(null);
+  let namingValue = $state('');
+  let namingBusy = $state(false);
+
+  function openNaming(m) {
+    namingFor = m.node_slug;
+    namingValue = m.patch_name || '';
+  }
+
+  async function saveNaming(m, value) {
+    namingBusy = true;
+    try {
+      const data = await api(`users/me/memberships/${m.node_id}`, {
+        method: 'PATCH',
+        body: { patch_name: value },
+      });
+      m.patch_name = data.patch_name || '';
+      namingFor = null;
+      showToast(
+        m.patch_name
+          ? `You go by ${m.patch_name} in ${m.node_name || m.node_slug}`
+          : `You go by your account's name in ${m.node_name || m.node_slug}`,
+        'info',
+      );
+    } catch (e) {
+      showToast(e.message || 'Failed to save the name', 'error');
+    } finally {
+      namingBusy = false;
+    }
+  }
 </script>
+
+{#snippet titleMark(m)}
+  {#if m.title}
+    <span class="lt-pill own-title" title="A title from this patch's admins. A label only, no powers.">{m.title}</span>
+    <ConfirmAction label="Remove title" confirmLabel="Remove title" variant="default" onConfirm={() => removeTitle(m)} />
+  {:else if m.title_declined}
+    <span class="lt-muted own-title" title="You removed the title this patch's admins gave you, so they can't give you another.">no title</span>
+    <button class="lt-btn lt-btn-sm" onclick={() => allowTitle(m)}>Allow a title</button>
+  {/if}
+{/snippet}
+
+{#snippet nameToggle(m)}
+  <button
+    class="lt-btn lt-btn-sm vis-toggle"
+    title="The name you are shown by inside this patch. Everywhere else you keep your account's name."
+    aria-expanded={namingFor === m.node_slug}
+    onclick={() => (namingFor === m.node_slug ? (namingFor = null) : openNaming(m))}
+  >
+    {#if m.patch_name}
+      Name here: {m.patch_name}
+    {:else}
+      Name here: same as account
+    {/if}
+  </button>
+{/snippet}
+
+{#snippet nameEditor(m)}
+  {#if namingFor === m.node_slug}
+    <form class="contact-picker" onsubmit={(e) => { e.preventDefault(); saveNaming(m, namingValue); }}>
+      <label class="lt-label" for="patch-name-{m.node_id}">Your name in {m.node_name || m.node_slug}</label>
+      <input
+        class="lt-field name-here-input"
+        data-density="compact"
+        id="patch-name-{m.node_id}"
+        type="text"
+        maxlength="50"
+        placeholder={user?.display_name || user?.username || ''}
+        bind:value={namingValue}
+        disabled={namingBusy}
+      />
+      <p class="lt-muted contact-picker-hint">
+        This patch shows you by this name: in its member list, on its
+        noticeboard and in its proposals and votes. It does not hide your
+        account. The name still links to your profile, and @{user?.username}
+        is shown beside it. Every other patch keeps your account's name.
+      </p>
+      <div class="contact-picker-actions">
+        <button class="lt-btn lt-btn-primary lt-btn-sm" type="submit" disabled={namingBusy}>Save</button>
+        {#if m.patch_name}
+          <button class="lt-btn lt-btn-sm" type="button" disabled={namingBusy} onclick={() => saveNaming(m, '')}>Use my account's name</button>
+        {/if}
+        <button class="lt-btn lt-btn-sm" type="button" disabled={namingBusy} onclick={() => (namingFor = null)}>Cancel</button>
+      </div>
+    </form>
+  {/if}
+{/snippet}
 
 {#snippet contactToggle(m)}
   <button
@@ -403,13 +519,16 @@
                   {m.node_name || m.node_slug}
                 </a>
                 <span class="lt-pill">admin</span>
+                {@render titleMark(m)}
                 <span class="lt-muted joined-date">{formatDate(m.joined_at)}</span>
               </div>
               <div class="lt-item-actions patch-actions">
                 {@render visibilityToggle(m)}
+                {@render nameToggle(m)}
                 {@render contactToggle(m)}
               </div>
             </div>
+            {@render nameEditor(m)}
             {@render contactPicker(m)}
           </div>
         {/each}
@@ -427,14 +546,17 @@
                   {m.node_name || m.node_slug}
                 </a>
                 <span class="lt-pill">member</span>
+                {@render titleMark(m)}
                 <span class="lt-muted joined-date">{formatDate(m.joined_at)}</span>
               </div>
               <div class="lt-item-actions patch-actions">
                 {@render visibilityToggle(m)}
+                {@render nameToggle(m)}
                 {@render contactToggle(m)}
                 <ConfirmAction label="Leave" variant="warning" onConfirm={() => handleLeave(m)} />
               </div>
             </div>
+            {@render nameEditor(m)}
             {@render contactPicker(m)}
           </div>
         {/each}
@@ -668,5 +790,14 @@
     .patch-actions > :global(.lt-confirm) {
       margin-left: auto;
     }
+  }
+
+  .name-here-input {
+    width: 100%;
+    max-width: 22rem;
+  }
+
+  .own-title {
+    font-style: italic;
   }
 </style>

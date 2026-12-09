@@ -1,4 +1,5 @@
 <script>
+  import PersonName from '../components/PersonName.svelte';
   import { getContext } from 'svelte';
   import { api } from '../lib/api.js';
   import { navigate, getParams } from '../stores/router.svelte.js';
@@ -222,7 +223,7 @@
     <article class="notice">
       <h2 class="notice-title">{notice.title}</h2>
       <div class="notice-meta lt-muted">
-        <span>{notice.author_display_name || notice.author_username}</span>
+        <span><PersonName name={notice.author_display_name} username={notice.author_username} patchName={notice.author_patch_name} /></span>
         <span>{formatRelative(notice.created_at)}</span>
         {#if notice.members_told}<span class="mark">members told</span>{/if}
         {#if !notice.replies_open}<span class="mark">replies off</span>{/if}
@@ -281,7 +282,7 @@
             {/if}
           {:else}
           <div class="comment-header">
-            <span class="comment-author">{reply.author_display_name || reply.author_username}</span>
+            <span class="comment-author"><PersonName name={reply.author_display_name} username={reply.author_username} patchName={reply.author_patch_name} /></span>
             <span class="comment-time">{formatRelative(reply.created_at)}</span>
           </div>
           <div class="comment-body">

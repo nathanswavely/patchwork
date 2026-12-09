@@ -1,4 +1,5 @@
 <script>
+  import PersonName from './PersonName.svelte';
   import { api } from '../lib/api.js';
   import MarkdownRenderer from './MarkdownRenderer.svelte';
   import { showToast } from '../stores/toast.svelte.js';
@@ -230,7 +231,7 @@
           {/if}
         {:else}
         <div class="comment-header">
-          <span class="comment-author">{comment.author_name || 'Anonymous'}</span>
+          <span class="comment-author"><PersonName name={comment.author_name} username={comment.author_username} patchName={comment.author_patch_name} fallback="Anonymous" /></span>
           <span class="comment-time">{timeAgo(comment.created_at)}</span>
         </div>
 
@@ -308,7 +309,7 @@
                 {/if}
               {:else}
               <div class="comment-header">
-                <span class="comment-author">{reply.author_name || 'Anonymous'}</span>
+                <span class="comment-author"><PersonName name={reply.author_name} username={reply.author_username} patchName={reply.author_patch_name} fallback="Anonymous" /></span>
                 <span class="comment-time">{timeAgo(reply.created_at)}</span>
               </div>
 
@@ -375,7 +376,7 @@
                       <HiddenByBlock username={nestedReply.author_username} name={nestedReply.author_name} />
                     {:else}
                     <div class="comment-header">
-                      <span class="comment-author">{nestedReply.author_name || 'Anonymous'}</span>
+                      <span class="comment-author"><PersonName name={nestedReply.author_name} username={nestedReply.author_username} patchName={nestedReply.author_patch_name} fallback="Anonymous" /></span>
                       <span class="comment-time">{timeAgo(nestedReply.created_at)}</span>
                     </div>
                     {#if editingId === nestedReply.id}

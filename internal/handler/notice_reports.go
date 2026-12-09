@@ -103,9 +103,7 @@ func ListPatchReports(db *database.DB) http.HandlerFunc {
 				&rpt.Status, &rpt.ReviewedBy, &rpt.ResolutionNote, &rpt.CreatedAt, &rpt.UpdatedAt); err != nil {
 				continue
 			}
-			if db.QueryRow("SELECT "+displayNameExpr("u")+" FROM users u WHERE u.id = ?", rpt.ReporterID).Scan(&rpt.ReporterName) != nil {
-				rpt.ReporterName = ""
-			}
+			rpt.ReporterName = nameInPatch(db, rpt.ReporterID, nodeID)
 			switch rpt.EntityType {
 			case "notice":
 				rpt.NoticeID = rpt.EntityID

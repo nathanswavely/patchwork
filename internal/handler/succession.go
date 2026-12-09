@@ -316,7 +316,7 @@ func reportUnseatableRatification(db *database.DB, proposalID, nodeID, nomineeID
 	var slug, nodeName string
 	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName)
 	var who string
-	db.QueryRow("SELECT "+displayNameExpr("u")+" FROM users u WHERE u.id = ?", nomineeID).Scan(&who)
+	who = nameInPatch(db, nomineeID, nodeID)
 	if who == "" {
 		who = "the nominee"
 	}
