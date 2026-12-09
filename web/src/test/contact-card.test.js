@@ -73,7 +73,7 @@ describe('You in this patch: sharing is patch-first, per item', () => {
   });
 
   it('warns that sharing reaches people who join later', () => {
-    expect(src).toContain('including anyone who joins later');
+    expect(src).toContain('including people who join later');
   });
 });
 

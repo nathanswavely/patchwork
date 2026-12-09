@@ -278,7 +278,7 @@
         </span>
       </div>
       {#if !m.visible}
-        <p class="lt-muted you-note">Hidden from your profile and the public member list. This patch's admins and members still see this.</p>
+        <p class="lt-muted you-note">Hidden from your profile and the public member list. Admins and members here still see you.</p>
       {/if}
 
       <div class="you-block">
@@ -302,7 +302,7 @@
           {:else if nameSaved}
             <span class="lt-success-text">Saved.</span>
           {:else}
-            <span class="lt-muted">Only this patch shows it. It still links to your profile. Leave it empty to use your account's name.</span>
+            <span class="lt-muted">Shown only in this patch. It still links to your profile.</span>
           {/if}
         </p>
         {#if m.patch_name}
@@ -336,7 +336,7 @@
               {:else if m.contact_items_shared > 0}
                 {m.contact_items_shared === 1 ? '1 item' : `${m.contact_items_shared} items`}, read by this patch's admins and members.
               {:else}
-                Nothing. This patch cannot reach you.
+                Nothing shared.
               {/if}
             </p>
           </div>
@@ -363,7 +363,7 @@
               </li>
             {/each}
           </ul>
-          <p class="lt-muted you-note">Its admins and members see what you tick, including anyone who joins later. Its followers never do.</p>
+          <p class="lt-muted you-note">Admins and members see what you tick, including people who join later. Followers never do.</p>
           <div class="you-actions">
             <button class="lt-btn lt-btn-primary lt-btn-sm" type="button" disabled={sharingBusy} onclick={saveSharing}>Save</button>
             <button class="lt-btn lt-btn-sm" type="button" disabled={sharingBusy} onclick={() => (sharingOpen = false)}>Cancel</button>
@@ -375,7 +375,7 @@
         <div class="you-row you-split">
           <div>
             <p class="you-heading">Title: {m.title}</p>
-            <p class="lt-muted you-note">Given by this patch's admins. It is a label and carries no powers.</p>
+            <p class="lt-muted you-note">Given by this patch's admins. A label only, no powers.</p>
           </div>
           <ConfirmAction label="Remove" confirmLabel="Remove title" variant="default" onConfirm={removeTitle} />
         </div>
@@ -383,7 +383,7 @@
         <div class="you-row you-split">
           <div>
             <p class="you-heading">No title</p>
-            <p class="lt-muted you-note">You removed the title this patch's admins gave you, so they can't give you another.</p>
+            <p class="lt-muted you-note">You removed your title. Admins can't give you another unless you allow it.</p>
           </div>
           <button class="lt-btn lt-btn-sm" type="button" onclick={allowTitle}>Allow a title</button>
         </div>
