@@ -28,6 +28,13 @@ import (
 // stop reading it. A reporter is never named, and a report's existence is not
 // shown either: a dismissed report changed nothing in the room, and an entry
 // saying "removed after a report" would point at whoever had been arguing.
+//
+// An instance admin who acted while holding no admin role here is listed as
+// "an instance admin", never by name: the entry stays, so the room learns the
+// act came from outside it, but the roster stays unpublished (docs/adr/023).
+// The capacity is the audit line's acting_without_role mark, written when the
+// act was, never derived from today's roles. Older lines without the mark
+// name whoever acted.
 
 // moderationActions is every audit action this log reads. Anything not here is
 // not moderation, or is already the Record's (a removal decided by vote is a
@@ -83,6 +90,7 @@ var moderationLogCTE = `WITH cand AS (
 	       json_extract(a.metadata, '$.banned_until') AS banned_until,
 	       json_extract(a.metadata, '$.author_id') AS author_id,
 	       json_extract(a.metadata, '$.report_id') AS report_id,
+	       COALESCE(json_extract(a.metadata, '$.acting_without_role'), 0) AS outside,
 	       CASE
 	         WHEN a.action LIKE 'membership.%' THEN COALESCE(json_extract(a.metadata, '$.node_id'),
 	              (SELECT m.node_id FROM memberships m WHERE m.id = a.entity_id))
@@ -142,6 +150,12 @@ type moderationEntry struct {
 	// Actor is the admin who acted. Null where the clock or a vote did:
 	// a ban that ran out, a removal the members carried.
 	Actor *moderationPerson `json:"actor"`
+	// ByInstanceAdmin marks an act by an instance admin who held no admin
+	// role in this patch when they acted, as the audit line recorded it then
+	// (acting_without_role). Actor is null on it and nothing identifies who:
+	// the instance admin roster is unpublished (docs/adr/023), and a patch's
+	// log must not become a route to it.
+	ByInstanceAdmin bool `json:"by_instance_admin,omitempty"`
 	// Subject is the person a membership act was about. Never set on a
 	// deletion: what was taken down is listed without its author.
 	Subject *moderationPerson `json:"subject,omitempty"`
@@ -178,7 +192,7 @@ func ModerationLog(db *database.DB) http.HandlerFunc {
 
 		query := moderationLogCTE + `
 		SELECT l.id, l.created_at, l.action, l.entity_id,
-		       l.user_id IS NOT NULL, COALESCE(` + displayNameExpr("ua") + `, ''), COALESCE(` + usernameExpr("ua") + `, ''),
+		       l.user_id IS NOT NULL AND NOT l.outside, l.outside, COALESCE(` + displayNameExpr("ua") + `, ''), COALESCE(` + usernameExpr("ua") + `, ''),
 		       l.target_id IS NOT NULL, COALESCE(` + displayNameExpr("ut") + `, ''), COALESCE(` + usernameExpr("ut") + `, ''),
 		       COALESCE(l.proposal_id, ''), COALESCE(p.title, ''),
 		       COALESCE(l.banned_until, ''),
@@ -219,7 +233,7 @@ func ModerationLog(db *database.DB) http.HandlerFunc {
 			var hasActor, hasSubject, liftedLater bool
 			var actor, subject moderationPerson
 			if err := rows.Scan(&e.ID, &e.At, &action, &entityID,
-				&hasActor, &actor.Name, &actor.Username,
+				&hasActor, &e.ByInstanceAdmin, &actor.Name, &actor.Username,
 				&hasSubject, &subject.Name, &subject.Username,
 				&proposalID, &proposalTitle, &e.BannedUntil, &earliest, &liftedLater); err != nil {
 				// Never skip a row: it holds one of the limit+1 slots, and a

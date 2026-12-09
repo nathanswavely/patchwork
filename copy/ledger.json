@@ -14372,7 +14372,7 @@
         },
         {
           "file": "internal/handler/moderation_log.go",
-          "line": 165,
+          "line": 179,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
@@ -17510,21 +17510,21 @@
       "occurrences": [
         {
           "file": "internal/handler/moderation_log.go",
-          "line": 204,
+          "line": 218,
           "kind": "go-error-body",
           "raw": "failed to read the moderation log",
           "quote": null
         },
         {
           "file": "internal/handler/moderation_log.go",
-          "line": 227,
+          "line": 241,
           "kind": "go-error-body",
           "raw": "failed to read the moderation log",
           "quote": null
         },
         {
           "file": "internal/handler/moderation_log.go",
-          "line": 253,
+          "line": 267,
           "kind": "go-error-body",
           "raw": "failed to read the moderation log",
           "quote": null
@@ -70195,6 +70195,24 @@
       ]
     },
     {
+      "id": "d3fd173a1e19",
+      "text": "An instance admin",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchModerationLog.svelte",
+          "line": 66,
+          "kind": "js-string",
+          "raw": "An instance admin",
+          "quote": "'"
+        }
+      ]
+    },
+    {
       "id": "1acf7f6b4785",
       "text": "An admin",
       "words": 2,
@@ -70205,7 +70223,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 64,
+          "line": 66,
           "kind": "js-string",
           "raw": "An admin",
           "quote": "'"
@@ -70223,7 +70241,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 104,
+          "line": 106,
           "kind": "markup",
           "raw": "Moderation log",
           "quote": null
@@ -70241,7 +70259,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 106,
+          "line": 108,
           "kind": "markup",
           "raw": "What this patch’s admins did to keep order, newest first. Read by its admins and members, and nobody else.\n      Anything taken down is listed without who wrote it or what it said.",
           "quote": null
@@ -70259,7 +70277,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 112,
+          "line": 114,
           "kind": "markup",
           "raw": "The moderation log is for this patch’s members.",
           "quote": null
@@ -70277,7 +70295,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 114,
+          "line": 116,
           "kind": "markup",
           "raw": "Loading the moderation log...",
           "quote": null
@@ -70295,7 +70313,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 119,
+          "line": 121,
           "kind": "markup",
           "raw": "Nothing in the log.",
           "quote": null
@@ -70313,7 +70331,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 120,
+          "line": 122,
           "kind": "markup",
           "raw": "No admin here has removed or banned anyone, or taken anything down, that this log can show.",
           "quote": null
@@ -70331,7 +70349,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 129,
+          "line": 131,
           "kind": "markup",
           "raw": "ended",
           "quote": null
@@ -70349,7 +70367,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchModerationLog.svelte",
-          "line": 152,
+          "line": 154,
           "kind": "markup",
           "raw": "Earliest entry: {formatDay(earliest)}.",
           "quote": null

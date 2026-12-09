@@ -246,7 +246,7 @@ func UpdatePatchReport(db *database.DB) http.HandlerFunc {
 				auth.LogAuditEventJSON(db, user.ID, "notice.reply_delete", "notice_reply", rpt.EntityID,
 					map[string]any{"node_id": nodeID, "report_id": reportID}, clientIP(r))
 			case "comment":
-				if removeReportedComment(db, r, user.ID, rpt.EntityID, reportID) {
+				if removeReportedComment(db, r, user, rpt.EntityID, reportID) {
 					reopen()
 					http.Error(w, `{"error":"failed to remove comment"}`, http.StatusInternalServerError)
 					return

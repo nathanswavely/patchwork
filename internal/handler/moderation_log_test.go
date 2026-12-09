@@ -239,3 +239,93 @@ func TestModerationLogLinksAVoteRatherThanRepeatingIt(t *testing.T) {
 		t.Errorf("a removal the members carried links its proposal and names no admin: %+v", e)
 	}
 }
+
+// An instance admin who acts while holding no admin role in the patch is
+// listed as an instance admin and never named (docs/adr/023): the entry stays,
+// the identity does not, in the payload as well as on the page. One who also
+// administers the patch is named like any patch admin. The capacity is the
+// one recorded when the act was written.
+func TestModerationLogNeverNamesAnInstanceAdminFromOutside(t *testing.T) {
+	rig := newTemplateRig(t, "minimal", "modlog-steward")
+	db := rig.db
+	do := func(method, pattern, path, token string, body any, h http.HandlerFunc) map[string]any {
+		t.Helper()
+		w := serveMux(t, db, method, pattern, h, authedRequest(method, path, body, token))
+		if w.Code >= 300 {
+			t.Fatalf("%s %s: %d %s", method, path, w.Code, w.Body.String())
+		}
+		var m map[string]any
+		_ = json.Unmarshal(w.Body.Bytes(), &m)
+		return m
+	}
+	prop := createTestProposal(t, db, rig.nodeID, rig.adminID)
+	comment := func(token string) string {
+		return do("POST", "/api/v1/proposals/{id}/comments", "/api/v1/proposals/"+prop+"/comments", token,
+			map[string]any{"body": "a comment"}, handler.CreateComment(db))["id"].(string)
+	}
+
+	// 1. The escalated report's remove_content.
+	reported := comment(rig.member2Tok)
+	rep := do("POST", "/api/v1/reports", "/api/v1/reports", rig.memberTok,
+		map[string]any{"entity_type": "comment", "entity_id": reported, "reason": "harassment"}, handler.CreateReport(db))["id"].(string)
+	if _, err := db.Exec(`UPDATE content_reports SET escalated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`, rep); err != nil {
+		t.Fatal(err)
+	}
+	do("PATCH", "/api/v1/admin/reports/{id}", "/api/v1/admin/reports/"+rep, rig.instanceTok,
+		map[string]any{"action": "remove_content"}, handler.UpdateReport(db))
+
+	// 2. DeleteComment.
+	c := comment(rig.member2Tok)
+	do("DELETE", "/api/v1/comments/{id}", "/api/v1/comments/"+c, rig.instanceTok, nil, handler.DeleteComment(db))
+
+	// 3. The reinstate branch of UpdateMember, on a ban a patch admin placed.
+	if code, body := updateMember(t, db, rig.slug, rig.member2ID, rig.adminTok, map[string]any{"status": "banned"}); code != http.StatusOK {
+		t.Fatalf("ban: %d %s", code, body)
+	}
+	if code, body := updateMember(t, db, rig.slug, rig.member2ID, rig.instanceTok, map[string]any{"status": "left"}); code != http.StatusOK {
+		t.Fatalf("reinstate by an instance admin: %d %s", code, body)
+	}
+
+	// An instance admin who also administers the patch is a patch admin here.
+	steward, stewardTok := createTestUser(t, db, "modlog_steward_admin", "admin")
+	createTestMembership(t, db, steward.ID, rig.nodeID, "admin", "active")
+	c2 := comment(rig.memberTok)
+	do("DELETE", "/api/v1/comments/{id}", "/api/v1/comments/"+c2, stewardTok, nil, handler.DeleteComment(db))
+
+	code, log, body := readModLog(t, rig, rig.memberTok, "")
+	if code != http.StatusOK {
+		t.Fatalf("read: %d %s", code, body)
+	}
+	var raw struct {
+		Items []map[string]any `json:"items"`
+	}
+	if err := json.Unmarshal([]byte(body), &raw); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"comment_removed", "ban_lifted", "banned", "comment_removed", "comment_removed"}
+	if len(raw.Items) != len(want) {
+		t.Fatalf("want %d entries, got %d: %s", len(want), len(raw.Items), body)
+	}
+	for i, k := range want {
+		if raw.Items[i]["kind"] != k {
+			t.Fatalf("entry %d: want %s, got %v (%s)", i, k, raw.Items[i]["kind"], body)
+		}
+	}
+	// Newest first: the dual-role steward, the reinstate, the patch admin's
+	// ban, then DeleteComment and the escalated report by the outsider.
+	if a := log.Items[0].Actor; a == nil || a.Username != "modlog_steward_admin" || raw.Items[0]["by_instance_admin"] != nil {
+		t.Errorf("an instance admin holding the patch's admin role is named as a patch admin: %v", raw.Items[0])
+	}
+	if a := log.Items[2].Actor; a == nil || a.Username != "modlog-steward_admin" {
+		t.Errorf("a patch admin's ban still names them: %v", raw.Items[2])
+	}
+	for _, i := range []int{1, 3, 4} {
+		e := raw.Items[i]
+		if e["by_instance_admin"] != true || e["actor"] != nil {
+			t.Errorf("entry %d (%v) should say an instance admin acted and name nobody: %v", i, e["kind"], e)
+		}
+	}
+	if strings.Contains(body, "modlog-steward_instance") {
+		t.Errorf("the roleless instance admin's username must not reach the payload: %s", body)
+	}
+}

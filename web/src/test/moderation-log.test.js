@@ -34,6 +34,12 @@ describe('The moderation log page', () => {
     expect(page).toMatch(/if \(slug && inRoom\) load\(\)/);
   });
 
+  it('says an instance admin acted from outside without naming one', () => {
+    // docs/adr/023: the server sends no name for them, and the page never
+    // reaches for one.
+    expect(page).toMatch(/e\.by_instance_admin \? 'An instance admin'/);
+  });
+
   it('keeps the loaded entries when an older page fails', () => {
     // A failure on "Older entries" is said beside the button; only a failed
     // first load replaces the list with an error.

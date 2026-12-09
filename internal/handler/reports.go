@@ -533,7 +533,7 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 			case "remove_content":
 				switch rpt.EntityType {
 				case "comment":
-					if removeReportedComment(db, r, user.ID, rpt.EntityID, reportID) {
+					if removeReportedComment(db, r, user, rpt.EntityID, reportID) {
 						// Handed back, as the patch's queue does, so the report
 						// is still there to answer.
 						if _, err := db.Exec(`UPDATE content_reports SET status = 'pending', reviewed_by = NULL WHERE id = ?`, reportID); err != nil {

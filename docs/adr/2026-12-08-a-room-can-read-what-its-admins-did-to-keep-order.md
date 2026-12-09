@@ -49,6 +49,21 @@ made alone on an admin-decides patch left no trace the members could see.
    the room stop reading it. A deleted comment links to its proposal, a
    closed thread to its notice.
 
+   **An instance admin from outside is "an instance admin", never a name.**
+   An instance admin who acted while holding no admin role in the patch is
+   listed, so the room learns the act came from outside it, but the payload
+   carries `by_instance_admin: true` and a null `actor`: no name, username,
+   avatar, profile link or id. The instance admin roster is unpublished
+   (docs/adr/023), and a patch's log must not become a route to it. Three
+   writers can reach a patch's log this way: the escalated comment report's
+   `remove_content`, `DeleteComment`, and the reinstate branch of
+   `UpdateMember`. One who also holds an active admin role in the patch is
+   named as a patch admin. The capacity is the audit line's
+   `acting_without_role` mark (`internal/handler/audit_reach.go`), written
+   when the act is, never derived from roles at read time, since roles change
+   afterwards; the escalated report's removal gained the mark on 2026-12-08,
+   and the other two already wrote it.
+
 6. **Reports are not shown.** A reporter is never named, and neither is the
    fact that a report was made: an entry saying "removed after a report"
    points at whoever had been arguing with the author. A report the admins
@@ -92,6 +107,12 @@ carries one, otherwise from the row it names. Some old rows cannot be:
 From 2026-12-08 those writers record `node_id` (and `comment.delete` and
 `notice.replies` their `author_id`), a key added to the metadata and nothing
 renamed or reshaped. The instance admin's audit-log page is unaffected.
+
+Rows written before the capacity mark stay as they are: an older line by an
+instance admin with no role in the patch (an escalated comment removal
+before 2026-12-08, or a `membership.ban` from before the mark existed)
+carries no `acting_without_role`, and the log names whoever acted, because
+inferring the capacity from today's roles would be a guess about the past.
 
 ## Portability
 

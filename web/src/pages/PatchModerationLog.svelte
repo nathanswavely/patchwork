@@ -61,7 +61,9 @@
   // thing down is that the room stops reading it, and a line saying "after a
   // report" points at whoever had been arguing.
   function line(e) {
-    const actor = e.actor ? who(e.actor) : 'An admin';
+    // An instance admin with no role here is never named (docs/adr/023);
+    // the server sends no name for them, only that one acted.
+    const actor = e.by_instance_admin ? 'An instance admin' : e.actor ? who(e.actor) : 'An admin';
     const subject = who(e.subject);
     switch (e.kind) {
       case 'removed':
