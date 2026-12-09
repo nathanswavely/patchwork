@@ -7,6 +7,7 @@
   import { getUser } from '../stores/auth.svelte.js';
   import { formatRelative } from '../lib/datetime.js';
   import MarkdownRenderer from '../components/MarkdownRenderer.svelte';
+  import MentionField from '../components/MentionField.svelte';
   import ReportButton from '../components/ReportButton.svelte';
   import BlockButton from '../components/BlockButton.svelte';
   import HiddenByBlock from '../components/HiddenByBlock.svelte';
@@ -195,7 +196,7 @@
       </div>
       <div class="field">
         <label class="lt-label" for="edit-body">Notice</label>
-        <textarea class="lt-field" id="edit-body" bind:value={editBody} rows="8" disabled={saving}></textarea>
+        <MentionField id="edit-body" bind:value={editBody} {slug} rows={8} disabled={saving} />
       </div>
       {#if getAiDisclosure() !== 'off'}
         <div class="field">
@@ -257,7 +258,7 @@
 
       {#if notice.body}
         <div class="notice-body">
-          <MarkdownRenderer content={notice.body} />
+          <MarkdownRenderer content={notice.body} mentions={notice.mentions} unnamed={notice.unnamed_mentions} />
         </div>
       {/if}
 
@@ -317,7 +318,7 @@
             <span class="comment-time">{formatRelative(reply.created_at)}</span>
           </div>
           <div class="comment-body">
-            <MarkdownRenderer content={reply.body} />
+            <MarkdownRenderer content={reply.body} mentions={reply.mentions} unnamed={reply.unnamed_mentions} />
           </div>
           <div class="comment-footer">
             <ReactionBar path={`replies/${reply.id}`} reactions={reply.reactions || []}
@@ -345,7 +346,7 @@
 
       {#if notice.replies_open}
         <form class="reply-form" onsubmit={(e) => { e.preventDefault(); sendReply(); }}>
-          <textarea class="lt-field" bind:value={replyText} rows="3" placeholder="Reply to this notice" disabled={replying}></textarea>
+          <MentionField bind:value={replyText} {slug} rows={3} placeholder="Reply to this notice" disabled={replying} />
           <div class="lt-actions form-actions">
             <button type="submit" class="lt-btn lt-btn-primary lt-btn-sm" disabled={replying || !replyText.trim()}>{replying ? 'Sending…' : 'Reply'}</button>
           </div>

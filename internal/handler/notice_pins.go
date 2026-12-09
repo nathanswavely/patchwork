@@ -31,6 +31,9 @@ func pinnedNotices(db *database.DB, nodeID string, blocked map[string]bool) ([]n
 			continue
 		}
 		hideBlockedNotice(&n, blocked)
+		// A pinned notice is read like any other: the stored body carries
+		// mention tokens, and a raw one must never be sent.
+		n.readMentions(db)
 		items = append(items, n)
 	}
 	return items, rows.Err()
@@ -93,6 +96,7 @@ func setPin(db *database.DB, pin bool) http.HandlerFunc {
 		if !out.HiddenByBlock {
 			out.Reactions = reactionsFor(db, onNotice, user.ID, []string{out.ID})[out.ID]
 		}
+		out.readMentions(db)
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(out)
 	}

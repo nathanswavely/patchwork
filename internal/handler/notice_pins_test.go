@@ -94,3 +94,32 @@ func TestPinnedNoticesLeadTheBoardAndPagingStaysWhole(t *testing.T) {
 		t.Fatalf("pins=%d unpins=%d notifications=%d", pins, unpins, bells)
 	}
 }
+
+// A pinned notice is read through the same door as any other: the stored
+// body carries a mention token, and neither the pin's own answer nor the
+// board's pinned rows may send it raw.
+func TestAPinnedNoticeRendersItsMentions(t *testing.T) {
+	rm := newRoom(t)
+	id := rm.post(t, rm.adminTok, map[string]interface{}{"title": "Keys", "body": "Thanks @nbmember for the keys"})["id"].(string)
+
+	w := rm.do(t, "PUT", "/api/v1/notices/{id}/pin", "/api/v1/notices/"+id+"/pin", nil, rm.adminTok, handler.PinNotice(rm.db))
+	if w.Code != http.StatusOK {
+		t.Fatalf("pin: %d", w.Code)
+	}
+	if got := decodeJSON(t, w)["body"]; got != "Thanks @nbmember for the keys" {
+		t.Fatalf("the pin's answer carries %q", got)
+	}
+
+	lw := rm.do(t, "GET", "/api/v1/nodes/{slug}/notices", "/api/v1/nodes/"+rm.slug+"/notices", nil, rm.memberTok, handler.ListNotices(rm.db))
+	items := decodeJSON(t, lw)["items"].([]interface{})
+	if len(items) != 1 {
+		t.Fatalf("the board lists %d notices, want the one pin", len(items))
+	}
+	first := items[0].(map[string]interface{})
+	if first["body"] != "Thanks @nbmember for the keys" {
+		t.Fatalf("the pinned row carries %q", first["body"])
+	}
+	if ms, _ := first["mentions"].([]interface{}); len(ms) != 1 {
+		t.Fatalf("the pinned row names %d people, want 1", len(ms))
+	}
+}

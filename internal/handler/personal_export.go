@@ -304,6 +304,15 @@ func personalExportSections() []personalExportSection {
 				ORDER BY notification_type, channel`,
 		},
 		{
+			// The patches they have quieted, and how far (issue #557). Every
+			// row, including one for a patch they have since left: the
+			// setting is theirs whether or not there is anything to hear.
+			Key: "patch_notification_levels", Args: 1,
+			Query: `SELECT l.node_id, n.slug AS node_slug, n.name AS node_name, l.level, l.created_at, l.updated_at
+				FROM patch_notification_levels l JOIN nodes n ON n.id = l.node_id
+				WHERE l.user_id = ? ORDER BY n.name, l.node_id`,
+		},
+		{
 			// In-app notifications they received. ADR 002 leaves these behind
 			// on a seamrip because a fork rebuilds them from what travels;
 			// here there is nothing to rebuild them from, and they are the
@@ -342,6 +351,15 @@ func personalExportSections() []personalExportSection {
 					  AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL
 					  AND ` + exportEventReadable() + `) r ON r.id = g.event_id
 				WHERE g.user_id = ? ORDER BY g.created_at, g.event_id`,
+		},
+		{
+			// Where they were mentioned, and when
+			// (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).
+			// The place, never the text: the sentence is its author's.
+			Key: "mentions_of_you", Args: 1,
+			Query: `SELECT CASE WHEN notice_id IS NOT NULL THEN 'notice' WHEN reply_id IS NOT NULL THEN 'reply' ELSE 'comment' END AS kind,
+					COALESCE(notice_id, reply_id, comment_id) AS post_id, created_at
+				FROM mentions WHERE user_id = ? ORDER BY created_at, id`,
 		},
 		{
 			// The people they have blocked, and when
