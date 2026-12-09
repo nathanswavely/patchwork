@@ -357,7 +357,7 @@
   <div class="lt-setting">
     <div>
       <label class="setting-name" for="admin-trust-{user.id}">Trusted contributor</label>
-      <div class="setting-value lt-muted">Adds events on unclaimed patches without review.</div>
+      <div class="setting-value lt-muted">Adds events on unclaimed patches without review. Trusted on every unclaimed patch, the patches they suggest are also listed without review.</div>
     </div>
     <div class="lt-actions">
       {#if pendingScope === 'all'}
