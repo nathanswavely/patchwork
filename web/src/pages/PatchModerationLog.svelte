@@ -105,8 +105,8 @@
   <div class="modlog-head">
     <h1>Moderation log</h1>
     <p class="lt-muted">
-      What this patch’s admins did to keep order, newest first. Read by its admins and members, and nobody else.
-      Anything taken down is listed without who wrote it or what it said.
+      What this patch’s admins did to keep order, newest first. Only its admins and members can read it.
+      Removed posts are listed without who wrote them or what they said.
     </p>
   </div>
 
@@ -119,7 +119,7 @@
   {:else if entries.length === 0}
     <div class="lt-empty">
       <p class="lt-empty-title">Nothing in the log.</p>
-      <p class="lt-muted">No admin here has removed or banned anyone, or taken anything down, that this log can show.</p>
+      <p class="lt-muted">No removals, bans or takedowns to show.</p>
     </div>
   {:else}
     <ol class="entries">

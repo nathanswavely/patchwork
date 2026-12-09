@@ -70433,9 +70433,9 @@
       ]
     },
     {
-      "id": "b2805b0f36b9",
-      "text": "What this patch’s admins did to keep order, newest first. Read by its admins and members, and nobody else. Anything taken down is listed without who wrote it or what it said.",
-      "words": 32,
+      "id": "a44a590f5d14",
+      "text": "What this patch’s admins did to keep order, newest first. Only its admins and members can read it. Removed posts are listed without who wrote them or what they said.",
+      "words": 30,
       "tier": "prose",
       "status": "unreviewed",
       "replacement": null,
@@ -70445,7 +70445,7 @@
           "file": "web/src/pages/PatchModerationLog.svelte",
           "line": 108,
           "kind": "markup",
-          "raw": "What this patch’s admins did to keep order, newest first. Read by its admins and members, and nobody else.\n      Anything taken down is listed without who wrote it or what it said.",
+          "raw": "What this patch’s admins did to keep order, newest first. Only its admins and members can read it.\n      Removed posts are listed without who wrote them or what they said.",
           "quote": null
         }
       ]
@@ -70505,10 +70505,10 @@
       ]
     },
     {
-      "id": "312febab406b",
-      "text": "No admin here has removed or banned anyone, or taken anything down, that this log can show.",
-      "words": 17,
-      "tier": "prose",
+      "id": "785904d1d891",
+      "text": "No removals, bans or takedowns to show.",
+      "words": 7,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -70517,7 +70517,7 @@
           "file": "web/src/pages/PatchModerationLog.svelte",
           "line": 122,
           "kind": "markup",
-          "raw": "No admin here has removed or banned anyone, or taken anything down, that this log can show.",
+          "raw": "No removals, bans or takedowns to show.",
           "quote": null
         }
       ]
