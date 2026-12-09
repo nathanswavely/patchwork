@@ -35,7 +35,7 @@ describe('the event page lets a person say they are going', () => {
     // A host sees an exact number, so the promise is about the name. The
     // older sentence said nobody could see that you are going, which one
     // mark on a small event makes untrue.
-    expect(src).toContain("Nobody sees your name. The event's hosts see how many people are going.");
+    expect(src).toContain('Hosts see a count, never your name.');
     expect(src).toContain('Nobody sees names.');
     expect(src).not.toContain('Nobody can see that you are going');
   });

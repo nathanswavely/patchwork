@@ -405,9 +405,9 @@
       {#if canMarkGoing}
         <p class="going-note lt-muted">
           {#if event.viewer_going}
-            This is on your My Quilt events and in your calendar feed. Nobody sees your name. The event's hosts see how many people are going.
+            On your My Quilt events and calendar feed. Hosts see a count, never your name.
           {:else}
-            Saying so puts this on your My Quilt events and in your calendar feed. Nobody sees your name. The event's hosts see how many people are going.
+            Adds this to your My Quilt events and calendar feed. Hosts see a count, never your name.
           {/if}
         </p>
       {/if}
@@ -423,7 +423,7 @@
           {:else}
             {event.going_count} people say they are going.
           {/if}
-          <span class="lt-muted">Only this event's hosts see this number. Nobody sees names.</span>
+          <span class="lt-muted">Only hosts see this number. Nobody sees names.</span>
         </p>
       {/if}
     {/if}

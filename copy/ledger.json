@@ -15461,9 +15461,9 @@
       ]
     },
     {
-      "id": "a4a6c470132b",
-      "text": "**Events you say you are going to.** If you mark that you are going to an event, the site keeps that mark so the event shows on your own calendar. No page and no admin screen lists who is going to anything. Nobody is shown your name. The people who host the event see how many people are going, and on a small event that number can be one, so a host may guess who it is. The mark is deleted 30 days after the event, when you take it back, and when you delete your account. It is not sent to other servers, and the person who runs the database can read it, as they can everything else stored here.",
-      "words": 121,
+      "id": "e3b5c47ac3e6",
+      "text": "**Events you say you are going to.** If you mark that you are going to an event, the site keeps that mark so the event shows on your own calendar. Nobody is shown your name, and nothing lists who is going. The event's hosts see how many people are going; on a small event that can be one, so a host may guess who. The mark is deleted 30 days after the event, when you take it back, or when you delete your account. It is never sent to other servers. Whoever runs the database can read it, like everything stored here.",
+      "words": 102,
       "tier": "prose",
       "status": "unreviewed",
       "replacement": null,
@@ -15473,7 +15473,7 @@
           "file": "internal/handler/legal_defaults.go",
           "line": 42,
           "kind": "go-doc-block",
-          "raw": "**Events you say you are going to.** If you mark that you are going to an event, the site keeps that mark so the event shows on your own calendar. No page and no admin screen lists who is going to anything. Nobody is shown your name. The people who host the event see how many people are going, and on a small event that number can be one, so a host may guess who it is. The mark is deleted 30 days after the event, when you take it back, and when you delete your account. It is not sent to other servers, and the person who runs the database can read it, as they can everything else stored here.",
+          "raw": "**Events you say you are going to.** If you mark that you are going to an event, the site keeps that mark so the event shows on your own calendar. Nobody is shown your name, and nothing lists who is going. The event's hosts see how many people are going; on a small event that can be one, so a host may guess who. The mark is deleted 30 days after the event, when you take it back, or when you delete your account. It is never sent to other servers. Whoever runs the database can read it, like everything stored here.",
           "quote": null
         }
       ]
@@ -62123,10 +62123,10 @@
       ]
     },
     {
-      "id": "afa4168f971c",
-      "text": "This is on your My Quilt events and in your calendar feed. Nobody sees your name. The event's hosts see how many people are going.",
-      "words": 25,
-      "tier": "prose",
+      "id": "dff2d6014717",
+      "text": "On your My Quilt events and calendar feed. Hosts see a count, never your name.",
+      "words": 15,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -62135,15 +62135,15 @@
           "file": "web/src/pages/EventDetail.svelte",
           "line": 408,
           "kind": "markup",
-          "raw": "This is on your My Quilt events and in your calendar feed. Nobody sees your name. The event's hosts see how many people are going.",
+          "raw": "On your My Quilt events and calendar feed. Hosts see a count, never your name.",
           "quote": null
         }
       ]
     },
     {
-      "id": "0b9eebc27080",
-      "text": "Saying so puts this on your My Quilt events and in your calendar feed. Nobody sees your name. The event's hosts see how many people are going.",
-      "words": 27,
+      "id": "f10f05a87dfa",
+      "text": "Adds this to your My Quilt events and calendar feed. Hosts see a count, never your name.",
+      "words": 17,
       "tier": "prose",
       "status": "unreviewed",
       "replacement": null,
@@ -62153,7 +62153,7 @@
           "file": "web/src/pages/EventDetail.svelte",
           "line": 410,
           "kind": "markup",
-          "raw": "Saying so puts this on your My Quilt events and in your calendar feed. Nobody sees your name. The event's hosts see how many people are going.",
+          "raw": "Adds this to your My Quilt events and calendar feed. Hosts see a count, never your name.",
           "quote": null
         }
       ]
@@ -62213,9 +62213,9 @@
       ]
     },
     {
-      "id": "408d8eb9f486",
-      "text": "Only this event's hosts see this number. Nobody sees names.",
-      "words": 10,
+      "id": "3fa9e6ba8222",
+      "text": "Only hosts see this number. Nobody sees names.",
+      "words": 8,
       "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
@@ -62225,7 +62225,7 @@
           "file": "web/src/pages/EventDetail.svelte",
           "line": 426,
           "kind": "markup",
-          "raw": "Only this event's hosts see this number. Nobody sees names.",
+          "raw": "Only hosts see this number. Nobody sees names.",
           "quote": null
         }
       ]
