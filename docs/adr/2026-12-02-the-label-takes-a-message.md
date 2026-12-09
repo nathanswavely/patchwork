@@ -31,6 +31,11 @@ no account who is named in a public event.
 
 **1. The Label carries a form: write to the people who run this quilt.**
 It is on every quilt whose Label is published, with nothing to configure.
+*Amended 2026-12-09: the form is its own page, `/label/write`, linked from
+the Label beside its support and feedback links and from "Report a problem"
+in the page footer. Opening the Label on a form made the quilt's statement
+of how it is run read like a contact page. The old deep link,
+`/label?write=…&from=…`, still lands on the form.*
 
 **2. Anyone can use it, signed in or not.** A signed-in message carries the
 sender's account. A signed-out one may give an address to answer.

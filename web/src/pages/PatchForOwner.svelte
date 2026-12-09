@@ -60,8 +60,8 @@
     isLoggedIn() ? claimPath : `/login?context=owner&redirect=${encodeURIComponent(claimPath)}`
   );
   let signInHref = $derived(`/login?mode=signin&redirect=${encodeURIComponent(claimPath)}`);
-  let takedownHref = $derived(`/label?write=person_or_post&from=${encodeURIComponent(patchPath)}`);
-  let accountHref = $derived(`/label?write=account&from=${encodeURIComponent(patchPath)}`);
+  let takedownHref = $derived(`/label/write?topic=person_or_post&from=${encodeURIComponent(patchPath)}`);
+  let accountHref = $derived(`/label/write?topic=account&from=${encodeURIComponent(patchPath)}`);
 
   let eventCount = $derived(node?.upcoming_event_count || 0);
   let followerCount = $derived(node?.follower_count || 0);

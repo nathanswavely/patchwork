@@ -81,7 +81,7 @@ describe('the page the link opens', () => {
   });
   it('says how to decline and how to be taken down', () => {
     expect(page).toContain('Not yours? Ignore this.');
-    expect(page).toContain('/label?write=person_or_post');
+    expect(page).toContain('/label/write?topic=person_or_post');
   });
   it('tells a visitor to a claimed patch so, rather than offering a claim', () => {
     const claimed = page.slice(page.indexOf('{:else if !unclaimed}'), page.indexOf('{:else}', page.indexOf('{:else if !unclaimed}')));

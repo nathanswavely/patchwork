@@ -1,7 +1,7 @@
 /**
  * The web half of docs/adr/2026-12-02-the-label-takes-a-message.md: the form
- * on the Label, "Report a problem" in the page footer, and the Messages tab
- * of the instance queue. Source text only.
+ * at /label/write and the Label's link to it, "Report a problem" in the page
+ * footer, and the Messages tab of the instance queue. Source text only.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -28,20 +28,24 @@ describe('the four topics', () => {
   });
 });
 
-describe('the form on the Label', () => {
-  const src = shipped('pages/Label.svelte');
+describe('the form at /label/write', () => {
+  const src = shipped('pages/LabelWrite.svelte');
   it('posts to the public route', () => {
     expect(src).toContain("api('label/message', { method: 'POST', body: payload })");
   });
   it('says what it is and what it cannot do', () => {
     expect(src).toContain('Write to the people who run this quilt');
     expect(src).toContain("It goes to this quilt's admins. They can't reply here, so leave an address if you want an answer.");
-    expect(src).toContain("It goes to this quilt's admins. They can't reply inside Patchwork.");
+    expect(src).toContain("It goes to this quilt's admins. They can send you one answer, as a notification.");
+    expect(src).not.toContain("They can't reply inside Patchwork.");
     expect(src).toContain('<option value="" disabled>Choose one</option>');
   });
-  it('sits under the stewards and inside the published branch', () => {
-    expect(src.indexOf('id="write"')).toBeGreaterThan(src.indexOf('class="stewards"'));
-    expect(src.indexOf('id="write"')).toBeGreaterThan(src.indexOf('{:else}\n    <header'));
+  it('is its own route, and only where a Label is published', () => {
+    const app = readFileSync(resolve(__dirname, '../App.svelte'), 'utf8');
+    expect(app).toContain("addRoute('/label/write', 'labelWrite');");
+    expect(app).toMatch(/routeName === 'labelWrite'\}\s*<LabelWrite \/>/);
+    expect(src.indexOf('id="write"')).toBeGreaterThan(src.indexOf('{:else if !label?.published}'));
+    expect(src).toContain('<a href="/label" class="back-link" onclick={goLabel}>&larr; The Label</a>');
   });
   it('caps the message and asks for an address only of a signed-out reader', () => {
     expect(src).toContain('maxlength="4000"');
@@ -67,9 +71,9 @@ describe('the form on the Label', () => {
     expect(src).toMatch(/if \(topic === 'broken'\) \{\s*payload\.page = pageValue;\s*payload\.client = userAgent;/);
   });
   it('guards the deep link', () => {
-    expect(src).toContain('isSafeRedirectPath(from) ? from.slice(0, 300) : \'/label\'');
+    expect(src).toContain('if (isSafeRedirectPath(from)) pageValue = from.slice(0, 300);');
     expect(src).toContain("getQuery()");
-    expect(src).toContain("q.get('write')");
+    expect(src).toContain("q.get('topic')");
     expect(readFileSync(resolve(__dirname, '../stores/router.svelte.js'), 'utf8')).toContain("!path.startsWith('//')");
   });
   it('answers in the words it was given', () => {
@@ -81,13 +85,38 @@ describe('the form on the Label', () => {
   });
 });
 
+describe('the Label links to the form and no longer carries it', () => {
+  const src = shipped('pages/Label.svelte');
+  it('has no form of its own', () => {
+    expect(src).not.toContain('<form');
+    expect(src).not.toContain("api('label/message'");
+    expect(src).not.toContain('id="write"');
+  });
+  it('links to /label/write from the links row, below what the quilt runs on', () => {
+    expect(src).toContain('<a class="lt-btn lt-btn-secondary" href="/label/write" onclick={goWrite}>');
+    expect(src).toContain('Write to the people who run this quilt');
+    const link = src.indexOf('href="/label/write"');
+    expect(link).toBeGreaterThan(src.indexOf('class="stewards"'));
+    expect(link).toBeGreaterThan(src.indexOf('<section class="costs">'));
+    expect(link).toBeLessThan(src.indexOf('<section class="the-door">'));
+  });
+  it('the links row renders without a support or feedback link', () => {
+    expect(src).not.toContain('{#if label.support_url || label.feedback_url}');
+  });
+  it('sends an old /label?write= link on to the form with what it carried', () => {
+    expect(src).toContain("const write = q.get('write');");
+    expect(src).toContain('new URLSearchParams({ topic: write })');
+    expect(src).toContain("replaceRoute(`/label/write?${next}`);");
+  });
+});
+
 describe('the page footer', () => {
   const src = shipped('components/LabelFooter.svelte');
   it('has Report a problem once, in the page variant, only when published', () => {
     expect(src.match(/Report a problem/g)).toHaveLength(1);
     const page = src.slice(src.indexOf('{:else}\n  <footer'));
     const overlay = src.slice(0, src.indexOf('{:else}\n  <footer'));
-    expect(page).toMatch(/\{#if label\?\.published\}\s*<span class="strip-sep">&middot;<\/span>\s*<a href=\{`\/label\?write=broken&from=\$\{encodeURIComponent\(getPath\(\)\)\}`\}/);
+    expect(page).toMatch(/\{#if label\?\.published\}\s*<span class="strip-sep">&middot;<\/span>\s*<a href=\{`\/label\/write\?topic=broken&from=\$\{encodeURIComponent\(getPath\(\)\)\}`\}/);
     expect(overlay).not.toContain('Report a problem');
   });
 });

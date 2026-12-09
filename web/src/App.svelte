@@ -76,6 +76,7 @@
   import AdminAggregators from './pages/AdminAggregators.svelte';
   import AdminLabel from './pages/AdminLabel.svelte';
   import Label from './pages/Label.svelte';
+  import LabelWrite from './pages/LabelWrite.svelte';
   import About from './pages/About.svelte';
   import Lining from './pages/Lining.svelte';
   import Governance from './pages/Governance.svelte';
@@ -128,6 +129,8 @@
 
   // The Label (docs/adr/023) — public, readable logged out.
   addRoute('/label', 'label');
+  // Writing to the people who run it (docs/adr/2026-12-02-the-label-takes-a-message.md).
+  addRoute('/label/write', 'labelWrite');
 
   // Onboarding-as-statement public surfaces (docs/adr/040) — public,
   // readable logged out, same register as /label.
@@ -776,6 +779,8 @@
       <!-- ===== THE LABEL (docs/adr/023) ===== -->
       {:else if routeName === 'label'}
         <Label />
+      {:else if routeName === 'labelWrite'}
+        <LabelWrite />
 
       <!-- ===== ABOUT + THE LINING (docs/adr/040) ===== -->
       {:else if routeName === 'discover'}

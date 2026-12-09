@@ -130,10 +130,10 @@ func AdminReports() string {
 	return "/admin/review/reports"
 }
 
-// Label is the quilt's Label, the page that carries the form for writing to
-// the people who run it — SPA route /label. Where a reply to a message sent
-// through that form points, so the next thing to do is write again
-// (docs/adr/2026-12-08-a-message-gets-one-answer.md).
+// Label is the quilt's Label — SPA route /label. Where a reply to a message
+// sent through its form points (docs/adr/2026-12-08-a-message-gets-one-answer.md).
+// The form itself is /label/write, one link down from the Label; this stays
+// /label because native clients route the Label and not the form.
 func Label() string {
 	return "/label"
 }

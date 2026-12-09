@@ -46,11 +46,11 @@
     navigate('/label');
   }
   // Page variant only: a person who hit a fault is at the foot of the page
-  // they hit it on. The Label form takes the path as the page it was sent
-  // from.
+  // they hit it on. The form at /label/write takes the path as the page it
+  // was sent from.
   function reportProblem(e) {
     e.preventDefault();
-    navigate(`/label?write=broken&from=${encodeURIComponent(getPath())}`, { force: true });
+    navigate(`/label/write?topic=broken&from=${encodeURIComponent(getPath())}`, { force: true });
   }
   function goTo(e, href) {
     e.preventDefault();
@@ -97,7 +97,7 @@
       <a href="/terms" onclick={(e) => goTo(e, '/terms')}>Terms</a>
       {#if label?.published}
         <span class="strip-sep">&middot;</span>
-        <a href={`/label?write=broken&from=${encodeURIComponent(getPath())}`} onclick={reportProblem}>Report a problem</a>
+        <a href={`/label/write?topic=broken&from=${encodeURIComponent(getPath())}`} onclick={reportProblem}>Report a problem</a>
       {/if}
     </span>
   </footer>

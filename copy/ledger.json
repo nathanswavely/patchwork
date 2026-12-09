@@ -25313,21 +25313,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 615,
+          "line": 618,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 671,
+          "line": 674,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 738,
+          "line": 741,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
@@ -25345,21 +25345,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 616,
+          "line": 619,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 672,
+          "line": 675,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 739,
+          "line": 742,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
@@ -25377,7 +25377,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 847,
+          "line": 852,
           "kind": "markup",
           "raw": "Page not found",
           "quote": null
@@ -25395,7 +25395,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 848,
+          "line": 853,
           "kind": "markup",
           "raw": "The page you're looking for doesn't exist.",
           "quote": null
@@ -25413,7 +25413,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 861,
+          "line": 866,
           "kind": "markup",
           "raw": "You are seeing this patch as a visitor sees it. Nothing you do here changes anything.",
           "quote": null
@@ -25431,7 +25431,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 862,
+          "line": 867,
           "kind": "markup",
           "raw": "Leave preview",
           "quote": null
@@ -26079,8 +26079,8 @@
           "at": "method"
         },
         {
-          "file": "web/src/pages/Label.svelte",
-          "line": 90,
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 74,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -34432,7 +34432,7 @@
         },
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 127,
+          "line": 67,
           "kind": "markup",
           "raw": "The Label",
           "quote": null
@@ -34536,7 +34536,7 @@
         },
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 250,
+          "line": 134,
           "kind": "markup",
           "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
           "quote": null
@@ -55199,7 +55199,7 @@
         },
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 304,
+          "line": 192,
           "kind": "markup",
           "raw": "Seamripped from",
           "quote": null
@@ -55242,7 +55242,7 @@
         },
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 224,
+          "line": 108,
           "kind": "markup",
           "raw": "What this runs on",
           "quote": null
@@ -66897,42 +66897,6 @@
       ]
     },
     {
-      "id": "a7b80f7c1a15",
-      "text": "Too many messages from here just now. Try again in a while.",
-      "words": 12,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 94,
-          "kind": "js-string",
-          "raw": "Too many messages from here just now. Try again in a while.",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "c46d6114c997",
-      "text": "That didn't send. Try again.",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 95,
-          "kind": "js-string",
-          "raw": "That didn't send. Try again.",
-          "quote": "\""
-        }
-      ]
-    },
-    {
       "id": "ce00d7c81b44",
       "text": "The Label | {instanceName}",
       "words": 3,
@@ -66943,7 +66907,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 112,
+          "line": 52,
           "kind": "markup",
           "raw": "The Label | {instanceName}",
           "quote": null
@@ -66961,7 +66925,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 120,
+          "line": 60,
+          "kind": "markup",
+          "raw": "No Label yet",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 109,
           "kind": "markup",
           "raw": "No Label yet",
           "quote": null
@@ -66979,7 +66950,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 122,
+          "line": 62,
+          "kind": "markup",
+          "raw": "Nobody has written this quilt's Label yet.",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 111,
           "kind": "markup",
           "raw": "Nobody has written this quilt's Label yet.",
           "quote": null
@@ -67001,7 +66979,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 128,
+          "line": 68,
           "kind": "markup",
           "raw": "How {instanceName} is run",
           "quote": null
@@ -67019,9 +66997,171 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 130,
+          "line": 70,
           "kind": "markup",
           "raw": "Quilts carry a label on the back that says who made them and when.\n        This is ours.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "7652149f179a",
+      "text": "These figures haven't been reviewed since {label.stated_on}. They may be out of date.",
+      "words": 12,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 114,
+          "kind": "markup",
+          "raw": "These figures haven't been reviewed since {label.stated_on}.\n              They may be out of date.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "dc86bdce4422",
+      "text": "The stewards typed these numbers in themselves. Nobody audits this.",
+      "words": 10,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 135,
+          "kind": "markup",
+          "raw": "The stewards typed these numbers in themselves. Nobody audits this.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d42f27cfa3c6",
+      "text": "Running Patchwork {label.version}.",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 139,
+          "kind": "markup",
+          "raw": "Running Patchwork {label.version}.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "daa229d2b23e",
+      "text": "Federating. Public patches here can be followed from Mastodon and other ActivityPub sites.",
+      "words": 13,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 148,
+          "kind": "markup",
+          "raw": "Federating. Public patches here can be followed from Mastodon and\n          other ActivityPub sites.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8b8be7d1ce53",
+      "text": "Not federating. Patches here can't be followed from other sites.",
+      "words": 10,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 151,
+          "kind": "markup",
+          "raw": "Not federating. Patches here can't be followed from other sites.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3a6d8f1e7226",
+      "text": "Readable by other quilts. Their sites can show this quilt's public patches and events alongside their own.",
+      "words": 17,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 156,
+          "kind": "markup",
+          "raw": "Readable by other quilts. Their sites can show this quilt's public\n          patches and events alongside their own.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e5666e449d8e",
+      "text": "Not readable by other quilts. They can link here, but people have to follow the link to see anything.",
+      "words": 19,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 159,
+          "kind": "markup",
+          "raw": "Not readable by other quilts. They can link here, but people have\n          to follow the link to see anything.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "60f573566b8a",
+      "text": "Support this quilt",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 172,
+          "kind": "markup",
+          "raw": "Support this quilt",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8235980b80ad",
+      "text": "Send feedback",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 177,
+          "kind": "markup",
+          "raw": "Send feedback",
           "quote": null
         }
       ]
@@ -67037,9 +67177,168 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 161,
+          "line": 181,
           "kind": "markup",
           "raw": "Write to the people who run this quilt",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 118,
+          "kind": "markup",
+          "raw": "Write to the people who run this quilt",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "55775664d090",
+      "text": ". This quilt started as a fork of it.",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 194,
+          "kind": "markup",
+          "raw": ".\n        This quilt started as a fork of it.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "54c742b58aa9",
+      "text": "If you don't like how this is run",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 202,
+          "kind": "markup",
+          "raw": "If you don't like how this is run",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "891bf6e1f5c3",
+      "text": "Real people run this, and real people sometimes run things poorly, so the exit is built in. Any member can export what they can already see and start the community over somewhere else, under different stewards.",
+      "words": 36,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 204,
+          "kind": "markup",
+          "raw": "Real people run this, and real people sometimes run things poorly, so the exit is built in. Any member can export what they can already see and start the community over somewhere else, under different stewards.",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": "Real people run this, and real people sometimes run things badly. So the exit is built in: any member can export what they can already see and start the community over somewhere else, under different stewards. Nobody has to ask first.",
+      "authorship": {
+        "kind": "edited"
+      }
+    },
+    {
+      "id": "769c81f84462",
+      "text": "Only the community travels: members, events, charters, and the threads between patches. This quilt's addresses do not. A patch that leaves keeps its people and starts over with the followers it had on other sites.",
+      "words": 35,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 211,
+          "kind": "markup",
+          "raw": "Only the community travels: members, events, charters, and the threads between patches. This quilt's addresses do not. A patch that leaves keeps its people and starts over with the followers it had on other sites.",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": "What travels is the community — members, events, charters, and the threads between patches. What doesn't is this quilt's addresses: a patch that leaves keeps its people and starts over with the followers it had on other sites.",
+      "authorship": {
+        "kind": "edited"
+      }
+    },
+    {
+      "id": "a7b80f7c1a15",
+      "text": "Too many messages from here just now. Try again in a while.",
+      "words": 12,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 78,
+          "kind": "js-string",
+          "raw": "Too many messages from here just now. Try again in a while.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "c46d6114c997",
+      "text": "That didn't send. Try again.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 79,
+          "kind": "js-string",
+          "raw": "That didn't send. Try again.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "3f564fbac6d9",
+      "text": "Write to the people who run this quilt | {instanceName}",
+      "words": 9,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 101,
+          "kind": "markup",
+          "raw": "Write to the people who run this quilt | {instanceName}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3be866bee126",
+      "text": "← The Label",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 115,
+          "kind": "markup",
+          "raw": "&larr; The Label",
           "quote": null
         }
       ]
@@ -67054,8 +67353,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "web/src/pages/Label.svelte",
-          "line": 163,
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 120,
           "kind": "markup",
           "raw": "Sent. The people who run this quilt will see it.",
           "quote": null
@@ -67072,8 +67371,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "web/src/pages/Label.svelte",
-          "line": 164,
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 121,
           "kind": "markup",
           "raw": "Write another",
           "quote": null
@@ -67081,19 +67380,19 @@
       ]
     },
     {
-      "id": "83a96da833f9",
-      "text": "It goes to this quilt's admins. They can't reply inside Patchwork.",
-      "words": 11,
+      "id": "2d66b3cfa7e5",
+      "text": "It goes to this quilt's admins. They can send you one answer, as a notification.",
+      "words": 15,
       "tier": "helper",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
-          "file": "web/src/pages/Label.svelte",
-          "line": 168,
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 125,
           "kind": "markup",
-          "raw": "It goes to this quilt's admins. They can't reply inside Patchwork.",
+          "raw": "It goes to this quilt's admins. They can send you one answer, as a notification.",
           "quote": null
         }
       ]
@@ -67108,8 +67407,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "web/src/pages/Label.svelte",
-          "line": 170,
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 127,
           "kind": "markup",
           "raw": "It goes to this quilt's admins. They can't reply here, so leave an address if you want an answer.",
           "quote": null
@@ -67126,8 +67425,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "web/src/pages/Label.svelte",
-          "line": 175,
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 132,
           "kind": "markup",
           "raw": "What is it about?",
           "quote": null
@@ -67144,8 +67443,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "web/src/pages/Label.svelte",
-          "line": 177,
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 134,
           "kind": "markup",
           "raw": "Choose one",
           "quote": null
@@ -67162,8 +67461,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "web/src/pages/Label.svelte",
-          "line": 184,
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 141,
           "kind": "markup",
           "raw": "Your message",
           "quote": null
@@ -67180,8 +67479,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "web/src/pages/Label.svelte",
-          "line": 187,
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 144,
           "kind": "markup",
           "raw": "{left} left",
           "quote": null
@@ -67198,8 +67497,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "web/src/pages/Label.svelte",
-          "line": 192,
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 149,
           "kind": "markup",
           "raw": "An address to answer you at (optional)",
           "quote": null
@@ -67216,8 +67515,8 @@
       "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
       "occurrences": [
         {
-          "file": "web/src/pages/Label.svelte",
-          "line": 197,
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 154,
           "kind": "markup",
           "raw": "Website",
           "quote": null
@@ -67255,8 +67554,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "web/src/pages/Label.svelte",
-          "line": 201,
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 158,
           "kind": "markup",
           "raw": "Sent with your message",
           "quote": null
@@ -67273,8 +67572,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "web/src/pages/Label.svelte",
-          "line": 203,
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 160,
           "kind": "markup",
           "raw": "The page you were on",
           "quote": null
@@ -67291,8 +67590,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "web/src/pages/Label.svelte",
-          "line": 204,
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 161,
           "kind": "markup",
           "raw": "This quilt's version",
           "quote": null
@@ -67309,8 +67608,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "web/src/pages/Label.svelte",
-          "line": 205,
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 162,
           "kind": "markup",
           "raw": "Your browser",
           "quote": null
@@ -67327,255 +67626,13 @@
       "note": null,
       "occurrences": [
         {
-          "file": "web/src/pages/Label.svelte",
-          "line": 210,
+          "file": "web/src/pages/LabelWrite.svelte",
+          "line": 167,
           "kind": "markup",
           "raw": "Send",
           "quote": null
         }
       ]
-    },
-    {
-      "id": "7652149f179a",
-      "text": "These figures haven't been reviewed since {label.stated_on}. They may be out of date.",
-      "words": 12,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 230,
-          "kind": "markup",
-          "raw": "These figures haven't been reviewed since {label.stated_on}.\n              They may be out of date.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "dc86bdce4422",
-      "text": "The stewards typed these numbers in themselves. Nobody audits this.",
-      "words": 10,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 251,
-          "kind": "markup",
-          "raw": "The stewards typed these numbers in themselves. Nobody audits this.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "d42f27cfa3c6",
-      "text": "Running Patchwork {label.version}.",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 255,
-          "kind": "markup",
-          "raw": "Running Patchwork {label.version}.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "daa229d2b23e",
-      "text": "Federating. Public patches here can be followed from Mastodon and other ActivityPub sites.",
-      "words": 13,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 264,
-          "kind": "markup",
-          "raw": "Federating. Public patches here can be followed from Mastodon and\n          other ActivityPub sites.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "8b8be7d1ce53",
-      "text": "Not federating. Patches here can't be followed from other sites.",
-      "words": 10,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 267,
-          "kind": "markup",
-          "raw": "Not federating. Patches here can't be followed from other sites.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "3a6d8f1e7226",
-      "text": "Readable by other quilts. Their sites can show this quilt's public patches and events alongside their own.",
-      "words": 17,
-      "tier": "prose",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 272,
-          "kind": "markup",
-          "raw": "Readable by other quilts. Their sites can show this quilt's public\n          patches and events alongside their own.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "e5666e449d8e",
-      "text": "Not readable by other quilts. They can link here, but people have to follow the link to see anything.",
-      "words": 19,
-      "tier": "prose",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 275,
-          "kind": "markup",
-          "raw": "Not readable by other quilts. They can link here, but people have\n          to follow the link to see anything.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "60f573566b8a",
-      "text": "Support this quilt",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 286,
-          "kind": "markup",
-          "raw": "Support this quilt",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "8235980b80ad",
-      "text": "Send feedback",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 291,
-          "kind": "markup",
-          "raw": "Send feedback",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "55775664d090",
-      "text": ". This quilt started as a fork of it.",
-      "words": 9,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 306,
-          "kind": "markup",
-          "raw": ".\n        This quilt started as a fork of it.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "54c742b58aa9",
-      "text": "If you don't like how this is run",
-      "words": 8,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 314,
-          "kind": "markup",
-          "raw": "If you don't like how this is run",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "891bf6e1f5c3",
-      "text": "Real people run this, and real people sometimes run things poorly, so the exit is built in. Any member can export what they can already see and start the community over somewhere else, under different stewards.",
-      "words": 36,
-      "tier": "prose",
-      "status": "human",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 316,
-          "kind": "markup",
-          "raw": "Real people run this, and real people sometimes run things poorly, so the exit is built in. Any member can export what they can already see and start the community over somewhere else, under different stewards.",
-          "quote": null
-        }
-      ],
-      "previous_ai_text": "Real people run this, and real people sometimes run things badly. So the exit is built in: any member can export what they can already see and start the community over somewhere else, under different stewards. Nobody has to ask first.",
-      "authorship": {
-        "kind": "edited"
-      }
-    },
-    {
-      "id": "769c81f84462",
-      "text": "Only the community travels: members, events, charters, and the threads between patches. This quilt's addresses do not. A patch that leaves keeps its people and starts over with the followers it had on other sites.",
-      "words": 35,
-      "tier": "prose",
-      "status": "human",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 323,
-          "kind": "markup",
-          "raw": "Only the community travels: members, events, charters, and the threads between patches. This quilt's addresses do not. A patch that leaves keeps its people and starts over with the followers it had on other sites.",
-          "quote": null
-        }
-      ],
-      "previous_ai_text": "What travels is the community — members, events, charters, and the threads between patches. What doesn't is this quilt's addresses: a patch that leaves keeps its people and starts over with the followers it had on other sites.",
-      "authorship": {
-        "kind": "edited"
-      }
     },
     {
       "id": "712fdd6a2e26",
@@ -90484,6 +90541,24 @@
           "line": 343,
           "kind": "markup",
           "raw": "{proposal.author_name || 'An admin'} nominated {proposal.target_user_name} for admin.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "83a96da833f9",
+      "text": "It goes to this quilt's admins. They can't reply inside Patchwork.",
+      "words": 11,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 168,
+          "kind": "markup",
+          "raw": "It goes to this quilt's admins. They can't reply inside Patchwork.",
           "quote": null
         }
       ]
