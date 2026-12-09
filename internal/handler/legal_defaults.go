@@ -142,7 +142,7 @@ You must be at least 13 years old to have an account. Accounts are for people. B
 
 ## Your account
 
-Sign-in is by email links and passkeys, so there is no password to guard. The email account and devices you use to sign in are still your responsibility, and what happens through your account is yours to answer for. Don't share access to your account or use someone else's.
+Sign-in is by email links and passkeys, so there is no password to guard. The email account and devices you use to sign in are still your responsibility, and what happens through your account is yours to answer for.
 
 ## Your content
 
@@ -150,13 +150,11 @@ What you post is yours, and you keep every right you already had. So the site ca
 
 ## Conduct
 
-These rules apply everywhere on this site:
+These rules apply everywhere on this site, to every way you use it, member of a patch or not:
 
-- No harassment, and no content that attacks people for who they are. Racism, antisemitism, misogyny, homophobia, transphobia, ableism, and fascist organizing are not welcome here. 
+- [The lining](/lining), the community standards every patch starts from. No harassment, and nothing that attacks people for who they are.
 - No illegal content, no spam, no impersonation, and no attempts to break or abuse the platform or other people's accounts.
-- Every patch starts from [the lining](/lining), the shared community-standards baseline that ships with the software. A patch can amend its copy, but amendments are public and the patch is visibly marked as having changed them. Joining a patch means playing by its standards and published charters, whatever they currently say.
-
-These expectations don't wait for you to join anything. They cover every way you use the site, from following and reading to commenting and voting, member of a patch or not.
+- Joining a patch means playing by its standards and published charters, whatever they currently say.
 
 ## Moderation
 
@@ -164,7 +162,7 @@ The stewards can remove content, restrict accounts, or close accounts that viola
 
 ## If you don't like how this place is run
 
-Disagreement is not a violation. Patchwork keeps governance visible and makes leaving real: any member can export what they can already see, and a community can seamrip itself to new stewards. The [Label](/label) explains how this site is run, what it costs, and where the exit is.
+Disagreement is not a violation. The [Label](/label) explains how this site is run, what it costs, and how a community can leave with its data.
 
 ## No warranty
 
@@ -172,4 +170,4 @@ Volunteers run this site on real hardware, with no promise of uptime, availabili
 
 ## Changes and ending
 
-This agreement can change, and the current version is always this page. Using the site after a change means accepting it. You can stop using the site whenever you like, and you can delete your account yourself from Settings. The privacy policy sets out exactly what that erases and what stays in the community's record. Two things it will not let you do: walk out as the only admin of a patch, or as the last administrator of the site. Hand those over first. The stewards can end the agreement on their side by closing your account, as described under Moderation.`
+This agreement can change, and the current version is always this page. Using the site after a change means accepting it. You can stop using the site whenever you like, and you can delete your account yourself from Settings. The privacy policy sets out what that erases, what stays in the community's record, and the two cases where deleting is refused. The stewards can end the agreement on their side by closing your account, as described under Moderation.`

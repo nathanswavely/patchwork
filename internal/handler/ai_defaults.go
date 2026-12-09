@@ -33,31 +33,31 @@ package handler
 
 const aiPageProject = `## Does AI touch anything users add, write, or share?
 
-Patchwork doesn't use AI to evaluate, train on, or compile any user behavior or attributes. Patchwork is designed to be a human-first product. People have been successfully building community for millennia without AI, and while there may be AI tools that promise to help with things like moderation, aggregation, etc., extra caution is applied in this regard because society has not effectively negotiated equitable use of the technology. Patchwork is open source, so if you truly believe there is a particular AI tool that aligns with the mission, you are free to suggest. However be warned that you will need to make a case that goes beyond just "convenience" and consider the ethical and community-impact externalities.
+No. Patchwork doesn't use AI to evaluate, train on, or compile anything about the people who use it. It is designed to be a human-first product. People have been successfully building community for millennia without AI.
 
-The {quilt_name} server connects to other servers for these reasons and no others:
+The {quilt_name} server contacts other computers for these reasons and no others:
 
 {outbound}
 
-This list is built into the code, so a change that reaches out to anything else will cause the build to fail.
+This list is built into the code, and the software cannot be built if it reaches out to anything else.
 
 {ai_disclosure}
 
 ## Can AI companies take what is here?
 
-Not as far as Patchwork can control. The site's robots.txt instructs these crawlers to stay away, and the server refuses these known crawlers:
+Not as far as Patchwork can control. The site tells AI crawlers to stay away, and refuses the ones it knows by name:
 
 {ai_crawlers}
 
-If you know of any others, or any more sophisticated ways of preventing this, please reach out or suggest on the GitHub repo.
+If you know of any others, or a better way of keeping them out, please reach out or suggest it on the GitHub repo.
 
 ## Was this software built with AI?
 
-Yes. Patchwork's code was written with help from AI coding tools. A person decides the mission, the design, how governance works, and which features exist. AI tools propose changes, write code, and review it. Simulated community members, played by AI, test the governance features and report what confused them. Nothing ships unless a person chooses to ship it. All code, whoever wrote it, is in the open source repository for anyone to evaluate.
+Yes. Patchwork's code was written with help from AI coding tools. A person decides the mission, the design, how governance works, and which features exist, and nothing ships unless a person chooses to ship it. All of the code is public for anyone to evaluate.
 
-The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of copy, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. If possible, these should be more critically examined, critiqued, and even rewritten by human experts on governance and community building. If you are interested in helping, please reach out or better yet, contribute to the project yourself.
+The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of the rest, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. If you can help examine or rewrite those, please reach out or, better yet, contribute to the project yourself.
 
-The project's repository has [a public record of who wrote each string](https://github.com/nathanswavely/patchwork/blob/main/copy/REPORT.md) a visitor can read.`
+There is [a public record of who wrote each piece of text](https://github.com/nathanswavely/patchwork/blob/main/copy/REPORT.md).`
 
 // aiPageOutbound is every way the running server reaches another machine,
 // and what the page says about each. Files are repository paths; the test
@@ -72,7 +72,7 @@ var aiPageOutbound = []struct {
 }{
 	{
 		[]string{"internal/ap/delivery.go", "internal/ap/remote.go"},
-		"If federation is enabled, other fediverse servers to send public posts to followers and read public keys.",
+		"Other community sites such as Mastodon, to send a patch's public posts to people who follow it from there. Only where the stewards have turned that on.",
 	},
 	{
 		[]string{
@@ -99,6 +99,6 @@ var aiPageOutbound = []struct {
 // forms do under that setting; change the forms and change these.
 const (
 	aiDisclosureOffText      = `**Labels.** {quilt_name} does not ask people whether AI made what they post. The stewards have turned that question off.`
-	aiDisclosureOptionalText = `**Labels.** When someone posts an event, a proposal, a notice, a charter change, a patch description, or an image link, they are provided a disclosure form asking whether AI made it. Answering is optional. Anything its author says AI made carries a "Made with AI" tag. A patch can also say that its work relies on AI, and any user can hide those patches from your own browsing in your account settings.`
-	aiDisclosureRequiredText = `**Labels.** When someone posts an event, a proposal, a notice, a charter change, a patch description, or an image link, a form requires them to disclose whether AI made it. Anything its author says AI made carries a "Made with AI" tag. A patch can also say that its work relies on AI, and users can hide those patches from your own browsing in your account settings.`
+	aiDisclosureOptionalText = `**Labels.** When someone posts an event, a proposal, a notice, a charter change, a patch description, or an image link, the form asks whether AI made it. Answering is optional. Anything its author says AI made carries a "Made with AI" tag. A patch can also say that its work relies on AI, and anyone can hide those patches from their own browsing in account settings.`
+	aiDisclosureRequiredText = `**Labels.** When someone posts an event, a proposal, a notice, a charter change, a patch description, or an image link, a form requires them to disclose whether AI made it. Anything its author says AI made carries a "Made with AI" tag. A patch can also say that its work relies on AI, and anyone can hide those patches from their own browsing in account settings.`
 )
