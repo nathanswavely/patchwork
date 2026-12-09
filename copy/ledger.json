@@ -14836,9 +14836,9 @@
       "text": "a dismissed message can't carry a reply",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "AI-written, plain wording asked for and approved by Nathan on 2026-12-08 (PR for the RSS follow and Label replies).",
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
@@ -14897,9 +14897,9 @@
       "text": "this sender has no account to reply to",
       "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "AI-written, plain wording asked for and approved by Nathan on 2026-12-08 (PR for the RSS follow and Label replies).",
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
@@ -22180,9 +22180,9 @@
       "text": "that's a news feed, not a calendar. Try the site's events page or ICS link",
       "words": 15,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "AI-written, plain wording asked for and approved by Nathan on 2026-12-08 (PR for the RSS follow and Label replies).",
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
@@ -23896,9 +23896,9 @@
       "text": "A reply to your message",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "AI-written, plain wording asked for and approved by Nathan on 2026-12-08 (PR for the RSS follow and Label replies).",
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
@@ -34362,9 +34362,9 @@
       "text": "Reply to @{m.sender.username}",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "AI-written, plain wording asked for and approved by Nathan on 2026-12-08 (PR for the RSS follow and Label replies).",
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
@@ -34380,9 +34380,9 @@
       "text": "They'll get it as a notification. They can't reply to it.",
       "words": 11,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "AI-written, plain wording asked for and approved by Nathan on 2026-12-08 (PR for the RSS follow and Label replies).",
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
@@ -78937,9 +78937,9 @@
       "text": "An ICS link or an events page. An RSS feed works if its site has a calendar.",
       "words": 17,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "AI-written, plain wording asked for and approved by Nathan on 2026-12-08 (PR for the RSS follow and Label replies).",
       "occurrences": [
         {
           "file": "web/src/pages/SubmitPatch.svelte",
