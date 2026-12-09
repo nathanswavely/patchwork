@@ -61,12 +61,14 @@ describe('every place a participant is named', () => {
 });
 
 describe("a holder's removal of their title sticks", () => {
-  const mine = shipped('../pages/UserSettingsPatches.svelte');
+  // The holder's side lives in the per-patch sheet (GitHub issue 567), which
+  // My Patches and the patch's own standing menu both open.
+  const mine = shipped('../components/YouInPatchSheet.svelte');
   const members = shipped('../pages/PatchSettingsMembers.svelte');
 
   it('lets the holder allow a title again where they removed it', () => {
     expect(mine).toMatch(/body: \{ allow_title: true \}/);
-    expect(mine).toMatch(/\{:else if m\.title_declined\}[\s\S]*?<button class="lt-btn lt-btn-sm" onclick=\{\(\) => allowTitle\(m\)\}>Allow a title<\/button>/);
+    expect(mine).toMatch(/\{:else if m\.title_declined\}[\s\S]*?<button class="lt-btn lt-btn-sm" type="button" onclick=\{allowTitle\}>Allow a title<\/button>/);
     // Removing marks the row at once, so the control appears without a reload.
     expect(mine).toMatch(/m\.title = '';[\s\S]*?m\.title_declined = true;/);
   });

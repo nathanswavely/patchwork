@@ -730,6 +730,9 @@ type Notice struct {
 	// MembersTold records that the author checked "Tell members" — the one
 	// way a notice reaches the bell. Shown on the notice afterwards.
 	MembersTold bool `json:"members_told"`
+	// PinnedAt is when a patch admin pinned the notice to the top of the
+	// board; nil for an ordinary notice.
+	PinnedAt *string `json:"pinned_at"`
 	// AIUse says whether AI made the notice
 	// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md); nil when the
 	// author did not say. Its image is not asked about.
