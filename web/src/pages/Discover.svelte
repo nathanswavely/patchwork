@@ -305,8 +305,7 @@
     <div class="panel">
       <h1>What are you drawn to?</h1>
       <p class="subtitle">
-        Pick a few and we'll pull up the patches that match. These are the
-        tags this quilt actually wears, most-worn first.
+        Pick a few and we'll pull up the patches that match.
       </p>
 
       <div class="tag-grid">

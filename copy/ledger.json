@@ -35633,14 +35633,14 @@
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 405,
+          "line": 404,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 454,
+          "line": 453,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
@@ -35672,14 +35672,14 @@
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 405,
+          "line": 404,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 454,
+          "line": 453,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
@@ -61472,19 +61472,19 @@
       ]
     },
     {
-      "id": "dc9ca819f6d8",
-      "text": "Pick a few and we'll pull up the patches that match. These are the tags this quilt actually wears, most-worn first.",
-      "words": 21,
-      "tier": "prose",
-      "status": "ai-fine",
+      "id": "2b97c99c1399",
+      "text": "Pick a few and we'll pull up the patches that match.",
+      "words": 11,
+      "tier": "helper",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "Names the suggestion engine out loud: the tags this quilt wears, most-worn first (docs/adr/075).",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
           "line": 308,
           "kind": "markup",
-          "raw": "Pick a few and we'll pull up the patches that match. These are the\n        tags this quilt actually wears, most-worn first.",
+          "raw": "Pick a few and we'll pull up the patches that match.",
           "quote": null
         }
       ]
@@ -61500,7 +61500,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 337,
+          "line": 336,
           "kind": "markup",
           "raw": "{selectedInterests.size} selected",
           "quote": null
@@ -61518,7 +61518,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 365,
+          "line": 364,
           "kind": "markup",
           "raw": "Looking…",
           "quote": null
@@ -61536,7 +61536,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 369,
+          "line": 368,
           "kind": "markup",
           "raw": "Nothing here yet",
           "quote": null
@@ -61554,7 +61554,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 371,
+          "line": 370,
           "kind": "markup",
           "raw": "No patches on this quilt so far. Add one, and the next person who\n          comes looking will have something to find.",
           "quote": null
@@ -61572,7 +61572,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 382,
+          "line": 381,
           "kind": "markup",
           "raw": "{matching.length}\n          {matching.length === 1 ? 'patch' : 'patches'}{selectedInterests.size > 0 ? ' match what you picked' : ''}{'. '}The ones with something coming up are first.",
           "quote": null
@@ -61590,14 +61590,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 402,
+          "line": 401,
           "kind": "markup",
           "raw": "Moved",
           "quote": null
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 451,
+          "line": 450,
           "kind": "markup",
           "raw": "Moved",
           "quote": null
@@ -61615,7 +61615,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 477,
+          "line": 476,
           "kind": "markup",
           "raw": "Following {followedHere} {followedHere === 1 ? 'patch' : 'patches'}",
           "quote": null
@@ -61633,7 +61633,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 483,
+          "line": 482,
           "kind": "markup",
           "raw": "Follow a few and they become your quilt.",
           "quote": null
@@ -61651,7 +61651,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 485,
+          "line": 484,
           "kind": "markup",
           "raw": "Following needs an account. Reading never does.",
           "quote": null
@@ -61669,7 +61669,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 491,
+          "line": 490,
           "kind": "markup",
           "raw": "Once a month, we can tell you which patches joined. The whole\n                list, in the order they arrived, with nothing picked out for you.",
           "quote": null
@@ -89925,6 +89925,24 @@
           "line": 139,
           "kind": "markup",
           "raw": "Charters are the community's own words, and they can promise things\n      no software enforces. That is legitimate and it is where such\n      promises belong. This page only describes what Patchwork itself\n      does.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "dc9ca819f6d8",
+      "text": "Pick a few and we'll pull up the patches that match. These are the tags this quilt actually wears, most-worn first.",
+      "words": 21,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Names the suggestion engine out loud: the tags this quilt wears, most-worn first (docs/adr/075).",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Discover.svelte",
+          "line": 308,
+          "kind": "markup",
+          "raw": "Pick a few and we'll pull up the patches that match. These are the\n        tags this quilt actually wears, most-worn first.",
           "quote": null
         }
       ]
