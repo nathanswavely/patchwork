@@ -18002,7 +18002,7 @@
       "text": "only this patch's admins can pin a notice",
       "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
