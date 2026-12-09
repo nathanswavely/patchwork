@@ -50,6 +50,7 @@ type seriesInput struct {
 	EventURL    string
 	AIUse       *string
 	ImageAI     *string
+	Admission   *string
 	Rule        eventsource.Rule
 }
 
@@ -121,12 +122,12 @@ func createEventSeries(db *database.DB, user *model.User, in seriesInput) (first
 	id := auth.NewUUIDv7()
 	if _, err := tx.Exec(
 		`INSERT INTO event_series (id, node_id, created_by, rule, starts_at, duration_seconds, timezone,
-		 title, description, location, visibility, image_url, image_alt, event_url, ai_use, image_ai)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		 title, description, location, visibility, image_url, image_alt, event_url, ai_use, image_ai, admission)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		id, in.NodeID, user.ID, string(ruleJSON), clock.Format(start), int64(duration/time.Second),
 		nullableZone(in.Timezone), in.Title, in.Description, in.Location, in.Visibility,
 		strings.TrimSpace(in.ImageURL), strings.TrimSpace(in.ImageAlt), strings.TrimSpace(in.EventURL),
-		in.AIUse, in.ImageAI,
+		in.AIUse, in.ImageAI, in.Admission,
 	); err != nil {
 		return "", http.StatusInternalServerError, "failed to create event"
 	}
@@ -158,9 +159,9 @@ func createEventSeries(db *database.DB, user *model.User, in seriesInput) (first
 func loadEventRow(db *database.DB, id string) (model.Event, error) {
 	var e model.Event
 	err := db.QueryRow(
-		`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.status, e.series_id, e.created_at, e.updated_at
+		`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.admission, e.status, e.series_id, e.created_at, e.updated_at
 		 FROM events e JOIN nodes n ON e.node_id = n.id WHERE e.id = ?`, settings.EffectiveTimezone(db), id,
-	).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Status, &e.SeriesID, &e.CreatedAt, &e.UpdatedAt)
+	).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Admission, &e.Status, &e.SeriesID, &e.CreatedAt, &e.UpdatedAt)
 	return e, err
 }
 
@@ -301,6 +302,7 @@ type seriesPayload struct {
 	EventURL    string           `json:"event_url"`
 	AIUse       *string          `json:"ai_use"`
 	ImageAI     *string          `json:"image_ai"`
+	Admission   *string          `json:"admission"`
 	Repeat      eventsource.Rule `json:"repeat"`
 	// NextEventID is the next date still following the series, so the
 	// form has somewhere to land after a save. Empty when none is left.
@@ -313,7 +315,8 @@ func buildSeriesPayload(db *database.DB, s *eventsource.Series) seriesPayload {
 		Description: s.Description, Location: s.Location, StartsAt: s.StartsAt,
 		Timezone: s.Zone.String(), Visibility: s.Visibility, ImageURL: s.ImageURL,
 		ImageAlt: s.ImageAlt, EventURL: s.EventURL, AIUse: s.AIUse, ImageAI: s.ImageAI,
-		Repeat: s.Rule,
+		Admission: s.Admission,
+		Repeat:    s.Rule,
 	}
 	if s.Duration > 0 {
 		if start, err := clock.Parse(s.StartsAt); err == nil {
@@ -446,6 +449,19 @@ func UpdateEventSeries(db *database.DB) http.HandlerFunc {
 				s.ImageAI = &v
 			}
 		}
+		// Whether it is a paid event, as on an event: absent keeps the template's
+		// answer, null or "" takes it back to unsaid, and the dates that
+		// still follow the series take whatever the template now says.
+		if msg := patchedAdmission(req); msg != "" {
+			writeJSONError(w, http.StatusBadRequest, msg)
+			return
+		}
+		if raw, present := req["admission"]; present {
+			s.Admission = nil
+			if v, _ := raw.(string); v != "" {
+				s.Admission = &v
+			}
+		}
 		if s.ImageURL == "" {
 			s.ImageAI = nil
 		}
@@ -535,11 +551,11 @@ func UpdateEventSeries(db *database.DB) http.HandlerFunc {
 		if _, err := tx.Exec(
 			`UPDATE event_series SET rule = ?, starts_at = ?, duration_seconds = ?, timezone = ?,
 			 title = ?, description = ?, location = ?, visibility = ?, image_url = ?, image_alt = ?,
-			 event_url = ?, ai_use = ?, image_ai = ?,
+			 event_url = ?, ai_use = ?, image_ai = ?, admission = ?,
 			 updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
 			string(ruleJSON), clock.Format(start), int64(duration/time.Second), nullableZone(s.Timezone),
 			s.Title, s.Description, s.Location, s.Visibility, s.ImageURL, s.ImageAlt,
-			s.EventURL, s.AIUse, s.ImageAI, s.ID,
+			s.EventURL, s.AIUse, s.ImageAI, s.Admission, s.ID,
 		); err != nil {
 			http.Error(w, `{"error":"failed to update repeating event"}`, http.StatusInternalServerError)
 			return
@@ -601,11 +617,11 @@ func splitEventSeries(w http.ResponseWriter, r *http.Request, db *database.DB, t
 		args  []any
 	}{
 		{`INSERT INTO event_series (id, node_id, created_by, rule, starts_at, duration_seconds, timezone,
-		   title, description, location, visibility, image_url, image_alt, event_url, ai_use, image_ai)
-		  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		   title, description, location, visibility, image_url, image_alt, event_url, ai_use, image_ai, admission)
+		  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			[]any{newID, s.NodeID, s.CreatedBy, ruleJSON, clock.Format(start), int64(duration / time.Second),
 				nullableZone(s.Timezone), s.Title, s.Description, s.Location, s.Visibility,
-				s.ImageURL, s.ImageAlt, s.EventURL, s.AIUse, s.ImageAI}},
+				s.ImageURL, s.ImageAlt, s.EventURL, s.AIUse, s.ImageAI, s.Admission}},
 		{`UPDATE events SET series_id = ? WHERE series_id = ? AND series_occurrence >= ?`,
 			[]any{newID, s.ID, fromKey}},
 		{`UPDATE event_series_skips SET series_id = ? WHERE series_id = ? AND occurrence >= ?`,

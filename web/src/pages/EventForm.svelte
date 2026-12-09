@@ -10,6 +10,7 @@
   import CoHostPicker from '../components/CoHostPicker.svelte';
   import AIUseQuestion from '../components/AIUseQuestion.svelte';
   import { aiField, aiAnswerMissing } from '../lib/aiUse.js';
+  import { admissionField } from '../lib/admission.js';
   import { reachablePatchPickerProvider } from '../lib/finderProviders.js';
   import { isAdmin, isTrustedContributor, getTrustedPatches, getPatchTrustedOn } from '../stores/auth.svelte.js';
   import { allMyMemberships } from '../lib/pages.js';
@@ -38,6 +39,10 @@
   let imageUrl = $state('');
   let imageAlt = $state('');
   let eventUrl = $state('');
+  // The "Paid event" checkbox
+  // (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md). Unticked
+  // is unsaid, never "free".
+  let paidEvent = $state(false);
   // Whether AI made the description and the image, asked separately because
   // a flyer and its words are often made by different hands
   // (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md). Null until
@@ -244,6 +249,7 @@
       imageUrl = event.image_url || '';
       imageAlt = event.image_alt || '';
       eventUrl = event.event_url || '';
+      paidEvent = event.admission === 'paid';
       aiUse = event.ai_use ?? null;
       imageAi = event.image_ai ?? null;
       imported = !!event.source_id;
@@ -643,6 +649,9 @@
         image_url: imageUrl.trim(),
         image_alt: imageAlt.trim(),
         event_url: eventUrl.trim(),
+        // Always sent: a key left out of a PATCH is a stored answer kept,
+        // and unticking the box is the only way to take "paid" back.
+        admission: imported ? undefined : admissionField(paidEvent),
         visibility,
         ai_use: imported ? undefined : aiField(getAiDisclosure(), aiUse),
         // No image, no answer about one: a removed image takes its answer with it.
@@ -938,6 +947,17 @@
             somewhere else.
           </p>
         </div>
+
+        <!-- Not asked of an imported event: nobody here wrote it, and the
+             importer never answers for it. -->
+        {#if !imported}
+          <div class="field">
+            <label class="lt-check">
+              <input type="checkbox" bind:checked={paidEvent} disabled={submitting} />
+              <span>Paid event</span>
+            </label>
+          </div>
+        {/if}
 
         <div class="field">
           <label class="lt-label" for="image-url">Image address</label>

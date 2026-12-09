@@ -188,7 +188,7 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 			}
 		}
 
-		query := `SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, ` + eventZoneSQL + ` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.created_at, e.updated_at, n.name AS node_name, n.slug AS node_slug, n.status AS node_status, ` + listRepeatsSQL + ` FROM events e JOIN nodes n ON e.node_id = n.id`
+		query := `SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, ` + eventZoneSQL + ` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.admission, e.created_at, e.updated_at, n.name AS node_name, n.slug AS node_slug, n.status AS node_status, ` + listRepeatsSQL + ` FROM events e JOIN nodes n ON e.node_id = n.id`
 		var conditions []string
 		var args []interface{}
 
@@ -372,7 +372,7 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 		for rows.Next() {
 			var e eventWithNode
 			var seriesRule *string
-			if err := rows.Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.CreatedAt, &e.UpdatedAt, &e.NodeName, &e.NodeSlug, &e.NodeStatus, &seriesRule); err != nil {
+			if err := rows.Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Admission, &e.CreatedAt, &e.UpdatedAt, &e.NodeName, &e.NodeSlug, &e.NodeStatus, &seriesRule); err != nil {
 				continue
 			}
 			e.Repeats = listRepeatsOf(seriesRule)
@@ -457,11 +457,11 @@ func GetEvent(db *database.DB) http.HandlerFunc {
 		// An archived or removed patch takes its events with it — same gate
 		// as GetNode, so an event link doesn't outlive its patch page.
 		err := db.QueryRow(
-			`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.status, e.source_id, e.created_at, e.updated_at, n.name AS node_name, n.slug AS node_slug, n.status AS node_status
+			`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.admission, e.status, e.source_id, e.created_at, e.updated_at, n.name AS node_name, n.slug AS node_slug, n.status AS node_status
 			 FROM events e JOIN nodes n ON e.node_id = n.id
 			 WHERE e.id = ? AND e.removed_at IS NULL
 			   AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, settings.EffectiveTimezone(db), eventID,
-		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Status, &e.SourceID, &e.CreatedAt, &e.UpdatedAt, &e.NodeName, &e.NodeSlug, &e.NodeStatus)
+		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Admission, &e.Status, &e.SourceID, &e.CreatedAt, &e.UpdatedAt, &e.NodeName, &e.NodeSlug, &e.NodeStatus)
 		if err != nil {
 			http.Error(w, `{"error":"event not found"}`, http.StatusNotFound)
 			return
@@ -571,6 +571,9 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			// The event's own page out on the web (docs/adr/079) —
 			// tickets, the venue's listing, the RSVP form.
 			EventURL string `json:"event_url"`
+			// Whether it is a paid event: "paid", or left out for unsaid
+			// (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md).
+			Admission *string `json:"admission"`
 			// Whether AI made the description and the flyer
 			// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md).
 			AIUse   *string `json:"ai_use"`
@@ -592,6 +595,11 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		}
 		if msg := validateEventURL(req.EventURL); msg != "" {
 			writeJSONError(w, http.StatusBadRequest, msg)
+			return
+		}
+		admission, ok := admissionAnswer(req.Admission)
+		if !ok {
+			writeJSONError(w, http.StatusBadRequest, badAdmissionMessage)
 			return
 		}
 		if msg := checkAIAnswer(db, "ai_use", req.AIUse); msg != "" {
@@ -721,7 +729,7 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 				NodeID: req.NodeID, Title: req.Title, Description: req.Description,
 				Location: req.Location, StartsAt: req.StartsAt, EndsAt: req.EndsAt,
 				Timezone: req.Timezone, Visibility: req.Visibility, ImageURL: req.ImageURL,
-				ImageAlt: req.ImageAlt, EventURL: req.EventURL,
+				ImageAlt: req.ImageAlt, EventURL: req.EventURL, Admission: admission,
 				AIUse: aiAnswerValue(req.AIUse), ImageAI: imageAI, Rule: *req.Repeat,
 			})
 			if msg != "" {
@@ -745,9 +753,9 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		id := auth.NewUUIDv7()
 		apID := ap.EventAPID(ap.GetDomain(), id)
 		_, err = db.Exec(
-			`INSERT INTO events (id, node_id, created_by, title, description, location, latitude, longitude, starts_at, ends_at, timezone, recurrence, visibility, image_url, image_alt, event_url, status, ap_id, ai_use, image_ai)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			id, req.NodeID, user.ID, req.Title, req.Description, req.Location, req.Latitude, req.Longitude, req.StartsAt, req.EndsAt, nullableZone(req.Timezone), req.Recurrence, req.Visibility, strings.TrimSpace(req.ImageURL), strings.TrimSpace(req.ImageAlt), strings.TrimSpace(req.EventURL), status, apID, aiAnswerValue(req.AIUse), imageAI,
+			`INSERT INTO events (id, node_id, created_by, title, description, location, latitude, longitude, starts_at, ends_at, timezone, recurrence, visibility, image_url, image_alt, event_url, status, ap_id, ai_use, image_ai, admission)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			id, req.NodeID, user.ID, req.Title, req.Description, req.Location, req.Latitude, req.Longitude, req.StartsAt, req.EndsAt, nullableZone(req.Timezone), req.Recurrence, req.Visibility, strings.TrimSpace(req.ImageURL), strings.TrimSpace(req.ImageAlt), strings.TrimSpace(req.EventURL), status, apID, aiAnswerValue(req.AIUse), imageAI, admission,
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to create event"}`, http.StatusInternalServerError)
@@ -759,9 +767,9 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 
 		var e model.Event
 		db.QueryRow(
-			`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.status, e.created_at, e.updated_at
+			`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.admission, e.status, e.created_at, e.updated_at
 			 FROM events e JOIN nodes n ON e.node_id = n.id WHERE e.id = ?`, settings.EffectiveTimezone(db), id,
-		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Status, &e.CreatedAt, &e.UpdatedAt)
+		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Admission, &e.Status, &e.CreatedAt, &e.UpdatedAt)
 
 		var nodeSlugN, nodeNameN string
 		db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", req.NodeID).Scan(&nodeSlugN, &nodeNameN)
@@ -903,6 +911,7 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 			"ends_at": true, "timezone": true, "recurrence": true,
 			"visibility": true, "image_url": true, "image_alt": true,
 			"event_url": true, "ai_use": true, "image_ai": true,
+			"admission": true,
 		}
 
 		// A zone that isn't a zone would resolve to nothing and silently
@@ -995,6 +1004,14 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 			}
 		}
 
+		// Whether it is a paid event. Absent keeps the stored answer; null or ""
+		// takes it back to unsaid. A co-host may answer it like any other
+		// field: it is a fact about the event, not about who may read it.
+		if msg := patchedAdmission(req); msg != "" {
+			writeJSONError(w, http.StatusBadRequest, msg)
+			return
+		}
+
 		// Unlike the image pair, this one is judged alone: it has no second
 		// half to be valid against. Sending "" clears it.
 		if raw, present := req["event_url"]; present {
@@ -1052,9 +1069,9 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 
 		var e model.Event
 		db.QueryRow(
-			`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.status, e.created_at, e.updated_at
+			`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.admission, e.status, e.created_at, e.updated_at
 			 FROM events e JOIN nodes n ON e.node_id = n.id WHERE e.id = ?`, settings.EffectiveTimezone(db), eventID,
-		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Status, &e.CreatedAt, &e.UpdatedAt)
+		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Admission, &e.Status, &e.CreatedAt, &e.UpdatedAt)
 
 		var nodeSlugN, nodeNameN string
 		db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)

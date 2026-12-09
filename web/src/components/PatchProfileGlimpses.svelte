@@ -376,7 +376,7 @@
                        tail and keeps the venue. -->
                   <span class="event-location lt-muted">{event.location}</span>
                 {/if}
-                {#if event.repeats}
+                {#if event.repeats || event.admission}
                   <span><EventRowFacts {event} /></span>
                 {/if}
                 {#if listAiValue(event)}

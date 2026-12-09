@@ -193,7 +193,7 @@ func personalExportSections() []personalExportSection {
 			Query: `SELECT e.id, e.node_id, n.slug AS node_slug, e.title, e.description,
 				e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, e.timezone,
 				e.recurrence, e.visibility, e.status, e.event_url, e.image_url, e.image_alt,
-				e.ai_use, e.image_ai, e.source_id, e.source_uid, e.created_at, e.updated_at
+				e.ai_use, e.image_ai, e.admission, e.source_id, e.source_uid, e.created_at, e.updated_at
 				FROM events e JOIN nodes n ON n.id = e.node_id
 				WHERE e.created_by = ? ORDER BY e.starts_at`,
 		},
@@ -203,7 +203,7 @@ func personalExportSections() []personalExportSection {
 			Key: "event_series_created", Args: 1,
 			Query: `SELECT s.id, s.node_id, n.slug AS node_slug, s.rule, s.starts_at,
 				s.duration_seconds, s.timezone, s.title, s.description, s.location,
-				s.visibility, s.event_url, s.image_url, s.image_alt, s.ai_use, s.image_ai,
+				s.visibility, s.event_url, s.image_url, s.image_alt, s.ai_use, s.image_ai, s.admission,
 				s.created_at, s.updated_at
 				FROM event_series s JOIN nodes n ON n.id = s.node_id
 				WHERE s.created_by = ? ORDER BY s.created_at`,

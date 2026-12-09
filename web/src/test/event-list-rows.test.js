@@ -67,3 +67,63 @@ describe('a row says it repeats (issue #578)', () => {
     }
   });
 });
+
+describe('an event may say it is a paid one (issue #580)', () => {
+  it('words the one answer and says nothing for anything else', async () => {
+    const { admissionLabel } = await import('../lib/admission.js');
+    expect(admissionLabel('paid')).toBe('Paid');
+    // Unsaid never reads as free, and there is no "free" to say.
+    for (const unsaid of [null, undefined, '', 'free', 'donation', 0]) {
+      expect(admissionLabel(unsaid)).toBe('');
+    }
+  });
+
+  it('sends what one "Paid event" checkbox says', async () => {
+    const { admissionField } = await import('../lib/admission.js');
+    expect(admissionField(true)).toBe('paid');
+    // Unticked is null, never undefined: a key left out of a PATCH is a
+    // stored answer kept, and this is how "paid" is taken back.
+    expect(admissionField(false)).toBeNull();
+    expect(admissionField(undefined)).toBeNull();
+  });
+
+  const facts = read('components/EventRowFacts.svelte');
+
+  it('is on a list row only when the event said', () => {
+    expect(facts).toContain('admissionLabel(event?.admission)');
+    expect(markup(facts)).toMatch(/\{#if admission\}\s*<span class="lt-pill lt-tone-muted">\{admission\}<\/span>\s*\{\/if\}/);
+    // Nothing derives it from a link, a title or a description.
+    expect(facts.replace(/\/\/.*$/gm, '')).not.toMatch(/event_url|description|title/);
+  });
+
+  const detail = read('pages/EventDetail.svelte');
+
+  it('sits beside the event link on the event page, with or without one', () => {
+    const row = markup(detail).match(/\{#if eventLinkHost \|\| admission\}[\s\S]*?Tickets &amp; details[\s\S]*?<\/div>/);
+    expect(row).not.toBeNull();
+    expect(row[0]).toContain('<span class="admission">{admission}</span>');
+    // The separator is an expression: Svelte trims literal whitespace at
+    // the head of an {#if} body.
+    expect(row[0]).toContain("{#if admission && eventLinkHost}<span aria-hidden=\"true\">{'·'}</span>{/if}");
+    expect(detail).toContain('admissionLabel(event?.admission)');
+  });
+
+  const form = read('pages/EventForm.svelte');
+
+  it('is one optional "Paid event" checkbox on the form, and round-trips through an edit', () => {
+    const box = markup(form).match(/<label class="lt-check">\s*<input type="checkbox" bind:checked=\{paidEvent\}[^>]*\/>\s*<span>Paid event<\/span>\s*<\/label>/);
+    expect(box).not.toBeNull();
+    expect(box[0]).not.toMatch(/required/);
+    // Not a three-way question, and no amount is asked for anywhere.
+    expect(markup(form)).not.toMatch(/Is it free|Not saying/);
+    // Loaded from the event being edited, a co-host's included: the form
+    // has one load path for every editor.
+    expect(form).toContain("paidEvent = event.admission === 'paid';");
+    // And always sent back, so an unrelated edit cannot reset it.
+    expect(form).toContain('admission: imported ? undefined : admissionField(paidEvent),');
+    // Nothing on the form, a row or the event page says "Free".
+    for (const file of ['pages/EventForm.svelte', 'components/EventRowFacts.svelte', 'lib/admission.js']) {
+      expect(read(file), file).not.toMatch(/['">]Free['"<]/);
+    }
+  });
+});
