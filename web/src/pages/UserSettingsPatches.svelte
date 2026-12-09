@@ -217,7 +217,7 @@
 
 {#snippet titleMark(m)}
   {#if m.title}
-    <span class="lt-pill own-title" title="A title this patch's admins gave you. It is a label and carries no powers.">{m.title}</span>
+    <span class="lt-pill own-title" title="A title from this patch's admins. A label only, no powers.">{m.title}</span>
   {/if}
 {/snippet}
 

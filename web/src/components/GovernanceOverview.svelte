@@ -725,7 +725,7 @@
                         <button
                           class="lt-btn lt-btn-sm"
                           disabled={seatBusy}
-                          title="A label for this seat, like Treasurer. It stays with the seat when its holder changes and carries no powers."
+                          title="A label for this seat, like Treasurer. It stays with the seat and carries no powers."
                           onclick={() => editSeatTitle(seat)}
                         >
                           {seat.title ? 'Change title' : 'Give a title'}
