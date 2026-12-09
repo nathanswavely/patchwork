@@ -202,9 +202,16 @@ describe('on a phone the patch name is the menu', () => {
   const rel = source('components/PatchRelationship.svelte');
 
   it('puts the patch bar in the global bar and drops the crumb and cluster row below 768px', () => {
-    expect(shell).toContain('<GlobalBar patchContext>');
+    expect(shell).toMatch(/<GlobalBar>\s*\{#snippet leading\(\)\}/);
     expect(shell).toMatch(/\.crumb-group,\s*\.workspace-cluster \{\s*display: none;/);
-    expect(source('components/GlobalBar.svelte')).toMatch(/\.top-bar\.patch-context \.new-menu-container \{\s*display: none;/);
+    // The bar used to hide its "+" here (`patchContext`) to give the patch
+    // name the width. There is no "+" in the bar at any width now (GitHub
+    // issue 582), so the name has that room without a special case, and
+    // creating an event for this patch is still the sheet's.
+    const globalBar = source('components/GlobalBar.svelte');
+    expect(globalBar).not.toMatch(/patchContext\s*=/);
+    expect(globalBar).not.toContain('patch-context');
+    expect(globalBar).not.toContain('bar-new-btn');
   });
 
   it("keeps a visitor's next rung in the sheet, not in the bar or a strip", () => {

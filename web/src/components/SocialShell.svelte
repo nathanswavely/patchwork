@@ -25,7 +25,7 @@
   import FilterChips from './FilterChips.svelte';
   import { discoveryFinderProvider, discoveryFinderSearch, DISCOVERY_TYPE_ORDER } from '../lib/finderProviders.js';
   import { getUnread } from '../stores/notifications.svelte.js';
-  import { ArrowSquareOut, Bell, CaretDown, Compass, FunnelSimple, Info, MagnifyingGlass, Minus, Plus, SquaresFour, CalendarBlank, Gauge, SidebarSimple, House } from 'phosphor-svelte';
+  import { ArrowSquareOut, Bell, CaretDown, Compass, FunnelSimple, Info, MagnifyingGlass, Minus, Plus, SquaresFour, CalendarBlank, SidebarSimple, House } from 'phosphor-svelte';
   import { hasCanvasZoom, canZoomIn, canZoomOut, zoomCanvas } from '../stores/canvasZoom.svelte.js';
   import LabelFooter from './LabelFooter.svelte';
   import IntroCard from './IntroCard.svelte';
@@ -178,6 +178,11 @@
   // Nav items for the sidebar. Patches and Events carry scope: moving
   // between surfaces keeps the quilt you're in (docs/adr/035), so their
   // hrefs are computed from the current scope rather than fixed.
+  //
+  // Three places. On a phone the bottom bar adds Search beside them, and
+  // Notifications signed in or About signed out: five, where it carried
+  // six (GitHub issue 582). Dashboard is the person's own page and moved to
+  // the user menu at every width.
   const navItems = [
     { id: 'patches', label: 'Patches', surface: 'quilt', icon: SquaresFour,
       routes: ['home', 'homeMy', 'quilt', 'patchList', 'map', 'mapMy'] },
@@ -187,8 +192,6 @@
     // reason nobody could return to the flow — not forgetfulness.
     { id: 'discover', label: 'Discover', href: '/discover', icon: Compass,
       routes: ['discover'] },
-    { id: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: Gauge,
-      routes: ['dashboard'] },
   ];
 
   function navHref(item) {
@@ -527,14 +530,25 @@
           About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running
         </p>
       {/if}
-      <p class="label-sheet-line muted-line">Run by real people and open source. Feel free to build your own if you don't like this one.</p>
-      <a
-        href="/label"
-        class="label-sheet-link"
-        onclick={(e) => { e.preventDefault(); labelSheetOpen = false; navigate('/label'); }}
-      >
-        Read the Label &rarr;
-      </a>
+      <!-- Two ways onward, About first: what this is, then who runs it.
+           "About" is the user menu's word for the same page, so the two
+           agree. -->
+      <div class="label-sheet-links">
+        <a
+          href="/about"
+          class="label-sheet-link"
+          onclick={(e) => { e.preventDefault(); labelSheetOpen = false; navigate('/about'); }}
+        >
+          About
+        </a>
+        <a
+          href="/label"
+          class="label-sheet-link"
+          onclick={(e) => { e.preventDefault(); labelSheetOpen = false; navigate('/label'); }}
+        >
+          Read the Label &rarr;
+        </a>
+      </div>
     </div>
   {/if}
 
@@ -1293,12 +1307,18 @@
       margin: 0 0 4px;
       font-size: 0.85rem;
     }
-    .muted-line {
-      opacity: 0.7;
+    /* Two links side by side, each a full thumb's height and at least
+       half the row apart, so neither is hit for the other at 360px. */
+    .label-sheet-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 24px;
+      margin-top: 4px;
     }
     .label-sheet-link {
-      display: inline-block;
-      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--lt-target);
       font-size: 0.85rem;
       font-weight: 600;
       color: var(--color-primary);

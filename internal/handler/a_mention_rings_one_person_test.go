@@ -289,3 +289,22 @@ func TestTheExportSaysWhereYouWereMentioned(t *testing.T) {
 		t.Errorf("mentions_of_you: %v", items)
 	}
 }
+
+// A mention names a participant in the patch, so it carries the name they go
+// by there. The body still reads "@username".
+func TestAMentionCarriesThePatchName(t *testing.T) {
+	rm := newRoom(t)
+	if _, err := rm.db.Exec(`UPDATE memberships SET patch_name = 'Stage Name' WHERE user_id = ? AND node_id = ?`, rm.memberID, rm.nodeID); err != nil {
+		t.Fatal(err)
+	}
+	id := rm.post(t, rm.adminTok, map[string]interface{}{"title": "Keys", "body": "Thanks @nbmember"})["id"].(string)
+	got := rm.getNotice(t, rm.otherTok, id)
+	list, _ := got["mentions"].([]interface{})
+	if len(list) != 1 {
+		t.Fatalf("mentions: %v", got["mentions"])
+	}
+	m := list[0].(map[string]interface{})
+	if m["display_name"] != "Stage Name" || m["username"] != "nbmember" || got["body"] != "Thanks @nbmember" {
+		t.Fatalf("mention reads %v in %q", m, got["body"])
+	}
+}

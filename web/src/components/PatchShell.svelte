@@ -233,7 +233,7 @@
 </script>
 
 <div class="workspace">
-  <GlobalBar patchContext>
+  <GlobalBar>
     {#snippet leading()}
       <!-- A phone: the patch's name is the menu (PatchBarMenu), with the way
            up before it and a visitor's next rung after it. Wide: the crumb
