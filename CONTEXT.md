@@ -594,6 +594,15 @@ and which form a reader gets follows the room on screen, never how they
 arrived. It is the profile itself and not a summary of one — the same
 rendering the page shows, so a patch has one face and it cannot drift.
 
+At the foot of a phone it has two heights. At **rest** it is the same
+height on every patch, showing the cover, the name and the relationship
+row, which on a phone sits directly under the cover so that a long
+description cannot push it off screen. **Pulled up** it shows everything
+and scrolls, stopping short of the top of the screen. A **scrim** lies
+behind it: light at rest, where it takes no touches and the surface behind
+stays live, and full once pulled up, where a tap on it brings the profile
+back to rest.
+
 A discovery surface is the only thing that hands one back. Everywhere else
 a patch is named — an events list, search results, a notification, inside
 the workspace — its link opens the page, because there is no set being
