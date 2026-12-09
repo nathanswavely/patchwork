@@ -54,19 +54,29 @@ would be the list by another route. The person who runs the database can
 read the table, as they can everything else, and the privacy policy says
 so.
 
-**4. The host side reads a count, and only a blunt one.** "Host side"
-means an admin of the event's own patch, or an admin of a co-host patch
-whose confirmed link carries edit rights (the owner shared the pen, so
-they are planning the night too). `GET /api/v1/events/{id}` answers them
-`going` as `none`, `few` or `count`, and `going_count` only with `count`,
-which starts at three. One or two marks read as "a few", because on a
-small event an exact 1 names a person to anyone who knows who was asked.
-An instance admin holding neither role gets nothing (docs/adr/115), and
-neither does the member who posted the event: a count is for whoever
-answers for the room, and on an unclaimed patch nobody does yet.
+**4. The host side reads the exact number.** "Host side" means an admin
+of the event's own patch, or an admin of a co-host patch whose confirmed
+link carries edit rights (the owner shared the pen, so they are planning
+the night too). `GET /api/v1/events/{id}` answers them `going_count`, the
+number of people who say they are going, from zero up. An instance admin
+holding neither role gets nothing (docs/adr/115), and neither does the
+member who posted the event: a count is for whoever answers for the
+room, and on an unclaimed patch nobody does yet.
 
-A count can still move while somebody watches it. That is inherent in a
-number and is why it is not public (5) and never exact when small.
+This replaces the first draft of this decision, which sent three bands:
+`none`, "a few" for one or two marks, and a number only from three,
+because on a small event an exact 1 points at a person to anyone who
+knows who was asked. Nathan decided the exact number from one up (2026-
+12-09): a host planning a small night needs to know whether it is one
+person or two, and a number is not a name. The consequence is accepted
+and stated plainly: **with one mark a host knows exactly one person is
+going, and on a small event may guess who.** So the promise this record
+makes is about names and lists (3), not about the number, and the page
+and the privacy policy say that instead of "nobody can see that you are
+going".
+
+A count can also move while somebody watches it. That is inherent in a
+number and is why it is not public (5).
 
 **5. The count is not public.** Nobody else is sent `going` or
 `going_count` at all. A public number on a public event is a popularity
@@ -134,27 +144,28 @@ leaving the building.
 ## Consequences
 
 - docs/adr/093 decision 6 now reads as amended: there is still no RSVP,
-  no invitation, and no attendance record; there is a private mark and a
-  blunt count.
+  no invitation, and no attendance record; there is a mark nobody is
+  named by and a count for the hosts.
 - The default privacy policy said "There is no RSVP on this site and no
   record of whether you went to anything." The second half is still true
   and the first needed a sentence about the mark; the comment in
   `personal_export.go` saying there was nothing to export is replaced by
   the section.
-- A host on a small event sees "a few" where they might have wanted
-  "two". That is the price of the count not naming anybody.
-- **Accepted, after review: a host's own mark counts.** If three admins
-  of the patch mark their own event the count is already exact, and the
-  next mark shows as 3 becoming 4. The bands stay as they are and hosts
-  are not taken out of the count. A number names nobody, a host needs a
-  small number that is useful, and a count moving by one is not a list.
+- A host on a small event sees "1" and may guess who. That is the price
+  of a number small enough to plan with, and the page and the privacy
+  policy tell the person so before they mark anything.
+- **Accepted, after review: a host's own mark counts.** Hosts are not
+  taken out of the count. A number names nobody, a host needs a small
+  number that is useful, and a count moving by one is not a list. (When
+  this was first accepted the count was banded; with the exact number of
+  decision 4 the same reasoning holds and there is no band to defeat.)
 - **Accepted, after review: the count follows who can read the event.**
   A host who narrows an event's tier, or removes or bans a person, and
   reads the count again can tell whether it moved. The same is true when
   an account is suspended. This was weighed against decision 11 and the
-  page's sentence "Nobody can see that you are going", and both stand:
-  what a host reads is still a number, and counting people the event is
-  now closed to would be the worse error.
+  page's wording, and it stands: what a host reads is still a number,
+  and counting people the event is now closed to would be the worse
+  error.
 - A count is a number of marks, not of people who will arrive. The page
   says "say they are going".
 - The personal feed and `scope=my` now have a second way in besides a

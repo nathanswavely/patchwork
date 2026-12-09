@@ -6549,14 +6549,14 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 579,
+          "line": 578,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 891,
+          "line": 890,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7218,7 +7218,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 629,
+          "line": 628,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7777,7 +7777,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1016,
+          "line": 1015,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -8279,21 +8279,21 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 847,
+          "line": 846,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 885,
+          "line": 884,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1133,
+          "line": 1132,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -8679,7 +8679,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 748,
+          "line": 747,
           "kind": "go-error-body",
           "raw": "failed to create event",
           "quote": null
@@ -9402,7 +9402,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1112,
+          "line": 1111,
           "kind": "go-error-body",
           "raw": "event id required",
           "quote": null
@@ -9455,42 +9455,42 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 461,
+          "line": 460,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 475,
+          "line": 474,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 488,
+          "line": 487,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 816,
+          "line": 815,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1125,
+          "line": 1124,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1165,
+          "line": 1164,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -13404,7 +13404,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 611,
+          "line": 610,
           "kind": "go-error-body",
           "raw": "node_id, title, and starts_at are required",
           "quote": null
@@ -13422,7 +13422,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 669,
+          "line": 668,
           "kind": "go-error-body",
           "raw": "community submissions are disabled on this instance",
           "quote": null
@@ -13447,7 +13447,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 673,
+          "line": 672,
           "kind": "go-error-body",
           "raw": "this patch does not accept event suggestions",
           "quote": null
@@ -13465,7 +13465,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 730,
+          "line": 729,
           "kind": "go-error-body",
           "raw": "the event was created but could not be read back",
           "quote": null
@@ -13483,7 +13483,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 824,
+          "line": 823,
           "kind": "go-error-body",
           "raw": "this event comes from an event source. Edit it in the source calendar, or detach it first",
           "quote": null
@@ -13505,14 +13505,14 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 1031,
+          "line": 1030,
           "kind": "go-error-body",
           "raw": "failed to update event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1040,
+          "line": 1039,
           "kind": "go-error-body",
           "raw": "failed to update event",
           "quote": null
@@ -13530,21 +13530,21 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 1144,
+          "line": 1143,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1153,
+          "line": 1152,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 1160,
+          "line": 1159,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
@@ -15461,9 +15461,9 @@
       ]
     },
     {
-      "id": "2cc156f01754",
-      "text": "**Events you say you are going to.** If you mark that you are going to an event, the site keeps that mark so the event shows on your own calendar. No page and no admin screen lists who is going to anything. The people who host the event see how many people are going, as \"a few\" when it is fewer than three, and never who. The mark is deleted 30 days after the event, when you take it back, and when you delete your account. It is not sent to other servers, and the person who runs the database can read it, as they can everything else stored here.",
-      "words": 110,
+      "id": "a4a6c470132b",
+      "text": "**Events you say you are going to.** If you mark that you are going to an event, the site keeps that mark so the event shows on your own calendar. No page and no admin screen lists who is going to anything. Nobody is shown your name. The people who host the event see how many people are going, and on a small event that number can be one, so a host may guess who it is. The mark is deleted 30 days after the event, when you take it back, and when you delete your account. It is not sent to other servers, and the person who runs the database can read it, as they can everything else stored here.",
+      "words": 121,
       "tier": "prose",
       "status": "unreviewed",
       "replacement": null,
@@ -15473,7 +15473,7 @@
           "file": "internal/handler/legal_defaults.go",
           "line": 42,
           "kind": "go-doc-block",
-          "raw": "**Events you say you are going to.** If you mark that you are going to an event, the site keeps that mark so the event shows on your own calendar. No page and no admin screen lists who is going to anything. The people who host the event see how many people are going, as \"a few\" when it is fewer than three, and never who. The mark is deleted 30 days after the event, when you take it back, and when you delete your account. It is not sent to other servers, and the person who runs the database can read it, as they can everything else stored here.",
+          "raw": "**Events you say you are going to.** If you mark that you are going to an event, the site keeps that mark so the event shows on your own calendar. No page and no admin screen lists who is going to anything. Nobody is shown your name. The people who host the event see how many people are going, and on a small event that number can be one, so a host may guess who it is. The mark is deleted 30 days after the event, when you take it back, and when you delete your account. It is not sent to other servers, and the person who runs the database can read it, as they can everything else stored here.",
           "quote": null
         }
       ]
@@ -62123,9 +62123,9 @@
       ]
     },
     {
-      "id": "fc3c448d3d81",
-      "text": "This is on your My Quilt events and in your calendar feed. Nobody can see that you are going. The hosts see how many people are, never who.",
-      "words": 28,
+      "id": "afa4168f971c",
+      "text": "This is on your My Quilt events and in your calendar feed. Nobody sees your name. The event's hosts see how many people are going.",
+      "words": 25,
       "tier": "prose",
       "status": "unreviewed",
       "replacement": null,
@@ -62135,15 +62135,15 @@
           "file": "web/src/pages/EventDetail.svelte",
           "line": 408,
           "kind": "markup",
-          "raw": "This is on your My Quilt events and in your calendar feed. Nobody can see that you are going. The hosts see how many people are, never who.",
+          "raw": "This is on your My Quilt events and in your calendar feed. Nobody sees your name. The event's hosts see how many people are going.",
           "quote": null
         }
       ]
     },
     {
-      "id": "45354a6c1262",
-      "text": "Saying so puts this on your My Quilt events and in your calendar feed. Nobody can see that you are going. The hosts see how many people are, never who.",
-      "words": 30,
+      "id": "0b9eebc27080",
+      "text": "Saying so puts this on your My Quilt events and in your calendar feed. Nobody sees your name. The event's hosts see how many people are going.",
+      "words": 27,
       "tier": "prose",
       "status": "unreviewed",
       "replacement": null,
@@ -62153,43 +62153,7 @@
           "file": "web/src/pages/EventDetail.svelte",
           "line": 410,
           "kind": "markup",
-          "raw": "Saying so puts this on your My Quilt events and in your calendar feed. Nobody can see that you are going. The hosts see how many people are, never who.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "a862ce6ee12d",
-      "text": "{event.going_count} people say they are going.",
-      "words": 5,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/EventDetail.svelte",
-          "line": 419,
-          "kind": "markup",
-          "raw": "{event.going_count} people say they are going.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "1e0da34392b5",
-      "text": "A few people say they are going.",
-      "words": 7,
-      "tier": "helper",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/EventDetail.svelte",
-          "line": 421,
-          "kind": "markup",
-          "raw": "A few people say they are going.",
+          "raw": "Saying so puts this on your My Quilt events and in your calendar feed. Nobody sees your name. The event's hosts see how many people are going.",
           "quote": null
         }
       ]
@@ -62205,7 +62169,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 423,
+          "line": 420,
           "kind": "markup",
           "raw": "Nobody has said they are going yet.",
           "quote": null
@@ -62213,19 +62177,55 @@
       ]
     },
     {
-      "id": "896fb3811599",
-      "text": "Only this event's hosts see this, as a number and never as names. Fewer than three shows as \"a few\".",
-      "words": 20,
-      "tier": "prose",
+      "id": "14e44761f415",
+      "text": "1 person says they are going.",
+      "words": 6,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 425,
+          "line": 422,
           "kind": "markup",
-          "raw": "Only this event's hosts see this, as a number and never as names. Fewer than three shows as \"a few\".",
+          "raw": "1 person says they are going.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a862ce6ee12d",
+      "text": "{event.going_count} people say they are going.",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventDetail.svelte",
+          "line": 424,
+          "kind": "markup",
+          "raw": "{event.going_count} people say they are going.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "408d8eb9f486",
+      "text": "Only this event's hosts see this number. Nobody sees names.",
+      "words": 10,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventDetail.svelte",
+          "line": 426,
+          "kind": "markup",
+          "raw": "Only this event's hosts see this number. Nobody sees names.",
           "quote": null
         }
       ]

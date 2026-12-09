@@ -17,19 +17,14 @@ import (
 //
 // The whole design is what this file does NOT contain: no function here
 // returns a user id, a name or a row of event_going to anyone but the
-// person whose row it is. The host reads goingForHost, which is a band and
-// at most a number. TestNoEndpointNamesWhoIsGoing holds that line; if you
+// person whose row it is. The host reads goingForHost, which is a number
+// and nothing else. TestNoEndpointNamesWhoIsGoing holds that line; if you
 // are about to add a query that selects user_id from this table for
 // somebody else to read, that record is what you are amending.
 //
 // No audit-log line is written for either verb. Instance admins read that
 // log, and a line per mark would be the list of names by another route
 // (the same reason a block writes none).
-
-// goingExactFrom is the smallest count a host is told exactly. One or two
-// marks read as "a few": on a small event an exact 1 names somebody to
-// anyone who knows who was asked.
-const goingExactFrom = 3
 
 // goingKeptAfter is how long a mark outlives its event: as far back as the
 // personal feed reaches (feedWindowBack), and no further.
@@ -179,13 +174,17 @@ func hostsEvent(db *database.DB, user *model.User, eventID, nodeID string) bool 
 	).Scan(&one) == nil
 }
 
-// goingForHost is what a host reads: a band, and a number only from
-// goingExactFrom up. It counts only marks whose owner can still read the
-// event, so a person the tier has since closed the event to has left the
-// count as well as lost it from their calendar. A suspended account cannot
-// sign in, so it reads nothing and is not counted either; the mark is kept
-// and counts again if the suspension is lifted.
-func goingForHost(db *database.DB, eventID string) (band string, count *int) {
+// goingForHost is what a host reads: how many people say they are going,
+// exactly, from zero up. There were bands once ("a few" below three); the
+// owner chose the exact number, knowing that with one mark a host knows one
+// person is going and on a small event may guess who. So the promise this
+// file keeps is about names, not about the number. It counts only marks
+// whose owner can still read the event, so a person the tier has since
+// closed the event to has left the count as well as lost it from their
+// calendar. A suspended account cannot sign in, so it reads nothing and is
+// not counted either; the mark is kept and counts again if the suspension
+// is lifted.
+func goingForHost(db *database.DB, eventID string) *int {
 	var n int
 	// canReadEvent, per marker, in SQL: the same three branches as
 	// eventVisibleSQL with the marker's id where the viewer's would be.
@@ -202,13 +201,10 @@ func goingForHost(db *database.DB, eventID string) (band string, count *int) {
 		               OR (evm.role = 'follower' AND e.visibility = 'followers'
 		                   AND `+followerEventsAllowedSQL("evn")+`))))`, eventID,
 	).Scan(&n)
-	switch {
-	case err != nil || n == 0:
-		return "none", nil
-	case n < goingExactFrom:
-		return "few", nil
+	if err != nil {
+		return nil
 	}
-	return "count", &n
+	return &n
 }
 
 // carryGoingMarks moves every mark on one event to another, for the one

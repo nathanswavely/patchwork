@@ -148,8 +148,8 @@ func TestGoingStopsShowingAndCountingWhenTheEventIsHidden(t *testing.T) {
 		}
 	}
 	host := eventPayload(t, db, show, ownerToken)
-	if host["going"] != "count" || host["going_count"] != float64(3) {
-		t.Fatalf("host should read 3, got going=%v count=%v", host["going"], host["going_count"])
+	if host["going_count"] != float64(3) {
+		t.Fatalf("host should read 3, got %v", host["going_count"])
 	}
 
 	if _, err := db.Exec(`UPDATE events SET visibility = 'members' WHERE id = ?`, show); err != nil {
@@ -161,8 +161,8 @@ func TestGoingStopsShowingAndCountingWhenTheEventIsHidden(t *testing.T) {
 	if strings.Contains(personalFeedBody(t, db, tokens[0]), "Tiered Show") {
 		t.Error("an event the tier has closed must leave the marker's feed")
 	}
-	if host := eventPayload(t, db, show, ownerToken); host["going"] != "none" {
-		t.Errorf("marks from people who can no longer read the event must not count, got %v", host["going"])
+	if host := eventPayload(t, db, show, ownerToken); host["going_count"] != float64(0) {
+		t.Errorf("marks from people who can no longer read the event must not count, got %v", host["going_count"])
 	}
 	if code := markGoing(t, db, show, tokens[0]); code != http.StatusNotFound {
 		t.Errorf("marking an event you cannot read: want 404, got %d", code)
@@ -174,13 +174,13 @@ func TestGoingStopsShowingAndCountingWhenTheEventIsHidden(t *testing.T) {
 	if _, err := db.Exec(`UPDATE events SET visibility = 'public' WHERE id = ?`, show); err != nil {
 		t.Fatal(err)
 	}
-	if host := eventPayload(t, db, show, ownerToken); host["going"] != "few" {
-		t.Errorf("two marks left should read as a few, got %v", host["going"])
+	if host := eventPayload(t, db, show, ownerToken); host["going_count"] != float64(2) {
+		t.Errorf("two marks left should read as 2, got %v", host["going_count"])
 	}
 }
 
 // Decisions 3 to 5: who reads the count, and how bluntly.
-func TestGoingCountIsTheHostsAndNeverExactWhenSmall(t *testing.T) {
+func TestGoingCountIsTheHostsAndExactFromOne(t *testing.T) {
 	db := setupTestDB(t)
 	owner, ownerToken := createTestUser(t, db, "going-host", "member")
 	_, memberToken := createTestUser(t, db, "going-member", "member")
@@ -205,8 +205,10 @@ func TestGoingCountIsTheHostsAndNeverExactWhenSmall(t *testing.T) {
 	}
 	linkEvent(t, db, show, opener, "confirmed", owner.ID)
 
-	if got := eventPayload(t, db, show, ownerToken)["going"]; got != "none" {
-		t.Fatalf("nobody yet: want none, got %v", got)
+	// Zero is sent as zero: a host must be able to tell "nobody yet" from
+	// "not yours to read", which is the field being absent.
+	if got, ok := eventPayload(t, db, show, ownerToken)["going_count"]; !ok || got != float64(0) {
+		t.Fatalf("nobody yet: want 0, got %v (present=%v)", got, ok)
 	}
 
 	var markers []string
@@ -214,21 +216,23 @@ func TestGoingCountIsTheHostsAndNeverExactWhenSmall(t *testing.T) {
 		_, tok := createTestUser(t, db, name, "member")
 		markers = append(markers, tok)
 	}
-	for i, want := range []struct {
-		band  string
-		count interface{}
-	}{{"few", nil}, {"few", nil}, {"count", float64(3)}, {"count", float64(4)}} {
+	// Exact from the first mark: the owner's decision, replacing "a few"
+	// below three.
+	for i := range markers {
 		if code := markGoing(t, db, show, markers[i]); code != http.StatusOK {
 			t.Fatalf("mark %d: %d", i, code)
 		}
 		p := eventPayload(t, db, show, ownerToken)
-		if p["going"] != want.band || p["going_count"] != want.count {
-			t.Errorf("after %d marks: want %s/%v, got %v/%v", i+1, want.band, want.count, p["going"], p["going_count"])
+		if p["going_count"] != float64(i+1) {
+			t.Errorf("after %d marks: want %d, got %v", i+1, i+1, p["going_count"])
+		}
+		if _, ok := p["going"]; ok {
+			t.Errorf("the band field is gone; the host was sent going=%v", p["going"])
 		}
 	}
 
-	if p := eventPayload(t, db, show, coHostToken); p["going"] != "count" || p["going_count"] != float64(4) {
-		t.Errorf("a co-host with edit rights is on the host side, got %v/%v", p["going"], p["going_count"])
+	if p := eventPayload(t, db, show, coHostToken); p["going_count"] != float64(4) {
+		t.Errorf("a co-host with edit rights is on the host side, got %v", p["going_count"])
 	}
 
 	for who, token := range map[string]string{
@@ -366,7 +370,7 @@ func TestGoingMarksAreNotKept(t *testing.T) {
 // boundary keeps its stays-behind list.
 func TestNoEndpointNamesWhoIsGoing(t *testing.T) {
 	allowed := map[string]string{
-		"internal/handler/event_going.go":       "the two verbs, the viewer's own state, the host's band, the sweep",
+		"internal/handler/event_going.go":       "the two verbs, the viewer's own state, the host's count, the sweep",
 		"internal/handler/deletion_boundary.go": "purged on account deletion",
 		"internal/handler/personal_export.go":   "the person's own rows in their own export",
 	}
@@ -482,22 +486,22 @@ func TestGoingDoesNotCountASuspendedAccount(t *testing.T) {
 		}
 		last = u.ID
 	}
-	if p := eventPayload(t, db, show, ownerToken); p["going"] != "count" || p["going_count"] != float64(3) {
-		t.Fatalf("three marks: got %v/%v", p["going"], p["going_count"])
+	if p := eventPayload(t, db, show, ownerToken); p["going_count"] != float64(3) {
+		t.Fatalf("three marks: got %v", p["going_count"])
 	}
 
 	if _, err := db.Exec(`UPDATE users SET suspended_at = ? WHERE id = ?`, clock.Now(), last); err != nil {
 		t.Fatal(err)
 	}
-	if p := eventPayload(t, db, show, ownerToken); p["going"] != "few" || p["going_count"] != nil {
-		t.Errorf("a suspended person's mark must not count: got %v/%v", p["going"], p["going_count"])
+	if p := eventPayload(t, db, show, ownerToken); p["going_count"] != float64(2) {
+		t.Errorf("a suspended person's mark must not count: got %v", p["going_count"])
 	}
 
 	if _, err := db.Exec(`UPDATE users SET suspended_at = NULL WHERE id = ?`, last); err != nil {
 		t.Fatal(err)
 	}
-	if p := eventPayload(t, db, show, ownerToken); p["going"] != "count" {
-		t.Errorf("the mark counts again once the suspension is lifted: got %v", p["going"])
+	if p := eventPayload(t, db, show, ownerToken); p["going_count"] != float64(3) {
+		t.Errorf("the mark counts again once the suspension is lifted: got %v", p["going_count"])
 	}
 }
 

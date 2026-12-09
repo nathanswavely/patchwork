@@ -119,7 +119,7 @@ _Avoid_: private event, unlisted event, hidden event, secret event
 A person's private mark that they mean to be at an event (`event_going`,
 docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md). It puts the
 event on that person's own My Quilt events and personal feed, and the
-event's hosts read a count that is "a few" below three. No surface lists
+event's hosts read how many people are going, exactly. No surface lists
 who is going, to anyone. Not an RSVP: an RSVP answers an invitation, and
 there are none (docs/adr/093).
 _Avoid_: RSVP, attendee, attendance, interested, guest list

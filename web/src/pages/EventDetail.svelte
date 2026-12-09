@@ -405,24 +405,25 @@
       {#if canMarkGoing}
         <p class="going-note lt-muted">
           {#if event.viewer_going}
-            This is on your My Quilt events and in your calendar feed. Nobody can see that you are going. The hosts see how many people are, never who.
+            This is on your My Quilt events and in your calendar feed. Nobody sees your name. The event's hosts see how many people are going.
           {:else}
-            Saying so puts this on your My Quilt events and in your calendar feed. Nobody can see that you are going. The hosts see how many people are, never who.
+            Saying so puts this on your My Quilt events and in your calendar feed. Nobody sees your name. The event's hosts see how many people are going.
           {/if}
         </p>
       {/if}
-      <!-- The host side's count. Absent from the payload for everyone
-           else, and below three it is only "a few". -->
-      {#if event.going}
+      <!-- The host side's count: the exact number, zero included. The
+           field is absent from the payload for everyone else, which is
+           why the test is for its presence and not its truthiness. -->
+      {#if typeof event.going_count === 'number'}
         <p class="going-count">
-          {#if event.going === 'count'}
-            {event.going_count} people say they are going.
-          {:else if event.going === 'few'}
-            A few people say they are going.
-          {:else}
+          {#if event.going_count === 0}
             Nobody has said they are going yet.
+          {:else if event.going_count === 1}
+            1 person says they are going.
+          {:else}
+            {event.going_count} people say they are going.
           {/if}
-          <span class="lt-muted">Only this event's hosts see this, as a number and never as names. Fewer than three shows as "a few".</span>
+          <span class="lt-muted">Only this event's hosts see this number. Nobody sees names.</span>
         </p>
       {/if}
     {/if}

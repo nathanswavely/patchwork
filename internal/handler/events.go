@@ -442,12 +442,11 @@ func GetEvent(db *database.DB) http.HandlerFunc {
 			// either rule.
 			ViewerCoEdits bool `json:"viewer_co_edits"`
 			// ViewerGoing is the viewer's own mark, and the only thing about
-			// who is going that any reader is told. Going and GoingCount are
-			// the host side's blunt count and are absent for everyone else
+			// who is going that any reader is told. GoingCount is the host
+			// side's number, zero included, and is absent for everyone else
 			// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
-			ViewerGoing bool   `json:"viewer_going"`
-			Going       string `json:"going,omitempty"`
-			GoingCount  *int   `json:"going_count,omitempty"`
+			ViewerGoing bool `json:"viewer_going"`
+			GoingCount  *int `json:"going_count,omitempty"`
 		}
 		// An archived or removed patch takes its events with it — same gate
 		// as GetNode, so an event link doesn't outlive its patch page.
@@ -502,7 +501,7 @@ func GetEvent(db *database.DB) http.HandlerFunc {
 		if e.Status == "active" {
 			e.ViewerGoing = viewerGoing(db, user, e.ID)
 			if hostsEvent(db, user, e.ID, e.NodeID) {
-				e.Going, e.GoingCount = goingForHost(db, e.ID)
+				e.GoingCount = goingForHost(db, e.ID)
 			}
 		}
 

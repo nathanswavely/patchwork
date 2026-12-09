@@ -39,7 +39,7 @@ This site, {quilt_name}, is not for profit and there is no monetization. There a
 
 **Activity.** The patches you join, follow, or administer, the proposals and votes you take part in, and anything you post or edit, events included. There is no RSVP on this site and no record of whether you went to anything.
 
-**Events you say you are going to.** If you mark that you are going to an event, the site keeps that mark so the event shows on your own calendar. No page and no admin screen lists who is going to anything. The people who host the event see how many people are going, as "a few" when it is fewer than three, and never who. The mark is deleted 30 days after the event, when you take it back, and when you delete your account. It is not sent to other servers, and the person who runs the database can read it, as they can everything else stored here.
+**Events you say you are going to.** If you mark that you are going to an event, the site keeps that mark so the event shows on your own calendar. No page and no admin screen lists who is going to anything. Nobody is shown your name. The people who host the event see how many people are going, and on a small event that number can be one, so a host may guess who it is. The mark is deleted 30 days after the event, when you take it back, and when you delete your account. It is not sent to other servers, and the person who runs the database can read it, as they can everything else stored here.
 
 **People you block.** If you block someone, the site keeps that list. It is private to you, no patch admin or site admin screen shows it and it writes nothing to the audit log, and the person who runs the database can read it, as they can everything else stored here.
 

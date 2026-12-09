@@ -21,15 +21,23 @@ describe('the event page lets a person say they are going', () => {
     expect(src).toMatch(/canMarkGoing = \$derived\(\s*!!event && !!getUser\(\) && event\.status === 'active'/);
   });
 
-  it('reads only the viewer\'s own state and the host\'s band', () => {
+  it('reads only the viewer\'s own state and the host\'s number', () => {
     expect(src).toContain('event.viewer_going');
-    expect(src).toContain("event.going === 'count'");
-    expect(src).toContain("event.going === 'few'");
+    // Zero is a real answer for a host, so presence is the test.
+    expect(src).toContain("typeof event.going_count === 'number'");
+    expect(src).toContain('event.going_count === 0');
+    expect(src).toContain('1 person says they are going.');
+    expect(src).not.toContain("event.going === ");
+    expect(src).not.toContain('A few people');
   });
 
   it('says who can see what', () => {
-    expect(src).toContain('Nobody can see that you are going.');
-    expect(src).toContain('never as names');
+    // A host sees an exact number, so the promise is about the name. The
+    // older sentence said nobody could see that you are going, which one
+    // mark on a small event makes untrue.
+    expect(src).toContain("Nobody sees your name. The event's hosts see how many people are going.");
+    expect(src).toContain('Nobody sees names.');
+    expect(src).not.toContain('Nobody can see that you are going');
   });
 
   it('never asks for or draws a list of people going', () => {
