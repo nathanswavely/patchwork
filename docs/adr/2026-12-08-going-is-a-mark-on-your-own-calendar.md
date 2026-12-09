@@ -143,6 +143,18 @@ leaving the building.
   the section.
 - A host on a small event sees "a few" where they might have wanted
   "two". That is the price of the count not naming anybody.
+- **Accepted, after review: a host's own mark counts.** If three admins
+  of the patch mark their own event the count is already exact, and the
+  next mark shows as 3 becoming 4. The bands stay as they are and hosts
+  are not taken out of the count. A number names nobody, a host needs a
+  small number that is useful, and a count moving by one is not a list.
+- **Accepted, after review: the count follows who can read the event.**
+  A host who narrows an event's tier, or removes or bans a person, and
+  reads the count again can tell whether it moved. The same is true when
+  an account is suspended. This was weighed against decision 11 and the
+  page's sentence "Nobody can see that you are going", and both stand:
+  what a host reads is still a number, and counting people the event is
+  now closed to would be the worse error.
 - A count is a number of marks, not of people who will arrive. The page
   says "say they are going".
 - The personal feed and `scope=my` now have a second way in besides a
