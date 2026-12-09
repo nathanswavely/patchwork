@@ -29,7 +29,8 @@ func ListRevisions(db *database.DB) http.HandlerFunc {
 
 		rows, err := db.Query(
 			`SELECT r.id, r.proposal_id, r.title, r.body, COALESCE(r.proposed_body,''), r.revision_number, r.author_id, r.change_note, r.created_at,
-			 `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = r.proposal_id)")+` as author_name
+			 `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = r.proposal_id)")+` as author_name,
+			 `+usernameExpr("u")+`, `+ownPatchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = r.proposal_id)")+`
 			 FROM proposal_revisions r
 			 LEFT JOIN users u ON u.id = r.author_id
 			 WHERE r.proposal_id = ?
@@ -50,6 +51,10 @@ func ListRevisions(db *database.DB) http.HandlerFunc {
 			RevisionNumber int    `json:"revision_number"`
 			AuthorID       string `json:"author_id"`
 			AuthorName     string `json:"author_name"`
+			// The handle and the name set for this patch, so the history
+			// names an author the way the comments do.
+			AuthorUsername  string `json:"author_username"`
+			AuthorPatchName string `json:"author_patch_name"`
 			ChangeNote     string `json:"change_note"`
 			CreatedAt      string `json:"created_at"`
 		}
@@ -57,7 +62,7 @@ func ListRevisions(db *database.DB) http.HandlerFunc {
 		var revisions []revisionItem
 		for rows.Next() {
 			var rev revisionItem
-			if err := rows.Scan(&rev.ID, &rev.ProposalID, &rev.Title, &rev.Body, &rev.ProposedBody, &rev.RevisionNumber, &rev.AuthorID, &rev.ChangeNote, &rev.CreatedAt, &rev.AuthorName); err != nil {
+			if err := rows.Scan(&rev.ID, &rev.ProposalID, &rev.Title, &rev.Body, &rev.ProposedBody, &rev.RevisionNumber, &rev.AuthorID, &rev.ChangeNote, &rev.CreatedAt, &rev.AuthorName, &rev.AuthorUsername, &rev.AuthorPatchName); err != nil {
 				continue
 			}
 			if docTextHidden {

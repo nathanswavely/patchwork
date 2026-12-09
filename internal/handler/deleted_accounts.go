@@ -71,10 +71,27 @@ func displayNameExpr(alias string) string {
 // instance's report queues) keeps displayNameExpr.
 func patchNameExpr(alias, nodeExpr string) string {
 	return "CASE WHEN " + alias + ".deleted_at IS NOT NULL THEN '" + DeletedAccountName + "'" +
-		" ELSE COALESCE((SELECT pnm.patch_name FROM memberships pnm" +
-		" WHERE pnm.user_id = " + alias + ".id AND pnm.node_id = " + nodeExpr +
-		" AND pnm.status IN ('active','banned') AND pnm.role IN ('member','admin') AND pnm.patch_name <> ''), " +
+		" ELSE COALESCE(" + patchNameRow(alias, nodeExpr) + ", " +
 		alias + ".display_name, " + alias + ".username, '') END"
+}
+
+// patchNameRow is the one subquery both expressions read: the name on the
+// person's member or admin row in that patch, NULL when they set none.
+func patchNameRow(alias, nodeExpr string) string {
+	return "(SELECT pnm.patch_name FROM memberships pnm" +
+		" WHERE pnm.user_id = " + alias + ".id AND pnm.node_id = " + nodeExpr +
+		" AND pnm.status IN ('active','banned') AND pnm.role IN ('member','admin') AND pnm.patch_name <> '')"
+}
+
+// ownPatchNameExpr renders the name a person set for one patch and nothing
+// else: blank when they set none, and blank for a tombstone. It travels
+// beside patchNameExpr and usernameExpr wherever a person is named as a
+// participant, so the page can tell a name chosen for this patch from the
+// account's own and put the handle beside it (decision 1 of the ADR: the
+// name is presentation, and the account stays one click away).
+func ownPatchNameExpr(alias, nodeExpr string) string {
+	return "CASE WHEN " + alias + ".deleted_at IS NOT NULL THEN ''" +
+		" ELSE COALESCE(" + patchNameRow(alias, nodeExpr) + ", '') END"
 }
 
 // usernameExpr renders the username, blank for a tombstone. Blank rather

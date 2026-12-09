@@ -134,7 +134,8 @@ func GetUserProfile(db *database.DB) http.HandlerFunc {
 // `patch_name`, the name they go by in that patch
 // (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md). A
 // `title` may be sent only as "": the holder removes a label an admin gave
-// them and never writes one (titles.go).
+// them and never writes one (titles.go). Removing sticks: the admins cannot
+// give another until the holder sends `allow_title: true`.
 // Either or both may be sent; a field left out is left alone. Contact sharing
 // moved off this endpoint with docs/adr/083: it is per item and per patch
 // now, at PUT /api/v1/nodes/{slug}/contact-shares.
@@ -147,9 +148,20 @@ func UpdateMyMembership(db *database.DB) http.HandlerFunc {
 			Visible   *bool   `json:"visible"`
 			PatchName *string `json:"patch_name"`
 			Title     *string `json:"title"`
+			// AllowTitle true lets the patch's admins give a title again
+			// after the holder removed one. Only true means anything.
+			AllowTitle *bool `json:"allow_title"`
 		}
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || (req.Visible == nil && req.PatchName == nil && req.Title == nil) {
-			http.Error(w, `{"error":"body must include visible: true|false, patch_name or title"}`, http.StatusBadRequest)
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || (req.Visible == nil && req.PatchName == nil && req.Title == nil && req.AllowTitle == nil) {
+			http.Error(w, `{"error":"body must include visible: true|false, patch_name, title or allow_title"}`, http.StatusBadRequest)
+			return
+		}
+		if req.AllowTitle != nil && !*req.AllowTitle {
+			http.Error(w, `{"error":"allow_title can only be true: to refuse a title, remove yours by sending it empty"}`, http.StatusBadRequest)
+			return
+		}
+		if req.AllowTitle != nil && req.Title != nil {
+			http.Error(w, `{"error":"send either an empty title, which removes yours, or allow_title, not both"}`, http.StatusBadRequest)
 			return
 		}
 		if req.Title != nil && strings.TrimSpace(*req.Title) != "" {
@@ -217,15 +229,29 @@ func UpdateMyMembership(db *database.DB) http.HandlerFunc {
 			auth.LogAuditEvent(db, user.ID, "membership.patch_name", "membership", memID, "{}", clientIP(r))
 		}
 
+		// Removing is also refusing the next one: without that an admin
+		// could put a label back on somebody's profile as often as they took
+		// it off. It is recorded on a row that can hold a title at all, and
+		// whether or not one was there: this handler never reads the title
+		// to decide anything (TestNoHandlerBranchesOnATitle).
+		holdsStanding := status == "active" && (role == "member" || role == "admin")
 		if req.Title != nil {
-			if _, err := db.Exec("UPDATE memberships SET title_label = NULL WHERE id = ?", memID); err != nil {
+			if _, err := db.Exec("UPDATE memberships SET title_label = NULL, declines_title = ? WHERE id = ?", holdsStanding, memID); err != nil {
 				http.Error(w, `{"error":"failed to remove the title"}`, http.StatusInternalServerError)
 				return
 			}
 			auth.LogAuditEvent(db, user.ID, "membership.title_removed", "membership", memID, "{}", clientIP(r))
 		}
+		if req.AllowTitle != nil {
+			if _, err := db.Exec("UPDATE memberships SET declines_title = 0 WHERE id = ?", memID); err != nil {
+				http.Error(w, `{"error":"failed to allow a title"}`, http.StatusInternalServerError)
+				return
+			}
+			auth.LogAuditEvent(db, user.ID, "membership.title_allowed", "membership", memID, "{}", clientIP(r))
+		}
 		var title string
-		err := db.QueryRow("SELECT COALESCE(title_label,'') FROM memberships WHERE id = ?", memID).Scan(&title)
+		var declined bool
+		err := db.QueryRow("SELECT COALESCE(title_label,''), declines_title FROM memberships WHERE id = ?", memID).Scan(&title, &declined)
 		if err != nil {
 			http.Error(w, `{"error":"failed to read the membership"}`, http.StatusInternalServerError)
 			return
@@ -237,6 +263,8 @@ func UpdateMyMembership(db *database.DB) http.HandlerFunc {
 			"visible":    visible,
 			"patch_name": patchName,
 			"title":      title,
+			// Whether the caller removed a title and has not allowed another.
+			"title_declined": declined,
 		})
 	}
 }

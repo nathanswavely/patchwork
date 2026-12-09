@@ -619,13 +619,20 @@
                 {/if}
               </div>
               <div class="lt-item-actions member-actions">
-                <button
-                  class="lt-btn lt-btn-sm"
-                  aria-expanded={titlingId === member.user_id}
-                  onclick={() => (titlingId === member.user_id ? (titlingId = '') : openTitle(member))}
-                >
-                  {member.title ? 'Change title' : 'Give a title'}
-                </button>
+                <!-- A member who removed their title has refused the next
+                     one too, and only they can allow it again, so there is
+                     no control to offer here. -->
+                {#if member.title_declined}
+                  <span class="lt-muted title-declined" title="This member removed their title. Only they can allow another, under My Patches.">Removed their title</span>
+                {:else}
+                  <button
+                    class="lt-btn lt-btn-sm"
+                    aria-expanded={titlingId === member.user_id}
+                    onclick={() => (titlingId === member.user_id ? (titlingId = '') : openTitle(member))}
+                  >
+                    {member.title ? 'Change title' : 'Give a title'}
+                  </button>
+                {/if}
                 <select
                   data-density="compact" class="lt-field role-select"
                   value={roleEdits[member.user_id] ?? member.role}
@@ -698,7 +705,8 @@
                 <p class="setting-desc lt-muted title-note">
                   A title is a label, like Treasurer or Booking. It is shown beside this
                   member's name here and on their profile, and it gives them no powers.
-                  They are told, and they can remove it.
+                  They are told, and they can remove it. If they do, you can't give
+                  them another unless they allow it.
                 </p>
               </form>
             {/if}
@@ -1023,6 +1031,9 @@
 
   .member-title {
     font-style: italic;
+  }
+  .title-declined {
+    font-size: 0.85rem;
   }
   .title-form {
     display: flex;

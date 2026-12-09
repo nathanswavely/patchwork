@@ -130,8 +130,15 @@ func TestTitle_SetByAdminsShownWhereTheMembershipIs(t *testing.T) {
 		t.Errorf("the title survived its holder removing it: %q", title)
 	}
 
-	// And it ends with the membership.
-	patchTitle(t, db, "tt-node", sam.ID, ownerTok, "Treasurer")
+	// And it ends with the membership. The holder's removal stands until
+	// they allow a title again (TestTitle_AHoldersRemovalSticks).
+	ar := authedRequest("PATCH", "/api/v1/users/me/memberships/"+node, map[string]bool{"allow_title": true}, samTok)
+	if got := serveMux(t, db, "PATCH", "/api/v1/users/me/memberships/{nodeId}", handler.UpdateMyMembership(db), ar).Code; got != http.StatusOK {
+		t.Fatalf("allowing a title again: %d", got)
+	}
+	if got := patchTitle(t, db, "tt-node", sam.ID, ownerTok, "Treasurer"); got != http.StatusOK {
+		t.Fatalf("giving the title back once allowed: %d", got)
+	}
 	mustExec(t, db, "UPDATE memberships SET status = 'left' WHERE id = ?", mem)
 	var kept int
 	scanOne(t, db, &kept, "SELECT COUNT(*) FROM memberships WHERE id = ? AND title_label IS NOT NULL", mem)
