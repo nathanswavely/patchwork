@@ -14371,6 +14371,13 @@
           "quote": null
         },
         {
+          "file": "internal/handler/moderation_log.go",
+          "line": 179,
+          "kind": "go-error-body",
+          "raw": "not found",
+          "quote": null
+        },
+        {
           "file": "internal/handler/notice_reports.go",
           "line": 35,
           "kind": "go-error-body",
@@ -17549,6 +17556,38 @@
           "line": 1486,
           "kind": "go-error-body",
           "raw": "failed to update role",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a987429c0e68",
+      "text": "failed to read the moderation log",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/moderation_log.go",
+          "line": 218,
+          "kind": "go-error-body",
+          "raw": "failed to read the moderation log",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/moderation_log.go",
+          "line": 241,
+          "kind": "go-error-body",
+          "raw": "failed to read the moderation log",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/moderation_log.go",
+          "line": 267,
+          "kind": "go-error-body",
+          "raw": "failed to read the moderation log",
           "quote": null
         }
       ]
@@ -24858,21 +24897,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 611,
+          "line": 615,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 667,
+          "line": 671,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 732,
+          "line": 738,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
@@ -24890,21 +24929,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 612,
+          "line": 616,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 668,
+          "line": 672,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 733,
+          "line": 739,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
@@ -24922,7 +24961,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 841,
+          "line": 847,
           "kind": "markup",
           "raw": "Page not found",
           "quote": null
@@ -24940,7 +24979,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 842,
+          "line": 848,
           "kind": "markup",
           "raw": "The page you're looking for doesn't exist.",
           "quote": null
@@ -24958,7 +24997,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 855,
+          "line": 861,
           "kind": "markup",
           "raw": "You are seeing this patch as a visitor sees it. Nothing you do here changes anything.",
           "quote": null
@@ -24976,7 +25015,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 856,
+          "line": 862,
           "kind": "markup",
           "raw": "Leave preview",
           "quote": null
@@ -34747,7 +34786,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 202,
+          "line": 203,
           "kind": "js-string",
           "raw": "Notifications",
           "quote": "'",
@@ -47513,7 +47552,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 199,
+          "line": 200,
           "kind": "js-string",
           "raw": "members",
           "quote": "'",
@@ -47540,7 +47579,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 201,
+          "line": 202,
           "kind": "js-string",
           "raw": "noticeboard",
           "quote": "'",
@@ -47567,7 +47606,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 102,
+          "line": 103,
           "kind": "js-string",
           "raw": "Noticeboard",
           "quote": "'",
@@ -47575,7 +47614,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 201,
+          "line": 202,
           "kind": "js-string",
           "raw": "Noticeboard",
           "quote": "'",
@@ -47601,14 +47640,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 184,
+          "line": 185,
           "kind": "js-string",
           "raw": "Patch Info",
           "quote": "'"
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 197,
+          "line": 198,
           "kind": "js-string",
           "raw": "Patch Info",
           "quote": "'"
@@ -47626,7 +47665,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 184,
+          "line": 185,
           "kind": "js-string",
           "raw": "info",
           "quote": "'",
@@ -47634,7 +47673,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 197,
+          "line": 198,
           "kind": "js-string",
           "raw": "info",
           "quote": "'",
@@ -47661,7 +47700,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 185,
+          "line": 186,
           "kind": "js-string",
           "raw": "appearance",
           "quote": "'",
@@ -47669,7 +47708,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 198,
+          "line": 199,
           "kind": "js-string",
           "raw": "appearance",
           "quote": "'",
@@ -47688,7 +47727,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 185,
+          "line": 186,
           "kind": "js-string",
           "raw": "Appearance",
           "quote": "'",
@@ -47696,7 +47735,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 198,
+          "line": 199,
           "kind": "js-string",
           "raw": "Appearance",
           "quote": "'",
@@ -47715,14 +47754,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 186,
+          "line": 187,
           "kind": "js-string",
           "raw": "Event Sources",
           "quote": "'"
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 200,
+          "line": 201,
           "kind": "js-string",
           "raw": "Event Sources",
           "quote": "'"
@@ -47754,7 +47793,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 186,
+          "line": 187,
           "kind": "js-string",
           "raw": "sources",
           "quote": "'",
@@ -47762,7 +47801,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 200,
+          "line": 201,
           "kind": "js-string",
           "raw": "sources",
           "quote": "'",
@@ -47789,7 +47828,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 187,
+          "line": 188,
           "kind": "js-string",
           "raw": "verification",
           "quote": "'",
@@ -47808,7 +47847,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 187,
+          "line": 188,
           "kind": "js-string",
           "raw": "Verification",
           "quote": "'",
@@ -47827,7 +47866,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 191,
+          "line": 192,
           "kind": "js-string",
           "raw": "intro",
           "quote": "'",
@@ -47854,7 +47893,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 191,
+          "line": 192,
           "kind": "js-string",
           "raw": "Intro",
           "quote": "'",
@@ -47895,14 +47934,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 192,
+          "line": 193,
           "kind": "js-string",
           "raw": "Danger Zone",
           "quote": "'"
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 203,
+          "line": 204,
           "kind": "js-string",
           "raw": "Danger Zone",
           "quote": "'"
@@ -47941,7 +47980,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 192,
+          "line": 193,
           "kind": "js-string",
           "raw": "danger",
           "quote": "'",
@@ -47949,7 +47988,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 203,
+          "line": 204,
           "kind": "js-string",
           "raw": "danger",
           "quote": "'",
@@ -47968,7 +48007,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 199,
+          "line": 200,
           "kind": "js-string",
           "raw": "Roles and requests",
           "quote": "'"
@@ -47989,7 +48028,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 202,
+          "line": 203,
           "kind": "js-string",
           "raw": "notifications",
           "quote": "'",
@@ -70365,6 +70404,222 @@
       ]
     },
     {
+      "id": "743052e56119",
+      "text": "Could not load older entries",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchModerationLog.svelte",
+          "line": 47,
+          "kind": "js-string",
+          "raw": "Could not load older entries",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "d7dd50bafb3d",
+      "text": "Could not load the moderation log",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchModerationLog.svelte",
+          "line": 48,
+          "kind": "js-string",
+          "raw": "Could not load the moderation log",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "d3fd173a1e19",
+      "text": "An instance admin",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchModerationLog.svelte",
+          "line": 66,
+          "kind": "js-string",
+          "raw": "An instance admin",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "1acf7f6b4785",
+      "text": "An admin",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchModerationLog.svelte",
+          "line": 66,
+          "kind": "js-string",
+          "raw": "An admin",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "b9e719f9d7ee",
+      "text": "Moderation log",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchModerationLog.svelte",
+          "line": 106,
+          "kind": "markup",
+          "raw": "Moderation log",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a44a590f5d14",
+      "text": "What this patch’s admins did to keep order, newest first. Only its admins and members can read it. Removed posts are listed without who wrote them or what they said.",
+      "words": 30,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchModerationLog.svelte",
+          "line": 108,
+          "kind": "markup",
+          "raw": "What this patch’s admins did to keep order, newest first. Only its admins and members can read it.\n      Removed posts are listed without who wrote them or what they said.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a90c8b2dd7a6",
+      "text": "The moderation log is for this patch’s members.",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchModerationLog.svelte",
+          "line": 114,
+          "kind": "markup",
+          "raw": "The moderation log is for this patch’s members.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "6fccb30657dd",
+      "text": "Loading the moderation log...",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchModerationLog.svelte",
+          "line": 116,
+          "kind": "markup",
+          "raw": "Loading the moderation log...",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "2ab9bf1c77c7",
+      "text": "Nothing in the log.",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchModerationLog.svelte",
+          "line": 121,
+          "kind": "markup",
+          "raw": "Nothing in the log.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "785904d1d891",
+      "text": "No removals, bans or takedowns to show.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchModerationLog.svelte",
+          "line": 122,
+          "kind": "markup",
+          "raw": "No removals, bans or takedowns to show.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e87ba7a0b779",
+      "text": "ended",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchModerationLog.svelte",
+          "line": 131,
+          "kind": "markup",
+          "raw": "ended",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "2e18846da15e",
+      "text": "Earliest entry: {formatDay(earliest)}.",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchModerationLog.svelte",
+          "line": 154,
+          "kind": "markup",
+          "raw": "Earliest entry: {formatDay(earliest)}.",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "aeca4e1a67f2",
       "text": "Failed to load the noticeboard",
       "words": 5,
@@ -70777,6 +71032,24 @@
           "line": 237,
           "kind": "markup",
           "raw": "{' · '}{n.reply_count} kept",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "250b8311b6f6",
+      "text": ": what this patch's admins did to keep order.",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchNoticeboard.svelte",
+          "line": 249,
+          "kind": "markup",
+          "raw": ":\n      what this patch's admins did to keep order.",
           "quote": null
         }
       ]

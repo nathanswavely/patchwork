@@ -1179,6 +1179,7 @@ internal/handler/memberships.go:	json.NewEncoder(w).Encode(map[string]string{"st
 internal/handler/memberships.go:	json.NewEncoder(w).Encode(map[string]string{"status": newStatus, "membership_id": existingID})
 internal/handler/memberships.go:	json.NewEncoder(w).Encode(map[string]string{"status": newStatus, "membership_id": id})
 internal/handler/memberships.go:	json.NewEncoder(w).Encode(payload)
+internal/handler/moderation_log.go:	defer rows.Close()
 internal/handler/moved_to.go:	db.QueryRow("SELECT COALESCE(moved_to,'') FROM nodes WHERE id = ?", nodeID).Scan(&moved)
 internal/handler/moved_to.go:	json.NewEncoder(w).Encode(map[string]string{"error": msg, "moved_to": movedTo})
 internal/handler/moved_to_test.go:	db.Exec("UPDATE nodes SET moved_to = ? WHERE id = ?", "https://new.example/patches/federated-hall", nodeID)

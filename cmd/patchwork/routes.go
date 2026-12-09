@@ -615,6 +615,8 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// proposals and attestations rather than stored, so it needs no auth of
 	// its own beyond what those already carry.
 	t.handleFunc("GET /api/v1/nodes/{slug}/governance/record", middleware.AuthOptional(d.db, handler.GovernanceRecord(d.db)))
+	// The room's, not the Record's: members and admins only, a 404 to anyone else.
+	t.handleFunc("GET /api/v1/nodes/{slug}/moderation-log", middleware.AuthOptional(d.db, handler.ModerationLog(d.db)))
 
 	// Federation surface — honor the federation.enabled config toggle.
 	// Keypair/ap_id backfill above stays unconditional so enabling later

@@ -99,6 +99,7 @@ export function workspaceUpLink(routeName, slug) {
       return { href: `${base}/governance/proposals`, label: 'Proposals' };
     case 'patchNotice':
     case 'patchNoticeNew':
+    case 'patchModerationLog':
       return { href: `${base}/noticeboard`, label: 'Noticeboard' };
     default:
       return null;
