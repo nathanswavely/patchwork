@@ -501,6 +501,12 @@
     gap: 0.75rem;
   }
 
+  /* A row's action keeps its words on one line; the text beside it wraps. */
+  .you-split > :global(button) {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
   .you-contact-list {
     list-style: none;
     margin: 0.6rem 0 0;
