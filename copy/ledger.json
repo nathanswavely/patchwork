@@ -61472,9 +61472,9 @@
       ]
     },
     {
-      "id": "2b97c99c1399",
-      "text": "Pick a few and we'll pull up the patches that match.",
-      "words": 11,
+      "id": "dd68acc77ced",
+      "text": "Choose a few to see matching patches.",
+      "words": 7,
       "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
@@ -61484,7 +61484,7 @@
           "file": "web/src/pages/Discover.svelte",
           "line": 308,
           "kind": "markup",
-          "raw": "Pick a few and we'll pull up the patches that match.",
+          "raw": "Choose a few to see matching patches.",
           "quote": null
         }
       ]
