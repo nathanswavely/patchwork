@@ -253,6 +253,15 @@ _Avoid_: tag submission (a person submits patches and events,
 docs/adr/026), custom tag (no patch owns one), category (that is this
 concept, see **Tag**)
 
+**Missing-tag note**:
+What a person suggesting a listing writes under "A tag you couldn't find":
+free text for the instance admin who reviews the listing, cleared when the
+review ends (docs/adr/2026-12-09-a-suggestion-can-name-a-word-the-list-lacks.md).
+It is not a **suggested tag**: it writes no row in the vocabulary, nobody
+wears it, and nothing is approved or declined. The admin reads it and adds
+the word in the tag picker, or doesn't.
+_Avoid_: suggested tag (that is a patch admin's pending row), tag request
+
 **Quilt**:
 The treemap visualization of all patches on one instance, placed by member
 overlap (with shared tags as a weak attractor for patches that lack it). The quilt is a view, not an entity. By sanctioned metonymy, "the
