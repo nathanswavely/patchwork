@@ -26000,7 +26000,7 @@
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 194,
+          "line": 217,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -26008,7 +26008,7 @@
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 196,
+          "line": 219,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -26344,7 +26344,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 410,
+          "line": 435,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -26352,7 +26352,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 414,
+          "line": 439,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28620,7 +28620,7 @@
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 256,
+          "line": 281,
           "kind": "js-string",
           "raw": "PUT",
           "quote": "'",
@@ -36232,21 +36232,21 @@
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 405,
+          "line": 448,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 454,
+          "line": 497,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 648,
+          "line": 673,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
@@ -36271,21 +36271,21 @@
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 405,
+          "line": 448,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 454,
+          "line": 497,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 648,
+          "line": 673,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
@@ -36310,7 +36310,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 605,
+          "line": 630,
           "kind": "attr:title",
           "raw": "Unclaimed",
           "quote": "\""
@@ -36506,7 +36506,7 @@
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 295,
+          "line": 320,
           "kind": "markup",
           "raw": "Following",
           "quote": null
@@ -36579,7 +36579,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 565,
+          "line": 590,
           "kind": "markup",
           "raw": "Member",
           "quote": null
@@ -36687,7 +36687,7 @@
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 196,
+          "line": 219,
           "kind": "js-string",
           "raw": "follower",
           "quote": "'",
@@ -36703,7 +36703,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 414,
+          "line": 439,
           "kind": "js-string",
           "raw": "follower",
           "quote": "'",
@@ -36948,7 +36948,7 @@
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 297,
+          "line": 322,
           "kind": "markup",
           "raw": "Follow",
           "quote": null
@@ -37847,7 +37847,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 859,
+          "line": 908,
           "kind": "markup",
           "raw": "Find more patches",
           "quote": null
@@ -38004,7 +38004,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 820,
+          "line": 869,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -38884,14 +38884,14 @@
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 200,
+          "line": 225,
           "kind": "js-string",
           "raw": "Something went wrong",
           "quote": "'"
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 269,
+          "line": 294,
           "kind": "js-string",
           "raw": "Something went wrong",
           "quote": "'"
@@ -38905,14 +38905,14 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 422,
+          "line": 447,
           "kind": "js-string",
           "raw": "Something went wrong",
           "quote": "'"
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 518,
+          "line": 543,
           "kind": "js-string",
           "raw": "Something went wrong",
           "quote": "'"
@@ -39004,7 +39004,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 746,
+          "line": 771,
           "kind": "markup",
           "raw": "Patches",
           "quote": null
@@ -62057,7 +62057,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 265,
+          "line": 290,
           "kind": "js-string",
           "raw": "You'll get a note once a month.",
           "quote": "\""
@@ -62075,7 +62075,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 265,
+          "line": 290,
           "kind": "js-string",
           "raw": "No bulletin then.",
           "quote": "'"
@@ -62093,7 +62093,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 306,
+          "line": 331,
           "kind": "markup",
           "raw": "What are you drawn to?",
           "quote": null
@@ -62111,7 +62111,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 308,
+          "line": 333,
           "kind": "markup",
           "raw": "Pick a few and we'll pull up the patches that match. These are the\n        tags this quilt actually wears, most-worn first.",
           "quote": null
@@ -62129,7 +62129,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 337,
+          "line": 362,
           "kind": "markup",
           "raw": "{selectedInterests.size} selected",
           "quote": null
@@ -62147,7 +62147,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 365,
+          "line": 390,
           "kind": "markup",
           "raw": "Looking…",
           "quote": null
@@ -62165,7 +62165,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 369,
+          "line": 394,
           "kind": "markup",
           "raw": "Nothing here yet",
           "quote": null
@@ -62183,7 +62183,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 371,
+          "line": 396,
           "kind": "markup",
           "raw": "No patches on this quilt so far. Add one, and the next person who\n          comes looking will have something to find.",
           "quote": null
@@ -62201,9 +62201,52 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 382,
+          "line": 407,
           "kind": "markup",
           "raw": "{matching.length}\n          {matching.length === 1 ? 'patch' : 'patches'}{selectedInterests.size > 0 ? ' match what you picked' : ''}{'. '}The ones with something coming up are first.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "be30175d02ac",
+      "text": "Not following yet",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Discover.svelte",
+          "line": 422,
+          "kind": "markup",
+          "raw": "Not following yet",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/SocialHome.svelte",
+          "line": 800,
+          "kind": "markup",
+          "raw": "Not following yet",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f202114b0ef1",
+      "text": "You already follow every patch here.",
+      "words": 6,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Discover.svelte",
+          "line": 424,
+          "kind": "markup",
+          "raw": "You already follow every patch here.",
           "quote": null
         }
       ]
@@ -62219,14 +62262,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 402,
+          "line": 445,
           "kind": "markup",
           "raw": "Moved",
           "quote": null
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 451,
+          "line": 494,
           "kind": "markup",
           "raw": "Moved",
           "quote": null
@@ -62244,7 +62287,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 477,
+          "line": 520,
           "kind": "markup",
           "raw": "Following {followedHere} {followedHere === 1 ? 'patch' : 'patches'}",
           "quote": null
@@ -62262,7 +62305,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 483,
+          "line": 526,
           "kind": "markup",
           "raw": "Follow a few and they become your quilt.",
           "quote": null
@@ -62280,7 +62323,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 485,
+          "line": 528,
           "kind": "markup",
           "raw": "Following needs an account. Reading never does.",
           "quote": null
@@ -62298,7 +62341,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 491,
+          "line": 534,
           "kind": "markup",
           "raw": "Once a month, we can tell you which patches joined. The whole\n                list, in the order they arrived, with nothing picked out for you.",
           "quote": null
@@ -79761,7 +79804,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 141,
+          "line": 144,
           "kind": "js-string",
           "raw": "Show the patch list",
           "quote": "'"
@@ -79779,7 +79822,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 141,
+          "line": 144,
           "kind": "js-string",
           "raw": "Hide the patch list",
           "quote": "'"
@@ -79797,7 +79840,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 558,
+          "line": 583,
           "kind": "attr:title",
           "raw": "You manage this patch",
           "quote": "\""
@@ -79815,7 +79858,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 560,
+          "line": 585,
           "kind": "markup",
           "raw": "Manage",
           "quote": null
@@ -79833,7 +79876,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 563,
+          "line": 588,
           "kind": "attr:title",
           "raw": "You're a member of this patch",
           "quote": "\""
@@ -79851,7 +79894,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 568,
+          "line": 593,
           "kind": "attr:title",
           "raw": "Your membership request is waiting on this patch's admins",
           "quote": "\""
@@ -79869,7 +79912,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 570,
+          "line": 595,
           "kind": "markup",
           "raw": "Requested",
           "quote": null
@@ -79894,7 +79937,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 629,
+          "line": 654,
           "kind": "markup",
           "raw": "{patch.upcoming_event_count} upcoming",
           "quote": null
@@ -79912,7 +79955,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 629,
+          "line": 654,
           "kind": "markup",
           "raw": "{patch.event_count || 0} event{patch.event_count === 1 ? '' : 's'}",
           "quote": null
@@ -79930,7 +79973,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 748,
+          "line": 773,
           "kind": "markup",
           "raw": "{resultCount} of {ordered.length} in view",
           "quote": null
@@ -79948,7 +79991,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 748,
+          "line": 773,
           "kind": "markup",
           "raw": "{resultCount} results",
           "quote": null
@@ -79966,7 +80009,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 762,
+          "line": 787,
           "kind": "markup",
           "raw": "In view",
           "quote": null
@@ -79984,7 +80027,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 767,
+          "line": 805,
           "kind": "attr:aria-label",
           "raw": "Order patches",
           "quote": "\""
@@ -80002,7 +80045,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 771,
+          "line": 809,
           "kind": "markup",
           "raw": "Quilt order",
           "quote": null
@@ -80020,9 +80063,45 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 772,
+          "line": 810,
           "kind": "markup",
           "raw": "Recently added",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d090946dd531",
+      "text": "You already follow every patch{getSelectedTags().length > 0 || getSearchQuery().trim() ? ' that matches your filter' : ' here'}.",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/SocialHome.svelte",
+          "line": 848,
+          "kind": "markup",
+          "raw": "You already follow every patch{getSelectedTags().length > 0 || getSearchQuery().trim() ? ' that matches your filter' : ' here'}.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "fc9a065d2b5b",
+      "text": "Show them all",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/SocialHome.svelte",
+          "line": 851,
+          "kind": "markup",
+          "raw": "Show them all",
           "quote": null
         }
       ]
@@ -80038,7 +80117,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 808,
+          "line": 857,
           "kind": "markup",
           "raw": "No patches in view. {ordered.length} elsewhere on the quilt.",
           "quote": null
@@ -80056,7 +80135,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 817,
+          "line": 866,
           "kind": "markup",
           "raw": "No patches match your filter{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
@@ -80074,7 +80153,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 832,
+          "line": 881,
           "kind": "markup",
           "raw": "Patches you follow and join are listed here.",
           "quote": null
@@ -80092,7 +80171,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 838,
+          "line": 887,
           "kind": "markup",
           "raw": "No patches here yet.",
           "quote": null
@@ -80110,7 +80189,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 860,
+          "line": 909,
           "kind": "markup",
           "raw": "Your quilt fills in as you follow and join.",
           "quote": null

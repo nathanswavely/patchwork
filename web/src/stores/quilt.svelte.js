@@ -177,6 +177,19 @@ export function getInViewOnly() { return inViewOnly; }
 export function setInViewOnly(on) { inViewOnly = !!on; }
 export function toggleInViewOnly() { inViewOnly = !inViewOnly; }
 
+// "Not following yet" (issue #579) hides the patches a signed-in reader
+// already follows, belongs to or runs, so the patch list and Discover show
+// what they are missing. A lens like the one above and kept the same way:
+// off until asked for, session-ephemeral, never in the URL, and no part of
+// the filter, so Clear leaves it alone. It is shared by the two surfaces
+// that offer it, and each of them ignores it for a signed-out reader and
+// wherever it could only empty the page (lib/notFollowing.js).
+let notFollowingOnly = $state(false);
+
+export function getNotFollowingOnly() { return notFollowingOnly; }
+export function setNotFollowingOnly(on) { notFollowingOnly = !!on; }
+export function toggleNotFollowingOnly() { notFollowingOnly = !notFollowingOnly; }
+
 // --- Chip collapse preference (docs/adr/033) ---
 // One shared preference across every chips home (canvas overlay, top of the
 // events page): a person is a chips-open or chips-collapsed person, and the
