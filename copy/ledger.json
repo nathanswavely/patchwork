@@ -41860,10 +41860,10 @@
       ]
     },
     {
-      "id": "8b1b168248d1",
-      "text": "Adds events on unclaimed patches without review.",
-      "words": 7,
-      "tier": "helper",
+      "id": "b333063a3045",
+      "text": "Adds events on unclaimed patches without review. Trusted on every unclaimed patch, the patches they suggest are also listed without review.",
+      "words": 21,
+      "tier": "prose",
       "status": "ai-fine",
       "replacement": null,
       "note": null,
@@ -41872,7 +41872,7 @@
           "file": "web/src/components/UserAdminCard.svelte",
           "line": 360,
           "kind": "markup",
-          "raw": "Adds events on unclaimed patches without review.",
+          "raw": "Adds events on unclaimed patches without review. Trusted on every unclaimed patch, the patches they suggest are also listed without review.",
           "quote": null
         }
       ]
@@ -88953,6 +88953,24 @@
           "line": 139,
           "kind": "markup",
           "raw": "A calendar Patchwork can read: an ICS address, a Squarespace events page, or a page with event markup. Checked when you submit.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8b1b168248d1",
+      "text": "Adds events on unclaimed patches without review.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 360,
+          "kind": "markup",
+          "raw": "Adds events on unclaimed patches without review.",
           "quote": null
         }
       ]
