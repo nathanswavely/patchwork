@@ -25,19 +25,23 @@ import (
 // yet and the only thing read out of these items is how many of them are
 // still to come. Once the source attaches, `Sync` resolves the real zone and
 // this count stops being read.
-func Probe(ctx context.Context, feedURL string) (int, error) {
+//
+// The address it answers is the one to keep, which is not always the one
+// given: a pasted news feed is followed to its site, and when that site
+// has a calendar the site is what a source should read
+// (docs/adr/2026-12-08-a-news-feed-points-at-its-calendar.md).
+func Probe(ctx context.Context, feedURL string) (count int, resolvedURL string, err error) {
 	src := &Source{Type: "ics", URL: feedURL, Zone: time.UTC}
 	items, _, err := loadItemsFor(ctx, src)
 	if err != nil {
-		return 0, err
+		return 0, "", err
 	}
 	// Item.StartsAt is RFC3339 in UTC, so a string compare orders it.
 	now := time.Now().UTC().Format(time.RFC3339)
-	count := 0
 	for _, it := range items {
 		if it.StartsAt >= now {
 			count++
 		}
 	}
-	return count, nil
+	return count, src.URL, nil
 }

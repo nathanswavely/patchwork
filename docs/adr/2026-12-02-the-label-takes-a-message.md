@@ -50,7 +50,10 @@ not hold the queue. The form does not claim otherwise.
 the quilt, and it does not become a mailbox between people. The admin
 answers at the address given, or acts and marks it handled. A signed-in
 sender who gave no address is answered through the notification a resolved
-report already sends its reporter.
+report already sends its reporter. *Amended 2026-12-08
+(docs/adr/2026-12-08-a-message-gets-one-answer.md): marking a signed-in
+sender's message handled may carry one reply, which reaches them in place
+of that notification and can reach their mailbox. Still no thread.*
 
 **6. It defends itself with what the binary already has.** The unauthed
 rate limit, a length cap and a field a person never sees. No third-party
