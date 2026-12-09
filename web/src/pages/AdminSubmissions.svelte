@@ -147,6 +147,13 @@
               <TagPicker bind:selected={tagInputs[sub.id]} />
             {/if}
             <span class="lt-hint">The submitter's picks.</span>
+            {#if sub.missing_tags}
+              <p class="sub-missing-tags">
+                <span class="lt-label">Couldn't find</span>
+                <span>{sub.missing_tags}</span>
+              </p>
+              <span class="lt-hint">In the submitter's words. Add a tag above if the quilt should have it.</span>
+            {/if}
           </div>
           <div class="sub-nonprofit">
             <label class="lt-check">
@@ -279,6 +286,15 @@
   .sub-feed {
     font-size: 0.82rem;
     margin-bottom: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: baseline;
+  }
+
+  .sub-missing-tags {
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;

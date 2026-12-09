@@ -23,6 +23,11 @@
   // Tags are optional on a community suggestion — an admin can add them at
   // review time if the submitter skips this (docs/adr/021).
   let tags = $state([]);
+  // A word the list lacks, in the suggester's own words, for the admin who
+  // reviews the listing (docs/adr/2026-12-09-a-suggestion-can-name-a-word-
+  // the-list-lacks.md). A note, never a tag: the picker above still takes
+  // only words the quilt has.
+  let missingTags = $state('');
   // Whether the place is a nonprofit, as far as the suggester knows (#448).
   // The reviewer sees it and can correct it; the owner can change it later.
   let nonprofit = $state(false);
@@ -84,6 +89,7 @@
         address: address.trim() || undefined,
         feed_url: feedUrl.trim() || undefined,
         tags: tags.length > 0 ? tags : undefined,
+        missing_tags: !trustedQuiltWide && missingTags.trim() ? missingTags.trim() : undefined,
         nonprofit: nonprofit || undefined,
         ai_use: aiField(getAiDisclosure(), aiUse),
       };
@@ -162,6 +168,14 @@
       <label class="lt-label"><span>Tags <span class="lt-optional">(optional)</span></span></label>
       <TagPicker bind:selected={tags} disabled={submitting} />
     </div>
+
+    {#if !trustedQuiltWide}
+      <div class="field">
+        <label class="lt-label" for="missing-tags"><span>A tag you couldn't find <span class="lt-optional">(optional)</span></span></label>
+        <input class="lt-field" id="missing-tags" type="text" maxlength="200" bind:value={missingTags} placeholder="e.g. risograph" disabled={submitting} />
+        <span class="lt-hint field-hint">The admin who reviews this will see it and decide whether to add it.</span>
+      </div>
+    {/if}
 
     <label class="lt-check">
       <input type="checkbox" bind:checked={nonprofit} disabled={submitting} />
