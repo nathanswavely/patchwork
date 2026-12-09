@@ -61,7 +61,10 @@ The decisions:
 - **RSS as an inbound event source.** RSS items carry no structured start
   time; guessing dates out of prose produces wrong events, which are
   worse than none. Everything that publishes an events RSS feed also
-  publishes ICS. RSS earns its keep outbound.
+  publishes ICS. RSS earns its keep outbound. *Amended 2026-12-08
+  (docs/adr/2026-12-08-a-news-feed-points-at-its-calendar.md): still
+  never parsed, but a pasted news feed is followed to the site it names,
+  and that site's calendar is attached when it has one.*
 - **Generic crawling/scraping.** Brittle, maintenance-heavy, and
   dependency-hungry against the single-binary/Pi principle. The narrow
   future version — parsing schema.org Event JSON-LD out of a venue page —

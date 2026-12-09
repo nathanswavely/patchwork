@@ -3,6 +3,7 @@ package eventsource
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"log"
 	"runtime/debug"
@@ -136,16 +137,19 @@ func loadItems(ctx context.Context, db *database.DB, src *Source) ([]Item, *fetc
 		return items, &fetchResult{}, nil
 	}
 
-	declared := src.Type
+	declaredType, declaredURL := src.Type, src.URL
 	items, result, err := loadItemsFor(ctx, src)
 	if err != nil {
 		return nil, nil, err
 	}
-	if src.Type != declared {
+	if src.Type != declaredType || src.URL != declaredURL {
 		if _, err := db.Exec(
-			`UPDATE event_sources SET type = ?, updated_at = ? WHERE id = ?`,
-			src.Type, nowStamp(), src.ID,
+			`UPDATE event_sources SET type = ?, url = ?, updated_at = ? WHERE id = ?`,
+			src.Type, src.URL, nowStamp(), src.ID,
 		); err != nil {
+			if src.URL != declaredURL && isUniqueViolation(err) {
+				return nil, nil, fmt.Errorf("this news feed points at %s, which is already attached to this patch", src.URL)
+			}
 			return nil, nil, fmt.Errorf("persist detected type: %w", err)
 		}
 	}
@@ -245,6 +249,50 @@ func loadItemsFor(ctx context.Context, src *Source) ([]Item, *fetchResult, error
 		return items, result, nil
 	}
 
+	// A news feed is never read as one (docs/adr/031). It is followed,
+	// once, to the site it names, and if that site has a calendar the
+	// site becomes this source's address — so the address on file is the
+	// one actually fetched, and later syncs read it by its detected type
+	// (docs/adr/2026-12-08-a-news-feed-points-at-its-calendar.md).
+	if site, isFeed := newsFeedSite(src.URL, result.Body); isFeed {
+		if site == "" {
+			return nil, nil, &NewsFeedError{}
+		}
+		siteResult, err := fetchFeed(ctx, site, "", "")
+		if err != nil || siteResult.NotModified {
+			return nil, nil, &NewsFeedError{Site: site}
+		}
+		onSite := *src
+		onSite.URL = site
+		if siteItems, err := ParseICS(siteResult.Body, now, src.Zone); err == nil {
+			onSite.Type = "ics"
+			*src = onSite
+			return siteItems, siteResult, nil
+		}
+		if _, alsoFeed := newsFeedSite(site, siteResult.Body); alsoFeed {
+			return nil, nil, &NewsFeedError{Site: site}
+		}
+		siteItems, pageResult, err := detectPage(ctx, &onSite, siteResult, now)
+		if err != nil {
+			return nil, nil, &NewsFeedError{Site: site}
+		}
+		*src = onSite
+		return siteItems, pageResult, nil
+	}
+
+	items, pageResult, err := detectPage(ctx, src, result, now)
+	if err != nil {
+		// The admin pasted something that claimed to be a calendar, and
+		// the ICS failure is the story they need.
+		return nil, nil, icsErr
+	}
+	return items, pageResult, nil
+}
+
+// detectPage reads a fetched document that is not ICS as one of the page
+// kinds Patchwork knows, writing the kind it found to src.Type. Any
+// failure is errNotACalendarPage; the caller decides what to report.
+func detectPage(ctx context.Context, src *Source, result *fetchResult, now time.Time) ([]Item, *fetchResult, error) {
 	// Not ICS, but The Events Calendar's: its list export is the whole
 	// calendar, which beats any markup on one page of it, so it goes
 	// before the JSON-LD probe.
@@ -266,25 +314,26 @@ func loadItemsFor(ctx context.Context, src *Source) ([]Item, *fetchResult, error
 		return ldItems, result, nil
 	}
 
-	// Still unknown — probe the Squarespace JSON view once. Any failure
-	// from here reports the ORIGINAL ICS error: the admin pasted
-	// something that claimed to be a calendar, and that's the story
-	// they need.
+	// Still unknown — probe the Squarespace JSON view once.
 	jsonURL, err := squarespaceJSONURL(src.URL)
 	if err != nil {
-		return nil, nil, icsErr
+		return nil, nil, errNotACalendarPage
 	}
 	ssResult, err := fetchFeed(ctx, jsonURL, "", "")
 	if err != nil || ssResult.NotModified {
-		return nil, nil, icsErr
+		return nil, nil, errNotACalendarPage
 	}
 	ssItems, err := ParseSquarespace(ssResult.Body, now, src.URL)
 	if err != nil {
-		return nil, nil, icsErr
+		return nil, nil, errNotACalendarPage
 	}
 	src.Type = "squarespace"
 	return ssItems, ssResult, nil
 }
+
+// errNotACalendarPage never reaches anybody: each caller of detectPage
+// replaces it with the error that describes what was pasted.
+var errNotACalendarPage = errors.New("no calendar on this page")
 
 // recoverSync is deferred first in Sync and SyncAggregator, so a panic
 // anywhere under one source's sync becomes the error that sync returns:

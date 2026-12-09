@@ -6584,14 +6584,14 @@
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 90,
+          "line": 94,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 315,
+          "line": 323,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6857,28 +6857,28 @@
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 112,
+          "line": 113,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 349,
+          "line": 358,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 440,
+          "line": 449,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 650,
+          "line": 659,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -11398,7 +11398,7 @@
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 762,
+          "line": 771,
           "kind": "go-error-body",
           "raw": "action must be 'approve' or 'reject'",
           "quote": null
@@ -11656,7 +11656,7 @@
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 107,
+          "line": 111,
           "kind": "go-error-body",
           "raw": "body is required",
           "quote": null
@@ -13429,7 +13429,7 @@
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 80,
+          "line": 81,
           "kind": "go-error-body",
           "raw": "community submissions are disabled on this instance",
           "quote": null
@@ -14358,14 +14358,14 @@
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 76,
+          "line": 80,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 324,
+          "line": 332,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
@@ -14652,14 +14652,14 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 102,
+          "line": 106,
           "kind": "go-error-body",
           "raw": "topic must be person_or_post, account, broken, or other",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 248,
+          "line": 253,
           "kind": "go-error-body",
           "raw": "topic must be person_or_post, account, broken, or other",
           "quote": null
@@ -14677,7 +14677,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 111,
+          "line": 115,
           "kind": "go-error-body",
           "raw": "body must be 4000 characters or fewer",
           "quote": null
@@ -14695,7 +14695,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 123,
+          "line": 127,
           "kind": "go-error-body",
           "raw": "reply_to must be an email address",
           "quote": null
@@ -14713,7 +14713,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 143,
+          "line": 147,
           "kind": "go-error-body",
           "raw": "failed to send message",
           "quote": null
@@ -14731,7 +14731,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 243,
+          "line": 248,
           "kind": "go-error-body",
           "raw": "status must be pending, handled, dismissed, or all",
           "quote": null
@@ -14749,14 +14749,14 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 269,
+          "line": 274,
           "kind": "go-error-body",
           "raw": "failed to list messages",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 284,
+          "line": 289,
           "kind": "go-error-body",
           "raw": "failed to list messages",
           "quote": null
@@ -14774,14 +14774,14 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 328,
+          "line": 336,
           "kind": "go-error-body",
           "raw": "failed to read message",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 371,
+          "line": 421,
           "kind": "go-error-body",
           "raw": "failed to read message",
           "quote": null
@@ -14799,7 +14799,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 339,
+          "line": 347,
           "kind": "go-error-body",
           "raw": "action must be handled or dismiss",
           "quote": null
@@ -14817,16 +14817,52 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 343,
+          "line": 351,
           "kind": "go-error-body",
           "raw": "this message has already been answered",
           "quote": null
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 356,
+          "line": 391,
           "kind": "go-error-body",
           "raw": "this message has already been answered",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "5898f1df4753",
+      "text": "a dismissed message can't carry a reply",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "AI-written, plain wording asked for and approved by Nathan on 2026-12-08 (PR for the RSS follow and Label replies).",
+      "occurrences": [
+        {
+          "file": "internal/handler/label_messages.go",
+          "line": 361,
+          "kind": "go-error-body",
+          "raw": "a dismissed message can't carry a reply",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "9999f03ab973",
+      "text": "reply must be 4000 characters or fewer",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Mechanical: an API error, a toast, or a count — not voice-bearing. Decided by the drafting session under the README’s \"Failed to load comments\" rule; the voice-bearing copy from the same change was left for a person.",
+      "occurrences": [
+        {
+          "file": "internal/handler/label_messages.go",
+          "line": 365,
+          "kind": "go-error-body",
+          "raw": "reply must be 4000 characters or fewer",
           "quote": null
         }
       ]
@@ -14842,9 +14878,34 @@
       "occurrences": [
         {
           "file": "internal/handler/label_messages.go",
-          "line": 351,
+          "line": 372,
           "kind": "go-error-body",
           "raw": "failed to update message",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/label_messages.go",
+          "line": 386,
+          "kind": "go-error-body",
+          "raw": "failed to update message",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "ba34bc7fa8e2",
+      "text": "this sender has no account to reply to",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "AI-written, plain wording asked for and approved by Nathan on 2026-12-08 (PR for the RSS follow and Label replies).",
+      "occurrences": [
+        {
+          "file": "internal/handler/label_messages.go",
+          "line": 377,
+          "kind": "go-error-body",
+          "raw": "this sender has no account to reply to",
           "quote": null
         }
       ]
@@ -17578,14 +17639,14 @@
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 116,
+          "line": 117,
           "kind": "go-error-body",
           "raw": "name is required",
           "quote": null
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 353,
+          "line": 362,
           "kind": "go-error-body",
           "raw": "name is required",
           "quote": null
@@ -17865,7 +17926,7 @@
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 687,
+          "line": 696,
           "kind": "go-error-body",
           "raw": "failed to update node",
           "quote": null
@@ -19000,7 +19061,7 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 384,
+          "line": 385,
           "kind": "go-error-body",
           "raw": "you have downloaded your data several times just now — try again in a few minutes",
           "quote": null
@@ -19018,14 +19079,14 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 398,
+          "line": 399,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
         },
         {
           "file": "internal/handler/personal_export.go",
-          "line": 410,
+          "line": 411,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
@@ -22107,9 +22168,27 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 165,
+          "line": 166,
           "kind": "go-error-body",
           "raw": "feed url must be http(s)",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "14140637e021",
+      "text": "that's a news feed, not a calendar. Try the site's events page or ICS link",
+      "words": 15,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "AI-written, plain wording asked for and approved by Nathan on 2026-12-08 (PR for the RSS follow and Label replies).",
+      "occurrences": [
+        {
+          "file": "internal/handler/unclaimed.go",
+          "line": 178,
+          "kind": "go-error-body",
+          "raw": "that's a news feed, not a calendar. Try the site's events page or ICS link",
           "quote": null
         }
       ]
@@ -22125,7 +22204,7 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 172,
+          "line": 181,
           "kind": "go-error-body",
           "raw": "could not read a calendar at that address",
           "quote": null
@@ -22143,7 +22222,7 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 241,
+          "line": 250,
           "kind": "go-error-body",
           "raw": "failed to create submission",
           "quote": null
@@ -22161,7 +22240,7 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 398,
+          "line": 407,
           "kind": "go-error-body",
           "raw": "failed to create unclaimed patch",
           "quote": null
@@ -22179,7 +22258,7 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 533,
+          "line": 542,
           "kind": "go-error-body",
           "raw": "failed to query submissions",
           "quote": null
@@ -22197,7 +22276,7 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 662,
+          "line": 671,
           "kind": "go-error-body",
           "raw": "submission not found",
           "quote": null
@@ -23049,7 +23128,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 333,
+          "line": 338,
           "kind": "go-string",
           "raw": "New proposal in your patch",
           "quote": "\""
@@ -23067,7 +23146,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 334,
+          "line": 339,
           "kind": "go-string",
           "raw": "Voting has started",
           "quote": "\""
@@ -23085,7 +23164,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 335,
+          "line": 340,
           "kind": "go-string",
           "raw": "Vote received on your proposal",
           "quote": "\""
@@ -23103,7 +23182,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 336,
+          "line": 341,
           "kind": "go-string",
           "raw": "Proposal approved",
           "quote": "\""
@@ -23121,7 +23200,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 337,
+          "line": 342,
           "kind": "go-string",
           "raw": "Proposal rejected",
           "quote": "\""
@@ -23139,7 +23218,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 338,
+          "line": 343,
           "kind": "go-string",
           "raw": "Amendment applied",
           "quote": "\""
@@ -23157,7 +23236,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 339,
+          "line": 344,
           "kind": "go-string",
           "raw": "Comment on a proposal you're in",
           "quote": "\""
@@ -23175,7 +23254,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 347,
+          "line": 352,
           "kind": "go-string",
           "raw": "Voting ends in 24 hours and you have not voted",
           "quote": "\""
@@ -23193,7 +23272,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 354,
+          "line": 359,
           "kind": "go-string",
           "raw": "An open vote you can take part in",
           "quote": "\""
@@ -23211,7 +23290,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 355,
+          "line": 360,
           "kind": "go-string",
           "raw": "A vote you have not cast is short of quorum",
           "quote": "\""
@@ -23229,7 +23308,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 357,
+          "line": 362,
           "kind": "go-string",
           "raw": "Document updated",
           "quote": "\""
@@ -23247,7 +23326,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 362,
+          "line": 367,
           "kind": "go-string",
           "raw": "Rules changed",
           "quote": "\""
@@ -23265,7 +23344,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 363,
+          "line": 368,
           "kind": "go-string",
           "raw": "Rules changed while votes are open",
           "quote": "\""
@@ -23283,7 +23362,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 364,
+          "line": 369,
           "kind": "go-string",
           "raw": "The lining was updated",
           "quote": "\""
@@ -23301,7 +23380,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 369,
+          "line": 374,
           "kind": "go-string",
           "raw": "Followers can no longer read members-only charters",
           "quote": "\""
@@ -23319,7 +23398,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 370,
+          "line": 375,
           "kind": "go-string",
           "raw": "A reminder about your admin role",
           "quote": "\""
@@ -23337,7 +23416,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 371,
+          "line": 376,
           "kind": "go-string",
           "raw": "A ratified nomination had no seat",
           "quote": "\""
@@ -23355,7 +23434,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 372,
+          "line": 377,
           "kind": "go-string",
           "raw": "This patch has no admins",
           "quote": "\""
@@ -23373,7 +23452,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 373,
+          "line": 378,
           "kind": "go-string",
           "raw": "A patch has no admins left",
           "quote": "\""
@@ -23391,7 +23470,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 375,
+          "line": 380,
           "kind": "go-string",
           "raw": "New member joined",
           "quote": "\""
@@ -23409,7 +23488,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 376,
+          "line": 381,
           "kind": "go-string",
           "raw": "Membership request pending",
           "quote": "\""
@@ -23427,7 +23506,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 377,
+          "line": 382,
           "kind": "go-string",
           "raw": "Your membership was approved",
           "quote": "\""
@@ -23445,7 +23524,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 378,
+          "line": 383,
           "kind": "go-string",
           "raw": "Your role was changed",
           "quote": "\""
@@ -23463,7 +23542,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 379,
+          "line": 384,
           "kind": "go-string",
           "raw": "You were banned",
           "quote": "\""
@@ -23481,7 +23560,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 380,
+          "line": 385,
           "kind": "go-string",
           "raw": "You were removed",
           "quote": "\""
@@ -23499,7 +23578,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 381,
+          "line": 386,
           "kind": "go-string",
           "raw": "You have been reinstated",
           "quote": "\""
@@ -23517,7 +23596,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 382,
+          "line": 387,
           "kind": "go-string",
           "raw": "You're invited to join a patch",
           "quote": "\""
@@ -23535,7 +23614,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 383,
+          "line": 388,
           "kind": "go-string",
           "raw": "You're asked to step in as an interim admin",
           "quote": "\""
@@ -23553,7 +23632,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 385,
+          "line": 390,
           "kind": "go-string",
           "raw": "Event suggested to your patch",
           "quote": "\""
@@ -23571,7 +23650,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 386,
+          "line": 391,
           "kind": "go-string",
           "raw": "Your event was approved",
           "quote": "\""
@@ -23589,7 +23668,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 387,
+          "line": 392,
           "kind": "go-string",
           "raw": "Your event was declined",
           "quote": "\""
@@ -23607,7 +23686,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 392,
+          "line": 397,
           "kind": "go-string",
           "raw": "A tag you suggested was approved",
           "quote": "\""
@@ -23625,7 +23704,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 393,
+          "line": 398,
           "kind": "go-string",
           "raw": "A tag you suggested was declined",
           "quote": "\""
@@ -23643,7 +23722,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 395,
+          "line": 400,
           "kind": "go-string",
           "raw": "Event link request for your patch",
           "quote": "\""
@@ -23661,7 +23740,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 396,
+          "line": 401,
           "kind": "go-string",
           "raw": "Event link confirmed",
           "quote": "\""
@@ -23679,7 +23758,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 400,
+          "line": 405,
           "kind": "go-string",
           "raw": "A listing matched one of your programs",
           "quote": "\""
@@ -23697,7 +23776,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 405,
+          "line": 410,
           "kind": "go-string",
           "raw": "A notice for your patch",
           "quote": "\""
@@ -23715,7 +23794,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 406,
+          "line": 411,
           "kind": "go-string",
           "raw": "Reply on a notice you're in",
           "quote": "\""
@@ -23733,7 +23812,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 407,
+          "line": 412,
           "kind": "go-string",
           "raw": "A notice or reply was reported",
           "quote": "\""
@@ -23751,7 +23830,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 411,
+          "line": 416,
           "kind": "go-string",
           "raw": "A comment under a proposal was reported",
           "quote": "\""
@@ -23769,7 +23848,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 413,
+          "line": 418,
           "kind": "go-string",
           "raw": "Something was reported",
           "quote": "\""
@@ -23787,7 +23866,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 414,
+          "line": 419,
           "kind": "go-string",
           "raw": "A reported comment has waited a day",
           "quote": "\""
@@ -23805,9 +23884,27 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 415,
+          "line": 420,
           "kind": "go-string",
           "raw": "Someone wrote to the people who run this quilt",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "6c3f70343718",
+      "text": "A reply to your message",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "AI-written, plain wording asked for and approved by Nathan on 2026-12-08 (PR for the RSS follow and Label replies).",
+      "occurrences": [
+        {
+          "file": "internal/notifications/types.go",
+          "line": 424,
+          "kind": "go-string",
+          "raw": "A reply to your message",
           "quote": "\""
         }
       ]
@@ -23823,7 +23920,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 417,
+          "line": 426,
           "kind": "go-string",
           "raw": "New patch claim request",
           "quote": "\""
@@ -23841,7 +23938,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 418,
+          "line": 427,
           "kind": "go-string",
           "raw": "New patch submission",
           "quote": "\""
@@ -23859,7 +23956,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 419,
+          "line": 428,
           "kind": "go-string",
           "raw": "A tag was suggested",
           "quote": "\""
@@ -23877,7 +23974,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 425,
+          "line": 434,
           "kind": "go-string",
           "raw": "Your patch suggestion was approved",
           "quote": "\""
@@ -23895,7 +23992,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 426,
+          "line": 435,
           "kind": "go-string",
           "raw": "Your patch suggestion was declined",
           "quote": "\""
@@ -23913,7 +24010,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 431,
+          "line": 440,
           "kind": "go-string",
           "raw": "A patch you added was claimed",
           "quote": "\""
@@ -23931,7 +24028,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 432,
+          "line": 441,
           "kind": "go-string",
           "raw": "New event submission",
           "quote": "\""
@@ -23949,7 +24046,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 433,
+          "line": 442,
           "kind": "go-string",
           "raw": "Event link request (unclaimed patch)",
           "quote": "\""
@@ -23967,7 +24064,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 434,
+          "line": 443,
           "kind": "go-string",
           "raw": "Someone asked to be a trusted contributor",
           "quote": "\""
@@ -23985,7 +24082,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 442,
+          "line": 451,
           "kind": "go-string",
           "raw": "Your trust request was approved",
           "quote": "\""
@@ -24003,7 +24100,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 443,
+          "line": 452,
           "kind": "go-string",
           "raw": "Your trust request was declined",
           "quote": "\""
@@ -24021,7 +24118,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 444,
+          "line": 453,
           "kind": "go-string",
           "raw": "Your trust request no longer applies",
           "quote": "\""
@@ -24039,7 +24136,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 447,
+          "line": 456,
           "kind": "go-string",
           "raw": "A patch let you post events without review",
           "quote": "\""
@@ -24057,7 +24154,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 449,
+          "line": 458,
           "kind": "go-string",
           "raw": "Your claim was approved",
           "quote": "\""
@@ -24075,7 +24172,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 454,
+          "line": 463,
           "kind": "go-string",
           "raw": "New patches this month",
           "quote": "\""
@@ -24093,7 +24190,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 455,
+          "line": 464,
           "kind": "go-string",
           "raw": "Your claim's setup window is closing",
           "quote": "\""
@@ -26261,7 +26358,7 @@
         },
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 62,
+          "line": 71,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30154,6 +30251,13 @@
           "quote": null
         },
         {
+          "file": "web/src/components/LabelMessagesQueue.svelte",
+          "line": 142,
+          "kind": "markup",
+          "raw": "(optional)",
+          "quote": null
+        },
+        {
           "file": "web/src/components/ReportButton.svelte",
           "line": 105,
           "kind": "markup",
@@ -33868,7 +33972,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 17,
+          "line": 21,
           "kind": "js-string",
           "raw": "pending",
           "quote": "'",
@@ -33894,7 +33998,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 17,
+          "line": 21,
           "kind": "js-string",
           "raw": "Waiting",
           "quote": "'",
@@ -33913,7 +34017,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 18,
+          "line": 22,
           "kind": "js-string",
           "raw": "Handled",
           "quote": "'",
@@ -33921,7 +34025,7 @@
         },
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 136,
+          "line": 166,
           "kind": "markup",
           "raw": "Handled",
           "quote": null
@@ -33939,7 +34043,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 18,
+          "line": 22,
           "kind": "js-string",
           "raw": "handled",
           "quote": "'",
@@ -33958,7 +34062,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 19,
+          "line": 23,
           "kind": "js-string",
           "raw": "Dismissed",
           "quote": "'",
@@ -33966,7 +34070,7 @@
         },
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 138,
+          "line": 168,
           "kind": "markup",
           "raw": "Dismissed",
           "quote": null
@@ -33992,7 +34096,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 19,
+          "line": 23,
           "kind": "js-string",
           "raw": "dismissed",
           "quote": "'",
@@ -34011,7 +34115,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 20,
+          "line": 24,
           "kind": "js-string",
           "raw": "all",
           "quote": "'",
@@ -34030,7 +34134,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 20,
+          "line": 24,
           "kind": "js-string",
           "raw": "All",
           "quote": "'",
@@ -34046,6 +34150,31 @@
       ]
     },
     {
+      "id": "715f6d93bfaf",
+      "text": "Reply sent",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Mechanical: an API error, a toast, or a count — not voice-bearing. Decided by the drafting session under the README’s \"Failed to load comments\" rule; the voice-bearing copy from the same change was left for a person.",
+      "occurrences": [
+        {
+          "file": "web/src/components/LabelMessagesQueue.svelte",
+          "line": 72,
+          "kind": "js-string",
+          "raw": "Reply sent",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/components/LabelMessagesQueue.svelte",
+          "line": 162,
+          "kind": "markup",
+          "raw": "Reply sent",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "1a0f50b261fa",
       "text": "Marked handled",
       "words": 2,
@@ -34056,7 +34185,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 63,
+          "line": 72,
           "kind": "js-string",
           "raw": "Marked handled",
           "quote": "'"
@@ -34074,7 +34203,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 80,
+          "line": 90,
           "kind": "markup",
           "raw": "Status",
           "quote": null
@@ -34092,7 +34221,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 86,
+          "line": 96,
           "kind": "markup",
           "raw": "Topic",
           "quote": null
@@ -34110,7 +34239,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 88,
+          "line": 98,
           "kind": "markup",
           "raw": "Any topic",
           "quote": null
@@ -34128,14 +34257,14 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 111,
+          "line": 121,
           "kind": "markup",
           "raw": "From",
           "quote": null
         },
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 117,
+          "line": 127,
           "kind": "markup",
           "raw": "From",
           "quote": null
@@ -34167,7 +34296,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 119,
+          "line": 129,
           "kind": "markup",
           "raw": "No account and no address. There is nobody to answer.",
           "quote": null
@@ -34185,7 +34314,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 124,
+          "line": 134,
           "kind": "markup",
           "raw": "Page",
           "quote": null
@@ -34203,7 +34332,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 125,
+          "line": 135,
           "kind": "markup",
           "raw": "Quilt version",
           "quote": null
@@ -34221,9 +34350,45 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 126,
+          "line": 136,
           "kind": "markup",
           "raw": "Client",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f55f693e53ca",
+      "text": "Reply to @{m.sender.username}",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "AI-written, plain wording asked for and approved by Nathan on 2026-12-08 (PR for the RSS follow and Label replies).",
+      "occurrences": [
+        {
+          "file": "web/src/components/LabelMessagesQueue.svelte",
+          "line": 142,
+          "kind": "markup",
+          "raw": "Reply to @{m.sender.username}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "0342cdc10857",
+      "text": "They'll get it as a notification. They can't reply to it.",
+      "words": 11,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "AI-written, plain wording asked for and approved by Nathan on 2026-12-08 (PR for the RSS follow and Label replies).",
+      "occurrences": [
+        {
+          "file": "web/src/components/LabelMessagesQueue.svelte",
+          "line": 151,
+          "kind": "markup",
+          "raw": "They'll get it as a notification. They can't reply to it.",
           "quote": null
         }
       ]
@@ -34239,7 +34404,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 136,
+          "line": 166,
           "kind": "markup",
           "raw": "Handled by @{m.handled_by_username}",
           "quote": null
@@ -34257,7 +34422,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelMessagesQueue.svelte",
-          "line": 138,
+          "line": 168,
           "kind": "markup",
           "raw": "Dismissed by @{m.handled_by_username}",
           "quote": null
@@ -37481,6 +37646,25 @@
           "kind": "js-string",
           "raw": "Something else",
           "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "5782b18687e6",
+      "text": "reply",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Mechanical: the noun for a reply in ReportButton's \"Report this …\" heading, a sibling of notice and comment. Not voice-bearing; decided by the drafting session.",
+      "occurrences": [
+        {
+          "file": "web/src/components/ReportButton.svelte",
+          "line": 47,
+          "kind": "js-string",
+          "raw": "reply",
+          "quote": "'",
+          "at": "reply"
         }
       ]
     },
@@ -78749,19 +78933,19 @@
       ]
     },
     {
-      "id": "d1098c0be604",
-      "text": "A calendar Patchwork can read: an ICS address, a Squarespace events page, or a page with event markup. Checked when you submit.",
-      "words": 22,
+      "id": "c9b2277c6f4b",
+      "text": "An ICS link or an events page. An RSS feed works if its site has a calendar.",
+      "words": 17,
       "tier": "prose",
       "status": "ai-fine",
       "replacement": null,
-      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
+      "note": "AI-written, plain wording asked for and approved by Nathan on 2026-12-08 (PR for the RSS follow and Label replies).",
       "occurrences": [
         {
           "file": "web/src/pages/SubmitPatch.svelte",
           "line": 139,
           "kind": "markup",
-          "raw": "A calendar Patchwork can read: an ICS address, a Squarespace events page, or a page with event markup. Checked when you submit.",
+          "raw": "An ICS link or an events page. An RSS feed works if its site has a calendar.",
           "quote": null
         }
       ]
@@ -88582,6 +88766,24 @@
           "line": 728,
           "kind": "markup",
           "raw": "Your last request was declined. You can ask again on {formatDay(trustCanAskAgainAt)}.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d1098c0be604",
+      "text": "A calendar Patchwork can read: an ICS address, a Squarespace events page, or a page with event markup. Checked when you submit.",
+      "words": 22,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/SubmitPatch.svelte",
+          "line": 139,
+          "kind": "markup",
+          "raw": "A calendar Patchwork can read: an ICS address, a Squarespace events page, or a page with event markup. Checked when you submit.",
           "quote": null
         }
       ]
