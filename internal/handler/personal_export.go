@@ -175,7 +175,7 @@ func personalExportSections() []personalExportSection {
 			// the query never leaves author_id.
 			Key: "notices", Args: 1,
 			Query: `SELECT nt.id, nt.node_id, n.slug AS node_slug, nt.title, nt.body,
-				nt.image_url, nt.image_alt, nt.replies_open, nt.members_told, nt.ai_use,
+				nt.image_url, nt.image_alt, nt.replies_open, nt.members_told, nt.ai_use, nt.pinned_at,
 				nt.created_at, nt.updated_at
 				FROM notices nt JOIN nodes n ON n.id = nt.node_id
 				WHERE nt.author_id = ? ORDER BY nt.created_at`,
@@ -184,6 +184,16 @@ func personalExportSections() []personalExportSection {
 			Key: "notice_replies", Args: 1,
 			Query: `SELECT id, notice_id, body, created_at, updated_at
 				FROM notice_replies WHERE author_id = ? ORDER BY created_at`,
+		},
+		{
+			Key: "notice_reactions", Args: 1,
+			Query: `SELECT id, notice_id, emoji, created_at
+				FROM notice_reactions WHERE user_id = ? ORDER BY created_at`,
+		},
+		{
+			Key: "notice_reply_reactions", Args: 1,
+			Query: `SELECT id, reply_id, emoji, created_at
+				FROM notice_reply_reactions WHERE user_id = ? ORDER BY created_at`,
 		},
 		{
 			// Events they put up. Imported rows carry their source ids so

@@ -63,10 +63,12 @@ type noticeItem struct {
 	// the text is withheld and the row keeps its place
 	// (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md).
 	HiddenByBlock bool `json:"hidden_by_block,omitempty"`
+	// Reactions as counts (notice_reactions.go).
+	Reactions []reactionItem `json:"reactions"`
 }
 
 var noticeSelect = `SELECT n.id, n.node_id, n.author_id, n.title, n.body, n.image_url, n.image_alt,
-	n.replies_open, n.members_told, n.ai_use, n.created_at, n.updated_at,
+	n.replies_open, n.members_told, n.ai_use, n.created_at, n.updated_at, n.pinned_at,
 	` + usernameExpr("u") + `, ` + patchNameExpr("u", "n.node_id") + `, ` + ownPatchNameExpr("u", "n.node_id") + `,
 	(SELECT COUNT(*) FROM notice_replies r WHERE r.notice_id = n.id)
 	FROM notices n JOIN users u ON u.id = n.author_id`
@@ -74,8 +76,9 @@ var noticeSelect = `SELECT n.id, n.node_id, n.author_id, n.title, n.body, n.imag
 func scanNotice(row interface{ Scan(...interface{}) error }) (noticeItem, error) {
 	var n noticeItem
 	err := row.Scan(&n.ID, &n.NodeID, &n.AuthorID, &n.Title, &n.Body, &n.ImageURL, &n.ImageAlt,
-		&n.RepliesOpen, &n.MembersTold, &n.AIUse, &n.CreatedAt, &n.UpdatedAt,
+		&n.RepliesOpen, &n.MembersTold, &n.AIUse, &n.CreatedAt, &n.UpdatedAt, &n.PinnedAt,
 		&n.AuthorUsername, &n.AuthorDisplayName, &n.AuthorPatchName, &n.ReplyCount)
+	n.Reactions = []reactionItem{}
 	return n, err
 }
 
@@ -92,7 +95,11 @@ func noticeRoom(db *database.DB, w http.ResponseWriter, user *model.User, notice
 	return n, true
 }
 
-// ListNotices handles GET /api/v1/nodes/{slug}/notices — newest first.
+// ListNotices handles GET /api/v1/nodes/{slug}/notices — pinned first, then
+// newest first. The pins (never more than maxPinnedNotices) lead the first
+// page on top of `limit`, and `next_cursor` walks the unpinned notices only,
+// so a pin is sent once and never moves the cursor
+// (docs/adr/2026-12-08-an-admin-can-pin-three-notices.md).
 func ListNotices(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
@@ -103,7 +110,7 @@ func ListNotices(db *database.DB) http.HandlerFunc {
 		}
 		after, limit := parsePaginationParams(r)
 
-		query := noticeSelect + " WHERE n.node_id = ?"
+		query := noticeSelect + " WHERE n.node_id = ? AND n.pinned_at IS NULL"
 		args := []interface{}{nodeID}
 		if after != "" {
 			query += " AND n.id < ?"
@@ -134,6 +141,16 @@ func ListNotices(db *database.DB) http.HandlerFunc {
 			items = items[:limit]
 		}
 
+		if after == "" {
+			pinned, err := pinnedNotices(db, nodeID, blocked)
+			if err != nil {
+				http.Error(w, `{"error":"failed to list notices"}`, http.StatusInternalServerError)
+				return
+			}
+			items = append(pinned, items...)
+		}
+		addNoticeReactions(db, user.ID, items)
+
 		var posting string
 		var repliesDefault bool
 		db.QueryRow("SELECT notice_posting, notice_replies_default FROM nodes WHERE id = ?", nodeID).Scan(&posting, &repliesDefault)
@@ -145,6 +162,7 @@ func ListNotices(db *database.DB) http.HandlerFunc {
 			// What this caller may do, so the page never has to guess and
 			// then be told no.
 			"may_post":        mayPostNotice(db, user, nodeID),
+			"may_pin":         userHasNodeRole(db, user.ID, nodeID, "admin"),
 			"replies_default": repliesDefault,
 			"notice_posting":  posting,
 		})
@@ -261,6 +279,9 @@ func GetNotice(db *database.DB) http.HandlerFunc {
 			return
 		}
 		hideBlockedNotice(&n, blockedSetFor(db, user.ID))
+		if !n.HiddenByBlock {
+			n.Reactions = reactionsFor(db, onNotice, user.ID, []string{n.ID})[n.ID]
+		}
 		var slug string
 		db.QueryRow("SELECT slug FROM nodes WHERE id = ?", n.NodeID).Scan(&slug)
 		isAdmin := userHasNodeRole(db, user.ID, n.NodeID, "admin")
@@ -272,6 +293,8 @@ func GetNotice(db *database.DB) http.HandlerFunc {
 			// the reply switch and removal are the author's or an admin's.
 			"may_edit":   n.AuthorID == user.ID,
 			"may_manage": n.AuthorID == user.ID || isAdmin,
+			// Pinning is an admin's, on every patch.
+			"may_pin": isAdmin,
 		})
 	}
 }
@@ -360,6 +383,9 @@ func UpdateNotice(db *database.DB) http.HandlerFunc {
 		// An admin who flips replies_open on a notice by someone they have
 		// blocked gets the same hidden notice back as on the board.
 		hideBlockedNotice(&out, blockedSetFor(db, user.ID))
+		if !out.HiddenByBlock {
+			out.Reactions = reactionsFor(db, onNotice, user.ID, []string{out.ID})[out.ID]
+		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(out)
 	}
@@ -397,7 +423,8 @@ type replyItem struct {
 	// AuthorPatchName: see noticeItem.
 	AuthorPatchName string `json:"author_patch_name"`
 	// HiddenByBlock: see noticeItem.
-	HiddenByBlock bool `json:"hidden_by_block,omitempty"`
+	HiddenByBlock bool           `json:"hidden_by_block,omitempty"`
+	Reactions     []reactionItem `json:"reactions"`
 }
 
 var replySelect = `SELECT r.id, r.notice_id, r.author_id, r.body, r.created_at, r.updated_at, ` + usernameExpr("u") + `, ` + patchNameExpr("u", "(SELECT nn.node_id FROM notices nn WHERE nn.id = r.notice_id)") + `, ` + ownPatchNameExpr("u", "(SELECT nn.node_id FROM notices nn WHERE nn.id = r.notice_id)") + `
@@ -406,6 +433,7 @@ var replySelect = `SELECT r.id, r.notice_id, r.author_id, r.body, r.created_at, 
 func scanReply(row interface{ Scan(...interface{}) error }) (replyItem, error) {
 	var x replyItem
 	err := row.Scan(&x.ID, &x.NoticeID, &x.AuthorID, &x.Body, &x.CreatedAt, &x.UpdatedAt, &x.AuthorUsername, &x.AuthorDisplayName, &x.AuthorPatchName)
+	x.Reactions = []reactionItem{}
 	return x, err
 }
 
@@ -448,6 +476,7 @@ func ListReplies(db *database.DB) http.HandlerFunc {
 			next = items[limit-1].ID
 			items = items[:limit]
 		}
+		addReplyReactions(db, user.ID, items)
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]interface{}{"items": items, "next_cursor": next})
 	}
@@ -553,6 +582,7 @@ func UpdateReply(db *database.DB) http.HandlerFunc {
 			return
 		}
 		out, _ := scanReply(db.QueryRow(replySelect+" WHERE r.id = ?", x.ID))
+		out.Reactions = reactionsFor(db, onReply, user.ID, []string{out.ID})[out.ID]
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(out)
 	}

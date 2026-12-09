@@ -473,6 +473,14 @@ func memberViews() map[string]MemberView {
 			Rule:  "never, with the noticeboard.",
 			Never: true,
 		},
+		"notice_reactions": {
+			Rule:  "never, with the noticeboard.",
+			Never: true,
+		},
+		"notice_reply_reactions": {
+			Rule:  "never, with the noticeboard.",
+			Never: true,
+		},
 		"proposal_revisions": {
 			Rule:  "the revision history of a proposal that travelled; mirrored charter text follows the charter's visibility.",
 			Where: "proposal_id IN (" + sqlVisibleProposals + ")",

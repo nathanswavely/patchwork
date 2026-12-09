@@ -1,5 +1,6 @@
 <script>
   import PersonName from './PersonName.svelte';
+  import { REACTION_EMOJIS } from '../lib/reactions.js';
   import { api } from '../lib/api.js';
   import MarkdownRenderer from './MarkdownRenderer.svelte';
   import { showToast } from '../stores/toast.svelte.js';
@@ -38,7 +39,6 @@
     return (list || []).reduce((n, c) => n + 1 + countComments(c.replies), 0);
   }
 
-  const REACTION_EMOJIS = ['\u{1F44D}', '\u{1F44E}', '\u{2764}\u{FE0F}', '\u{1F914}', '\u{1F389}', '\u{1F440}'];
 
   $effect(() => {
     if (proposalId) {
