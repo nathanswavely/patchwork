@@ -136,7 +136,7 @@
     <div class="field">
       <label class="lt-label" for="feed-url"><span>Events feed <span class="lt-optional">(optional)</span></span></label>
       <input class="lt-field" id="feed-url" type="url" bind:value={feedUrl} placeholder="https://..." disabled={submitting} />
-      <span class="lt-hint field-hint">A calendar Patchwork can read: an ICS address, a Squarespace events page, or a page with event markup. Checked when you submit.</span>
+      <span class="lt-hint field-hint">An ICS link or an events page. An RSS feed works if its site has a calendar.</span>
     </div>
 
     <div class="field">
