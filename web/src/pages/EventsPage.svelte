@@ -20,6 +20,7 @@
   import MadeWithAI from '../components/MadeWithAI.svelte';
   import SubscribeFeeds from '../components/SubscribeFeeds.svelte';
   import { listAiValue } from '../lib/aiUse.js';
+  import EventRowFacts from '../components/EventRowFacts.svelte';
   import { getRemoteFollows } from '../stores/multiQuilt.svelte.js';
   import { sortByDate } from '../lib/multiQuilt.js';
   import { textMatches } from '../lib/textMatch.js';
@@ -477,6 +478,7 @@
                      (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md). -->
                 <span class="lt-pill lt-tone-accent">Going</span>
               {/if}
+              <EventRowFacts {event} />
               <MadeWithAI value={listAiValue(event)} />
             </div>
             {#if event.location}

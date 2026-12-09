@@ -185,6 +185,50 @@ func eventRepeat(db *database.DB, eventID string) (*string, *eventsource.Rule) {
 	return seriesID, &rule
 }
 
+// listRepeats is all a list row says about a repeating event: that it
+// repeats, by the week or by the month, and every how many. It carries no
+// series id, no weekdays and no last date, so a list still cannot address
+// or reconstruct a rule (docs/adr/2026-12-09-a-list-row-may-say-it-repeats.md).
+type listRepeats struct {
+	// Freq is "weekly" or "monthly". Both monthly shapes read as monthly.
+	Freq string `json:"freq"`
+	// Interval is every N weeks or months, always at least 1.
+	Interval int `json:"interval"`
+}
+
+// listRepeatsSQL selects the rule a list row still follows, NULL for
+// every other event. It reads the row's own series_id, which an edit of
+// one date, an ended series and a detach all clear, and which an imported
+// event never has: nothing here infers a repeat from a title or a feed.
+// A scalar subquery rather than a JOIN so no condition written against
+// the list's other tables can become ambiguous.
+const listRepeatsSQL = `(SELECT es.rule FROM event_series es WHERE es.id = e.series_id) AS series_rule`
+
+// listRepeatsOf reads a stored rule down to what a row may say. A rule
+// that does not parse, or names a shape this does not know, says nothing.
+func listRepeatsOf(ruleJSON *string) *listRepeats {
+	if ruleJSON == nil {
+		return nil
+	}
+	var rule eventsource.Rule
+	if json.Unmarshal([]byte(*ruleJSON), &rule) != nil {
+		return nil
+	}
+	out := listRepeats{Interval: rule.Interval}
+	if out.Interval < 1 {
+		out.Interval = 1
+	}
+	switch rule.Freq {
+	case "weekly":
+		out.Freq = "weekly"
+	case "monthly_date", "monthly_weekday":
+		out.Freq = "monthly"
+	default:
+		return nil
+	}
+	return &out
+}
+
 // leaveSeries takes one event out of its series and remembers the date,
 // so the rule does not put a second copy back beside it. Called when a
 // date is edited on its own or deleted: either way that date has stopped

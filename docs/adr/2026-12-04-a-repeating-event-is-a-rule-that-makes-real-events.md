@@ -3,7 +3,10 @@
 **Status:** accepted, 2026-12-04. Supersedes the withdrawal of recurrence in
 docs/adr/101 for events a patch writes itself. The retired `recurrence`
 label stays retired. Applies docs/adr/031, 045, 049, 065, 093 and 115.
-Issue #508.
+Issue #508. Amended by
+docs/adr/2026-12-09-a-list-row-may-say-it-repeats.md: a list row now says
+how often it repeats (`repeats`), and still carries no `series_id` or
+`repeat`.
 
 ## Context
 
