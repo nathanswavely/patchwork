@@ -62,11 +62,15 @@ is available. You run v0.40.0." with the release's summary line, its
 notes. `irreversible_migrations: true` reads "Take a backup first." It is
 shown to instance admins only.
 
-**5. One bell per release, to instance admins.** `admin.update_available`,
-`CategoryAdmin`, `AudienceSiteAdmins`, normal priority, sent once when a
-newer version is first seen. Admins hold the relationship that makes this
-theirs, so ADR 076 is not touched. A release that is `breaking` is high
-priority, so it can be emailed.
+**5. One bell, to instance admins, and never an email.**
+`admin.update_available`, `CategoryAdmin`, `AudienceSiteAdmins`, sent once
+when a newer version is first seen. Admins hold the relationship that makes
+this theirs, so ADR 076 is not touched. An admin who turned the check on
+asked to be told, and Overview is a page most stewards rarely open. It is
+normal priority for every release, `breaking` included: a breaking release
+is riskier to take and no more urgent, so it does not earn the email that
+high priority sends by default. A newer release replaces an unread bell
+instead of adding a second, so an admin three releases behind has one.
 
 **6. It never updates anything.** No pull, no restart, no button that does
 either. docs/adr/085 put the judgement with a person and this keeps it
@@ -79,27 +83,31 @@ makes.
 ### The What's new page
 
 **8. A quilt may keep a What's new page, written by its stewards.**
-`/whats-new`, public. Entries are a title, a Markdown body and a date,
-newest first. The project ships no text for it: what changed for this
-community, in its own words, is the stewards' to say. It is edited in the
-admin panel beside the legal documents and the AI page's stewards' part.
+`/whats-new`, public. It is one Markdown document held in one instance
+setting, the way the legal documents and the AI page's stewards' part are:
+`GET /api/v1/whats-new`, and `PUT|DELETE /api/v1/admin/whats-new`. The
+stewards write a dated heading for each entry and keep the newest on top by
+hand. The project ships no text for it: what changed for this community, in
+its own words, is the stewards' to say. It is edited in the admin panel
+beside those other documents.
 
 **9. Nobody is told.** No notification, no email, no badge, no dot on the
 link and no "since you last visited". The page is read by whoever opens it.
 This is the line that keeps it from being a second broadcast, and adding
 any of those is a new decision and a new record.
 
-**10. Empty is absent.** A quilt with no entries shows no footer link and
-answers the page with a 404, the way a quilt that has listed no native apps
-publishes neither well-known file.
+**10. Empty is absent.** A quilt that has written nothing shows no footer
+link and answers the page with a 404, the way a quilt that has listed no
+native apps publishes neither well-known file.
 
-**11. An entry is signed by the quilt, never by a person.** No author name
+**11. The page is signed by the quilt, never by a person.** No author name
 or id is returned (docs/adr/023 keeps the admin roster unpublished). Writes
-are audited as `admin.whats_new_create`, `_update` and `_delete`.
+are audited as `admin.whats_new_set` and `admin.whats_new_clear`.
 
-**12. An entry says whether AI made it.** It carries `ai_use` like every
-other post (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md), under
-the same instance switch.
+**12. The page says whether AI made it.** It carries one `ai_use` answer
+for the whole document
+(docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md), under the same
+instance switch, saved with the text.
 
 **13. It stays behind at the seamrip boundary and never federates.** A fork
 runs its own version and writes its own page.
@@ -122,20 +130,27 @@ runs its own version and writes its own page.
 - **Offer the release's summary line as a starting draft for an entry.**
   Deferred, not rejected. It needs the update check on, and it invites
   publishing a line written for operators.
+- **Overview alone, with no bell.** A notice on a page an admin opens a few
+  times a year is close to no notice, and the admin opted in to being told.
+- **Email the admins about a breaking release.** `breaking` describes the
+  work of updating, not a reason to hurry. If a release ever carries a
+  security flag, emailing for that is a separate decision.
+- **A table of entries.** It would give each entry its own date, address
+  and `ai_use` answer. It would also need a migration, a seamrip decision,
+  and a place in account deletion and the personal export, for a page a
+  steward edits perhaps monthly. One document costs none of that and
+  matches how the other steward-written pages already work.
 
 ## Consequences
 
 - One new outbound caller, opt-in, listed on the AI page.
-- One instance setting and one `patchwork.yaml` key, both optional. Neither
-  makes a release `breaking`.
-- One new table for entries, one admin editor, one public page and a footer
-  link that appears only when there is something to read.
-- One notification type, for instance admins only.
+- Two instance settings (the switch and the page's text) and one
+  `patchwork.yaml` key, all optional. None makes a release `breaking`.
+- No new table and no migration. One admin editor, one public page and a
+  footer link that appears only when there is something to read.
+- One notification type, for instance admins only, never emailed by
+  default.
+- An entry has no address of its own. A steward who wants to link to one
+  links to the page.
 - `GET /api/v1/instance` gains nothing about updates: the available version
   is the admin panel's and is not public.
-
-## Open questions
-
-- Whether decision 5's bell is wanted, or Overview alone is enough.
-- Whether entries (decision 8) are worth a table, or one Markdown document
-  the stewards keep in order by hand would do.
