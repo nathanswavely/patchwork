@@ -319,7 +319,13 @@ fiscal host or the machine)
 **Global bar**:
 The single slim top bar that persists on every screen: context crumb, a
 contextual search, the notification bell, and the user menu. The bell and
-user menu never move.
+user menu never move. The bar has no create button: adding a patch or an
+event is two rows of the user menu ("Add a patch", "Add an event"), which
+also holds the person's own pages (profile, Dashboard, Settings), About
+above the Label, the display menu and logging out. The Dashboard is
+reached from there at every width and is not an item of the discovery
+rail. A signed-out visitor has no user menu: the bar offers Sign Up (and
+Log In where there is room) and the display menu in the avatar's slot.
 _Avoid_: top bar (per-context), header, navbar
 
 **Context crumb**:
@@ -1740,8 +1746,9 @@ it exposes the Label's gist inline and hands off to /label for the full
 statement of who runs the quilt and what it costs; the two pages never
 trade jobs. The community's own voice here is the instance description
 and the exposed Label, never a separate editable document. Reached from
-the sidebar's "What is Patchwork?" entry (anonymous visitors only) and
-the intro card.
+the sidebar's "What is Patchwork?" entry (anonymous visitors only), the
+intro card, the footer's "About Patchwork" link, and, signed in, the
+user menu's "About" row, which sits above the Label.
 _Avoid_: help page, FAQ, marketing page, landing page (discovery is the
 landing), about (as a name for the Label)
 
