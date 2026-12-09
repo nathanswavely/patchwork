@@ -6479,21 +6479,21 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 254,
+          "line": 266,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 348,
+          "line": 378,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 477,
+          "line": 522,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6661,35 +6661,35 @@
         },
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 163,
+          "line": 164,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 220,
+          "line": 237,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 326,
+          "line": 359,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 502,
+          "line": 565,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 571,
+          "line": 642,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6725,6 +6725,13 @@
         {
           "file": "internal/handler/outreach.go",
           "line": 723,
+          "kind": "go-error-body",
+          "raw": "invalid request body",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/patch_notification_level.go",
+          "line": 69,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -6794,7 +6801,7 @@
         },
         {
           "file": "internal/handler/reports.go",
-          "line": 381,
+          "line": 382,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -8216,7 +8223,7 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 406,
+          "line": 451,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -8328,21 +8335,21 @@
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 371,
+          "line": 424,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 404,
+          "line": 458,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 602,
+          "line": 686,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -9561,28 +9568,28 @@
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 74,
+          "line": 82,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 78,
+          "line": 86,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 212,
+          "line": 224,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 245,
+          "line": 257,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
@@ -11574,7 +11581,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 100,
+          "line": 108,
           "kind": "go-error-body",
           "raw": "failed to list comments",
           "quote": null
@@ -11592,21 +11599,21 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 225,
+          "line": 237,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 461,
+          "line": 506,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 519,
+          "line": 564,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
@@ -11631,21 +11638,21 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 240,
+          "line": 252,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 465,
+          "line": 510,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 523,
+          "line": 568,
           "kind": "go-error-body",
           "raw": "this patch does not include followers in its proposals",
           "quote": null
@@ -11663,14 +11670,14 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 258,
+          "line": 270,
           "kind": "go-error-body",
           "raw": "body is required",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 352,
+          "line": 382,
           "kind": "go-error-body",
           "raw": "body is required",
           "quote": null
@@ -11695,7 +11702,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 267,
+          "line": 279,
           "kind": "go-error-body",
           "raw": "parent comment not found or belongs to different proposal",
           "quote": null
@@ -11713,7 +11720,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 278,
+          "line": 291,
           "kind": "go-error-body",
           "raw": "failed to create comment",
           "quote": null
@@ -11731,14 +11738,14 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 314,
+          "line": 340,
           "kind": "go-error-body",
           "raw": "failed to read the comment",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 374,
+          "line": 418,
           "kind": "go-error-body",
           "raw": "failed to read the comment",
           "quote": null
@@ -11756,42 +11763,42 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 335,
+          "line": 365,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 394,
+          "line": 439,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 452,
+          "line": 497,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 469,
+          "line": 514,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 515,
+          "line": 560,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 527,
+          "line": 572,
           "kind": "go-error-body",
           "raw": "comment not found",
           "quote": null
@@ -11809,7 +11816,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 340,
+          "line": 370,
           "kind": "go-error-body",
           "raw": "only the author can edit this comment",
           "quote": null
@@ -11827,7 +11834,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 361,
+          "line": 392,
           "kind": "go-error-body",
           "raw": "failed to update comment",
           "quote": null
@@ -11845,14 +11852,14 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 413,
+          "line": 458,
           "kind": "go-error-body",
           "raw": "failed to delete comment",
           "quote": null
         },
         {
           "file": "internal/handler/comments.go",
-          "line": 418,
+          "line": 463,
           "kind": "go-error-body",
           "raw": "failed to delete comment",
           "quote": null
@@ -11870,7 +11877,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 481,
+          "line": 526,
           "kind": "go-error-body",
           "raw": "invalid emoji",
           "quote": null
@@ -11895,7 +11902,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 492,
+          "line": 537,
           "kind": "go-error-body",
           "raw": "failed to add reaction",
           "quote": null
@@ -11920,7 +11927,7 @@
       "occurrences": [
         {
           "file": "internal/handler/comments.go",
-          "line": 536,
+          "line": 581,
           "kind": "go-error-body",
           "raw": "failed to remove reaction",
           "quote": null
@@ -12164,6 +12171,20 @@
         {
           "file": "internal/handler/notifications.go",
           "line": 436,
+          "kind": "go-error-body",
+          "raw": "patch not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/patch_notification_level.go",
+          "line": 45,
+          "kind": "go-error-body",
+          "raw": "patch not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/patch_notification_level.go",
+          "line": 62,
           "kind": "go-error-body",
           "raw": "patch not found",
           "quote": null
@@ -14453,14 +14474,14 @@
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 108,
+          "line": 124,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 210,
+          "line": 227,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
@@ -18122,7 +18143,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_pins.go",
-          "line": 55,
+          "line": 58,
           "kind": "go-error-body",
           "raw": "only this patch's admins can pin a notice",
           "quote": null
@@ -18140,21 +18161,21 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_pins.go",
-          "line": 75,
+          "line": 78,
           "kind": "go-error-body",
           "raw": "failed to update notice",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 363,
+          "line": 404,
           "kind": "go-error-body",
           "raw": "failed to update notice",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 375,
+          "line": 428,
           "kind": "go-error-body",
           "raw": "failed to update notice",
           "quote": null
@@ -18172,14 +18193,14 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_pins.go",
-          "line": 81,
+          "line": 84,
           "kind": "go-error-body",
           "raw": "notice not found",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 92,
+          "line": 108,
           "kind": "go-error-body",
           "raw": "notice not found",
           "quote": null
@@ -18222,21 +18243,21 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 173,
+          "line": 174,
           "kind": "go-error-body",
           "raw": "report not found",
           "quote": null
         },
         {
           "file": "internal/handler/reports.go",
-          "line": 391,
+          "line": 392,
           "kind": "go-error-body",
           "raw": "report not found",
           "quote": null
         },
         {
           "file": "internal/handler/reports.go",
-          "line": 403,
+          "line": 404,
           "kind": "go-error-body",
           "raw": "report not found",
           "quote": null
@@ -18254,28 +18275,28 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 177,
+          "line": 178,
           "kind": "go-error-body",
           "raw": "this report has already been reviewed",
           "quote": null
         },
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 224,
+          "line": 225,
           "kind": "go-error-body",
           "raw": "this report has already been reviewed",
           "quote": null
         },
         {
           "file": "internal/handler/reports.go",
-          "line": 407,
+          "line": 408,
           "kind": "go-error-body",
           "raw": "this report has already been reviewed",
           "quote": null
         },
         {
           "file": "internal/handler/reports.go",
-          "line": 483,
+          "line": 484,
           "kind": "go-error-body",
           "raw": "this report has already been reviewed",
           "quote": null
@@ -18293,7 +18314,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 185,
+          "line": 186,
           "kind": "go-error-body",
           "raw": "action must be dismiss or remove for a comment",
           "quote": null
@@ -18311,14 +18332,14 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 189,
+          "line": 190,
           "kind": "go-error-body",
           "raw": "this report is about your own comment, so another admin answers it",
           "quote": null
         },
         {
           "file": "internal/handler/reports.go",
-          "line": 415,
+          "line": 416,
           "kind": "go-error-body",
           "raw": "this report is about your own comment, so another admin answers it",
           "quote": null
@@ -18336,7 +18357,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 195,
+          "line": 196,
           "kind": "go-error-body",
           "raw": "action must be dismiss, remove, close_replies, or label",
           "quote": null
@@ -18354,7 +18375,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 201,
+          "line": 202,
           "kind": "go-error-body",
           "raw": "only a notice can be labelled",
           "quote": null
@@ -18372,14 +18393,14 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 220,
+          "line": 221,
           "kind": "go-error-body",
           "raw": "failed to update report",
           "quote": null
         },
         {
           "file": "internal/handler/reports.go",
-          "line": 479,
+          "line": 480,
           "kind": "go-error-body",
           "raw": "failed to update report",
           "quote": null
@@ -18397,7 +18418,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 249,
+          "line": 250,
           "kind": "go-error-body",
           "raw": "failed to remove comment",
           "quote": null
@@ -18415,7 +18436,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notice_reports.go",
-          "line": 264,
+          "line": 265,
           "kind": "go-error-body",
           "raw": "failed to label notice",
           "quote": null
@@ -18433,14 +18454,14 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 124,
+          "line": 140,
           "kind": "go-error-body",
           "raw": "failed to list notices",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 147,
+          "line": 164,
           "kind": "go-error-body",
           "raw": "failed to list notices",
           "quote": null
@@ -18458,7 +18479,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 214,
+          "line": 231,
           "kind": "go-error-body",
           "raw": "this patch's admins put up its notices",
           "quote": null
@@ -18476,7 +18497,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 244,
+          "line": 264,
           "kind": "go-error-body",
           "raw": "failed to create notice",
           "quote": null
@@ -18494,7 +18515,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 333,
+          "line": 366,
           "kind": "go-error-body",
           "raw": "only the author can edit a notice",
           "quote": null
@@ -18512,7 +18533,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 408,
+          "line": 462,
           "kind": "go-error-body",
           "raw": "failed to delete notice",
           "quote": null
@@ -18530,7 +18551,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 460,
+          "line": 522,
           "kind": "go-error-body",
           "raw": "failed to list replies",
           "quote": null
@@ -18548,7 +18569,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 495,
+          "line": 558,
           "kind": "go-error-body",
           "raw": "replies are off on this notice",
           "quote": null
@@ -18566,14 +18587,14 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 507,
+          "line": 570,
           "kind": "go-error-body",
           "raw": "a reply needs a body under 5000 characters",
           "quote": null
         },
         {
           "file": "internal/handler/notices.go",
-          "line": 576,
+          "line": 647,
           "kind": "go-error-body",
           "raw": "a reply needs a body under 5000 characters",
           "quote": null
@@ -18591,7 +18612,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 515,
+          "line": 579,
           "kind": "go-error-body",
           "raw": "failed to create reply",
           "quote": null
@@ -18609,7 +18630,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 548,
+          "line": 619,
           "kind": "go-error-body",
           "raw": "reply not found",
           "quote": null
@@ -18627,7 +18648,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 564,
+          "line": 635,
           "kind": "go-error-body",
           "raw": "only the author can edit a reply",
           "quote": null
@@ -18645,7 +18666,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 581,
+          "line": 653,
           "kind": "go-error-body",
           "raw": "failed to update reply",
           "quote": null
@@ -18663,7 +18684,7 @@
       "occurrences": [
         {
           "file": "internal/handler/notices.go",
-          "line": 606,
+          "line": 690,
           "kind": "go-error-body",
           "raw": "failed to delete reply",
           "quote": null
@@ -19282,6 +19303,42 @@
       ]
     },
     {
+      "id": "3b23aea3e66f",
+      "text": "level must be everything, important or nothing",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/patch_notification_level.go",
+          "line": 73,
+          "kind": "go-error-body",
+          "raw": "level must be everything, important or nothing",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f87c9e7c40da",
+      "text": "could not save",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/patch_notification_level.go",
+          "line": 77,
+          "kind": "go-error-body",
+          "raw": "could not save",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "d392578e74cf",
       "text": "you have downloaded your data several times just now — try again in a few minutes",
       "words": 16,
@@ -19292,7 +19349,7 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 414,
+          "line": 432,
           "kind": "go-error-body",
           "raw": "you have downloaded your data several times just now — try again in a few minutes",
           "quote": null
@@ -19310,14 +19367,14 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 428,
+          "line": 446,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
         },
         {
           "file": "internal/handler/personal_export.go",
-          "line": 440,
+          "line": 458,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
@@ -20755,7 +20812,7 @@
       "occurrences": [
         {
           "file": "internal/handler/reports.go",
-          "line": 542,
+          "line": 543,
           "kind": "go-error-body",
           "raw": "the comment could not be removed",
           "quote": null
@@ -20773,7 +20830,7 @@
       "occurrences": [
         {
           "file": "internal/handler/reports.go",
-          "line": 581,
+          "line": 582,
           "kind": "go-error-body",
           "raw": "the report was marked, but the label could not be applied",
           "quote": null
@@ -23632,7 +23689,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 344,
+          "line": 352,
           "kind": "go-string",
           "raw": "New proposal in your patch",
           "quote": "\""
@@ -23650,7 +23707,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 345,
+          "line": 353,
           "kind": "go-string",
           "raw": "Voting has started",
           "quote": "\""
@@ -23668,7 +23725,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 346,
+          "line": 354,
           "kind": "go-string",
           "raw": "Vote received on your proposal",
           "quote": "\""
@@ -23686,7 +23743,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 347,
+          "line": 355,
           "kind": "go-string",
           "raw": "Proposal approved",
           "quote": "\""
@@ -23704,7 +23761,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 348,
+          "line": 356,
           "kind": "go-string",
           "raw": "Proposal rejected",
           "quote": "\""
@@ -23722,7 +23779,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 349,
+          "line": 357,
           "kind": "go-string",
           "raw": "Amendment applied",
           "quote": "\""
@@ -23740,7 +23797,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 350,
+          "line": 358,
           "kind": "go-string",
           "raw": "Comment on a proposal you're in",
           "quote": "\""
@@ -23758,7 +23815,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 358,
+          "line": 366,
           "kind": "go-string",
           "raw": "Voting ends in 24 hours and you have not voted",
           "quote": "\""
@@ -23776,7 +23833,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 365,
+          "line": 373,
           "kind": "go-string",
           "raw": "An open vote you can take part in",
           "quote": "\""
@@ -23794,7 +23851,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 366,
+          "line": 374,
           "kind": "go-string",
           "raw": "A vote you have not cast is short of quorum",
           "quote": "\""
@@ -23812,7 +23869,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 368,
+          "line": 376,
           "kind": "go-string",
           "raw": "Document updated",
           "quote": "\""
@@ -23830,7 +23887,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 373,
+          "line": 381,
           "kind": "go-string",
           "raw": "Rules changed",
           "quote": "\""
@@ -23848,7 +23905,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 374,
+          "line": 382,
           "kind": "go-string",
           "raw": "Rules changed while votes are open",
           "quote": "\""
@@ -23866,7 +23923,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 375,
+          "line": 383,
           "kind": "go-string",
           "raw": "The lining was updated",
           "quote": "\""
@@ -23884,7 +23941,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 380,
+          "line": 388,
           "kind": "go-string",
           "raw": "Followers can no longer read members-only charters",
           "quote": "\""
@@ -23902,7 +23959,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 381,
+          "line": 389,
           "kind": "go-string",
           "raw": "A reminder about your admin role",
           "quote": "\""
@@ -23920,7 +23977,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 382,
+          "line": 390,
           "kind": "go-string",
           "raw": "A ratified nomination had no seat",
           "quote": "\""
@@ -23938,7 +23995,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 383,
+          "line": 391,
           "kind": "go-string",
           "raw": "This patch has no admins",
           "quote": "\""
@@ -23956,7 +24013,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 384,
+          "line": 392,
           "kind": "go-string",
           "raw": "A patch has no admins left",
           "quote": "\""
@@ -23974,7 +24031,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 386,
+          "line": 394,
           "kind": "go-string",
           "raw": "New member joined",
           "quote": "\""
@@ -23992,7 +24049,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 387,
+          "line": 395,
           "kind": "go-string",
           "raw": "Membership request pending",
           "quote": "\""
@@ -24010,7 +24067,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 388,
+          "line": 396,
           "kind": "go-string",
           "raw": "Your membership was approved",
           "quote": "\""
@@ -24028,7 +24085,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 389,
+          "line": 397,
           "kind": "go-string",
           "raw": "Your role was changed",
           "quote": "\""
@@ -24046,7 +24103,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 390,
+          "line": 398,
           "kind": "go-string",
           "raw": "You were banned",
           "quote": "\""
@@ -24064,7 +24121,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 391,
+          "line": 399,
           "kind": "go-string",
           "raw": "You were removed",
           "quote": "\""
@@ -24082,7 +24139,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 392,
+          "line": 400,
           "kind": "go-string",
           "raw": "Your name in a patch was reset",
           "quote": "\""
@@ -24100,7 +24157,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 393,
+          "line": 401,
           "kind": "go-string",
           "raw": "You were given a title",
           "quote": "\""
@@ -24118,7 +24175,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 394,
+          "line": 402,
           "kind": "go-string",
           "raw": "You have been reinstated",
           "quote": "\""
@@ -24136,7 +24193,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 395,
+          "line": 403,
           "kind": "go-string",
           "raw": "You're invited to join a patch",
           "quote": "\""
@@ -24154,7 +24211,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 396,
+          "line": 404,
           "kind": "go-string",
           "raw": "You're asked to step in as an interim admin",
           "quote": "\""
@@ -24172,7 +24229,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 398,
+          "line": 406,
           "kind": "go-string",
           "raw": "Event suggested to your patch",
           "quote": "\""
@@ -24190,7 +24247,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 399,
+          "line": 407,
           "kind": "go-string",
           "raw": "Your event was approved",
           "quote": "\""
@@ -24208,7 +24265,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 400,
+          "line": 408,
           "kind": "go-string",
           "raw": "Your event was declined",
           "quote": "\""
@@ -24226,7 +24283,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 405,
+          "line": 413,
           "kind": "go-string",
           "raw": "A tag you suggested was approved",
           "quote": "\""
@@ -24244,7 +24301,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 406,
+          "line": 414,
           "kind": "go-string",
           "raw": "A tag you suggested was declined",
           "quote": "\""
@@ -24262,7 +24319,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 408,
+          "line": 416,
           "kind": "go-string",
           "raw": "Event link request for your patch",
           "quote": "\""
@@ -24280,7 +24337,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 409,
+          "line": 417,
           "kind": "go-string",
           "raw": "Event link confirmed",
           "quote": "\""
@@ -24298,7 +24355,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 413,
+          "line": 421,
           "kind": "go-string",
           "raw": "A listing matched one of your programs",
           "quote": "\""
@@ -24316,7 +24373,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 418,
+          "line": 426,
           "kind": "go-string",
           "raw": "A notice for your patch",
           "quote": "\""
@@ -24334,7 +24391,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 419,
+          "line": 427,
           "kind": "go-string",
           "raw": "Reply on a notice you're in",
           "quote": "\""
@@ -24352,9 +24409,45 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 420,
+          "line": 428,
           "kind": "go-string",
           "raw": "A notice or reply was reported",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "33d916965b34",
+      "text": "Someone mentioned you in a notice or a reply",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/types.go",
+          "line": 432,
+          "kind": "go-string",
+          "raw": "Someone mentioned you in a notice or a reply",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "061401179c38",
+      "text": "Someone mentioned you under a proposal",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/types.go",
+          "line": 433,
+          "kind": "go-string",
+          "raw": "Someone mentioned you under a proposal",
           "quote": "\""
         }
       ]
@@ -24370,7 +24463,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 424,
+          "line": 437,
           "kind": "go-string",
           "raw": "A comment under a proposal was reported",
           "quote": "\""
@@ -24388,7 +24481,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 426,
+          "line": 439,
           "kind": "go-string",
           "raw": "Something was reported",
           "quote": "\""
@@ -24406,7 +24499,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 427,
+          "line": 440,
           "kind": "go-string",
           "raw": "A reported comment has waited a day",
           "quote": "\""
@@ -24424,7 +24517,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 428,
+          "line": 441,
           "kind": "go-string",
           "raw": "Someone wrote to the people who run this quilt",
           "quote": "\""
@@ -24442,7 +24535,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 432,
+          "line": 445,
           "kind": "go-string",
           "raw": "A reply to your message",
           "quote": "\""
@@ -24460,7 +24553,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 434,
+          "line": 447,
           "kind": "go-string",
           "raw": "New patch claim request",
           "quote": "\""
@@ -24478,7 +24571,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 435,
+          "line": 448,
           "kind": "go-string",
           "raw": "New patch submission",
           "quote": "\""
@@ -24496,7 +24589,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 436,
+          "line": 449,
           "kind": "go-string",
           "raw": "A tag was suggested",
           "quote": "\""
@@ -24514,7 +24607,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 442,
+          "line": 455,
           "kind": "go-string",
           "raw": "Your patch suggestion was approved",
           "quote": "\""
@@ -24532,7 +24625,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 443,
+          "line": 456,
           "kind": "go-string",
           "raw": "Your patch suggestion was declined",
           "quote": "\""
@@ -24550,7 +24643,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 448,
+          "line": 461,
           "kind": "go-string",
           "raw": "A patch you added was claimed",
           "quote": "\""
@@ -24568,7 +24661,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 449,
+          "line": 462,
           "kind": "go-string",
           "raw": "New event submission",
           "quote": "\""
@@ -24586,7 +24679,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 450,
+          "line": 463,
           "kind": "go-string",
           "raw": "Event link request (unclaimed patch)",
           "quote": "\""
@@ -24604,7 +24697,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 451,
+          "line": 464,
           "kind": "go-string",
           "raw": "Someone asked to be a trusted contributor",
           "quote": "\""
@@ -24622,7 +24715,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 459,
+          "line": 472,
           "kind": "go-string",
           "raw": "Your trust request was approved",
           "quote": "\""
@@ -24640,7 +24733,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 460,
+          "line": 473,
           "kind": "go-string",
           "raw": "Your trust request was declined",
           "quote": "\""
@@ -24658,7 +24751,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 461,
+          "line": 474,
           "kind": "go-string",
           "raw": "Your trust request no longer applies",
           "quote": "\""
@@ -24676,7 +24769,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 464,
+          "line": 477,
           "kind": "go-string",
           "raw": "A patch let you post events without review",
           "quote": "\""
@@ -24694,7 +24787,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 466,
+          "line": 479,
           "kind": "go-string",
           "raw": "Your claim was approved",
           "quote": "\""
@@ -24712,7 +24805,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 471,
+          "line": 484,
           "kind": "go-string",
           "raw": "New patches this month",
           "quote": "\""
@@ -24730,7 +24823,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 472,
+          "line": 485,
           "kind": "go-string",
           "raw": "Your claim's setup window is closing",
           "quote": "\""
@@ -25651,7 +25744,7 @@
         },
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 69,
+          "line": 77,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25659,7 +25752,7 @@
         },
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 87,
+          "line": 95,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -25667,7 +25760,7 @@
         },
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 146,
+          "line": 154,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -26203,7 +26296,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 157,
+          "line": 158,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -26251,7 +26344,7 @@
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 90,
+          "line": 91,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -26890,7 +26983,7 @@
         },
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 106,
+          "line": 114,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27234,7 +27327,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 76,
+          "line": 77,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27242,7 +27335,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 130,
+          "line": 131,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -28662,6 +28755,14 @@
           "at": "method"
         },
         {
+          "file": "web/src/components/PatchNotificationLevel.svelte",
+          "line": 50,
+          "kind": "js-string",
+          "raw": "PUT",
+          "quote": "'",
+          "at": "method"
+        },
+        {
           "file": "web/src/components/UserAdminCard.svelte",
           "line": 59,
           "kind": "js-string",
@@ -28711,7 +28812,15 @@
         },
         {
           "file": "web/src/pages/NotificationPreferences.svelte",
-          "line": 57,
+          "line": 38,
+          "kind": "js-string",
+          "raw": "PUT",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/pages/NotificationPreferences.svelte",
+          "line": 92,
           "kind": "js-string",
           "raw": "PUT",
           "quote": "'",
@@ -29223,7 +29332,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 57,
+          "line": 65,
           "kind": "js-string",
           "raw": "Failed to load comments",
           "quote": "'"
@@ -29241,7 +29350,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 74,
+          "line": 82,
           "kind": "js-string",
           "raw": "Comment posted",
           "quote": "'"
@@ -29259,7 +29368,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 76,
+          "line": 84,
           "kind": "js-string",
           "raw": "Failed to post comment",
           "quote": "'"
@@ -29277,7 +29386,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 93,
+          "line": 101,
           "kind": "js-string",
           "raw": "Reply posted",
           "quote": "'"
@@ -29295,7 +29404,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 95,
+          "line": 103,
           "kind": "js-string",
           "raw": "Failed to post reply",
           "quote": "'"
@@ -29313,7 +29422,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 112,
+          "line": 120,
           "kind": "js-string",
           "raw": "Comment updated",
           "quote": "'"
@@ -29331,7 +29440,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 114,
+          "line": 122,
           "kind": "js-string",
           "raw": "Failed to update comment",
           "quote": "'"
@@ -29349,7 +29458,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 127,
+          "line": 135,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -29357,7 +29466,7 @@
         },
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 142,
+          "line": 150,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -29589,7 +29698,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 96,
+          "line": 97,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -29597,7 +29706,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 172,
+          "line": 173,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -29728,7 +29837,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 130,
+          "line": 138,
           "kind": "js-string",
           "raw": "Comment deleted",
           "quote": "'"
@@ -29746,7 +29855,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 132,
+          "line": 140,
           "kind": "js-string",
           "raw": "Failed to delete comment",
           "quote": "'"
@@ -29764,7 +29873,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 152,
+          "line": 160,
           "kind": "js-string",
           "raw": "Failed to update reaction",
           "quote": "'"
@@ -29779,6 +29888,24 @@
       ]
     },
     {
+      "id": "c340914f682b",
+      "text": "This proposal is public. Anyone can see your name and who you mention.",
+      "words": 13,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/CommentThread.svelte",
+          "line": 197,
+          "kind": "markup",
+          "raw": "This proposal is public. Anyone can see your name and who you mention.",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "de9ef972e7ec",
       "text": "Write a reply...",
       "words": 3,
@@ -29789,7 +29916,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 194,
+          "line": 204,
           "kind": "attr:placeholder",
           "raw": "Write a reply...",
           "quote": "\""
@@ -29807,7 +29934,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 207,
+          "line": 216,
           "kind": "markup",
           "raw": "Loading comments...",
           "quote": null
@@ -29825,7 +29952,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 212,
+          "line": 221,
           "kind": "markup",
           "raw": "No comments yet.",
           "quote": null
@@ -29843,7 +29970,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CommentThread.svelte",
-          "line": 451,
+          "line": 456,
           "kind": "attr:placeholder",
           "raw": "Add a comment...",
           "quote": "\""
@@ -33553,7 +33680,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 271,
+          "line": 272,
           "kind": "markup",
           "raw": "Edit",
           "quote": null
@@ -35238,6 +35365,24 @@
       ]
     },
     {
+      "id": "5295509f63ba",
+      "text": "People to mention",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/MentionField.svelte",
+          "line": 164,
+          "kind": "attr:aria-label",
+          "raw": "People to mention",
+          "quote": "\""
+        }
+      ]
+    },
+    {
       "id": "69b51517d04b",
       "text": "Dialog",
       "words": 1,
@@ -35476,6 +35621,13 @@
           "quote": null
         },
         {
+          "file": "web/src/components/PatchNotificationLevel.svelte",
+          "line": 60,
+          "kind": "markup",
+          "raw": "Loading...",
+          "quote": null
+        },
+        {
           "file": "web/src/pages/Activity.svelte",
           "line": 79,
           "kind": "markup",
@@ -35491,14 +35643,14 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 187,
+          "line": 188,
           "kind": "markup",
           "raw": "Loading...",
           "quote": null
         },
         {
           "file": "web/src/pages/NotificationPreferences.svelte",
-          "line": 75,
+          "line": 110,
           "kind": "markup",
           "raw": "Loading...",
           "quote": null
@@ -35756,7 +35908,7 @@
         },
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 130,
+          "line": 156,
           "kind": "markup",
           "raw": "Subscribe",
           "quote": null
@@ -35789,6 +35941,288 @@
       ]
     },
     {
+      "id": "a0a44ed8cfc3",
+      "text": "everything",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchNotificationLevel.svelte",
+          "line": 19,
+          "kind": "js-string",
+          "raw": "everything",
+          "quote": "'",
+          "at": "value"
+        },
+        {
+          "file": "web/src/pages/NotificationPreferences.svelte",
+          "line": 19,
+          "kind": "js-string",
+          "raw": "everything",
+          "quote": "'",
+          "at": "value"
+        }
+      ]
+    },
+    {
+      "id": "75304cf77db0",
+      "text": "Everything",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchNotificationLevel.svelte",
+          "line": 19,
+          "kind": "js-string",
+          "raw": "Everything",
+          "quote": "'",
+          "at": "label"
+        },
+        {
+          "file": "web/src/pages/NotificationPreferences.svelte",
+          "line": 19,
+          "kind": "js-string",
+          "raw": "Everything",
+          "quote": "'",
+          "at": "label"
+        }
+      ]
+    },
+    {
+      "id": "c2c422492667",
+      "text": "Important only",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchNotificationLevel.svelte",
+          "line": 20,
+          "kind": "js-string",
+          "raw": "Important only",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/NotificationPreferences.svelte",
+          "line": 20,
+          "kind": "js-string",
+          "raw": "Important only",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "34a989eb3e22",
+      "text": "important",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchNotificationLevel.svelte",
+          "line": 20,
+          "kind": "js-string",
+          "raw": "important",
+          "quote": "'",
+          "at": "value"
+        },
+        {
+          "file": "web/src/pages/NotificationPreferences.svelte",
+          "line": 20,
+          "kind": "js-string",
+          "raw": "important",
+          "quote": "'",
+          "at": "value"
+        }
+      ]
+    },
+    {
+      "id": "1785cfc3bc6a",
+      "text": "nothing",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchNotificationLevel.svelte",
+          "line": 21,
+          "kind": "js-string",
+          "raw": "nothing",
+          "quote": "'",
+          "at": "value"
+        },
+        {
+          "file": "web/src/pages/NotificationPreferences.svelte",
+          "line": 21,
+          "kind": "js-string",
+          "raw": "nothing",
+          "quote": "'",
+          "at": "value"
+        }
+      ]
+    },
+    {
+      "id": "67e1bca0889b",
+      "text": "Nothing",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchNotificationLevel.svelte",
+          "line": 21,
+          "kind": "js-string",
+          "raw": "Nothing",
+          "quote": "'",
+          "at": "label"
+        },
+        {
+          "file": "web/src/pages/NotificationPreferences.svelte",
+          "line": 21,
+          "kind": "js-string",
+          "raw": "Nothing",
+          "quote": "'",
+          "at": "label"
+        }
+      ]
+    },
+    {
+      "id": "16efcd21d74f",
+      "text": "Could not save",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Mechanical: an API error, a toast, or a count — not voice-bearing. Decided by the drafting session under the README’s \"Failed to load comments\" rule; the voice-bearing copy from the same change was left for a person.",
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchNotificationLevel.svelte",
+          "line": 54,
+          "kind": "js-string",
+          "raw": "Could not save",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/NoticeDetail.svelte",
+          "line": 143,
+          "kind": "js-string",
+          "raw": "Could not save",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/NotificationPreferences.svelte",
+          "line": 42,
+          "kind": "js-string",
+          "raw": "Could not save",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "eead561d9b37",
+      "text": "Could not load your setting for this patch.",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchNotificationLevel.svelte",
+          "line": 62,
+          "kind": "markup",
+          "raw": "Could not load your setting for this patch.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "31fba41baf6a",
+      "text": "Everything this patch sends, within your notification preferences.",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchNotificationLevel.svelte",
+          "line": 72,
+          "kind": "markup",
+          "raw": "Everything this patch sends, within your notification preferences.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "c89a9eecae6a",
+      "text": "Only what matters most: votes decided, deadlines on votes you haven't cast, and rule changes while votes are open.",
+      "words": 19,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchNotificationLevel.svelte",
+          "line": 74,
+          "kind": "markup",
+          "raw": "Only what matters most: votes decided, deadlines on votes you haven't cast, and rule changes while votes are open.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "941f2c9a8901",
+      "text": "Nothing this patch sends to its people.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchNotificationLevel.svelte",
+          "line": 76,
+          "kind": "markup",
+          "raw": "Nothing this patch sends to its people.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "cf3f25a0fa96",
+      "text": "You're always told what's about you alone: answers to your requests, role changes, or being removed. Applies to the bell and email.",
+      "words": 22,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchNotificationLevel.svelte",
+          "line": 80,
+          "kind": "markup",
+          "raw": "You're always told what's about you alone: answers to your requests, role changes, or being removed. Applies to the bell and email.",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "f8d46c2570e7",
       "text": "More actions",
       "words": 2,
@@ -35799,14 +36233,14 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 73,
+          "line": 85,
           "kind": "attr:aria-label",
           "raw": "More actions",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 75,
+          "line": 87,
           "kind": "attr:title",
           "raw": "More actions",
           "quote": "\""
@@ -35824,7 +36258,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 101,
+          "line": 116,
           "kind": "markup",
           "raw": "View as a visitor",
           "quote": null
@@ -35842,9 +36276,27 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 123,
+          "line": 138,
           "kind": "markup",
           "raw": "Share {node?.name || 'this patch'}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "43a6b0cee5d3",
+      "text": "Notifications from {node?.name || 'this patch'}",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchOverflow.svelte",
+          "line": 145,
+          "kind": "markup",
+          "raw": "Notifications from {node?.name || 'this patch'}",
           "quote": null
         }
       ]
@@ -42440,7 +42892,7 @@
         },
         {
           "file": "web/src/pages/NotificationPreferences.svelte",
-          "line": 64,
+          "line": 99,
           "kind": "js-string",
           "raw": "Email",
           "quote": "'",
@@ -63496,7 +63948,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 193,
+          "line": 194,
           "kind": "markup",
           "raw": "Title",
           "quote": null
@@ -63510,7 +63962,7 @@
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 121,
+          "line": 122,
           "kind": "markup",
           "raw": "Title",
           "quote": null
@@ -63750,7 +64202,7 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 207,
+          "line": 208,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
@@ -63764,7 +64216,7 @@
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 157,
+          "line": 158,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
@@ -63849,14 +64301,14 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 206,
+          "line": 207,
           "kind": "markup",
           "raw": "Image address",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 156,
+          "line": 157,
           "kind": "markup",
           "raw": "Image address",
           "quote": null
@@ -63881,7 +64333,7 @@
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 158,
+          "line": 159,
           "kind": "markup",
           "raw": "Link a flyer or photo you already have online. Patchwork points at it and never keeps a copy.",
           "quote": null
@@ -63906,14 +64358,14 @@
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 211,
+          "line": 212,
           "kind": "markup",
           "raw": "Describe the image",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 162,
+          "line": 163,
           "kind": "markup",
           "raw": "Describe the image",
           "quote": null
@@ -65364,7 +65816,7 @@
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 140,
+          "line": 141,
           "kind": "markup",
           "raw": "Nothing to preview",
           "quote": null
@@ -68203,7 +68655,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 58,
+          "line": 59,
           "kind": "js-string",
           "raw": "Notice not found",
           "quote": "'"
@@ -68221,7 +68673,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 77,
+          "line": 78,
           "kind": "js-string",
           "raw": "Replies are on",
           "quote": "'"
@@ -68239,7 +68691,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 77,
+          "line": 78,
           "kind": "js-string",
           "raw": "Replies are off. Existing replies stay.",
           "quote": "'"
@@ -68257,7 +68709,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 79,
+          "line": 80,
           "kind": "js-string",
           "raw": "Could not change replies",
           "quote": "'"
@@ -68275,7 +68727,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 88,
+          "line": 89,
           "kind": "js-string",
           "raw": "Notice pinned",
           "quote": "'"
@@ -68293,7 +68745,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 88,
+          "line": 89,
           "kind": "js-string",
           "raw": "Notice unpinned",
           "quote": "'"
@@ -68311,7 +68763,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 90,
+          "line": 91,
           "kind": "js-string",
           "raw": "Could not change the pin",
           "quote": "'"
@@ -68329,7 +68781,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 97,
+          "line": 98,
           "kind": "js-string",
           "raw": "Notice taken down",
           "quote": "'"
@@ -68347,7 +68799,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 100,
+          "line": 101,
           "kind": "js-string",
           "raw": "Could not take the notice down",
           "quote": "'"
@@ -68365,27 +68817,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 140,
+          "line": 141,
           "kind": "js-string",
           "raw": "Notice updated",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "16efcd21d74f",
-      "text": "Could not save",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Mechanical: an API error, a toast, or a count — not voice-bearing. Decided by the drafting session under the README’s \"Failed to load comments\" rule; the voice-bearing copy from the same change was left for a person.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 142,
-          "kind": "js-string",
-          "raw": "Could not save",
           "quote": "'"
         }
       ]
@@ -68401,7 +68835,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 162,
+          "line": 163,
           "kind": "js-string",
           "raw": "Could not reply",
           "quote": "'"
@@ -68419,7 +68853,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 176,
+          "line": 177,
           "kind": "js-string",
           "raw": "Could not remove the reply",
           "quote": "'"
@@ -68437,14 +68871,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 197,
+          "line": 198,
           "kind": "markup",
           "raw": "Notice",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 127,
+          "line": 128,
           "kind": "markup",
           "raw": "Notice",
           "quote": null
@@ -68462,14 +68896,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 237,
+          "line": 238,
           "kind": "attr:label",
           "raw": "Take down",
           "quote": "\""
         },
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 282,
+          "line": 283,
           "kind": "attr:label",
           "raw": "Take down",
           "quote": "\""
@@ -68487,21 +68921,21 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 248,
+          "line": 249,
           "kind": "markup",
           "raw": "pinned",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 223,
+          "line": 224,
           "kind": "markup",
           "raw": "pinned",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 237,
+          "line": 238,
           "kind": "markup",
           "raw": "pinned",
           "quote": null
@@ -68519,14 +68953,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 249,
+          "line": 250,
           "kind": "markup",
           "raw": "members told",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 238,
+          "line": 239,
           "kind": "markup",
           "raw": "members told",
           "quote": null
@@ -68544,14 +68978,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 250,
+          "line": 251,
           "kind": "markup",
           "raw": "replies off",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 243,
+          "line": 244,
           "kind": "markup",
           "raw": "replies off",
           "quote": null
@@ -68569,7 +69003,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 297,
+          "line": 298,
           "kind": "markup",
           "raw": "{' · '}Replies are off on this notice.",
           "quote": null
@@ -68587,7 +69021,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NoticeDetail.svelte",
-          "line": 348,
+          "line": 349,
           "kind": "attr:placeholder",
           "raw": "Reply to this notice",
           "quote": "\""
@@ -68605,7 +69039,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NotificationPreferences.svelte",
-          "line": 23,
+          "line": 58,
           "kind": "js-string",
           "raw": "Failed to load preferences",
           "quote": "'"
@@ -68623,7 +69057,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NotificationPreferences.svelte",
-          "line": 59,
+          "line": 94,
           "kind": "js-string",
           "raw": "Failed to save preferences",
           "quote": "'"
@@ -68641,7 +69075,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/NotificationPreferences.svelte",
-          "line": 71,
+          "line": 106,
           "kind": "markup",
           "raw": "Notification Preferences",
           "quote": null
@@ -68659,9 +69093,63 @@
       "occurrences": [
         {
           "file": "web/src/pages/NotificationPreferences.svelte",
-          "line": 72,
+          "line": 107,
           "kind": "markup",
           "raw": "Choose how you want to be notified about activity in your patches.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "51c92fe706de",
+      "text": "Patches you have quieted",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/NotificationPreferences.svelte",
+          "line": 113,
+          "kind": "markup",
+          "raw": "Patches you have quieted",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "9a8690eb4e37",
+      "text": "None. To hear less from one patch, open its menu and choose Notifications.",
+      "words": 13,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/NotificationPreferences.svelte",
+          "line": 116,
+          "kind": "markup",
+          "raw": "None. To hear less from one patch, open its menu and choose Notifications.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "c5093f01b840",
+      "text": "These patches are quieter than the settings below allow.",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/NotificationPreferences.svelte",
+          "line": 120,
+          "kind": "markup",
+          "raw": "These patches are quieter than the settings below allow.",
           "quote": null
         }
       ]
@@ -71521,7 +72009,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 52,
+          "line": 53,
           "kind": "js-string",
           "raw": "Failed to load the noticeboard",
           "quote": "'"
@@ -71539,7 +72027,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 84,
+          "line": 85,
           "kind": "js-string",
           "raw": "A notice needs a title",
           "quote": "'"
@@ -71557,7 +72045,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 101,
+          "line": 102,
           "kind": "js-string",
           "raw": "Notice put up and members told",
           "quote": "'"
@@ -71575,7 +72063,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 101,
+          "line": 102,
           "kind": "js-string",
           "raw": "Notice put up",
           "quote": "'"
@@ -71593,7 +72081,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 104,
+          "line": 105,
           "kind": "js-string",
           "raw": "Could not put up the notice",
           "quote": "'"
@@ -71611,7 +72099,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 113,
+          "line": 114,
           "kind": "markup",
           "raw": "The noticeboard is for this patch's members.",
           "quote": null
@@ -71629,7 +72117,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 114,
+          "line": 115,
           "kind": "markup",
           "raw": "Become a member to read and put up notices.",
           "quote": null
@@ -71647,14 +72135,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 118,
+          "line": 119,
           "kind": "markup",
           "raw": "Put up a notice",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 199,
+          "line": 200,
           "kind": "markup",
           "raw": "Put up a notice",
           "quote": null
@@ -71672,7 +72160,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 122,
+          "line": 123,
           "kind": "attr:placeholder",
           "raw": "Notice title",
           "quote": "\""
@@ -71690,7 +72178,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 131,
+          "line": 132,
           "kind": "attr:label",
           "raw": "Write or preview",
           "quote": "\""
@@ -71705,19 +72193,19 @@
       ]
     },
     {
-      "id": "8079acce90c0",
-      "text": "Markdown is supported.",
-      "words": 3,
-      "tier": "label",
+      "id": "43312057c3f1",
+      "text": "Markdown is supported. Type @ to mention someone in this patch.",
+      "words": 11,
+      "tier": "helper",
       "status": "ai-fine",
       "replacement": null,
-      "note": "Reviewed by the maintainer in session on 2026-09-04 (PR #207): em dashes removed from the copy and placeholders made plain; the rest left as drafted on purpose.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 145,
+          "line": 146,
           "kind": "attr:placeholder",
-          "raw": "Markdown is supported.",
+          "raw": "Markdown is supported. Type @ to mention someone in this patch.",
           "quote": "\""
         }
       ]
@@ -71733,7 +72221,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 163,
+          "line": 164,
           "kind": "attr:placeholder",
           "raw": "Alt text for the image",
           "quote": "\""
@@ -71751,7 +72239,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 170,
+          "line": 171,
           "kind": "markup",
           "raw": "Take replies",
           "quote": null
@@ -71769,7 +72257,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 171,
+          "line": 172,
           "kind": "markup",
           "raw": "You or an admin can switch this off later. Existing replies stay.",
           "quote": null
@@ -71787,7 +72275,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 178,
+          "line": 179,
           "kind": "markup",
           "raw": "Tell members",
           "quote": null
@@ -71805,7 +72293,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 179,
+          "line": 180,
           "kind": "markup",
           "raw": "Rings the bell for every member of this patch. Off, the notice waits here for people to walk in.",
           "quote": null
@@ -71823,7 +72311,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 193,
+          "line": 194,
           "kind": "markup",
           "raw": "Read by this patch's admins and members, and nobody else.",
           "quote": null
@@ -71848,7 +72336,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 195,
+          "line": 196,
           "kind": "markup",
           "raw": "Its admins put up the notices.",
           "quote": null
@@ -71866,7 +72354,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 204,
+          "line": 205,
           "kind": "markup",
           "raw": "Loading the noticeboard...",
           "quote": null
@@ -71884,7 +72372,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 209,
+          "line": 210,
           "kind": "markup",
           "raw": "Nothing on the board yet.",
           "quote": null
@@ -71902,7 +72390,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 211,
+          "line": 212,
           "kind": "markup",
           "raw": "Put up the first notice.",
           "quote": null
@@ -71920,7 +72408,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 243,
+          "line": 244,
           "kind": "markup",
           "raw": "{' · '}{n.reply_count} kept",
           "quote": null
@@ -71938,7 +72426,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchNoticeboard.svelte",
-          "line": 255,
+          "line": 256,
           "kind": "markup",
           "raw": ":\n      what this patch's admins did to keep order.",
           "quote": null
@@ -90661,6 +91149,24 @@
           "kind": "markup",
           "raw": "{proposal.author_name || 'An admin'} nominated {proposal.target_user_name} for admin.",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8079acce90c0",
+      "text": "Markdown is supported.",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Reviewed by the maintainer in session on 2026-09-04 (PR #207): em dashes removed from the copy and placeholders made plain; the rest left as drafted on purpose.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchNoticeboard.svelte",
+          "line": 145,
+          "kind": "attr:placeholder",
+          "raw": "Markdown is supported.",
+          "quote": "\""
         }
       ]
     }
