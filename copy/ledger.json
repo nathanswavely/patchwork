@@ -17237,7 +17237,7 @@
       "text": "change how a member is shown in a request of its own",
       "words": 12,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19112,7 +19112,7 @@
       "text": "an admin can clear a member's name in a patch, not set one",
       "words": 13,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -21971,7 +21971,7 @@
       "text": "only a member of the patch can be given a title",
       "words": 11,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -22021,7 +22021,7 @@
       "text": "this member removed their title, and only they can allow another",
       "words": 11,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -22524,7 +22524,7 @@
       "text": "allow_title can only be true: to refuse a title, remove yours by sending it empty",
       "words": 15,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -22542,7 +22542,7 @@
       "text": "send either an empty title, which removes yours, or allow_title, not both",
       "words": 12,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -22560,7 +22560,7 @@
       "text": "a title is given by a patch's admins: you can remove yours, not set it",
       "words": 15,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -22578,7 +22578,7 @@
       "text": "only a member of a patch goes by a name in it",
       "words": 12,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -22596,7 +22596,7 @@
       "text": "that is the patch's own name, so a member cannot go by it",
       "words": 13,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -22614,7 +22614,7 @@
       "text": "someone else in this patch already goes by that name",
       "words": 10,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -23934,7 +23934,7 @@
       "text": "Your name in a patch was reset",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -23952,7 +23952,7 @@
       "text": "You were given a title",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -32785,7 +32785,7 @@
       "text": "Treasurer",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -32810,7 +32810,7 @@
       "text": "Seat title",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -32846,7 +32846,7 @@
       "text": "A label for this seat, like Treasurer. It stays with the seat and carries no powers.",
       "words": 16,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -70761,7 +70761,7 @@
       "text": "A title from this patch. A label only, no powers.",
       "words": 10,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -73492,7 +73492,7 @@
       "text": "Name reset. They've been told.",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -74014,7 +74014,7 @@
       "text": "Removed their title",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -74032,7 +74032,7 @@
       "text": "This member removed their title. Only they can allow another, under My Patches.",
       "words": 13,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -74068,7 +74068,7 @@
       "text": "Reset name",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -74118,7 +74118,7 @@
       "text": "A label like Treasurer or Booking, shown beside their name here and on their profile. It gives no powers. They're told and can remove it. After that, only they can allow another.",
       "words": 32,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -75994,7 +75994,7 @@
       "text": "If this passes,",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -76019,7 +76019,7 @@
       "text": "is banned from this patch{proposal.removal.ban_days ? ` for ${proposal.removal.ban_days} day${proposal.removal.ban_days === 1 ? '' : 's'}` : ''}, and can't join, follow or ask to join until the ban ends.",
       "words": 17,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -76037,7 +76037,7 @@
       "text": "is removed from this patch, and can come back the way anyone joins it.",
       "words": 14,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -76091,7 +76091,7 @@
       "text": "is standing for admin.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -76109,7 +76109,7 @@
       "text": "nominated",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -76127,7 +76127,7 @@
       "text": "for admin.",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -80266,7 +80266,7 @@
       "text": "Title removed. This patch's admins can't give you another unless you allow it.",
       "words": 13,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -80302,7 +80302,7 @@
       "text": "This patch's admins can give you a title again",
       "words": 9,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -80356,7 +80356,7 @@
       "text": "A title from this patch's admins. A label only, no powers.",
       "words": 11,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -80374,7 +80374,7 @@
       "text": "Remove title",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -80392,7 +80392,7 @@
       "text": "no title",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -80410,7 +80410,7 @@
       "text": "You removed the title this patch's admins gave you, so they can't give you another.",
       "words": 15,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -80428,7 +80428,7 @@
       "text": "The name you are shown by inside this patch. Everywhere else you keep your account's name.",
       "words": 16,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -80446,7 +80446,7 @@
       "text": "Name here: {m.patch_name}",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -80464,7 +80464,7 @@
       "text": "Name here: same as account",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -80482,7 +80482,7 @@
       "text": "Your name in {m.node_name || m.node_slug}",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -80500,7 +80500,7 @@
       "text": "This patch shows you by this name: in its member list, on its noticeboard and in its proposals and votes. It does not hide your account. The name still links to your profile, and @{user?.username} is shown beside it. Every other patch keeps your account's name.",
       "words": 45,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
