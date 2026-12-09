@@ -30,6 +30,7 @@ func loadReportedComment(db *database.DB, commentID string) (c reportedComment, 
 		 JOIN nodes n ON n.id = p.node_id
 		 WHERE c.id = ?`, commentID,
 	).Scan(&c.ProposalID, &c.Body, &c.NodeSlug, &c.AuthorID)
+	c.Body = quoteWithMentions(db, commentMentions(commentID), c.Body)
 	return c, err == nil
 }
 

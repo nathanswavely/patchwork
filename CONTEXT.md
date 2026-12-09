@@ -1431,6 +1431,10 @@ _Avoid_: board (a governing body), bulletin (the monthly broadcast),
 feed (the calendar feeds, and the thing the front door promises not to
 be), forum, wall, timeline, channel
 
+**Pinned notice**:
+A notice a patch admin keeps at the top of the noticeboard, at most three to a
+patch. Pinning tells nobody. Not a map pin, and never a word for an event.
+
 **Notice**:
 Something put up on the noticeboard by an admin or member — a title and a
 markdown body with, at most, one image reference (docs/adr/007), read by
@@ -1448,8 +1452,8 @@ notice that told members is still a notice, not a second kind), pin
 (retired, docs/adr/027), message, update, status
 
 **Reply**:
-A member's response under a notice, in a flat list — no reply to a reply,
-no reactions. Made by anyone who can read the room. Reaches the bell only
+A member's response under a notice, in a flat list — no reply to a reply.
+A notice and a reply both take reactions, which tell nobody. Made by anyone who can read the room. Reaches the bell only
 for the notice's participants: its author and the people who already
 replied; nobody is told about a conversation they have not joined, and
 there is no way to summon someone into one (no @mentions, no @patch —
