@@ -989,6 +989,8 @@ community, not announced by the organization. Derived from the patch's
 unclaimed status, never stored per event — even an instance admin's event
 on an unclaimed patch carries it. An event suggested to an active patch
 and approved by its admins is simply an event: adoption erases provenance.
+Said on the event's own page and once on the patch, never on a row of an
+events list, where it would sit on most rows (issue #575).
 _Avoid_: unverified (doubts the event, not the source), unofficial
 (apologizes for it), community-recorded
 

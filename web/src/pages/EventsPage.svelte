@@ -488,11 +488,10 @@
                 {#if event._source}
                   <span class="event-source-chip">{event._source.replace(/^https?:\/\//, '')}</span>
                 {/if}
-                {#if event.node_status === 'unclaimed'}
-                  <!-- Events on unclaimed patches wear the community-submitted
-                       label away from their patch (docs/adr/026). -->
-                  <span class="event-source-chip">Community-submitted</span>
-                {/if}
+                <!-- No "Community-submitted" chip here (issue #575). While
+                     most patches are unclaimed it sat on most rows and told
+                     a reader nothing that helps them choose. The event's own
+                     page and the patch still say it (docs/adr/026). -->
               </div>
             {/if}
           </div>

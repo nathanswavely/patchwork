@@ -35889,13 +35889,6 @@
           "kind": "markup",
           "raw": "Community-submitted",
           "quote": null
-        },
-        {
-          "file": "web/src/pages/EventsPage.svelte",
-          "line": 494,
-          "kind": "markup",
-          "raw": "Community-submitted",
-          "quote": null
         }
       ]
     },
@@ -64525,7 +64518,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 504,
+          "line": 503,
           "kind": "markup",
           "raw": "Load more events",
           "quote": null
