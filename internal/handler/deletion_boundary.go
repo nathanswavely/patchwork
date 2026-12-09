@@ -73,6 +73,7 @@ func deletionRules() map[string]deletionRule {
 		"remote_follows":      {purged, "a follow the person made, relayed by the instance actor on their behalf."},
 		"label_stewards":      {purged, "a steward listing names a person to contact."},
 		"ap_followers":        {purged, "an inbox to deliver to, for an actor that is now gone."},
+		"event_going":         {purged, "a person's private mark that they are going to an event; the host's count simply stops including them (docs/adr/086, docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md)."},
 		"blocked_people":      {purged, "a person's private preference about another account, erased on either side: the rows they made and the rows made about them (docs/adr/086, docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md)."},
 		"contact_items":       {purged, "a contact card is the person, never an act. Ending the disclosure is not erasing the value, and CASCADE cannot fire against a tombstone (docs/adr/083)."},
 		"contact_item_shares": {purged, "with the items they disclose."},
@@ -159,6 +160,7 @@ func deletionPurges() []string {
 		// schema to see that it goes.
 		// Blocks, in both directions. Two statements because each binds the
 		// person once: the ones they made, and the ones made about them.
+		`DELETE FROM event_going WHERE user_id = ?`,
 		`DELETE FROM blocked_people WHERE blocker_id = ?`,
 		`DELETE FROM blocked_people WHERE blocked_id = ?`,
 		`DELETE FROM contact_item_shares WHERE item_id IN (SELECT id FROM contact_items WHERE user_id = ?)`,

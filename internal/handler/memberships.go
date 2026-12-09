@@ -1338,11 +1338,11 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 				}
 				if banning {
 					auth.LogAuditEventJSON(db, user.ID, "membership.ban", "membership", memID,
-						map[string]any{"target_user_id": targetUserID, "banned_until": until}, clientIP(r))
+						map[string]any{"node_id": nodeID, "target_user_id": targetUserID, "banned_until": until}, clientIP(r))
 					notifyBanned(db, nodeID, user.ID, targetUserID, "A patch admin banned you.", until)
 				} else {
 					auth.LogAuditEventJSON(db, user.ID, "membership.remove", "membership", memID,
-						map[string]any{"target_user_id": targetUserID}, clientIP(r))
+						map[string]any{"node_id": nodeID, "target_user_id": targetUserID}, clientIP(r))
 					notifyRemoved(db, nodeID, user.ID, targetUserID, "A patch admin removed you.")
 				}
 
@@ -1377,7 +1377,7 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 						return
 					}
 					auth.LogAuditEventJSON(db, user.ID, "membership.reinstate", "membership", memID,
-						reachDetail(map[string]any{"target_user_id": targetUserID}, without), clientIP(r))
+						reachDetail(map[string]any{"node_id": nodeID, "target_user_id": targetUserID}, without), clientIP(r))
 
 					var reinstateSlug, reinstateName string
 					db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&reinstateSlug, &reinstateName)

@@ -70,6 +70,8 @@ var openToAnyone = map[string]string{
 // the person acting on their own account, or a rung of the contributor ladder
 // that has to be reachable from outside a patch for the ladder to exist.
 var openToAnySignedInUser = map[string]string{
+	"PUT /api/v1/events/{id}/going":    "your own mark on an event you can read; the handler 404s one you cannot, and nobody is told (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md)",
+	"DELETE /api/v1/events/{id}/going": "taking back your own mark: scoped to the caller's own row, same answer whatever the event (same record)",
 	// The person's own account and its credentials.
 	"PATCH /api/v1/auth/me":                             "editing your own profile",
 	"POST /api/v1/auth/logout":                          "ending your own session",

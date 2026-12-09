@@ -420,7 +420,7 @@ func DeleteComment(db *database.DB) http.HandlerFunc {
 		}
 
 		auth.LogAuditEventJSON(db, user.ID, "comment.delete", "comment", commentID,
-			reachDetail(map[string]any{"proposal_id": proposalID}, !isAuthor && actingWithoutRole(db, user, nodeID)), clientIP(r))
+			reachDetail(map[string]any{"proposal_id": proposalID, "author_id": authorID}, !isAuthor && actingWithoutRole(db, user, nodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "deleted"})

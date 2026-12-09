@@ -115,6 +115,15 @@ patch's visibility"; "private event" and "unlisted event" name nothing
 now, and a comment using either is about the node column or is stale.
 _Avoid_: private event, unlisted event, hidden event, secret event
 
+**Going**:
+A person's private mark that they mean to be at an event (`event_going`,
+docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md). It puts the
+event on that person's own My Quilt events and personal feed, and the
+event's hosts read how many people are going, exactly. No surface lists
+who is going, to anyone. Not an RSVP: an RSVP answers an invitation, and
+there are none (docs/adr/093).
+_Avoid_: RSVP, attendee, attendance, interested, guest list
+
 **Event page** (the field):
 The event's own page out on the web, where its publisher put it — the
 ticket page, the venue's listing, the RSVP form (`events.event_url`,
@@ -243,6 +252,15 @@ them to.
 _Avoid_: tag submission (a person submits patches and events,
 docs/adr/026), custom tag (no patch owns one), category (that is this
 concept, see **Tag**)
+
+**Missing-tag note**:
+What a person suggesting a listing writes under "A tag you couldn't find":
+free text for the instance admin who reviews the listing, cleared when the
+review ends (docs/adr/2026-12-09-a-suggestion-can-name-a-word-the-list-lacks.md).
+It is not a **suggested tag**: it writes no row in the vocabulary, nobody
+wears it, and nothing is approved or declined. The admin reads it and adds
+the word in the tag picker, or doesn't.
+_Avoid_: suggested tag (that is a patch admin's pending row), tag request
 
 **Quilt**:
 The treemap visualization of all patches on one instance, placed by member

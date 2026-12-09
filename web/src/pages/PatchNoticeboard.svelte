@@ -246,6 +246,10 @@
         <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => loadNotices(nextCursor)}>Older notices</button>
       {/if}
     {/if}
+    <p class="modlog-link lt-muted">
+      <a href="/patches/{slug}/moderation" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/moderation`); }}>Moderation log</a>:
+      what this patch's admins did to keep order.
+    </p>
   </div>
 {/if}
 
@@ -259,6 +263,7 @@
     margin-bottom: 1rem;
   }
   .board-hint { font-size: 0.85rem; margin: 0; }
+  .modlog-link { font-size: 0.82rem; margin-top: 1.5rem; }
   .page-title { font-size: 1.2rem; margin-bottom: 1rem; }
 
   .notice-list { list-style: none; padding: 0; margin: 0 0 1rem; }

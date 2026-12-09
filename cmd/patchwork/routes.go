@@ -433,6 +433,10 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("POST /api/v1/events", middleware.AuthRequired(d.db, handler.CreateEvent(d.db, d.cfg)))
 	t.handleFunc("PATCH /api/v1/events/{id}", middleware.AuthRequired(d.db, handler.UpdateEvent(d.db)))
 	t.handleFunc("DELETE /api/v1/events/{id}", middleware.AuthRequired(d.db, handler.DeleteEvent(d.db)))
+	// Going: a private mark and a blunt count, never a list of names
+	// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
+	t.handleFunc("PUT /api/v1/events/{id}/going", middleware.AuthRequired(d.db, handler.MarkGoing(d.db)))
+	t.handleFunc("DELETE /api/v1/events/{id}/going", middleware.AuthRequired(d.db, handler.UnmarkGoing(d.db)))
 	// Repeating events: the rule behind a run of dates. A series is made
 	// by POST /api/v1/events with a `repeat`; these read, change and end it.
 	t.handleFunc("GET /api/v1/event-series/{id}", middleware.AuthRequired(d.db, handler.GetEventSeries(d.db)))
@@ -618,6 +622,8 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// proposals and attestations rather than stored, so it needs no auth of
 	// its own beyond what those already carry.
 	t.handleFunc("GET /api/v1/nodes/{slug}/governance/record", middleware.AuthOptional(d.db, handler.GovernanceRecord(d.db)))
+	// The room's, not the Record's: members and admins only, a 404 to anyone else.
+	t.handleFunc("GET /api/v1/nodes/{slug}/moderation-log", middleware.AuthOptional(d.db, handler.ModerationLog(d.db)))
 
 	// Federation surface — honor the federation.enabled config toggle.
 	// Keypair/ap_id backfill above stays unconditional so enabling later

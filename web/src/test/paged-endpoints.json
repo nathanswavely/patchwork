@@ -14,6 +14,7 @@
     "GET /api/v1/me/nodes",
     "GET /api/v1/nodes",
     "GET /api/v1/nodes/{slug}/members",
+    "GET /api/v1/nodes/{slug}/moderation-log",
     "GET /api/v1/nodes/{slug}/notices",
     "GET /api/v1/nodes/{slug}/proposals",
     "GET /api/v1/nodes/{slug}/reports",

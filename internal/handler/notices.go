@@ -353,7 +353,7 @@ func UpdateNotice(db *database.DB) http.HandlerFunc {
 				return
 			}
 			auth.LogAuditEventJSON(db, user.ID, "notice.replies", "notice", n.ID,
-				map[string]any{"replies_open": *req.RepliesOpen}, clientIP(r))
+				map[string]any{"node_id": n.NodeID, "author_id": n.AuthorID, "replies_open": *req.RepliesOpen}, clientIP(r))
 		}
 
 		out, _ := scanNotice(db.QueryRow(noticeSelect+" WHERE n.id = ?", n.ID))
@@ -577,7 +577,7 @@ func DeleteReply(db *database.DB) http.HandlerFunc {
 			return
 		}
 		auth.LogAuditEventJSON(db, user.ID, "notice.reply_delete", "notice_reply", x.ID,
-			map[string]any{"notice_id": n.ID, "author_id": x.AuthorID}, clientIP(r))
+			map[string]any{"node_id": n.NodeID, "notice_id": n.ID, "author_id": x.AuthorID}, clientIP(r))
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "deleted"})
 	}

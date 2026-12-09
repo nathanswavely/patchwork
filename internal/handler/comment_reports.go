@@ -5,6 +5,7 @@ import (
 
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
+	"github.com/patchwork-toolkit/patchwork/internal/model"
 )
 
 // A proposal's comment can be reported and the report goes up a step when
@@ -52,9 +53,15 @@ func reportIsAboutViewer(db *database.DB, entityType, entityID, viewerID string)
 // replies under it, and a comment.delete audit line. The line also names the
 // report, as the noticeboard's remove does. A comment already gone is not an
 // error — whoever deleted it did the work. Reports whether the delete failed.
-func removeReportedComment(db *database.DB, r *http.Request, actorID, commentID, reportID string) (failed bool) {
-	var proposalID string
-	if db.QueryRow("SELECT proposal_id FROM proposal_comments WHERE id = ?", commentID).Scan(&proposalID) != nil {
+//
+// An instance admin answering an escalated report while holding no admin
+// role in the patch is marked acting_without_role on the line, as every other
+// reach is (audit_reach.go), so the patch's moderation log can say an
+// instance admin acted without naming one (docs/adr/023).
+func removeReportedComment(db *database.DB, r *http.Request, actor *model.User, commentID, reportID string) (failed bool) {
+	actorID := actor.ID
+	var proposalID, nodeID string
+	if db.QueryRow("SELECT c.proposal_id, p.node_id FROM proposal_comments c JOIN proposals p ON p.id = c.proposal_id WHERE c.id = ?", commentID).Scan(&proposalID, &nodeID) != nil {
 		return false
 	}
 	if err := settleReportsOnDeletedThread(db, commentID, actorID); err != nil {
@@ -64,7 +71,7 @@ func removeReportedComment(db *database.DB, r *http.Request, actorID, commentID,
 		return true
 	}
 	auth.LogAuditEventJSON(db, actorID, "comment.delete", "comment", commentID,
-		map[string]any{"proposal_id": proposalID, "report_id": reportID}, clientIP(r))
+		reachDetail(map[string]any{"proposal_id": proposalID, "report_id": reportID}, actingWithoutRole(db, actor, nodeID)), clientIP(r))
 	return false
 }
 
