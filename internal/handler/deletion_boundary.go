@@ -66,6 +66,7 @@ func deletionRules() map[string]deletionRule {
 		"recovery_codes":           {purged, "a way back into an account that no longer opens."},
 		"notifications":            {purged, "delivery state for a reader who will not read."},
 		"notification_preferences": {purged, "how to reach somebody who has asked not to be reached at all."},
+		"patch_notification_levels": {purged, "how loudly one patch may reach somebody who will not be reached at all (issue #557)."},
 
 		// Relationships that end when the person does.
 		"memberships":         {purged, "standing in a community is a relationship, and it ends. Removing it is also what ends every contact disclosure (docs/adr/083)."},
@@ -126,6 +127,7 @@ func deletionRules() map[string]deletionRule {
 		"content_reports":        {kept, "a report is a moderation record; the queue must not lose its history."},
 		"label_messages":         {kept, "a message to the people who run the quilt is part of the queue's history, like a report; the account it came from is the tombstone's, and the admins clear what they have answered."},
 		"event_links":            {kept, "a link between an event and a patch, neither of which is the person."},
+		"mentions":               {kept, "part of what somebody else wrote. The row stays so the sentence still has somebody in it, and every read names the tombstone \"Deleted account\" (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md)."},
 		"election_ballots":       {kept, "an approval vote that stays counted."},
 		"election_abstentions":   {kept, "a ballot cast for nobody, which is a vote and stays counted: turnout is what decides a contest."},
 
@@ -145,6 +147,7 @@ func deletionPurges() []string {
 		`DELETE FROM recovery_codes WHERE user_id = ?`,
 		`DELETE FROM notifications WHERE user_id = ?`,
 		`DELETE FROM notification_preferences WHERE user_id = ?`,
+		`DELETE FROM patch_notification_levels WHERE user_id = ?`,
 		`DELETE FROM memberships WHERE user_id = ?`,
 		`DELETE FROM user_quilts WHERE user_id = ?`,
 		`DELETE FROM remote_follows WHERE user_id = ?`,

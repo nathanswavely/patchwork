@@ -53,15 +53,45 @@ func (n *Notifier) AvailableChannels() []string {
 
 // Notify resolves recipients, checks preferences, and delivers via all channels.
 func (n *Notifier) Notify(event Event) {
+	n.deliver(event, nil)
+}
+
+// NotifyWithMentions delivers a post's mentions and then the ordinary
+// notification for the same post, so that nobody hears twice about one post
+// (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md,
+// decision 14). Whoever a mention actually reached, on any channel, is left
+// out of the thread notification; whoever it did not reach (a preference, a
+// block, a quieted patch) is treated by the thread notification exactly as
+// before. thread may be nil: a notice posted without "tell members" has no
+// ordinary notification.
+//
+// Synchronous, like Notify. Callers that must not block run it in a
+// goroutine.
+func (n *Notifier) NotifyWithMentions(mentions []Event, thread *Event) {
+	reached := map[string]bool{}
+	for _, m := range mentions {
+		for uid := range n.deliver(m, nil) {
+			reached[uid] = true
+		}
+	}
+	if thread != nil {
+		n.deliver(*thread, reached)
+	}
+}
+
+// deliver is Notify, with two additions: recipients in skip are left out, and
+// the set of people at least one channel was sent for is returned.
+func (n *Notifier) deliver(event Event, skip map[string]bool) map[string]bool {
+	reached := map[string]bool{}
 	meta, ok := TypeRegistry[event.Type]
 	if !ok {
 		log.Printf("notifications: unknown type %q", event.Type)
-		return
+		return reached
 	}
 
 	// 1. Check patch-level category config.
 	if event.NodeID != "" && !IsCategoryEnabled(n.DB, event.NodeID, meta.Category) {
-		return
+		return reached
 	}
 
 	// 2. Resolve recipients.
@@ -74,14 +104,16 @@ func (n *Notifier) Notify(event Event) {
 		if !self && uid == event.ActorID {
 			continue
 		}
+		if skip[uid] {
+			continue
+		}
 		if n.hasBlocked(uid, event) {
 			continue
 		}
+		if n.quietedByPatchLevel(uid, event, meta) {
+			continue
+		}
 		filtered = append(filtered, uid)
-	}
-
-	if len(filtered) == 0 {
-		return
 	}
 
 	// 4. For each recipient × channel, check preferences and deliver.
@@ -92,9 +124,11 @@ func (n *Notifier) Notify(event Event) {
 			}
 			if IsChannelEnabled(n.DB, uid, event.Type, ch.Name()) {
 				ch.Send(n.DB, uid, event)
+				reached[uid] = true
 			}
 		}
 	}
+	return reached
 }
 
 // NotifyCoalesced delivers a batch of same-type events with at most one
@@ -126,6 +160,9 @@ func (n *Notifier) NotifyCoalesced(events []Event, merge func(userEvents []Event
 				continue
 			}
 			if n.hasBlocked(uid, event) {
+				continue
+			}
+			if n.quietedByPatchLevel(uid, event, meta) {
 				continue
 			}
 			if len(perUser[uid]) == 0 {
@@ -160,6 +197,11 @@ var blockSilenced = map[NotificationType]bool{
 	NoticeReply:       true,
 	NoticePosted:      true,
 	MembershipInvited: true,
+	// A mention is the blocked person's words aimed at the blocker
+	// (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md,
+	// decision 11).
+	NoticeMention:   true,
+	ProposalMention: true,
 }
 
 // hasBlocked reports whether the recipient has blocked the event's actor and

@@ -3,14 +3,49 @@
   import { showToast } from '../stores/toast.svelte.js';
   import UserSettingsShell from '../components/UserSettingsShell.svelte';
   import ToggleSwitch from '../components/ToggleSwitch.svelte';
+  import SegmentedControl from '../components/SegmentedControl.svelte';
+  import { navigate } from '../stores/router.svelte.js';
 
   let categories = $state([]);
   let channels = $state([]);
   let loading = $state(true);
   let saveTimeout = $state(null);
 
+  // Patches this person has quieted (issue #557). The setting is made on
+  // the patch, in its menu; this is where the non-default ones are listed
+  // so nobody has to remember which patch they turned down.
+  let quieted = $state([]);
+  const LEVELS = [
+    { value: 'everything', label: 'Everything' },
+    { value: 'important', label: 'Important only' },
+    { value: 'nothing', label: 'Nothing' },
+  ];
+
+  async function loadQuieted() {
+    try {
+      const data = await api('users/me/patch-notification-levels');
+      quieted = data.items || [];
+    } catch (e) {
+      quieted = [];
+    }
+  }
+
+  async function setLevel(item, level) {
+    const before = item.level;
+    item.level = level;
+    quieted = [...quieted];
+    try {
+      await api(`nodes/${item.node_slug}/notification-level`, { method: 'PUT', body: { level } });
+    } catch (e) {
+      item.level = before;
+      quieted = [...quieted];
+      showToast(e.message || 'Could not save', 'error');
+    }
+  }
+
   $effect(() => {
     loadPreferences();
+    loadQuieted();
   });
 
   async function loadPreferences() {
@@ -74,6 +109,30 @@
     {#if loading}
       <p class="lt-muted" style="padding: 2rem 0;">Loading...</p>
     {:else}
+      <section class="quieted">
+        <h3>Patches you have quieted</h3>
+        {#if quieted.length === 0}
+          <p class="lt-muted quieted-note">
+            None. To hear less from one patch, open its menu and choose Notifications.
+          </p>
+        {:else}
+          <p class="lt-muted quieted-note">
+            These patches are quieter than the settings below allow.
+          </p>
+          {#each quieted as item (item.node_id)}
+            <div class="prefs-row quieted-row">
+              <a class="prefs-type-label" href="/patches/{item.node_slug}" onclick={(e) => { e.preventDefault(); navigate(`/patches/${item.node_slug}`); }}>{item.node_name}</a>
+              <SegmentedControl
+                options={LEVELS}
+                value={item.level}
+                label="Notifications from {item.node_name}"
+                onchange={(v) => setLevel(item, v)}
+              />
+            </div>
+          {/each}
+        {/if}
+      </section>
+
       <div class="prefs-table">
         <!-- Column headers -->
         <div class="prefs-header">
@@ -188,6 +247,25 @@
     display: flex;
     justify-content: center;
     flex-shrink: 0;
+  }
+
+  .quieted {
+    margin-bottom: 1.5rem;
+  }
+
+  .quieted h3 {
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .quieted-note {
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .quieted-row {
+    gap: 0.75rem;
+    flex-wrap: wrap;
   }
 
   @media (max-width: 640px) {
