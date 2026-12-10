@@ -329,6 +329,25 @@
     }
   }
 
+  /* A phone: the quilt's name has first call on the row (GitHub issue
+     571), so the bar's own margins and the Sign Up button give up a few
+     pixels each. The button keeps its 44px-tall tap target. */
+  @media (max-width: 480px) {
+    .top-bar {
+      gap: 8px;
+      padding: 0 12px 0 8px;
+    }
+
+    .bar-right {
+      gap: 4px;
+    }
+
+    .bar-signup {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+  }
+
   .user-menu-container {
     position: relative;
   }
