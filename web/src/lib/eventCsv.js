@@ -63,9 +63,16 @@ const HEADER_ALIASES = {
   // (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md). Optional: a
   // sheet copied from somebody else's calendar leaves it blank.
   ai_use: ['ai_use', 'ai use'],
+  // Whether it is a paid event, for a sheet that says so
+  // (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md): "paid", or a
+  // blank cell for unsaid. Only a column named for the answer: a "price"
+  // or "cost" column is never read, because what is in one is an amount,
+  // or a zero that means "unknown".
+  admission: ['admission'],
 };
 
 const AI_USE_VALUES = ['none', 'assisted', 'generated'];
+const ADMISSION_VALUES = ['paid'];
 
 function mapHeaders(headerRow) {
   const map = {};
@@ -225,6 +232,14 @@ export function rowsToEvents(rows) {
         continue;
       }
       event.ai_use = aiUse;
+    }
+    const admission = cell(row, 'admission').toLowerCase();
+    if (admission) {
+      if (!ADMISSION_VALUES.includes(admission)) {
+        errors.push({ row: rowNum, message: `admission has to be paid, or left blank, not "${admission}"` });
+        continue;
+      }
+      event.admission = admission;
     }
     events.push(event);
   }
