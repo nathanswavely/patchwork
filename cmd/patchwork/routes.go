@@ -272,6 +272,18 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("POST /api/v1/nodes/{slug}/invitations/decline", middleware.AuthRequired(d.db, handler.DeclineInvitation(d.db)))
 	t.handleFunc("DELETE /api/v1/nodes/{slug}/invitations/{userId}", middleware.AuthRequired(d.db, handler.RescindInvitation(d.db)))
 	t.handleFunc("GET /api/v1/users/me/invitations", middleware.AuthRequired(d.db, handler.ListMyInvitations(d.db)))
+	// A patch's invite link and emailed invitations
+	// (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md). The admin
+	// side checks the room in the handler, as the invitations above do. The
+	// page a link opens reads without a session and spends nothing; joining
+	// is the signed-in person's own POST.
+	t.handleFunc("GET /api/v1/nodes/{slug}/invites", middleware.AuthRequired(d.db, handler.ListPatchInvites(d.db, d.cfg)))
+	t.handleFunc("PUT /api/v1/nodes/{slug}/invite-link", middleware.AuthRequired(d.db, handler.SetPatchInviteLink(d.db, d.cfg)))
+	t.handleFunc("DELETE /api/v1/nodes/{slug}/invite-link", middleware.AuthRequired(d.db, handler.EndPatchInviteLink(d.db, d.cfg)))
+	t.handleFunc("POST /api/v1/nodes/{slug}/invite-emails", middleware.AuthRequired(d.db, handler.SendPatchInviteEmails(d.db, d.cfg)))
+	t.handleFunc("DELETE /api/v1/nodes/{slug}/invite-emails/{id}", middleware.AuthRequired(d.db, handler.RescindPatchInviteEmail(d.db, d.cfg)))
+	t.handleFunc("GET /api/v1/patch-invites/{token}", rl(middleware.AuthOptional(d.db, handler.GetPatchInvite(d.db))))
+	t.handleFunc("POST /api/v1/patch-invites/{token}/accept", middleware.AuthRequired(d.db, handler.AcceptPatchInvite(d.db)))
 	// Interim admin offers (docs/adr/2026-10-19-an-interim-admin-is-asked-first.md):
 	// the inactivity sweep asks, the person answers. Anybody nobody asked gets
 	// the same 404 as an unknown patch.
