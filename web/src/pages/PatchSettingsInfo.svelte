@@ -17,6 +17,7 @@
   import { getAiDisclosure } from '../stores/quilt.svelte.js';
   import { ArrowUp, ArrowDown, PencilSimple, Plus } from 'phosphor-svelte';
   import ShareLink from '../components/ShareLink.svelte';
+  import EmbedSnippet from '../components/EmbedSnippet.svelte';
   import { moved, linkHost, MAX_LINKS, MAX_LINK_LABEL } from '../lib/links.js';
 
   const patch = getContext('patch');
@@ -957,6 +958,17 @@
     </div>
     <ShareLink {slug} patchName={node?.name || ''} />
   </div>
+
+  <!-- The patch's events, for its own website. The framed page answers
+       only for a public patch, so a private one is offered nothing. -->
+  {#if currentVisibility === 'public'}
+    <div class="links-section">
+      <div class="links-header">
+        <span class="links-label">Events on your website</span>
+      </div>
+      <EmbedSnippet {slug} {node} />
+    </div>
+  {/if}
 
   <!-- Tags section -->
   <div class="links-section">

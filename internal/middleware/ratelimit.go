@@ -321,6 +321,25 @@ func TrustRequestRateLimit(r *http.Request) bool {
 	return trustRequestLimiter.Allow("ip:" + ClientIP(r))
 }
 
+// patchInviteEmailLimiter throttles the invitations a patch admin has the
+// quilt mail out (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md).
+// Each one is a message to somebody who has not asked for any, sent under
+// the quilt's name, so it is rationed per address mailed and not per
+// request: twenty up front, enough to invite a whole band and its friends in
+// one sitting, and one back every ten minutes after that.
+var patchInviteEmailLimiter = NewRateLimiterStore(rate.Every(10*time.Minute), 20)
+
+// PatchInviteEmailRateLimit reports whether this caller may have one more
+// invitation mailed. Keyed on the account, like the report limiter: the
+// route is behind AuthRequired, and an admin of three patches gets one
+// ration, not three.
+func PatchInviteEmailRateLimit(r *http.Request) bool {
+	if user := UserFromContext(r.Context()); user != nil {
+		return patchInviteEmailLimiter.Allow("user:" + user.ID)
+	}
+	return patchInviteEmailLimiter.Allow("ip:" + ClientIP(r))
+}
+
 // memberSeamripLimiter throttles the member seamrip (docs/adr/089). Tighter
 // than the personal export above, because the bundle is the whole quilt as
 // this person can see it rather than one person's rows: every travelling

@@ -195,7 +195,9 @@ describe('WorkspaceSearch: a picker keeps Enter out of its form', () => {
   // typing did not reopen it, and the next Enter saved the event.
   it('reopens when typed into after a pick', () => {
     const fn = src.match(/function onInput\(\) \{([\s\S]*?)\n  \}/)[1];
-    expect(fn).toMatch(/if \(!open\) \{\n\s*open = true;\n\s*ensureLoaded\(\);/);
+    expect(fn).toMatch(/if \(!open\) openPanel\(\);/);
+    const opens = src.match(/function openPanel\(\) \{([\s\S]*?)\n  \}/)[1];
+    expect(opens).toMatch(/open = true;\n\s*ensureLoaded\(\);/);
   });
 
   it('swallows Enter in a closed picker', () => {

@@ -46,6 +46,10 @@ let instanceOutreachEnabled = $state(false);
 // (docs/adr/2026-12-06-a-short-domain-is-a-way-in.md). Empty when there is
 // none, and then a patch's link to hand out is its page's own address.
 let instanceShortDomain = $state('');
+// The one patch this quilt offers a newcomer to join, or null
+// (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md). Null
+// until the instance answers, so nothing is offered on a guess.
+let instanceHomePatch = $state(null);
 // Whether the stewards keep a What's new page; the footer links to it only
 // then (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
 let instanceWhatsNew = $state(false);
@@ -84,6 +88,10 @@ export function getInstanceFederation() { return instanceFederation; }
 export function getEmailEnabled() { return instanceEmailEnabled; }
 export function getAiDisclosure() { return instanceAiDisclosure; }
 export function getInviteOnly() { return instanceInviteOnly; }
+export function getHomePatch() { return instanceHomePatch; }
+// Set by Quilt settings after a save, so the admin sees the offer change
+// without a reload. `hp` is the public shape or null.
+export function setHomePatch(hp) { instanceHomePatch = hp || null; }
 export function getOutreachEnabled() { return instanceOutreachEnabled; }
 export function getShortDomain() { return instanceShortDomain; }
 export function getWhatsNew() { return instanceWhatsNew; }
@@ -181,6 +189,19 @@ export function setListOrder(order) { listOrder = order; }
 export function getInViewOnly() { return inViewOnly; }
 export function setInViewOnly(on) { inViewOnly = !!on; }
 export function toggleInViewOnly() { inViewOnly = !inViewOnly; }
+
+// "Not following yet" (issue #579) hides the patches a signed-in reader
+// already follows, belongs to or runs, so the patch list and Discover show
+// what they are missing. A lens like the one above and kept the same way:
+// off until asked for, session-ephemeral, never in the URL, and no part of
+// the filter, so Clear leaves it alone. It is shared by the two surfaces
+// that offer it, and each of them ignores it for a signed-out reader and
+// wherever it could only empty the page (lib/notFollowing.js).
+let notFollowingOnly = $state(false);
+
+export function getNotFollowingOnly() { return notFollowingOnly; }
+export function setNotFollowingOnly(on) { notFollowingOnly = !!on; }
+export function toggleNotFollowingOnly() { notFollowingOnly = !notFollowingOnly; }
 
 // --- Chip collapse preference (docs/adr/033) ---
 // One shared preference across every chips home (canvas overlay, top of the
@@ -282,6 +303,7 @@ export async function loadInstance() {
     if (data?.invite_only !== undefined) instanceInviteOnly = data.invite_only;
     if (data?.outreach_enabled !== undefined) instanceOutreachEnabled = data.outreach_enabled;
     if (typeof data?.short_domain === 'string') instanceShortDomain = data.short_domain;
+    instanceHomePatch = data?.home_patch?.slug ? data.home_patch : null;
     if (data?.whats_new !== undefined) instanceWhatsNew = !!data.whats_new;
     if (data?.geography?.timezone) instanceTimezone = data.geography.timezone;
     instanceLoaded = true;

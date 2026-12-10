@@ -466,7 +466,11 @@ workspace: that patch's members, proposals, documents, events; admin
 panel: users, reports, submissions. Never instance-wide people: people
 appear only where a context legitimizes the result (a workspace's
 members, the admin panel's users) — people are discovered through
-patches. Code artifacts keep the older "finder" naming (WorkspaceSearch,
+patches. In discovery, search starts where the person stands: opened
+from My Quilt it searches My Quilt (follows on other quilts included, from
+their snapshots) and says so on a chip, "Searching in My Quilt", whose X
+widens that one search to the whole quilt without moving the page; opened
+anywhere else it searches the whole quilt and shows no control. On a phone search is a screen of its own, results a full-width list, left by its back arrow. Code artifacts keep the older "finder" naming (WorkspaceSearch,
 finderProviders); prose does not. Shares its implementation with the patch
 picker, and is not one: search goes somewhere, a picker fills in a field.
 _Avoid_: finder, scoped finder (renamed), search index, command palette,
@@ -1023,6 +1027,8 @@ community, not announced by the organization. Derived from the patch's
 unclaimed status, never stored per event — even an instance admin's event
 on an unclaimed patch carries it. An event suggested to an active patch
 and approved by its admins is simply an event: adoption erases provenance.
+Said on the event's own page and once on the patch, never on a row of an
+events list, where it would sit on most rows (issue #575).
 _Avoid_: unverified (doubts the event, not the source), unofficial
 (apologizes for it), community-recorded
 
@@ -1071,6 +1077,21 @@ approval-required patches it carries the one optional intro message to the
 admins — a field, never a questionnaire. Follows never see it: following
 has no ceremony.
 _Avoid_: join agreement, application form, consent modal, membership form
+
+**Home patch**:
+The one patch a quilt's stewards name for newcomers to start in
+(docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md): an
+instance setting, empty by default, chosen at Admin → Quilt settings. A
+new account follows it from signup, so a person's quilt holds one real
+patch from the first minute, and Welcome says so. A follow and never a
+membership: becoming a member is the ordinary join on the patch's page.
+It is an ordinary patch and the word is an admin's and a developer's: no
+page a visitor reads says "home patch", and the patch wears nothing that
+marks it. Copy says it is for talking about the quilt and never that it
+runs it, and says "become a member", never "join", because the reader
+has an account on a quilt the patch is likely named after.
+_Avoid_: official patch, main patch, default patch, meta patch, quilt
+government, auto-join, auto-member
 
 **Unlock panel**:
 The dismissible panel a new member meets on their first workspace visit
@@ -2062,20 +2083,27 @@ A patch as rendered in the quilt: its palette, block, and rotation.
 _Avoid_: square, cell
 
 **Tile seam**:
-The line where two tiles meet. It belongs to the boundary, not to either
-tile — both neighbours read the same wandering lattice, so they meet
-exactly and the seam is stitched *on top* rather than being a gap left
-underneath (docs/adr/066). Drawn in screen pixels, so it reads the same
-however far in the quilt is zoomed; the fabric's own depth either side of
-it — the bevel, the batting puff, the light — is drawn in world units,
-because that is a property of cloth rather than a mark on a map. The
-quilt's outer edge wears a heavier one, the **binding**.
+The line two neighbouring tiles share. It belongs to the boundary, not to
+either tile: both neighbours read the same wandering lattice
+(docs/adr/066). Since
+docs/adr/2026-12-09-tiles-stand-a-small-gap-apart.md the tiles no longer
+meet on it. Each steps back half a **tile gap** from the seam, so the seam
+is the centre line of the gap and is not itself drawn.
+
+**Tile gap**:
+The space between two tiles, 5 screen pixels, with the page showing
+through. Cut from the lattice, so it follows the seam's wobble and two
+tiles can never overlap; held at its width by re-cutting the fabric when
+the zoom crosses a power of two. Each tile's own edge carries the stitch
+ink (screen pixels) and the bevel, puff and light (world units, a
+property of cloth). There is no **binding** any more: a quilt of separate
+tiles has no outer join to bind.
 
 Plain "seam" is the block drafter's (below): a line sewn *within* one
 block. Same word, two scales, as in real quilting — say which when both
 are in play. The quilt canvas draws the drafter's seams too, as the
 hairlines between fabrics inside a tile.
-_Avoid_: border, gap, gutter, raw edge (the retired per-tile outline),
+_Avoid_: border, gutter, raw edge (the retired per-tile outline),
 sashing (that is the framing between remote-quilt regions — see above)
 
 **Name badge**:
@@ -2105,10 +2133,11 @@ pin (retired — docs/adr/027), card, marker
 
 **Corner mark**:
 A small glyph a quilt tile wears in one of its corners, drawn straight on
-the fabric with no disc under it. Three of them, one per corner and one job
-each: the **motif** (top-left) says what the patch is, the **unclaimed
-mark** (top-right) and the viewer's **role mark** (bottom-right) say how it
-stands. The motif is white on every tile, never the patch's identity color:
+the fabric with no disc under it. Two of them, one per corner and one job
+each: the **motif** (top-left) says what the patch is, and the viewer's
+**role mark** (bottom-right) says how they stand with it. (A third, the
+unclaimed mark, was retired: see **Unclaimed outline**.) The motif is white
+on every tile, never the patch's identity color:
 the fabric already shows how a patch looks, and a colored disc in three
 corners of every tile was the loudest thing on the quilt. The role mark
 keeps its gold star and red heart, which is how it stays distinct from the
@@ -2128,13 +2157,19 @@ including where no name badge fits, and none says it twice. A static hero
 miniature wears none of them, the same way it wears no name badges.
 _Avoid_: pip, chip, badge (that's the name badge), overlay
 
-**Unclaimed mark**:
-The broken chain link that marks an unclaimed patch, worn in
-the same corner on a quilt tile (where it is one of the three corner marks)
-and on a patch card. The word it carries is "Unclaimed" — the patch's state,
-not what a visitor should do about it.
-_Avoid_: question mark (retired — read as "unknown", not "unclaimed"),
-badge (that's the name badge), warning, flag
+**Unclaimed outline**:
+How the quilt shows that a patch is unclaimed: its name badge is outlined in
+dashes where a held patch's has a hairline. Dashed means provisional here as
+it does on a suggested placement's marker. It is on the badge and not the
+tile, so a tile showing no badge shows nothing; the tooltip, the patch popup
+and the patch page say "Unclaimed" in words, and the badge says it to a
+screen reader. A patch card does not wear the outline: it carries an
+**Unclaimed chip**, the word itself on the card's image. The word is the
+patch's state, not what a visitor should do about it.
+_Avoid_: unclaimed mark, broken chain link (both retired: a corner glyph
+nobody could read without a hover, GitHub issue 574), question mark
+(retired — read as "unknown", not "unclaimed"), badge (that's the name
+badge), warning, flag
 
 **Palette**:
 A named, pre-cut bundle of fabrics a tile is drawn with (the classic
@@ -2280,9 +2315,7 @@ view options
 
 **Ink on fabric**:
 Anything drawn over a patch's own fabric rather than over a theme surface
-— the cover's name and stats, the unclaimed mark's disc, the block
-drafter's seams and grid. (The mark is status and not fabric, but it is
-still drawn on fabric, so it takes its ink from here.)
+— the cover's name and stats, the block drafter's seams and grid.
 Ink on fabric does not belong to the light/dark theme and must not flip
 with it: what is underneath is a member-chosen bundle under a scrim, never
 `--color-bg`. So the tokens live in `:root`, not in the two theme blocks,

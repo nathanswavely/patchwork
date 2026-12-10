@@ -42,7 +42,7 @@ describe('choosing a patch is the picker, over the whole quilt', () => {
     expect(form).toMatch(/<WorkspaceSearch[\s\S]*?browse/);
     expect(picker).toMatch(/browse = false,/);
     expect(picker).toMatch(/if \(!trimmed\) return browse && items \? items\.slice\(0, 12\) : \[\]/);
-    expect(picker).toMatch(/\{#if open && \(query\.trim\(\) \|\| browse\)\}/);
+    expect(picker).toMatch(/\{#if open && \(query\.trim\(\) \|\| browse \|\| /);
   });
 
   it('does not let Enter in the picker submit the form around it', () => {
