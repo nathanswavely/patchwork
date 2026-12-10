@@ -18,6 +18,13 @@ function source(relPath) {
 describe('Account settings: the danger zone', () => {
   const src = source('pages/AccountSettings.svelte');
 
+  // GitHub issue 577: somebody looked for a way to delete their account and
+  // did not find one, because the closed fold said "Danger Zone".
+  it('heads the closed fold with what it does', () => {
+    expect(src).toContain('<summary><h2 class="danger-heading">Delete your account</h2></summary>');
+    expect(src).not.toContain('Danger Zone</h2>');
+  });
+
   it('calls DELETE /users/me through the shared step-up wrapper', () => {
     expect(src).toContain("withStepUp(() => api('users/me', {");
     expect(src).toContain("method: 'DELETE',");
