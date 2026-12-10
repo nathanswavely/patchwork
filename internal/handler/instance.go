@@ -47,6 +47,11 @@ type InstanceResponse struct {
 	// for both, so a quilt that writes to nobody who did not ask first
 	// does not ask its visitors to do it instead.
 	OutreachEnabled bool `json:"outreach_enabled"`
+	// Whether the stewards keep a What's new page
+	// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+	// The footer links to it only when this is true; with nothing written
+	// the page is a 404.
+	WhatsNew bool `json:"whats_new"`
 	// Neighbor quilts are the instance's public statement of adjacency
 	// (docs/adr/024) — visible to every visitor, anonymous included.
 	NeighborQuilts []NeighborQuiltPublic `json:"neighbor_quilts"`
@@ -146,6 +151,7 @@ func Instance(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			EmailEnabled:    cfg.SMTP.Configured(),
 			InviteOnly:      settings.InviteOnly(db),
 			OutreachEnabled: settings.OutreachEnabled(db),
+			WhatsNew:        settings.HasWhatsNew(db),
 			Version:         Version,
 			MultiQuilt:      cfg.MultiQuilt,
 			Federation:      cfg.Federation.Enabled,

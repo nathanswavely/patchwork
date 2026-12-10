@@ -303,10 +303,9 @@
 <div class="discover">
   {#if phase === 'ask'}
     <div class="panel">
-      <h1>What are you drawn to?</h1>
+      <h1>What are you interested in?</h1>
       <p class="subtitle">
-        Pick a few and we'll pull up the patches that match. These are the
-        tags this quilt actually wears, most-worn first.
+        Choose a few to see matching patches.
       </p>
 
       <div class="tag-grid">

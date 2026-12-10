@@ -17,6 +17,12 @@ instance:
   # (docs/DEPLOYMENT.md, "A short domain for links"). A bare hostname.
   # short_domain: "short.example"
 
+  # Where update checks look for the latest release.json. Leave it unset for
+  # this project's releases; a fork names its own. Setting it fetches
+  # nothing: the check is a switch on the admin panel's Overview, off until
+  # an admin turns it on, and it never updates anything.
+  # release_source: "https://github.com/your-org/your-fork/releases/latest/download/release.json"
+
   # Gates the first account (docs/adr/070). The first account created on a
   # fresh instance becomes the instance admin, and magic-link signup is open
   # registration — so without this, an instance that is reachable before its
