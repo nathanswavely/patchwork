@@ -1,6 +1,10 @@
 package handler
 
-import "github.com/patchwork-toolkit/patchwork/internal/database"
+import (
+	"time"
+
+	"github.com/patchwork-toolkit/patchwork/internal/database"
+)
 
 // SetRequireSignature toggles inbound AP signature verification for tests and
 // returns the previous value so callers can restore it.
@@ -35,4 +39,12 @@ func SuggestTagsForNodeForTest(db *database.DB, nodeID, userID string, names []s
 // ThresholdMetForTest exposes the pass rule so its edges can be tabled.
 func ThresholdMetForTest(threshold string, approve, reject int) bool {
 	return thresholdMet(threshold, approve, reject)
+}
+
+// SetMaterializeNowForTest replaces the clock a series save measures its
+// horizon from, and returns a func that restores it.
+func SetMaterializeNowForTest(f func() time.Time) func() {
+	prev := materializeNow
+	materializeNow = f
+	return func() { materializeNow = prev }
 }
