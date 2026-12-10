@@ -7,6 +7,10 @@
    *   has a short domain, with a QR code
    *   (docs/adr/2026-12-06-a-short-domain-is-a-way-in.md). On every
    *   patch for every reader, so the menu is never empty now.
+   * - View design — the patch's block whole, which the cover behind the
+   *   name shows only as a band. The cover opens it too, except on the
+   *   sheet at the foot of a phone, where a tap on the cover pulls the
+   *   sheet up; this entry is the way in that every layout has.
    * - Subscribe — the per-patch ICS/RSS feeds, which until now were
    *   reachable only from inside the workspace's Events tab, hiding a
    *   public feature from the public page.
@@ -40,6 +44,9 @@
     isAdmin = false,
     isUnclaimed = false,
     hasStanding = false,
+    // Opens the patch's whole design. The head owns the dialog, because
+    // its cover opens the same one.
+    onViewDesign = null,
   } = $props();
 
   // Already previewing: the banner's own control is the way back, and a
@@ -91,6 +98,9 @@
 
     <div class="lt-popover lt-menu overflow-menu" bind:this={menuEl}>
         <button class="lt-menu-item" onclick={() => { shareOpen = true; }}>Share</button>
+        {#if onViewDesign}
+          <button class="lt-menu-item" onclick={() => onViewDesign()}>View design</button>
+        {/if}
         {#if feedAvailable}
           <button class="lt-menu-item" onclick={() => { subscribeOpen = true; }}>Subscribe</button>
         {/if}
