@@ -6521,7 +6521,7 @@
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 334,
+          "line": 341,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -12920,14 +12920,14 @@
       "occurrences": [
         {
           "file": "internal/handler/event_series.go",
-          "line": 297,
+          "line": 304,
           "kind": "go-error-body",
           "raw": "repeating event not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 304,
+          "line": 311,
           "kind": "go-error-body",
           "raw": "repeating event not found",
           "quote": null
@@ -12945,28 +12945,28 @@
       "occurrences": [
         {
           "file": "internal/handler/event_series.go",
-          "line": 483,
+          "line": 490,
           "kind": "go-error-body",
           "raw": "failed to update repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 500,
+          "line": 507,
           "kind": "go-error-body",
           "raw": "failed to update repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 511,
+          "line": 518,
           "kind": "go-error-body",
           "raw": "failed to update repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 534,
+          "line": 541,
           "kind": "go-error-body",
           "raw": "failed to update repeating event",
           "quote": null
@@ -12984,35 +12984,35 @@
       "occurrences": [
         {
           "file": "internal/handler/event_series.go",
-          "line": 619,
+          "line": 626,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 627,
+          "line": 634,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 637,
+          "line": 644,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 643,
+          "line": 650,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 662,
+          "line": 669,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
@@ -17695,21 +17695,21 @@
       "occurrences": [
         {
           "file": "internal/handler/moderation_log.go",
-          "line": 218,
+          "line": 220,
           "kind": "go-error-body",
           "raw": "failed to read the moderation log",
           "quote": null
         },
         {
           "file": "internal/handler/moderation_log.go",
-          "line": 241,
+          "line": 243,
           "kind": "go-error-body",
           "raw": "failed to read the moderation log",
           "quote": null
         },
         {
           "file": "internal/handler/moderation_log.go",
-          "line": 267,
+          "line": 269,
           "kind": "go-error-body",
           "raw": "failed to read the moderation log",
           "quote": null
@@ -30499,7 +30499,7 @@
       "occurrences": [
         {
           "file": "web/src/components/DockedProfile.svelte",
-          "line": 371,
+          "line": 447,
           "kind": "attr:aria-label",
           "raw": "Dismiss",
           "quote": "\""
@@ -36579,7 +36579,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 201,
+          "line": 205,
           "kind": "markup",
           "raw": "Back to Quilt",
           "quote": null
@@ -36597,7 +36597,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 247,
+          "line": 251,
           "kind": "markup",
           "raw": "Settings",
           "quote": null
@@ -36670,7 +36670,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 277,
+          "line": 281,
           "kind": "attr:aria-label",
           "raw": "Tags",
           "quote": "\""
@@ -36739,7 +36739,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 301,
+          "line": 305,
           "kind": "markup",
           "raw": "Nonprofit",
           "quote": null
@@ -36764,7 +36764,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 313,
+          "line": 317,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
@@ -36803,7 +36803,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 314,
+          "line": 318,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
@@ -36842,7 +36842,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 335,
+          "line": 339,
           "kind": "markup",
           "raw": "Unclaimed",
           "quote": null
@@ -36867,7 +36867,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 337,
+          "line": 341,
           "kind": "markup",
           "raw": "Submitted by",
           "quote": null
@@ -36885,7 +36885,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 339,
+          "line": 343,
           "kind": "markup",
           "raw": "Submitted by the community.",
           "quote": null
@@ -36903,7 +36903,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 344,
+          "line": 348,
           "kind": "markup",
           "raw": "Your claim is in progress",
           "quote": null
@@ -36921,7 +36921,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 346,
+          "line": 350,
           "kind": "markup",
           "raw": "It's mine",
           "quote": null
@@ -36939,7 +36939,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 352,
+          "line": 356,
           "kind": "markup",
           "raw": "Review claims",
           "quote": null
@@ -36957,7 +36957,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 364,
+          "line": 368,
           "kind": "markup",
           "raw": "I post its events",
           "quote": null
@@ -36975,7 +36975,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 384,
+          "line": 388,
           "kind": "attr:title",
           "raw": "This patch changed the shared community standards every patch starts with. Read its version in Governance.",
           "quote": "\""
@@ -36993,7 +36993,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 386,
+          "line": 390,
           "kind": "markup",
           "raw": "Amended lining",
           "quote": null

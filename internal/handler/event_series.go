@@ -16,6 +16,13 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/settings"
 )
 
+// materializeNow is the instant a save measures the 90-day horizon from
+// when it puts a series' dates on the calendar. A variable because the tests
+// count those dates: on the real clock, a run on the one weekday whose
+// horizon ends on the series' own weekday counted one more or one fewer,
+// depending on the hour. Nothing outside a test replaces it.
+var materializeNow = time.Now
+
 // Repeating events
 // (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md).
 //
@@ -134,7 +141,7 @@ func createEventSeries(db *database.DB, user *model.User, in seriesInput) (first
 	if err != nil {
 		return "", http.StatusInternalServerError, "failed to create event"
 	}
-	added, err := s.Materialize(tx, time.Now())
+	added, err := s.Materialize(tx, materializeNow())
 	if err != nil {
 		return "", http.StatusInternalServerError, "failed to create event"
 	}
@@ -502,7 +509,7 @@ func UpdateEventSeries(db *database.DB) http.HandlerFunc {
 		}
 		updated, err := eventsource.LoadSeries(tx, s.ID, instanceZone)
 		if err == nil {
-			err = updated.Reconcile(tx, time.Now())
+			err = updated.Reconcile(tx, materializeNow())
 		}
 		if err == nil {
 			err = tx.Commit()
@@ -577,7 +584,7 @@ func splitEventSeries(w http.ResponseWriter, r *http.Request, db *database.DB, t
 	}
 	made, err := eventsource.LoadSeries(tx, newID, settings.EffectiveTimezone(db))
 	if err == nil {
-		err = made.Reconcile(tx, time.Now())
+		err = made.Reconcile(tx, materializeNow())
 	}
 	var dates int
 	if err == nil {

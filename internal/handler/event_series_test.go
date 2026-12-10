@@ -22,6 +22,76 @@ import (
 // is on the calendar is on the calendar. "Repeats weekly" used to be a
 // word on one row. Here it is thirteen rows, and every test counts rows.
 
+// seriesTestNow is "now" for every horizon these tests measure: the saves'
+// (through handler.SetMaterializeNowForTest, below) and the hourly passes
+// the tests run themselves.
+//
+// It is the real clock, stepped back off the hours where the answer depends
+// on the minute. The horizon is 90 days, which is twelve weeks and six days,
+// so on a Wednesday it ends on a Tuesday, the day the rehearsal is held. A
+// run then counted thirteen dates or fourteen depending on whether it was
+// before or after 7pm, and a test that moves the rehearsal to 8pm lost a
+// date between 7 and 8. Three tests failed on main that way on the evening
+// of 9 December 2026. Stepping back half a day at a time until the horizon
+// ends on neither a Tuesday nor the small hours of a Wednesday (a rehearsal
+// at 7pm Pacific is 10pm in New York, and a clock change moves the edge an
+// hour) leaves every count the same at any hour of any day. The step is at
+// most a day and a half, and every series here starts at least two days out,
+// so nothing the tests make is ever in the past.
+var seriesTestNow = horizonSafeNow(time.Now())
+
+func horizonSafeNow(now time.Time) time.Time {
+	ny, err := time.LoadLocation("America/New_York")
+	if err != nil {
+		panic(err)
+	}
+	for {
+		edge := now.Add(eventsource.Horizon).In(ny)
+		if edge.Weekday() == time.Tuesday || (edge.Weekday() == time.Wednesday && edge.Hour() < 6) {
+			now = now.Add(-12 * time.Hour)
+			continue
+		}
+		return now
+	}
+}
+
+// For the whole test binary, not per test: any test that saves a repeating
+// event counts its dates against the same horizon.
+func init() {
+	handler.SetMaterializeNowForTest(func() time.Time { return seriesTestNow })
+}
+
+// Every hour of a fortnight, which is every weekday at every hour twice
+// and, in the right months, both clock changes.
+func TestTheSeriesTestsMeasureFromASafeHour(t *testing.T) {
+	ny, _ := time.LoadLocation("America/New_York")
+	for _, from := range []time.Time{
+		time.Date(2026, 12, 6, 0, 0, 0, 0, time.UTC),
+		time.Date(2026, 12, 1, 0, 30, 0, 0, time.UTC), // the horizon crosses the March change
+		time.Date(2027, 7, 25, 0, 0, 0, 0, time.UTC),  // and the November one
+	} {
+		for h := 0; h < 14*24; h++ {
+			real := from.Add(time.Duration(h) * time.Hour)
+			safe := horizonSafeNow(real)
+			if back := real.Sub(safe); back < 0 || back > 36*time.Hour {
+				t.Fatalf("%s stepped back %s", real, back)
+			}
+			// The hourly passes the tests run are this many days later.
+			for _, days := range []int{0, 7, 14, 21} {
+				edge := safe.AddDate(0, 0, days).Add(eventsource.Horizon).In(ny)
+				// A rehearsal is held between Tuesday 19:00 and, moved an
+				// hour and read in Pacific, Tuesday 23:00 New York time.
+				// Leave two hours clear on either side.
+				tue := edge.Weekday() == time.Tuesday && edge.Hour() >= 17
+				wed := edge.Weekday() == time.Wednesday && edge.Hour() < 1
+				if tue || wed {
+					t.Fatalf("measured from %s (really %s), a pass %d days on ends its horizon at %s, on top of the rehearsal", safe, real, days, edge)
+				}
+			}
+		}
+	}
+}
+
 // nextWeekday is the next given weekday at 19:00 in the zone, at least
 // two days out, so every test runs against a rule whose dates are all
 // still to come.
@@ -184,11 +254,11 @@ func TestTheHourlyPassAddsOnlyTheDatesThatCameIntoView(t *testing.T) {
 	f := rehearsalSeries(t)
 	before := len(seriesRows(t, f.db, f.series))
 
-	eventsource.MaterializeAllSeries(f.db, time.Now())
+	eventsource.MaterializeAllSeries(f.db, seriesTestNow)
 	if got := len(seriesRows(t, f.db, f.series)); got != before {
 		t.Fatalf("a second pass at the same moment changed %d rows into %d", before, got)
 	}
-	eventsource.MaterializeAllSeries(f.db, time.Now().AddDate(0, 0, 7))
+	eventsource.MaterializeAllSeries(f.db, seriesTestNow.AddDate(0, 0, 7))
 	if got := len(seriesRows(t, f.db, f.series)); got != before+1 {
 		t.Errorf("a week later the series holds %d rows, want %d", got, before+1)
 	}
@@ -331,7 +401,7 @@ func TestDeletingOneDateDoesNotLetTheRulePutItBack(t *testing.T) {
 	if w := serveMux(t, f.db, "DELETE", "/api/v1/events/{id}", handler.DeleteEvent(f.db), r); w.Code != http.StatusOK {
 		t.Fatalf("delete one date: %d — %s", w.Code, w.Body.String())
 	}
-	eventsource.MaterializeAllSeries(f.db, time.Now())
+	eventsource.MaterializeAllSeries(f.db, seriesTestNow)
 	for _, r := range seriesRows(t, f.db, f.series) {
 		if r.key == gone.key {
 			t.Fatalf("the hourly pass put %s back", gone.key)
@@ -450,7 +520,7 @@ func TestEndingASeriesKeepsWhatAlreadyHappened(t *testing.T) {
 		t.Errorf("after ending: %d events, %d series, held date's series %v; want 1, 0, none", left, series, seriesID)
 	}
 	// Nothing is left for the hourly pass to revive.
-	eventsource.MaterializeAllSeries(f.db, time.Now())
+	eventsource.MaterializeAllSeries(f.db, seriesTestNow)
 	if err := f.db.QueryRow(`SELECT COUNT(*) FROM events WHERE node_id = ?`, f.nodeID).Scan(&left); err != nil {
 		t.Fatalf("read: %v", err)
 	}
@@ -471,7 +541,7 @@ func TestKeepClockMovesTheSeriesWithItsDates(t *testing.T) {
 		t.Fatalf("keep_clock: got %d — %s", w.Code, w.Body.String())
 	}
 	// A pass far enough on to bring in dates that did not exist at the move.
-	eventsource.MaterializeAllSeries(f.db, time.Now().AddDate(0, 0, 21))
+	eventsource.MaterializeAllSeries(f.db, seriesTestNow.AddDate(0, 0, 21))
 	la, _ := time.LoadLocation("America/Los_Angeles")
 	rows := seriesRows(t, f.db, f.series)
 	if len(rows) < 15 {
@@ -518,7 +588,7 @@ func TestTheRetiredRecurrenceWordPointsAtRepeat(t *testing.T) {
 func TestASecondPassAddsNothing(t *testing.T) {
 	f := rehearsalSeries(t)
 	before := len(seriesRows(t, f.db, f.series))
-	now := time.Now()
+	now := seriesTestNow
 	eventsource.MaterializeAllSeries(f.db, now)
 	eventsource.MaterializeAllSeries(f.db, now)
 	if after := len(seriesRows(t, f.db, f.series)); after != before {
@@ -547,7 +617,7 @@ func TestTheHourlyPassPutsADriftedDateBackOnTheRulesClock(t *testing.T) {
 	if _, err := f.db.Exec(`UPDATE events SET starts_at = ? WHERE id = ?`, clock.Format(at.Add(time.Hour)), drifted.id); err != nil {
 		t.Fatalf("drift: %v", err)
 	}
-	eventsource.MaterializeAllSeries(f.db, time.Now())
+	eventsource.MaterializeAllSeries(f.db, seriesTestNow)
 	var got string
 	if err := f.db.QueryRow(`SELECT starts_at FROM events WHERE id = ?`, drifted.id).Scan(&got); err != nil {
 		t.Fatalf("read back: %v", err)
@@ -622,7 +692,7 @@ func TestChangingThisAndLaterDatesLeavesTheEarlierOnesAlone(t *testing.T) {
 
 	// The old rule has a last date now, so no later pass brings its
 	// dates back beside the new ones.
-	eventsource.MaterializeAllSeries(f.db, time.Now().AddDate(0, 0, 14))
+	eventsource.MaterializeAllSeries(f.db, seriesTestNow.AddDate(0, 0, 14))
 	if again := seriesRows(t, f.db, f.series); len(again) != len(earlier) {
 		t.Errorf("a later pass grew the old rule from %d dates to %d", len(earlier), len(again))
 	}
@@ -649,7 +719,7 @@ func TestKeepInstantDoesNotDoubleTheCalendar(t *testing.T) {
 		t.Fatalf("keep_instant: got %d — %s", w.Code, w.Body.String())
 	}
 	// Far enough on to bring in dates that did not exist at the move.
-	eventsource.MaterializeAllSeries(f.db, time.Now().AddDate(0, 0, 21))
+	eventsource.MaterializeAllSeries(f.db, seriesTestNow.AddDate(0, 0, 21))
 
 	after := seriesRows(t, f.db, f.series)
 	if len(after) != len(before)+3 {
