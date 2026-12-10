@@ -172,21 +172,33 @@ func writeICS(w http.ResponseWriter, r *http.Request, cfg *config.Config, calNam
 	}
 }
 
-// publicNodeFeedEvents loads the feed rows for one public patch.
-func publicNodeFeedEvents(db *database.DB, slug string) (nodeName string, events []feedEvent, ok bool) {
-	var nodeID string
+// feedNode is a patch that keeps a public calendar.
+type feedNode struct {
+	ID     string
+	Name   string
+	Status string
+}
+
+// publicFeedNode finds the patch a public calendar may be served for: public,
+// alive, and active or unclaimed. Every anonymous per-patch surface (the ICS
+// and RSS feeds, the embed) asks here, so the rule is written once.
+func publicFeedNode(db *database.DB, slug string) (feedNode, bool) {
+	n := feedNode{}
 	err := db.QueryRow(
-		`SELECT id, name FROM nodes WHERE slug = ? AND visibility = 'public'
+		`SELECT id, name, status FROM nodes WHERE slug = ? AND visibility = 'public'
 		 AND status IN ('active','unclaimed') AND removed_at IS NULL`, slug,
-	).Scan(&nodeID, &nodeName)
-	if err != nil {
-		return "", nil, false
-	}
-	since := clock.Format(time.Now().Add(-feedWindowBack))
+	).Scan(&n.ID, &n.Name, &n.Status)
+	return n, err == nil
+}
+
+// publicNodeEventsSince is what a signed-out reader sees on one public
+// patch's calendar from an instant on. It is the one copy of that rule: the
+// feeds and the embed differ only in the window they ask for.
+func publicNodeEventsSince(db *database.DB, nodeID, since string, limit int) ([]feedEvent, error) {
 	// Own events plus confirmed event links (docs/adr/032) — a linked
 	// gig belongs on the patch's public calendar. The owner patch must
 	// itself be public and alive for its events to blend here.
-	events, err = scanFeedEvents(db,
+	return scanFeedEvents(db,
 		`SELECT e.id, e.title, e.description, e.location, e.latitude, e.longitude,
 		 e.starts_at, e.ends_at, COALESCE(e.event_url,''), n.slug, n.name, e.created_at, e.updated_at
 		 FROM events e JOIN nodes n ON e.node_id = n.id
@@ -197,11 +209,21 @@ func publicNodeFeedEvents(db *database.DB, slug string) (nodeName string, events
 		 AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL
 		 AND e.status = 'active' AND e.visibility = 'public'
 		 AND e.removed_at IS NULL AND e.starts_at >= ?
-		 ORDER BY e.starts_at LIMIT ?`, nodeID, nodeID, nodeID, since, feedMaxEvents)
+		 ORDER BY e.starts_at LIMIT ?`, nodeID, nodeID, nodeID, since, limit)
+}
+
+// publicNodeFeedEvents loads the feed rows for one public patch.
+func publicNodeFeedEvents(db *database.DB, slug string) (nodeName string, events []feedEvent, ok bool) {
+	node, found := publicFeedNode(db, slug)
+	if !found {
+		return "", nil, false
+	}
+	events, err := publicNodeEventsSince(db, node.ID,
+		clock.Format(time.Now().Add(-feedWindowBack)), feedMaxEvents)
 	if err != nil {
 		return "", nil, false
 	}
-	return nodeName, events, true
+	return node.Name, events, true
 }
 
 // NodeICSFeed handles GET /api/v1/nodes/{slug}/events.ics — the

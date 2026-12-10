@@ -89,11 +89,9 @@ describe('an event may say it is a paid one (issue #580)', () => {
 
   const facts = read('components/EventRowFacts.svelte');
 
-  it('is on a list row only when the event said', () => {
-    expect(facts).toContain('admissionLabel(event?.admission)');
-    expect(markup(facts)).toMatch(/\{#if admission\}\s*<span class="lt-pill lt-tone-muted">\{admission\}<\/span>\s*\{\/if\}/);
-    // Nothing derives it from a link, a title or a description.
-    expect(facts.replace(/\/\/.*$/gm, '')).not.toMatch(/event_url|description|title/);
+  it('is never on a list row: the event page is where it is said', () => {
+    expect(facts.replace(/\/\/.*$/gm, '')).not.toMatch(/admission|Paid/);
+    expect(read('components/PatchProfileGlimpses.svelte')).not.toContain('event.admission');
   });
 
   const detail = read('pages/EventDetail.svelte');
