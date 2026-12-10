@@ -18,7 +18,10 @@
    *  - intercept: sees each input value first (pasted patch URLs); returning
    *    true consumes it and closes the dropdown.
    *  - variant="takeover": renders inside the mobile search takeover, where
-   *    the default desktop-only media hide must not apply.
+   *    the default desktop-only media hide must not apply. The takeover is
+   *    a whole screen, so here the results are no dropdown: they are a
+   *    full-width list from under the field (and the scope line, when
+   *    there is one) to the foot of the screen.
    *
    * Server search, for anything that lives in a paged list:
    *  - search: `async (query) => items`, asked (debounced) for each query and
@@ -679,16 +682,22 @@
     white-space: nowrap;
   }
 
-  /* In the takeover it hangs under the field, inside the bar the shell
-     makes taller for it, and the results open below both. The chip is a
-     thumb's target there. */
+  /* The takeover is a whole screen (SocialShell's .mobile-search-bar), and
+     this variant is laid out against it: the pill gives up being the
+     positioning box, so the scope line and the results span the screen
+     under the 64px head the field sits in. */
+  .finder.finder-takeover {
+    position: static;
+    height: 40px;
+  }
+
   .finder-takeover .finder-scope {
     position: absolute;
-    top: calc(100% + 6px);
+    top: 64px;
     left: 0;
     right: 0;
     height: 44px;
-    padding: 0 4px;
+    padding: 0 16px 8px;
     font-size: 0.86rem;
   }
 
@@ -697,8 +706,69 @@
     padding: 0 12px;
   }
 
+  /* A list, edge to edge, flush under whatever is above it. */
+  .finder-takeover .finder-results {
+    top: 64px;
+    bottom: 0;
+    max-height: none;
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    border: none;
+    border-top: 1px solid var(--color-border);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
   .finder-takeover.finder-scoped .finder-results {
-    top: calc(100% + 6px + 44px + 10px);
+    top: 108px;
+  }
+
+  .finder-takeover .finder-group-label {
+    padding: 14px 16px 4px;
+  }
+
+  .finder-takeover .finder-item {
+    min-height: 48px;
+    padding: 12px 16px;
+    border-radius: 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 1rem;
+  }
+
+  .finder-takeover .finder-item-sub {
+    font-size: 0.82rem;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex-shrink: 1;
+  }
+
+  .finder-takeover .finder-item-label {
+    flex-shrink: 0;
+    max-width: 75%;
+  }
+
+  /* A sentence, not a name: it wraps rather than losing its end. */
+  .finder-takeover .finder-action .finder-item-label {
+    flex-shrink: 1;
+    max-width: none;
+    white-space: normal;
+  }
+
+  .finder-takeover .finder-empty + .finder-action {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .finder-takeover .finder-action {
+    margin-top: 0;
+    border-top: none;
+    border-bottom: none;
+    padding-top: 14px;
+  }
+
+  .finder-takeover .finder-empty {
+    padding: 28px 16px 20px;
+    font-size: 0.95rem;
   }
 
   /* Picker variant: an ordinary form field, and a dropdown that sizes to

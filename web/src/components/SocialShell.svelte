@@ -25,7 +25,7 @@
   import FilterChips from './FilterChips.svelte';
   import { discoveryFinderProvider, discoveryFinderSearch, DISCOVERY_TYPE_ORDER } from '../lib/finderProviders.js';
   import { getUnread } from '../stores/notifications.svelte.js';
-  import { ArrowSquareOut, Bell, CaretDown, Compass, FunnelSimple, Info, MagnifyingGlass, Minus, Plus, SquaresFour, CalendarBlank, SidebarSimple, House } from 'phosphor-svelte';
+  import { ArrowLeft, ArrowSquareOut, Bell, CaretDown, Compass, FunnelSimple, Info, MagnifyingGlass, Minus, Plus, SquaresFour, CalendarBlank, SidebarSimple, House } from 'phosphor-svelte';
   import { hasCanvasZoom, canZoomIn, canZoomOut, zoomCanvas } from '../stores/canvasZoom.svelte.js';
   import LabelFooter from './LabelFooter.svelte';
   import IntroCard from './IntroCard.svelte';
@@ -357,11 +357,21 @@
        visitors only, first visit only — see IntroCard.svelte. -->
   <IntroCard {routeName} />
 
-  <!-- Mobile search takeover: covers the global bar while open. Full
-       width, no back button — the shelf's search button toggles it, and
-       tapping away or navigating dismisses it. -->
+  <!-- Mobile search takeover: a screen of its own while open, over the
+       bar and the shelf, so results are a full-width list with the whole
+       height to run in rather than a dropdown hung under a field. The
+       back arrow closes it, as does navigating. -->
   {#if mobileSearchOpen}
     <div class="mobile-search-bar" class:with-scope={searchingMine}>
+      <button
+        type="button"
+        class="mobile-search-back"
+        onclick={() => { mobileSearchOpen = false; }}
+        aria-label="Close search"
+        title="Close search"
+      >
+        <ArrowLeft size={22} weight="bold" />
+      </button>
       <WorkspaceSearch
         variant="takeover"
         autofocus
@@ -1360,24 +1370,32 @@
       display: flex;
     }
 
+    /* The whole screen, above the bar (60) and the shelf (55). The field
+       sits in a 64px head beside the back arrow; WorkspaceSearch's takeover
+       variant lays its scope line and its results out against this box. */
     .mobile-search-bar {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 56px;
-      z-index: 70; /* above the global bar (60) */
+      inset: 0;
+      height: 100dvh;
+      z-index: 70;
       display: flex;
-      align-items: center;
-      padding: 0 12px;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 12px 12px 0 4px;
       background: var(--color-surface);
     }
 
-    /* Room for the "Searching in" line under the field. */
-    .mobile-search-bar.with-scope {
-      height: 106px;
-      align-items: flex-start;
-      padding-top: 10px;
+    .mobile-search-back {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 40px;
+      border: none;
+      background: none;
+      color: var(--color-text);
+      cursor: pointer;
     }
 
     .rail-label {

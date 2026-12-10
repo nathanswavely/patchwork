@@ -78,3 +78,25 @@ describe('WorkspaceSearch: the scope line', () => {
     expect(src).toMatch(/remote\.q === trimmed && remote\.by === search/);
   });
 });
+
+describe('on a phone, search is a screen of its own', () => {
+  const shell = source('components/SocialShell.svelte');
+  const src = source('components/WorkspaceSearch.svelte');
+
+  it('covers the whole screen, above the bar and the shelf', () => {
+    const rule = shell.match(/\.mobile-search-bar \{([\s\S]*?)\}/g).find((r) => r.includes('position: fixed'));
+    expect(rule).toMatch(/inset: 0;/);
+    expect(rule).toMatch(/z-index: 70;/);
+  });
+
+  it('lists results edge to edge to the foot of the screen, not in a dropdown', () => {
+    const rule = src.match(/\.finder-takeover \.finder-results \{([\s\S]*?)\}/)[1];
+    expect(rule).toMatch(/bottom: 0;/);
+    expect(rule).toMatch(/max-height: none;/);
+    expect(rule).toMatch(/box-shadow: none;/);
+  });
+
+  it('puts the results flush under the scope line when there is one', () => {
+    expect(src).toMatch(/\.finder-takeover\.finder-scoped \.finder-results \{\n\s*top: 108px;/);
+  });
+});
