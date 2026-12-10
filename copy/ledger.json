@@ -36912,14 +36912,14 @@
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 448,
+          "line": 447,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 497,
+          "line": 496,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
@@ -36951,14 +36951,14 @@
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 448,
+          "line": 447,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 497,
+          "line": 496,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
@@ -63674,37 +63674,37 @@
       ]
     },
     {
-      "id": "a0311260046a",
-      "text": "What are you drawn to?",
+      "id": "e49711726ac4",
+      "text": "What are you interested in?",
       "words": 5,
       "tier": "label",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "Discovery mode's one question (docs/adr/075) — the surface asks before it shows.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
           "line": 331,
           "kind": "markup",
-          "raw": "What are you drawn to?",
+          "raw": "What are you interested in?",
           "quote": null
         }
       ]
     },
     {
-      "id": "dc9ca819f6d8",
-      "text": "Pick a few and we'll pull up the patches that match. These are the tags this quilt actually wears, most-worn first.",
-      "words": 21,
-      "tier": "prose",
-      "status": "ai-fine",
+      "id": "dd68acc77ced",
+      "text": "Choose a few to see matching patches.",
+      "words": 7,
+      "tier": "helper",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "Names the suggestion engine out loud: the tags this quilt wears, most-worn first (docs/adr/075).",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
           "line": 333,
           "kind": "markup",
-          "raw": "Pick a few and we'll pull up the patches that match. These are the\n        tags this quilt actually wears, most-worn first.",
+          "raw": "Choose a few to see matching patches.",
           "quote": null
         }
       ]
@@ -63720,7 +63720,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 362,
+          "line": 361,
           "kind": "markup",
           "raw": "{selectedInterests.size} selected",
           "quote": null
@@ -63738,7 +63738,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 390,
+          "line": 389,
           "kind": "markup",
           "raw": "Looking…",
           "quote": null
@@ -63756,7 +63756,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 394,
+          "line": 393,
           "kind": "markup",
           "raw": "Nothing here yet",
           "quote": null
@@ -63774,7 +63774,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 396,
+          "line": 395,
           "kind": "markup",
           "raw": "No patches on this quilt so far. Add one, and the next person who\n          comes looking will have something to find.",
           "quote": null
@@ -63792,7 +63792,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 407,
+          "line": 406,
           "kind": "markup",
           "raw": "{matching.length}\n          {matching.length === 1 ? 'patch' : 'patches'}{selectedInterests.size > 0 ? ' match what you picked' : ''}{'. '}The ones with something coming up are first.",
           "quote": null
@@ -63810,7 +63810,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 422,
+          "line": 421,
           "kind": "markup",
           "raw": "Not following yet",
           "quote": null
@@ -63835,7 +63835,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 424,
+          "line": 423,
           "kind": "markup",
           "raw": "You already follow every patch here.",
           "quote": null
@@ -63853,14 +63853,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 445,
+          "line": 444,
           "kind": "markup",
           "raw": "Moved",
           "quote": null
         },
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 494,
+          "line": 493,
           "kind": "markup",
           "raw": "Moved",
           "quote": null
@@ -63878,7 +63878,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 520,
+          "line": 519,
           "kind": "markup",
           "raw": "Following {followedHere} {followedHere === 1 ? 'patch' : 'patches'}",
           "quote": null
@@ -63896,7 +63896,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 526,
+          "line": 525,
           "kind": "markup",
           "raw": "Follow a few and they become your quilt.",
           "quote": null
@@ -63914,7 +63914,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 528,
+          "line": 527,
           "kind": "markup",
           "raw": "Following needs an account. Reading never does.",
           "quote": null
@@ -63932,7 +63932,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Discover.svelte",
-          "line": 534,
+          "line": 533,
           "kind": "markup",
           "raw": "Once a month, we can tell you which patches joined. The whole\n                list, in the order they arrived, with nothing picked out for you.",
           "quote": null
@@ -92497,6 +92497,42 @@
       "authorship": {
         "kind": "written"
       }
+    },
+    {
+      "id": "a0311260046a",
+      "text": "What are you drawn to?",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Discovery mode's one question (docs/adr/075) — the surface asks before it shows.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Discover.svelte",
+          "line": 306,
+          "kind": "markup",
+          "raw": "What are you drawn to?",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "dc9ca819f6d8",
+      "text": "Pick a few and we'll pull up the patches that match. These are the tags this quilt actually wears, most-worn first.",
+      "words": 21,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Names the suggestion engine out loud: the tags this quilt wears, most-worn first (docs/adr/075).",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Discover.svelte",
+          "line": 308,
+          "kind": "markup",
+          "raw": "Pick a few and we'll pull up the patches that match. These are the\n        tags this quilt actually wears, most-worn first.",
+          "quote": null
+        }
+      ]
     }
   ],
   "baseline": [
