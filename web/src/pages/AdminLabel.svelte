@@ -253,8 +253,9 @@
             <input class="lt-field" type="url" bind:value={supportUrl} placeholder="https://ko-fi.com/… (optional)" />
           </label>
           <label class="lt-label">
-            <span>Feedback link</span>
+            <span>Public feedback link</span>
             <input class="lt-field" type="url" bind:value={feedbackUrl} placeholder="https://… (optional)" />
+            <span class="lt-hint">An issue tracker or forum. The feedback page offers it under the form for anyone who would rather say it in public.</span>
           </label>
         </div>
         {#if seamrippedFromName}
