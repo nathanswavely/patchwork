@@ -18,7 +18,7 @@
     getSubmissionsEnabled,
     getInstanceModules,
   } from '../stores/quilt.svelte.js';
-  import { switcherQuilts, fetchQuiltInfo } from '../stores/multiQuilt.svelte.js';
+  import { switcherQuilts, fetchQuiltInfo, getRemoteFollows } from '../stores/multiQuilt.svelte.js';
   import GlobalBar from './GlobalBar.svelte';
   import { ltMenu } from '../lib/lt.js';
   import WorkspaceSearch from './WorkspaceSearch.svelte';
@@ -49,13 +49,31 @@
   // page. The discovery corpus is fetched once per shell mount, on first
   // focus. The action row is the only path from typed text to standing
   // narrowing state.
-  const discoveryProvider = discoveryFinderProvider();
-  const discoverySearch = discoveryFinderSearch();
+  //
+  // Search starts where the person stands. Opened from My Quilt it searches
+  // My Quilt and says so, on a chip whose X widens it to the whole quilt for
+  // that search; opened anywhere else it searches the whole quilt and shows
+  // no control, because there is nothing wider to offer. Widening never
+  // moves the page (that is the quilt switcher's job), and the next time
+  // search is opened it starts from where the person stands again. A scope
+  // is one place with one name, so a quilt beyond this one would be another
+  // chip rather than another control.
+  let searchScope = $state('local');
+  $effect(() => { searchScope = quiltScope; });
+  let effectiveSearchScope = $derived(isLoggedIn() ? searchScope : 'local');
+  let searchingMine = $derived(effectiveSearchScope === 'my');
+
+  const discoverySources = {
+    local: { provider: discoveryFinderProvider('local'), search: discoveryFinderSearch('local') },
+    my: { provider: discoveryFinderProvider('my', getRemoteFollows), search: discoveryFinderSearch('my') },
+  };
+  let discoveryProvider = $derived(discoverySources[effectiveSearchScope].provider);
+  let discoverySearch = $derived(discoverySources[effectiveSearchScope].search);
 
   function showMatchesOnQuilt(q) {
     setSearchQuery(q);
-    // Land on the quilt of the scope you're already in (docs/adr/035).
-    navigate(scopedPath('quilt', quiltScope));
+    // Land on the quilt that was searched (docs/adr/035).
+    navigate(scopedPath('quilt', effectiveSearchScope));
   }
 
   // A search that found nothing is the moment someone learns their group
@@ -316,6 +334,7 @@
            workspace and admin contexts use, over the discovery corpus. -->
       <WorkspaceSearch
         placeholder="Search patches and events…"
+        scopedPlaceholder="Search My Quilt…"
         provider={discoveryProvider}
         search={discoverySearch}
         typeOrder={DISCOVERY_TYPE_ORDER}
@@ -324,6 +343,11 @@
         suggestLabel={(q) => `Suggest “${q}” as a patch`}
         onSuggest={getSubmissionsEnabled() ? suggestPatch : null}
         intercept={recognizePatchLink}
+        scopeLabel={searchingMine ? 'My Quilt' : null}
+        onClearScope={() => { searchScope = 'local'; }}
+        widerLabel={getInstanceName()}
+        emptyLabel="No matches in My Quilt"
+        onOpen={() => { searchScope = quiltScope; }}
       />
     {/snippet}
   </GlobalBar>
@@ -337,11 +361,12 @@
        width, no back button — the shelf's search button toggles it, and
        tapping away or navigating dismisses it. -->
   {#if mobileSearchOpen}
-    <div class="mobile-search-bar">
+    <div class="mobile-search-bar" class:with-scope={searchingMine}>
       <WorkspaceSearch
         variant="takeover"
         autofocus
         placeholder="Search patches and events…"
+        scopedPlaceholder="Search My Quilt…"
         provider={discoveryProvider}
         search={discoverySearch}
         typeOrder={DISCOVERY_TYPE_ORDER}
@@ -350,6 +375,11 @@
         suggestLabel={(q) => `Suggest “${q}” as a patch`}
         onSuggest={getSubmissionsEnabled() ? suggestPatch : null}
         intercept={recognizePatchLink}
+        scopeLabel={searchingMine ? 'My Quilt' : null}
+        onClearScope={() => { searchScope = 'local'; }}
+        widerLabel={getInstanceName()}
+        emptyLabel="No matches in My Quilt"
+        onOpen={() => { searchScope = quiltScope; }}
       />
     </div>
   {/if}
@@ -1341,6 +1371,13 @@
       align-items: center;
       padding: 0 12px;
       background: var(--color-surface);
+    }
+
+    /* Room for the "Searching in" line under the field. */
+    .mobile-search-bar.with-scope {
+      height: 106px;
+      align-items: flex-start;
+      padding-top: 10px;
     }
 
     .rail-label {
