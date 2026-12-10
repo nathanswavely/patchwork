@@ -33,6 +33,7 @@
   import { getColorMode } from '../stores/colors.svelte.js';
   import { attachCanvasZoom, reportCanvasZoom } from '../stores/canvasZoom.svelte.js';
   import { navigate } from '../stores/router.svelte.js';
+  import HomePatchOffer from './HomePatchOffer.svelte';
 
   // A search that named a group the quilt doesn't have. The filter-miss case
   // gets no such offer — a tag toggle hiding a patch isn't the patch missing.
@@ -3162,6 +3163,9 @@
         <button class="lt-btn lt-btn-primary" onclick={() => navigate(OPEN_SQUARE_HREF)}>Find patches</button>
         <button class="lt-btn lt-btn-secondary" onclick={() => navigate(scopedPath('quilt', 'local'))}>Browse the whole quilt</button>
       </div>
+      <!-- A third way out where the quilt names a home patch
+           (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md). -->
+      <HomePatchOffer />
     {:else}
       <p>This quilt is empty.</p>
       <p class="lt-muted">Create the first patch to get started.</p>
