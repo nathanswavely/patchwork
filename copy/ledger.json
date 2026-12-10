@@ -6598,28 +6598,28 @@
         },
         {
           "file": "internal/handler/label.go",
-          "line": 284,
+          "line": 288,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/label.go",
-          "line": 399,
+          "line": 403,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/label.go",
-          "line": 472,
+          "line": 476,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/label.go",
-          "line": 558,
+          "line": 562,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -9179,14 +9179,14 @@
         },
         {
           "file": "internal/handler/label.go",
-          "line": 575,
+          "line": 579,
           "kind": "go-error-body",
           "raw": "failed to save",
           "quote": null
         },
         {
           "file": "internal/handler/label.go",
-          "line": 585,
+          "line": 589,
           "kind": "go-error-body",
           "raw": "failed to save",
           "quote": null
@@ -14520,13 +14520,6 @@
         },
         {
           "file": "internal/handler/label_messages.go",
-          "line": 80,
-          "kind": "go-error-body",
-          "raw": "not found",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/label_messages.go",
           "line": 332,
           "kind": "go-error-body",
           "raw": "not found",
@@ -15097,14 +15090,14 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 290,
+          "line": 294,
           "kind": "go-error-body",
           "raw": "failed to save label",
           "quote": null
         },
         {
           "file": "internal/handler/label.go",
-          "line": 298,
+          "line": 302,
           "kind": "go-error-body",
           "raw": "failed to save label",
           "quote": null
@@ -15122,7 +15115,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 306,
+          "line": 310,
           "kind": "go-error-body",
           "raw": "prose must be 20000 characters or fewer",
           "quote": null
@@ -15140,7 +15133,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 315,
+          "line": 319,
           "kind": "go-error-body",
           "raw": "support link must be an http(s) URL",
           "quote": null
@@ -15158,7 +15151,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 324,
+          "line": 328,
           "kind": "go-error-body",
           "raw": "feedback link must be an http(s) URL",
           "quote": null
@@ -15176,7 +15169,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 334,
+          "line": 338,
           "kind": "go-error-body",
           "raw": "currency must be a 3-letter code",
           "quote": null
@@ -15194,7 +15187,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 351,
+          "line": 355,
           "kind": "go-error-body",
           "raw": "seamripped-from link must be an http(s) URL",
           "quote": null
@@ -15212,7 +15205,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 366,
+          "line": 370,
           "kind": "go-error-body",
           "raw": "the Label needs at least one listed steward before it can publish",
           "quote": null
@@ -15230,7 +15223,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 371,
+          "line": 375,
           "kind": "go-error-body",
           "raw": "failed to publish",
           "quote": null
@@ -15248,7 +15241,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 377,
+          "line": 381,
           "kind": "go-error-body",
           "raw": "failed to unpublish",
           "quote": null
@@ -15266,7 +15259,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 403,
+          "line": 407,
           "kind": "go-error-body",
           "raw": "too many cost items",
           "quote": null
@@ -15284,7 +15277,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 410,
+          "line": 414,
           "kind": "go-error-body",
           "raw": "every cost item needs a service name",
           "quote": null
@@ -15302,7 +15295,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 414,
+          "line": 418,
           "kind": "go-error-body",
           "raw": "amounts cannot be negative",
           "quote": null
@@ -15320,7 +15313,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 418,
+          "line": 422,
           "kind": "go-error-body",
           "raw": "period must be monthly or yearly",
           "quote": null
@@ -15338,7 +15331,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 422,
+          "line": 426,
           "kind": "go-error-body",
           "raw": "stated_on must be a YYYY-MM-DD date",
           "quote": null
@@ -15356,28 +15349,28 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 432,
+          "line": 436,
           "kind": "go-error-body",
           "raw": "failed to save costs",
           "quote": null
         },
         {
           "file": "internal/handler/label.go",
-          "line": 437,
+          "line": 441,
           "kind": "go-error-body",
           "raw": "failed to save costs",
           "quote": null
         },
         {
           "file": "internal/handler/label.go",
-          "line": 445,
+          "line": 449,
           "kind": "go-error-body",
           "raw": "failed to save costs",
           "quote": null
         },
         {
           "file": "internal/handler/label.go",
-          "line": 450,
+          "line": 454,
           "kind": "go-error-body",
           "raw": "failed to save costs",
           "quote": null
@@ -15395,7 +15388,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 480,
+          "line": 484,
           "kind": "go-error-body",
           "raw": "no such user",
           "quote": null
@@ -15413,7 +15406,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 492,
+          "line": 496,
           "kind": "go-error-body",
           "raw": "that person is already on the stewards list",
           "quote": null
@@ -15431,7 +15424,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 509,
+          "line": 513,
           "kind": "go-error-body",
           "raw": "failed to remove steward",
           "quote": null
@@ -15449,7 +15442,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 513,
+          "line": 517,
           "kind": "go-error-body",
           "raw": "no such steward",
           "quote": null
@@ -15467,7 +15460,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 564,
+          "line": 568,
           "kind": "go-error-body",
           "raw": "you are not on the stewards list",
           "quote": null
@@ -15485,7 +15478,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 571,
+          "line": 575,
           "kind": "go-error-body",
           "raw": "blurb must be 200 characters or fewer",
           "quote": null
@@ -15503,7 +15496,7 @@
       "occurrences": [
         {
           "file": "internal/handler/label.go",
-          "line": 604,
+          "line": 608,
           "kind": "go-error-body",
           "raw": "failed to remove listing",
           "quote": null
@@ -15673,9 +15666,9 @@
       ]
     },
     {
-      "id": "c3fad5c86249",
-      "text": "**Messages to the people who run this site.** If you write to them through the form on the [Label](/label), the site keeps the message, the account it came from or the address you gave for an answer, and when you sent it. If you chose \"something is broken\", it also keeps the page you sent it from, the version of this site and the browser or app you used. Only this site's administrators can read it.",
-      "words": 76,
+      "id": "fea55dcbc1d5",
+      "text": "**Feedback.** The [feedback form](/feedback) keeps your message, your account or the address you gave, and when you sent it. A \"something is broken\" report also keeps the page, the site version and your browser or app. Only administrators can read it.",
+      "words": 41,
       "tier": "prose",
       "status": "ai-fine",
       "replacement": null,
@@ -15685,7 +15678,7 @@
           "file": "internal/handler/legal_defaults.go",
           "line": 51,
           "kind": "go-doc-block",
-          "raw": "**Messages to the people who run this site.** If you write to them through the form on the [Label](/label), the site keeps the message, the account it came from or the address you gave for an answer, and when you sent it. If you chose \"something is broken\", it also keeps the page you sent it from, the version of this site and the browser or app you used. Only this site's administrators can read it.",
+          "raw": "**Feedback.** The [feedback form](/feedback) keeps your message, your account or the address you gave, and when you sent it. A \"something is broken\" report also keeps the page, the site version and your browser or app. Only administrators can read it.",
           "quote": null
         }
       ]
@@ -25608,21 +25601,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 617,
+          "line": 623,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 673,
+          "line": 679,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 740,
+          "line": 746,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
@@ -25640,21 +25633,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 618,
+          "line": 624,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 674,
+          "line": 680,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 741,
+          "line": 747,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
@@ -25672,7 +25665,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 853,
+          "line": 861,
           "kind": "markup",
           "raw": "Page not found",
           "quote": null
@@ -25697,7 +25690,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 854,
+          "line": 862,
           "kind": "markup",
           "raw": "The page you're looking for doesn't exist.",
           "quote": null
@@ -25715,7 +25708,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 867,
+          "line": 875,
           "kind": "markup",
           "raw": "You are seeing this patch as a visitor sees it. Nothing you do here changes anything.",
           "quote": null
@@ -25733,7 +25726,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 868,
+          "line": 876,
           "kind": "markup",
           "raw": "Leave preview",
           "quote": null
@@ -26349,6 +26342,14 @@
           "at": "method"
         },
         {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 79,
+          "kind": "js-string",
+          "raw": "POST",
+          "quote": "'",
+          "at": "method"
+        },
+        {
           "file": "web/src/pages/GovernanceEdit.svelte",
           "line": 100,
           "kind": "js-string",
@@ -26383,14 +26384,6 @@
         {
           "file": "web/src/pages/InviteLanding.svelte",
           "line": 128,
-          "kind": "js-string",
-          "raw": "POST",
-          "quote": "'",
-          "at": "method"
-        },
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 90,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -27421,7 +27414,7 @@
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 96,
+          "line": 98,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -27429,7 +27422,7 @@
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 121,
+          "line": 123,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30176,7 +30169,7 @@
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 203,
+          "line": 205,
           "kind": "markup",
           "raw": "Action",
           "quote": null
@@ -30721,14 +30714,14 @@
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 205,
+          "line": 207,
           "kind": "markup",
           "raw": "Dismiss",
           "quote": null
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 257,
+          "line": 259,
           "kind": "attr:label",
           "raw": "Dismiss",
           "quote": "\""
@@ -32006,14 +31999,14 @@
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 243,
+          "line": 245,
           "kind": "attr:label",
           "raw": "Confirm",
           "quote": "\""
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 249,
+          "line": 251,
           "kind": "markup",
           "raw": "Confirm",
           "quote": null
@@ -32144,7 +32137,7 @@
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 251,
+          "line": 253,
           "kind": "markup",
           "raw": "Cancel",
           "quote": null
@@ -34939,7 +34932,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelFooter.svelte",
-          "line": 69,
+          "line": 76,
           "kind": "markup",
           "raw": "stewarded by {stewardLine}",
           "quote": null
@@ -34957,14 +34950,14 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelFooter.svelte",
-          "line": 71,
+          "line": 78,
           "kind": "markup",
           "raw": "The Label",
           "quote": null
         },
         {
           "file": "web/src/components/LabelFooter.svelte",
-          "line": 95,
+          "line": 104,
           "kind": "markup",
           "raw": "The Label",
           "quote": null
@@ -34985,9 +34978,41 @@
         },
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 127,
+          "line": 69,
           "kind": "markup",
           "raw": "The Label",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "aac77df34720",
+      "text": "Feedback",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LabelFooter.svelte",
+          "line": 93,
+          "kind": "markup",
+          "raw": "Feedback",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/LabelFooter.svelte",
+          "line": 119,
+          "kind": "markup",
+          "raw": "Feedback",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/AdminReports.svelte",
+          "line": 148,
+          "kind": "markup",
+          "raw": "Feedback",
           "quote": null
         }
       ]
@@ -35003,27 +35028,9 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelFooter.svelte",
-          "line": 89,
+          "line": 98,
           "kind": "markup",
           "raw": "{instanceName} is stewarded by {stewardLine}",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "53de38dec81e",
-      "text": "Report a problem",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/LabelFooter.svelte",
-          "line": 111,
-          "kind": "markup",
-          "raw": "Report a problem",
           "quote": null
         }
       ]
@@ -35089,7 +35096,7 @@
         },
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 250,
+          "line": 136,
           "kind": "markup",
           "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
           "quote": null
@@ -35237,7 +35244,7 @@
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 45,
+          "line": 47,
           "kind": "js-string",
           "raw": "Dismissed",
           "quote": "'",
@@ -41477,7 +41484,7 @@
         },
         {
           "file": "web/src/pages/AdminLabel.svelte",
-          "line": 306,
+          "line": 307,
           "kind": "attr:title",
           "raw": "Remove",
           "quote": "\""
@@ -44600,21 +44607,21 @@
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 141,
+          "line": 143,
           "kind": "markup",
           "raw": "Reports",
           "quote": null
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 145,
+          "line": 147,
           "kind": "markup",
           "raw": "Reports",
           "quote": null
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 152,
+          "line": 154,
           "kind": "attr:aria-label",
           "raw": "Reports",
           "quote": "\""
@@ -56773,19 +56780,19 @@
       ]
     },
     {
-      "id": "864571c1986c",
-      "text": "Feedback link",
-      "words": 2,
+      "id": "33fea67eefe6",
+      "text": "Public feedback link",
+      "words": 3,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/AdminLabel.svelte",
           "line": 256,
           "kind": "markup",
-          "raw": "Feedback link",
+          "raw": "Public feedback link",
           "quote": null
         }
       ]
@@ -56809,6 +56816,24 @@
       ]
     },
     {
+      "id": "8d24520cd4fe",
+      "text": "An issue tracker or forum. The feedback page offers it under the form for anyone who would rather say it in public.",
+      "words": 22,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminLabel.svelte",
+          "line": 258,
+          "kind": "markup",
+          "raw": "An issue tracker or forum. The feedback page offers it under the form for anyone who would rather say it in public.",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "497b74cf7a5e",
       "text": "Seamripped from",
       "words": 2,
@@ -56819,14 +56844,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminLabel.svelte",
-          "line": 262,
+          "line": 263,
           "kind": "markup",
           "raw": "Seamripped from",
           "quote": null
         },
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 304,
+          "line": 189,
           "kind": "markup",
           "raw": "Seamripped from",
           "quote": null
@@ -56844,7 +56869,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminLabel.svelte",
-          "line": 271,
+          "line": 272,
           "kind": "markup",
           "raw": "Worth keeping if the history is friendly. Remove it if it\n              isn't.",
           "quote": null
@@ -56862,14 +56887,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminLabel.svelte",
-          "line": 286,
+          "line": 287,
           "kind": "markup",
           "raw": "What this runs on",
           "quote": null
         },
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 224,
+          "line": 110,
           "kind": "markup",
           "raw": "What this runs on",
           "quote": null
@@ -56887,7 +56912,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminLabel.svelte",
-          "line": 289,
+          "line": 290,
           "kind": "markup",
           "raw": "List what you pay and when you last checked each number, and the page can show readers a monthly total and warn them when a figure gets old.",
           "quote": null
@@ -56909,7 +56934,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminLabel.svelte",
-          "line": 292,
+          "line": 293,
           "kind": "markup",
           "raw": "Currency",
           "quote": null
@@ -56927,7 +56952,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminLabel.svelte",
-          "line": 293,
+          "line": 294,
           "kind": "attr:placeholder",
           "raw": "USD",
           "quote": "\""
@@ -56945,7 +56970,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminLabel.svelte",
-          "line": 298,
+          "line": 299,
           "kind": "attr:placeholder",
           "raw": "Service (e.g. Hetzner CX22)",
           "quote": "\""
@@ -56963,7 +56988,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminLabel.svelte",
-          "line": 299,
+          "line": 300,
           "kind": "attr:placeholder",
           "raw": "What for (e.g. the server)",
           "quote": "\""
@@ -56981,7 +57006,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminLabel.svelte",
-          "line": 302,
+          "line": 303,
           "kind": "markup",
           "raw": "/month",
           "quote": null
@@ -56999,7 +57024,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminLabel.svelte",
-          "line": 303,
+          "line": 304,
           "kind": "markup",
           "raw": "/year",
           "quote": null
@@ -57017,7 +57042,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminLabel.svelte",
-          "line": 305,
+          "line": 306,
           "kind": "attr:title",
           "raw": "When this figure was stated or last reviewed",
           "quote": "\""
@@ -57035,7 +57060,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminLabel.svelte",
-          "line": 311,
+          "line": 312,
           "kind": "attr:placeholder",
           "raw": "Why this one? (cheap, EU-based, no contract)",
           "quote": "\""
@@ -57053,7 +57078,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminLabel.svelte",
-          "line": 316,
+          "line": 317,
           "kind": "markup",
           "raw": "Add line",
           "quote": null
@@ -59452,7 +59477,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 42,
+          "line": 44,
           "kind": "js-string",
           "raw": "Pending",
           "quote": "'",
@@ -59471,7 +59496,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 43,
+          "line": 45,
           "kind": "js-string",
           "raw": "Reviewed",
           "quote": "'",
@@ -59490,7 +59515,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 44,
+          "line": 46,
           "kind": "js-string",
           "raw": "Resolved",
           "quote": "'",
@@ -59509,7 +59534,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 97,
+          "line": 99,
           "kind": "js-string",
           "raw": "dismiss",
           "quote": "'",
@@ -59528,14 +59553,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 100,
+          "line": 102,
           "kind": "js-string",
           "raw": "Report resolved",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 129,
+          "line": 131,
           "kind": "js-string",
           "raw": "Report resolved",
           "quote": "'"
@@ -59553,7 +59578,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 117,
+          "line": 119,
           "kind": "js-string",
           "raw": "resolved",
           "quote": "'",
@@ -59562,8 +59587,8 @@
       ]
     },
     {
-      "id": "784ab1bd056e",
-      "text": "Reports and messages",
+      "id": "3fb3e1d1a867",
+      "text": "Reports and feedback",
       "words": 3,
       "tier": "label",
       "status": "ai-fine",
@@ -59572,28 +59597,10 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 144,
-          "kind": "attr:aria-label",
-          "raw": "Reports and messages",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "04d7b4833927",
-      "text": "Messages",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminReports.svelte",
           "line": 146,
-          "kind": "markup",
-          "raw": "Messages",
-          "quote": null
+          "kind": "attr:aria-label",
+          "raw": "Reports and feedback",
+          "quote": "\""
         }
       ]
     },
@@ -59608,7 +59615,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 170,
+          "line": 172,
           "kind": "markup",
           "raw": "No {activeTab} reports.",
           "quote": null
@@ -59626,7 +59633,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 181,
+          "line": 183,
           "kind": "markup",
           "raw": "Reported by",
           "quote": null
@@ -59644,7 +59651,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 183,
+          "line": 185,
           "kind": "markup",
           "raw": "&middot; Target:",
           "quote": null
@@ -59662,7 +59669,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 191,
+          "line": 193,
           "kind": "markup",
           "raw": "Sent to this patch's admins first. Nobody answered within 24 hours.",
           "quote": null
@@ -59680,7 +59687,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 207,
+          "line": 209,
           "kind": "markup",
           "raw": "Warn",
           "quote": null
@@ -59698,7 +59705,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 209,
+          "line": 211,
           "kind": "markup",
           "raw": "Remove content",
           "quote": null
@@ -59716,7 +59723,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 211,
+          "line": 213,
           "kind": "markup",
           "raw": "Reset appearance",
           "quote": null
@@ -59741,7 +59748,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 214,
+          "line": 216,
           "kind": "markup",
           "raw": "Apply the Made with AI label",
           "quote": null
@@ -59766,7 +59773,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 217,
+          "line": 219,
           "kind": "markup",
           "raw": "Label the image as made with AI",
           "quote": null
@@ -59784,7 +59791,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 220,
+          "line": 222,
           "kind": "markup",
           "raw": "Suspend user",
           "quote": null
@@ -59802,7 +59809,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 225,
+          "line": 227,
           "kind": "markup",
           "raw": "Resolution note",
           "quote": null
@@ -59820,7 +59827,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 226,
+          "line": 228,
           "kind": "attr:placeholder",
           "raw": "Optional note...",
           "quote": "\""
@@ -59838,7 +59845,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 229,
+          "line": 231,
           "kind": "markup",
           "raw": "This will suspend the reported user's account.",
           "quote": null
@@ -59856,7 +59863,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 232,
+          "line": 234,
           "kind": "markup",
           "raw": "This clears the patch's chosen tile, so the quilt decides its look again.\n                    The patch itself is untouched.",
           "quote": null
@@ -59874,7 +59881,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 236,
+          "line": 238,
           "kind": "markup",
           "raw": "This marks the text as made with AI and records that you did it.",
           "quote": null
@@ -59892,7 +59899,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 238,
+          "line": 240,
           "kind": "markup",
           "raw": "This marks the image as made with AI and records that you did it.",
           "quote": null
@@ -59910,7 +59917,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminReports.svelte",
-          "line": 268,
+          "line": 270,
           "kind": "markup",
           "raw": "Resolution: {report.resolution_note}",
           "quote": null
@@ -66393,6 +66400,394 @@
       ]
     },
     {
+      "id": "a7b80f7c1a15",
+      "text": "Too many messages from here just now. Try again in a while.",
+      "words": 12,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 83,
+          "kind": "js-string",
+          "raw": "Too many messages from here just now. Try again in a while.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "c46d6114c997",
+      "text": "That didn't send. Try again.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 84,
+          "kind": "js-string",
+          "raw": "That didn't send. Try again.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "465235c9a551",
+      "text": "Feedback | {instanceName}",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 106,
+          "kind": "markup",
+          "raw": "Feedback | {instanceName}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8235980b80ad",
+      "text": "Send feedback",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 114,
+          "kind": "markup",
+          "raw": "Send feedback",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 178,
+          "kind": "markup",
+          "raw": "Send feedback",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "fe1c4c35b9f3",
+      "text": "Sent. The people who run this quilt will see it.",
+      "words": 10,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 116,
+          "kind": "markup",
+          "raw": "Sent. The people who run this quilt will see it.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b2577b45e20c",
+      "text": "Write another",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 117,
+          "kind": "markup",
+          "raw": "Write another",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "2d66b3cfa7e5",
+      "text": "It goes to this quilt's admins. They can send you one answer, as a notification.",
+      "words": 15,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 121,
+          "kind": "markup",
+          "raw": "It goes to this quilt's admins. They can send you one answer, as a notification.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "64ca102d48c4",
+      "text": "It goes to this quilt's admins. They can't reply here, so leave an address if you want an answer.",
+      "words": 19,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 123,
+          "kind": "markup",
+          "raw": "It goes to this quilt's admins. They can't reply here, so leave an address if you want an answer.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4cbf3cccb52a",
+      "text": "What is it about?",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 128,
+          "kind": "markup",
+          "raw": "What is it about?",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "0b24aed53ab6",
+      "text": "Choose one",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 130,
+          "kind": "markup",
+          "raw": "Choose one",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "7a057bd996a3",
+      "text": "Your message",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 137,
+          "kind": "markup",
+          "raw": "Your message",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4da28e248e8f",
+      "text": "{left} left",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 140,
+          "kind": "markup",
+          "raw": "{left} left",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f777c4a39e38",
+      "text": "An address to answer you at (optional)",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 145,
+          "kind": "markup",
+          "raw": "An address to answer you at (optional)",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b5a229ac8bec",
+      "text": "Website",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 150,
+          "kind": "markup",
+          "raw": "Website",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchForm.svelte",
+          "line": 648,
+          "kind": "markup",
+          "raw": "Website",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchSettingsInfo.svelte",
+          "line": 750,
+          "kind": "attr:label",
+          "raw": "Website",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/SubmitPatch.svelte",
+          "line": 138,
+          "kind": "markup",
+          "raw": "Website",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b9f6c1d56519",
+      "text": "Sent with your message",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 154,
+          "kind": "markup",
+          "raw": "Sent with your message",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "455cc898ccee",
+      "text": "The page you were on",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 156,
+          "kind": "markup",
+          "raw": "The page you were on",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "6bf77357745d",
+      "text": "This quilt's version",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 157,
+          "kind": "markup",
+          "raw": "This quilt's version",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "42d3cbd0ef8d",
+      "text": "Your browser",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 158,
+          "kind": "markup",
+          "raw": "Your browser",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f6f4688ff23d",
+      "text": "Send",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 163,
+          "kind": "markup",
+          "raw": "Send",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "147dd08fc540",
+      "text": "Rather say it in public? This quilt also takes feedback at",
+      "words": 11,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Feedback.svelte",
+          "line": 168,
+          "kind": "markup",
+          "raw": "Rather say it in public? This quilt also takes feedback at",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "4bd901e1f179",
       "text": "How governance works | {instanceName}",
       "words": 4,
@@ -68757,42 +69152,6 @@
       ]
     },
     {
-      "id": "a7b80f7c1a15",
-      "text": "Too many messages from here just now. Try again in a while.",
-      "words": 12,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 94,
-          "kind": "js-string",
-          "raw": "Too many messages from here just now. Try again in a while.",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "c46d6114c997",
-      "text": "That didn't send. Try again.",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 95,
-          "kind": "js-string",
-          "raw": "That didn't send. Try again.",
-          "quote": "\""
-        }
-      ]
-    },
-    {
       "id": "ce00d7c81b44",
       "text": "The Label | {instanceName}",
       "words": 3,
@@ -68803,7 +69162,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 112,
+          "line": 54,
           "kind": "markup",
           "raw": "The Label | {instanceName}",
           "quote": null
@@ -68821,7 +69180,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 120,
+          "line": 62,
           "kind": "markup",
           "raw": "No Label yet",
           "quote": null
@@ -68839,7 +69198,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 122,
+          "line": 64,
           "kind": "markup",
           "raw": "Nobody has written this quilt's Label yet.",
           "quote": null
@@ -68861,7 +69220,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 128,
+          "line": 70,
           "kind": "markup",
           "raw": "How {instanceName} is run",
           "quote": null
@@ -68879,318 +69238,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 130,
+          "line": 72,
           "kind": "markup",
           "raw": "Quilts carry a label on the back that says who made them and when.\n        This is ours.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "c204aa5e1452",
-      "text": "Write to the people who run this quilt",
-      "words": 8,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 161,
-          "kind": "markup",
-          "raw": "Write to the people who run this quilt",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "fe1c4c35b9f3",
-      "text": "Sent. The people who run this quilt will see it.",
-      "words": 10,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 163,
-          "kind": "markup",
-          "raw": "Sent. The people who run this quilt will see it.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "b2577b45e20c",
-      "text": "Write another",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 164,
-          "kind": "markup",
-          "raw": "Write another",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "83a96da833f9",
-      "text": "It goes to this quilt's admins. They can't reply inside Patchwork.",
-      "words": 11,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 168,
-          "kind": "markup",
-          "raw": "It goes to this quilt's admins. They can't reply inside Patchwork.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "64ca102d48c4",
-      "text": "It goes to this quilt's admins. They can't reply here, so leave an address if you want an answer.",
-      "words": 19,
-      "tier": "prose",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 170,
-          "kind": "markup",
-          "raw": "It goes to this quilt's admins. They can't reply here, so leave an address if you want an answer.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "4cbf3cccb52a",
-      "text": "What is it about?",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 175,
-          "kind": "markup",
-          "raw": "What is it about?",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "0b24aed53ab6",
-      "text": "Choose one",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 177,
-          "kind": "markup",
-          "raw": "Choose one",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "7a057bd996a3",
-      "text": "Your message",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 184,
-          "kind": "markup",
-          "raw": "Your message",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "4da28e248e8f",
-      "text": "{left} left",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 187,
-          "kind": "markup",
-          "raw": "{left} left",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "f777c4a39e38",
-      "text": "An address to answer you at (optional)",
-      "words": 7,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 192,
-          "kind": "markup",
-          "raw": "An address to answer you at (optional)",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "b5a229ac8bec",
-      "text": "Website",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 197,
-          "kind": "markup",
-          "raw": "Website",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchForm.svelte",
-          "line": 648,
-          "kind": "markup",
-          "raw": "Website",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 750,
-          "kind": "attr:label",
-          "raw": "Website",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 138,
-          "kind": "markup",
-          "raw": "Website",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "b9f6c1d56519",
-      "text": "Sent with your message",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 201,
-          "kind": "markup",
-          "raw": "Sent with your message",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "455cc898ccee",
-      "text": "The page you were on",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 203,
-          "kind": "markup",
-          "raw": "The page you were on",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "6bf77357745d",
-      "text": "This quilt's version",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 204,
-          "kind": "markup",
-          "raw": "This quilt's version",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "42d3cbd0ef8d",
-      "text": "Your browser",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 205,
-          "kind": "markup",
-          "raw": "Your browser",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "f6f4688ff23d",
-      "text": "Send",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 210,
-          "kind": "markup",
-          "raw": "Send",
           "quote": null
         }
       ]
@@ -69206,7 +69256,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 230,
+          "line": 116,
           "kind": "markup",
           "raw": "These figures haven't been reviewed since {label.stated_on}.\n              They may be out of date.",
           "quote": null
@@ -69224,7 +69274,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 251,
+          "line": 137,
           "kind": "markup",
           "raw": "The stewards typed these numbers in themselves. Nobody audits this.",
           "quote": null
@@ -69242,7 +69292,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 255,
+          "line": 141,
           "kind": "markup",
           "raw": "Running Patchwork {label.version}.",
           "quote": null
@@ -69260,7 +69310,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 264,
+          "line": 150,
           "kind": "markup",
           "raw": "Federating. Public patches here can be followed from Mastodon and\n          other ActivityPub sites.",
           "quote": null
@@ -69278,7 +69328,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 267,
+          "line": 153,
           "kind": "markup",
           "raw": "Not federating. Patches here can't be followed from other sites.",
           "quote": null
@@ -69296,7 +69346,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 272,
+          "line": 158,
           "kind": "markup",
           "raw": "Readable by other quilts. Their sites can show this quilt's public\n          patches and events alongside their own.",
           "quote": null
@@ -69314,7 +69364,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 275,
+          "line": 161,
           "kind": "markup",
           "raw": "Not readable by other quilts. They can link here, but people have\n          to follow the link to see anything.",
           "quote": null
@@ -69332,27 +69382,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 286,
+          "line": 174,
           "kind": "markup",
           "raw": "Support this quilt",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "8235980b80ad",
-      "text": "Send feedback",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 291,
-          "kind": "markup",
-          "raw": "Send feedback",
           "quote": null
         }
       ]
@@ -69368,7 +69400,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 306,
+          "line": 191,
           "kind": "markup",
           "raw": ".\n        This quilt started as a fork of it.",
           "quote": null
@@ -69386,7 +69418,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 314,
+          "line": 199,
           "kind": "markup",
           "raw": "If you don't like how this is run",
           "quote": null
@@ -69404,7 +69436,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 316,
+          "line": 201,
           "kind": "markup",
           "raw": "Real people run this, and real people sometimes run things poorly, so the exit is built in. Any member can export what they can already see and start the community over somewhere else, under different stewards.",
           "quote": null
@@ -69426,7 +69458,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Label.svelte",
-          "line": 323,
+          "line": 208,
           "kind": "markup",
           "raw": "Only the community travels: members, events, charters, and the threads between patches. This quilt's addresses do not. A patch that leaves keeps its people and starts over with the followers it had on other sites.",
           "quote": null
@@ -70544,7 +70576,7 @@
         },
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 83,
+          "line": 78,
           "kind": "markup",
           "raw": "No patch here",
           "quote": null
@@ -70569,7 +70601,7 @@
         },
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 84,
+          "line": 79,
           "kind": "markup",
           "raw": "It may have been taken down or renamed.",
           "quote": null
@@ -70594,7 +70626,7 @@
         },
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 89,
+          "line": 84,
           "kind": "markup",
           "raw": "This didn't load",
           "quote": null
@@ -72572,7 +72604,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 85,
+          "line": 80,
           "kind": "markup",
           "raw": "Go to {instanceName}",
           "quote": null
@@ -72590,7 +72622,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 94,
+          "line": 89,
           "kind": "markup",
           "raw": "Someone already runs {node.name}",
           "quote": null
@@ -72608,7 +72640,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 95,
+          "line": 90,
           "kind": "markup",
           "raw": "If that should be you, ask them to add you.",
           "quote": null
@@ -72626,7 +72658,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 96,
+          "line": 91,
           "kind": "markup",
           "raw": "See the page",
           "quote": null
@@ -72644,7 +72676,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 100,
+          "line": 95,
           "kind": "markup",
           "raw": "{node.name} is on {instanceName}",
           "quote": null
@@ -72662,7 +72694,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 101,
+          "line": 96,
           "kind": "markup",
           "raw": "Someone made this page from what's already public, and thinks you run it. Nobody has claimed it yet.",
           "quote": null
@@ -72680,7 +72712,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 109,
+          "line": 104,
           "kind": "markup",
           "raw": "{eventCount} upcoming event{eventCount === 1 ? '' : 's'}{' · '}{followerCount} following",
           "quote": null
@@ -72698,7 +72730,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 113,
+          "line": 108,
           "kind": "markup",
           "raw": "If it's yours, claim it to edit it, post events, or take it down.",
           "quote": null
@@ -72716,14 +72748,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 116,
+          "line": 111,
           "kind": "markup",
           "raw": "Claim {node.name}",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 128,
+          "line": 119,
           "kind": "markup",
           "raw": "Claim {node.name}",
           "quote": null
@@ -72741,7 +72773,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 119,
+          "line": 114,
           "kind": "markup",
           "raw": "New accounts here are by invitation.",
           "quote": null
@@ -72759,27 +72791,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 121,
+          "line": 115,
           "kind": "markup",
           "raw": "Ask for one",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "7cc89ba5092e",
-      "text": "Ask whoever sent you this for one.",
-      "words": 7,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 123,
-          "kind": "markup",
-          "raw": "Ask whoever sent you this for one.",
           "quote": null
         }
       ]
@@ -72795,7 +72809,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 126,
+          "line": 117,
           "kind": "markup",
           "raw": "I have an account",
           "quote": null
@@ -72813,7 +72827,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 132,
+          "line": 123,
           "kind": "markup",
           "raw": "Not yours? Ignore this.",
           "quote": null
@@ -72831,7 +72845,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchForOwner.svelte",
-          "line": 134,
+          "line": 124,
           "kind": "markup",
           "raw": "Ask to have it taken down",
           "quote": null
@@ -92709,6 +92723,150 @@
           "line": 308,
           "kind": "markup",
           "raw": "Pick a few and we'll pull up the patches that match. These are the\n        tags this quilt actually wears, most-worn first.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "c3fad5c86249",
+      "text": "**Messages to the people who run this site.** If you write to them through the form on the [Label](/label), the site keeps the message, the account it came from or the address you gave for an answer, and when you sent it. If you chose \"something is broken\", it also keeps the page you sent it from, the version of this site and the browser or app you used. Only this site's administrators can read it.",
+      "words": 76,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/legal_defaults.go",
+          "line": 51,
+          "kind": "go-doc-block",
+          "raw": "**Messages to the people who run this site.** If you write to them through the form on the [Label](/label), the site keeps the message, the account it came from or the address you gave for an answer, and when you sent it. If you chose \"something is broken\", it also keeps the page you sent it from, the version of this site and the browser or app you used. Only this site's administrators can read it.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "53de38dec81e",
+      "text": "Report a problem",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LabelFooter.svelte",
+          "line": 111,
+          "kind": "markup",
+          "raw": "Report a problem",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "864571c1986c",
+      "text": "Feedback link",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminLabel.svelte",
+          "line": 256,
+          "kind": "markup",
+          "raw": "Feedback link",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "784ab1bd056e",
+      "text": "Reports and messages",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminReports.svelte",
+          "line": 144,
+          "kind": "attr:aria-label",
+          "raw": "Reports and messages",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "04d7b4833927",
+      "text": "Messages",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminReports.svelte",
+          "line": 146,
+          "kind": "markup",
+          "raw": "Messages",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "c204aa5e1452",
+      "text": "Write to the people who run this quilt",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 161,
+          "kind": "markup",
+          "raw": "Write to the people who run this quilt",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "83a96da833f9",
+      "text": "It goes to this quilt's admins. They can't reply inside Patchwork.",
+      "words": 11,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 168,
+          "kind": "markup",
+          "raw": "It goes to this quilt's admins. They can't reply inside Patchwork.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "7cc89ba5092e",
+      "text": "Ask whoever sent you this for one.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchForOwner.svelte",
+          "line": 123,
+          "kind": "markup",
+          "raw": "Ask whoever sent you this for one.",
           "quote": null
         }
       ]
