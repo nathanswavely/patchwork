@@ -25,6 +25,7 @@ func slugServer(db *database.DB) http.Handler {
 	mux.HandleFunc("GET /api/v1/nodes/{slug}", middleware.AuthOptional(db, handler.GetNode(db)))
 	mux.HandleFunc("PATCH /api/v1/nodes/{slug}", middleware.AuthRequired(db, handler.UpdateNode(db)))
 	mux.HandleFunc("POST /api/v1/nodes", middleware.AuthRequired(db, handler.CreateNode(db)))
+	mux.HandleFunc("GET /embed/patches/{slug}/events", handler.NodeEventsEmbed(db, feedTestConfig()))
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK) // the SPA
 	})
@@ -340,5 +341,31 @@ func TestALiveAddressBeatsAStrayHistoryRow(t *testing.T) {
 	w := serveSlug(db, httptest.NewRequest("GET", "/patches/hem", nil))
 	if w.Code != http.StatusOK {
 		t.Errorf("the live patch's page answered %d", w.Code)
+	}
+}
+
+// An embed is pasted into somebody else's website, so its address is the one
+// a patch can least go round and change. A rename must leave it working, and
+// the framed page links to the address the patch uses now.
+func TestAnEmbedOnSomebodysSiteFollowsARename(t *testing.T) {
+	db := setupTestDB(t)
+	admin, token := createTestUser(t, db, "embed-renamer", "member")
+	nodeID := createTestNode(t, db, admin.ID, "Old Hall", "old-hall", "open")
+	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
+
+	if w := patchNode(t, db, "old-hall", token, map[string]interface{}{"slug": "new-hall"}); w.Code != http.StatusOK {
+		t.Fatalf("rename: %d %s", w.Code, w.Body.String())
+	}
+
+	w := serveSlug(db, httptest.NewRequest("GET", "/embed/patches/old-hall/events", nil))
+	if w.Code != http.StatusOK {
+		t.Fatalf("the old embed address answered %d, want 200", w.Code)
+	}
+	body := w.Body.String()
+	if !strings.Contains(body, "/patches/new-hall") {
+		t.Errorf("the framed page does not link to the new address")
+	}
+	if strings.Contains(body, "/patches/old-hall") {
+		t.Errorf("the framed page still links to the old address")
 	}
 }

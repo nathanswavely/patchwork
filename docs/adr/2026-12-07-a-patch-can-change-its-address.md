@@ -88,8 +88,14 @@ domain, where nothing was ever printed.
   a rename, so a form that spreads the node back is harmless. A bad shape is
   a 400 and a taken, reserved or over-cap address is a 409, and either one
   refuses the whole edit before anything in it is written.
-- Every request under `/api/v1/nodes/`, `/api/v1/admin/nodes/` and
-  `/patches/` costs one primary-key lookup in `node_slug_history`, which is
-  empty on most patches.
+- Every request under `/api/v1/nodes/`, `/api/v1/admin/nodes/`,
+  `/embed/patches/` and `/patches/` costs one primary-key lookup in
+  `node_slug_history`, which is empty on most patches.
+- The prefixes are a list, so a `{slug}` route registered outside them would
+  404 a renamed patch's old address while every other page worked. The events
+  embed landed that way, and its address is pasted into other people's
+  websites, the one a patch can least go round and update.
+  `TestEverySlugRouteFollowsARename` walks the route table and fails the
+  build on the next one.
 - A response to a request made on an old address names the current slug,
   and a client that stored the old one keeps working without noticing.

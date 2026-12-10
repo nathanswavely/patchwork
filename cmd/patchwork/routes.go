@@ -1,6 +1,7 @@
 package main
 
 import (
+	"io/fs"
 	"log"
 	"net/http"
 	"strings"
@@ -70,6 +71,9 @@ type serverDeps struct {
 	notifier *notifications.Notifier
 	usage    *middleware.UsageCounter
 	spa      http.Handler
+	// assets is the built frontend (web/dist), which holds the typeface the
+	// embed serves. Nil in tests that build no bundle.
+	assets fs.FS
 }
 
 // buildRoutes registers every route and hands back the mux plus the list of
@@ -220,6 +224,14 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/events.rss", handler.QuiltRSSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/tags/{name}/events.ics", handler.TagICSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/tags/{name}/events.rss", handler.TagRSSFeed(d.db, d.cfg))
+
+	// A patch's upcoming public events as a page for a frame on the patch's
+	// own website (docs/adr/2026-12-09-a-patch-shows-its-events-on-its-own-site.md).
+	// Outside /api/ because it is a page and not data, and outside the SPA
+	// handler so the visitor counter never sees it: a person reading
+	// somebody else's website has not visited this one.
+	t.handleFunc("GET /embed/patches/{slug}/events", handler.NodeEventsEmbed(d.db, d.cfg))
+	t.handleFunc("GET /embed/font.woff2", handler.EmbedFont(d.assets))
 	t.handleFunc("GET /api/v1/users/me/feed-secret", middleware.AuthRequired(d.db, handler.FeedSecretStatus(d.db)))
 	t.handleFunc("POST /api/v1/users/me/feed-secret", middleware.AuthRequired(d.db, handler.GenerateFeedSecret(d.db, d.cfg)))
 	t.handleFunc("DELETE /api/v1/users/me/feed-secret", middleware.AuthRequired(d.db, handler.DeleteFeedSecret(d.db)))

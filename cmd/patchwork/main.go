@@ -422,7 +422,8 @@ func main() {
 		gaz:      gaz,
 		notifier: notifier,
 		usage:    usage,
-		spa:      usage.Wrap(seoWrapped),
+		spa:      usage.Wrap(middleware.NoFraming(seoWrapped)),
+		assets:   dist,
 	})
 
 	// Middleware stack: BlockAICrawlers → Compress → CORS → CSRF → RetiredSlugs → routes.

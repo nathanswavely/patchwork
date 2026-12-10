@@ -23,6 +23,11 @@ package handler
 // is true of this deployment right now, because visitor counting is a
 // switch and the policy has to say which way it is set.
 //
+// The paragraph on embeds is bound the same way to
+// internal/handler/embed.go and to where its route is registered
+// (docs/adr/2026-12-09-a-patch-shows-its-events-on-its-own-site.md): no
+// script, no cookie, nothing stored, outside the visitor counter.
+//
 // Formatting: one line per paragraph and per list item — the frontend
 // renders markdown with breaks:true (single newlines become <br>), so a
 // wrapped paragraph would render ragged.
@@ -48,6 +53,8 @@ This site, {quilt_name}, is not for profit and there is no monetization. There a
 **Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.
 
 {usage_stats}
+
+**Embeds.** A patch can embed its public events on its own website. The embed runs no script, sets no cookie and is not counted. Loading it sends this server your IP address, as any web request does.
 
 ## What other people can see
 

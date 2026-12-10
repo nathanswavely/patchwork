@@ -17,9 +17,19 @@ import (
 // of the dozens of handlers that read a slug from the path: a handler that
 // was missed would 404 a renamed patch on one page while the rest worked.
 
-// slugPathPrefixes are the API paths whose next segment is a patch's slug.
-// Every route that takes {slug} sits under one of them.
-var slugPathPrefixes = []string{"/api/v1/nodes/", "/api/v1/admin/nodes/"}
+// slugPathPrefixes are the paths whose next segment is a patch's slug and
+// which are answered in place. Every registered route that takes {slug} sits
+// under one of them, and TestEverySlugRouteFollowsARename in cmd/patchwork
+// fails the build when a new one does not. The embed is here because its
+// address is pasted into other people's websites, which is the address a
+// patch can least go round and update.
+var slugPathPrefixes = []string{"/api/v1/nodes/", "/api/v1/admin/nodes/", "/embed/patches/"}
+
+// SlugPathPrefixes lists the path prefixes a retired slug is rewritten
+// under, for the test that holds every {slug} route to them.
+func SlugPathPrefixes() []string {
+	return append([]string(nil), slugPathPrefixes...)
+}
 
 // CurrentSlugFor answers the slug a patch now has for an address it has
 // given up, or "" when retired is no patch's old address. An address some
@@ -43,8 +53,9 @@ func CurrentSlugFor(db *database.DB, retired string) string {
 }
 
 // RetiredSlugs sends a request for a patch's old address to its current
-// one. An API request is rewritten in place, so a feed reader, another
-// quilt or an old bookmark gets its answer without a hop and a write lands
+// one. An API or embed request is rewritten in place, so a feed reader,
+// another quilt, a framed calendar or an old bookmark gets its answer
+// without a hop and a write lands
 // on the right patch; the body it gets back names the current slug. A page
 // load under /patches/ is redirected instead, so the address bar shows the
 // address the patch uses now. The redirect is temporary, because a patch
