@@ -1,5 +1,5 @@
 <script>
-  import { CalendarBlank, CalendarPlus, Check, MapPin, ArrowsClockwise, PencilSimple, ArrowSquareOut } from 'phosphor-svelte';
+  import { CalendarBlank, CalendarPlus, Check, MapPin, ArrowsClockwise, PencilSimple, ArrowSquareOut, Ticket } from 'phosphor-svelte';
   import { api } from '../lib/api.js';
   import { navigate } from '../stores/router.svelte.js';
   import { isAdmin, getUser } from '../stores/auth.svelte.js';
@@ -12,6 +12,7 @@
   import ReportButton from '../components/ReportButton.svelte';
   import { formatEventDateLong as formatDate, formatEventTime as formatTime } from '../lib/datetime.js';
   import { describeRepeat } from '../lib/repeat.js';
+  import { admissionLabel } from '../lib/admission.js';
 
   let { eventId = '' } = $props();
 
@@ -22,6 +23,8 @@
   // The event's own page out on the web (docs/adr/079), labelled by its
   // host so the row says where it goes before anyone clicks. A link the
   // browser can't parse is a link we don't render.
+  let admission = $derived(admissionLabel(event?.admission));
+
   const eventLinkHost = $derived.by(() => {
     if (!event?.event_url) return '';
     try {
@@ -347,15 +350,26 @@
           <span>{RECURRENCE_LABELS[event.recurrence]}{' — only this date is on the calendar'}</span>
         </div>
       {/if}
-      {#if eventLinkHost}
+      <!-- "Paid" sits beside the event's own page, which is
+           usually where the tickets are. Said only when a person answered
+           (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md). -->
+      {#if eventLinkHost || admission}
         <div class="meta-row">
-          <ArrowSquareOut size={16} weight="duotone" />
-          <a
-            class="event-link"
-            href={event.event_url}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-          >Tickets &amp; details on {eventLinkHost}</a>
+          {#if admission}
+            <Ticket size={16} weight="duotone" />
+            <span class="admission">{admission}</span>
+          {:else}
+            <ArrowSquareOut size={16} weight="duotone" />
+          {/if}
+          {#if admission && eventLinkHost}<span aria-hidden="true">{'·'}</span>{/if}
+          {#if eventLinkHost}
+            <a
+              class="event-link"
+              href={event.event_url}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+            >Tickets &amp; details on {eventLinkHost}</a>
+          {/if}
         </div>
       {/if}
     </div>

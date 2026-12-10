@@ -24,7 +24,11 @@
   import { allPages } from '../lib/pages.js';
   import { navigate } from '../stores/router.svelte.js';
   import { isLoggedIn } from '../stores/auth.svelte.js';
-  import { getRankedTags, areTagsLoaded, getTagCounts } from '../stores/quilt.svelte.js';
+  import {
+    getRankedTags, areTagsLoaded, getTagCounts,
+    getNotFollowingOnly, toggleNotFollowingOnly,
+  } from '../stores/quilt.svelte.js';
+  import { notFollowingYet } from '../lib/notFollowing.js';
   import { getMembershipRoles, getPendingMembershipSlugs, loadMemberships } from '../stores/memberships.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
   import { colorForTag, textOnColor } from '../lib/quiltTheme.js';
@@ -130,16 +134,35 @@
     return (a.name || '').localeCompare(b.name || '');
   }
 
+  // "Not following yet" (issue #579): the same lens the patch list offers,
+  // kept in the same store so it travels between the two. A signed-in
+  // reader only: signed out there is no standing to read. Standing comes
+  // from the tree row and from the membership store, which walks every
+  // page, so the lens is right past the twentieth patch.
+  let notFollowingActive = $derived(isLoggedIn() && getNotFollowingOnly());
+  // Patches followed from here while the lens is on stay listed until it
+  // is next switched (lib/notFollowing.js).
+  let keptWhileNarrowed = $state(new Set());
+  function pressNotFollowing() {
+    keptWhileNarrowed = new Set();
+    toggleNotFollowingOnly();
+  }
+  let pool = $derived(
+    notFollowingActive
+      ? notFollowingYet(allPatches, { roleOf: (p) => roles.get(p.slug), kept: keptWhileNarrowed })
+      : allPatches
+  );
+
   let matching = $derived.by(() => {
     const list = selectedInterests.size === 0
-      ? [...allPatches]
-      : allPatches.filter(matchesInterests);
+      ? [...pool]
+      : pool.filter(matchesInterests);
     return list.sort(byWhatIsHappening);
   });
 
   let others = $derived.by(() => {
     if (selectedInterests.size === 0) return [];
-    return allPatches.filter((p) => !matchesInterests(p)).sort(byWhatIsHappening);
+    return pool.filter((p) => !matchesInterests(p)).sort(byWhatIsHappening);
   });
 
   let showOthers = $state(false);
@@ -194,6 +217,8 @@
         await api(`nodes/${slug}/leave`, { method: 'POST' });
       } else {
         await api(`nodes/${slug}/join`, { method: 'POST', body: { role: 'follower' } });
+        // Under "Not following yet" the row just followed stays put.
+        if (notFollowingActive) keptWhileNarrowed = new Set(keptWhileNarrowed).add(patch.id);
       }
       await loadMemberships();
     } catch (err) {
@@ -382,6 +407,24 @@
           {matching.length === 1 ? 'patch' : 'patches'}{selectedInterests.size > 0 ? ' match what you picked' : ''}{'. '}The ones with something coming up are first.
         </p>
 
+        {#if isLoggedIn()}
+          <!-- Signed out, the lens is absent: nobody there follows anything. -->
+          <div class="lens-row">
+            <button
+              class="lens-toggle"
+              class:active={getNotFollowingOnly()}
+              aria-pressed={getNotFollowingOnly()}
+              onclick={pressNotFollowing}
+              title={getNotFollowingOnly()
+                ? 'Hiding the patches you follow, belong to or run. Click to show every patch.'
+                : 'Hide the patches you already follow, belong to or run'}
+            >Not following yet</button>
+            {#if notFollowingActive && pool.length === 0}
+              <span class="lt-muted">You already follow every patch here.</span>
+            {/if}
+          </div>
+        {/if}
+
         <div class="patch-list">
           {#each matching as patch (patch.id)}
             {@const nextEvent = nextEventByNode.get(patch.id)}
@@ -532,6 +575,41 @@
     color: var(--color-text-muted);
     margin-bottom: 1.5rem;
     line-height: 1.5;
+  }
+
+  /* The "Not following yet" lens: a pill that reads pressed when on, the
+     list header's control drawn for a page instead of a toolbar. */
+  .lens-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin: -0.75rem 0 1.25rem;
+    font-size: 0.85rem;
+  }
+
+  .lens-toggle {
+    padding: 4px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background-color: transparent;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+
+  .lens-toggle:hover {
+    color: var(--color-text);
+    border-color: var(--color-primary);
+  }
+
+  .lens-toggle.active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-btn-on-primary);
   }
 
   .back-link {

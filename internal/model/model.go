@@ -453,6 +453,12 @@ type Event struct {
 	// never stored, and from an EventLink, which is a patch's presence on
 	// someone else's event (docs/adr/032).
 	EventURL string `json:"event_url"`
+	// Admission says the event is a paid one: "paid", or nil when nobody
+	// said, which is always the case for an imported event and never
+	// means free. A person states it; nothing infers it, and there is no
+	// price
+	// (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md).
+	Admission *string `json:"admission"`
 	// Status is 'active' or 'pending_review' (docs/adr/026). Pending
 	// events are submissions awaiting whoever owns the calendar; they
 	// never appear in public listings and never federate.
