@@ -31582,7 +31582,7 @@
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2929,
+          "line": 3132,
           "kind": "markup",
           "raw": "Try Again",
           "quote": null
@@ -38702,7 +38702,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 761,
+          "line": 767,
           "kind": "js-string",
           "raw": "This quilt",
           "quote": "'"
@@ -38720,7 +38720,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1150,
+          "line": 1179,
           "kind": "js-string",
           "raw": "'Space Grotesk Variable', system-ui, sans-serif",
           "quote": "\""
@@ -38738,7 +38738,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1825,
+          "line": 1843,
           "kind": "js-string",
           "raw": " (Unclaimed)",
           "quote": "'"
@@ -38756,7 +38756,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2116,
+          "line": 2135,
           "kind": "js-string",
           "raw": "Find more patches",
           "quote": "'"
@@ -38781,7 +38781,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2138,
+          "line": 2157,
           "kind": "js-string",
           "raw": "Find more",
           "quote": "'"
@@ -38799,7 +38799,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2638,
+          "line": 2841,
           "kind": "js-string",
           "raw": "You're an admin here",
           "quote": "\""
@@ -38817,7 +38817,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2639,
+          "line": 2842,
           "kind": "js-string",
           "raw": "You're a member here",
           "quote": "\""
@@ -38835,7 +38835,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2640,
+          "line": 2843,
           "kind": "js-string",
           "raw": "You follow this patch",
           "quote": "'"
@@ -38853,7 +38853,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2924,
+          "line": 3127,
           "kind": "markup",
           "raw": "Loading quilt...",
           "quote": null
@@ -38871,14 +38871,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2935,
+          "line": 3138,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2975,
+          "line": 3178,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
@@ -38899,14 +38899,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2942,
+          "line": 3145,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2982,
+          "line": 3185,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -38938,14 +38938,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2945,
+          "line": 3148,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2985,
+          "line": 3188,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
@@ -38970,7 +38970,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2956,
+          "line": 3159,
           "kind": "markup",
           "raw": "Your quilt is empty for now.",
           "quote": null
@@ -38988,7 +38988,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2957,
+          "line": 3160,
           "kind": "markup",
           "raw": "It fills in with the patches you follow and join.",
           "quote": null
@@ -39006,7 +39006,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2963,
+          "line": 3166,
           "kind": "markup",
           "raw": "This quilt is empty.",
           "quote": null
@@ -39024,7 +39024,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2964,
+          "line": 3167,
           "kind": "markup",
           "raw": "Create the first patch to get started.",
           "quote": null
@@ -49746,13 +49746,6 @@
           "quote": "'"
         },
         {
-          "file": "web/src/pages/AccountSettings.svelte",
-          "line": 863,
-          "kind": "markup",
-          "raw": "Danger Zone",
-          "quote": null
-        },
-        {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
           "line": 648,
           "kind": "markup",
@@ -53347,7 +53340,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 865,
+          "line": 867,
           "kind": "markup",
           "raw": "Delete your account",
           "quote": null
@@ -53365,7 +53358,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 868,
+          "line": 871,
           "kind": "markup",
           "raw": "This happens immediately and cannot be undone.",
           "quote": null
@@ -53383,7 +53376,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 871,
+          "line": 874,
           "kind": "markup",
           "raw": "Erased:",
           "quote": null
@@ -53401,7 +53394,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 871,
+          "line": 874,
           "kind": "markup",
           "raw": "your email address, display name, bio, links,\n          avatar and contact card. Your passkeys, recovery codes and sessions.\n          Your personal calendar link and notification settings. Every patch\n          membership you hold, the quilts you have connected or followed, and\n          any claim still awaiting review.",
           "quote": null
@@ -53419,7 +53412,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 878,
+          "line": 881,
           "kind": "markup",
           "raw": "Kept:",
           "quote": null
@@ -53437,7 +53430,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 878,
+          "line": 881,
           "kind": "markup",
           "raw": "what you took part in. Proposals, votes,\n          comments, notices, events and recorded decisions stay so the\n          community's record stays whole. They will read as",
           "quote": null
@@ -53455,7 +53448,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 881,
+          "line": 884,
           "kind": "markup",
           "raw": "&ldquo;Deleted account&rdquo;",
           "quote": null
@@ -53473,7 +53466,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 881,
+          "line": 884,
           "kind": "markup",
           "raw": "with no name and no\n          link. Your profile page stops existing, and your username stays\n          retired so nobody else can take it.",
           "quote": null
@@ -53491,7 +53484,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 886,
+          "line": 889,
           "kind": "markup",
           "raw": "Copies that already federated to other servers, or that went out in an\n          export taken before today, are outside this site's reach.",
           "quote": null
@@ -53509,7 +53502,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 893,
+          "line": 896,
           "kind": "markup",
           "raw": "You are the only admin of\n              {blockingPatches.length === 1 ? 'this patch' : 'these patches'}.\n              Hand {blockingPatches.length === 1 ? 'it' : 'them'} over first,\n              then come back. You can name a successor, promote another admin, or hold an election.",
           "quote": null
@@ -53527,7 +53520,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 909,
+          "line": 912,
           "kind": "markup",
           "raw": "Type your username to confirm:",
           "quote": null
@@ -53545,7 +53538,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 929,
+          "line": 932,
           "kind": "markup",
           "raw": "Really delete your account? You will be signed out.",
           "quote": null
