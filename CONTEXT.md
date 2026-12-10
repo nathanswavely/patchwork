@@ -520,8 +520,27 @@ unattended and the instance admin's to mend, which under custody
 custody; a claimed patch with no admin leads it, and a fault on a patch that
 has admins of its own never appears. Standing conditions (mail is off, the
 admin holds no passkey) are stated plainly, never nagged or dismissed. A
-quilt with nothing waiting shows a quiet page.
+quilt with nothing waiting shows a quiet page. Last on it is the version the
+quilt runs, and the **update notice** when there is one.
 _Avoid_: admin dashboard, stats, KPIs
+
+**Update notice**:
+What an instance admin is told when a newer release exists
+(docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md):
+a statement on Overview and one bell. It exists only on a quilt whose admins
+turned the daily check on, reaches instance admins and nobody else, and
+never updates anything.
+_Avoid_: auto-update, upgrade prompt, changelog (that is the repository's
+release notes)
+
+**What's new page**:
+A public page a quilt's stewards write to say what has changed for their
+community, at `/whats-new` (same record). One document, signed by the quilt.
+It notifies nobody and keeps no record of who has read it, which is what
+keeps it from being a second broadcast (see the bulletin, docs/adr/076). A
+quilt that has written nothing has no such page.
+_Avoid_: changelog, release notes (the project's, written for operators),
+announcements, "what's new for you"
 
 ## Layout & spacing
 

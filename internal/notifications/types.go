@@ -315,6 +315,13 @@ const (
 	// when they marked it handled (docs/adr/2026-12-08-a-message-gets-one-answer.md).
 	// One answer, never a thread: the sender writes again to say more.
 	LabelReply NotificationType = "label.reply"
+
+	// A newer release exists
+	// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+	// Rings the instance admins once per release, and only on a quilt whose
+	// admins turned update checks on. Normal priority for every release,
+	// breaking included, so it is never emailed by default.
+	AdminUpdateAvailable NotificationType = "admin.update_available"
 )
 
 // Priority determines default channel behavior.
@@ -439,6 +446,7 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	AdminReport:          {CategoryAdmin, "Something was reported", AudienceSiteAdmins, PriorityHigh},
 	AdminReportEscalated: {CategoryAdmin, "A reported comment has waited a day", AudienceSiteAdmins, PriorityHigh},
 	AdminLabelMessage:    {CategoryAdmin, "Someone wrote to the people who run this quilt", AudienceSiteAdmins, PriorityHigh},
+	AdminUpdateAvailable: {CategoryAdmin, "A newer version of Patchwork is available", AudienceSiteAdmins, PriorityNormal},
 	// High so it can reach a mailbox, like an approval: it answers something
 	// the person did, and a reply left in a bell nobody opens is the silence
 	// it exists to end.
@@ -559,6 +567,7 @@ func TypesForCategory(cat Category) []NotificationType {
 		QuiltBulletin,
 		NoticePosted, NoticeReply, NoticeMention, NoticeReported,
 		CommentReported, AdminReport, AdminReportEscalated, AdminLabelMessage, LabelReply,
+		AdminUpdateAvailable,
 	}
 	for _, t := range allTypes {
 		if TypeRegistry[t].Category == cat {

@@ -46,6 +46,9 @@ let instanceOutreachEnabled = $state(false);
 // (docs/adr/2026-12-06-a-short-domain-is-a-way-in.md). Empty when there is
 // none, and then a patch's link to hand out is its page's own address.
 let instanceShortDomain = $state('');
+// Whether the stewards keep a What's new page; the footer links to it only
+// then (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+let instanceWhatsNew = $state(false);
 
 // --- Filter state (docs/adr/033) ---
 // The filter — tag selection plus the search chip — is standing state that
@@ -83,6 +86,8 @@ export function getAiDisclosure() { return instanceAiDisclosure; }
 export function getInviteOnly() { return instanceInviteOnly; }
 export function getOutreachEnabled() { return instanceOutreachEnabled; }
 export function getShortDomain() { return instanceShortDomain; }
+export function getWhatsNew() { return instanceWhatsNew; }
+export function setWhatsNew(on) { instanceWhatsNew = !!on; }
 // Called after the admin changes the switch so open forms follow it without
 // a reload.
 export function setAiDisclosure(mode) { instanceAiDisclosure = mode; }
@@ -277,6 +282,7 @@ export async function loadInstance() {
     if (data?.invite_only !== undefined) instanceInviteOnly = data.invite_only;
     if (data?.outreach_enabled !== undefined) instanceOutreachEnabled = data.outreach_enabled;
     if (typeof data?.short_domain === 'string') instanceShortDomain = data.short_domain;
+    if (data?.whats_new !== undefined) instanceWhatsNew = !!data.whats_new;
     if (data?.geography?.timezone) instanceTimezone = data.geography.timezone;
     instanceLoaded = true;
   } catch { /* keep defaults */ }
