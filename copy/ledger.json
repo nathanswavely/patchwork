@@ -15709,9 +15709,9 @@
       ]
     },
     {
-      "id": "29e5fe58af14",
-      "text": "**Events shown on other websites.** A patch can show its public events on its own website, in a frame this site serves. That frame runs no script, sets no cookie and stores nothing in your browser. It is not counted, whether or not visitor counting is on, and this site keeps no record that you saw it. Loading it sends this server your IP address, the way any server your browser fetches from receives it.",
-      "words": 75,
+      "id": "63753ef73195",
+      "text": "**Embeds.** A patch can embed its public events on its own website. The embed runs no script, sets no cookie and is not counted. Loading it sends this server your IP address, as any web request does.",
+      "words": 37,
       "tier": "prose",
       "status": "unreviewed",
       "replacement": null,
@@ -15721,7 +15721,7 @@
           "file": "internal/handler/legal_defaults.go",
           "line": 57,
           "kind": "go-doc-block",
-          "raw": "**Events shown on other websites.** A patch can show its public events on its own website, in a frame this site serves. That frame runs no script, sets no cookie and stores nothing in your browser. It is not counted, whether or not visitor counting is on, and this site keeps no record that you saw it. Loading it sends this server your IP address, the way any server your browser fetches from receives it.",
+          "raw": "**Embeds.** A patch can embed its public events on its own website. The embed runs no script, sets no cookie and is not counted. Loading it sends this server your IP address, as any web request does.",
           "quote": null
         }
       ]
