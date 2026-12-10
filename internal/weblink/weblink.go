@@ -173,6 +173,14 @@ func SignInLink(token string) string {
 	return "/login/link/" + token
 }
 
+// PatchInvite is the page a patch's invite link or emailed invitation opens:
+// /join/:token. Opening it spends nothing and admits nobody; the person
+// signs in and presses Join there
+// (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md).
+func PatchInvite(token string) string {
+	return "/join/" + token
+}
+
 // Absolute turns an in-app path into a full URL on this instance, for the
 // surfaces that leave the app: notification emails and public feeds.
 func Absolute(domain, path string) string {

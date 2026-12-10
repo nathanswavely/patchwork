@@ -3,7 +3,8 @@
   import { api } from '../lib/api.js';
   import { allPages } from '../lib/pages.js';
   import { formatDay } from '../lib/datetime.js';
-  import { invitationNote } from '../lib/invitations.js';
+  import { invitationNote, emailInviteNote, inviteLinkNote } from '../lib/invitations.js';
+  import InviteDialog from '../components/InviteDialog.svelte';
   import { refreshUnread } from '../stores/notifications.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
   import { getUser } from '../stores/auth.svelte.js';
@@ -138,7 +139,6 @@
   // An admin asks by username; the person answers. The list rides on the
   // members payload under its own key, for the patch's admins only.
   let invited = $state([]);
-  let inviteUsername = $state('');
   let inviting = $state(false);
 
   // Trusted contributors
@@ -209,20 +209,51 @@
     }
   }
 
-  async function inviteMember(e) {
-    e?.preventDefault?.();
-    const username = inviteUsername.trim();
-    if (!username || inviting) return;
-    inviting = true;
+  // The other two ways in
+  // (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md): addresses the
+  // quilt has emailed and the patch's invite link. The Invite dialog makes
+  // them; this page lists them and takes them back.
+  let invitedEmails = $state([]);
+  let inviteLink = $state(null);
+  let inviteOpen = $state(false);
+
+  $effect(() => {
+    if (slug) loadInvites();
+  });
+
+  async function loadInvites() {
     try {
-      await api(`nodes/${slug}/invitations`, { method: 'POST', body: { username } });
-      showToast('Invitation sent', 'success');
-      inviteUsername = '';
-      await loadMembers();
+      const data = await api(`nodes/${slug}/invites`);
+      invitedEmails = data.emails || [];
+      inviteLink = data.link || null;
+    } catch {
+      invitedEmails = [];
+      inviteLink = null;
+    }
+  }
+
+  function invitesChanged() {
+    loadInvites();
+    loadMembers();
+  }
+
+  async function rescindEmail(id) {
+    try {
+      const data = await api(`nodes/${slug}/invite-emails/${id}`, { method: 'DELETE' });
+      invitedEmails = data.emails || [];
+      showToast('Invitation rescinded', 'success');
     } catch (err) {
-      showToast(err.message || 'Could not invite', 'error');
-    } finally {
-      inviting = false;
+      showToast(err.message || 'Could not rescind invitation', 'error');
+    }
+  }
+
+  async function endInviteLink() {
+    try {
+      const data = await api(`nodes/${slug}/invite-link`, { method: 'DELETE' });
+      inviteLink = data.link || null;
+      showToast('Link turned off', 'success');
+    } catch (err) {
+      showToast(err.message || 'Could not turn the link off', 'error');
     }
   }
 
@@ -541,25 +572,21 @@
        way in, and costs the same. -->
   <section class="members-section">
     <h3 class="section-heading">Invite a member</h3>
-    <form class="invite-form" onsubmit={inviteMember}>
-      <input
-        data-density="compact" class="lt-field invite-input"
-        type="text"
-        placeholder="Username"
-        aria-label="Username to invite"
-        autocomplete="off"
-        bind:value={inviteUsername}
-        disabled={inviting}
-      />
-      <button class="lt-btn lt-btn-primary lt-btn-sm" type="submit" disabled={inviting || !inviteUsername.trim()}>
-        Invite
-      </button>
-    </form>
-    <!-- The one thing the form cannot show: what pressing Invite does not
-         do. It asks; it never admits. -->
-    <p class="setting-desc lt-muted">They're notified and join only if they accept.</p>
+    <!-- The three ways to ask are in one dialog, the same one the Members
+         page opens (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md). -->
+    <p class="setting-desc lt-muted">By username, by email, or with a link you share. Nobody joins until they accept.</p>
+    <div>
+      <button class="lt-btn lt-btn-primary lt-btn-sm" type="button" onclick={() => { inviteOpen = true; }}>Invite</button>
+    </div>
+    <InviteDialog
+      open={inviteOpen}
+      onClose={() => { inviteOpen = false; }}
+      onChanged={invitesChanged}
+      {slug}
+      patchName={node?.name || ''}
+    />
 
-    {#if !loadingMembers && invited.length > 0}
+    {#if !loadingMembers && (invited.length > 0 || invitedEmails.length > 0 || inviteLink)}
       <h4 class="subheading">Invited</h4>
       <ul class="member-list">
         {#each invited as person (person.user_id)}
@@ -579,6 +606,40 @@
             </div>
           </li>
         {/each}
+        {#each invitedEmails as row (row.id)}
+          <li class="lt-item member-row">
+            <div class="lt-item-main member-info">
+              <span class="member-name">{row.email}</span>
+              <span class="lt-pill lt-tone-muted">invited</span>
+              <span class="lt-muted invited-note">{emailInviteNote(row)}</span>
+            </div>
+            <div class="lt-item-actions member-actions">
+              <ConfirmAction
+                label="Rescind"
+                confirmLabel="Rescind"
+                variant="danger"
+                onConfirm={() => rescindEmail(row.id)}
+              />
+            </div>
+          </li>
+        {/each}
+        {#if inviteLink}
+          <li class="lt-item member-row">
+            <div class="lt-item-main member-info">
+              <span class="member-name">Invite link</span>
+              <span class="lt-pill lt-tone-muted">on</span>
+              <span class="lt-muted invited-note">{inviteLinkNote(inviteLink)}</span>
+            </div>
+            <div class="lt-item-actions member-actions">
+              <ConfirmAction
+                label="Turn off"
+                confirmLabel="Turn off"
+                variant="danger"
+                onConfirm={endInviteLink}
+              />
+            </div>
+          </li>
+        {/if}
       </ul>
     {/if}
   </section>
@@ -964,17 +1025,7 @@
   }
 
   /* Invitations: the field and its button on one line, the list below. */
-  .invite-form {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    max-width: 24rem;
-  }
 
-  .invite-input {
-    flex: 1;
-    min-width: 0;
-  }
 
   .subheading {
     font-size: 0.82rem;
