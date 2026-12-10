@@ -2107,10 +2107,11 @@ pin (retired — docs/adr/027), card, marker
 
 **Corner mark**:
 A small glyph a quilt tile wears in one of its corners, drawn straight on
-the fabric with no disc under it. Three of them, one per corner and one job
-each: the **motif** (top-left) says what the patch is, the **unclaimed
-mark** (top-right) and the viewer's **role mark** (bottom-right) say how it
-stands. The motif is white on every tile, never the patch's identity color:
+the fabric with no disc under it. Two of them, one per corner and one job
+each: the **motif** (top-left) says what the patch is, and the viewer's
+**role mark** (bottom-right) says how they stand with it. (A third, the
+unclaimed mark, was retired: see **Unclaimed outline**.) The motif is white
+on every tile, never the patch's identity color:
 the fabric already shows how a patch looks, and a colored disc in three
 corners of every tile was the loudest thing on the quilt. The role mark
 keeps its gold star and red heart, which is how it stays distinct from the
@@ -2130,13 +2131,19 @@ including where no name badge fits, and none says it twice. A static hero
 miniature wears none of them, the same way it wears no name badges.
 _Avoid_: pip, chip, badge (that's the name badge), overlay
 
-**Unclaimed mark**:
-The broken chain link that marks an unclaimed patch, worn in
-the same corner on a quilt tile (where it is one of the three corner marks)
-and on a patch card. The word it carries is "Unclaimed" — the patch's state,
-not what a visitor should do about it.
-_Avoid_: question mark (retired — read as "unknown", not "unclaimed"),
-badge (that's the name badge), warning, flag
+**Unclaimed outline**:
+How the quilt shows that a patch is unclaimed: its name badge is outlined in
+dashes where a held patch's has a hairline. Dashed means provisional here as
+it does on a suggested placement's marker. It is on the badge and not the
+tile, so a tile showing no badge shows nothing; the tooltip, the patch popup
+and the patch page say "Unclaimed" in words, and the badge says it to a
+screen reader. A patch card does not wear the outline: it carries an
+**Unclaimed chip**, the word itself on the card's image. The word is the
+patch's state, not what a visitor should do about it.
+_Avoid_: unclaimed mark, broken chain link (both retired: a corner glyph
+nobody could read without a hover, GitHub issue 574), question mark
+(retired — read as "unknown", not "unclaimed"), badge (that's the name
+badge), warning, flag
 
 **Palette**:
 A named, pre-cut bundle of fabrics a tile is drawn with (the classic
@@ -2282,9 +2289,7 @@ view options
 
 **Ink on fabric**:
 Anything drawn over a patch's own fabric rather than over a theme surface
-— the cover's name and stats, the unclaimed mark's disc, the block
-drafter's seams and grid. (The mark is status and not fabric, but it is
-still drawn on fabric, so it takes its ink from here.)
+— the cover's name and stats, the block drafter's seams and grid.
 Ink on fabric does not belong to the light/dark theme and must not flip
 with it: what is underneath is a member-chosen bundle under a scrim, never
 `--color-bg`. So the tokens live in `:root`, not in the two theme blocks,

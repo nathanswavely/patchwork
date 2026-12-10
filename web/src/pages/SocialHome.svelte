@@ -1,5 +1,5 @@
 <script>
-  import { Heart, Wrench, UsersThree, LinkBreak, FrameCorners, SidebarSimple, Plus } from 'phosphor-svelte';
+  import { Heart, Wrench, UsersThree, FrameCorners, SidebarSimple, Plus } from 'phosphor-svelte';
   import { api } from '../lib/api.js';
   import { navigate, replaceRoute } from '../stores/router.svelte.js';
   import { scopedPath, surfaceForRoute } from '../lib/scope.js';
@@ -624,12 +624,11 @@
           >
             <div class="card-image" style="background: {identityColorForPatch(patch)}">
               <PatchTile {patch} />
-              <!-- Same mark the quilt tile wears, same corner (docs/adr/030).
-                   The right corner is spoken for by the role/follow chip. -->
+              <!-- The patch's state in a word, where the quilt's name badge
+                   says it with a dashed outline (CONTEXT.md "Unclaimed
+                   outline"). The right corner is the role/follow chip's. -->
               {#if patch.is_unclaimed}
-                <span class="card-unclaimed" title="Unclaimed" aria-label="Unclaimed">
-                  <LinkBreak size={13} weight="bold" />
-                </span>
+                <span class="card-unclaimed-chip">Unclaimed</span>
               {/if}
               {#if patch._source}
                 <span class="card-source-chip" title="On {remoteHost(patch._source)}">
@@ -1330,19 +1329,18 @@
     color: var(--color-text);
   }
 
-  /* Unclaimed mark: matches the quilt tile's — dark disc, white broken link. */
-  .card-unclaimed {
+  /* Unclaimed chip: the word itself, in the source chip's glass, so a card
+     says a patch's state where a phone can read it. */
+  .card-unclaimed-chip {
     position: absolute;
     top: 8px;
     left: 8px;
-    width: 22px;
-    height: 22px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: var(--color-fabric-scrim);
-    color: var(--color-on-fabric);
+    background: var(--color-glass);
+    color: var(--color-text);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
   }
 
   /* Source chip: which quilt a remote patch lives on (docs/adr/024). */
