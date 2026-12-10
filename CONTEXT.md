@@ -1078,6 +1078,21 @@ admins — a field, never a questionnaire. Follows never see it: following
 has no ceremony.
 _Avoid_: join agreement, application form, consent modal, membership form
 
+**Home patch**:
+The one patch a quilt's stewards name for newcomers to start in
+(docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md): an
+instance setting, empty by default, chosen at Admin → Quilt settings. A
+new account follows it from signup, so a person's quilt holds one real
+patch from the first minute, and Welcome says so. A follow and never a
+membership: becoming a member is the ordinary join on the patch's page.
+It is an ordinary patch and the word is an admin's and a developer's: no
+page a visitor reads says "home patch", and the patch wears nothing that
+marks it. Copy says it is for talking about the quilt and never that it
+runs it, and says "become a member", never "join", because the reader
+has an account on a quilt the patch is likely named after.
+_Avoid_: official patch, main patch, default patch, meta patch, quilt
+government, auto-join, auto-member
+
 **Unlock panel**:
 The dismissible panel a new member meets on their first workspace visit
 after joining or being approved: what membership just made visible —
@@ -2068,20 +2083,27 @@ A patch as rendered in the quilt: its palette, block, and rotation.
 _Avoid_: square, cell
 
 **Tile seam**:
-The line where two tiles meet. It belongs to the boundary, not to either
-tile — both neighbours read the same wandering lattice, so they meet
-exactly and the seam is stitched *on top* rather than being a gap left
-underneath (docs/adr/066). Drawn in screen pixels, so it reads the same
-however far in the quilt is zoomed; the fabric's own depth either side of
-it — the bevel, the batting puff, the light — is drawn in world units,
-because that is a property of cloth rather than a mark on a map. The
-quilt's outer edge wears a heavier one, the **binding**.
+The line two neighbouring tiles share. It belongs to the boundary, not to
+either tile: both neighbours read the same wandering lattice
+(docs/adr/066). Since
+docs/adr/2026-12-09-tiles-stand-a-small-gap-apart.md the tiles no longer
+meet on it. Each steps back half a **tile gap** from the seam, so the seam
+is the centre line of the gap and is not itself drawn.
+
+**Tile gap**:
+The space between two tiles, 5 screen pixels, with the page showing
+through. Cut from the lattice, so it follows the seam's wobble and two
+tiles can never overlap; held at its width by re-cutting the fabric when
+the zoom crosses a power of two. Each tile's own edge carries the stitch
+ink (screen pixels) and the bevel, puff and light (world units, a
+property of cloth). There is no **binding** any more: a quilt of separate
+tiles has no outer join to bind.
 
 Plain "seam" is the block drafter's (below): a line sewn *within* one
 block. Same word, two scales, as in real quilting — say which when both
 are in play. The quilt canvas draws the drafter's seams too, as the
 hairlines between fabrics inside a tile.
-_Avoid_: border, gap, gutter, raw edge (the retired per-tile outline),
+_Avoid_: border, gutter, raw edge (the retired per-tile outline),
 sashing (that is the framing between remote-quilt regions — see above)
 
 **Name badge**:

@@ -857,12 +857,15 @@
       </section>
     {/if}
 
-    <!-- ===== Danger zone (docs/adr/086) ===== -->
-    <section class="lt-section">
+    <!-- ===== Danger zone (docs/adr/086) =====
+         The fold is headed by what it does. It used to say "Danger Zone",
+         and someone who spent two hours here looking for a way to delete
+         their account did not find one (GitHub issue 577): a closed fold
+         has to name the thing a person came for. -->
+    <section class="lt-section" id="delete-account">
       <details class="lt-fold" use:ltFold>
-        <summary><h2 class="danger-heading">Danger Zone</h2></summary>
+        <summary><h2 class="danger-heading">Delete your account</h2></summary>
       <div class="lt-banner lt-tone-error danger-card">
-        <h3>Delete your account</h3>
         <PasskeyNotice show={!hasPasskey} action="delete your account" />
         <p class="danger-warning">
           This happens immediately and cannot be undone.

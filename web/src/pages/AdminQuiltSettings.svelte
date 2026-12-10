@@ -9,7 +9,8 @@
   import { withStepUp, stepUpStatus, PasskeyRequiredError } from '../lib/stepUp.js';
   import PasskeyNotice from '../components/PasskeyNotice.svelte';
   import { showToast } from '../stores/toast.svelte.js';
-  import { applyIdentityChange, setAiDisclosure, setInviteOnly } from '../stores/quilt.svelte.js';
+  import { applyIdentityChange, setAiDisclosure, setInviteOnly, setHomePatch } from '../stores/quilt.svelte.js';
+  import { slugFromPatchAddress, HOME_PATCH_REASONS } from '../lib/homePatch.js';
   import TilePreview from '../components/TilePreview.svelte';
   import BlockDrafter from '../components/BlockDrafter.svelte';
   import Skeleton from '../components/Skeleton.svelte';
@@ -33,6 +34,12 @@
   let aiDisclosure = $state('optional');
   let inviteOnly = $state(false);
   let savingInviteOnly = $state(false);
+  // The home patch
+  // (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md): what
+  // the server says is set (null for none), and what is typed in the field.
+  let homePatch = $state(null);
+  let homePatchInput = $state('');
+  let savingHomePatch = $state(false);
   let savingAiDisclosure = $state(false);
   let savingPolicy = $state(false);
 
@@ -148,6 +155,25 @@
     savingInviteOnly = false;
   }
 
+  // The home patch. `address` is a slug or a pasted link to the patch; ''
+  // clears it. The server refuses a patch newcomers could not be offered
+  // and says why, and that sentence is the toast.
+  async function saveHomePatch(address) {
+    savingHomePatch = true;
+    try {
+      const res = await api('admin/settings', { method: 'PATCH', body: { home_patch: slugFromPatchAddress(address) } });
+      homePatch = res.home_patch || null;
+      homePatchInput = homePatch?.slug || '';
+      setHomePatch(homePatch?.offered
+        ? { slug: homePatch.slug, name: homePatch.name, membership_policy: homePatch.membership_policy }
+        : null);
+      showToast(homePatch ? 'Home patch saved' : 'Home patch cleared', 'success');
+    } catch (e) {
+      showToast(e.message || 'Failed to save', 'error');
+    }
+    savingHomePatch = false;
+  }
+
   let savingIdentity = $state(false);
   let resetting = $state('');
 
@@ -197,6 +223,8 @@
       hideAmendedLinings = !!data.hide_amended_linings;
       aiDisclosure = data.ai_disclosure || 'optional';
       inviteOnly = !!data.invite_only;
+      homePatch = data.home_patch || null;
+      homePatchInput = homePatch?.slug || '';
       timezone = data.timezone || '';
       timezoneConfigured = data.timezone_configured || '';
       seedIcon(data.icon);
@@ -577,6 +605,51 @@
           Only someone with an invite link from Users can create an account. Existing accounts sign in as before.
         </p>
       {/if}
+    </section>
+
+    <section class="section">
+      <h2>Home patch</h2>
+      <p class="section-desc">
+        Every new account starts out following this patch.
+      </p>
+      <div class="settings-card">
+        <label class="lt-label" for="home-patch">Patch</label>
+        <input
+          class="lt-field"
+          id="home-patch"
+          type="text"
+          bind:value={homePatchInput}
+          disabled={savingHomePatch}
+          placeholder="A link to the patch, or its address"
+        />
+        {#if homePatch?.offered}
+          <p class="section-desc">
+            New accounts follow {homePatch.name}. Accounts that already exist are not changed.
+          </p>
+        {:else if homePatch}
+          <p class="section-desc">
+            <span class="zone-invalid">New accounts are not following it: {HOME_PATCH_REASONS[homePatch.reason] || 'that patch cannot be joined'}.</span>
+          </p>
+        {:else}
+          <p class="section-desc">None set, so a new account follows nothing.</p>
+        {/if}
+        <div class="lt-actions">
+          <button
+            type="button"
+            class="lt-btn lt-btn-primary"
+            disabled={savingHomePatch || !homePatchInput.trim() || homePatchInput.trim() === homePatch?.slug}
+            onclick={() => saveHomePatch(homePatchInput)}
+          >Save</button>
+          {#if homePatch}
+            <button
+              type="button"
+              class="lt-btn lt-btn-secondary"
+              disabled={savingHomePatch}
+              onclick={() => saveHomePatch('')}
+            >Clear</button>
+          {/if}
+        </div>
+      </div>
     </section>
 
     <section class="section">

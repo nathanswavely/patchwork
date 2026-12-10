@@ -724,6 +724,28 @@
     }
   }
 
+  /* A phone's bar: the name is part of the chrome, so it gets the room
+     first (GitHub issue 571). Signed out, "Lancaster Patchwork" lost its
+     last four letters at 390px to padding nobody would miss. The type
+     steps down a little and the switcher's own padding gives way before
+     the fade above has to. */
+  @media (max-width: 480px) {
+    .scope-btn {
+      gap: 6px;
+      padding: 10px 6px;
+    }
+
+    .logo-label {
+      font-size: 0.95rem;
+    }
+  }
+
+  @media (max-width: 374px) {
+    .logo-label {
+      font-size: 0.9rem;
+    }
+  }
+
   /* Beside the search pill the name gets a share of the row, not all of
      it, so a long one cannot squeeze the search out. */
   @media (min-width: 769px) and (max-width: 900px) {
