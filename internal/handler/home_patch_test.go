@@ -94,7 +94,9 @@ func TestAdminSetsAndClearsTheHomePatch(t *testing.T) {
 		t.Fatalf("admin home_patch = %+v, want offered", got)
 	}
 	var audited int
-	db.QueryRow("SELECT COUNT(*) FROM audit_log WHERE action = 'admin.home_patch_set'").Scan(&audited)
+	if err := db.QueryRow("SELECT COUNT(*) FROM audit_log WHERE action = 'admin.home_patch_set'").Scan(&audited); err != nil {
+		t.Fatal(err)
+	}
 	if audited != 1 {
 		t.Fatalf("audit lines = %d, want 1", audited)
 	}
@@ -167,7 +169,9 @@ func TestHomePatchIsOfferedOnlyWhenItWouldBeTrue(t *testing.T) {
 			}
 
 			// Naming it afresh in this state is refused, and nothing is written.
-			settings.Unset(db, settings.KeyHomePatch)
+			if err := settings.Unset(db, settings.KeyHomePatch); err != nil {
+				t.Fatal(err)
+			}
 			w := setHome(db, token, "our-quilt")
 			if w.Code != http.StatusBadRequest {
 				t.Fatalf("set while %s: got %d: %s", c.reason, w.Code, w.Body.String())
@@ -186,7 +190,9 @@ func TestAmendedHomePatchIsOfferedWhereTheQuiltShowsThem(t *testing.T) {
 	boss, token := createTestUser(t, db, "boss", "admin")
 	id := createTestNode(t, db, boss.ID, "Our Quilt", "our-quilt", "open")
 	handler.CreateDefaultLining(db, id, boss.ID)
-	db.Exec(`UPDATE governance_docs SET body = 'our own rules', version = 3 WHERE node_id = ? AND kind = 'lining'`, id)
+	if _, err := db.Exec(`UPDATE governance_docs SET body = 'our own rules', version = 3 WHERE node_id = ? AND kind = 'lining'`, id); err != nil {
+		t.Fatal(err)
+	}
 	if w := setHome(db, token, "our-quilt"); w.Code != http.StatusOK {
 		t.Fatalf("got %d: %s", w.Code, w.Body.String())
 	}
@@ -268,13 +274,17 @@ func TestNewAccountFollowsTheHomePatch(t *testing.T) {
 		}
 	}
 	var members int
-	db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role != 'follower'`, id).Scan(&members)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role != 'follower'`, id).Scan(&members); err != nil {
+		t.Fatal(err)
+	}
 	if members != 0 {
 		t.Errorf("signing up made %d member(s) of the home patch", members)
 	}
 	// The log tells a follow the quilt made from one a person made.
 	var audited int
-	db.QueryRow(`SELECT COUNT(*) FROM audit_log WHERE action = 'membership.follow' AND metadata LIKE '%signup%'`).Scan(&audited)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM audit_log WHERE action = 'membership.follow' AND metadata LIKE '%signup%'`).Scan(&audited); err != nil {
+		t.Fatal(err)
+	}
 	if audited != 2 {
 		t.Errorf("audit lines for the signup follow = %d, want 2", audited)
 	}
@@ -289,7 +299,9 @@ func TestNewAccountFollowsNothingWithoutAnOfferedHomePatch(t *testing.T) {
 	signUpByLink(t, db, "unset@example.com", "unset-person")
 
 	settings.Set(db, settings.KeyHomePatch, id)
-	db.Exec(`UPDATE nodes SET visibility = 'private' WHERE id = ?`, id)
+	if _, err := db.Exec(`UPDATE nodes SET visibility = 'private' WHERE id = ?`, id); err != nil {
+		t.Fatal(err)
+	}
 	signUpByLink(t, db, "private@example.com", "private-person")
 
 	var rows int
@@ -319,7 +331,9 @@ func TestHomePatchFollowsDoNotPlace(t *testing.T) {
 		t.Errorf("shared follower of the home patch placed it: strength %v, want 0", got)
 	}
 
-	db.Exec(`UPDATE memberships SET role = 'member' WHERE user_id = ?`, fan.ID)
+	if _, err := db.Exec(`UPDATE memberships SET role = 'member' WHERE user_id = ?`, fan.ID); err != nil {
+		t.Fatal(err)
+	}
 	if got := treeAffinity(t, db, home, other); got != 3 {
 		t.Errorf("shared member of the home patch: strength %v, want 3", got)
 	}
