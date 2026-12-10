@@ -645,13 +645,13 @@ func renderMentions(db *database.DB, parent mentionParent, nodeID string, reader
 		publicList = publicMemberListOf(db, nodeID)
 	}
 	if rows, err := db.Query(
-		`SELECT x.slot, x.user_id, `+usernameExpr("u")+`, `+displayNameExpr("u")+`,
+		`SELECT x.slot, x.user_id, `+usernameExpr("u")+`, `+patchNameExpr("u", "?")+`,
 		        COALESCE(m.role, ''), COALESCE(m.visible, 1)
 		   FROM mentions x
 		   JOIN users u ON u.id = x.user_id
 		   LEFT JOIN memberships m ON m.user_id = x.user_id AND m.node_id = ?
 		        AND m.status = 'active' AND m.role IN ('member','admin')
-		  WHERE x.`+parent.column+` = ?`, nodeID, parent.id); err == nil {
+		  WHERE x.`+parent.column+` = ?`, nodeID, nodeID, parent.id); err == nil {
 		for rows.Next() {
 			var slot int
 			var w who

@@ -17702,21 +17702,21 @@
       "occurrences": [
         {
           "file": "internal/handler/moderation_log.go",
-          "line": 218,
+          "line": 220,
           "kind": "go-error-body",
           "raw": "failed to read the moderation log",
           "quote": null
         },
         {
           "file": "internal/handler/moderation_log.go",
-          "line": 241,
+          "line": 243,
           "kind": "go-error-body",
           "raw": "failed to read the moderation log",
           "quote": null
         },
         {
           "file": "internal/handler/moderation_log.go",
-          "line": 267,
+          "line": 269,
           "kind": "go-error-body",
           "raw": "failed to read the moderation log",
           "quote": null
@@ -32204,49 +32204,6 @@
       ]
     },
     {
-      "id": "9f3df753a41a",
-      "text": "Create new",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/GlobalBar.svelte",
-          "line": 106,
-          "kind": "attr:aria-label",
-          "raw": "Create new",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "18fdd549b2ed",
-      "text": "New",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/GlobalBar.svelte",
-          "line": 110,
-          "kind": "markup",
-          "raw": "New",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/EventForm.svelte",
-          "line": 802,
-          "kind": "markup",
-          "raw": "New",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "03507f86120f",
       "text": "Instance admin",
       "words": 2,
@@ -32257,7 +32214,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GlobalBar.svelte",
-          "line": 144,
+          "line": 130,
           "kind": "markup",
           "raw": "Instance admin",
           "quote": null
@@ -33955,14 +33912,14 @@
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 429,
+          "line": 432,
           "kind": "attr:title",
           "raw": "What is Patchwork?",
           "quote": "\""
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 432,
+          "line": 435,
           "kind": "markup",
           "raw": "What is Patchwork?",
           "quote": null
@@ -34742,7 +34699,7 @@
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 481,
+          "line": 484,
           "kind": "attr:title",
           "raw": "The Label",
           "quote": "\""
@@ -34853,7 +34810,7 @@
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 527,
+          "line": 530,
           "kind": "markup",
           "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
           "quote": null
@@ -35533,7 +35490,7 @@
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 520,
+          "line": 523,
           "kind": "attr:aria-label",
           "raw": "Close",
           "quote": "\""
@@ -35641,14 +35598,14 @@
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 457,
+          "line": 460,
           "kind": "attr:title",
           "raw": "Notifications",
           "quote": "\""
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 465,
+          "line": 468,
           "kind": "markup",
           "raw": "Notifications",
           "quote": null
@@ -36461,7 +36418,7 @@
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 184,
+          "line": 189,
           "kind": "js-string",
           "raw": "Events",
           "quote": "'",
@@ -39823,7 +39780,7 @@
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 289,
+          "line": 292,
           "kind": "markup",
           "raw": "My Quilt",
           "quote": null
@@ -39841,7 +39798,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 182,
+          "line": 187,
           "kind": "js-string",
           "raw": "patches",
           "quote": "'",
@@ -39860,7 +39817,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 182,
+          "line": 187,
           "kind": "js-string",
           "raw": "Patches",
           "quote": "'",
@@ -39908,7 +39865,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 184,
+          "line": 189,
           "kind": "js-string",
           "raw": "events",
           "quote": "'",
@@ -39943,7 +39900,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 188,
+          "line": 193,
           "kind": "js-string",
           "raw": "discover",
           "quote": "'",
@@ -39962,56 +39919,11 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 188,
+          "line": 193,
           "kind": "js-string",
           "raw": "Discover",
           "quote": "'",
           "at": "label"
-        }
-      ]
-    },
-    {
-      "id": "66cd9688a2ae",
-      "text": "dashboard",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/SocialShell.svelte",
-          "line": 190,
-          "kind": "js-string",
-          "raw": "dashboard",
-          "quote": "'",
-          "at": "id"
-        }
-      ]
-    },
-    {
-      "id": "67b696468610",
-      "text": "Dashboard",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/SocialShell.svelte",
-          "line": 190,
-          "kind": "js-string",
-          "raw": "Dashboard",
-          "quote": "'",
-          "at": "label"
-        },
-        {
-          "file": "web/src/pages/Dashboard.svelte",
-          "line": 141,
-          "kind": "markup",
-          "raw": "Dashboard",
-          "quote": null
         }
       ]
     },
@@ -40026,7 +39938,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 293,
+          "line": 296,
           "kind": "markup",
           "raw": "Connected quilts",
           "quote": null
@@ -40044,14 +39956,14 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 315,
+          "line": 318,
           "kind": "attr:placeholder",
           "raw": "Search patches and events…",
           "quote": "\""
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 341,
+          "line": 344,
           "kind": "attr:placeholder",
           "raw": "Search patches and events…",
           "quote": "\""
@@ -40069,7 +39981,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 370,
+          "line": 373,
           "kind": "attr:aria-label",
           "raw": "Canvas view",
           "quote": "\""
@@ -40087,7 +39999,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 386,
+          "line": 389,
           "kind": "attr:aria-label",
           "raw": "Zoom",
           "quote": "\""
@@ -40105,14 +40017,14 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 390,
+          "line": 393,
           "kind": "attr:title",
           "raw": "Zoom out",
           "quote": "\""
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 391,
+          "line": 394,
           "kind": "attr:aria-label",
           "raw": "Zoom out",
           "quote": "\""
@@ -40130,14 +40042,14 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 396,
+          "line": 399,
           "kind": "attr:title",
           "raw": "Zoom in",
           "quote": "\""
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 397,
+          "line": 400,
           "kind": "attr:aria-label",
           "raw": "Zoom in",
           "quote": "\""
@@ -40155,14 +40067,14 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 442,
+          "line": 445,
           "kind": "attr:title",
           "raw": "Search",
           "quote": "\""
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 447,
+          "line": 450,
           "kind": "markup",
           "raw": "Search",
           "quote": null
@@ -40180,7 +40092,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 482,
+          "line": 485,
           "kind": "attr:aria-label",
           "raw": "About this quilt",
           "quote": "\""
@@ -40198,7 +40110,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 496,
+          "line": 499,
           "kind": "attr:title",
           "raw": "Filter",
           "quote": "\""
@@ -40216,34 +40128,12 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 523,
+          "line": 526,
           "kind": "markup",
           "raw": "Stewarded by {(label.stewards || []).map((s) => `@${s.username}`).join(', ')}",
           "quote": null
         }
       ]
-    },
-    {
-      "id": "ee032aeb93a3",
-      "text": "Run by real people and open source. Feel free to build your own if you don't like this one.",
-      "words": 19,
-      "tier": "prose",
-      "status": "human",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/SocialShell.svelte",
-          "line": 530,
-          "kind": "markup",
-          "raw": "Run by real people and open source. Feel free to build your own if you don't like this one.",
-          "quote": null
-        }
-      ],
-      "previous_ai_text": "Run by real people. Yours to seamrip if it ever comes to that.",
-      "authorship": {
-        "kind": "written"
-      }
     },
     {
       "id": "d086520f1ff9",
@@ -62993,6 +62883,24 @@
       }
     },
     {
+      "id": "67b696468610",
+      "text": "Dashboard",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Dashboard.svelte",
+          "line": 141,
+          "kind": "markup",
+          "raw": "Dashboard",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "e5838cc38d2b",
       "text": "Welcome back, {user.display_name || user.username}.",
       "words": 2,
@@ -64584,6 +64492,24 @@
           "line": 788,
           "kind": "markup",
           "raw": "This is one date of a repeating event. Saving here changes this\n            date only, and it will no longer change with the others.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "18fdd549b2ed",
+      "text": "New",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 802,
+          "kind": "markup",
+          "raw": "New",
           "quote": null
         }
       ]
@@ -91947,6 +91873,65 @@
           "quote": null
         }
       ]
+    },
+    {
+      "id": "9f3df753a41a",
+      "text": "Create new",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/GlobalBar.svelte",
+          "line": 106,
+          "kind": "attr:aria-label",
+          "raw": "Create new",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "66cd9688a2ae",
+      "text": "dashboard",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/SocialShell.svelte",
+          "line": 190,
+          "kind": "js-string",
+          "raw": "dashboard",
+          "quote": "'",
+          "at": "id"
+        }
+      ]
+    },
+    {
+      "id": "ee032aeb93a3",
+      "text": "Run by real people and open source. Feel free to build your own if you don't like this one.",
+      "words": 19,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/SocialShell.svelte",
+          "line": 533,
+          "kind": "markup",
+          "raw": "Run by real people and open source. Feel free to build your own if you don't like this one.",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": "Run by real people. Yours to seamrip if it ever comes to that.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "dd27fa045371",
