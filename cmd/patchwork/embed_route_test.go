@@ -23,7 +23,7 @@ func TestEmbedNeverReachesTheVisitorCounter(t *testing.T) {
 	reachedSPA := 0
 	spa := counter.Wrap(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		reachedSPA++
-		w.Write([]byte("spa"))
+		_, _ = w.Write([]byte("spa"))
 	}))
 	mux, _ := buildRoutes(serverDeps{db: f.db, cfg: fixtureConfig(), usage: counter, spa: spa})
 

@@ -7,7 +7,7 @@ import (
 )
 
 func TestNoFramingForbidsFramingTheApp(t *testing.T) {
-	h := NoFraming(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("app")) }))
+	h := NoFraming(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("app")) }))
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, httptest.NewRequest("GET", "/patches/the-selvage", nil))
 	if got := w.Header().Get("X-Frame-Options"); got != "DENY" {

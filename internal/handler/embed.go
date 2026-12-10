@@ -236,7 +236,8 @@ func embedStillAhead(e feedEvent, now time.Time) bool {
 
 func nodeStoredZone(db *database.DB, nodeID string) string {
 	var tz string
-	db.QueryRow(`SELECT COALESCE(timezone,'') FROM nodes WHERE id = ?`, nodeID).Scan(&tz)
+	// A patch with no stored zone, or no row, reads as "": the caller falls back.
+	_ = db.QueryRow(`SELECT COALESCE(timezone,'') FROM nodes WHERE id = ?`, nodeID).Scan(&tz)
 	return tz
 }
 
@@ -259,7 +260,7 @@ func embedEventZones(db *database.DB, events []feedEvent) map[string]string {
 	if err != nil {
 		return zones
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	for rows.Next() {
 		var id, zone string
 		if rows.Scan(&id, &zone) == nil {
@@ -356,7 +357,7 @@ func writeEmbed(w http.ResponseWriter, r *http.Request, status int, page embedPa
 	}
 	h.Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
-	w.Write(body.Bytes())
+	_, _ = w.Write(body.Bytes())
 }
 
 // EmbedFont handles GET /embed/font.woff2: the quilt's body typeface, for
@@ -383,6 +384,6 @@ func EmbedFont(assets fs.FS) http.HandlerFunc {
 		h.Set("Access-Control-Allow-Origin", "*")
 		h.Set("Cache-Control", "public, max-age=86400")
 		h.Set("X-Content-Type-Options", "nosniff")
-		w.Write(font)
+		_, _ = w.Write(font)
 	}
 }
