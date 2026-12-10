@@ -9030,7 +9030,7 @@
       "text": "If the stewards have turned on update checks, the place Patchwork's releases are published, once a day, to see whether a newer version exists. The request says nothing about this quilt.",
       "words": 31,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -24940,7 +24940,7 @@
       "text": "A newer version of Patchwork is available",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -37244,7 +37244,7 @@
         },
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 156,
+          "line": 166,
           "kind": "markup",
           "raw": "Subscribe",
           "quote": null
@@ -37273,6 +37273,24 @@
           "kind": "markup",
           "raw": "Report",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1330cc8d63c2",
+      "text": "Drafted block",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchDesign.svelte",
+          "line": 26,
+          "kind": "js-string",
+          "raw": "Drafted block",
+          "quote": "'"
         }
       ]
     },
@@ -37569,14 +37587,14 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 85,
+          "line": 92,
           "kind": "attr:aria-label",
           "raw": "More actions",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 87,
+          "line": 94,
           "kind": "attr:title",
           "raw": "More actions",
           "quote": "\""
@@ -37594,7 +37612,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 116,
+          "line": 126,
           "kind": "markup",
           "raw": "View as a visitor",
           "quote": null
@@ -37612,7 +37630,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 138,
+          "line": 148,
           "kind": "markup",
           "raw": "Share {node?.name || 'this patch'}",
           "quote": null
@@ -37630,7 +37648,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 145,
+          "line": 155,
           "kind": "markup",
           "raw": "Notifications from {node?.name || 'this patch'}",
           "quote": null
@@ -37910,10 +37928,35 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 205,
+          "line": 208,
           "kind": "markup",
           "raw": "Back to Quilt",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d6fea6058564",
+      "text": "View design",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchProfileHead.svelte",
+          "line": 231,
+          "kind": "attr:aria-label",
+          "raw": "View design",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/PatchProfileHead.svelte",
+          "line": 232,
+          "kind": "attr:title",
+          "raw": "View design",
+          "quote": "\""
         }
       ]
     },
@@ -37928,7 +37971,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 251,
+          "line": 268,
           "kind": "markup",
           "raw": "Settings",
           "quote": null
@@ -38001,7 +38044,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 281,
+          "line": 299,
           "kind": "attr:aria-label",
           "raw": "Tags",
           "quote": "\""
@@ -38070,7 +38113,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 305,
+          "line": 323,
           "kind": "markup",
           "raw": "Nonprofit",
           "quote": null
@@ -38095,7 +38138,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 317,
+          "line": 335,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
@@ -38134,7 +38177,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 318,
+          "line": 336,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
@@ -38173,7 +38216,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 339,
+          "line": 357,
           "kind": "markup",
           "raw": "Unclaimed",
           "quote": null
@@ -38198,7 +38241,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 341,
+          "line": 359,
           "kind": "markup",
           "raw": "Submitted by",
           "quote": null
@@ -38216,7 +38259,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 343,
+          "line": 361,
           "kind": "markup",
           "raw": "Submitted by the community.",
           "quote": null
@@ -38234,7 +38277,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 348,
+          "line": 366,
           "kind": "markup",
           "raw": "Your claim is in progress",
           "quote": null
@@ -38252,7 +38295,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 350,
+          "line": 368,
           "kind": "markup",
           "raw": "It's mine",
           "quote": null
@@ -38270,7 +38313,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 356,
+          "line": 374,
           "kind": "markup",
           "raw": "Review claims",
           "quote": null
@@ -38288,7 +38331,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 368,
+          "line": 386,
           "kind": "markup",
           "raw": "I post its events",
           "quote": null
@@ -38306,7 +38349,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 388,
+          "line": 406,
           "kind": "attr:title",
           "raw": "This patch changed the shared community standards every patch starts with. Read its version in Governance.",
           "quote": "\""
@@ -38324,7 +38367,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 390,
+          "line": 408,
           "kind": "markup",
           "raw": "Amended lining",
           "quote": null
@@ -39690,7 +39733,7 @@
       "text": "(Unclaimed)",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -56855,7 +56898,7 @@
       "text": "Version",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -56873,7 +56916,7 @@
       "text": "{available.version} is available. You run {update.running}.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -56891,7 +56934,7 @@
       "text": "Its migrations cannot be undone. Take a backup first.",
       "words": 9,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -56909,7 +56952,7 @@
       "text": "Its migrations can be undone.",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -56927,7 +56970,7 @@
       "text": "It is marked breaking. Read the notes before updating.",
       "words": 9,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -56945,7 +56988,7 @@
       "text": "It is not marked breaking.",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -56963,7 +57006,7 @@
       "text": "The release does not say everything about itself. Read the notes before updating.",
       "words": 13,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -56981,7 +57024,7 @@
       "text": "Nothing updates by itself.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -56999,7 +57042,7 @@
       "text": "Read the release notes",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -57017,7 +57060,7 @@
       "text": "This quilt runs {update.running}.",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -57035,7 +57078,7 @@
       "text": "{' '}No newer release was found.",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -57053,7 +57096,7 @@
       "text": "The last check could not reach the release source. It will try again tomorrow.",
       "words": 14,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -57071,7 +57114,7 @@
       "text": "Check for a newer release once a day",
       "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -57089,7 +57132,7 @@
       "text": "Once a day this server fetches one file from where Patchwork's releases are published. The request says nothing about this quilt.",
       "words": 21,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -57107,7 +57150,7 @@
       "text": "{' '}Last checked {formatRelative(update.checked_at)}.",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -57125,7 +57168,7 @@
       "text": "Off. This server contacts nobody about updates. Turned on, it fetches one file a day and sends nothing about this quilt.",
       "words": 21,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -57143,7 +57186,7 @@
       "text": "See all releases",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -58122,7 +58165,7 @@
       "text": "Saved, now live at /whats-new. Nobody was notified.",
       "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -58140,7 +58183,7 @@
       "text": "Removed. /whats-new is no longer a page.",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -58370,7 +58413,7 @@
       "text": "What's new",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -58395,7 +58438,7 @@
       "text": "A page for telling people what has changed here, in your own words. Write a dated heading for each entry and keep the newest on top. Saving notifies nobody: people read it when they open it, from a link in the footer. Leave it empty and there is no page and no link.",
       "words": 53,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -58413,7 +58456,7 @@
       "text": "The What's new page, in markdown",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -58431,7 +58474,7 @@
       "text": "Markdown. The page is signed by the quilt and names no author.",
       "words": 12,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -64796,7 +64839,7 @@
       "text": "What are you interested in?",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -64814,7 +64857,7 @@
       "text": "Choose a few to see matching patches.",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -64922,7 +64965,7 @@
       "text": "Not following yet",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -64947,7 +64990,7 @@
       "text": "You already follow every patch here.",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -66545,7 +66588,7 @@
       "text": "Paid event",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -83111,7 +83154,7 @@
       "text": "You already follow every patch{getSelectedTags().length > 0 || getSearchQuery().trim() ? ' that matches your filter' : ' here'}.",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -83129,7 +83172,7 @@
       "text": "Show them all",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -84651,7 +84694,7 @@
       "text": "{instanceName} does not keep a What's new page.",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -84669,7 +84712,7 @@
       "text": "Written by the stewards of {instanceName}.",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -84687,7 +84730,7 @@
       "text": "{' '}Last changed {formatDay(page.updated_at)}.",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
