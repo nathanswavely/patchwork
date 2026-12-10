@@ -15713,7 +15713,7 @@
       "text": "**Embeds.** A patch can embed its public events on its own website. The embed runs no script, sets no cookie and is not counted. Loading it sends this server your IP address, as any web request does.",
       "words": 37,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -31426,7 +31426,7 @@
       "text": "Paste this into your site's HTML to show this patch's upcoming public events there. It runs no script and sets no cookie.",
       "words": 22,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -31444,7 +31444,7 @@
       "text": "Embed code",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -31462,7 +31462,7 @@
       "text": "Match the visitor",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -31480,7 +31480,7 @@
       "text": "Preview",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -74839,7 +74839,7 @@
       "text": "Events on your website",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
