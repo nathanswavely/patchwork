@@ -6829,7 +6829,7 @@
         },
         {
           "file": "internal/handler/settings.go",
-          "line": 473,
+          "line": 475,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -21699,7 +21699,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 399,
+          "line": 401,
           "kind": "go-error-body",
           "raw": "failed to save the update check setting",
           "quote": null
@@ -21717,7 +21717,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 479,
+          "line": 481,
           "kind": "go-error-body",
           "raw": "confirmation name does not match the quilt name",
           "quote": null
@@ -21735,7 +21735,7 @@
       "occurrences": [
         {
           "file": "internal/handler/settings.go",
-          "line": 490,
+          "line": 492,
           "kind": "go-error-body",
           "raw": "wipe failed, no data was deleted",
           "quote": null
