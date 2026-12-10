@@ -31379,7 +31379,7 @@
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2927,
+          "line": 2929,
           "kind": "markup",
           "raw": "Try Again",
           "quote": null
@@ -36919,7 +36919,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 648,
+          "line": 647,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
@@ -36958,7 +36958,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 648,
+          "line": 647,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
@@ -36983,10 +36983,10 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 605,
-          "kind": "attr:title",
+          "line": 606,
+          "kind": "markup",
           "raw": "Unclaimed",
-          "quote": "\""
+          "quote": null
         }
       ]
     },
@@ -38463,7 +38463,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 762,
+          "line": 761,
           "kind": "js-string",
           "raw": "This quilt",
           "quote": "'"
@@ -38481,10 +38481,28 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1151,
+          "line": 1150,
           "kind": "js-string",
           "raw": "'Space Grotesk Variable', system-ui, sans-serif",
           "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "2bf0f45cb444",
+      "text": "(Unclaimed)",
+      "words": 1,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/QuiltCanvas.svelte",
+          "line": 1825,
+          "kind": "js-string",
+          "raw": " (Unclaimed)",
+          "quote": "'"
         }
       ]
     },
@@ -38499,14 +38517,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2114,
+          "line": 2116,
           "kind": "js-string",
           "raw": "Find more patches",
           "quote": "'"
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 859,
+          "line": 858,
           "kind": "markup",
           "raw": "Find more patches",
           "quote": null
@@ -38524,7 +38542,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2136,
+          "line": 2138,
           "kind": "js-string",
           "raw": "Find more",
           "quote": "'"
@@ -38542,7 +38560,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2636,
+          "line": 2638,
           "kind": "js-string",
           "raw": "You're an admin here",
           "quote": "\""
@@ -38560,7 +38578,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2637,
+          "line": 2639,
           "kind": "js-string",
           "raw": "You're a member here",
           "quote": "\""
@@ -38578,7 +38596,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2638,
+          "line": 2640,
           "kind": "js-string",
           "raw": "You follow this patch",
           "quote": "'"
@@ -38596,7 +38614,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2922,
+          "line": 2924,
           "kind": "markup",
           "raw": "Loading quilt...",
           "quote": null
@@ -38614,14 +38632,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2933,
+          "line": 2935,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2973,
+          "line": 2975,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
@@ -38642,14 +38660,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2940,
+          "line": 2942,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2980,
+          "line": 2982,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -38663,7 +38681,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 820,
+          "line": 819,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -38681,14 +38699,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2943,
+          "line": 2945,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2983,
+          "line": 2985,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
@@ -38713,7 +38731,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2954,
+          "line": 2956,
           "kind": "markup",
           "raw": "Your quilt is empty for now.",
           "quote": null
@@ -38731,7 +38749,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2955,
+          "line": 2957,
           "kind": "markup",
           "raw": "It fills in with the patches you follow and join.",
           "quote": null
@@ -38749,7 +38767,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2961,
+          "line": 2963,
           "kind": "markup",
           "raw": "This quilt is empty.",
           "quote": null
@@ -38767,7 +38785,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2962,
+          "line": 2964,
           "kind": "markup",
           "raw": "Create the first patch to get started.",
           "quote": null
@@ -39663,7 +39681,7 @@
         },
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 746,
+          "line": 745,
           "kind": "markup",
           "raw": "Patches",
           "quote": null
@@ -41969,7 +41987,7 @@
         },
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 65,
+          "line": 64,
           "kind": "js-string",
           "raw": "Palette",
           "quote": "'",
@@ -46610,7 +46628,7 @@
         },
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 85,
+          "line": 84,
           "kind": "js-string",
           "raw": "People",
           "quote": "'",
@@ -48550,7 +48568,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 64,
+          "line": 63,
           "kind": "js-string",
           "raw": "Quilt mark",
           "quote": "'"
@@ -48568,7 +48586,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 66,
+          "line": 65,
           "kind": "js-string",
           "raw": "Paint brush",
           "quote": "'"
@@ -48586,7 +48604,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 67,
+          "line": 66,
           "kind": "js-string",
           "raw": "Gallery",
           "quote": "'",
@@ -48605,7 +48623,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 68,
+          "line": 67,
           "kind": "js-string",
           "raw": "Camera",
           "quote": "'",
@@ -48624,7 +48642,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 69,
+          "line": 68,
           "kind": "js-string",
           "raw": "Film slate",
           "quote": "'"
@@ -48642,7 +48660,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 70,
+          "line": 69,
           "kind": "js-string",
           "raw": "Music notes",
           "quote": "'"
@@ -48660,7 +48678,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 71,
+          "line": 70,
           "kind": "js-string",
           "raw": "Guitar",
           "quote": "'",
@@ -48679,7 +48697,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 72,
+          "line": 71,
           "kind": "js-string",
           "raw": "Microphone",
           "quote": "'",
@@ -48698,7 +48716,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 73,
+          "line": 72,
           "kind": "js-string",
           "raw": "Vinyl",
           "quote": "'",
@@ -48717,7 +48735,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 74,
+          "line": 73,
           "kind": "js-string",
           "raw": "Radio",
           "quote": "'",
@@ -48736,7 +48754,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 75,
+          "line": 74,
           "kind": "js-string",
           "raw": "Theater mask",
           "quote": "'"
@@ -48754,7 +48772,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 76,
+          "line": 75,
           "kind": "js-string",
           "raw": "Dance",
           "quote": "'",
@@ -48773,7 +48791,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 77,
+          "line": 76,
           "kind": "js-string",
           "raw": "Open book",
           "quote": "'"
@@ -48791,7 +48809,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 78,
+          "line": 77,
           "kind": "js-string",
           "raw": "Stamp",
           "quote": "'",
@@ -48810,7 +48828,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 79,
+          "line": 78,
           "kind": "js-string",
           "raw": "Scissors",
           "quote": "'",
@@ -48829,7 +48847,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 80,
+          "line": 79,
           "kind": "js-string",
           "raw": "Hammer",
           "quote": "'",
@@ -48848,7 +48866,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 81,
+          "line": 80,
           "kind": "js-string",
           "raw": "Venue",
           "quote": "'",
@@ -48867,7 +48885,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 82,
+          "line": 81,
           "kind": "js-string",
           "raw": "Storefront",
           "quote": "'",
@@ -48886,7 +48904,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 83,
+          "line": 82,
           "kind": "js-string",
           "raw": "Fork & knife",
           "quote": "'"
@@ -48904,7 +48922,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 84,
+          "line": 83,
           "kind": "js-string",
           "raw": "Coffee",
           "quote": "'",
@@ -48923,7 +48941,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 86,
+          "line": 85,
           "kind": "js-string",
           "raw": "Megaphone",
           "quote": "'",
@@ -48942,7 +48960,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 87,
+          "line": 86,
           "kind": "js-string",
           "raw": "Grad cap",
           "quote": "'"
@@ -48960,7 +48978,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 88,
+          "line": 87,
           "kind": "js-string",
           "raw": "Code",
           "quote": "'",
@@ -48979,7 +48997,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 89,
+          "line": 88,
           "kind": "js-string",
           "raw": "Ball",
           "quote": "'",
@@ -48998,7 +49016,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 90,
+          "line": 89,
           "kind": "js-string",
           "raw": "Bicycle",
           "quote": "'",
@@ -49017,7 +49035,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 91,
+          "line": 90,
           "kind": "js-string",
           "raw": "Heartbeat",
           "quote": "'",
@@ -49036,7 +49054,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 92,
+          "line": 91,
           "kind": "js-string",
           "raw": "Flower",
           "quote": "'",
@@ -49055,7 +49073,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 93,
+          "line": 92,
           "kind": "js-string",
           "raw": "Butterfly",
           "quote": "'",
@@ -49074,7 +49092,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 94,
+          "line": 93,
           "kind": "js-string",
           "raw": "Globe",
           "quote": "'",
@@ -49093,7 +49111,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 95,
+          "line": 94,
           "kind": "js-string",
           "raw": "Star",
           "quote": "'",
@@ -49112,7 +49130,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 96,
+          "line": 95,
           "kind": "js-string",
           "raw": "Skull",
           "quote": "'",
@@ -49131,7 +49149,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchIcons.js",
-          "line": 97,
+          "line": 96,
           "kind": "js-string",
           "raw": "Lightning",
           "quote": "'",
@@ -81514,7 +81532,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 629,
+          "line": 628,
           "kind": "markup",
           "raw": "{patch.upcoming_event_count} upcoming",
           "quote": null
@@ -81532,7 +81550,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 629,
+          "line": 628,
           "kind": "markup",
           "raw": "{patch.event_count || 0} event{patch.event_count === 1 ? '' : 's'}",
           "quote": null
@@ -81550,7 +81568,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 748,
+          "line": 747,
           "kind": "markup",
           "raw": "{resultCount} of {ordered.length} in view",
           "quote": null
@@ -81568,7 +81586,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 748,
+          "line": 747,
           "kind": "markup",
           "raw": "{resultCount} results",
           "quote": null
@@ -81586,7 +81604,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 762,
+          "line": 761,
           "kind": "markup",
           "raw": "In view",
           "quote": null
@@ -81604,7 +81622,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 767,
+          "line": 766,
           "kind": "attr:aria-label",
           "raw": "Order patches",
           "quote": "\""
@@ -81622,7 +81640,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 771,
+          "line": 770,
           "kind": "markup",
           "raw": "Quilt order",
           "quote": null
@@ -81640,7 +81658,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 772,
+          "line": 771,
           "kind": "markup",
           "raw": "Recently added",
           "quote": null
@@ -81658,7 +81676,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 808,
+          "line": 807,
           "kind": "markup",
           "raw": "No patches in view. {ordered.length} elsewhere on the quilt.",
           "quote": null
@@ -81676,7 +81694,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 817,
+          "line": 816,
           "kind": "markup",
           "raw": "No patches match your filter{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
@@ -81694,7 +81712,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 832,
+          "line": 831,
           "kind": "markup",
           "raw": "Patches you follow and join are listed here.",
           "quote": null
@@ -81712,7 +81730,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 838,
+          "line": 837,
           "kind": "markup",
           "raw": "No patches here yet.",
           "quote": null
@@ -81730,7 +81748,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SocialHome.svelte",
-          "line": 860,
+          "line": 859,
           "kind": "markup",
           "raw": "Your quilt fills in as you follow and join.",
           "quote": null

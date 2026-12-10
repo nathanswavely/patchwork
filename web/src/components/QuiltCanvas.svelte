@@ -17,7 +17,7 @@
   import { Plus } from 'phosphor-svelte';
   import {
     createMotifGroup, createMotifElement, motifKeyForPatch,
-    createMyPatchStarGroup, createFollowedHeartGroup, createUnclaimedMarkGroup,
+    createMyPatchStarGroup, createFollowedHeartGroup,
   } from '../lib/patchIcons.js';
   import { buildRemoteGroups, composeGroupLayouts } from '../lib/quiltRegions.js';
   import { blockPageZoom } from '../lib/pageZoom.js';
@@ -284,7 +284,6 @@
   // side) and which way it draws inward from there.
   const MARK_CORNERS = {
     tl: { ax: 0, ay: 0, sx: 1, sy: 1 },
-    tr: { ax: 1, ay: 0, sx: -1, sy: 1 },
     br: { ax: 1, ay: 1, sx: -1, sy: -1 },
   };
   // Below this container width the quilt is a phone-sized surface.
@@ -1219,12 +1218,6 @@
           // no badge survives a collision. A tile that wins one carries the
           // motif inside it instead (syncMotifMarks), so it wears one mark.
           syncMotifMark(entry);
-          // Status: unclaimed (docs/adr/030) — a broken chain link, a patch
-          // on the quilt with nobody holding the other end.
-          if (tile.data.is_unclaimed) {
-            drawCornerMark(entry, 'unclaimed', 'tr',
-              createUnclaimedMarkGroup(MARK_GLYPH_PX, '#fff'));
-          }
           syncRoleMark(entry);
         }
 
@@ -1563,7 +1556,8 @@
     tooltip.style.display = 'block';
     tooltip.style.left = x + 14 + 'px';
     tooltip.style.top = y - 10 + 'px';
-    // Same word as the mark on the tile (CONTEXT.md "Unclaimed mark") — the
+    // The word the badge's dashed outline stands for (CONTEXT.md "Unclaimed
+    // outline") — the
     // chip names the patch's state, not the provenance of what's on it.
     const unclaimedTag = data.is_unclaimed ? '<span class="tip-unclaimed">Unclaimed</span>' : '';
     // The role mark's name, beside the same glyph in the same color (F-030):
@@ -1802,9 +1796,10 @@
   //
   // The badge is the patch's motif and its name. The motif is the same mark
   // the tile wears in its corner when it has no badge, moved in here so a
-  // labelled tile carries one mark rather than two; the role and unclaimed
-  // marks stay on the tile, since they are about the viewer and the patch's
-  // state rather than what it is.
+  // labelled tile carries one mark rather than two; the role mark stays on
+  // the tile, since it is about the viewer rather than what the patch is. An
+  // unclaimed patch's badge is outlined in dashes (CONTEXT.md "Unclaimed
+  // outline") and says so in words to a reader who cannot see the outline.
   function createLabelElement(tile, textW, lines, role, motif) {
     const label = document.createElement('div');
     label.className = 'patch-label lt-vellum';
@@ -1823,6 +1818,13 @@
     nameSpan.textContent = tile.data.name || '';
     label.appendChild(nameSpan);
     label.__name = nameSpan;
+    if (tile.data.is_unclaimed) {
+      label.classList.add('unclaimed');
+      const said = document.createElement('span');
+      said.className = 'lt-sr-only';
+      said.textContent = ' (Unclaimed)';
+      label.appendChild(said);
+    }
     applyBadgeShape(label, textW, lines);
 
     // Label hover → tooltip + click → select patch. A badge is stacked above
@@ -1966,8 +1968,8 @@
       if (screenX < -150 || screenX > vw + 150 ||
           screenY < -50 || screenY > vh + 50) continue;
 
-      // The pill carries the motif and the name; the role and unclaimed marks
-      // stay corner marks on the tile.
+      // The pill carries the motif and the name; the role mark stays a
+      // corner mark on the tile.
       const name = tile.data.name || '';
       const role = quiltScope === 'local' ? myPatchRoles.get(tile.data.slug) : undefined;
       const motif = motifKeyForPatch(tile.data);
@@ -3138,6 +3140,20 @@
 
   :global(.patch-label.selected) {
     font-weight: 700;
+    border-color: var(--color-primary);
+  }
+
+  /* Unclaimed outline (CONTEXT.md): dashes where a held patch's badge has a
+     hairline, the same "provisional" a suggested map placement is drawn in
+     (docs/adr/082). The border keeps its width, so badgeType()'s measurement
+     holds, and it is drawn over the pill's own vellum, in the pill's own ink,
+     so it reads the same on any fabric and in both themes. */
+  :global(.patch-label.unclaimed) {
+    border-style: dashed;
+    border-color: var(--color-text-muted);
+  }
+
+  :global(.patch-label.unclaimed.selected) {
     border-color: var(--color-primary);
   }
 
