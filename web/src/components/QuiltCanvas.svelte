@@ -516,6 +516,8 @@
   let stitchG = null;
   let weaveParked = false;
   let weaveSettleTimer = null;
+  // The scale the weave was last tiled at; null until the first move.
+  let weaveScale = null;
   let svgSelection = null;
   let zoomBehavior = null;
   // Whether the gesture in flight moved the quilt — the same distinction the
@@ -2667,14 +2669,35 @@
    */
   function parkWeaveDuringZoom() {
     if (!weaveG) return;
+    // Only a change of scale re-tiles the pattern. A pan is free, so the
+    // weave stays on the cloth through one, and it comes back 140ms after
+    // the scale last moved even while two fingers are still dragging. It
+    // used to stand down for every move and pop back when the fingers
+    // lifted, which read as the quilt loading late (GitHub issue 573).
+    const k = currentTransform.k || 1;
+    if (weaveScale === null) weaveScale = k;
+    if (k === weaveScale) return;
+    weaveScale = k;
     if (!weaveParked) {
       weaveParked = true;
-      weaveG.style('display', 'none');
+      weaveG.style('transition', null).style('display', 'none');
     }
     clearTimeout(weaveSettleTimer);
     weaveSettleTimer = setTimeout(() => {
       weaveParked = false;
+      const g = weaveG;
+      if (!g) return;
+      // Back in over a moment rather than in one frame. The view is at
+      // rest by now, so the frames this costs are ones nobody is using.
+      const fade = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (fade) g.style('transition', null).style('opacity', 0);
       applyClothTiers();
+      if (fade) {
+        // Reading the style commits the 0 as the value to fade from;
+        // without it both writes land in one style pass and nothing fades.
+        void getComputedStyle(g.node()).opacity;
+        g.style('transition', `opacity ${CLOTH.weaveFadeMs}ms ease-out`).style('opacity', 1);
+      }
     }, CLOTH.weaveSettleMs);
   }
 
