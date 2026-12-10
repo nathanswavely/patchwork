@@ -76,14 +76,9 @@ event here, where, "With {patch}" when the event belongs to a co-host, and
 the event's own link (`event_url`) in the words the event page uses. The
 zone is named only when it is not the patch's own, since the reader is on
 the patch's site and assumes its clock. The year is printed only when it is
-not this one. The end time is not shown, as in the app's list.
-
-An event that says it is paid
-(docs/adr/2026-12-09-an-event-may-say-it-is-paid.md) carries a muted "Paid"
-pill beside its title, as its row does in the app. An event that has not
-said carries nothing: unsaid never means free and no row says "free". The
-first draft of this record said the field did not exist; it landed on main
-the same day and the row was added before this merged.
+not this one. The end time is not shown, as in the app's list. Whether an
+event is paid is not shown: that is said on the event's own page, one
+click away (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md).
 
 **5. How many, and more.** Five by default, `?limit=` from 1 to 20. When
 there are more, "More events" opens the patch's events page here. The last
@@ -180,8 +175,8 @@ what the lining policy does there.
 ## Consequences
 
 - A new way to render events exists outside the SPA. When the events list
-  gains a public fact about a row, as it did with Paid, the embed row is a
-  second place to add it.
+  gains a public fact about a row, the embed row is a second place to
+  decide whether it shows.
 - An event's title, place and co-host reach a page the patch does not
   moderate. They were already in the feed.
 - A site already framing the whole app, if any did, stops working.
