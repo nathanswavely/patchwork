@@ -9048,7 +9048,7 @@
       "text": "The mail server the stewards set up, to send sign-in links, the notifications you turn on, and invitations a patch's admins send.",
       "words": 22,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -15998,11 +15998,11 @@
       ]
     },
     {
-      "id": "bbf5ab76a6ab",
-      "text": "Sign-in links and any notifications you turn on go out through the email server this site's stewards configured. So does an invitation to join a patch, when one of that patch's admins has it sent to an address. The address is kept only while the invitation is open: it is deleted when the invitation is used or taken back, or after seven days. Email always passes through the providers involved on both ends, yours and this site's.",
-      "words": 77,
+      "id": "46f0fbdd7ae3",
+      "text": "Sign-in links and any notifications you turn on go out through the email server this site's stewards configured. So does a patch invitation sent by email. The address is deleted when the invitation is used, taken back or expires. Email always passes through the providers involved on both ends, yours and this site's.",
+      "words": 53,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -16010,7 +16010,7 @@
           "file": "internal/handler/legal_defaults.go",
           "line": 83,
           "kind": "go-doc-block",
-          "raw": "Sign-in links and any notifications you turn on go out through the email server this site's stewards configured. So does an invitation to join a patch, when one of that patch's admins has it sent to an address. The address is kept only while the invitation is open: it is deleted when the invitation is used or taken back, or after seven days. Email always passes through the providers involved on both ends, yours and this site's.",
+          "raw": "Sign-in links and any notifications you turn on go out through the email server this site's stewards configured. So does a patch invitation sent by email. The address is deleted when the invitation is used, taken back or expires. Email always passes through the providers involved on both ends, yours and this site's.",
           "quote": null
         }
       ]
@@ -19342,7 +19342,7 @@
       "text": "this patch cannot invite members",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19360,7 +19360,7 @@
       "text": "days must be 1, 7 or 30",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19378,7 +19378,7 @@
       "text": "failed to make the link",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19424,7 +19424,7 @@
       "text": "failed to turn the link off",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19442,7 +19442,7 @@
       "text": "this quilt cannot send email: share the invite link instead",
       "words": 10,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19460,7 +19460,7 @@
       "text": "at least one email address is required",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19478,7 +19478,7 @@
       "text": "at most 10 addresses at a time",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19496,7 +19496,7 @@
       "text": "this patch has too many unanswered email invitations: take some back first",
       "words": 12,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19514,7 +19514,7 @@
       "text": "too many invitations sent: try again later",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19532,7 +19532,7 @@
       "text": "the email could not be sent",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19550,7 +19550,7 @@
       "text": "failed to take the invitation back",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19568,7 +19568,7 @@
       "text": "no invitation to take back",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19586,7 +19586,7 @@
       "text": "this invite link no longer works",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19618,7 +19618,7 @@
       "text": "failed to join",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -34413,7 +34413,7 @@
       "text": "Someone here",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -34431,7 +34431,7 @@
       "text": "person",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -34450,7 +34450,7 @@
       "text": "By email",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -34503,7 +34503,7 @@
       "text": "Share a link",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -34521,7 +34521,7 @@
       "text": "link",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -34611,7 +34611,7 @@
       "text": "Invitations sent",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -34629,7 +34629,7 @@
       "text": "Could not send",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -34647,7 +34647,7 @@
       "text": "1 day",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -34720,7 +34720,7 @@
       "text": "Could not make the link",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -34738,7 +34738,7 @@
       "text": "Link turned off",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -34763,7 +34763,7 @@
       "text": "Could not turn the link off",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -34788,7 +34788,7 @@
       "text": "Invite to {patchName || 'this patch'}",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -34915,7 +34915,7 @@
       "text": "This didn't load.",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -34933,7 +34933,7 @@
       "text": "Try again",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -34951,7 +34951,7 @@
       "text": "How to invite",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35008,7 +35008,7 @@
       "text": "@username",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35062,7 +35062,7 @@
       "text": "Email addresses",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35080,7 +35080,7 @@
       "text": "One per line",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35098,7 +35098,7 @@
       "text": "At most {MAX_INVITE_EMAILS} addresses at a time.",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35116,7 +35116,7 @@
       "text": "Each address gets its own link that works once and lasts 7 days. The message says who invited them and to which patch, and nothing else. They sign in or make an account, then choose whether to join.",
       "words": 38,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35134,7 +35134,7 @@
       "text": "Anyone with this link can join {patchName || 'this patch'} as a member, without waiting for approval. {inviteLinkNote(link)}",
       "words": 13,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35152,7 +35152,7 @@
       "text": "A new link turns this one off. Anyone who has the old link will need the new one.",
       "words": 18,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35170,7 +35170,7 @@
       "text": "How long the new link lasts",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35188,7 +35188,7 @@
       "text": "Make a new link",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35206,7 +35206,7 @@
       "text": "Turn link off",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35224,7 +35224,7 @@
       "text": "Make one link to share in a group chat or on a flyer. Anyone who has it can join {patchName || 'this patch'} as a member, without waiting for approval, until it ends or you turn it off.",
       "words": 34,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35242,7 +35242,7 @@
       "text": "The link lasts",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35260,7 +35260,7 @@
       "text": "How long the link lasts",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -35278,7 +35278,7 @@
       "text": "Make a link",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -49583,7 +49583,7 @@
       "text": "Nobody has joined by it yet",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -73793,7 +73793,7 @@
       "text": "This invite link no longer works",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -73811,7 +73811,7 @@
       "text": "It has ended, been turned off, or already been used. Ask whoever sent it for a new one.",
       "words": 18,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -73829,7 +73829,7 @@
       "text": "You're invited to join {node.name}",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -73847,7 +73847,7 @@
       "text": "{invite.invited_by} invited you.{' '}",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -73865,7 +73865,7 @@
       "text": "{node.name} is a patch on {instanceName} with {members === 1 ? '1 member' : `${members} members`}.",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -73883,7 +73883,7 @@
       "text": "You're already a member.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -73901,7 +73901,7 @@
       "text": "Go to {node.name}",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -73919,7 +73919,7 @@
       "text": "You're banned from this patch, so this link can't be used with your account.",
       "words": 14,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -73937,7 +73937,7 @@
       "text": "Join {node.name}",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -73955,7 +73955,7 @@
       "text": "Not now",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -73973,7 +73973,7 @@
       "text": "Nothing happens unless you press Join.",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -73991,7 +73991,7 @@
       "text": "Sign in to join. New accounts on {instanceName} are by invitation, and this link doesn't make one.",
       "words": 16,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -74009,7 +74009,7 @@
       "text": "Sign in or make an account first. You'll come back here to join.",
       "words": 13,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -74027,7 +74027,7 @@
       "text": "Create an account",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -74289,7 +74289,7 @@
       "text": "Invite link",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -77546,7 +77546,7 @@
       "text": "By username, by email, or with a link you share. Nobody joins until they accept.",
       "words": 15,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -77628,7 +77628,7 @@
       "text": "Turn off",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [

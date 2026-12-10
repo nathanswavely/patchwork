@@ -80,7 +80,7 @@ A few conveniences are kept in your browser's own storage rather than on the ser
 
 ## Email
 
-Sign-in links and any notifications you turn on go out through the email server this site's stewards configured. So does an invitation to join a patch, when one of that patch's admins has it sent to an address. The address is kept only while the invitation is open: it is deleted when the invitation is used or taken back, or after seven days. Email always passes through the providers involved on both ends, yours and this site's.
+Sign-in links and any notifications you turn on go out through the email server this site's stewards configured. So does a patch invitation sent by email. The address is deleted when the invitation is used, taken back or expires. Email always passes through the providers involved on both ends, yours and this site's.
 
 ## The seamrip: data portability
 
