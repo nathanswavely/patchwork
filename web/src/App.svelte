@@ -87,6 +87,7 @@
   import AdminApps from './pages/AdminApps.svelte';
   import LegalDoc from './pages/LegalDoc.svelte';
   import AiPage from './pages/AiPage.svelte';
+  import WhatsNew from './pages/WhatsNew.svelte';
   import SubmitPatch from './pages/SubmitPatch.svelte';
   import ClaimPatch from './pages/ClaimPatch.svelte';
   import PatchContribute from './pages/PatchContribute.svelte';
@@ -145,6 +146,7 @@
   addRoute('/privacy', 'privacy');
   addRoute('/terms', 'terms');
   addRoute('/ai', 'ai');
+  addRoute('/whats-new', 'whatsNew');
 
   // Patch routes
   addRoute('/patches/new', 'patchNew');
@@ -804,6 +806,10 @@
       <!-- ===== WHERE AI IS (docs/adr/2026-10-20-the-site-says-where-ai-is.md) ===== -->
       {:else if routeName === 'ai'}
         <AiPage />
+
+      <!-- ===== WHAT'S NEW (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md) ===== -->
+      {:else if routeName === 'whatsNew'}
+        <WhatsNew />
 
       <!-- ===== EMAIL-CLAIM CONFIRMATION (docs/adr/030) ===== -->
       {:else if routeName === 'claimVerifyEmail'}

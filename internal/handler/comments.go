@@ -43,6 +43,14 @@ type commentItem struct {
 	// the body is withheld, and the id, author, parent and replies stay so the
 	// thread keeps its shape (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md).
 	HiddenByBlock bool `json:"hidden_by_block,omitempty"`
+	// Mentions are the people the body links, named as they are now
+	// (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).
+	// Always an array. The body beside it has "@username" where the stored
+	// text has a token.
+	Mentions []mentionItem `json:"mentions"`
+	// UnnamedMentions are the places in the body where a mention names
+	// nobody to this reader (mentionSpan). Always an array.
+	UnnamedMentions []mentionSpan `json:"unnamed_mentions"`
 }
 
 type reactionItem struct {
@@ -111,6 +119,7 @@ func ListComments(db *database.DB) http.HandlerFunc {
 		byID := make(map[string]int) // id -> index in all
 
 		blocked := blockedSetFor(db, currentUserID)
+		reader := commentReader(db, commentNodeID, proposalID, viewerIsInPatchRoom(db, r, commentNodeID))
 		for rows.Next() {
 			var c flatComment
 			if err := rows.Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorPatchName, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.parentID); err != nil {
@@ -123,6 +132,9 @@ func ListComments(db *database.DB) http.HandlerFunc {
 				c.Body = ""
 				c.HiddenByBlock = true
 			}
+			// Outside the room, a published thread names everybody but a
+			// member who hid themselves (commentReader).
+			c.Body, c.Mentions, c.UnnamedMentions = renderMentions(db, commentMentions(c.ID), commentNodeID, reader, c.Body)
 			c.ParentID = c.parentID
 			c.Replies = []commentItem{}
 			c.Reactions = []reactionItem{}
@@ -270,9 +282,10 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 		}
 
 		id := auth.NewUUIDv7()
+		plan := planMentions(db, commentMentions(id), nodeID, viewerIsInPatchRoom(db, r, nodeID), req.Body)
 		_, err = db.Exec(
 			`INSERT INTO proposal_comments (id, proposal_id, parent_id, author_id, body) VALUES (?, ?, ?, ?, ?)`,
-			id, proposalID, req.ParentID, user.ID, req.Body,
+			id, proposalID, req.ParentID, user.ID, plan.Body,
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to create comment"}`, http.StatusInternalServerError)
@@ -291,7 +304,7 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 		var nodeSlugN, nodeNameN, proposalTitle string
 		db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
 		db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&proposalTitle)
-		notify(notifications.Event{
+		commented := notifications.Event{
 			Type:     notifications.ProposalComment,
 			NodeID:   nodeID,
 			NodeSlug: nodeSlugN,
@@ -299,9 +312,22 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 			ActorID:  user.ID,
 			EntityID: proposalID,
 			Title:    "New comment on: " + proposalTitle,
-			Body:     excerpt(req.Body, 200),
 			Link:     weblink.Proposal(nodeSlugN, proposalID),
-		})
+		}
+		rung := plan.save(db, user.ID)
+		// The participants of a public proposal include followers and
+		// people who have since left, so the line they are sent is the
+		// comment as somebody outside the room reads it on the page: the
+		// names a published thread shows, and on a closed record only the
+		// members list's (commentReader).
+		commented.Body = mentionExcerpt(db, commentMentions(id), nodeID, commentReader(db, nodeID, proposalID, false), plan.Body, 200)
+		// Somebody a mention reached does not also hear proposal.comment
+		// for the same comment. They are in the room, or there would be no
+		// mention, so theirs is the comment as the room reads it.
+		mentioned := commented
+		mentioned.Title = "You were mentioned under: " + proposalTitle
+		mentioned.Body = mentionExcerpt(db, commentMentions(id), nodeID, readerInRoom, plan.Body, 200)
+		notifyWithMentions(mentionEvents(notifications.ProposalMention, rung, mentioned), &commented)
 
 		// Return the created comment.
 		var c commentItem
@@ -316,6 +342,7 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 		}
 		c.Replies = []commentItem{}
 		c.Reactions = []reactionItem{}
+		c.Body, c.Mentions, c.UnnamedMentions = renderMentions(db, commentMentions(c.ID), nodeID, commentReader(db, nodeID, proposalID, viewerIsInPatchRoom(db, r, nodeID)), c.Body)
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
@@ -329,8 +356,11 @@ func UpdateComment(db *database.DB) http.HandlerFunc {
 		user := middleware.UserFromContext(r.Context())
 		commentID := r.PathValue("id")
 
-		var authorID string
-		err := db.QueryRow("SELECT author_id FROM proposal_comments WHERE id = ?", commentID).Scan(&authorID)
+		var authorID, proposalID, nodeID string
+		err := db.QueryRow(
+			`SELECT c.author_id, c.proposal_id, p.node_id FROM proposal_comments c
+			   JOIN proposals p ON p.id = c.proposal_id WHERE c.id = ?`, commentID,
+		).Scan(&authorID, &proposalID, &nodeID)
 		if err != nil {
 			http.Error(w, `{"error":"comment not found"}`, http.StatusNotFound)
 			return
@@ -353,13 +383,27 @@ func UpdateComment(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		plan := planMentions(db, commentMentions(commentID), nodeID, viewerIsInPatchRoom(db, r, nodeID), req.Body)
 		_, err = db.Exec(
 			`UPDATE proposal_comments SET body = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
-			req.Body, commentID,
+			plan.Body, commentID,
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to update comment"}`, http.StatusInternalServerError)
 			return
+		}
+		// An edit rings only somebody it newly names.
+		if rung := plan.save(db, user.ID); len(rung) > 0 {
+			var slug, nodeName, title string
+			// Best effort: a missing name only makes the notification plainer.
+			_ = db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName)
+			_ = db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&title)
+			notifyWithMentions(mentionEvents(notifications.ProposalMention, rung, notifications.Event{
+				NodeID: nodeID, NodeSlug: slug, NodeName: nodeName, ActorID: user.ID, EntityID: proposalID,
+				Title: "You were mentioned under: " + title,
+				Body:  mentionExcerpt(db, commentMentions(commentID), nodeID, readerInRoom, plan.Body, 200),
+				Link:  weblink.Proposal(slug, proposalID),
+			}), nil)
 		}
 
 		auth.LogAuditEvent(db, user.ID, "comment.update", "comment", commentID, "{}", clientIP(r))
@@ -376,6 +420,7 @@ func UpdateComment(db *database.DB) http.HandlerFunc {
 		}
 		c.Replies = []commentItem{}
 		c.Reactions = []reactionItem{}
+		c.Body, c.Mentions, c.UnnamedMentions = renderMentions(db, commentMentions(c.ID), nodeID, commentReader(db, nodeID, proposalID, viewerIsInPatchRoom(db, r, nodeID)), c.Body)
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(c)

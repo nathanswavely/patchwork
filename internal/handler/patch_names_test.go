@@ -192,6 +192,7 @@ func TestPatchScopedSurfacesNameMembersThroughThePatchHelper(t *testing.T) {
 	for _, f := range []string{
 		"notices.go", "comments.go", "proposals.go", "revisions.go", "governance_record.go",
 		"seats.go", "election_view.go", "attestations.go", "amendment_attestations.go", "activity.go",
+		"mentions.go", "moderation_log.go",
 	} {
 		src, err := os.ReadFile(f)
 		if err != nil {

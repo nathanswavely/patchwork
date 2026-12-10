@@ -13,6 +13,8 @@ import (
 )
 
 // eventSubmission is a pending event plus enough context to review it.
+// It states the suggester's answer to whether the event is a paid one, so a queue
+// never reports "unsaid" for a submission that said.
 type eventSubmission struct {
 	model.Event
 	NodeName          string `json:"node_name"`
@@ -59,7 +61,7 @@ func submitterStanding(db *database.DB, nodeID, userID string) string {
 
 var eventSubmissionSelect = `SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location,
 	e.latitude, e.longitude, e.starts_at, e.ends_at, e.recurrence, e.visibility, e.status,
-	e.created_at, e.updated_at, n.name, n.slug, n.status,
+	e.admission, e.created_at, e.updated_at, n.name, n.slug, n.status,
 	` + usernameExpr("u") + `, ` + displayNameExpr("u") + `
 	FROM events e
 	JOIN nodes n ON n.id = e.node_id
@@ -78,7 +80,7 @@ func scanEventSubmissions(db *database.DB, query string, args ...interface{}) ([
 		var s eventSubmission
 		if err := rows.Scan(&s.ID, &s.NodeID, &s.CreatedBy, &s.Title, &s.Description, &s.Location,
 			&s.Latitude, &s.Longitude, &s.StartsAt, &s.EndsAt, &s.Recurrence, &s.Visibility, &s.Status,
-			&s.CreatedAt, &s.UpdatedAt, &s.NodeName, &s.NodeSlug, &s.NodeStatus,
+			&s.Admission, &s.CreatedAt, &s.UpdatedAt, &s.NodeName, &s.NodeSlug, &s.NodeStatus,
 			&s.SubmitterUsername, &s.SubmitterDisplay); err != nil {
 			continue
 		}

@@ -30,13 +30,16 @@
    * own link one item over.
    */
   import { navigate, getPath } from '../stores/router.svelte.js';
-  import { getInstanceName } from '../stores/quilt.svelte.js';
+  import { getInstanceName, getWhatsNew } from '../stores/quilt.svelte.js';
   import { getLabel, loadLabel } from '../stores/label.svelte.js';
 
   let { variant = 'page' } = $props();
 
   let instanceName = $derived(getInstanceName());
   let label = $derived(getLabel());
+  // Linked only when the stewards have written the page; with nothing
+  // written it is a 404 and the footer says nothing about it.
+  let whatsNew = $derived(getWhatsNew());
 
   $effect(() => { loadLabel(); });
 
@@ -77,6 +80,10 @@
     <span class="strip-sep">&middot;</span>
     <a href="/about" onclick={(e) => goTo(e, '/about')}>About Patchwork</a>
     <span class="strip-sep">&middot;</span>
+    {#if whatsNew}
+      <a href="/whats-new" onclick={(e) => goTo(e, '/whats-new')}>What's new</a>
+      <span class="strip-sep">&middot;</span>
+    {/if}
     <a href="/ai" onclick={(e) => goTo(e, '/ai')}>AI</a>
     <span class="strip-sep">&middot;</span>
     <a href="/privacy" onclick={(e) => goTo(e, '/privacy')}>Privacy</a>
@@ -99,6 +106,10 @@
       {/if}
       <a href="/about" onclick={(e) => goTo(e, '/about')}>About Patchwork</a>
       <span class="strip-sep">&middot;</span>
+      {#if whatsNew}
+        <a href="/whats-new" onclick={(e) => goTo(e, '/whats-new')}>What's new</a>
+        <span class="strip-sep">&middot;</span>
+      {/if}
       <a href="/ai" onclick={(e) => goTo(e, '/ai')}>AI</a>
       <span class="strip-sep">&middot;</span>
       <a href="/privacy" onclick={(e) => goTo(e, '/privacy')}>Privacy</a>

@@ -97,13 +97,57 @@ describe("two heights on a phone, none in the pane's slot", () => {
     expect(glimpses).toMatch(/\{:else if loaded\}\s*<p class="glimpse-empty/);
   });
 
-  it('rests at the head plus a peek of what follows', () => {
+  it('rests at one height on every patch, whatever it wrote about itself', () => {
+    // The height used to be measured from the head, and the head holds the
+    // description: a long one asked for a resting height taller than the
+    // screen, the sheet was translated past the top, and the reader met
+    // the tail of the text with Follow out of reach (issue #572). A CSS
+    // constant cannot do that, and nothing measures the content any more.
     const src = dock();
-    expect(src).toMatch(/const PEEK = 96;/);
-    expect(src).toMatch(/sheet\.getBoundingClientRect\(\)\.top\) \+ PEEK;/);
-    // A tap on the cut-off content pulls the sheet up; a link in it is
-    // still a link.
+    expect(src).toMatch(/--dock-rest: calc\(min\(300px, 60%\) \+ env\(safe-area-inset-bottom, 0px\)\);/);
+    expect(src).toMatch(/restOffset = \$derived\(arrived \? 'calc\(100% - var\(--dock-rest\)\)' : '100%'\)/);
+    expect(src).not.toMatch(/PEEK/);
+    expect(src).not.toMatch(/ResizeObserver/);
+    expect(src).not.toMatch(/bind:this=\{headEl\}/);
+    // A tap on the sheet at rest pulls it up; a link or a button on it is
+    // still itself.
     expect(src).toMatch(/if \(isSheet && !expanded && !e\.target\.closest\('a, button'\)\) expanded = true;/);
+    expect(src).toMatch(/onclick=\{restTap\}/);
+  });
+
+  it('keeps the name and the relationship row inside the resting height', () => {
+    // What makes a constant safe: on a sheet the row is laid directly under
+    // the cover, ahead of the description, in paint order only. The panel
+    // and the page keep the order they had.
+    expect(dock()).toMatch(/layout=\{isSheet \? 'sheet' : 'docked'\}/);
+    const headSrc = head();
+    expect(headSrc).toMatch(/class:sheet=\{layout === 'sheet'\}/);
+    expect(headSrc).toMatch(/\.profile-head\.sheet \.profile-header \{\s*display: contents;/);
+    expect(headSrc).toMatch(/\.profile-head\.sheet \.profile-actions \{\s*order: -1;/);
+    expect(headSrc).toMatch(/\.profile-head\.sheet \.profile-cover,\s*\.profile-head\.sheet :global\(\.moved-notice\) \{\s*order: -2;/);
+  });
+
+  it('opens at the top of its content and comes back to it', () => {
+    const src = dock();
+    // Back at rest nothing scrolls, so an offset left behind would be a
+    // position the reader could not leave.
+    expect(src).toMatch(/if \(!expanded && scrollEl\) scrollEl\.scrollTop = 0;/);
+    // And keyboard focus below the fold raises the sheet rather than
+    // letting the browser scroll a clipped box to it.
+    expect(src).toMatch(/onfocusin=\{restFocus\}/);
+    expect(src).toMatch(/if \(e\.target\.getBoundingClientRect\(\)\.bottom > window\.innerHeight\) expanded = true;/);
+    // Content scrolls only once the sheet is up.
+    expect(src).toMatch(/class:scrollable=\{glimpsesActive\}/);
+    expect(src).toMatch(/\.dock-scroll \{[^}]*overflow: hidden;/);
+  });
+
+  it('stops short of the top of the screen when pulled up', () => {
+    // The strip left above is where the scrim shows and a tap comes back
+    // down, and it keeps the cover's buttons out from under a notch.
+    const src = dock();
+    expect(src).toMatch(/--dock-top: max\(44px, calc\(env\(safe-area-inset-top, 0px\) \+ 12px\)\);/);
+    expect(src).toMatch(/height: calc\(100dvh - var\(--dock-top\)\);/);
+    expect(src).not.toMatch(/\.dock\.sheet\.expanded \{\s*border-radius: 0;/);
   });
 
   it('lets the surface pick the form, since it measures the room', () => {
@@ -139,12 +183,9 @@ describe("two heights on a phone, none in the pane's slot", () => {
     expect(app()).toMatch(/<SocialShell\s+routeName=\{docked \? docked\.routeName : routeName\}\s+quiltScope=\{docked \? docked\.quiltScope : quiltScope\}/);
   });
 
-  it("measures the rest height to the head's foot, not the head's height", () => {
-    // The head's height alone left the 26px handle above it unaccounted
-    // for, which put the relationship row below the fold.
-    expect(dock()).toMatch(/head\.getBoundingClientRect\(\)\.bottom - sheet\.getBoundingClientRect\(\)\.top/);
-    // The handle lies over the cover, out of the flow, so it cannot
-    // reintroduce the 26px the measurement above was written to catch.
+  it('keeps the handle out of the flow', () => {
+    // The handle lies over the cover, so nothing under it moves and the
+    // row's place inside the resting height does not depend on it.
     expect(dock()).toMatch(/\.dock-handle \{\s*position: absolute;/);
   });
 
@@ -152,10 +193,10 @@ describe("two heights on a phone, none in the pane's slot", () => {
     // The head is the same rendering in every container; the sheet is a
     // layout the container asks for — cover to the sheet's edges, text left,
     // the relationship row's controls filling the width for a thumb.
-    expect(dock()).toMatch(/layout="docked"/);
+    expect(dock()).toMatch(/layout=\{isSheet \? 'sheet' : 'docked'\}/);
     const headSrc = head();
     expect(headSrc).toMatch(/layout = 'page'/);
-    expect(headSrc).toMatch(/class="profile-head" class:docked=\{layout === 'docked'\}/);
+    expect(headSrc).toMatch(/class="profile-head" class:docked=\{layout !== 'page'\}/);
     expect(headSrc).toMatch(/\.profile-head\.docked \.profile-cover \{\s*margin: 0 calc\(-1 \* var\(--pw-gutter\)\)/);
     // At rest the sheet ends at the row, so its standing menu opens upward
     // — the sheet's rule, since the panel has room below.
@@ -170,11 +211,27 @@ describe("two heights on a phone, none in the pane's slot", () => {
     expect(source('pages/PatchProfile.svelte')).toMatch(/\.profile-glimpses \{\s*margin-top: 1\.5rem;/);
   });
 
-  it('is never modal — no scrim over a live canvas', () => {
+  it('is never modal, and a scrim never takes a touch from a live canvas', () => {
     const src = dock();
     expect(src).not.toContain('sidepanel-backdrop');
-    expect(src).not.toMatch(/--color-scrim/);
     expect(src).toMatch(/e\.key !== 'Escape'/);
+    // The sheet has a scrim, because a patch's cover laid straight on the
+    // quilt argued with it. The panel has none: its canvas is in use.
+    expect(src).toMatch(/\{#if isSheet\}\s*<!--[\s\S]*?-->\s*<!--[^>]*-->\s*<div\s+class="dock-scrim"/);
+    expect(src).toMatch(/background: var\(--color-fabric-scrim\);/);
+    // At rest it is light and every touch goes through it: the quilt still
+    // pans, another patch can still be tapped, bare canvas still dismisses.
+    expect(src).toMatch(/--dock-scrim-rest: 0\.4;/);
+    expect(src).toMatch(/\.dock-scrim \{[^}]*pointer-events: none;/);
+    // Pulled up it is full and takes them: a tap on the strip above the
+    // sheet brings the sheet back down.
+    expect(src).toMatch(/\.dock-scrim\.active \{\s*pointer-events: auto;/);
+    expect(src).toMatch(/class:active=\{expanded\}/);
+    expect(src).toMatch(/onclick=\{\(\) => \{ expanded = false; \}\}/);
+    // It is decoration: no words, nothing for a screen reader to meet.
+    expect(src).toMatch(/aria-hidden="true"/);
+    // And it holds still for a reader who asked for less motion.
+    expect(src).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.dock-scrim \{ transition: none; \}/);
   });
 });
 

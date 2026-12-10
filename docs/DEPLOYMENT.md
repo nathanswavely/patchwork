@@ -37,6 +37,7 @@ Edit `patchwork.yaml`. The fields that matter most:
 | `instance.name` | Your community's name. Required. |
 | `instance.domain` | Your public domain, e.g. `quilt.example.org`. Required for federation, and used in magic-link URLs and ActivityPub IDs. |
 | `instance.short_domain` | Optional. A second, shorter domain for links to patches. See [A short domain for links](#a-short-domain-for-links). |
+| `instance.release_source` | Optional. Where update checks look for `release.json`. Unset means this project's releases. See [Hearing about a new release](#hearing-about-a-new-release). |
 | `instance.description` | Shown on the instance endpoint and in discovery. |
 | `geographic` | Map center (lat/lng) and radius in km. |
 | `modules` | Toggle map, governance, ledger. |
@@ -950,6 +951,34 @@ record and redirect stay in place.
 
 The redirect is temporary (302) on purpose, so a browser never pins an old
 destination.
+
+## Hearing about a new release
+
+Patchwork does not look for updates unless you ask it to. On the admin
+panel's Overview, under Version, turn on "Check for a newer release once a
+day". The server then fetches one file a day, the `release.json` attached to
+the latest release, and Overview says when a newer version exists: its
+summary, whether its migrations can be undone, whether it is marked
+breaking, and a link to the notes. Instance admins also get one in-app
+notification per release. It is not emailed unless an admin turns that on in
+their own notification settings.
+
+The request is a plain GET with a fixed user agent. It carries no domain,
+version or identifier, and the project keeps no list of who asked. The AI
+page lists it with the server's other outbound connections.
+
+It never updates anything. Updating is the section below, done by you.
+
+A fork that cuts its own releases names them, so its admins hear about
+those and not this project's:
+
+```yaml
+instance:
+  release_source: "https://github.com/your-org/your-fork/releases/latest/download/release.json"
+```
+
+Any http(s) address that answers with a `release.json` works. Overview links
+to the release notes only when the source is a GitHub repository's releases.
 
 ## Updating
 

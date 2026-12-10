@@ -44,11 +44,59 @@ describe('The sidebar exposes "What is Patchwork?" to anonymous visitors', () =>
   const shell = source('components/SocialShell.svelte');
   const bar = source('components/GlobalBar.svelte');
 
-  it('links to /about from the sidebar rail, not the bar', () => {
+  it('links to /about from the sidebar rail', () => {
     expect(shell).toContain('href="/about"');
     expect(shell).toContain('What is Patchwork?');
-    // The bar carries no /about link anymore (a comment may still name it).
-    expect(bar).not.toContain('href="/about"');
+  });
+
+  // This used to require the bar to carry no /about link at all. That rule
+  // was about the anonymous bar, which has no room (docs/adr/040), and it
+  // still holds there. Signed in is different: a newcomer looked in the user
+  // menu for "what is this", and "The Label" did not read as the answer
+  // (GitHub issue 576), so About is a row of that menu, above the Label.
+  it('keeps the anonymous bar free of /about and puts About in the user menu, above the Label', () => {
+    const anonymous = bar.indexOf('<!-- Anonymous: auth entries only');
+    expect(anonymous).toBeGreaterThan(-1);
+    const signedOut = bar.slice(anonymous);
+    expect(signedOut).toContain('class="bar-display-btn"');
+    expect(signedOut).not.toContain('href="/about"');
+
+    const menu = bar.slice(bar.indexOf('class="lt-popover user-dropdown"'), anonymous);
+    const about = menu.indexOf('href="/about"');
+    const label = menu.indexOf('href="/label"');
+    expect(about).toBeGreaterThan(-1);
+    expect(label).toBeGreaterThan(about);
+    expect(menu).toMatch(/href="\/about".*>About<\/a>/);
+  });
+});
+
+// The mobile quilt's info button opens the Label's summary sheet. It ends
+// with two links, About first and then the Label, and the About link uses
+// the user menu's word so the two agree. The sentence that used to sit
+// above the single link ("Run by real people and open source...") is gone.
+describe('The Label sheet on the mobile quilt links to /about before the Label', () => {
+  const shell = source('components/SocialShell.svelte');
+  const sheet = shell.slice(shell.indexOf('<div class="label-sheet">'), shell.indexOf('<!-- Main content area -->'));
+
+  it('ends with About, then Read the Label, each closing the sheet', () => {
+    const about = sheet.indexOf('href="/about"');
+    const label = sheet.indexOf('href="/label"');
+    expect(about).toBeGreaterThan(-1);
+    expect(label).toBeGreaterThan(about);
+    expect(sheet).toMatch(/labelSheetOpen = false; navigate\('\/about'\)[\s\S]*?>\s*About\s*<\/a>/);
+    expect(sheet).toMatch(/labelSheetOpen = false; navigate\('\/label'\)[\s\S]*?>\s*Read the Label &rarr;\s*<\/a>/);
+  });
+
+  it('keeps the name, the stewards and the cost, and drops the old closing sentence', () => {
+    expect(sheet).toContain('<strong>{getInstanceName()}</strong>');
+    expect(sheet).toContain('Stewarded by');
+    expect(sheet).toContain('/month to keep running');
+    expect(shell).not.toContain('Run by real people and open source');
+  });
+
+  it('still renders only for a published Label, and gives each link a thumb’s height', () => {
+    expect(shell).toContain('{#if labelSheetOpen && label?.published && !dockOpen}');
+    expect(shell).toMatch(/\.label-sheet-link \{[^}]*min-height: var\(--lt-target\);/);
   });
 });
 

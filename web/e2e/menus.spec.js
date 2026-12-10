@@ -36,20 +36,24 @@ test.describe('Menus on menu()', () => {
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('the New menu closes on a click elsewhere, and an item navigates', async ({ page }) => {
+  // The bar's "+" menu is gone (GitHub issue 582); adding is two rows of
+  // the user menu, which is not a menu() list (it also holds the Display
+  // choices), so this checks the same two behaviours on it.
+  test('the user menu closes on a click elsewhere, and Add an event navigates', async ({ page }) => {
     await goto(page, '/');
-    const trigger = page.getByRole('button', { name: 'Create new' });
+    await expect(page.getByRole('button', { name: 'Create new' })).toHaveCount(0);
+    const trigger = page.locator('.bar-avatar-btn');
     await trigger.click();
-    const menu = page.getByRole('menu');
+    const menu = page.locator('.user-dropdown');
     await expect(menu).toBeVisible();
 
     await page.mouse.click(5, 400);
     await expect(menu).toBeHidden();
 
     await trigger.click();
-    await page.getByRole('menuitem', { name: 'New event' }).click();
+    await menu.getByText('Add an event', { exact: true }).click();
     await page.waitForURL(/\/events\/new/);
-    await expect(page.getByRole('menu')).toBeHidden();
+    await expect(menu).toBeHidden();
   });
 
   test('the scope menu marks the current scope', async ({ page }) => {
