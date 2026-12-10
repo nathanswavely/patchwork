@@ -6521,7 +6521,7 @@
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 334,
+          "line": 341,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -12920,14 +12920,14 @@
       "occurrences": [
         {
           "file": "internal/handler/event_series.go",
-          "line": 297,
+          "line": 304,
           "kind": "go-error-body",
           "raw": "repeating event not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 304,
+          "line": 311,
           "kind": "go-error-body",
           "raw": "repeating event not found",
           "quote": null
@@ -12945,28 +12945,28 @@
       "occurrences": [
         {
           "file": "internal/handler/event_series.go",
-          "line": 483,
+          "line": 490,
           "kind": "go-error-body",
           "raw": "failed to update repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 500,
+          "line": 507,
           "kind": "go-error-body",
           "raw": "failed to update repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 511,
+          "line": 518,
           "kind": "go-error-body",
           "raw": "failed to update repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 534,
+          "line": 541,
           "kind": "go-error-body",
           "raw": "failed to update repeating event",
           "quote": null
@@ -12984,35 +12984,35 @@
       "occurrences": [
         {
           "file": "internal/handler/event_series.go",
-          "line": 619,
+          "line": 626,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 627,
+          "line": 634,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 637,
+          "line": 644,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 643,
+          "line": 650,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 662,
+          "line": 669,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
