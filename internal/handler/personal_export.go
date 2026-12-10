@@ -11,6 +11,7 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/config"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
+	"github.com/patchwork-toolkit/patchwork/internal/model"
 	"github.com/patchwork-toolkit/patchwork/internal/settings"
 )
 
@@ -44,9 +45,10 @@ import (
 // reviewer, and the reported material certainly is not theirs to carry.
 // Reports the person FILED are here — those they wrote.
 //
-// There is no RSVP table in this schema. Attendance is not recorded by
-// Patchwork; `events.event_url` points out at whatever form the organizer
-// uses (docs/adr/079), so there is nothing here to export.
+// Attendance is not recorded by Patchwork and there is still no RSVP
+// (docs/adr/093). The person's own marks that they are going are theirs and
+// are here as `events_going`
+// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
 //
 // ActivityPub plumbing (`ap_followers`, `ap_following`, `ap_outbox_queue`)
 // keys on actor URLs rather than user ids and holds delivery state rather
@@ -80,7 +82,7 @@ func personalExportSections() []personalExportSection {
 			// have already read on the patch page. Blank on every other row.
 			Key: "memberships", Args: 1,
 			Query: `SELECT m.id, m.node_id, n.slug AS node_slug, n.name AS node_name,
-				m.role, m.status, m.visible, m.share_contact, m.join_message, m.joined_at, m.requested_at, m.invited_at,
+				m.role, m.status, m.visible, m.share_contact, m.patch_name, m.title_label AS title, m.declines_title, m.join_message, m.joined_at, m.requested_at, m.invited_at,
 				m.invited_by, CASE WHEN m.invited_by IS NULL THEN NULL ELSE ` + displayNameExpr("iu") + ` END AS invited_by_name
 				FROM memberships m JOIN nodes n ON n.id = m.node_id
 				LEFT JOIN users iu ON iu.id = m.invited_by
@@ -108,7 +110,7 @@ func personalExportSections() []personalExportSection {
 		},
 		{
 			Key: "seats_held", Args: 1,
-			Query: `SELECT s.id, s.node_id, n.slug AS node_slug, s.term_ends_at, s.created_at
+			Query: `SELECT s.id, s.node_id, n.slug AS node_slug, s.title_label AS title, s.term_ends_at, s.created_at
 				FROM seats s JOIN nodes n ON n.id = s.node_id
 				WHERE s.holder_id = ? ORDER BY s.created_at`,
 		},
@@ -173,7 +175,7 @@ func personalExportSections() []personalExportSection {
 			// the query never leaves author_id.
 			Key: "notices", Args: 1,
 			Query: `SELECT nt.id, nt.node_id, n.slug AS node_slug, nt.title, nt.body,
-				nt.image_url, nt.image_alt, nt.replies_open, nt.members_told, nt.ai_use,
+				nt.image_url, nt.image_alt, nt.replies_open, nt.members_told, nt.ai_use, nt.pinned_at,
 				nt.created_at, nt.updated_at
 				FROM notices nt JOIN nodes n ON n.id = nt.node_id
 				WHERE nt.author_id = ? ORDER BY nt.created_at`,
@@ -184,6 +186,16 @@ func personalExportSections() []personalExportSection {
 				FROM notice_replies WHERE author_id = ? ORDER BY created_at`,
 		},
 		{
+			Key: "notice_reactions", Args: 1,
+			Query: `SELECT id, notice_id, emoji, created_at
+				FROM notice_reactions WHERE user_id = ? ORDER BY created_at`,
+		},
+		{
+			Key: "notice_reply_reactions", Args: 1,
+			Query: `SELECT id, reply_id, emoji, created_at
+				FROM notice_reply_reactions WHERE user_id = ? ORDER BY created_at`,
+		},
+		{
 			// Events they put up. Imported rows carry their source ids so
 			// the person can tell what they typed from what a feed filled in
 			// under their name (docs/adr/031).
@@ -191,7 +203,7 @@ func personalExportSections() []personalExportSection {
 			Query: `SELECT e.id, e.node_id, n.slug AS node_slug, e.title, e.description,
 				e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, e.timezone,
 				e.recurrence, e.visibility, e.status, e.event_url, e.image_url, e.image_alt,
-				e.ai_use, e.image_ai, e.source_id, e.source_uid, e.created_at, e.updated_at
+				e.ai_use, e.image_ai, e.admission, e.source_id, e.source_uid, e.created_at, e.updated_at
 				FROM events e JOIN nodes n ON n.id = e.node_id
 				WHERE e.created_by = ? ORDER BY e.starts_at`,
 		},
@@ -201,7 +213,7 @@ func personalExportSections() []personalExportSection {
 			Key: "event_series_created", Args: 1,
 			Query: `SELECT s.id, s.node_id, n.slug AS node_slug, s.rule, s.starts_at,
 				s.duration_seconds, s.timezone, s.title, s.description, s.location,
-				s.visibility, s.event_url, s.image_url, s.image_alt, s.ai_use, s.image_ai,
+				s.visibility, s.event_url, s.image_url, s.image_alt, s.ai_use, s.image_ai, s.admission,
 				s.created_at, s.updated_at
 				FROM event_series s JOIN nodes n ON n.id = s.node_id
 				WHERE s.created_by = ? ORDER BY s.created_at`,
@@ -292,6 +304,15 @@ func personalExportSections() []personalExportSection {
 				ORDER BY notification_type, channel`,
 		},
 		{
+			// The patches they have quieted, and how far (issue #557). Every
+			// row, including one for a patch they have since left: the
+			// setting is theirs whether or not there is anything to hear.
+			Key: "patch_notification_levels", Args: 1,
+			Query: `SELECT l.node_id, n.slug AS node_slug, n.name AS node_name, l.level, l.created_at, l.updated_at
+				FROM patch_notification_levels l JOIN nodes n ON n.id = l.node_id
+				WHERE l.user_id = ? ORDER BY n.name, l.node_id`,
+		},
+		{
 			// In-app notifications they received. ADR 002 leaves these behind
 			// on a seamrip because a fork rebuilds them from what travels;
 			// here there is nothing to rebuild them from, and they are the
@@ -313,6 +334,32 @@ func personalExportSections() []personalExportSection {
 			Key: "remote_follows", Args: 1,
 			Query: `SELECT id, quilt_url, node_ap_id, node_slug, node_name, created_at
 				FROM remote_follows WHERE user_id = ? ORDER BY quilt_url, created_at`,
+		},
+		{
+			// The events they said they are going to. Every mark is theirs,
+			// so every row is here; the title and time travel only while
+			// they can still read the event. That is the whole of what
+			// GetEvent asks, not the tier alone: published, on a patch that
+			// is neither archived nor removed, and visible to them. An
+			// export must not carry a title every read endpoint now 404s.
+			Key: "events_going", Args: 2,
+			Query: `SELECT g.event_id, g.created_at, r.title, r.starts_at
+				FROM event_going g LEFT JOIN (
+					SELECT e.id, e.title, e.starts_at FROM events e
+					JOIN nodes n ON n.id = e.node_id
+					WHERE e.removed_at IS NULL AND e.status = 'active'
+					  AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL
+					  AND ` + exportEventReadable() + `) r ON r.id = g.event_id
+				WHERE g.user_id = ? ORDER BY g.created_at, g.event_id`,
+		},
+		{
+			// Where they were mentioned, and when
+			// (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).
+			// The place, never the text: the sentence is its author's.
+			Key: "mentions_of_you", Args: 1,
+			Query: `SELECT CASE WHEN notice_id IS NOT NULL THEN 'notice' WHEN reply_id IS NOT NULL THEN 'reply' ELSE 'comment' END AS kind,
+					COALESCE(notice_id, reply_id, comment_id) AS post_id, created_at
+				FROM mentions WHERE user_id = ? ORDER BY created_at, id`,
 		},
 		{
 			// The people they have blocked, and when
@@ -543,4 +590,11 @@ func exportFilenameSafe(username string) string {
 		return "export"
 	}
 	return safe
+}
+
+// exportEventReadable is eventVisibleSQL for the export's own sections,
+// where every placeholder binds the caller's id: the fragment carries one.
+func exportEventReadable() string {
+	cond, _ := eventVisibleSQL("e", &model.User{})
+	return cond
 }

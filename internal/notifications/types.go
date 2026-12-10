@@ -170,6 +170,12 @@ const (
 	// Separate from MembershipBanned so the title never tells somebody they
 	// were removed when every door is in fact closed to them, or the reverse.
 	MembershipRemoved NotificationType = "membership.removed"
+	// MembershipNameReset reaches a member whose per-patch name an admin
+	// cleared (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+	MembershipNameReset NotificationType = "membership.name_reset"
+	// MembershipTitleSet reaches a member a patch admin gave a title to
+	// (GitHub issue 551). A title is a label and grants nothing.
+	MembershipTitleSet NotificationType = "membership.title_set"
 	// MembershipInvited reaches the one person an admin invited by username
 	// (docs/adr/098). Consent stays with them: the row is 'invited' until
 	// they accept or decline, and this is how they learn there is anything
@@ -292,6 +298,14 @@ const (
 	AdminReport          NotificationType = "admin.report"
 	AdminReportEscalated NotificationType = "admin.report_escalated"
 
+	// A mention (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).
+	// Two types because a type has one category and a mention belongs to the
+	// surface it was written on: a patch that switched its noticeboard
+	// category off sends no mentions from its noticeboard. Each reaches the
+	// one person named, once per post.
+	NoticeMention   NotificationType = "notice.mention"
+	ProposalMention NotificationType = "proposal.mention"
+
 	// Someone wrote to the people who run the quilt, through the Label's form
 	// (docs/adr/2026-12-02-the-label-takes-a-message.md). Rings the instance
 	// admins, and never carries the text, the sender or the address.
@@ -301,6 +315,13 @@ const (
 	// when they marked it handled (docs/adr/2026-12-08-a-message-gets-one-answer.md).
 	// One answer, never a thread: the sender writes again to say more.
 	LabelReply NotificationType = "label.reply"
+
+	// A newer release exists
+	// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+	// Rings the instance admins once per release, and only on a quilt whose
+	// admins turned update checks on. Normal priority for every release,
+	// breaking included, so it is never emailed by default.
+	AdminUpdateAvailable NotificationType = "admin.update_available"
 )
 
 // Priority determines default channel behavior.
@@ -383,6 +404,8 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	MembershipRoleChanged:  {CategoryMembership, "Your role was changed", AudienceSpecificUser, PriorityHigh},
 	MembershipBanned:       {CategoryMembership, "You were banned", AudienceSpecificUser, PriorityHigh},
 	MembershipRemoved:      {CategoryMembership, "You were removed", AudienceSpecificUser, PriorityHigh},
+	MembershipNameReset:    {CategoryMembership, "Your name in a patch was reset", AudienceSpecificUser, PriorityNormal},
+	MembershipTitleSet:     {CategoryMembership, "You were given a title", AudienceSpecificUser, PriorityNormal},
 	MembershipReinstated:   {CategoryMembership, "You have been reinstated", AudienceSpecificUser, PriorityHigh},
 	MembershipInvited:      {CategoryMembership, "You're invited to join a patch", AudienceSpecificUser, PriorityHigh},
 	MembershipInterimOffer: {CategoryMembership, "You're asked to step in as an interim admin", AudienceSpecificUser, PriorityHigh},
@@ -411,6 +434,11 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	NoticeReply:    {CategoryNoticeboard, "Reply on a notice you're in", AudienceNoticeParticipants, PriorityNormal},
 	NoticeReported: {CategoryNoticeboard, "A notice or reply was reported", AudienceAdminsOnly, PriorityHigh},
 
+	// Normal, for the reason the two above are: whether a mention reaches a
+	// mailbox is the recipient's to choose, not the author's.
+	NoticeMention:   {CategoryNoticeboard, "Someone mentioned you in a notice or a reply", AudienceSpecificUser, PriorityNormal},
+	ProposalMention: {CategoryProposals, "Someone mentioned you under a proposal", AudienceSpecificUser, PriorityNormal},
+
 	// Proposals, not Noticeboard: the comment lives under a proposal, and the
 	// room's admins answer it as the people who run that patch's deliberation.
 	CommentReported: {CategoryProposals, "A comment under a proposal was reported", AudienceAdminsOnly, PriorityHigh},
@@ -418,6 +446,7 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	AdminReport:          {CategoryAdmin, "Something was reported", AudienceSiteAdmins, PriorityHigh},
 	AdminReportEscalated: {CategoryAdmin, "A reported comment has waited a day", AudienceSiteAdmins, PriorityHigh},
 	AdminLabelMessage:    {CategoryAdmin, "Someone wrote to the people who run this quilt", AudienceSiteAdmins, PriorityHigh},
+	AdminUpdateAvailable: {CategoryAdmin, "A newer version of Patchwork is available", AudienceSiteAdmins, PriorityNormal},
 	// High so it can reach a mailbox, like an approval: it answers something
 	// the person did, and a reply left in a bell nobody opens is the silence
 	// it exists to end.
@@ -521,12 +550,12 @@ func TypesForCategory(cat Category) []NotificationType {
 	// Maintain a stable order by iterating a known list.
 	allTypes := []NotificationType{
 		ProposalNew, ProposalVoting, ProposalOpenToYou, ProposalVoteReceived, ProposalApproved,
-		ProposalRejected, ProposalApplied, ProposalComment, ProposalTurnout, ProposalDeadline,
+		ProposalRejected, ProposalApplied, ProposalComment, ProposalMention, ProposalTurnout, ProposalDeadline,
 		GovernanceDocUpdated, GovernanceRulesChanged, GovernanceRulesChangedMidVote, LiningUpdated,
 		GovernanceFollowerChartersClosed,
 		GovernanceInactivityWarning, GovernanceSeatUnavailable, GovernanceCouncilEmpty,
 		MembershipJoined, MembershipRequest, MembershipApproved, MembershipRoleChanged, MembershipBanned, MembershipReinstated,
-		MembershipRemoved, MembershipInvited, MembershipInterimOffer,
+		MembershipRemoved, MembershipNameReset, MembershipTitleSet, MembershipInvited, MembershipInterimOffer,
 		EventSuggested, EventSubmissionApproved, EventSubmissionRejected,
 		SubmissionApproved, SubmissionRejected, SubmissionClaimed,
 		EventLinkRequested, EventLinkConfirmed, ProgramOffer,
@@ -536,8 +565,9 @@ func TypesForCategory(cat Category) []NotificationType {
 		GovernanceSuccessionNeeded,
 		ClaimApproved, ClaimSetupExpiring,
 		QuiltBulletin,
-		NoticePosted, NoticeReply, NoticeReported,
+		NoticePosted, NoticeReply, NoticeMention, NoticeReported,
 		CommentReported, AdminReport, AdminReportEscalated, AdminLabelMessage, LabelReply,
+		AdminUpdateAvailable,
 	}
 	for _, t := range allTypes {
 		if TypeRegistry[t].Category == cat {

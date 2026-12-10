@@ -95,7 +95,7 @@ type invitedPerson struct {
 func invitedPeople(db *database.DB, nodeID string) []invitedPerson {
 	rows, err := db.Query(`SELECT m.id, m.user_id, `+usernameExpr("u")+`, `+displayNameExpr("u")+`,
 			COALESCE(u.avatar_url, ''), COALESCE(m.invited_at, m.joined_at), m.status = 'active',
-			COALESCE(m.invited_by, ''), `+usernameExpr("iu")+`, `+displayNameExpr("iu")+`
+			COALESCE(m.invited_by, ''), `+usernameExpr("iu")+`, `+patchNameExpr("iu", "m.node_id")+`
 		FROM memberships m JOIN users u ON u.id = m.user_id LEFT JOIN users iu ON iu.id = m.invited_by
 		WHERE m.node_id = ? AND `+openInvitation("m")+`
 		ORDER BY COALESCE(m.invited_at, m.joined_at) ASC, m.id ASC`, nodeID)
@@ -243,7 +243,7 @@ func InviteMember(db *database.DB) http.HandlerFunc {
 			ActorID:  user.ID,
 			TargetID: targetID,
 			Title:    "You're invited to join " + nodeName,
-			Body:     personName(user) + " invited you.",
+			Body:     personNameIn(db, user, nodeID) + " invited you.",
 			Link:     weblink.Patch(nodeSlug),
 		})
 
@@ -412,7 +412,7 @@ func ListMyInvitations(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
 		rows, err := db.Query(`SELECT m.id, m.node_id, n.slug, n.name, COALESCE(m.invited_at, m.joined_at), m.status = 'active',
-				COALESCE(m.invited_by, ''), `+usernameExpr("iu")+`, `+displayNameExpr("iu")+`
+				COALESCE(m.invited_by, ''), `+usernameExpr("iu")+`, `+patchNameExpr("iu", "m.node_id")+`
 			FROM memberships m JOIN nodes n ON n.id = m.node_id LEFT JOIN users iu ON iu.id = m.invited_by
 			WHERE m.user_id = ? AND `+openInvitation("m")+`
 			  AND n.status = 'active' AND n.removed_at IS NULL

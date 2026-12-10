@@ -37,6 +37,7 @@
   import PatchMembers from './pages/PatchMembers.svelte';
   import PatchEvents from './pages/PatchEvents.svelte';
   import PatchNoticeboard from './pages/PatchNoticeboard.svelte';
+  import PatchModerationLog from './pages/PatchModerationLog.svelte';
   import NoticeDetail from './pages/NoticeDetail.svelte';
   import EventForm from './pages/EventForm.svelte';
   import PatchForm from './pages/PatchForm.svelte';
@@ -85,6 +86,7 @@
   import AdminApps from './pages/AdminApps.svelte';
   import LegalDoc from './pages/LegalDoc.svelte';
   import AiPage from './pages/AiPage.svelte';
+  import WhatsNew from './pages/WhatsNew.svelte';
   import SubmitPatch from './pages/SubmitPatch.svelte';
   import ClaimPatch from './pages/ClaimPatch.svelte';
   import PatchContribute from './pages/PatchContribute.svelte';
@@ -138,6 +140,7 @@
   addRoute('/privacy', 'privacy');
   addRoute('/terms', 'terms');
   addRoute('/ai', 'ai');
+  addRoute('/whats-new', 'whatsNew');
 
   // Patch routes
   addRoute('/patches/new', 'patchNew');
@@ -192,6 +195,7 @@
   addRoute('/patches/:slug/noticeboard/new', 'patchNoticeNew');
   addRoute('/patches/:slug/noticeboard/:id', 'patchNotice');
   addRoute('/patches/:slug/noticeboard', 'patchNoticeboard');
+  addRoute('/patches/:slug/moderation', 'patchModerationLog');
   addRoute('/patches/:slug/settings/info', 'patchSettingsInfo');
   addRoute('/patches/:slug/settings/appearance', 'patchSettingsAppearance');
   addRoute('/patches/:slug/settings/members', 'patchSettingsMembers');
@@ -326,7 +330,7 @@
     'governanceRecord',
     'governanceDocs', 'governanceDocNew', 'governanceDocDetail', 'governanceDocHistory', 'governanceDocPropose', 'governanceRulesPropose', 'governanceRules',
     'patchMembers', 'patchEvents',
-    'patchNoticeboard', 'patchNoticeNew', 'patchNotice',
+    'patchNoticeboard', 'patchNoticeNew', 'patchNotice', 'patchModerationLog',
     'patchSettings', 'patchSettingsInfo', 'patchSettingsAppearance', 'patchSettingsMembers', 'patchSettingsSources', 'patchSettingsNotifications', 'patchSettingsNoticeboard', 'patchSettingsVerification', 'patchSettingsIntro', 'patchSettingsDanger',
   ]);
   let isPatchShellRoute = $derived(patchShellRoutes.has(routeName));
@@ -356,6 +360,8 @@
     // page, and 'patchNotice*' are the room's.
     if (name.startsWith('patchSettings')) return 'settings';
     if (name.startsWith('patchNotice')) return 'noticeboard';
+    // The moderation log is the room's, like the noticeboard it is reached from.
+    if (name === 'patchModerationLog') return 'noticeboard';
     if (name === 'claimPatch') return 'claim';
     // Its own id for the reason the claim has one: an unclaimed patch must
     // render it, and a 'governance' tab is redirected away from one.
@@ -368,7 +374,7 @@
   let authRequired = $derived(
     ['settings', 'settingsNotifications', 'settingsSecurity', 'settingsBlocked', 'settingsPatches', 'notifications', 'activity', 'dashboard', 'submitPatch', 'claimPatch', 'patchSetup', 'patchNew', 'eventNew', 'eventEdit',
      'governanceProposalNew', 'governanceDocNew',
-     'patchNoticeboard', 'patchNoticeNew', 'patchNotice',
+     'patchNoticeboard', 'patchNoticeNew', 'patchNotice', 'patchModerationLog',
      'adminDashboard', 'adminReviewIndex', 'adminReports', 'adminTags', 'adminTagSuggestions', 'adminUsers', 'adminAudit', 'adminSubmissions', 'adminEventSubmissions', 'adminClaims', 'adminSettingsIndex', 'adminArchived', 'adminQuilt', 'adminNeighbors', 'adminAggregators', 'adminOutreach', 'adminUsage', 'adminLabel', 'adminLegal', 'adminAttestation', 'adminApps'].includes(routeName)
   );
 
@@ -704,6 +710,8 @@
           <PatchNoticeboard />
         {:else if routeName === 'patchNotice'}
           <NoticeDetail />
+        {:else if routeName === 'patchModerationLog'}
+          <PatchModerationLog />
         {:else if routeName === 'claimPatch'}
           <ClaimPatch />
         {:else if routeName === 'patchContribute'}
@@ -790,6 +798,10 @@
       <!-- ===== WHERE AI IS (docs/adr/2026-10-20-the-site-says-where-ai-is.md) ===== -->
       {:else if routeName === 'ai'}
         <AiPage />
+
+      <!-- ===== WHAT'S NEW (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md) ===== -->
+      {:else if routeName === 'whatsNew'}
+        <WhatsNew />
 
       <!-- ===== EMAIL-CLAIM CONFIRMATION (docs/adr/030) ===== -->
       {:else if routeName === 'claimVerifyEmail'}

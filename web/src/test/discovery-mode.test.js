@@ -100,7 +100,7 @@ describe('the Welcome split', () => {
 describe('discovery mode', () => {
   it('asks one question before showing an answer', () => {
     const src = source('pages/Discover.svelte');
-    expect(src).toContain('What are you drawn to?');
+    expect(src).toContain('What are you interested in?');
     expect(src).toContain("phase = $state('ask')");
   });
 

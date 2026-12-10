@@ -70,6 +70,8 @@ var openToAnyone = map[string]string{
 // the person acting on their own account, or a rung of the contributor ladder
 // that has to be reachable from outside a patch for the ladder to exist.
 var openToAnySignedInUser = map[string]string{
+	"PUT /api/v1/events/{id}/going":    "your own mark on an event you can read; the handler 404s one you cannot, and nobody is told (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md)",
+	"DELETE /api/v1/events/{id}/going": "taking back your own mark: scoped to the caller's own row, same answer whatever the event (same record)",
 	// The person's own account and its credentials.
 	"PATCH /api/v1/auth/me":                             "editing your own profile",
 	"POST /api/v1/auth/logout":                          "ending your own session",
@@ -263,6 +265,8 @@ var bodyFields = map[string]map[string]any{
 	"POST /api/v1/proposals/{id}/decide":        {"decision": "approve"},
 	"POST /api/v1/aggregator-holds/{id}/decide": {"decision": "same"},
 	"POST /api/v1/comments/{id}/reactions":      {"emoji": "👍"},
+	"POST /api/v1/notices/{id}/reactions":       {"emoji": "👍"},
+	"POST /api/v1/replies/{id}/reactions":       {"emoji": "👍"},
 	"PATCH /api/v1/events/{id}/review":          {"action": "approve"},
 	"POST /api/v1/events/{id}/links":            {"target": "the-selvage"},
 	"PATCH /api/v1/events/{id}/links/{nodeId}":  {"can_edit": true},
@@ -505,6 +509,10 @@ func (f *routeFixture) seed(t *testing.T) {
 	reply := id("replies")
 	f.exec(t, `INSERT INTO notice_replies (id, notice_id, author_id, body) VALUES (?, ?, ?, 'A reply')`,
 		reply, notice, owner)
+	f.exec(t, `INSERT INTO notice_reactions (id, notice_id, user_id, emoji) VALUES (?, ?, ?, '🧵')`,
+		auth.NewUUIDv7(), notice, owner)
+	f.exec(t, `INSERT INTO notice_reply_reactions (id, reply_id, user_id, emoji) VALUES (?, ?, ?, '🧵')`,
+		auth.NewUUIDv7(), reply, owner)
 
 	doc := id("governance")
 	f.exec(t, `INSERT INTO governance_docs (id, node_id, title, body, created_by) VALUES (?, ?, 'Charter', 'Body', ?)`,
