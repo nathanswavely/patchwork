@@ -42,10 +42,12 @@ func claimAudit(t *testing.T, db *database.DB, action, claimID string) (map[stri
 	if err != nil {
 		t.Fatalf("audit query: %v", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	for rows.Next() {
 		var raw, ip string
-		rows.Scan(&raw, &ip)
+		if err := rows.Scan(&raw, &ip); err != nil {
+			t.Fatalf("audit scan: %v", err)
+		}
 		var meta map[string]any
 		if err := json.Unmarshal([]byte(raw), &meta); err != nil {
 			t.Fatalf("%s metadata is not JSON: %q", action, raw)

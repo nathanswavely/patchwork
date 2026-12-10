@@ -286,7 +286,7 @@ func AuditLogActions(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"failed to list audit actions"}`, http.StatusInternalServerError)
 			return
 		}
-		defer rows.Close()
+		defer func() { _ = rows.Close() }()
 		type actionCount struct {
 			Action string `json:"action"`
 			Count  int    `json:"count"`

@@ -4,6 +4,7 @@ package handler_test
 // the address an act came from.
 
 import (
+	"database/sql"
 	"net/http"
 	"os"
 	"testing"
@@ -18,7 +19,7 @@ func TestTheAuditLogRecordsAVoteButNotHowItWent(t *testing.T) {
 	admin, adminToken := createTestUser(t, db, "al1", "member")
 	nodeID := createTestNode(t, db, admin.ID, "AL One", "al-one", "open")
 	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
-	db.Exec(`UPDATE nodes SET governance_config = ? WHERE id = ?`,
+	mustExec(t, db, `UPDATE nodes SET governance_config = ? WHERE id = ?`,
 		`{"decision_method":"majority","quorum_percent":0,"default_vote_duration_hours":72,"min_voting_tenure_days":0}`,
 		nodeID)
 	member, memberToken := createTestUser(t, db, "al1m", "member")
@@ -65,11 +66,16 @@ func TestTheAuditLogDropsAnAddressAfterThirtyDays(t *testing.T) {
 		t.Errorf("pruned %d entries, want 1", n)
 	}
 	got := map[string]string{}
-	rows, _ := db.Query(`SELECT id, ip_address, metadata FROM audit_log WHERE id IN ('old','edge','new')`)
-	defer rows.Close()
+	rows, err := db.Query(`SELECT id, ip_address, metadata FROM audit_log WHERE id IN ('old','edge','new')`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = rows.Close() }()
 	for rows.Next() {
 		var id, ip, meta string
-		rows.Scan(&id, &ip, &meta)
+		if err := rows.Scan(&id, &ip, &meta); err != nil {
+			t.Fatal(err)
+		}
 		got[id] = ip
 		if meta != `{"method":"passkey"}` {
 			t.Errorf("%s lost its metadata: %s", id, meta)
@@ -80,7 +86,7 @@ func TestTheAuditLogDropsAnAddressAfterThirtyDays(t *testing.T) {
 	}
 	// The entry outlives its address.
 	var n int
-	db.QueryRow(`SELECT COUNT(*) FROM audit_log WHERE id = 'old'`).Scan(&n)
+	mustScan(t, db.QueryRow(`SELECT COUNT(*) FROM audit_log WHERE id = 'old'`), &n)
 	if n != 1 {
 		t.Error("pruning removed the entry, not just its address")
 	}
@@ -94,7 +100,7 @@ func TestTheAuditLogDropsAnAddressAfterThirtyDays(t *testing.T) {
 // runs it against entries written the old way.
 func TestTheMigrationForgetsVotesAlreadyLogged(t *testing.T) {
 	db := setupTestDB(t)
-	db.Exec(`INSERT INTO audit_log (id, action, entity_type, entity_id, metadata) VALUES
+	mustExec(t, db, `INSERT INTO audit_log (id, action, entity_type, entity_id, metadata) VALUES
 		('v1', 'proposal.vote', 'proposal', 'p', '{"value":"approve"}'),
 		('o1', 'proposal.create', 'proposal', 'p', '{"title":"kept"}')`)
 	sqlText, err := os.ReadFile("../../migrations/20261210T201523_audit_forgets_vote_values.sql")
@@ -105,9 +111,16 @@ func TestTheMigrationForgetsVotesAlreadyLogged(t *testing.T) {
 		t.Fatal(err)
 	}
 	var vote, other string
-	db.QueryRow(`SELECT metadata FROM audit_log WHERE id = 'v1'`).Scan(&vote)
-	db.QueryRow(`SELECT metadata FROM audit_log WHERE id = 'o1'`).Scan(&other)
+	mustScan(t, db.QueryRow(`SELECT metadata FROM audit_log WHERE id = 'v1'`), &vote)
+	mustScan(t, db.QueryRow(`SELECT metadata FROM audit_log WHERE id = 'o1'`), &other)
 	if vote != "{}" || other != `{"title":"kept"}` {
 		t.Errorf("after migration: vote=%s other=%s", vote, other)
+	}
+}
+
+func mustScan(t *testing.T, row *sql.Row, dest ...any) {
+	t.Helper()
+	if err := row.Scan(dest...); err != nil {
+		t.Fatal(err)
 	}
 }

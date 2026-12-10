@@ -6472,7 +6472,7 @@
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 1384,
+          "line": 1388,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -11310,7 +11310,7 @@
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 1414,
+          "line": 1418,
           "kind": "go-error-body",
           "raw": "claim not found",
           "quote": null
@@ -11349,7 +11349,7 @@
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 1418,
+          "line": 1422,
           "kind": "go-error-body",
           "raw": "not your claim",
           "quote": null
@@ -11576,7 +11576,7 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 1401,
+          "line": 1405,
           "kind": "go-error-body",
           "raw": "unknown governance template",
           "quote": null
@@ -11594,7 +11594,7 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 1431,
+          "line": 1435,
           "kind": "go-error-body",
           "raw": "this claim's setup window has expired. The patch is claimable again",
           "quote": null
@@ -11616,14 +11616,14 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 1440,
+          "line": 1444,
           "kind": "go-error-body",
           "raw": "this patch is no longer unclaimed",
           "quote": null
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 1446,
+          "line": 1450,
           "kind": "go-error-body",
           "raw": "this patch is no longer unclaimed",
           "quote": null
@@ -11641,7 +11641,7 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 1449,
+          "line": 1453,
           "kind": "go-error-body",
           "raw": "failed to complete setup",
           "quote": null

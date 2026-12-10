@@ -1290,8 +1290,12 @@ func approveClaim(db *database.DB, claimID, actorID, remoteAddr string) error {
 	}
 	logClaimAudit(db, facts, actorID, "node.claim_approved", map[string]any{"approval": approval}, remoteAddr)
 	if approval == claimSelfVerified {
+		// A failed read leaves the deadline out of the bell rather than
+		// failing an approval that has already been made.
 		var expiresAt string
-		db.QueryRow("SELECT COALESCE(setup_expires_at,'') FROM claim_requests WHERE id = ?", claimID).Scan(&expiresAt)
+		if err := db.QueryRow("SELECT COALESCE(setup_expires_at,'') FROM claim_requests WHERE id = ?", claimID).Scan(&expiresAt); err != nil {
+			log.Printf("claims: reading setup window of claim %s: %v", claimID, err)
+		}
 		notify(claimVerifiedNotice(facts, expiresAt))
 	}
 	return nil
