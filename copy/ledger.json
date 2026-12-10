@@ -6759,7 +6759,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2056,
+          "line": 2058,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7812,7 +7812,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2104,
+          "line": 2106,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -8416,14 +8416,14 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1979,
+          "line": 1981,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2036,
+          "line": 2038,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -9702,21 +9702,21 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1948,
+          "line": 1950,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2028,
+          "line": 2030,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2153,
+          "line": 2155,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
@@ -15709,19 +15709,19 @@
       ]
     },
     {
-      "id": "1d0586af5dfc",
-      "text": "**Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.",
-      "words": 51,
+      "id": "7252a0dee988",
+      "text": "**Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The IP address is removed from each entry after 30 days. The audit log records that you voted on a proposal, never how. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.",
+      "words": 74,
       "tier": "prose",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "Drafted with AI on the usage-counts branch (2026-09-18); kept as-is, rewrite in copy-review any time.",
+      "note": null,
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
           "line": 48,
           "kind": "go-doc-block",
-          "raw": "**Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.",
+          "raw": "**Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The IP address is removed from each entry after 30 days. The audit log records that you voted on a proposal, never how. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.",
           "quote": null
         }
       ]
@@ -19771,7 +19771,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2183,
+          "line": 2185,
           "kind": "go-error-body",
           "raw": "an election is closed by the electorate, not by an admin (docs/adr/051)",
           "quote": null
@@ -20149,7 +20149,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1953,
+          "line": 1955,
           "kind": "go-error-body",
           "raw": "can only withdraw open proposals",
           "quote": null
@@ -20167,7 +20167,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1971,
+          "line": 1973,
           "kind": "go-error-body",
           "raw": "an election cannot be withdrawn: the calendar opens it and the electorate closes it (docs/adr/051)",
           "quote": null
@@ -20185,7 +20185,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1990,
+          "line": 1992,
           "kind": "go-error-body",
           "raw": "failed to withdraw proposal",
           "quote": null
@@ -20203,7 +20203,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2061,
+          "line": 2063,
           "kind": "go-error-body",
           "raw": "state is not settable: proposals open for voting when they are created (docs/adr/048)",
           "quote": null
@@ -20221,7 +20221,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2074,
+          "line": 2076,
           "kind": "go-error-body",
           "raw": "invalid status transition",
           "quote": null
@@ -20239,7 +20239,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2116,
+          "line": 2118,
           "kind": "go-error-body",
           "raw": "failed to update proposal",
           "quote": null
@@ -20264,7 +20264,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2162,
+          "line": 2164,
           "kind": "go-error-body",
           "raw": "only this patch's admins can make proposals official",
           "quote": null
@@ -20282,7 +20282,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2188,
+          "line": 2190,
           "kind": "go-error-body",
           "raw": "this patch decides proposals by vote; wait for the window to close",
           "quote": null
@@ -20300,7 +20300,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2191,
+          "line": 2193,
           "kind": "go-error-body",
           "raw": "proposal cannot be applied in its current state",
           "quote": null
@@ -92682,6 +92682,24 @@
           "kind": "attr:placeholder",
           "raw": "Search by user ID...",
           "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "1d0586af5dfc",
+      "text": "**Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.",
+      "words": 51,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Drafted with AI on the usage-counts branch (2026-09-18); kept as-is, rewrite in copy-review any time.",
+      "occurrences": [
+        {
+          "file": "internal/handler/legal_defaults.go",
+          "line": 48,
+          "kind": "go-doc-block",
+          "raw": "**Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.",
+          "quote": null
         }
       ]
     }
