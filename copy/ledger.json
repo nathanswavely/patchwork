@@ -36054,7 +36054,7 @@
         },
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 156,
+          "line": 166,
           "kind": "markup",
           "raw": "Subscribe",
           "quote": null
@@ -36083,6 +36083,24 @@
           "kind": "markup",
           "raw": "Report",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1330cc8d63c2",
+      "text": "Drafted block",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchDesign.svelte",
+          "line": 26,
+          "kind": "js-string",
+          "raw": "Drafted block",
+          "quote": "'"
         }
       ]
     },
@@ -36379,14 +36397,14 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 85,
+          "line": 92,
           "kind": "attr:aria-label",
           "raw": "More actions",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 87,
+          "line": 94,
           "kind": "attr:title",
           "raw": "More actions",
           "quote": "\""
@@ -36404,7 +36422,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 116,
+          "line": 126,
           "kind": "markup",
           "raw": "View as a visitor",
           "quote": null
@@ -36422,7 +36440,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 138,
+          "line": 148,
           "kind": "markup",
           "raw": "Share {node?.name || 'this patch'}",
           "quote": null
@@ -36440,7 +36458,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 145,
+          "line": 155,
           "kind": "markup",
           "raw": "Notifications from {node?.name || 'this patch'}",
           "quote": null
@@ -36720,10 +36738,35 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 205,
+          "line": 208,
           "kind": "markup",
           "raw": "Back to Quilt",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d6fea6058564",
+      "text": "View design",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchProfileHead.svelte",
+          "line": 231,
+          "kind": "attr:aria-label",
+          "raw": "View design",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/PatchProfileHead.svelte",
+          "line": 232,
+          "kind": "attr:title",
+          "raw": "View design",
+          "quote": "\""
         }
       ]
     },
@@ -36738,7 +36781,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 251,
+          "line": 268,
           "kind": "markup",
           "raw": "Settings",
           "quote": null
@@ -36811,7 +36854,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 281,
+          "line": 299,
           "kind": "attr:aria-label",
           "raw": "Tags",
           "quote": "\""
@@ -36880,7 +36923,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 305,
+          "line": 323,
           "kind": "markup",
           "raw": "Nonprofit",
           "quote": null
@@ -36905,7 +36948,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 317,
+          "line": 335,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
@@ -36944,7 +36987,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 318,
+          "line": 336,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
@@ -36983,7 +37026,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 339,
+          "line": 357,
           "kind": "markup",
           "raw": "Unclaimed",
           "quote": null
@@ -37008,7 +37051,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 341,
+          "line": 359,
           "kind": "markup",
           "raw": "Submitted by",
           "quote": null
@@ -37026,7 +37069,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 343,
+          "line": 361,
           "kind": "markup",
           "raw": "Submitted by the community.",
           "quote": null
@@ -37044,7 +37087,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 348,
+          "line": 366,
           "kind": "markup",
           "raw": "Your claim is in progress",
           "quote": null
@@ -37062,7 +37105,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 350,
+          "line": 368,
           "kind": "markup",
           "raw": "It's mine",
           "quote": null
@@ -37080,7 +37123,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 356,
+          "line": 374,
           "kind": "markup",
           "raw": "Review claims",
           "quote": null
@@ -37098,7 +37141,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 368,
+          "line": 386,
           "kind": "markup",
           "raw": "I post its events",
           "quote": null
@@ -37116,7 +37159,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 388,
+          "line": 406,
           "kind": "attr:title",
           "raw": "This patch changed the shared community standards every patch starts with. Read its version in Governance.",
           "quote": "\""
@@ -37134,7 +37177,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 390,
+          "line": 408,
           "kind": "markup",
           "raw": "Amended lining",
           "quote": null
