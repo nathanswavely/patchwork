@@ -51,7 +51,9 @@ func adminHome(t *testing.T, db *database.DB, token string) *homePatchJSON {
 	var resp struct {
 		HomePatch *homePatchJSON `json:"home_patch"`
 	}
-	json.NewDecoder(w.Body).Decode(&resp)
+	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
+		t.Fatal(err)
+	}
 	return resp.HomePatch
 }
 
@@ -153,7 +155,9 @@ func TestHomePatchIsOfferedOnlyWhenItWouldBeTrue(t *testing.T) {
 				t.Fatal(err)
 			}
 			if c.quilt {
-				settings.Set(db, settings.KeyHideAmendedLinings, "true")
+				if err := settings.Set(db, settings.KeyHideAmendedLinings, "true"); err != nil {
+					t.Fatal(err)
+				}
 			}
 
 			if _, hp := publicHome(t, db); hp != nil {
@@ -213,7 +217,9 @@ func TestHomePatchUnknownSlugIsRefused(t *testing.T) {
 func TestDanglingHomePatchOffersNothing(t *testing.T) {
 	db := setupTestDB(t)
 	_, token := createTestUser(t, db, "boss", "admin")
-	settings.Set(db, settings.KeyHomePatch, "01900000-0000-7000-8000-000000000000")
+	if err := settings.Set(db, settings.KeyHomePatch, "01900000-0000-7000-8000-000000000000"); err != nil {
+		t.Fatal(err)
+	}
 	if _, hp := publicHome(t, db); hp != nil {
 		t.Fatalf("instance home_patch = %+v", hp)
 	}
@@ -259,9 +265,13 @@ func TestNewAccountFollowsTheHomePatch(t *testing.T) {
 	db := setupTestDB(t)
 	token := inviteToken(t, db) // also makes the first account, an admin
 	var bossID string
-	db.QueryRow(`SELECT id FROM users WHERE username = 'inviter'`).Scan(&bossID)
+	if err := db.QueryRow(`SELECT id FROM users WHERE username = 'inviter'`).Scan(&bossID); err != nil {
+		t.Fatal(err)
+	}
 	id := createTestNode(t, db, bossID, "Our Quilt", "our-quilt", "open")
-	settings.Set(db, settings.KeyHomePatch, id)
+	if err := settings.Set(db, settings.KeyHomePatch, id); err != nil {
+		t.Fatal(err)
+	}
 
 	if code, out := redeemInvite(t, db, testConfig(), map[string]any{"token": token, "username": "by-invite"}); code != http.StatusOK && code != http.StatusCreated {
 		t.Fatalf("invite: got %d: %v", code, out)
@@ -298,14 +308,18 @@ func TestNewAccountFollowsNothingWithoutAnOfferedHomePatch(t *testing.T) {
 
 	signUpByLink(t, db, "unset@example.com", "unset-person")
 
-	settings.Set(db, settings.KeyHomePatch, id)
+	if err := settings.Set(db, settings.KeyHomePatch, id); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := db.Exec(`UPDATE nodes SET visibility = 'private' WHERE id = ?`, id); err != nil {
 		t.Fatal(err)
 	}
 	signUpByLink(t, db, "private@example.com", "private-person")
 
 	var rows int
-	db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ?`, id).Scan(&rows)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ?`, id).Scan(&rows); err != nil {
+		t.Fatal(err)
+	}
 	if rows != 0 {
 		t.Fatalf("%d membership row(s) on a patch nobody should have been given", rows)
 	}
@@ -326,7 +340,9 @@ func TestHomePatchFollowsDoNotPlace(t *testing.T) {
 	if got := treeAffinity(t, db, home, other); got != 1 {
 		t.Fatalf("before it is the home patch: strength %v, want 1", got)
 	}
-	settings.Set(db, settings.KeyHomePatch, home)
+	if err := settings.Set(db, settings.KeyHomePatch, home); err != nil {
+		t.Fatal(err)
+	}
 	if got := treeAffinity(t, db, home, other); got != 0 {
 		t.Errorf("shared follower of the home patch placed it: strength %v, want 0", got)
 	}
