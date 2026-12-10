@@ -20,6 +20,7 @@
   import MadeWithAI from '../components/MadeWithAI.svelte';
   import SubscribeFeeds from '../components/SubscribeFeeds.svelte';
   import { listAiValue } from '../lib/aiUse.js';
+  import EventRowFacts from '../components/EventRowFacts.svelte';
   import { getRemoteFollows } from '../stores/multiQuilt.svelte.js';
   import { sortByDate } from '../lib/multiQuilt.js';
   import { textMatches } from '../lib/textMatch.js';
@@ -477,6 +478,7 @@
                      (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md). -->
                 <span class="lt-pill lt-tone-accent">Going</span>
               {/if}
+              <EventRowFacts {event} />
               <MadeWithAI value={listAiValue(event)} />
             </div>
             {#if event.location}
@@ -488,11 +490,10 @@
                 {#if event._source}
                   <span class="event-source-chip">{event._source.replace(/^https?:\/\//, '')}</span>
                 {/if}
-                {#if event.node_status === 'unclaimed'}
-                  <!-- Events on unclaimed patches wear the community-submitted
-                       label away from their patch (docs/adr/026). -->
-                  <span class="event-source-chip">Community-submitted</span>
-                {/if}
+                <!-- No "Community-submitted" chip here (issue #575). While
+                     most patches are unclaimed it sat on most rows and told
+                     a reader nothing that helps them choose. The event's own
+                     page and the patch still say it (docs/adr/026). -->
               </div>
             {/if}
           </div>

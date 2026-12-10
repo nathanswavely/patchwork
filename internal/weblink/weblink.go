@@ -130,6 +130,13 @@ func AdminReports() string {
 	return "/admin/review/reports"
 }
 
+// AdminOverview is the admin panel's Overview, /admin. Where the bell for a
+// newer release points, because that page states what is running and what
+// is available.
+func AdminOverview() string {
+	return "/admin"
+}
+
 // Label is the quilt's Label, the page that carries the form for writing to
 // the people who run it — SPA route /label. Where a reply to a message sent
 // through that form points, so the next thing to do is write again

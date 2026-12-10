@@ -188,12 +188,14 @@ func ModerationLog(db *database.DB) http.HandlerFunc {
 		for _, a := range moderationActions {
 			args = append(args, a)
 		}
-		args = append(args, nodeID)
+		// The CTE's patch, then once for each of the two names: a person is
+		// named here as a participant in this patch.
+		args = append(args, nodeID, nodeID, nodeID)
 
 		query := moderationLogCTE + `
 		SELECT l.id, l.created_at, l.action, l.entity_id,
-		       l.user_id IS NOT NULL AND NOT l.outside, l.outside, COALESCE(` + displayNameExpr("ua") + `, ''), COALESCE(` + usernameExpr("ua") + `, ''),
-		       l.target_id IS NOT NULL, COALESCE(` + displayNameExpr("ut") + `, ''), COALESCE(` + usernameExpr("ut") + `, ''),
+		       l.user_id IS NOT NULL AND NOT l.outside, l.outside, COALESCE(` + patchNameExpr("ua", "?") + `, ''), COALESCE(` + usernameExpr("ua") + `, ''),
+		       l.target_id IS NOT NULL, COALESCE(` + patchNameExpr("ut", "?") + `, ''), COALESCE(` + usernameExpr("ut") + `, ''),
 		       COALESCE(l.proposal_id, ''), COALESCE(p.title, ''),
 		       COALESCE(l.banned_until, ''),
 		       l.earliest,

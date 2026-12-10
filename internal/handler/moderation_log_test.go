@@ -329,3 +329,24 @@ func TestModerationLogNeverNamesAnInstanceAdminFromOutside(t *testing.T) {
 		t.Errorf("the roleless instance admin's username must not reach the payload: %s", body)
 	}
 }
+
+// The log is the patch's own surface, so an admin who goes by another name
+// there is listed under it, with the username still beside it.
+func TestModerationLogNamesAnAdminByTheirPatchName(t *testing.T) {
+	rig := newTemplateRig(t, "minimal", "modlog-names")
+	db := rig.db
+	if _, err := db.Exec(`UPDATE memberships SET patch_name = 'The Doorkeeper' WHERE user_id = ? AND node_id = ?`, rig.adminID, rig.nodeID); err != nil {
+		t.Fatal(err)
+	}
+	if code, body := updateMember(t, db, rig.slug, rig.member2ID, rig.adminTok, map[string]any{"status": "removed"}); code != http.StatusOK {
+		t.Fatalf("remove: %d %s", code, body)
+	}
+	code, log, body := readModLog(t, rig, rig.memberTok, "")
+	if code != http.StatusOK || len(log.Items) != 1 {
+		t.Fatalf("log: %d %s", code, body)
+	}
+	actor := log.Items[0].Actor
+	if actor == nil || actor.Name != "The Doorkeeper" || actor.Username == "" {
+		t.Fatalf("the admin is listed as %+v, want their patch name and username", actor)
+	}
+}

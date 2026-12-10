@@ -150,8 +150,8 @@ describe('the docked profile', () => {
     // screen, down to dismissed, which is the one pull that leaves
     // (docs/adr/094).
     expect(dock).toMatch(/dragY = expanded \? Math\.max\(0, dy\) : dy/);
-    expect(dock).toMatch(/if \(travel < -reach \|\| \(travel < 0 && flick < -FLICK\)\) expanded = true;/);
-    expect(dock).toMatch(/else if \(travel > reach \|\| \(travel > 0 && flick > FLICK\)\) onClose\(\);/);
+    expect(dock).toMatch(/if \(moved < -reach \|\| \(moved < 0 && flick < -FLICK\)\) expanded = true;/);
+    expect(dock).toMatch(/else if \(moved > reach \|\| \(moved > 0 && flick > FLICK\)\) onClose\(\);/);
   });
 
   it('pulls from anywhere on the sheet, not only the handle', () => {

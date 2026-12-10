@@ -436,11 +436,14 @@ func Tables() []Table {
 			Name: "event_series",
 			Query: `SELECT id, node_id, created_by, rule, starts_at, duration_seconds,
 				timezone, title, description, location, visibility, image_url, image_alt,
-				event_url, ai_use, image_ai, created_at, updated_at FROM event_series`,
+				event_url, ai_use, image_ai, admission, created_at, updated_at FROM event_series`,
 			Columns: cols(id("id"), id("node_id"), id("created_by"), c("rule"),
 				c("starts_at"), c("duration_seconds"), c("timezone"), c("title"),
 				c("description"), c("location"), c("visibility"), c("image_url"),
 				c("image_alt"), c("event_url"), c("ai_use"), c("image_ai"),
+				// Whether its dates are paid ones, as on events below. An archive
+				// written before the column existed imports as unsaid.
+				def("admission", nil),
 				c("created_at"), c("updated_at")),
 		},
 		{
@@ -457,7 +460,7 @@ func Tables() []Table {
 			Name: "events",
 			Query: `SELECT id, node_id, created_by, title, description, location,
 				latitude, longitude, starts_at, ends_at, timezone, recurrence, visibility,
-				image_url, image_alt, event_url, ai_use, image_ai,
+				image_url, image_alt, event_url, ai_use, image_ai, admission,
 				source_id, source_uid, source_occurrence,
 				series_id, series_occurrence,
 				created_at, updated_at FROM events
@@ -477,6 +480,11 @@ func Tables() []Table {
 				// The author's AI answers travel with the event, as with a
 				// patch's above.
 				def("ai_use", nil), def("image_ai", nil),
+				// Whether the event is a paid one, as a person stated it
+				// (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md).
+				// A fact about the event, so it travels with the row; an
+				// archive written before the column imports as unsaid.
+				def("admission", nil),
 				id("source_id"), c("source_uid"), def("source_occurrence", ""),
 				// Which series a date follows, and which of its dates it is.
 				// Both or neither: the pair is what stops the fork's first
@@ -735,10 +743,10 @@ func Tables() []Table {
 			File: "notices.json",
 			Name: "notices",
 			Query: `SELECT id, node_id, author_id, title, body, image_url, image_alt,
-				replies_open, members_told, ai_use, created_at, updated_at FROM notices`,
+				replies_open, members_told, ai_use, pinned_at, created_at, updated_at FROM notices`,
 			Columns: cols(id("id"), id("node_id"), id("author_id"), c("title"), c("body"),
 				def("image_url", ""), def("image_alt", ""), def("replies_open", 1),
-				def("members_told", 0), def("ai_use", nil), c("created_at"), c("updated_at")),
+				def("members_told", 0), def("ai_use", nil), def("pinned_at", nil), c("created_at"), c("updated_at")),
 		},
 		{
 			File: "notice_replies.json",
@@ -747,6 +755,22 @@ func Tables() []Table {
 				FROM notice_replies`,
 			Columns: cols(id("id"), id("notice_id"), id("author_id"), c("body"),
 				c("created_at"), c("updated_at")),
+		},
+		{
+			File: "notice_reactions.json",
+			Name: "notice_reactions",
+			Query: `SELECT id, notice_id, user_id, emoji, created_at
+				FROM notice_reactions`,
+			Columns: cols(id("id"), id("notice_id"), id("user_id"), c("emoji"),
+				c("created_at")),
+		},
+		{
+			File: "notice_reply_reactions.json",
+			Name: "notice_reply_reactions",
+			Query: `SELECT id, reply_id, user_id, emoji, created_at
+				FROM notice_reply_reactions`,
+			Columns: cols(id("id"), id("reply_id"), id("user_id"), c("emoji"),
+				c("created_at")),
 		},
 		{
 			File: "proposal_revisions.json",
@@ -784,6 +808,31 @@ func Tables() []Table {
 				created_at, updated_at FROM notification_preferences`,
 			Columns: cols(id("id"), id("user_id"), c("notification_type"),
 				c("channel"), c("enabled"), c("created_at"), c("updated_at")),
+		},
+		{
+			// Who a notice, reply or comment mentions
+			// (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).
+			// The text carries a slot number and this row carries the
+			// person, so the import remaps ids here and leaves prose alone.
+			// After its three parents and after users.
+			File: "mentions.json",
+			Name: "mentions",
+			Query: `SELECT id, notice_id, reply_id, comment_id, slot, user_id, created_at
+				FROM mentions`,
+			Columns: cols(id("id"), id("notice_id"), id("reply_id"), id("comment_id"),
+				c("slot"), id("user_id"), c("created_at")),
+		},
+		{
+			// A person's own level for one patch (issue #557). It travels
+			// with an admin's export for the reason their account-wide
+			// preferences do: a fork that forgot it would start ringing
+			// people from a patch they had asked not to hear.
+			File: "patch_notification_levels.json",
+			Name: "patch_notification_levels",
+			Query: `SELECT id, user_id, node_id, level, created_at, updated_at
+				FROM patch_notification_levels`,
+			Columns: cols(id("id"), id("user_id"), id("node_id"), c("level"),
+				c("created_at"), c("updated_at")),
 		},
 		{
 			File: "patch_notification_config.json",

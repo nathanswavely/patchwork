@@ -89,6 +89,10 @@ func AdminGetSettings(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			// The patch newcomers are offered, and whether they are being
 			// offered it (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md).
 			"home_patch": adminHomePatch(db),
+			// Checking for a newer release once a day
+			// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+			// Off until an admin turns it on.
+			"update_check": settings.UpdateCheckEnabled(db),
 		})
 	}
 }
@@ -138,6 +142,11 @@ func AdminUpdateSettings(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			// The home patch, by slug; "" clears it
 			// (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md).
 			HomePatch *string `json:"home_patch"`
+			// Fetch the release source's release.json once a day
+			// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+			// Audited on its own line: turning it on is the one act here
+			// that makes the server call a machine nobody attached.
+			UpdateCheck *bool `json:"update_check"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
@@ -381,6 +390,25 @@ func AdminUpdateSettings(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			}
 			auth.LogAuditEventJSON(db, adminUser.ID, "admin.home_patch_set", "instance", "",
 				map[string]any{"node_id": homePatchID}, clientIP(r))
+		}
+
+		if req.UpdateCheck != nil {
+			v := "false"
+			if *req.UpdateCheck {
+				v = "true"
+			}
+			if err := settings.Set(db, settings.KeyUpdateCheck, v); err != nil {
+				http.Error(w, `{"error":"failed to save the update check setting"}`, http.StatusInternalServerError)
+				return
+			}
+			auth.LogAuditEvent(db, adminUser.ID, "admin.update_check_set", "instance", "", `{"enabled":`+v+`}`, clientIP(r))
+			if *req.UpdateCheck {
+				// Answer now, on this request: the admin turned it on to
+				// find out, and the fetch gives up after ten seconds.
+				CheckForUpdate(db, cfg, true)
+			} else {
+				forgetUpdateState(db)
+			}
 		}
 
 		auth.LogAuditEvent(db, adminUser.ID, "admin.instance_settings_update", "instance", "", "{}", clientIP(r))
