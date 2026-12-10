@@ -885,8 +885,6 @@ internal/handler/event_url_test.go:	db.QueryRow(`SELECT event_url FROM events WH
 internal/handler/event_url_test.go:	db.QueryRow(`SELECT event_url FROM events WHERE id = ?`, eventID).Scan(&s)
 internal/handler/event_url_test.go:	db.QueryRow(`SELECT event_url FROM events WHERE title = 'Opening Night'`).Scan(&stored)
 internal/handler/event_url_test.go:	json.Unmarshal(w.Body.Bytes(), &got)
-internal/handler/events.go:	).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Status, &e.CreatedAt, &e.UpdatedAt)
-internal/handler/events.go:	).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Status, &e.CreatedAt, &e.UpdatedAt)
 internal/handler/events.go:	ap.BroadcastToFollowers(db, "node", nodeID, activity)
 internal/handler/events.go:	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
 internal/handler/events.go:	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", req.NodeID).Scan(&nodeSlugN, &nodeNameN)

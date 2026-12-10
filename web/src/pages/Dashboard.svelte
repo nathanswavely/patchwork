@@ -5,6 +5,7 @@
   import { navigate } from '../stores/router.svelte.js';
   import Skeleton from '../components/Skeleton.svelte';
   import EventTierChip from '../components/EventTierChip.svelte';
+  import EventRowFacts from '../components/EventRowFacts.svelte';
   import { formatEventDate as formatDate, formatDay, upcomingFrom } from '../lib/datetime.js';
   import { getInvitations } from '../stores/memberships.svelte.js';
 
@@ -220,6 +221,7 @@
                 {formatDate(event.starts_at, event.timezone)}{#if nameById.get(event.node_id) || event.node_name}{' · '}<a href="/patches/{slugById.get(event.node_id) || event.node_slug}" class="patch-ref" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slugById.get(event.node_id) || event.node_slug}`); }}>{nameById.get(event.node_id) || event.node_name}</a>{/if}
               </span>
               <EventTierChip visibility={event.visibility} />
+              <EventRowFacts {event} />
               {#if event.viewer_going}
                 <!-- An event the person marked can be on a patch they hold
                      no relationship with, so the row names the patch from
