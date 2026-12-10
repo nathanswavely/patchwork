@@ -21,8 +21,7 @@ patch. Those were faults of how the gap was made. The reader's complaint
 is about there being none.
 
 Several ways of putting one back were built behind a `?quiltx=` switch
-and looked at on the same data, on a phone and on a desktop. Screenshots
-are in `quilt-experiments/`.
+and looked at on the same data, on a phone and on a desktop.
 
 ## Decision
 
