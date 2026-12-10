@@ -15666,9 +15666,9 @@
       ]
     },
     {
-      "id": "bd2d367cdfc4",
-      "text": "**Feedback to the people who run this site.** If you write to them through the [feedback form](/feedback), the site keeps the message, the account it came from or the address you gave for an answer, and when you sent it. If you chose \"something is broken\", it also keeps the page you sent it from, the version of this site and the browser or app you used. Only this site's administrators can read it.",
-      "words": 74,
+      "id": "fea55dcbc1d5",
+      "text": "**Feedback.** The [feedback form](/feedback) keeps your message, your account or the address you gave, and when you sent it. A \"something is broken\" report also keeps the page, the site version and your browser or app. Only administrators can read it.",
+      "words": 41,
       "tier": "prose",
       "status": "unreviewed",
       "replacement": null,
@@ -15678,7 +15678,7 @@
           "file": "internal/handler/legal_defaults.go",
           "line": 46,
           "kind": "go-doc-block",
-          "raw": "**Feedback to the people who run this site.** If you write to them through the [feedback form](/feedback), the site keeps the message, the account it came from or the address you gave for an answer, and when you sent it. If you chose \"something is broken\", it also keeps the page you sent it from, the version of this site and the browser or app you used. Only this site's administrators can read it.",
+          "raw": "**Feedback.** The [feedback form](/feedback) keeps your message, your account or the address you gave, and when you sent it. A \"something is broken\" report also keeps the page, the site version and your browser or app. Only administrators can read it.",
           "quote": null
         }
       ]
