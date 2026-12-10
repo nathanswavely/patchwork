@@ -31,6 +31,7 @@ func TestPaths(t *testing.T) {
 		{"admin report messages", AdminReportMessages(), "/admin/review/reports?tab=messages"},
 		{"remote patch", RemotePatch("other.example", "their-patch"), "/quilts/other.example/patches/their-patch"},
 		{"sign-in link", SignInLink("tok123"), "/login/link/tok123"},
+		{"patch invite", PatchInvite("tok123"), "/join/tok123"},
 		{"absolute", Absolute("arts.example", "/events/ev-1"), "https://arts.example/events/ev-1"},
 	}
 	for _, c := range cases {

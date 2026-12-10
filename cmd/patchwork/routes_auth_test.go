@@ -70,6 +70,7 @@ var openToAnyone = map[string]string{
 // the person acting on their own account, or a rung of the contributor ladder
 // that has to be reachable from outside a patch for the ladder to exist.
 var openToAnySignedInUser = map[string]string{
+	"POST /api/v1/patch-invites/{token}/accept": "joining by a patch's invite link: the token is the patch admins' invitation, given in advance to whoever holds it, and the handler refuses a ban (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md)",
 	"PUT /api/v1/events/{id}/going":    "your own mark on an event you can read; the handler 404s one you cannot, and nobody is told (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md)",
 	"DELETE /api/v1/events/{id}/going": "taking back your own mark: scoped to the caller's own row, same answer whatever the event (same record)",
 	// The person's own account and its credentials.
@@ -470,6 +471,19 @@ func (f *routeFixture) seed(t *testing.T) {
 	nominating := auth.NewUUIDv7()
 	f.exec(t, `INSERT INTO proposals (id, node_id, author_id, title, seats_contested, nominations_close_at) VALUES (?, ?, ?, 'An election', 1, ?)`,
 		nominating, node, owner, soon)
+	// A live invite link and an open emailed invitation on that patch, so the
+	// link routes are asked about real rows
+	// (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md).
+	inviteToken := auth.NewUUIDv7()
+	f.exec(t, `INSERT INTO patch_invites (id, node_id, kind, token, token_hash, created_by, expires_at) VALUES (?, ?, 'link', ?, ?, ?, ?)`,
+		auth.NewUUIDv7(), node, inviteToken, auth.HashToken(inviteToken), owner, soon)
+	f.ids["/api/v1/patch-invites/{token}/accept {token}"] = inviteToken
+	f.ids["/api/v1/patch-invites/{token} {token}"] = inviteToken
+	emailInvite := auth.NewUUIDv7()
+	f.exec(t, `INSERT INTO patch_invites (id, node_id, kind, token_hash, email, created_by, expires_at) VALUES (?, ?, 'email', ?, 'asked@example.com', ?, ?)`,
+		emailInvite, node, auth.HashToken(auth.NewUUIDv7()), owner, soon)
+	f.ids["/api/v1/nodes/{slug}/invite-emails/{id} {id}"] = emailInvite
+
 	f.ids["/api/v1/proposals/{id}/candidates {id}"] = nominating
 	voting := auth.NewUUIDv7()
 	f.exec(t, `INSERT INTO proposals (id, node_id, author_id, title, seats_contested, nominations_close_at, voting_ends_at) VALUES (?, ?, ?, 'An election, voting', 1, ?, ?)`,

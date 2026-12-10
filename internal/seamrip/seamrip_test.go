@@ -564,6 +564,7 @@ func TestEveryTableHasABoundaryDecision(t *testing.T) {
 		"interim_admin_offers":        "one instance's inactivity sweep asking one person about one emptying; a fork runs its own sweep on its own clock and asks again if it needs to (docs/adr/2026-10-19-an-interim-admin-is-asked-first.md)",
 		"intro_sends":                 "one steward's correspondence with a listing's owner, carrying an address given for that one exchange and a claim token minted against this instance's verification domain (docs/adr/2026-10-16-a-page-made-for-someone-tells-them-so.md)",
 		"invite_links":                "single-use URLs pointing at the old domain",
+		"patch_invites":               "links pointing at the old domain, and addresses given for one invitation each; a fork's admins invite again from where they are (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md)",
 		"label":                       "instance-level cost transparency, not a patch's data",
 		"label_cost_items":            "same",
 		"label_stewards":              "same",

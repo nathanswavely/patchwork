@@ -12,9 +12,16 @@
   import { getShortDomain } from '../stores/quilt.svelte.js';
   import { patchShareLink, qrModules, qrPath, QR_QUIET } from '../lib/links.js';
 
-  let { slug = '', patchName = '' } = $props();
+  // `url` hands in a link that is not the patch's own page: its invite link
+  // (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md), which is never
+  // shortened, because the short domain only redirects slugs.
+  let { slug = '', patchName = '', url = '', label = '' } = $props();
 
-  let link = $derived(patchShareLink(slug, getShortDomain(), window.location.origin));
+  let link = $derived(
+    url
+      ? { url, text: url.replace(/^https?:\/\//, '') }
+      : patchShareLink(slug, getShortDomain(), window.location.origin)
+  );
 
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
@@ -79,7 +86,7 @@
       type="text"
       readonly
       value={link.text}
-      aria-label="Link to {patchName || 'this patch'}"
+      aria-label={label || `Link to ${patchName || 'this patch'}`}
       onfocus={(e) => e.currentTarget.select()}
     />
     <button type="button" class="lt-btn lt-btn-primary" onclick={copy}>Copy</button>
