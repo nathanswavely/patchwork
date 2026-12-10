@@ -550,6 +550,7 @@ func TestEveryTableHasABoundaryDecision(t *testing.T) {
 		"aggregator_listings":         "the cache of one fetch, rebuilt when the fork's steward resumes the aggregator",
 		"ap_followers":                "remote followers belong to the old instance's identity",
 		"ap_following":                "same, outbound",
+		"event_going":                 "who said they are going to what; no surface lists it here and a fork has no use for where the old quilt's people meant to be (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md)",
 		"blocked_people":              "a person's private preference about another account on this instance (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md)",
 		"ap_outbox_queue":             "delivery state, not a record of anything",
 		"audit_log":                   "instance operations, not community data",
@@ -738,6 +739,8 @@ func TestEveryColumnHasABoundaryDecision(t *testing.T) {
 			"suggested_feed_url": "a feed waiting on this instance's listing review; it is review state, not the patch's data, and once the listing publishes the feed is an event_sources row that travels " +
 				"(docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar.md)",
 			"suggested_feed_count": "the count one fetch found for that pending feed, for the admin reading the queue",
+			"missing_tags": "a note to this instance's listing reviewer about a word its tag list lacks; review state, cleared when the review ends " +
+				"(docs/adr/2026-12-09-a-suggestion-can-name-a-word-the-list-lacks.md)",
 			"contact_email": "an address a person gave this steward for one correspondence; a fork is a steward the giver never heard of " +
 				"(docs/adr/2026-10-16-a-page-made-for-someone-tells-them-so.md)",
 			"contact_url": "the link to message them on, given for the same one correspondence; same reason",

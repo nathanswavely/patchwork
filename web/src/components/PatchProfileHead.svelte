@@ -43,7 +43,11 @@
   // the card in the cards pane's slot — where the cover bleeds to the box's
   // own edges, the text sits left, and the relationship row's controls fill
   // the width. Same cover, same name, same row — a patch has one face —
-  // laid out for a box narrower than a page.
+  // laid out for a box narrower than a page. 'sheet' is the docked layout
+  // at the foot of a phone, which rests at one fixed height: there the
+  // relationship row is laid directly under the cover, ahead of the
+  // description, so the primary action is on screen at rest however much a
+  // patch wrote about itself.
   // `onToQuilt` is how the container gets the reader back to the quilt
   // after a tag sets its filter: a docked profile is already over the
   // quilt (or the map) and leaves by closing, keeping the reader's scope
@@ -202,7 +206,7 @@
     <a href="/" class="lt-btn lt-btn-secondary" onclick={go('/')}>Back to Quilt</a>
   </div>
 {:else if node}
-  <div class="profile-head" class:docked={layout === 'docked'}>
+  <div class="profile-head" class:docked={layout !== 'page'} class:sheet={layout === 'sheet'}>
   <!-- Header: the patch's own block as a cover, name and stats sitting in it -->
   <div class="profile-header">
     <div class="profile-cover" style="background: {identityColorForPatch(node)}">
@@ -709,4 +713,28 @@
     font-size: 0.9rem;
   }
 
+  /* ---- The sheet: the docked layout at one resting height -------------- */
+  /* The row moves up under the cover, in paint order only. The header's box
+     dissolves so its children and the row are siblings of one column, and
+     `order` lifts the cover (and a moved notice, which answers the row and
+     so stays above it) and then the row ahead of the rest. The source
+     order, which a screen reader and the Tab key follow, is unchanged. */
+  .profile-head.sheet {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .profile-head.sheet .profile-header {
+    display: contents;
+  }
+
+  .profile-head.sheet .profile-cover,
+  .profile-head.sheet :global(.moved-notice) {
+    order: -2;
+  }
+
+  .profile-head.sheet .profile-actions {
+    order: -1;
+    margin: 0 0 0.9rem;
+  }
 </style>

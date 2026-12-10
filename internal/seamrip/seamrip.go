@@ -240,7 +240,7 @@ func Tables() []Table {
 			File: "memberships.json",
 			Name: "memberships",
 			Query: `SELECT id, user_id, node_id, role, status, visible, share_contact, joined_at, role_since,
-				invited_by, requested_at, invited_at, banned_until
+				invited_by, requested_at, invited_at, banned_until, patch_name, title_label, declines_title
 				FROM memberships`,
 			// `visible` is the member's own switch (docs/adr/006), and it
 			// defaults to 1. Leaving it behind meant a fork re-exposed every
@@ -283,7 +283,23 @@ func Tables() []Table {
 				// When a ban ends (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
 				// Left behind, a ban with an end would arrive on the fork as
 				// a ban with none.
-				def("banned_until", nil)),
+				def("banned_until", nil),
+				// The name a member goes by in this patch
+				// (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+				// It travels with its row: a fork is the community going on
+				// somewhere else, and its people should arrive called what
+				// they were called. NULL on older archives, which reads as
+				// the account's name.
+				def("patch_name", nil),
+				// A title the patch's admins gave this member (GitHub issue
+				// 551). A label and nothing more, and it travels with the
+				// membership it labels. NULL on older archives.
+				def("title_label", nil),
+				// The holder's own refusal of another title, set when they
+				// removed one. It travels with the membership: left behind,
+				// a fork's admins could put back a label its holder took
+				// off. 0 on older archives.
+				def("declines_title", 0)),
 		},
 		{
 			// The contact card in the shape docs/adr/083 gives it: an ordered
@@ -581,10 +597,13 @@ func Tables() []Table {
 			// from the term ends alone.
 			File: "seats.json",
 			Name: "seats",
-			Query: `SELECT id, node_id, holder_id, term_ends_at, contested_in, created_at
+			// title_label is the chair's label and belongs to the seat
+			// (GitHub issue 551), so it travels with it. NULL on older
+			// archives.
+			Query: `SELECT id, node_id, holder_id, term_ends_at, contested_in, created_at, title_label
 				FROM seats`,
 			Columns: cols(id("id"), id("node_id"), id("holder_id"),
-				c("term_ends_at"), id("contested_in"), c("created_at")),
+				c("term_ends_at"), id("contested_in"), c("created_at"), def("title_label", nil)),
 		},
 		{
 			// A community's record of what it decided elsewhere travels with
@@ -716,10 +735,10 @@ func Tables() []Table {
 			File: "notices.json",
 			Name: "notices",
 			Query: `SELECT id, node_id, author_id, title, body, image_url, image_alt,
-				replies_open, members_told, ai_use, created_at, updated_at FROM notices`,
+				replies_open, members_told, ai_use, pinned_at, created_at, updated_at FROM notices`,
 			Columns: cols(id("id"), id("node_id"), id("author_id"), c("title"), c("body"),
 				def("image_url", ""), def("image_alt", ""), def("replies_open", 1),
-				def("members_told", 0), def("ai_use", nil), c("created_at"), c("updated_at")),
+				def("members_told", 0), def("ai_use", nil), def("pinned_at", nil), c("created_at"), c("updated_at")),
 		},
 		{
 			File: "notice_replies.json",
@@ -728,6 +747,22 @@ func Tables() []Table {
 				FROM notice_replies`,
 			Columns: cols(id("id"), id("notice_id"), id("author_id"), c("body"),
 				c("created_at"), c("updated_at")),
+		},
+		{
+			File: "notice_reactions.json",
+			Name: "notice_reactions",
+			Query: `SELECT id, notice_id, user_id, emoji, created_at
+				FROM notice_reactions`,
+			Columns: cols(id("id"), id("notice_id"), id("user_id"), c("emoji"),
+				c("created_at")),
+		},
+		{
+			File: "notice_reply_reactions.json",
+			Name: "notice_reply_reactions",
+			Query: `SELECT id, reply_id, user_id, emoji, created_at
+				FROM notice_reply_reactions`,
+			Columns: cols(id("id"), id("reply_id"), id("user_id"), c("emoji"),
+				c("created_at")),
 		},
 		{
 			File: "proposal_revisions.json",
@@ -765,6 +800,31 @@ func Tables() []Table {
 				created_at, updated_at FROM notification_preferences`,
 			Columns: cols(id("id"), id("user_id"), c("notification_type"),
 				c("channel"), c("enabled"), c("created_at"), c("updated_at")),
+		},
+		{
+			// Who a notice, reply or comment mentions
+			// (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).
+			// The text carries a slot number and this row carries the
+			// person, so the import remaps ids here and leaves prose alone.
+			// After its three parents and after users.
+			File: "mentions.json",
+			Name: "mentions",
+			Query: `SELECT id, notice_id, reply_id, comment_id, slot, user_id, created_at
+				FROM mentions`,
+			Columns: cols(id("id"), id("notice_id"), id("reply_id"), id("comment_id"),
+				c("slot"), id("user_id"), c("created_at")),
+		},
+		{
+			// A person's own level for one patch (issue #557). It travels
+			// with an admin's export for the reason their account-wide
+			// preferences do: a fork that forgot it would start ringing
+			// people from a patch they had asked not to hear.
+			File: "patch_notification_levels.json",
+			Name: "patch_notification_levels",
+			Query: `SELECT id, user_id, node_id, level, created_at, updated_at
+				FROM patch_notification_levels`,
+			Columns: cols(id("id"), id("user_id"), id("node_id"), c("level"),
+				c("created_at"), c("updated_at")),
 		},
 		{
 			File: "patch_notification_config.json",

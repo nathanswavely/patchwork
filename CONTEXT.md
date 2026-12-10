@@ -115,6 +115,15 @@ patch's visibility"; "private event" and "unlisted event" name nothing
 now, and a comment using either is about the node column or is stale.
 _Avoid_: private event, unlisted event, hidden event, secret event
 
+**Going**:
+A person's private mark that they mean to be at an event (`event_going`,
+docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md). It puts the
+event on that person's own My Quilt events and personal feed, and the
+event's hosts read how many people are going, exactly. No surface lists
+who is going, to anyone. Not an RSVP: an RSVP answers an invitation, and
+there are none (docs/adr/093).
+_Avoid_: RSVP, attendee, attendance, interested, guest list
+
 **Event page** (the field):
 The event's own page out on the web, where its publisher put it — the
 ticket page, the venue's listing, the RSVP form (`events.event_url`,
@@ -244,6 +253,15 @@ _Avoid_: tag submission (a person submits patches and events,
 docs/adr/026), custom tag (no patch owns one), category (that is this
 concept, see **Tag**)
 
+**Missing-tag note**:
+What a person suggesting a listing writes under "A tag you couldn't find":
+free text for the instance admin who reviews the listing, cleared when the
+review ends (docs/adr/2026-12-09-a-suggestion-can-name-a-word-the-list-lacks.md).
+It is not a **suggested tag**: it writes no row in the vocabulary, nobody
+wears it, and nothing is approved or declined. The admin reads it and adds
+the word in the tag picker, or doesn't.
+_Avoid_: suggested tag (that is a patch admin's pending row), tag request
+
 **Quilt**:
 The treemap visualization of all patches on one instance, placed by member
 overlap (with shared tags as a weak attractor for patches that lack it). The quilt is a view, not an entity. By sanctioned metonymy, "the
@@ -301,7 +319,13 @@ fiscal host or the machine)
 **Global bar**:
 The single slim top bar that persists on every screen: context crumb, a
 contextual search, the notification bell, and the user menu. The bell and
-user menu never move.
+user menu never move. The bar has no create button: adding a patch or an
+event is two rows of the user menu ("Add a patch", "Add an event"), which
+also holds the person's own pages (profile, Dashboard, Settings), About
+above the Label, the display menu and logging out. The Dashboard is
+reached from there at every width and is not an item of the discovery
+rail. A signed-out visitor has no user menu: the bar offers Sign Up (and
+Log In where there is room) and the display menu in the avatar's slot.
 _Avoid_: top bar (per-context), header, navbar
 
 **Context crumb**:
@@ -584,6 +608,15 @@ docked in the **cards pane's slot** on a desktop. One thing in two forms,
 and which form a reader gets follows the room on screen, never how they
 arrived. It is the profile itself and not a summary of one — the same
 rendering the page shows, so a patch has one face and it cannot drift.
+
+At the foot of a phone it has two heights. At **rest** it is the same
+height on every patch, showing the cover, the name and the relationship
+row, which on a phone sits directly under the cover so that a long
+description cannot push it off screen. **Pulled up** it shows everything
+and scrolls, stopping short of the top of the screen. A **scrim** lies
+behind it: light at rest, where it takes no touches and the surface behind
+stays live, and full once pulled up, where a tap on it brings the profile
+back to rest.
 
 A discovery surface is the only thing that hands one back. Everywhere else
 a patch is named — an events list, search results, a notification, inside
@@ -1407,6 +1440,10 @@ _Avoid_: board (a governing body), bulletin (the monthly broadcast),
 feed (the calendar feeds, and the thing the front door promises not to
 be), forum, wall, timeline, channel
 
+**Pinned notice**:
+A notice a patch admin keeps at the top of the noticeboard, at most three to a
+patch. Pinning tells nobody. Not a map pin, and never a word for an event.
+
 **Notice**:
 Something put up on the noticeboard by an admin or member — a title and a
 markdown body with, at most, one image reference (docs/adr/007), read by
@@ -1424,8 +1461,8 @@ notice that told members is still a notice, not a second kind), pin
 (retired, docs/adr/027), message, update, status
 
 **Reply**:
-A member's response under a notice, in a flat list — no reply to a reply,
-no reactions. Made by anyone who can read the room. Reaches the bell only
+A member's response under a notice, in a flat list — no reply to a reply.
+A notice and a reply both take reactions, which tell nobody. Made by anyone who can read the room. Reaches the bell only
 for the notice's participants: its author and the people who already
 replied; nobody is told about a conversation they have not joined, and
 there is no way to summon someone into one (no @mentions, no @patch —
@@ -1718,8 +1755,9 @@ it exposes the Label's gist inline and hands off to /label for the full
 statement of who runs the quilt and what it costs; the two pages never
 trade jobs. The community's own voice here is the instance description
 and the exposed Label, never a separate editable document. Reached from
-the sidebar's "What is Patchwork?" entry (anonymous visitors only) and
-the intro card.
+the sidebar's "What is Patchwork?" entry (anonymous visitors only), the
+intro card, the footer's "About Patchwork" link, and, signed in, the
+user menu's "About" row, which sits above the Label.
 _Avoid_: help page, FAQ, marketing page, landing page (discovery is the
 landing), about (as a name for the Label)
 

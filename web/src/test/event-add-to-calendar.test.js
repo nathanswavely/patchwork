@@ -19,8 +19,12 @@ describe('an event can be taken away as a calendar file', () => {
   });
 
   it('is a plain anchor, so the download is the browser’s job', () => {
-    const anchor = source.slice(source.indexOf('calendar-actions'));
-    const control = anchor.slice(0, anchor.indexOf('</div>'));
+    // The row also holds the Going button now
+    // (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md), which
+    // is a real control, so this reads the anchor itself and not the row.
+    const href = source.indexOf('href="/api/v1/events/{event.id}/event.ics"');
+    const control = source.slice(source.lastIndexOf('<a', href), source.indexOf('</a>', href));
+    expect(control).toContain('Add to calendar');
     expect(control).not.toContain('onclick');
   });
 

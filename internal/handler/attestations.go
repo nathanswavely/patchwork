@@ -137,11 +137,11 @@ func ListAttestations(db *database.DB) http.HandlerFunc {
 		}
 		rows, err := db.Query(
 			`SELECT a.id, a.node_id, a.kind, a.decided_at, COALESCE(a.term_ends_at,''), a.summary, a.recorded_by,
-			        `+displayNameExpr("u")+`, a.created_at,
+			        `+patchNameExpr("u", "a.node_id")+`, a.created_at,
 			        COALESCE(a.supersedes_id,''),
 			        COALESCE((`+liveCorrectionSQL+` LIMIT 1), ''),
 			        COALESCE(a.struck_at,''),
-			        CASE WHEN a.struck_by IS NULL THEN '' ELSE `+displayNameExpr("sb")+` END
+			        CASE WHEN a.struck_by IS NULL THEN '' ELSE `+patchNameExpr("sb", "a.node_id")+` END
 			 FROM attestations a
 			 LEFT JOIN users u ON u.id = a.recorded_by
 			 LEFT JOIN users sb ON sb.id = a.struck_by
@@ -350,6 +350,10 @@ func insertAttestationNames(db *database.DB, attestationID, nodeID, effect strin
 		if n.UserID != "" && isActivePatchPerson(db, n.UserID, nodeID) {
 			linked = n.UserID
 			if display == "" {
+				// The account's name, not the one they go by here: this is
+				// stored text on a public record and outlives the membership,
+				// and a name in a patch ends with it (decision 10 of
+				// docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
 				_ = db.QueryRow("SELECT COALESCE(display_name, username) FROM users WHERE id = ?", n.UserID).Scan(&display)
 			}
 		}

@@ -19,6 +19,7 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/governance"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
+	"github.com/patchwork-toolkit/patchwork/internal/model"
 	"github.com/patchwork-toolkit/patchwork/internal/weblink"
 )
 
@@ -535,20 +536,30 @@ func PersonalICSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		// only on the strength of a relationship with the event's own
 		// patch, and only as far as its tier reaches that relationship;
 		// a link never widens visibility.
+		//
+		// EXISTS rather than a JOIN, as ListEvents' scope=my is, because
+		// there is a second way in that has no membership row to join: an
+		// event the person marked as going, while they can still read it
+		// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
+		goingCond, goingArgs := goingOnOwnCalendarSQL("e", &model.User{ID: userID})
+		feedArgs := append([]any{userID}, goingArgs...)
+		feedArgs = append(feedArgs, since, feedMaxEvents)
 		events, err := scanFeedEvents(db,
-			`SELECT DISTINCT e.id, e.title, e.description, e.location, e.latitude, e.longitude,
+			`SELECT e.id, e.title, e.description, e.location, e.latitude, e.longitude,
 			 e.starts_at, e.ends_at, COALESCE(e.event_url,''), n.slug, n.name, e.created_at, e.updated_at
 			 FROM events e
 			 JOIN nodes n ON e.node_id = n.id
-			 JOIN memberships m ON m.user_id = ? AND m.status = 'active'
+			 WHERE e.status = 'active' AND e.removed_at IS NULL AND n.removed_at IS NULL
+			 AND n.status IN ('active','unclaimed')
+			 AND (EXISTS (
+			   SELECT 1 FROM memberships m
+			   WHERE m.user_id = ? AND m.status = 'active'
 			   AND (m.node_id = e.node_id OR EXISTS (
 			      SELECT 1 FROM event_links el WHERE el.event_id = e.id
 			      AND el.node_id = m.node_id AND el.status = 'confirmed'))
-			 WHERE e.status = 'active' AND e.removed_at IS NULL AND n.removed_at IS NULL
-			 AND n.status IN ('active','unclaimed')
-			 AND `+eventVisibleToMatchedMembership("m", "e", "n")+`
+			   AND `+eventVisibleToMatchedMembership("m", "e", "n")+`) OR `+goingCond+`)
 			 AND e.starts_at >= ?
-			 ORDER BY e.starts_at LIMIT ?`, userID, since, feedMaxEvents)
+			 ORDER BY e.starts_at LIMIT ?`, feedArgs...)
 		if err != nil {
 			http.Error(w, "feed unavailable", http.StatusInternalServerError)
 			return

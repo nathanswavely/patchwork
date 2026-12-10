@@ -127,16 +127,19 @@ func SyncAggregator(ctx context.Context, db *database.DB, notifier *notification
 // type to the aggregator row instead of the source row — an admin pastes
 // an address, not a format, and that holds for a city calendar too.
 func loadAggregatorItems(ctx context.Context, db *database.DB, src *Source) ([]Item, *fetchResult, error) {
-	declared := src.Type
+	declaredType, declaredURL := src.Type, src.URL
 	items, result, err := loadItemsFor(ctx, src)
 	if err != nil {
 		return nil, nil, err
 	}
-	if src.Type != declared {
+	if src.Type != declaredType || src.URL != declaredURL {
 		if _, err := db.Exec(
-			`UPDATE aggregators SET type = ?, updated_at = ? WHERE id = ?`,
-			src.Type, nowStamp(), src.ID,
+			`UPDATE aggregators SET type = ?, url = ?, updated_at = ? WHERE id = ?`,
+			src.Type, src.URL, nowStamp(), src.ID,
 		); err != nil {
+			if src.URL != declaredURL && isUniqueViolation(err) {
+				return nil, nil, fmt.Errorf("this news feed points at %s, which is already an aggregator", src.URL)
+			}
 			return nil, nil, fmt.Errorf("persist detected type: %w", err)
 		}
 	}
