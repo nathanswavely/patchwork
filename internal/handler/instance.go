@@ -58,6 +58,12 @@ type InstanceResponse struct {
 	// The Label's cross-quilt-safe summary: steward count, monthly total,
 	// staleness — never handles (docs/adr/023).
 	Label LabelSummary `json:"label"`
+	// The one patch this quilt offers a newcomer to join, or null
+	// (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md).
+	// Present only while the offer would be true for anybody: the patch
+	// is active, public, not moved, and takes members. It says nothing
+	// about the viewer, whose own standing a client reads from the patch.
+	HomePatch *HomePatchPublic `json:"home_patch"`
 }
 
 // NeighborQuiltPublic is the anonymous-visible shape of a neighbor quilt.
@@ -166,6 +172,7 @@ func Instance(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			AIDisclosure:   settings.AIDisclosure(db),
 			NeighborQuilts: neighbors,
 			Label:          labelSummary(db),
+			HomePatch:      publicHomePatch(db),
 		}
 
 		w.Header().Set("Content-Type", "application/json")

@@ -72,14 +72,14 @@ func cutRunes(s string, n int) string {
 	return string([]rune(s)[:n])
 }
 
-// PostLabelMessage handles POST /api/v1/label/message. Open to anyone and
-// wrapped in its own rate limiter and AuthOptional where it is routed.
+// PostLabelMessage handles POST /api/v1/label/message, the quilt's feedback
+// form. Open to anyone and wrapped in its own rate limiter and AuthOptional
+// where it is routed. It answers whether or not a Label is published: the
+// route keeps its name, but feedback is the quilt's and not the Label's
+// (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md). Until then it was
+// a 404 on a quilt with no Label, which left that quilt with no way in.
 func PostLabelMessage(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if _, _, _, _, _, _, published, ok := loadLabelRow(db); !ok || !published {
-			http.Error(w, `{"error":"not found"}`, http.StatusNotFound)
-			return
-		}
 
 		var req struct {
 			Topic   string `json:"topic"`
@@ -409,7 +409,7 @@ func AdminAnswerLabelMessage(db *database.DB) http.HandlerFunc {
 				EntityID: id,
 				Title:    "Reply to your message",
 				Body:     reply,
-				Link:     weblink.Label(),
+				Link:     weblink.Feedback(),
 			})
 		case newStatus == "handled" && senderID.Valid && senderID.String != "":
 			CreateNotification(db, senderID.String, "report.resolved", "Message read",

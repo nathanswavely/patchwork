@@ -340,12 +340,7 @@ func newRouteFixture(t *testing.T) *routeFixture {
 	t.Helper()
 
 	db := routesTestDB(t)
-	cfg := &config.Config{}
-	cfg.Instance.Name = "Test Quilt"
-	cfg.Instance.Domain = "quilt.example"
-	// Federation on, so the AP and git-transport mounts are walked too. They
-	// are part of the surface on a real instance and they take POSTs.
-	cfg.Federation.Enabled = true
+	cfg := fixtureConfig()
 
 	ap.SetDomain(cfg.Instance.Domain)
 	governance.SetDataDir(t.TempDir())
@@ -373,6 +368,16 @@ func newRouteFixture(t *testing.T) *routeFixture {
 	f := &routeFixture{db: db, mux: mux, routes: routes, ids: map[string]string{}}
 	f.seed(t)
 	return f
+}
+
+func fixtureConfig() *config.Config {
+	cfg := &config.Config{}
+	cfg.Instance.Name = "Test Quilt"
+	cfg.Instance.Domain = "quilt.example"
+	// Federation on, so the AP and git-transport mounts are walked too. They
+	// are part of the surface on a real instance and they take POSTs.
+	cfg.Federation.Enabled = true
+	return cfg
 }
 
 func routesTestDB(t *testing.T) *database.DB {
