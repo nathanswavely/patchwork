@@ -319,7 +319,13 @@ fiscal host or the machine)
 **Global bar**:
 The single slim top bar that persists on every screen: context crumb, a
 contextual search, the notification bell, and the user menu. The bell and
-user menu never move.
+user menu never move. The bar has no create button: adding a patch or an
+event is two rows of the user menu ("Add a patch", "Add an event"), which
+also holds the person's own pages (profile, Dashboard, Settings), About
+above the Label, the display menu and logging out. The Dashboard is
+reached from there at every width and is not an item of the discovery
+rail. A signed-out visitor has no user menu: the bar offers Sign Up (and
+Log In where there is room) and the display menu in the avatar's slot.
 _Avoid_: top bar (per-context), header, navbar
 
 **Context crumb**:
@@ -514,8 +520,27 @@ unattended and the instance admin's to mend, which under custody
 custody; a claimed patch with no admin leads it, and a fault on a patch that
 has admins of its own never appears. Standing conditions (mail is off, the
 admin holds no passkey) are stated plainly, never nagged or dismissed. A
-quilt with nothing waiting shows a quiet page.
+quilt with nothing waiting shows a quiet page. Last on it is the version the
+quilt runs, and the **update notice** when there is one.
 _Avoid_: admin dashboard, stats, KPIs
+
+**Update notice**:
+What an instance admin is told when a newer release exists
+(docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md):
+a statement on Overview and one bell. It exists only on a quilt whose admins
+turned the daily check on, reaches instance admins and nobody else, and
+never updates anything.
+_Avoid_: auto-update, upgrade prompt, changelog (that is the repository's
+release notes)
+
+**What's new page**:
+A public page a quilt's stewards write to say what has changed for their
+community, at `/whats-new` (same record). One document, signed by the quilt.
+It notifies nobody and keeps no record of who has read it, which is what
+keeps it from being a second broadcast (see the bulletin, docs/adr/076). A
+quilt that has written nothing has no such page.
+_Avoid_: changelog, release notes (the project's, written for operators),
+announcements, "what's new for you"
 
 ## Layout & spacing
 
@@ -602,6 +627,15 @@ docked in the **cards pane's slot** on a desktop. One thing in two forms,
 and which form a reader gets follows the room on screen, never how they
 arrived. It is the profile itself and not a summary of one — the same
 rendering the page shows, so a patch has one face and it cannot drift.
+
+At the foot of a phone it has two heights. At **rest** it is the same
+height on every patch, showing the cover, the name and the relationship
+row, which on a phone sits directly under the cover so that a long
+description cannot push it off screen. **Pulled up** it shows everything
+and scrolls, stopping short of the top of the screen. A **scrim** lies
+behind it: light at rest, where it takes no touches and the surface behind
+stays live, and full once pulled up, where a tap on it brings the profile
+back to rest.
 
 A discovery surface is the only thing that hands one back. Everywhere else
 a patch is named — an events list, search results, a notification, inside
@@ -1740,8 +1774,9 @@ it exposes the Label's gist inline and hands off to /label for the full
 statement of who runs the quilt and what it costs; the two pages never
 trade jobs. The community's own voice here is the instance description
 and the exposed Label, never a separate editable document. Reached from
-the sidebar's "What is Patchwork?" entry (anonymous visitors only) and
-the intro card.
+the sidebar's "What is Patchwork?" entry (anonymous visitors only), the
+intro card, the footer's "About Patchwork" link, and, signed in, the
+user menu's "About" row, which sits above the Label.
 _Avoid_: help page, FAQ, marketing page, landing page (discovery is the
 landing), about (as a name for the Label)
 
@@ -2070,10 +2105,11 @@ pin (retired — docs/adr/027), card, marker
 
 **Corner mark**:
 A small glyph a quilt tile wears in one of its corners, drawn straight on
-the fabric with no disc under it. Three of them, one per corner and one job
-each: the **motif** (top-left) says what the patch is, the **unclaimed
-mark** (top-right) and the viewer's **role mark** (bottom-right) say how it
-stands. The motif is white on every tile, never the patch's identity color:
+the fabric with no disc under it. Two of them, one per corner and one job
+each: the **motif** (top-left) says what the patch is, and the viewer's
+**role mark** (bottom-right) says how they stand with it. (A third, the
+unclaimed mark, was retired: see **Unclaimed outline**.) The motif is white
+on every tile, never the patch's identity color:
 the fabric already shows how a patch looks, and a colored disc in three
 corners of every tile was the loudest thing on the quilt. The role mark
 keeps its gold star and red heart, which is how it stays distinct from the
@@ -2093,13 +2129,19 @@ including where no name badge fits, and none says it twice. A static hero
 miniature wears none of them, the same way it wears no name badges.
 _Avoid_: pip, chip, badge (that's the name badge), overlay
 
-**Unclaimed mark**:
-The broken chain link that marks an unclaimed patch, worn in
-the same corner on a quilt tile (where it is one of the three corner marks)
-and on a patch card. The word it carries is "Unclaimed" — the patch's state,
-not what a visitor should do about it.
-_Avoid_: question mark (retired — read as "unknown", not "unclaimed"),
-badge (that's the name badge), warning, flag
+**Unclaimed outline**:
+How the quilt shows that a patch is unclaimed: its name badge is outlined in
+dashes where a held patch's has a hairline. Dashed means provisional here as
+it does on a suggested placement's marker. It is on the badge and not the
+tile, so a tile showing no badge shows nothing; the tooltip, the patch popup
+and the patch page say "Unclaimed" in words, and the badge says it to a
+screen reader. A patch card does not wear the outline: it carries an
+**Unclaimed chip**, the word itself on the card's image. The word is the
+patch's state, not what a visitor should do about it.
+_Avoid_: unclaimed mark, broken chain link (both retired: a corner glyph
+nobody could read without a hover, GitHub issue 574), question mark
+(retired — read as "unknown", not "unclaimed"), badge (that's the name
+badge), warning, flag
 
 **Palette**:
 A named, pre-cut bundle of fabrics a tile is drawn with (the classic
@@ -2245,9 +2287,7 @@ view options
 
 **Ink on fabric**:
 Anything drawn over a patch's own fabric rather than over a theme surface
-— the cover's name and stats, the unclaimed mark's disc, the block
-drafter's seams and grid. (The mark is status and not fabric, but it is
-still drawn on fabric, so it takes its ink from here.)
+— the cover's name and stats, the block drafter's seams and grid.
 Ink on fabric does not belong to the light/dark theme and must not flip
 with it: what is underneath is a member-chosen bundle under a scrim, never
 `--color-bg`. So the tokens live in `:root`, not in the two theme blocks,

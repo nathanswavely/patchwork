@@ -55,7 +55,6 @@ import {
   Butterfly,
   Hammer,
   Globe,
-  LinkBreak,
 } from 'phosphor-svelte';
 
 // The curated motif set, keyed by slug (the value stored in
@@ -188,14 +187,6 @@ export function createMotifElement(patch, size = 12, color = '#fff') {
 /** A patch's motif as a <g>, for the quilt tile's top-left corner mark. */
 export function createMotifGroup(patch, size = 14, color = '#fff') {
   return buildIconGroup(motifComponentForPatch(patch), size, color, 'fill');
-}
-
-/**
- * Status mark for an unclaimed patch (docs/adr/030): a broken chain link —
- * a patch on the quilt with nobody holding the other end.
- */
-export function createUnclaimedMarkGroup(size = 14, color = '#fff') {
-  return buildIconGroup(LinkBreak, size, color, 'bold');
 }
 
 /**

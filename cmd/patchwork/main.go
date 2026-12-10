@@ -269,6 +269,10 @@ func main() {
 			// After the windows that closed have closed: the people a still-
 			// open vote is waiting on, told once each (docs/adr/093).
 			handler.SweepVoteNotices(db)
+			// A newer release, looked for once a day and only where an
+			// admin turned the check on
+			// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+			handler.CheckForUpdate(db, cfg, false)
 		}
 		sweep()
 		for {
