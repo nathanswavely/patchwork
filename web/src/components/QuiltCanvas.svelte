@@ -12,6 +12,10 @@
     WEAVES, weaveFor,
   } from '../lib/quiltCloth.js';
   import { quiltLayout, OPEN_SQUARE_ID } from '../lib/quiltLayout.js';
+  import {
+    QX, gapInsets, insetWarp, gapTier, backingColour, categoriesFor,
+  } from '../lib/quiltGap.js';
+  import { colorForTag } from '../lib/quiltTheme.js';
   import { showsOpenSquare, OPEN_SQUARE_HREF } from '../lib/openSquare.js';
   import { scopedPath } from '../lib/scope.js';
   import { Plus } from 'phosphor-svelte';
@@ -513,6 +517,8 @@
   let stitchG = null;
   let weaveParked = false;
   let weaveSettleTimer = null;
+  // The scale the weave was last tiled at; null until the first move.
+  let weaveScale = null;
   let svgSelection = null;
   let zoomBehavior = null;
   // Whether the gesture in flight moved the quilt — the same distinction the
@@ -1085,6 +1091,29 @@
       pxSize: t.currentSize * bu,
     }));
 
+    // The scale the quilt is about to open at, worked out before any fabric
+    // is cut: the gap is cut for a scale (lib/quiltGap.js), and cutting at
+    // identity only to re-cut at the fit would paint a large quilt twice.
+    const fit = (() => {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const tile of pixelTiles) {
+        // The open square is in the fit: it is the one filler meant to be seen.
+        if (tile.isFiller && !tile.isOpen) continue;
+        minX = Math.min(minX, tile.px);
+        minY = Math.min(minY, tile.py);
+        maxX = Math.max(maxX, tile.px + tile.pxSize);
+        maxY = Math.max(maxY, tile.py + tile.pxSize);
+      }
+      if (minX === Infinity) return null;
+      const { fitPadLeft, padding, narrow } = fitInsets(vw);
+      const fitPadRight = padRight;
+      const availW = vw - fitPadLeft - fitPadRight - padding * 2;
+      const availH = vh - insetTop - padding * 2;
+      const targetK = Math.min(availW / (maxX - minX), availH / (maxY - minY), 2.0);
+      return { minX, minY, maxX, maxY, fitPadLeft, fitPadRight, k: clampFitScale(targetK, narrow) };
+    })();
+    qxPrepare(qxTiles(layout), fit ? fit.k : currentTransform.k);
+
     const totalW = (layout.maxCol - layout.minCol) * bu;
     const totalH = (layout.maxRow - layout.minRow) * bu;
 
@@ -1224,8 +1253,12 @@
 
         // The scrim this tile takes while another tile is hovered
         // (docs/adr/112). Transparent at rest; see the hover dim above.
+        // Held to the fabric, so the gap beside a dimmed tile stays clear.
+        const scrim = qxInsets?.get(`${tile.nc},${tile.nr}`);
         inner.append('rect').attr('class', 'overlay')
-          .attr('width', s).attr('height', s)
+          .attr('x', scrim ? scrim.l : 0).attr('y', scrim ? scrim.t : 0)
+          .attr('width', scrim ? s - scrim.l - scrim.r : s)
+          .attr('height', scrim ? s - scrim.t - scrim.b : s)
           .attr('fill', 'transparent')
           .style('pointer-events', 'none');
 
@@ -1376,6 +1409,7 @@
           updateCornerMarks();
           updateSeamRidge();
           applyClothTiers();
+          qxWatchTier();
         }
         parkWeaveDuringZoom();
         if (interactive) {
@@ -1404,24 +1438,8 @@
     // Default zoom: fit the quilt to the visible area rather than starting at
     // identity. A small or uniformly-sized quilt otherwise renders too small
     // for any label to clear the reveal threshold.
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    for (const tile of pixelTiles) {
-      // The open square is in the fit: it is the one filler meant to be seen.
-      if (tile.isFiller && !tile.isOpen) continue;
-      minX = Math.min(minX, tile.px);
-      minY = Math.min(minY, tile.py);
-      maxX = Math.max(maxX, tile.px + tile.pxSize);
-      maxY = Math.max(maxY, tile.py + tile.pxSize);
-    }
-
-    if (minX < Infinity) {
-      const { fitPadLeft, padding, narrow } = fitInsets(vw);
-      const fitPadRight = padRight;
-      const availW = vw - fitPadLeft - fitPadRight - padding * 2;
-      const availH = vh - insetTop - padding * 2;
-      const targetK = Math.min(availW / (maxX - minX), availH / (maxY - minY), 2.0);
-      const clampedK = clampFitScale(targetK, narrow);
-
+    if (fit) {
+      const { minX, minY, maxX, maxY, fitPadLeft, fitPadRight, k: clampedK } = fit;
       const bcx = oX + (minX + maxX) / 2;
       const bcy = oY + (minY + maxY) / 2;
       const tx = (vw + fitPadLeft - fitPadRight) / 2 - bcx * clampedK;
@@ -1906,6 +1924,7 @@
       syncMotifMarks(before);
       return;
     }
+    if (QX.names) { updateCaptions(); return; }
 
     const t = currentTransform;
     const k = t.k;
@@ -2214,7 +2233,13 @@
     // clipped. Clipping leaves the fabric short wherever a seam bows outward
     // — measured at 23% of the tile boundary uncovered — and the clip path
     // itself was one masking operation per tile, on every frame.
-    const warp = lattice.makeWarp(tile.nc, tile.nr, sz, rotation);
+    // The same stretch, onto an inset of the tile: the gap (lib/quiltGap.js).
+    const qxInset = QX.gap
+      ? (qxInsets?.get(`${tile.nc},${tile.nr}`) || { l: 0, t: 0, r: 0, b: 0 })
+      : null;
+    const warp = qxInset
+      ? insetWarp(lattice.makeWarp(tile.nc, tile.nr, sz, 0), qxInset, sz * lattice.bu, rotation)
+      : lattice.makeWarp(tile.nc, tile.nr, sz, rotation);
     const pieces = blockPieces(patchId, palette, appearance);
 
     // Batch by fabric within the tile: pieces cut from one fabric become one
@@ -2254,6 +2279,20 @@
         .attr('vector-effect', 'non-scaling-stroke');
     }
 
+    if (qxInset) {
+      const span = sz * lattice.bu;
+      inner.select('.overlay')
+        .attr('x', qxInset.l).attr('y', qxInset.t)
+        .attr('width', span - qxInset.l - qxInset.r)
+        .attr('height', span - qxInset.t - qxInset.b);
+      const edge = insetWarp(lattice.makeWarp(tile.nc, tile.nr, sz, 0), qxInset, sz * lattice.bu, 0);
+      const outline = warpPolygon([[0, 0], [1, 0], [1, 1], [0, 1]], edge, sz, CLOTH.quality);
+      if (!filler) {
+        const ck = lattice.chunkKey(tile.nc, tile.nr);
+        qxOutlines.set(ck, (qxOutlines.get(ck) || '') + outline);
+      }
+      return outline;
+    }
     return lattice.tilePath(tile.nc, tile.nr, sz);
   }
 
@@ -2271,6 +2310,14 @@
     const weaveChunks = new Map();
     let silhouette = '';
     const placed = [];
+    if (QX.gap) {
+      qxPrepare([...tileMap.values()]
+        .filter(item => item.visible && !item.tile.isOpen)
+        .map(item => ({
+          col: item.tile.nc, row: item.tile.nr, size: item.tile.currentSize,
+          id: item.tile.isFiller ? null : item.tile.data?.id,
+        })));
+    }
     for (const [, item] of tileMap) {
       if (!item.visible || item.tile.isOpen) continue;
       const inner = item.g.select('g');
@@ -2279,6 +2326,8 @@
       placed.push({
         gridPos: { col: item.tile.nc, row: item.tile.nr },
         currentSize: item.tile.currentSize,
+        data: item.tile.data,
+        isFiller: item.tile.isFiller,
       });
     }
     if (!placed.length) {
@@ -2315,13 +2364,29 @@
     const cols = layout.maxCol - layout.minCol;
     const rows = layout.maxRow - layout.minRow;
     // The open square is not sewn in, so it takes no seams.
-    const seams = lattice.seamGeometry(
-      layout.tiles.filter(t => !t.isOpen).map(t => ({
-        col: t.gridPos.col - layout.minCol,
-        row: t.gridPos.row - layout.minRow,
-        size: t.currentSize,
-      })),
-    );
+    // With a gap (lib/quiltGap.js), a tile's edge is its own inset
+    // outline, so the bevel, light and ink run along that instead of along
+    // the shared seam. No boundary is shared, so nothing needs deduplicating,
+    // and there is no binding: every tile already ends at an edge of its own.
+    const seams = QX.gap
+      ? { chunks: qxOutlines, outer: new Map() }
+      : lattice.seamGeometry(
+        layout.tiles.filter(t => !t.isOpen).map(t => ({
+          col: t.gridPos.col - layout.minCol,
+          row: t.gridPos.row - layout.minRow,
+          size: t.currentSize,
+        })),
+      );
+    // Shading is centred on the edge, and half of it would fall on whatever
+    // shows through the gap, so it is held to the fabric.
+    let qxClip = null;
+    if (QX.gap) {
+      drawBacking(contentG, layout);
+      qxClip = `pw-qxclip-${Math.round(bu)}-${cols}x${rows}`;
+      contentG.append('defs').attr('class', 'cloth-defs')
+        .append('clipPath').attr('id', qxClip)
+        .append('path').attr('d', silhouette);
+    }
 
     /** One stroke layer, one path per chunk. */
     const strokeChunks = (parent, chunks, attrs) => {
@@ -2388,6 +2453,7 @@
     if (CLOTH.bevel > 0) {
       const lip = CLOTH.bevel * bu * 2;
       const bevelG = clothG.append('g').attr('class', 'bevel');
+      if (qxClip) bevelG.attr('clip-path', `url(#${qxClip})`);
       for (const [mult, alpha] of [[3.2, 0.05], [1.9, 0.07], [1.0, 0.13]]) {
         strokeChunks(bevelG, seams.chunks, {
           stroke: `rgba(var(--lt-seam-shade), calc(${(alpha * (1 + CLOTH.puff * 2)).toFixed(3)} * var(--lt-seam-shade-gain)))`,
@@ -2408,6 +2474,7 @@
     if (CLOTH.lightAmt > 0) {
       const off = CLOTH.bevel * bu * 1.1 || 4;
       const domeG = clothG.append('g').attr('class', 'doming');
+      if (qxClip) domeG.attr('clip-path', `url(#${qxClip})`);
       // The shadow side is themed like the bevel; the lit side is lamp
       // colour in both themes.
       for (const [shift, colour, weight] of [
@@ -2467,6 +2534,121 @@
     applyClothTiers();
   }
 
+  /** The sewn tiles of a layout, in lattice coordinates. */
+  function qxTiles(layout) {
+    return layout.tiles.filter(t => !t.isOpen && t.gridPos).map(t => ({
+      col: t.gridPos.col - layout.minCol,
+      row: t.gridPos.row - layout.minRow,
+      size: t.currentSize,
+      id: t.isFiller ? null : t.data?.id,
+      tags: t.isFiller ? [] : (t.data?.tags || []),
+    }));
+  }
+
+  /**
+   * Decide every tile's inset before any fabric is cut, and start a fresh
+   * set of tile outlines for the cloth to be drawn along (lib/quiltGap.js).
+   */
+  let qxInsets = null;
+  let qxOutlines = new Map();
+  let qxTier = 1;
+  function qxPrepare(tiles, k = currentTransform.k) {
+    if (!QX.gap) return;
+    qxTier = gapTier(k);
+    qxInsets = gapInsets(tiles, affinityData, k);
+    qxOutlines = new Map();
+  }
+
+  /** Hold the gap's screen width: re-cut when the scale crosses a tier. */
+  let qxTierTimer = null;
+  function qxWatchTier() {
+    if (!QX.gap || !QX.holdPx || !lattice) return;
+    if (gapTier(currentTransform.k) === qxTier) return;
+    clearTimeout(qxTierTimer);
+    qxTierTimer = setTimeout(() => {
+      if (gapTier(currentTransform.k) !== qxTier) rebuildCloth(null, lattice.bu);
+    }, 180);
+  }
+
+  /**
+   * Experiment: the cloth under the gaps. Cut to the true seams, so it is
+   * watertight the way the quilt was; the page shows through only where a
+   * variant lays no backing at all.
+   */
+  function drawBacking(contentG, layout) {
+    contentG.selectAll('.qx-backing').remove();
+    const plain = backingColour();
+    if (!plain && !QX.tagSash) return;
+    const tiles = qxTiles(layout).filter(t => t.id);
+    const cats = QX.tagSash ? categoriesFor(tiles) : null;
+    const byPaint = new Map();
+    for (const t of tiles) {
+      const cat = cats?.get(t.id);
+      const fill = cat ? colorForTag(cat) : (plain || '#8a867c');
+      const key = `${lattice.chunkKey(t.col, t.row)}|${fill}`;
+      const d = lattice.tilePath(t.col, t.row, t.size);
+      const hit = byPaint.get(key);
+      if (hit) hit.d += d; else byPaint.set(key, { fill, d });
+    }
+    const g = contentG.insert('g', ':first-child').attr('class', 'qx-backing')
+      .style('pointer-events', 'none');
+    for (const { fill, d } of byPaint.values()) {
+      g.append('path').attr('d', d).attr('fill', fill)
+        .attr('stroke', fill).attr('stroke-width', 1)
+        .attr('vector-effect', 'non-scaling-stroke');
+    }
+  }
+
+  /**
+   * Experiment: a name inside its own tile. A caption sits along the bottom
+   * edge of every tile big enough to hold one and is never wider than the
+   * tile, so two captions cannot collide and none has to lose its place.
+   */
+  const qxCaptions = new Map();
+  function updateCaptions() {
+    const before = labeledPatchIds;
+    if (labelEls.size) dropAllLabels();
+    labeledPatchIds = new Set();
+    if (before.size) syncMotifMarks(before);
+
+    const t = currentTransform, k = t.k;
+    const { vw, vh } = getFrameSize();
+    const live = new Set();
+    for (const tile of placedTiles) {
+      const side = tile.pxSize * k;
+      if (side < 44) continue;
+      const x = t.x + (canvasOffsetX + tile.px) * k;
+      const y = t.y + (canvasOffsetY + tile.py) * k;
+      if (x > vw || y > vh || x + side < 0 || y + side < 0) continue;
+      const id = tile.data.id;
+      let el = qxCaptions.get(id);
+      if (!el) {
+        el = document.createElement('div');
+        el.textContent = tile.data.name || '';
+        el.style.cssText = 'position:absolute;left:0;top:0;box-sizing:border-box;'
+          + 'pointer-events:none;overflow:hidden;font-weight:600;line-height:1.15;'
+          + 'padding:2px 5px;border-radius:3px;color:var(--color-text);'
+          + 'background:color-mix(in srgb, var(--color-surface) 88%, transparent);'
+          + 'display:-webkit-box;-webkit-box-orient:vertical;overflow-wrap:anywhere;';
+        qxCaptions.set(id, el);
+      }
+      if (el.parentNode !== labelsEl) labelsEl.appendChild(el);
+      el.style.maxWidth = `${Math.round(Math.min(x + side, vw) - Math.max(x, 0) - 8)}px`;
+      el.style.fontSize = side < 72 ? '10px' : side < 130 ? '11.5px' : '13px';
+      el.style.webkitLineClamp = side < 60 ? '1' : side < 110 ? '2' : '3';
+      // A tile bigger than the screen keeps its name on the part in view.
+      const ax = Math.max(x, 0) + 4;
+      const ay = Math.min(y + side, vh) - 4;
+      el.style.transform = `translate(${ax.toFixed(1)}px, ${ay.toFixed(1)}px) translateY(-100%)`;
+      live.add(id);
+    }
+    for (const [id, el] of qxCaptions) {
+      if (live.has(id)) continue;
+      el.remove();
+      qxCaptions.delete(id);
+    }
+  }
+
   /**
    * The detail that only exists close up. Toggling a layer's display is one
    * style write; deciding it per tile would be thousands.
@@ -2488,14 +2670,35 @@
    */
   function parkWeaveDuringZoom() {
     if (!weaveG) return;
+    // Only a change of scale re-tiles the pattern. A pan is free, so the
+    // weave stays on the cloth through one, and it comes back 140ms after
+    // the scale last moved even while two fingers are still dragging. It
+    // used to stand down for every move and pop back when the fingers
+    // lifted, which read as the quilt loading late (GitHub issue 573).
+    const k = currentTransform.k || 1;
+    if (weaveScale === null) weaveScale = k;
+    if (k === weaveScale) return;
+    weaveScale = k;
     if (!weaveParked) {
       weaveParked = true;
-      weaveG.style('display', 'none');
+      weaveG.style('transition', null).style('display', 'none');
     }
     clearTimeout(weaveSettleTimer);
     weaveSettleTimer = setTimeout(() => {
       weaveParked = false;
+      const g = weaveG;
+      if (!g) return;
+      // Back in over a moment rather than in one frame. The view is at
+      // rest by now, so the frames this costs are ones nobody is using.
+      const fade = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (fade) g.style('transition', null).style('opacity', 0);
       applyClothTiers();
+      if (fade) {
+        // Reading the style commits the 0 as the value to fade from;
+        // without it both writes land in one style pass and nothing fades.
+        void getComputedStyle(g.node()).opacity;
+        g.style('transition', `opacity ${CLOTH.weaveFadeMs}ms ease-out`).style('opacity', 1);
+      }
     }, CLOTH.weaveSettleMs);
   }
 

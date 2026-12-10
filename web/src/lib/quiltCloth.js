@@ -107,6 +107,8 @@ export const CLOTH = {
    * view settles (ms).
    */
   weaveSettleMs: 140,
+  /** How long the weave takes to come back in once the view is at rest (ms). */
+  weaveFadeMs: 220,
 };
 
 // ---------------------------------------------------------------------------
