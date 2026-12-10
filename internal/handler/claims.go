@@ -375,8 +375,8 @@ func RequestClaim(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			now := clock.Now()
 			if _, err := db.Exec(
 				`INSERT INTO claim_requests (id, node_id, user_id, method, evidence, verification_token, email, created_at, updated_at)
-				 VALUES (?, ?, ?, 'email', 'intro link', '', ?, ?, ?)`,
-				id, nodeID, user.ID, claimEmail, now, now,
+				 VALUES (?, ?, ?, 'email', ?, '', ?, ?, ?)`,
+				id, nodeID, user.ID, introClaimEvidence, claimEmail, now, now,
 			); err != nil {
 				if strings.Contains(err.Error(), "UNIQUE") {
 					http.Error(w, `{"error":"you already have an open claim for this patch"}`, http.StatusConflict)
@@ -385,7 +385,9 @@ func RequestClaim(db *database.DB, cfg *config.Config) http.HandlerFunc {
 				http.Error(w, `{"error":"failed to create claim"}`, http.StatusInternalServerError)
 				return
 			}
-			auth.LogAuditEventJSON(db, user.ID, "node.claim_requested", "node", nodeID, map[string]any{"method": "intro"}, r.RemoteAddr)
+			if facts, err := loadClaimFacts(db, id); err == nil {
+				logClaimAudit(db, facts, user.ID, "node.claim_requested", nil, r.RemoteAddr)
+			}
 			if err := approveClaim(db, id, user.ID, r.RemoteAddr); err != nil {
 				http.Error(w, `{"error":"failed to approve claim"}`, http.StatusInternalServerError)
 				return
@@ -473,18 +475,10 @@ func RequestClaim(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		// same class of bug node.submit had. LogAuditEventJSON's typed
 		// signature makes that swap impossible to reproduce, so this fixes
 		// it in passing.
-		auth.LogAuditEventJSON(db, user.ID, "node.claim_requested", "node", nodeID, map[string]any{"method": req.Method}, r.RemoteAddr)
-
-		notify(notifications.Event{
-			Type:     notifications.AdminClaimRequest,
-			NodeID:   nodeID,
-			NodeSlug: slug,
-			NodeName: nodeName,
-			ActorID:  user.ID,
-			EntityID: id,
-			Title:    "New claim request for: " + nodeName,
-			Link:     "/admin/review/claims",
-		})
+		if facts, err := loadClaimFacts(db, id); err == nil {
+			logClaimAudit(db, facts, user.ID, "node.claim_requested", nil, r.RemoteAddr)
+			notify(claimStartedNotice(facts))
+		}
 
 		if req.Method == "email" {
 			sendClaimEmail(cfg, claimEmail, nodeName, token)
@@ -649,7 +643,9 @@ func WithdrawClaim(db *database.DB) http.HandlerFunc {
 
 		now := clock.Now()
 		db.Exec("UPDATE claim_requests SET status = 'withdrawn', updated_at = ? WHERE id = ?", now, claimID)
-		auth.LogAuditEvent(db, user.ID, "node.claim_withdrawn", "node", nodeID, r.RemoteAddr, "")
+		if facts, err := loadClaimFacts(db, claimID); err == nil {
+			logClaimAudit(db, facts, user.ID, "node.claim_withdrawn", nil, r.RemoteAddr)
+		}
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "withdrawn"})
@@ -1087,7 +1083,9 @@ func ReviewClaim(db *database.DB) http.HandlerFunc {
 		case "reject":
 			db.Exec("UPDATE claim_requests SET status = 'rejected', reviewed_by = ?, review_note = ?, updated_at = ? WHERE id = ?",
 				admin.ID, req.Note, now, claimID)
-			auth.LogAuditEvent(db, admin.ID, "node.claim_rejected", "node", claim.NodeID, r.RemoteAddr, "")
+			if facts, err := loadClaimFacts(db, claimID); err == nil {
+				logClaimAudit(db, facts, admin.ID, "node.claim_rejected", map[string]any{"has_note": req.Note != ""}, r.RemoteAddr)
+			}
 
 		default:
 			http.Error(w, `{"error":"action must be 'approve' or 'reject'"}`, http.StatusBadRequest)
@@ -1186,8 +1184,8 @@ func AdminAssignOwner(db *database.DB) http.HandlerFunc {
 			// empty string rather than left NULL: model.ClaimRequest scans it
 			// into a plain string everywhere claims are read back.
 			`INSERT INTO claim_requests (id, node_id, user_id, method, evidence, status, verification_token, setup_expires_at, created_at, updated_at)
-			 VALUES (?, ?, ?, 'admin', 'Assigned by instance admin', 'approved', '', ?, ?, ?)`,
-			claimID, nodeID, req.UserID, expiresAt, nowStr, nowStr,
+			 VALUES (?, ?, ?, 'admin', ?, 'approved', '', ?, ?, ?)`,
+			claimID, nodeID, req.UserID, assignedClaimEvidence, expiresAt, nowStr, nowStr,
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to assign owner"}`, http.StatusInternalServerError)
@@ -1196,7 +1194,12 @@ func AdminAssignOwner(db *database.DB) http.HandlerFunc {
 		finalizeClaimApproval(db, claimID, nodeID, slug, nodeName, req.UserID, expiresAt)
 
 		// Metadata/ip were swapped here; see the note on node.claim_requested above.
-		auth.LogAuditEventJSON(db, admin.ID, "node.owner_assigned", "node", nodeID, map[string]any{"assigned_to": req.UserID}, r.RemoteAddr)
+		if facts, err := loadClaimFacts(db, claimID); err == nil {
+			logClaimAudit(db, facts, admin.ID, "node.owner_assigned", map[string]any{
+				"assigned_to": req.UserID,
+				"approval":    claimAdminAssigned,
+			}, r.RemoteAddr)
+		}
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]interface{}{"status": "ok", "slug": slug, "setup_required": true})
@@ -1272,11 +1275,25 @@ func markClaimApproved(db *database.DB, claimID string) (nodeID string, err erro
 // to approve, so it builds one directly and calls finalizeClaimApproval
 // itself under its own "node.owner_assigned" audit event instead.
 func approveClaim(db *database.DB, claimID, actorID, remoteAddr string) error {
-	nodeID, err := markClaimApproved(db, claimID)
+	facts, err := loadClaimFacts(db, claimID)
 	if err != nil {
 		return err
 	}
-	auth.LogAuditEvent(db, actorID, "node.claim_approved", "node", nodeID, remoteAddr, "")
+	if _, err := markClaimApproved(db, claimID); err != nil {
+		return err
+	}
+	// The claimant approving their own claim is self-verification; anyone
+	// else is an admin who reviewed it. The method says which proof.
+	approval := claimAdminReviewed
+	if actorID == facts.ClaimantID && facts.selfVerifying() {
+		approval = claimSelfVerified
+	}
+	logClaimAudit(db, facts, actorID, "node.claim_approved", map[string]any{"approval": approval}, remoteAddr)
+	if approval == claimSelfVerified {
+		var expiresAt string
+		db.QueryRow("SELECT COALESCE(setup_expires_at,'') FROM claim_requests WHERE id = ?", claimID).Scan(&expiresAt)
+		notify(claimVerifiedNotice(facts, expiresAt))
+	}
 	return nil
 }
 
@@ -1514,7 +1531,9 @@ func SetupClaim(db *database.DB) http.HandlerFunc {
 		// The claim row stays 'approved' — a second setup attempt is refused
 		// because the node is no longer unclaimed, not because the claim
 		// changed state (docs/adr/039).
-		auth.LogAuditEvent(db, user.ID, "node.claimed", "node", nodeID, r.RemoteAddr, "")
+		if facts, err := loadClaimFacts(db, claimID); err == nil {
+			logClaimAudit(db, facts, user.ID, "node.claimed", nil, r.RemoteAddr)
+		}
 		// The person who added the listing hears that its owner came
 		// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md,
 		// decision 7). After activation, because setup is the moment the

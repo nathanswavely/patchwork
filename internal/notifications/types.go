@@ -223,7 +223,12 @@ const (
 	TagSuggestionApproved NotificationType = "tag.suggestion_approved"
 	TagSuggestionRejected NotificationType = "tag.suggestion_rejected"
 
-	AdminClaimRequest  NotificationType = "admin.claim_request"
+	AdminClaimRequest NotificationType = "admin.claim_request"
+	// A claim proved itself (email, DNS, meta tag, did:web or an intro's
+	// claim link) and was approved with no admin involved. The other half
+	// of AdminClaimRequest: that one says a claim was opened and whether it
+	// waits on a review, this one says it no longer waits on anything.
+	AdminClaimVerified NotificationType = "admin.claim_verified"
 	AdminSubmission    NotificationType = "admin.submission"
 	AdminTagSuggestion NotificationType = "admin.tag_suggestion"
 
@@ -452,7 +457,10 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	// it exists to end.
 	LabelReply: {CategoryAdmin, "A reply to your message", AudienceSpecificUser, PriorityHigh},
 
-	AdminClaimRequest:  {CategoryAdmin, "New patch claim request", AudienceSiteAdmins, PriorityHigh},
+	AdminClaimRequest: {CategoryAdmin, "New patch claim request", AudienceSiteAdmins, PriorityHigh},
+	// Normal: nothing to act on, so never emailed by default. It exists so a
+	// patch going live is not the first an admin hears of its approval.
+	AdminClaimVerified: {CategoryAdmin, "A claim verified itself", AudienceSiteAdmins, PriorityNormal},
 	AdminSubmission:    {CategoryAdmin, "New patch submission", AudienceSiteAdmins, PriorityNormal},
 	AdminTagSuggestion: {CategoryAdmin, "A tag was suggested", AudienceSiteAdmins, PriorityNormal},
 
@@ -559,7 +567,7 @@ func TypesForCategory(cat Category) []NotificationType {
 		EventSuggested, EventSubmissionApproved, EventSubmissionRejected,
 		SubmissionApproved, SubmissionRejected, SubmissionClaimed,
 		EventLinkRequested, EventLinkConfirmed, ProgramOffer,
-		AdminClaimRequest, AdminSubmission, AdminEventSubmission, AdminEventLinkRequest,
+		AdminClaimRequest, AdminClaimVerified, AdminSubmission, AdminEventSubmission, AdminEventLinkRequest,
 		AdminTagSuggestion, TagSuggestionApproved, TagSuggestionRejected,
 		AdminTrustRequest, TrustRequestApproved, TrustRequestDeclined, TrustRequestMoot, PatchTrustGranted,
 		GovernanceSuccessionNeeded,

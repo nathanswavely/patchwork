@@ -1,6 +1,7 @@
 <script>
   import { api } from '../lib/api.js';
   import { dateInputBounds } from '../lib/datetime.js';
+  import { auditSummary, groupAuditActions } from '../lib/auditSummary.js';
   import Skeleton from '../components/Skeleton.svelte';
   import ErrorState from '../components/ErrorState.svelte';
 
@@ -8,8 +9,18 @@
   let loading = $state(true);
   let error = $state('');
   let nextCursor = $state('');
+  // '' for everything, 'area:membership.' for an area, or one exact action.
   let actionFilter = $state('');
   let userSearch = $state('');
+  // What the log holds, from the server: the hand-written list this
+  // replaced offered 12 of ~200 actions, one of which nothing ever wrote.
+  let actionGroups = $state([]);
+
+  $effect(() => {
+    api('admin/audit-log/actions')
+      .then((data) => { actionGroups = groupAuditActions(data.actions || []); })
+      .catch(() => { actionGroups = []; });
+  });
   let dateFrom = $state('');
   let dateTo = $state('');
   let expandedIds = $state(new Set());
@@ -36,8 +47,9 @@
     error = '';
     try {
       const params = new URLSearchParams();
-      if (actionFilter) params.set('action', actionFilter);
-      if (userSearch) params.set('user_id', userSearch);
+      if (actionFilter.startsWith('area:')) params.set('action_prefix', actionFilter.slice(5));
+      else if (actionFilter) params.set('action', actionFilter);
+      if (userSearch.trim()) params.set('username', userSearch.trim());
       // The page shows times in the reader's zone, so its date filter means
       // the reader's days, sent as the instants that bound them.
       const bounds = dateInputBounds(dateFrom, dateTo);
@@ -120,23 +132,19 @@
         <span class="filter-label">Action</span>
         <select class="lt-field" data-density="compact" bind:value={actionFilter}>
           <option value="">All</option>
-          <option value="node.create">node.create</option>
-          <option value="node.update">node.update</option>
-          <option value="node.delete">node.delete</option>
-          <option value="event.create">event.create</option>
-          <option value="event.update">event.update</option>
-          <option value="event.delete">event.delete</option>
-          <option value="report.create">report.create</option>
-          <option value="report.resolve">report.resolve</option>
-          <option value="admin.user_update">admin.user_update</option>
-          <option value="admin.user_email_set">admin.user_email_set</option>
-          <option value="membership.join">membership.join</option>
-          <option value="auth.login">auth.login</option>
+          {#each actionGroups as group (group.area)}
+            <optgroup label={group.area}>
+              <option value={`area:${group.area}.`}>All {group.area} ({group.total})</option>
+              {#each group.actions as a (a.action)}
+                <option value={a.action}>{a.action} ({a.count})</option>
+              {/each}
+            </optgroup>
+          {/each}
         </select>
       </label>
       <label class="filter-field">
-        <span class="filter-label">User</span>
-        <input class="lt-field" data-density="compact" type="text" placeholder="Search by user ID..." bind:value={userSearch} />
+        <span class="filter-label">Username</span>
+        <input class="lt-field" data-density="compact" type="text" placeholder="e.g. alice" autocomplete="off" bind:value={userSearch} />
       </label>
       <label class="filter-field">
         <span class="filter-label">From</span>
@@ -178,7 +186,12 @@
             <tr>
               <td class="lt-muted nowrap" data-label="Time">{formatTimestamp(entry.created_at)}</td>
               <td data-label="User">{entry.display_name || entry.username || entry.user_id || '--'}</td>
-              <td data-label="Action"><span class="lt-tag">{entry.action}</span></td>
+              <td data-label="Action">
+                <span class="lt-tag">{entry.action}</span>
+                {#if auditSummary(entry)}
+                  <span class="action-summary lt-muted">{auditSummary(entry)}</span>
+                {/if}
+              </td>
               <td class="lt-muted" data-label="Target">{formatTarget(entry)}</td>
               <td data-label="Details">{@render details(entry)}</td>
             </tr>
@@ -271,6 +284,12 @@
      padding the negative margin hands back, so the row keeps its height. */
   .expand-btn {
     text-decoration: underline;
+  }
+
+  .action-summary {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.8rem;
   }
 
   .metadata-json {
