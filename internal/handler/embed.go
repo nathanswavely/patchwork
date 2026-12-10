@@ -50,6 +50,7 @@ type embedRow struct {
 	Title    string
 	Href     string
 	Where    string
+	Paid     bool
 	With     string
 	LinkHref string
 	LinkHost string
@@ -99,6 +100,7 @@ li{display:flex;gap:12px;padding:12px 4px}
 a{color:inherit}
 .t{font-weight:500;text-decoration:none;overflow-wrap:anywhere}
 .t:hover,.t:focus{text-decoration:underline}
+.p{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75rem;font-weight:600;line-height:1.5;white-space:nowrap;background:color-mix(in srgb,var(--mut) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mut) 28%,transparent)}
 .w{margin:3px 0 0;font-size:.85rem;color:var(--mut);overflow-wrap:anywhere}
 .w a{color:var(--pri)}
 .e{margin:0;padding:16px 0;color:var(--mut)}
@@ -126,7 +128,7 @@ var embedTmpl = template.Must(template.New("embed").Parse(`<!doctype html>
 {{range .Rows}}<li>
 <span class="h">{{.Time}}</span>
 <div class="b">
-<a class="t" href="{{.Href}}" target="_blank" rel="noopener">{{.Title}}</a>
+<a class="t" href="{{.Href}}" target="_blank" rel="noopener">{{.Title}}</a>{{if .Paid}} <span class="p">Paid</span>{{end}}
 {{if .Where}}<p class="w">{{.Where}}</p>
 {{end}}{{if .With}}<p class="w">With {{.With}}</p>
 {{end}}{{if .LinkHref}}<p class="w"><a href="{{.LinkHref}}" target="_blank" rel="noopener noreferrer nofollow">Tickets &amp; details on {{.LinkHost}}</a></p>
@@ -194,13 +196,14 @@ func NodeEventsEmbed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 
 		slug := r.PathValue("slug")
 		patchZone := resolveNodeZone(db, nodeStoredZone(db, node.ID))
-		zones := embedEventZones(db, upcoming)
+		facts := embedEventFacts(db, upcoming)
 		for _, e := range upcoming {
-			zone := zones[e.ID]
+			zone := facts[e.ID].Zone
 			if zone == "" {
 				zone = patchZone
 			}
 			day, row := embedRowFor(e, zone, patchZone, e.NodeSlug == slug, now, cfg.Instance.Domain)
+			row.Paid = facts[e.ID].Paid
 			if n := len(page.Days); n == 0 || page.Days[n-1].Label != day {
 				page.Days = append(page.Days, embedDay{Label: day})
 			}
@@ -240,13 +243,23 @@ func nodeStoredZone(db *database.DB, nodeID string) string {
 	return tz
 }
 
-// embedEventZones looks up the zone each event happens in (docs/adr/045),
-// for rows publicNodeEventsSince already decided to show. It filters
+// embedFacts is what the embed shows of an event beyond what a feed row
+// carries.
+type embedFacts struct {
+	Zone string
+	Paid bool
+}
+
+// embedEventFacts looks up the zone each event happens in (docs/adr/045) and
+// whether somebody said it is a paid one
+// (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md), for rows
+// publicNodeEventsSince already decided to show. It filters nothing. Unsaid
+// stays unsaid: there is no "free", so a row either says Paid or says
 // nothing.
-func embedEventZones(db *database.DB, events []feedEvent) map[string]string {
-	zones := map[string]string{}
+func embedEventFacts(db *database.DB, events []feedEvent) map[string]embedFacts {
+	facts := map[string]embedFacts{}
 	if len(events) == 0 {
-		return zones
+		return facts
 	}
 	args := []any{settings.EffectiveTimezone(db)}
 	marks := make([]string, len(events))
@@ -254,19 +267,20 @@ func embedEventZones(db *database.DB, events []feedEvent) map[string]string {
 		marks[i] = "?"
 		args = append(args, e.ID)
 	}
-	rows, err := db.Query(`SELECT e.id, `+eventZoneSQL+` FROM events e JOIN nodes n ON e.node_id = n.id
+	rows, err := db.Query(`SELECT e.id, `+eventZoneSQL+`, COALESCE(e.admission,'')
+		FROM events e JOIN nodes n ON e.node_id = n.id
 		WHERE e.id IN (`+strings.Join(marks, ",")+`)`, args...)
 	if err != nil {
-		return zones
+		return facts
 	}
 	defer rows.Close()
 	for rows.Next() {
-		var id, zone string
-		if rows.Scan(&id, &zone) == nil {
-			zones[id] = zone
+		var id, zone, admission string
+		if rows.Scan(&id, &zone, &admission) == nil {
+			facts[id] = embedFacts{Zone: zone, Paid: validAdmission(admission)}
 		}
 	}
-	return zones
+	return facts
 }
 
 // embedRowFor renders one event at the wall clock of where it happens, and

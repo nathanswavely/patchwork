@@ -369,3 +369,32 @@ func TestEmbedFont_ServedForTheSandboxedFrameAndNothingMore(t *testing.T) {
 		t.Error("the font set a cookie")
 	}
 }
+
+// A row says Paid only when a person said so, and says nothing otherwise:
+// there is no "free" (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md).
+func TestEmbed_RowSaysPaidOnlyWhenSomebodySaidSo(t *testing.T) {
+	db := setupTestDB(t)
+	admin, _ := createTestUser(t, db, "embedpaid", "member")
+	nodeID := createTestNode(t, db, admin.ID, "Paid Hall", "paid-hall", "open")
+	paid := seedEvent(t, db, nodeID, admin.ID, "Ticketed Night", embedIn(48*time.Hour))
+	if _, err := db.Exec(`UPDATE events SET admission = 'paid' WHERE id = ?`, paid); err != nil {
+		t.Fatal(err)
+	}
+	seedEvent(t, db, nodeID, admin.ID, "Unsaid Night", embedIn(72*time.Hour))
+	// A word the set does not hold is not shown as anything.
+	odd := seedEvent(t, db, nodeID, admin.ID, "Odd Night", embedIn(96*time.Hour))
+	if _, err := db.Exec(`UPDATE events SET admission = 'free' WHERE id = ?`, odd); err != nil {
+		t.Fatal(err)
+	}
+
+	body := getEmbed(t, db, "/embed/patches/paid-hall/events", "").Body.String()
+	if n := strings.Count(body, `<span class="p">Paid</span>`); n != 1 {
+		t.Errorf("want exactly one Paid, on the event that said so; got %d:\n%s", n, body)
+	}
+	if !regexp.MustCompile(`Ticketed Night</a> <span class="p">Paid</span>`).MatchString(body) {
+		t.Errorf("Paid is not beside the event that said so:\n%s", body)
+	}
+	if strings.Contains(strings.ToLower(strings.SplitN(body, "</style>", 2)[1]), "free") {
+		t.Errorf("the embed said an event is free:\n%s", body)
+	}
+}
