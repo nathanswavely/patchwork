@@ -1,6 +1,6 @@
 # A release is news for admins and a page for everyone else
 
-Date: 2026-12-09. Status: **proposed**; not built. Sits beside
+Date: 2026-12-09. Status: **adopted**; built. Sits beside
 docs/adr/076-the-bulletin-is-the-one-broadcast.md and keeps it: nothing here
 is a broadcast. Builds on docs/adr/085-only-a-person-can-call-a-release-breaking.md,
 whose `release.json` it reads.
@@ -154,3 +154,25 @@ runs its own version and writes its own page.
   links to the page.
 - `GET /api/v1/instance` gains nothing about updates: the available version
   is the admin panel's and is not public.
+
+## As built
+
+Four things the decisions above did not say, settled while building.
+
+- **The switch is on Overview, in the Version section it controls.** Turning
+  it on asks the release source on that request, so the page answers at
+  once; turning it off forgets what the last check found.
+- **A build with no version of its own is never told a release is newer.**
+  A development build reports `dev`, and nothing can compare that.
+- **The links to releases and notes exist only for a GitHub repository's
+  releases**, the one source whose pages have a known shape. Any other
+  `release_source` is fetched the same way and shown with no link, since a
+  guessed address would be worse than none.
+- **`GET /api/v1/instance` gains `whats_new`**, a boolean, so the footer
+  knows whether to link the page without asking for it.
+
+The properties are held by tests in
+`internal/handler/a_release_is_news_for_admins_test.go`: nothing is fetched
+with the switch off, the request carries two fixed headers and no query, a
+release rings once, an unread bell is replaced, and writing the page rings
+nobody.

@@ -1,6 +1,10 @@
 package handler
 
-import "github.com/patchwork-toolkit/patchwork/internal/database"
+import (
+	"net/http"
+
+	"github.com/patchwork-toolkit/patchwork/internal/database"
+)
 
 // SetRequireSignature toggles inbound AP signature verification for tests and
 // returns the previous value so callers can restore it.
@@ -36,3 +40,19 @@ func SuggestTagsForNodeForTest(db *database.DB, nodeID, userID string, names []s
 func ThresholdMetForTest(threshold string, approve, reject int) bool {
 	return thresholdMet(threshold, approve, reject)
 }
+
+// The update notice (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+// The release source is the network, so tests stand in for it.
+
+type ReleaseForTest = releaseInfo
+
+// StubReleaseSource replaces the fetch and returns a func that restores it.
+func StubReleaseSource(f func(source string) (*ReleaseForTest, error)) func() {
+	prev := fetchRelease
+	fetchRelease = f
+	return func() { fetchRelease = prev }
+}
+
+func ReleaseRequestForTest(source string) (*http.Request, error) { return releaseRequest(source) }
+
+func ParseReleaseForTest(body []byte) (*ReleaseForTest, error) { return parseRelease(body) }
