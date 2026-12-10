@@ -15670,7 +15670,7 @@
       "text": "**Feedback.** The [feedback form](/feedback) keeps your message, your account or the address you gave, and when you sent it. A \"something is broken\" report also keeps the page, the site version and your browser or app. Only administrators can read it.",
       "words": 41,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -34801,7 +34801,7 @@
       "text": "Feedback",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -56666,7 +56666,7 @@
       "text": "Public feedback link",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -56702,7 +56702,7 @@
       "text": "An issue tracker or forum. The feedback page offers it under the form for anyone who would rather say it in public.",
       "words": 22,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -59473,7 +59473,7 @@
       "text": "Reports and feedback",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -66322,7 +66322,7 @@
       "text": "Feedback | {instanceName}",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -66401,7 +66401,7 @@
       "text": "It goes to this quilt's admins. They can send you one answer, as a notification.",
       "words": 15,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -66656,7 +66656,7 @@
       "text": "Rather say it in public? This quilt also takes feedback at",
       "words": 11,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
