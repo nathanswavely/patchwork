@@ -49727,7 +49727,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 723,
+          "line": 721,
           "kind": "markup",
           "raw": "Danger Zone",
           "quote": null
@@ -52852,7 +52852,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 672,
+          "line": 670,
           "kind": "markup",
           "raw": "Hide patches that amended the lining",
           "quote": null
@@ -58041,7 +58041,7 @@
         },
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 618,
+          "line": 616,
           "kind": "markup",
           "raw": "Patch",
           "quote": null
@@ -59188,10 +59188,10 @@
       ]
     },
     {
-      "id": "3c66d93d20f5",
-      "text": "One patch that every new account starts out following. Becoming a member of it stays each person's choice. It is an ordinary patch, and being in it gives nobody a say over this quilt's settings or its admins.",
-      "words": 38,
-      "tier": "prose",
+      "id": "1005c4f9cc02",
+      "text": "Every new account starts out following this patch.",
+      "words": 8,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -59200,7 +59200,7 @@
           "file": "web/src/pages/AdminQuiltSettings.svelte",
           "line": 613,
           "kind": "markup",
-          "raw": "One patch that every new account starts out following. Becoming a\n        member of it stays each person's choice. It is an ordinary patch, and\n        being in it gives nobody a say over this quilt's settings or its admins.",
+          "raw": "Every new account starts out following this patch.",
           "quote": null
         }
       ]
@@ -59216,7 +59216,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 625,
+          "line": 623,
           "kind": "attr:placeholder",
           "raw": "A link to the patch, or its address",
           "quote": "\""
@@ -59234,7 +59234,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 629,
+          "line": 627,
           "kind": "markup",
           "raw": "New accounts follow {homePatch.name}. Accounts that already exist are not changed.",
           "quote": null
@@ -59252,7 +59252,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 633,
+          "line": 631,
           "kind": "markup",
           "raw": "New accounts are not following it: {HOME_PATCH_REASONS[homePatch.reason] || 'that patch cannot be joined'}.",
           "quote": null
@@ -59270,7 +59270,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 636,
+          "line": 634,
           "kind": "markup",
           "raw": "None set, so a new account follows nothing.",
           "quote": null
@@ -59288,7 +59288,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 658,
+          "line": 656,
           "kind": "markup",
           "raw": "The Lining",
           "quote": null
@@ -59306,7 +59306,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 660,
+          "line": 658,
           "kind": "markup",
           "raw": "Every patch starts with the lining and can amend its copy by proposal.\n        Amended patches always wear a public badge; this policy also keeps them\n        out of the quilt, search, the map, and public feeds for everyone.\n        Direct links still work.",
           "quote": null
@@ -59324,7 +59324,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 677,
+          "line": 675,
           "kind": "markup",
           "raw": "AI Labels",
           "quote": null
@@ -59342,7 +59342,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 679,
+          "line": 677,
           "kind": "markup",
           "raw": "Whether forms ask if AI was used to make a description, image, proposal\n        or notice. Only \"AI made this\" is shown to readers.",
           "quote": null
@@ -59360,7 +59360,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 683,
+          "line": 681,
           "kind": "attr:label",
           "raw": "Ask about AI use",
           "quote": "\""
@@ -59378,7 +59378,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 694,
+          "line": 692,
           "kind": "markup",
           "raw": "The question is not asked anywhere.",
           "quote": null
@@ -59396,7 +59396,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 696,
+          "line": 694,
           "kind": "markup",
           "raw": "The question is asked and must be answered before posting.",
           "quote": null
@@ -59414,7 +59414,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 698,
+          "line": 696,
           "kind": "markup",
           "raw": "The question is asked and may be left unanswered.",
           "quote": null
@@ -59432,7 +59432,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 704,
+          "line": 702,
           "kind": "markup",
           "raw": "Data Export (Seamrip)",
           "quote": null
@@ -59450,7 +59450,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 712,
+          "line": 710,
           "kind": "markup",
           "raw": "Download this quilt's portable community data as a zip: patches, people, memberships, events, proposals with votes, and governance records. Credentials, sessions, and federation keys deliberately stay behind, as do followers from other sites, since the addresses they follow belong to this quilt rather than to the patches. For a full backup of the deployment itself, back up the server's data directory.",
           "quote": null
@@ -59472,7 +59472,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 725,
+          "line": 723,
           "kind": "markup",
           "raw": "Wipe this quilt",
           "quote": null
@@ -59490,7 +59490,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 728,
+          "line": 726,
           "kind": "markup",
           "raw": "Erases",
           "quote": null
@@ -59508,7 +59508,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 728,
+          "line": 726,
           "kind": "markup",
           "raw": "all community data",
           "quote": null
@@ -59526,7 +59526,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 728,
+          "line": 726,
           "kind": "markup",
           "raw": ": every patch, person, event,\n          proposal, and governance record. The deployment returns to first-run.\n          The server, domain, and configuration survive. The community's data\n          does not. This cannot be undone. Download an export first.",
           "quote": null
@@ -59547,7 +59547,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 734,
+          "line": 732,
           "kind": "markup",
           "raw": "Type the quilt name to confirm:",
           "quote": null
@@ -59565,7 +59565,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminQuiltSettings.svelte",
-          "line": 754,
+          "line": 752,
           "kind": "markup",
           "raw": "Really erase everything? You will be signed out.",
           "quote": null

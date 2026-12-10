@@ -145,8 +145,7 @@ describe('Quilt settings', () => {
   it('says why a named patch is not being offered', () => {
     expect(src).toMatch(/HOME_PATCH_REASONS\[homePatch\.reason\]/);
   });
-  it('says joining it gives nobody a say over the quilt', () => {
-    expect(src).toMatch(/gives\s+nobody a say over this quilt's settings or its admins/);
-    expect(src).toMatch(/every new account starts out following/);
+  it('says what the setting does in one sentence', () => {
+    expect(src).toMatch(/Every new account starts out following this patch\./);
   });
 });

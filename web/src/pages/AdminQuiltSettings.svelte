@@ -610,9 +610,7 @@
     <section class="section">
       <h2>Home patch</h2>
       <p class="section-desc">
-        One patch that every new account starts out following. Becoming a
-        member of it stays each person's choice. It is an ordinary patch, and
-        being in it gives nobody a say over this quilt's settings or its admins.
+        Every new account starts out following this patch.
       </p>
       <div class="settings-card">
         <label class="lt-label" for="home-patch">Patch</label>

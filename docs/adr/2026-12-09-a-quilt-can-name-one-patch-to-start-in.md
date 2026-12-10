@@ -132,9 +132,10 @@ the quilt (docs/adr/023), and no vote in any patch makes an instance
 admin or changes an instance setting. So the first-run copy says the
 patch is "for talking about" the quilt and uses no word of running,
 deciding or governing it. Welcome already states who stewards the quilt,
-from the Label, on the same screen. The admin control says in so many
-words that joining gives nobody a say over the quilt's settings or its
-admins. What the patch's own proposals decide is the patch. If its
+from the Label, on the same screen. The admin control says only what
+the setting does (the owner cut a longer note that also said what the
+patch does not decide, 2026-12-10). What the patch's own proposals decide
+is the patch. If its
 members vote that the quilt should do something, that is a request to
 the stewards, and the patch's charter is where to say so (the setup
 checklist in the report asks the owner to).
