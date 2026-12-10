@@ -2,6 +2,7 @@ package handler
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 )
@@ -56,3 +57,11 @@ func StubReleaseSource(f func(source string) (*ReleaseForTest, error)) func() {
 func ReleaseRequestForTest(source string) (*http.Request, error) { return releaseRequest(source) }
 
 func ParseReleaseForTest(body []byte) (*ReleaseForTest, error) { return parseRelease(body) }
+
+// SetMaterializeNowForTest replaces the clock a series save measures its
+// horizon from, and returns a func that restores it.
+func SetMaterializeNowForTest(f func() time.Time) func() {
+	prev := materializeNow
+	materializeNow = f
+	return func() { materializeNow = prev }
+}
