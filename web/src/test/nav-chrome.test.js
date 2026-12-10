@@ -87,6 +87,8 @@ describe('search stays in the bottom bar on a phone', () => {
   it('is a rail item that toggles the takeover, and nothing floats', () => {
     expect(shell).toMatch(/class="rail-item rail-search"[\s\S]*?mobileSearchOpen = !mobileSearchOpen/);
     expect(shell).toContain("!e.target.closest('.rail-search')");
+    // The takeover is a whole screen, so it carries its own way out.
+    expect(shell).toMatch(/class="mobile-search-back"[\s\S]*?mobileSearchOpen = false/);
     expect(shell).not.toContain('search-fab');
   });
 

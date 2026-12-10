@@ -18,14 +18,14 @@
     getSubmissionsEnabled,
     getInstanceModules,
   } from '../stores/quilt.svelte.js';
-  import { switcherQuilts, fetchQuiltInfo } from '../stores/multiQuilt.svelte.js';
+  import { switcherQuilts, fetchQuiltInfo, getRemoteFollows } from '../stores/multiQuilt.svelte.js';
   import GlobalBar from './GlobalBar.svelte';
   import { ltMenu } from '../lib/lt.js';
   import WorkspaceSearch from './WorkspaceSearch.svelte';
   import FilterChips from './FilterChips.svelte';
   import { discoveryFinderProvider, discoveryFinderSearch, DISCOVERY_TYPE_ORDER } from '../lib/finderProviders.js';
   import { getUnread } from '../stores/notifications.svelte.js';
-  import { ArrowSquareOut, Bell, CaretDown, Compass, FunnelSimple, Info, MagnifyingGlass, Minus, Plus, SquaresFour, CalendarBlank, SidebarSimple, House } from 'phosphor-svelte';
+  import { ArrowLeft, ArrowSquareOut, Bell, CaretDown, Compass, FunnelSimple, Info, MagnifyingGlass, Minus, Plus, SquaresFour, CalendarBlank, SidebarSimple, House } from 'phosphor-svelte';
   import { hasCanvasZoom, canZoomIn, canZoomOut, zoomCanvas } from '../stores/canvasZoom.svelte.js';
   import LabelFooter from './LabelFooter.svelte';
   import IntroCard from './IntroCard.svelte';
@@ -49,13 +49,31 @@
   // page. The discovery corpus is fetched once per shell mount, on first
   // focus. The action row is the only path from typed text to standing
   // narrowing state.
-  const discoveryProvider = discoveryFinderProvider();
-  const discoverySearch = discoveryFinderSearch();
+  //
+  // Search starts where the person stands. Opened from My Quilt it searches
+  // My Quilt and says so, on a chip whose X widens it to the whole quilt for
+  // that search; opened anywhere else it searches the whole quilt and shows
+  // no control, because there is nothing wider to offer. Widening never
+  // moves the page (that is the quilt switcher's job), and the next time
+  // search is opened it starts from where the person stands again. A scope
+  // is one place with one name, so a quilt beyond this one would be another
+  // chip rather than another control.
+  let searchScope = $state('local');
+  $effect(() => { searchScope = quiltScope; });
+  let effectiveSearchScope = $derived(isLoggedIn() ? searchScope : 'local');
+  let searchingMine = $derived(effectiveSearchScope === 'my');
+
+  const discoverySources = {
+    local: { provider: discoveryFinderProvider('local'), search: discoveryFinderSearch('local') },
+    my: { provider: discoveryFinderProvider('my', getRemoteFollows), search: discoveryFinderSearch('my') },
+  };
+  let discoveryProvider = $derived(discoverySources[effectiveSearchScope].provider);
+  let discoverySearch = $derived(discoverySources[effectiveSearchScope].search);
 
   function showMatchesOnQuilt(q) {
     setSearchQuery(q);
-    // Land on the quilt of the scope you're already in (docs/adr/035).
-    navigate(scopedPath('quilt', quiltScope));
+    // Land on the quilt that was searched (docs/adr/035).
+    navigate(scopedPath('quilt', effectiveSearchScope));
   }
 
   // A search that found nothing is the moment someone learns their group
@@ -316,6 +334,7 @@
            workspace and admin contexts use, over the discovery corpus. -->
       <WorkspaceSearch
         placeholder="Search patches and events…"
+        scopedPlaceholder="Search My Quilt…"
         provider={discoveryProvider}
         search={discoverySearch}
         typeOrder={DISCOVERY_TYPE_ORDER}
@@ -324,6 +343,11 @@
         suggestLabel={(q) => `Suggest “${q}” as a patch`}
         onSuggest={getSubmissionsEnabled() ? suggestPatch : null}
         intercept={recognizePatchLink}
+        scopeLabel={searchingMine ? 'My Quilt' : null}
+        onClearScope={() => { searchScope = 'local'; }}
+        widerLabel={getInstanceName()}
+        emptyLabel="No matches in My Quilt"
+        onOpen={() => { searchScope = quiltScope; }}
       />
     {/snippet}
   </GlobalBar>
@@ -333,15 +357,26 @@
        visitors only, first visit only — see IntroCard.svelte. -->
   <IntroCard {routeName} />
 
-  <!-- Mobile search takeover: covers the global bar while open. Full
-       width, no back button — the shelf's search button toggles it, and
-       tapping away or navigating dismisses it. -->
+  <!-- Mobile search takeover: a screen of its own while open, over the
+       bar and the shelf, so results are a full-width list with the whole
+       height to run in rather than a dropdown hung under a field. The
+       back arrow closes it, as does navigating. -->
   {#if mobileSearchOpen}
-    <div class="mobile-search-bar">
+    <div class="mobile-search-bar" class:with-scope={searchingMine}>
+      <button
+        type="button"
+        class="mobile-search-back"
+        onclick={() => { mobileSearchOpen = false; }}
+        aria-label="Close search"
+        title="Close search"
+      >
+        <ArrowLeft size={22} weight="bold" />
+      </button>
       <WorkspaceSearch
         variant="takeover"
         autofocus
         placeholder="Search patches and events…"
+        scopedPlaceholder="Search My Quilt…"
         provider={discoveryProvider}
         search={discoverySearch}
         typeOrder={DISCOVERY_TYPE_ORDER}
@@ -350,6 +385,11 @@
         suggestLabel={(q) => `Suggest “${q}” as a patch`}
         onSuggest={getSubmissionsEnabled() ? suggestPatch : null}
         intercept={recognizePatchLink}
+        scopeLabel={searchingMine ? 'My Quilt' : null}
+        onClearScope={() => { searchScope = 'local'; }}
+        widerLabel={getInstanceName()}
+        emptyLabel="No matches in My Quilt"
+        onOpen={() => { searchScope = quiltScope; }}
       />
     </div>
   {/if}
@@ -1352,17 +1392,32 @@
       display: flex;
     }
 
+    /* The whole screen, above the bar (60) and the shelf (55). The field
+       sits in a 64px head beside the back arrow; WorkspaceSearch's takeover
+       variant lays its scope line and its results out against this box. */
     .mobile-search-bar {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 56px;
-      z-index: 70; /* above the global bar (60) */
+      inset: 0;
+      height: 100dvh;
+      z-index: 70;
+      display: flex;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 12px 12px 0 4px;
+      background: var(--color-surface);
+    }
+
+    .mobile-search-back {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
-      padding: 0 12px;
-      background: var(--color-surface);
+      justify-content: center;
+      width: 44px;
+      height: 40px;
+      border: none;
+      background: none;
+      color: var(--color-text);
+      cursor: pointer;
     }
 
     .rail-label {

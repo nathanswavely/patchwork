@@ -466,7 +466,11 @@ workspace: that patch's members, proposals, documents, events; admin
 panel: users, reports, submissions. Never instance-wide people: people
 appear only where a context legitimizes the result (a workspace's
 members, the admin panel's users) — people are discovered through
-patches. Code artifacts keep the older "finder" naming (WorkspaceSearch,
+patches. In discovery, search starts where the person stands: opened
+from My Quilt it searches My Quilt (follows on other quilts included, from
+their snapshots) and says so on a chip, "Searching in My Quilt", whose X
+widens that one search to the whole quilt without moving the page; opened
+anywhere else it searches the whole quilt and shows no control. On a phone search is a screen of its own, results a full-width list, left by its back arrow. Code artifacts keep the older "finder" naming (WorkspaceSearch,
 finderProviders); prose does not. Shares its implementation with the patch
 picker, and is not one: search goes somewhere, a picker fills in a field.
 _Avoid_: finder, scoped finder (renamed), search index, command palette,

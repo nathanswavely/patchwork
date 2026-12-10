@@ -34378,14 +34378,14 @@
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 432,
+          "line": 472,
           "kind": "attr:title",
           "raw": "What is Patchwork?",
           "quote": "\""
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 435,
+          "line": 475,
           "kind": "markup",
           "raw": "What is Patchwork?",
           "quote": null
@@ -35062,7 +35062,7 @@
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 484,
+          "line": 524,
           "kind": "attr:title",
           "raw": "The Label",
           "quote": "\""
@@ -35187,7 +35187,7 @@
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 530,
+          "line": 570,
           "kind": "markup",
           "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
           "quote": null
@@ -35867,7 +35867,7 @@
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 523,
+          "line": 563,
           "kind": "attr:aria-label",
           "raw": "Close",
           "quote": "\""
@@ -35975,14 +35975,14 @@
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 460,
+          "line": 500,
           "kind": "attr:title",
           "raw": "Notifications",
           "quote": "\""
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 468,
+          "line": 508,
           "kind": "markup",
           "raw": "Notifications",
           "quote": null
@@ -36813,7 +36813,7 @@
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 189,
+          "line": 207,
           "kind": "js-string",
           "raw": "Events",
           "quote": "'",
@@ -36836,7 +36836,7 @@
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 215,
+          "line": 237,
           "kind": "js-string",
           "raw": "Events",
           "quote": "'",
@@ -39887,14 +39887,14 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 69,
+          "line": 87,
           "kind": "js-string",
           "raw": "My Quilt",
           "quote": "'"
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 292,
+          "line": 310,
           "kind": "markup",
           "raw": "My Quilt",
           "quote": null
@@ -39912,7 +39912,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 187,
+          "line": 205,
           "kind": "js-string",
           "raw": "patches",
           "quote": "'",
@@ -39931,7 +39931,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 187,
+          "line": 205,
           "kind": "js-string",
           "raw": "Patches",
           "quote": "'",
@@ -39946,7 +39946,15 @@
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 191,
+          "line": 199,
+          "kind": "js-string",
+          "raw": "Patches",
+          "quote": "'",
+          "at": "type"
+        },
+        {
+          "file": "web/src/lib/finderProviders.js",
+          "line": 210,
           "kind": "js-string",
           "raw": "Patches",
           "quote": "'",
@@ -39979,7 +39987,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 189,
+          "line": 207,
           "kind": "js-string",
           "raw": "events",
           "quote": "'",
@@ -40014,7 +40022,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 193,
+          "line": 211,
           "kind": "js-string",
           "raw": "discover",
           "quote": "'",
@@ -40033,7 +40041,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 193,
+          "line": 211,
           "kind": "js-string",
           "raw": "Discover",
           "quote": "'",
@@ -40052,7 +40060,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 296,
+          "line": 314,
           "kind": "markup",
           "raw": "Connected quilts",
           "quote": null
@@ -40070,16 +40078,41 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 318,
+          "line": 336,
           "kind": "attr:placeholder",
           "raw": "Search patches and events…",
           "quote": "\""
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 344,
+          "line": 378,
           "kind": "attr:placeholder",
           "raw": "Search patches and events…",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "55656b5e434f",
+      "text": "Close search",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/SocialShell.svelte",
+          "line": 370,
+          "kind": "attr:aria-label",
+          "raw": "Close search",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/SocialShell.svelte",
+          "line": 371,
+          "kind": "attr:title",
+          "raw": "Close search",
           "quote": "\""
         }
       ]
@@ -40095,7 +40128,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 373,
+          "line": 413,
           "kind": "attr:aria-label",
           "raw": "Canvas view",
           "quote": "\""
@@ -40113,7 +40146,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 389,
+          "line": 429,
           "kind": "attr:aria-label",
           "raw": "Zoom",
           "quote": "\""
@@ -40131,14 +40164,14 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 393,
+          "line": 433,
           "kind": "attr:title",
           "raw": "Zoom out",
           "quote": "\""
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 394,
+          "line": 434,
           "kind": "attr:aria-label",
           "raw": "Zoom out",
           "quote": "\""
@@ -40156,14 +40189,14 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 399,
+          "line": 439,
           "kind": "attr:title",
           "raw": "Zoom in",
           "quote": "\""
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 400,
+          "line": 440,
           "kind": "attr:aria-label",
           "raw": "Zoom in",
           "quote": "\""
@@ -40181,14 +40214,14 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 445,
+          "line": 485,
           "kind": "attr:title",
           "raw": "Search",
           "quote": "\""
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 450,
+          "line": 490,
           "kind": "markup",
           "raw": "Search",
           "quote": null
@@ -40206,7 +40239,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 485,
+          "line": 525,
           "kind": "attr:aria-label",
           "raw": "About this quilt",
           "quote": "\""
@@ -40224,7 +40257,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 499,
+          "line": 539,
           "kind": "attr:title",
           "raw": "Filter",
           "quote": "\""
@@ -40242,7 +40275,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 526,
+          "line": 566,
           "kind": "markup",
           "raw": "Stewarded by {(label.stewards || []).map((s) => `@${s.username}`).join(', ')}",
           "quote": null
@@ -44061,6 +44094,24 @@
       ]
     },
     {
+      "id": "6f7d6c23153c",
+      "text": "Searching in",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/WorkspaceSearch.svelte",
+          "line": 416,
+          "kind": "markup",
+          "raw": "Searching in",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "c31723ab3302",
       "text": "Searching…",
       "words": 1,
@@ -44071,7 +44122,7 @@
       "occurrences": [
         {
           "file": "web/src/components/WorkspaceSearch.svelte",
-          "line": 334,
+          "line": 444,
           "kind": "markup",
           "raw": "Searching…",
           "quote": null
@@ -44089,9 +44140,27 @@
       "occurrences": [
         {
           "file": "web/src/components/WorkspaceSearch.svelte",
-          "line": 337,
+          "line": 447,
           "kind": "markup",
           "raw": "No matches in this context",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a793a1227b47",
+      "text": "Search {widerLabel} for “{query.trim()}”",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/WorkspaceSearch.svelte",
+          "line": 481,
+          "kind": "markup",
+          "raw": "Search {widerLabel} for “{query.trim()}”",
           "quote": null
         }
       ]
