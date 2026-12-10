@@ -270,14 +270,21 @@ func TestTheHiddenFieldIsAnsweredLikeAMessageAndStoresNothing(t *testing.T) {
 	}
 }
 
-func TestAMessageIsNotFoundWhileTheLabelIsNotPublished(t *testing.T) {
+// Feedback is the quilt's and not the Label's
+// (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md): a quilt nobody
+// has written a Label for still takes a message and still rings the bell.
+// It used to be a 404 here, which left that quilt with no way in.
+func TestFeedbackIsTakenWithoutAPublishedLabel(t *testing.T) {
 	lm := newLabelMessages(t, false)
 	w := lm.send(t, "", map[string]any{"topic": "other", "body": "hello"})
-	if w.Code != http.StatusNotFound || !strings.Contains(w.Body.String(), `"error":"not found"`) {
-		t.Errorf("want 404 not found, got %d: %s", w.Code, w.Body.String())
+	if w.Code != http.StatusCreated {
+		t.Fatalf("want 201, got %d: %s", w.Code, w.Body.String())
 	}
-	if n := lm.count(t); n != 0 {
-		t.Errorf("stored %d rows", n)
+	if n := lm.count(t); n != 1 {
+		t.Errorf("stored %d rows, want 1", n)
+	}
+	if n := countNotifications(t, lm.db, lm.adminID, notifications.AdminLabelMessage, 1); n != 1 {
+		t.Errorf("rang the bell %d times, want 1", n)
 	}
 }
 
