@@ -61,7 +61,7 @@ func updateBells(t *testing.T, db *database.DB, userID string) []string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var titles []string
 	for rows.Next() {
 		var title string
@@ -370,7 +370,9 @@ func TestTheSwitchChecksAtOnceAndForgetsWhenOff(t *testing.T) {
 	}
 
 	var audits int
-	db.QueryRow(`SELECT COUNT(*) FROM audit_log WHERE action = 'admin.update_check_set'`).Scan(&audits)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM audit_log WHERE action = 'admin.update_check_set'`).Scan(&audits); err != nil {
+		t.Fatal(err)
+	}
 	if audits != 2 {
 		t.Errorf("want two audit lines for the switch, got %d", audits)
 	}
@@ -462,8 +464,12 @@ func TestWhatsNewIsAbsentUntilWritten(t *testing.T) {
 	}
 
 	var sets, clears int
-	db.QueryRow(`SELECT COUNT(*) FROM audit_log WHERE action = 'admin.whats_new_set'`).Scan(&sets)
-	db.QueryRow(`SELECT COUNT(*) FROM audit_log WHERE action = 'admin.whats_new_clear'`).Scan(&clears)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM audit_log WHERE action = 'admin.whats_new_set'`).Scan(&sets); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.QueryRow(`SELECT COUNT(*) FROM audit_log WHERE action = 'admin.whats_new_clear'`).Scan(&clears); err != nil {
+		t.Fatal(err)
+	}
 	if sets != 1 || clears != 1 {
 		t.Errorf("audit: %d set, %d clear", sets, clears)
 	}
@@ -482,7 +488,9 @@ func TestWhatsNewTellsNobody(t *testing.T) {
 	putWhatsNew(db, admin, map[string]interface{}{"markdown": "Second entry.\n\nFirst entry."})
 
 	var n int
-	db.QueryRow(`SELECT COUNT(*) FROM notifications`).Scan(&n)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM notifications`).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
 	if n != 0 {
 		t.Fatalf("writing the page rang %d bells", n)
 	}
