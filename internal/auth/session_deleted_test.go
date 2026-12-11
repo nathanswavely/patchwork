@@ -60,7 +60,7 @@ func TestListUserSessions_ReturnsErrorOnDBFailure(t *testing.T) {
 
 	// Corrupt a row column type (NULL in NOT NULL-expected string scan) or drop
 	// table to verify errors are surfaced rather than silently swallowed.
-	db.Close()
+	_ = db.Close()
 	if _, err := ListUserSessions(db, userID, rawToken); err == nil {
 		t.Fatal("expected ListUserSessions to return error on closed DB")
 	}

@@ -539,7 +539,7 @@ func succeedOnDeparture(db *database.DB, r *http.Request, nodeID, slug, departin
 	if err != nil {
 		return false
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }()
 
 	successorID, ok := succeedOnDepartureTx(tx, nodeID, departingUserID)
 	if !ok {

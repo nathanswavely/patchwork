@@ -22,7 +22,7 @@ func openHandlerTestDB(t *testing.T) *database.DB {
 	if err != nil {
 		t.Fatalf("open db: %v", err)
 	}
-	t.Cleanup(func() { db.Close() })
+	t.Cleanup(func() { _ = db.Close() })
 	return db
 }
 
@@ -31,7 +31,7 @@ func TestFailClosedPredicatesOnDBError(t *testing.T) {
 	user := &model.User{ID: auth.NewUUIDv7(), Username: "tester", Role: "member"}
 
 	// Close the DB so every query fails with sql.ErrConnDone / database closed.
-	db.Close()
+	_ = db.Close()
 
 	if mayPostNotice(db, user, "node-1") {
 		t.Error("mayPostNotice failed open on DB error")
@@ -93,7 +93,9 @@ func TestResolveProposal_AbortsOnMalformedVotingTerms(t *testing.T) {
 		t.Fatalf("resolveProposal returned %q on corrupt voting_terms, want empty (abort)", res)
 	}
 	var status string
-	db.QueryRow(`SELECT status FROM proposals WHERE id = ?`, pid).Scan(&status)
+	if err := db.QueryRow(`SELECT status FROM proposals WHERE id = ?`, pid).Scan(&status); err != nil {
+		t.Fatal(err)
+	}
 	if status != "open" {
 		t.Fatalf("proposal status mutated to %q despite corrupt voting_terms", status)
 	}
@@ -105,13 +107,23 @@ func TestSucceedOnDeparture_ChecksRowsAffected(t *testing.T) {
 	succID := auth.NewUUIDv7()
 	nodeID := auth.NewUUIDv7()
 
-	db.Exec(`INSERT INTO users (id, username, display_name, role) VALUES (?, 'm-admin', 'Admin', 'member')`, adminID)
-	db.Exec(`INSERT INTO users (id, username, display_name, role) VALUES (?, 'm-succ', 'Succ', 'member')`, succID)
-	db.Exec(`INSERT INTO nodes (id, owner_id, name, slug, visibility, membership_policy, status, governance_config, designated_successor_id)
-		VALUES (?, ?, 'Succ Patch', 'succ-patch', 'public', 'open', 'active', '{"leadership_model":"maintainer"}', ?)`, nodeID, adminID, succID)
-	db.Exec(`INSERT INTO memberships (id, user_id, node_id, role, status) VALUES (?, ?, ?, 'admin', 'active')`, auth.NewUUIDv7(), adminID, nodeID)
+	if _, err := db.Exec(`INSERT INTO users (id, username, display_name, role) VALUES (?, 'm-admin', 'Admin', 'member')`, adminID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO users (id, username, display_name, role) VALUES (?, 'm-succ', 'Succ', 'member')`, succID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO nodes (id, owner_id, name, slug, visibility, membership_policy, status, governance_config, designated_successor_id)
+		VALUES (?, ?, 'Succ Patch', 'succ-patch', 'public', 'open', 'active', '{"leadership_model":"maintainer"}', ?)`, nodeID, adminID, succID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO memberships (id, user_id, node_id, role, status) VALUES (?, ?, ?, 'admin', 'active')`, auth.NewUUIDv7(), adminID, nodeID); err != nil {
+		t.Fatal(err)
+	}
 	// Successor was banned before departure.
-	db.Exec(`INSERT INTO memberships (id, user_id, node_id, role, status) VALUES (?, ?, ?, 'member', 'banned')`, auth.NewUUIDv7(), succID, nodeID)
+	if _, err := db.Exec(`INSERT INTO memberships (id, user_id, node_id, role, status) VALUES (?, ?, ?, 'member', 'banned')`, auth.NewUUIDv7(), succID, nodeID); err != nil {
+		t.Fatal(err)
+	}
 
 	if succeedOnDeparture(db, nil, nodeID, "succ-patch", adminID) {
 		t.Fatal("succeedOnDeparture returned true for a banned successor")

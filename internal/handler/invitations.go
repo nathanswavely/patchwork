@@ -311,7 +311,7 @@ func acceptInvitedRow(db *database.DB, r *http.Request, user *model.User, memID,
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }()
 
 	var currentStatus string
 	if err := tx.QueryRow("SELECT status FROM memberships WHERE id = ? AND "+openInvitation("memberships"), memID).Scan(&currentStatus); err != nil {

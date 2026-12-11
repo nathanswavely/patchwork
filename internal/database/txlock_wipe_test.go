@@ -18,7 +18,7 @@ func TestOpen_WALImmediateTxLockPreventsBusySnapshot(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open: %v", err)
 	}
-	defer db.Close()
+	defer func() { _ = db.Close() }()
 
 	if _, err := db.Exec(`CREATE TABLE counter (id INTEGER PRIMARY KEY, val INTEGER NOT NULL);
 		INSERT INTO counter (id, val) VALUES (1, 0);`); err != nil {
@@ -40,7 +40,7 @@ func TestOpen_WALImmediateTxLockPreventsBusySnapshot(t *testing.T) {
 			}
 			var v int
 			if err := tx.QueryRow(`SELECT val FROM counter WHERE id = 1`).Scan(&v); err != nil {
-				tx.Rollback()
+				_ = tx.Rollback()
 				errs <- err
 				return
 			}
@@ -48,7 +48,7 @@ func TestOpen_WALImmediateTxLockPreventsBusySnapshot(t *testing.T) {
 			// deferred BEGIN under WAL this triggers SQLITE_BUSY_SNAPSHOT.
 			time.Sleep(3 * time.Millisecond)
 			if _, err := tx.Exec(`UPDATE counter SET val = ? WHERE id = 1`, v+1); err != nil {
-				tx.Rollback()
+				_ = tx.Rollback()
 				errs <- err
 				return
 			}
@@ -84,7 +84,7 @@ func TestWipe_RestoresForeignKeysAfterCanceledContext(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open: %v", err)
 	}
-	defer db.Close()
+	defer func() { _ = db.Close() }()
 
 	if _, err := db.Exec(`
 		CREATE TABLE parents (id TEXT PRIMARY KEY);
@@ -106,7 +106,7 @@ func TestWipe_RestoresForeignKeysAfterCanceledContext(t *testing.T) {
 		t.Fatalf("begin blocker tx: %v", err)
 	}
 	if _, err := blockerTx.Exec(`INSERT INTO parents (id) VALUES ('p2')`); err != nil {
-		blockerTx.Rollback()
+		_ = blockerTx.Rollback()
 		t.Fatalf("blocker insert: %v", err)
 	}
 
@@ -114,7 +114,7 @@ func TestWipe_RestoresForeignKeysAfterCanceledContext(t *testing.T) {
 	defer cancel()
 	wipeErr := db.Wipe(wipeCtx)
 	if wipeErr == nil {
-		blockerTx.Rollback()
+		_ = blockerTx.Rollback()
 		t.Fatal("expected Wipe to fail when context times out while write lock is held")
 	}
 

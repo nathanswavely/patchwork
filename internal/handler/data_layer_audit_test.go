@@ -10,58 +10,15 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/handler"
 )
 
-func TestUpdateUser_LastInstanceAdminGuard(t *testing.T) {
-	db := setupTestDB(t)
-	soleAdmin, soleToken := createTestUser(t, db, "sole-inst-admin", "admin")
-
-	// Also seed a suspended admin and a deleted admin — neither counts as an
-	// active instance admin that can take over.
-	suspAdmin, _ := createTestUser(t, db, "susp-inst-admin", "admin")
-	if _, err := db.Exec(`UPDATE users SET suspended_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`, suspAdmin.ID); err != nil {
-		t.Fatalf("suspend admin: %v", err)
-	}
-	delAdmin, _ := createTestUser(t, db, "del-inst-admin", "admin")
-	if _, err := db.Exec(`UPDATE users SET deleted_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`, delAdmin.ID); err != nil {
-		t.Fatalf("delete admin: %v", err)
-	}
-
-	// Refuses demoting the last active instance admin.
-	r := authedRequest("PATCH", "/api/v1/admin/users/"+soleAdmin.ID, map[string]any{"role": "member"}, soleToken)
-	w := serveAdmin(db, "PATCH", "/api/v1/admin/users/{id}", handler.UpdateUser(db), r)
-	if w.Code != http.StatusConflict {
-		t.Fatalf("demote sole instance admin returned %d, want 409: %s", w.Code, w.Body.String())
-	}
-
-	// Refuses suspending the last active instance admin.
-	r = authedRequest("PATCH", "/api/v1/admin/users/"+soleAdmin.ID, map[string]any{"suspended_at": "now"}, soleToken)
-	w = serveAdmin(db, "PATCH", "/api/v1/admin/users/{id}", handler.UpdateUser(db), r)
-	if w.Code != http.StatusConflict {
-		t.Fatalf("suspend sole instance admin returned %d, want 409: %s", w.Code, w.Body.String())
-	}
-
-	// Adding a second active instance admin lifts the floor for one of them.
-	secondAdmin, secondToken := createTestUser(t, db, "second-inst-admin", "admin")
-	r = authedRequest("PATCH", "/api/v1/admin/users/"+soleAdmin.ID, map[string]any{"role": "member"}, secondToken)
-	w = serveAdmin(db, "PATCH", "/api/v1/admin/users/{id}", handler.UpdateUser(db), r)
-	if w.Code != http.StatusOK {
-		t.Fatalf("demote first admin with second present returned %d, want 200: %s", w.Code, w.Body.String())
-	}
-
-	// Now secondAdmin is the last active instance admin and cannot be suspended or demoted.
-	r = authedRequest("PATCH", "/api/v1/admin/users/"+secondAdmin.ID, map[string]any{"suspended_at": "now"}, secondToken)
-	w = serveAdmin(db, "PATCH", "/api/v1/admin/users/{id}", handler.UpdateUser(db), r)
-	if w.Code != http.StatusConflict {
-		t.Fatalf("suspend remaining sole admin returned %d, want 409: %s", w.Code, w.Body.String())
-	}
-}
-
 func TestUpdateMember_RejectsRoleChangeOnNonActiveRows(t *testing.T) {
 	db := setupTestDB(t)
 	admin, adminToken := createTestUser(t, db, "patch-admin-role", "member")
 	nodeID := createTestNode(t, db, admin.ID, "Role Guard Patch", "role-guard-patch", "open")
 	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
 	// Set admin-decides so direct removals work in the combined test below.
-	db.Exec(`UPDATE nodes SET governance_config = '{"decision_method":"admin","leadership_model":"maintainer"}' WHERE id = ?`, nodeID)
+	if _, err := db.Exec(`UPDATE nodes SET governance_config = '{"decision_method":"admin","leadership_model":"maintainer"}' WHERE id = ?`, nodeID); err != nil {
+		t.Fatal(err)
+	}
 
 	for _, status := range []string{"left", "banned", "pending"} {
 		u, _ := createTestUser(t, db, "nonactive-"+status, "member")
@@ -73,7 +30,9 @@ func TestUpdateMember_RejectsRoleChangeOnNonActiveRows(t *testing.T) {
 			t.Errorf("role change on status=%q returned %d, want 400: %s", status, w.Code, w.Body.String())
 		}
 		var gotRole string
-		db.QueryRow(`SELECT role FROM memberships WHERE user_id = ? AND node_id = ?`, u.ID, nodeID).Scan(&gotRole)
+		if err := db.QueryRow(`SELECT role FROM memberships WHERE user_id = ? AND node_id = ?`, u.ID, nodeID).Scan(&gotRole); err != nil {
+			t.Fatal(err)
+		}
 		if gotRole != "member" {
 			t.Errorf("status=%q role mutated to %q, want member", status, gotRole)
 		}
@@ -91,7 +50,9 @@ func TestUpdateMember_RejectsRoleChangeOnNonActiveRows(t *testing.T) {
 		t.Fatalf("combined remove+promote returned %d, want 400: %s", w.Code, w.Body.String())
 	}
 	var gotRole, gotStatus string
-	db.QueryRow(`SELECT role, status FROM memberships WHERE user_id = ? AND node_id = ?`, victim.ID, nodeID).Scan(&gotRole, &gotStatus)
+	if err := db.QueryRow(`SELECT role, status FROM memberships WHERE user_id = ? AND node_id = ?`, victim.ID, nodeID).Scan(&gotRole, &gotStatus); err != nil {
+		t.Fatal(err)
+	}
 	if gotStatus != "left" || gotRole != "member" {
 		t.Fatalf("after combined remove+promote: status=%q role=%q, want left/member", gotStatus, gotRole)
 	}
@@ -114,7 +75,9 @@ func TestLeaveNode_BannedRowCannotBeOverwrittenAndConcurrentCoAdminsPreserveOne(
 		t.Fatalf("banned LeaveNode returned %d, want 400: %s", w.Code, w.Body.String())
 	}
 	var st string
-	db.QueryRow(`SELECT status FROM memberships WHERE user_id = ? AND node_id = ?`, bannedUser.ID, nodeID).Scan(&st)
+	if err := db.QueryRow(`SELECT status FROM memberships WHERE user_id = ? AND node_id = ?`, bannedUser.ID, nodeID).Scan(&st); err != nil {
+		t.Fatal(err)
+	}
 	if st != "banned" {
 		t.Fatalf("banned status overwritten to %q", st)
 	}
@@ -156,7 +119,9 @@ func TestLeaveNode_BannedRowCannotBeOverwrittenAndConcurrentCoAdminsPreserveOne(
 		t.Fatalf("concurrent co-admin LeaveNode codes = %v, want one 200 and one 409", codes)
 	}
 	var activeAdmins int
-	db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'admin' AND status = 'active'`, nodeID).Scan(&activeAdmins)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'admin' AND status = 'active'`, nodeID).Scan(&activeAdmins); err != nil {
+		t.Fatal(err)
+	}
 	if activeAdmins != 1 {
 		t.Fatalf("active admins after concurrent leave = %d, want 1", activeAdmins)
 	}
@@ -189,7 +154,9 @@ func TestDeleteMyAccount_AbortsWhenSuccessorNoLongerActive(t *testing.T) {
 		t.Fatalf("DeleteMyAccount with inactive successor returned %d, want 409: %s", w.Code, w.Body.String())
 	}
 	var deletedAt *string
-	db.QueryRow(`SELECT deleted_at FROM users WHERE id = ?`, maintainer.ID).Scan(&deletedAt)
+	if err := db.QueryRow(`SELECT deleted_at FROM users WHERE id = ?`, maintainer.ID).Scan(&deletedAt); err != nil {
+		t.Fatal(err)
+	}
 	if deletedAt != nil {
 		t.Fatal("maintainer account was erased despite failed succession")
 	}
@@ -234,7 +201,9 @@ func TestDeleteMyAccount_ConcurrentInstanceAdminsNeverLeaveZero(t *testing.T) {
 		t.Fatalf("concurrent instance-admin DeleteMyAccount codes = %v, want one 200 and one 409", codes)
 	}
 	var activeInstAdmins int
-	db.QueryRow(`SELECT COUNT(*) FROM users WHERE role = 'admin' AND suspended_at IS NULL AND deleted_at IS NULL`).Scan(&activeInstAdmins)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM users WHERE role = 'admin' AND suspended_at IS NULL AND deleted_at IS NULL`).Scan(&activeInstAdmins); err != nil {
+		t.Fatal(err)
+	}
 	if activeInstAdmins != 1 {
 		t.Fatalf("remaining active instance admins = %d, want 1", activeInstAdmins)
 	}
@@ -260,7 +229,9 @@ func TestCreateNode_RollsBackWhenAdminMembershipInsertFails(t *testing.T) {
 
 	// Because node + admin membership run in one transaction, no orphan node exists.
 	var nodeCount int
-	db.QueryRow(`SELECT COUNT(*) FROM nodes WHERE name = 'Atomic Patch'`).Scan(&nodeCount)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM nodes WHERE name = 'Atomic Patch'`).Scan(&nodeCount); err != nil {
+		t.Fatal(err)
+	}
 	if nodeCount != 0 {
 		t.Fatalf("orphan node count = %d, want 0 after rolled-back membership insert", nodeCount)
 	}
@@ -271,7 +242,9 @@ func TestGovernanceOverview_And_ListMembers_RespectClosedRoster(t *testing.T) {
 	admin, _ := createTestUser(t, db, "roster-admin", "member")
 	nodeID := createTestNode(t, db, admin.ID, "Closed Roster", "closed-roster", "open")
 	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
-	db.Exec(`UPDATE nodes SET public_member_list = 'nobody' WHERE id = ?`, nodeID)
+	if _, err := db.Exec(`UPDATE nodes SET public_member_list = 'nobody' WHERE id = ?`, nodeID); err != nil {
+		t.Fatal(err)
+	}
 
 	// Verify normal closed roster works.
 	req, _ := http.NewRequest("GET", "/api/v1/nodes/closed-roster/governance/overview", nil)

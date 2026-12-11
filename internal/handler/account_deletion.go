@@ -48,11 +48,7 @@ type soleAdminPatch struct {
 // A suspended or pending membership is not an admin present: the point of the
 // count is "is there somebody who can run this patch tomorrow", and a
 // suspended account cannot sign in.
-func soleAdminBlockers(db *database.DB, userID string) ([]soleAdminPatch, error) {
-	return soleAdminBlockersQ(db, userID)
-}
-
-func soleAdminBlockersQ(q sqlExecutor, userID string) ([]soleAdminPatch, error) {
+func soleAdminBlockers(q sqlExecutor, userID string) ([]soleAdminPatch, error) {
 	rows, err := q.Query(`
 		SELECT n.id, n.slug, n.name
 		FROM memberships m
@@ -98,15 +94,7 @@ func soleAdminBlockersQ(q sqlExecutor, userID string) ([]soleAdminPatch, error) 
 
 // otherInstanceAdmins counts instance admins other than this one who could
 // still administer the instance tomorrow.
-func otherInstanceAdmins(db *database.DB, userID string) int {
-	n, err := otherInstanceAdminsQ(db, userID)
-	if err != nil {
-		return 0
-	}
-	return n
-}
-
-func otherInstanceAdminsQ(q sqlExecutor, userID string) (int, error) {
+func otherInstanceAdmins(q sqlExecutor, userID string) (int, error) {
 	var n int
 	err := q.QueryRow(`SELECT COUNT(*) FROM users
 	             WHERE role = 'admin' AND id != ? AND suspended_at IS NULL AND deleted_at IS NULL`,
@@ -149,9 +137,9 @@ func DeleteMyAccount(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			http.Error(w, `{"error":"failed to delete your account"}`, http.StatusInternalServerError)
 			return
 		}
-		defer tx.Rollback()
+		defer func() { _ = tx.Rollback() }()
 
-		blockers, err := soleAdminBlockersQ(tx, user.ID)
+		blockers, err := soleAdminBlockers(tx, user.ID)
 		if err != nil {
 			http.Error(w, `{"error":"failed to check your patches"}`, http.StatusInternalServerError)
 			return
@@ -166,7 +154,7 @@ func DeleteMyAccount(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		}
 
 		if user.Role == "admin" {
-			others, err := otherInstanceAdminsQ(tx, user.ID)
+			others, err := otherInstanceAdmins(tx, user.ID)
 			if err != nil {
 				http.Error(w, `{"error":"failed to check your patches"}`, http.StatusInternalServerError)
 				return
@@ -194,14 +182,14 @@ func DeleteMyAccount(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			http.Error(w, `{"error":"failed to load your account"}`, http.StatusInternalServerError)
 			return
 		}
-		followerInboxes := actorFollowerInboxesQ(tx, user.ID)
-		remoteFollowed := remoteFollowTargetsQ(tx, user.ID)
+		followerInboxes := actorFollowerInboxes(tx, user.ID)
+		remoteFollowed := remoteFollowTargets(tx, user.ID)
 
 		// Succession first, inside the same transaction as eraseAccount: on a
 		// maintainer patch with a named successor, leaving is the handover
 		// (docs/adr/051). If a required handover fails (e.g., successor left
 		// or was banned), abort before erasing the account.
-		handovers, err := maintainerHandoversQ(tx, user.ID)
+		handovers, err := maintainerHandovers(tx, user.ID)
 		if err != nil {
 			http.Error(w, `{"error":"failed to check your patches"}`, http.StatusInternalServerError)
 			return
@@ -224,7 +212,7 @@ func DeleteMyAccount(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			}
 		}
 
-		if err := eraseAccountTx(tx, user.ID); err != nil {
+		if err := eraseAccount(tx, user.ID); err != nil {
 			log.Printf("account deletion: erase %s: %v", user.ID, err)
 			http.Error(w, `{"error":"failed to delete your account"}`, http.StatusInternalServerError)
 			return
@@ -293,11 +281,7 @@ func writeJSONError(w http.ResponseWriter, status int, msg string) {
 
 // actorFollowerInboxes returns the remote inboxes that follow this person's
 // own actor, read before the rows are deleted.
-func actorFollowerInboxes(db *database.DB, userID string) []string {
-	return actorFollowerInboxesQ(db, userID)
-}
-
-func actorFollowerInboxesQ(q sqlExecutor, userID string) []string {
+func actorFollowerInboxes(q sqlExecutor, userID string) []string {
 	rows, err := q.Query(
 		`SELECT remote_inbox FROM ap_followers
 		 WHERE local_actor_type = 'user' AND local_actor_id = ?
@@ -324,11 +308,7 @@ func actorFollowerInboxesQ(q sqlExecutor, userID string) []string {
 // the instance actor's relayed Follow can be withdrawn once their rows are
 // gone. relayUnfollow re-counts before sending, so a patch somebody else here
 // also follows keeps its Follow (docs/adr/024).
-func remoteFollowTargets(db *database.DB, userID string) []string {
-	return remoteFollowTargetsQ(db, userID)
-}
-
-func remoteFollowTargetsQ(q sqlExecutor, userID string) []string {
+func remoteFollowTargets(q sqlExecutor, userID string) []string {
 	rows, err := q.Query(`SELECT node_ap_id FROM remote_follows WHERE user_id = ?`, userID)
 	if err != nil {
 		return nil
@@ -352,11 +332,7 @@ type handoverCandidate struct {
 
 // maintainerHandovers lists the maintainer patches where this person's
 // departure should promote a named successor.
-func maintainerHandovers(db *database.DB, userID string) ([]handoverCandidate, error) {
-	return maintainerHandoversQ(db, userID)
-}
-
-func maintainerHandoversQ(q sqlExecutor, userID string) ([]handoverCandidate, error) {
+func maintainerHandovers(q sqlExecutor, userID string) ([]handoverCandidate, error) {
 	rows, err := q.Query(`
 		SELECT n.id, n.slug, n.name,
 		       (SELECT COUNT(*) FROM memberships om
@@ -394,20 +370,7 @@ func maintainerHandoversQ(q sqlExecutor, userID string) ([]handoverCandidate, er
 // rows that are the person and nothing else. Kept: the acts — votes, ballots,
 // proposals, comments, notices, attestations, event and source authorship —
 // which is why the row survives at all.
-func eraseAccount(db *database.DB, userID string) error {
-	tx, err := db.Begin()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-	if err := eraseAccountTx(tx, userID); err != nil {
-		return err
-	}
-	return tx.Commit()
-}
-
-func eraseAccountTx(tx *sql.Tx, userID string) error {
-
+func eraseAccount(tx *sql.Tx, userID string) error {
 	// Rows that are purely the person's own. Nothing here is a community
 	// record: they are credentials, delivery state, preferences, and the
 	// relationships that end when the person does.

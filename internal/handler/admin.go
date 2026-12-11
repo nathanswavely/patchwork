@@ -239,7 +239,7 @@ func UpdateUser(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"failed to update user"}`, http.StatusInternalServerError)
 			return
 		}
-		defer tx.Rollback()
+		defer func() { _ = tx.Rollback() }()
 
 		var currentRole string
 		var currentSuspended, currentDeleted sql.NullString
