@@ -142,7 +142,7 @@ func ListNodeEventSubmissions(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"node not found"}`, http.StatusNotFound)
 			return
 		}
-		if (user.Role != "admin" || user.SuspendedAt != nil) && !userHasNodeRole(db, user.ID, nodeID, "admin") {
+		if !user.ActsAsInstanceAdmin() && !userHasNodeRole(db, user.ID, nodeID, "admin") {
 			http.Error(w, `{"error":"insufficient permissions"}`, http.StatusForbidden)
 			return
 		}

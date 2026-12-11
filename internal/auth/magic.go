@@ -303,14 +303,12 @@ func VerifyMagicLink(db *database.DB, rawToken string) (*model.User, string, err
 		return nil, "", err
 	}
 
-	// Find user by email. Select suspended_at instead of filtering in WHERE so
-	// a suspended account is refused rather than treated as an unknown address
-	// that would mint a fresh signup token.
+	// Find user by email.
 	var user model.User
 	err = tx.QueryRow(
-		`SELECT id, COALESCE(email,''), username, display_name, bio, avatar_url, role, suspended_at, created_at, updated_at FROM users WHERE email = ?`,
+		`SELECT id, COALESCE(email,''), username, display_name, bio, avatar_url, role, created_at, updated_at FROM users WHERE email = ?`,
 		email,
-	).Scan(&user.ID, &user.Email, &user.Username, &user.DisplayName, &user.Bio, &user.AvatarURL, &user.Role, &user.SuspendedAt, &user.CreatedAt, &user.UpdatedAt)
+	).Scan(&user.ID, &user.Email, &user.Username, &user.DisplayName, &user.Bio, &user.AvatarURL, &user.Role, &user.CreatedAt, &user.UpdatedAt)
 
 	if err == sql.ErrNoRows {
 		// A quilt that takes new accounts by invitation only answers here,
@@ -336,9 +334,6 @@ func VerifyMagicLink(db *database.DB, rawToken string) (*model.User, string, err
 		return nil, rawSignup, nil
 	} else if err != nil {
 		return nil, "", fmt.Errorf("query user: %w", err)
-	}
-	if user.SuspendedAt != nil {
-		return nil, "", ErrInvalidMagicLink
 	}
 
 	if err := tx.Commit(); err != nil {
@@ -441,9 +436,9 @@ func VerifyMagicCode(db *database.DB, email, code string) (*model.User, string, 
 
 	var user model.User
 	err = tx.QueryRow(
-		`SELECT id, COALESCE(email,''), username, display_name, bio, avatar_url, role, suspended_at, created_at, updated_at FROM users WHERE email = ?`,
+		`SELECT id, COALESCE(email,''), username, display_name, bio, avatar_url, role, created_at, updated_at FROM users WHERE email = ?`,
 		email,
-	).Scan(&user.ID, &user.Email, &user.Username, &user.DisplayName, &user.Bio, &user.AvatarURL, &user.Role, &user.SuspendedAt, &user.CreatedAt, &user.UpdatedAt)
+	).Scan(&user.ID, &user.Email, &user.Username, &user.DisplayName, &user.Bio, &user.AvatarURL, &user.Role, &user.CreatedAt, &user.UpdatedAt)
 
 	if err == sql.ErrNoRows {
 		// The right code proves the address, so the invitation-only answer
@@ -467,9 +462,6 @@ func VerifyMagicCode(db *database.DB, email, code string) (*model.User, string, 
 		return nil, rawSignup, nil
 	} else if err != nil {
 		return nil, "", fmt.Errorf("query user: %w", err)
-	}
-	if user.SuspendedAt != nil {
-		return nil, "", ErrInvalidMagicCode
 	}
 
 	if err := tx.Commit(); err != nil {

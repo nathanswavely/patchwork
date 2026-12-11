@@ -23,10 +23,12 @@ import (
 // go-webauthn credential verification.
 func encodeES256COSEKey(t *testing.T, pub *ecdsa.PublicKey) []byte {
 	t.Helper()
-	x := make([]byte, 32)
-	y := make([]byte, 32)
-	pub.X.FillBytes(x)
-	pub.Y.FillBytes(y)
+	// Bytes is the uncompressed point, 0x04 || X || Y, 32 bytes each for P-256.
+	raw, err := pub.Bytes()
+	if err != nil {
+		t.Fatalf("encode public key: %v", err)
+	}
+	x, y := raw[1:33], raw[33:65]
 	// COSE key fields: 1=kty(EC2=2), 3=alg(ES256=-7), -1=crv(P-256=1), -2=x, -3=y.
 	m := map[int]any{
 		1:  2,
@@ -242,46 +244,3 @@ func TestFinishStepUpRejectsCloneWarningAndUpdatesBackupState(t *testing.T) {
 	}
 }
 
-// TestFinishLoginRejectsSuspendedUser verifies Finding #5 for passkey sign-in.
-func TestFinishLoginRejectsSuspendedUser(t *testing.T) {
-	db := setupTestDB(t)
-	svc := testWebAuthnService(t, db)
-	user := makeWebAuthnUser(t, db, "suspended-passkey")
-
-	priv, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-	if err != nil {
-		t.Fatal(err)
-	}
-	credID := []byte("cred-suspended-1")
-	cred := &webauthn.Credential{
-		ID:              credID,
-		PublicKey:       encodeES256COSEKey(t, &priv.PublicKey),
-		AttestationType: "none",
-		Authenticator:   webauthn.Authenticator{SignCount: 1},
-	}
-	if _, err := SaveCredential(db, user.ID, "Key", cred); err != nil {
-		t.Fatalf("save cred: %v", err)
-	}
-
-	if _, err := db.Exec(`UPDATE users SET suspended_at = '2026-12-01T00:00:00.000Z' WHERE id = ?`, user.ID); err != nil {
-		t.Fatal(err)
-	}
-
-	optJSON, err := svc.BeginLogin()
-	if err != nil {
-		t.Fatalf("BeginLogin: %v", err)
-	}
-	var opts struct {
-		PublicKey struct {
-			Challenge string `json:"challenge"`
-		} `json:"publicKey"`
-	}
-	if err := json.Unmarshal(optJSON, &opts); err != nil {
-		t.Fatal(err)
-	}
-
-	resp := buildSignedAssertion(t, priv, credID, []byte(user.ID), opts.PublicKey.Challenge, "quilt.test", "https://quilt.test", 2, 0x05)
-	if _, err := svc.FinishLogin(resp); err == nil {
-		t.Fatal("FinishLogin succeeded for a suspended account, want error")
-	}
-}

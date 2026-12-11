@@ -283,7 +283,7 @@ func seriesEditable(db *database.DB, user *model.User, nodeID, createdBy string)
 			(isCreator && userHasNodeRole(db, user.ID, nodeID, "member")) ||
 			(isCreator && userTrustedByPatch(db, user, nodeID))
 	case "unclaimed":
-		return (user.Role == "admin" && user.SuspendedAt == nil) || (isCreator && userTrustedOn(db, user, nodeID))
+		return user.ActsAsInstanceAdmin() || (isCreator && userTrustedOn(db, user, nodeID))
 	}
 	return false
 }

@@ -50,12 +50,12 @@ func crosswalkAccess(db *database.DB, user *model.User, slug string) (nodeID str
 		return "", false, false
 	}
 	if status == "unclaimed" {
-		return nodeID, user.Role == "admin" && user.SuspendedAt == nil, false
+		return nodeID, user.ActsAsInstanceAdmin(), false
 	}
 	if userHasNodeRole(db, user.ID, nodeID, "admin") {
 		return nodeID, true, false
 	}
-	return nodeID, false, user.Role == "admin" && user.SuspendedAt == nil && acceptsSuggestions
+	return nodeID, false, user.ActsAsInstanceAdmin() && acceptsSuggestions
 }
 
 // crosswalkNodeAccess is the read/manage gate: listing entries and holds,
@@ -70,7 +70,7 @@ func crosswalkNodeAccess(db *database.DB, user *model.User, slug string) (nodeID
 	if manage {
 		return nodeID, true
 	}
-	return nodeID, nodeID != "" && user.Role == "admin" && user.SuspendedAt == nil
+	return nodeID, nodeID != "" && user.ActsAsInstanceAdmin()
 }
 
 func scanAggregators(db *database.DB) ([]model.Aggregator, error) {

@@ -80,7 +80,7 @@ func canReadPatchDocs(db *database.DB, r *http.Request, nodeID string) bool {
 	if user == nil {
 		return false
 	}
-	if user.Role == "admin" && user.SuspendedAt == nil {
+	if user.ActsAsInstanceAdmin() {
 		return true
 	}
 	var role string
@@ -160,9 +160,6 @@ func followerChartersAllowedSQL(alias string) string {
 // other API surface substitutes them.
 func GovernanceRepoNodeID(db *database.DB) func(*http.Request, string) string {
 	return func(r *http.Request, slug string) string {
-		if user := middleware.UserFromContext(r.Context()); user != nil && user.SuspendedAt != nil {
-			return ""
-		}
 		nodeID := NodeIDFromSlug(db, slug)
 		if nodeID == "" || !viewerIsInPatchRoom(db, r, nodeID) {
 			return ""

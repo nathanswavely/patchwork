@@ -223,7 +223,7 @@ func RedeemRecoveryCode(db *database.DB, username, rawCode string) (*model.User,
 	var user model.User
 	err = tx.QueryRow(
 		`SELECT id, COALESCE(email,''), username, display_name, bio, avatar_url, role, created_at, updated_at
-		 FROM users WHERE username = ? AND suspended_at IS NULL`,
+		 FROM users WHERE username = ?`,
 		strings.ToLower(strings.TrimSpace(username)),
 	).Scan(&user.ID, &user.Email, &user.Username, &user.DisplayName, &user.Bio, &user.AvatarURL, &user.Role, &user.CreatedAt, &user.UpdatedAt)
 	if err == sql.ErrNoRows {

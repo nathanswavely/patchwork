@@ -48,7 +48,7 @@ func userSpeaksForNode(db *database.DB, user *model.User, nodeID string) bool {
 	if user == nil {
 		return false
 	}
-	if user.Role == "admin" && user.SuspendedAt == nil {
+	if user.ActsAsInstanceAdmin() {
 		return true
 	}
 	if userHasNodeRole(db, user.ID, nodeID, "admin") {

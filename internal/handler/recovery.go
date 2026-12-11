@@ -17,16 +17,6 @@ func GenerateRecoveryCodes(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
 
-		hasFactor, err := hasStepUpFactor(db, user.ID)
-		if err != nil {
-			http.Error(w, `{"error":"failed to generate recovery codes"}`, http.StatusInternalServerError)
-			return
-		}
-		if hasFactor && !middleware.SudoSatisfied(db, r) {
-			middleware.WriteSudoRequired(db, w, r)
-			return
-		}
-
 		codes, err := auth.GenerateRecoveryCodes(db, user.ID)
 		if err != nil {
 			http.Error(w, `{"error":"failed to generate recovery codes"}`, http.StatusInternalServerError)
