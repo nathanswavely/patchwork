@@ -92,16 +92,21 @@ func AdminRequired(db *database.DB, next http.HandlerFunc) http.HandlerFunc {
 }
 
 // SudoRequired gates an action behind a live step-up window — a WebAuthn
-// assertion completed in the last few minutes (docs/adr/017).
+// assertion (or pre-session recovery code, docs/adr/099) completed in the last
+// few minutes (docs/adr/017).
 //
-// It wraps exactly three actions: instance wipe, instance export, and
-// promotion to instance admin. Deliberately not every admin route: re-
-// prompting for routine moderation trains people to approve prompts without
-// reading them, which is how step-up auth stops working. Holding a valid
-// session is proof of *identity*; for the irreversible three it is not proof
-// of *presence*, and that is what this asks for.
+// It wraps high-impact and irreversible routes (11 routes in cmd/patchwork/routes.go:
+// instance wipe, instance export, setting a user's email, issuing an admin
+// attestation, adding a native app, self-serve account deletion, designating a
+// patch successor, and recording/linking/striking governance attestations), plus
+// the conditional SudoSatisfied check for promoting a user to instance admin.
+// Deliberately not every admin route: re-prompting for routine moderation trains
+// people to approve prompts without reading them, which is how step-up auth stops
+// working. Holding a valid session is proof of *identity*; for these actions it
+// is not proof of *presence*, and that is what this asks for.
 //
-// Compose it inside AdminRequired, which has already established the session.
+// Compose it inside AuthRequired or AdminRequired, which has already established
+// the session.
 func SudoRequired(db *database.DB, next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !SudoSatisfied(db, r) {

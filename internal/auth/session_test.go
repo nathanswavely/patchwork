@@ -55,14 +55,20 @@ func TestDestroyUserSessionsRevokesAll(t *testing.T) {
 	db := setupTestDB(t)
 
 	userID := NewUUIDv7()
+	bystanderID := NewUUIDv7()
 	now := time.Now().UTC().Format(time.RFC3339)
 	db.Exec(
 		`INSERT INTO users (id, username, display_name, role, created_at, updated_at) VALUES (?, ?, ?, 'member', ?, ?)`,
 		userID, "revoke-test", "Revoke Test", now, now,
 	)
+	db.Exec(
+		`INSERT INTO users (id, username, display_name, role, created_at, updated_at) VALUES (?, ?, ?, 'member', ?, ?)`,
+		bystanderID, "revoke-bystander", "Revoke Bystander", now, now,
+	)
 
 	first, _ := CreateSession(db, userID, "127.0.0.1", "test-agent")
 	second, _ := CreateSession(db, userID, "127.0.0.2", "test-agent")
+	bystanderToken, _ := CreateSession(db, bystanderID, "127.0.0.3", "bystander-agent")
 
 	if err := DestroyUserSessions(db, userID); err != nil {
 		t.Fatalf("destroy: %v", err)
@@ -73,6 +79,9 @@ func TestDestroyUserSessionsRevokesAll(t *testing.T) {
 			t.Fatalf("%s session survived bulk revocation", name)
 		}
 	}
+	if u, err := ValidateSession(db, bystanderToken); err != nil || u == nil || u.ID != bystanderID {
+		t.Fatalf("bystander session was affected by another user's revocation (u=%v, err=%v)", u, err)
+	}
 }
 
 // Revoking a credential cuts every session but the one making the request.
@@ -80,14 +89,20 @@ func TestDestroyOtherUserSessionsKeepsCurrent(t *testing.T) {
 	db := setupTestDB(t)
 
 	userID := NewUUIDv7()
+	bystanderID := NewUUIDv7()
 	now := time.Now().UTC().Format(time.RFC3339)
 	db.Exec(
 		`INSERT INTO users (id, username, display_name, role, created_at, updated_at) VALUES (?, ?, ?, 'member', ?, ?)`,
 		userID, "keep-test", "Keep Test", now, now,
 	)
+	db.Exec(
+		`INSERT INTO users (id, username, display_name, role, created_at, updated_at) VALUES (?, ?, ?, 'member', ?, ?)`,
+		bystanderID, "keep-bystander", "Keep Bystander", now, now,
+	)
 
 	current, _ := CreateSession(db, userID, "127.0.0.1", "test-agent")
 	other, _ := CreateSession(db, userID, "127.0.0.2", "test-agent")
+	bystanderToken, _ := CreateSession(db, bystanderID, "127.0.0.3", "bystander-agent")
 
 	if err := DestroyOtherUserSessions(db, userID, current); err != nil {
 		t.Fatalf("destroy others: %v", err)
@@ -98,5 +113,8 @@ func TestDestroyOtherUserSessionsKeepsCurrent(t *testing.T) {
 	}
 	if u, _ := ValidateSession(db, other); u != nil {
 		t.Fatal("other session survived")
+	}
+	if u, err := ValidateSession(db, bystanderToken); err != nil || u == nil || u.ID != bystanderID {
+		t.Fatalf("bystander session was affected by another user's revoke-others (u=%v, err=%v)", u, err)
 	}
 }
