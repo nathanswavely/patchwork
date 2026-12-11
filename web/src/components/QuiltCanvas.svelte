@@ -14,6 +14,7 @@
   import { quiltLayout, OPEN_SQUARE_ID } from '../lib/quiltLayout.js';
   import {
     QX, gapInsets, insetWarp, gapTier, backingColour, categoriesFor,
+    deepen, warpPolyline, LIT_SIDES, SHADOW_SIDES,
   } from '../lib/quiltGap.js';
   import { colorForTag } from '../lib/quiltTheme.js';
   import { showsOpenSquare, OPEN_SQUARE_HREF } from '../lib/openSquare.js';
@@ -1383,7 +1384,10 @@
       .filter(event => event.type !== 'dblclick')
       .on('start', () => { quiltGestureMoved = false; })
       // The badges get their vellum back when the quilt comes to rest.
-      .on('end', () => { labelsEl?.style.removeProperty('--lt-layer-backdrop'); })
+      .on('end', () => {
+        labelsEl?.style.removeProperty('--lt-layer-backdrop');
+        restoreWeaveAfterGesture();
+      })
       .on('zoom', (event) => {
         // A pan and a tap arrive as the same sequence, ending in the same
         // click. Anything that actually moved the quilt was not a tap on it.
@@ -2247,9 +2251,9 @@
     // seal stroke below is paid once per fabric rather than once per piece.
     const byFabric = new Map();
     for (const piece of pieces) {
-      const d = warpPolygon(piece.pts, warp, sz, CLOTH.quality);
+      const d = warpPolygon(piece.pts, warp, sz, EDGE_STEPS);
       byFabric.set(piece.fill, (byFabric.get(piece.fill) || '') + d);
-      if (!filler && weaveChunks) {
+      if (!filler && weaveChunks && !QX.noWeave) {
         const wi = weaveFor(piece.fill);
         const key = `${lattice.chunkKey(tile.nc, tile.nr)}|${wi}`;
         const cut = weaveChunks.get(key);
@@ -2286,10 +2290,22 @@
         .attr('width', span - qxInset.l - qxInset.r)
         .attr('height', span - qxInset.t - qxInset.b);
       const edge = insetWarp(lattice.makeWarp(tile.nc, tile.nr, sz, 0), qxInset, sz * lattice.bu, 0);
-      const outline = warpPolygon([[0, 0], [1, 0], [1, 1], [0, 1]], edge, sz, CLOTH.quality);
+      const outline = warpPolygon([[0, 0], [1, 0], [1, 1], [0, 1]], edge, sz, EDGE_STEPS);
       if (!filler) {
         const ck = lattice.chunkKey(tile.nc, tile.nr);
         qxOutlines.set(ck, (qxOutlines.get(ck) || '') + outline);
+        if (qxShade) {
+          const base = lattice.makeWarp(tile.nc, tile.nr, sz, 0);
+          const add = (map, d) => map.set(ck, (map.get(ck) || '') + d);
+          const square = [[0, 0], [1, 0], [1, 1], [0, 1]];
+          qxShade.bevel.forEach((layer) => {
+            add(layer.chunks, warpPolygon(square,
+              insetWarp(base, deepen(qxInset, layer.inset), span, 0), sz, EDGE_STEPS));
+          });
+          const dome = insetWarp(base, deepen(qxInset, qxShade.off), span, 0);
+          add(qxShade.lit, warpPolyline(LIT_SIDES, dome, sz, EDGE_STEPS));
+          add(qxShade.shadow, warpPolyline(SHADOW_SIDES, dome, sz, EDGE_STEPS));
+        }
       }
       return outline;
     }
@@ -2380,8 +2396,8 @@
     // Shading is centred on the edge, and half of it would fall on whatever
     // shows through the gap, so it is held to the fabric.
     let qxClip = null;
-    if (QX.gap) {
-      drawBacking(contentG, layout);
+    if (QX.gap) drawBacking(contentG, layout);
+    if (QX.gap && !qxShade && !QX.noShade) {
       qxClip = `pw-qxclip-${Math.round(bu)}-${cols}x${rows}`;
       contentG.append('defs').attr('class', 'cloth-defs')
         .append('clipPath').attr('id', qxClip)
@@ -2427,7 +2443,7 @@
     // One baked image masked to the quilt's own silhouette, so folds stop at
     // the ragged edge. Ordinary alpha rather than a blend mode: a blend would
     // force the whole quilt into an isolated compositing buffer.
-    if (CLOTH.wrinkleAmt > 0 && cols > 0 && rows > 0) {
+    if (CLOTH.wrinkleAmt > 0 && cols > 0 && rows > 0 && !QX.noFolds) {
       const maskId = `pw-quiltmask-${Math.round(bu)}-${cols}x${rows}`;
       contentG.append('defs').attr('class', 'cloth-defs')
         .append('clipPath').attr('id', maskId)
@@ -2450,13 +2466,23 @@
     // the same relationship needs it to be pale. Liquid Textile owns
     // the triplet and a gain on the alpha, since a pale stroke needs more of
     // it than a black one to read at all.
-    if (CLOTH.bevel > 0) {
+    if (CLOTH.bevel > 0 && !QX.noShade) {
       const lip = CLOTH.bevel * bu * 2;
       const bevelG = clothG.append('g').attr('class', 'bevel');
       if (qxClip) bevelG.attr('clip-path', `url(#${qxClip})`);
-      for (const [mult, alpha] of [[3.2, 0.05], [1.9, 0.07], [1.0, 0.13]]) {
+      const shade = alpha =>
+        `rgba(var(--lt-seam-shade), calc(${(alpha * (1 + CLOTH.puff * 2)).toFixed(3)} * var(--lt-seam-shade-gain)))`;
+      if (qxShade) {
+        for (const layer of qxShade.bevel) {
+          strokeChunks(bevelG, layer.chunks, {
+            stroke: shade(layer.alpha),
+            'stroke-width': layer.width.toFixed(2),
+            'stroke-linejoin': 'miter',
+          });
+        }
+      } else for (const [mult, alpha] of BEVEL_LAYERS) {
         strokeChunks(bevelG, seams.chunks, {
-          stroke: `rgba(var(--lt-seam-shade), calc(${(alpha * (1 + CLOTH.puff * 2)).toFixed(3)} * var(--lt-seam-shade-gain)))`,
+          stroke: shade(alpha),
           'stroke-width': (lip * mult).toFixed(2),
           'stroke-linecap': 'round',
           'stroke-linejoin': 'round',
@@ -2471,7 +2497,7 @@
     // whole quilt say that, where a per-tile gradient needed a fill each —
     // and randomising the *angle* per tile, as the old shadow layer did,
     // cancels the illusion outright.
-    if (CLOTH.lightAmt > 0) {
+    if (CLOTH.lightAmt > 0 && !QX.noShade) {
       const off = CLOTH.bevel * bu * 1.1 || 4;
       const domeG = clothG.append('g').attr('class', 'doming');
       if (qxClip) domeG.attr('clip-path', `url(#${qxClip})`);
@@ -2481,8 +2507,17 @@
         [off, '255,252,244', 1],
         [-off, 'var(--lt-seam-shadow)', 'var(--lt-seam-shadow-gain)'],
       ]) {
+        const stroke = `rgba(${colour}, calc(${(CLOTH.lightAmt * 1.7).toFixed(3)} * ${weight}))`;
+        if (qxShade) {
+          strokeChunks(domeG, shift > 0 ? qxShade.lit : qxShade.shadow, {
+            stroke,
+            'stroke-width': (off * 1.6).toFixed(2),
+            'stroke-linejoin': 'miter',
+          });
+          continue;
+        }
         strokeChunks(domeG, seams.chunks, {
-          stroke: `rgba(${colour}, calc(${(CLOTH.lightAmt * 1.7).toFixed(3)} * ${weight}))`,
+          stroke,
           'stroke-width': (off * 1.6).toFixed(2),
           transform: `translate(${shift.toFixed(2)},${shift.toFixed(2)})`,
           'stroke-linecap': 'round',
@@ -2552,11 +2587,34 @@
   let qxInsets = null;
   let qxOutlines = new Map();
   let qxTier = 1;
+  // Experiment (?quiltx=inshade): the bevel and the raking light, drawn
+  // inside each tile's edge instead of along it and clipped. A stroke
+  // centred on the edge and clipped to the fabric shows its inner half, so
+  // the same band is a stroke of half the width along a line stepped in by
+  // a quarter of it. The light was the edge shifted toward the lamp, which
+  // on the fabric is the two sides facing it, stepped in by the shift.
+  // How finely an edge follows the wobble between its corners. `straight`
+  // (lib/quiltGap.js) takes one step, so it does not follow it at all.
+  const EDGE_STEPS = QX.straight ? 0 : CLOTH.quality;
+  let qxShade = null;
+  const BEVEL_LAYERS = [[3.2, 0.05], [1.9, 0.07], [1.0, 0.13]];
   function qxPrepare(tiles, k = currentTransform.k) {
     if (!QX.gap) return;
     qxTier = gapTier(k);
     qxInsets = gapInsets(tiles, affinityData, k);
     qxOutlines = new Map();
+    qxShade = null;
+    if (QX.inShade && !QX.noShade && lattice) {
+      const lip = CLOTH.bevel * lattice.bu * 2;
+      qxShade = {
+        bevel: BEVEL_LAYERS.map(([mult, alpha]) => ({
+          alpha, width: (lip * mult) / 2, inset: (lip * mult) / 4, chunks: new Map(),
+        })),
+        off: CLOTH.bevel * lattice.bu * 1.1 || 4,
+        lit: new Map(),
+        shadow: new Map(),
+      };
+    }
   }
 
   /** Hold the gap's screen width: re-cut when the scale crosses a tier. */
@@ -2677,13 +2735,29 @@
     // lifted, which read as the quilt loading late (GitHub issue 573).
     const k = currentTransform.k || 1;
     if (weaveScale === null) weaveScale = k;
-    if (k === weaveScale) return;
+    // Experiment (?quiltx=panweave): WebKit repaints the quilt on every
+    // frame of a pan too, so there a pan is not free and the weave was the
+    // largest cost of one. It stands down for any move and stays down until
+    // the gesture ends (restoreWeaveAfterGesture), so a finger resting
+    // mid-drag does not bring it back only to lose it again.
+    if (k === weaveScale && !QX.parkOnPan) return;
     weaveScale = k;
     if (!weaveParked) {
       weaveParked = true;
       weaveG.style('transition', null).style('display', 'none');
     }
     clearTimeout(weaveSettleTimer);
+    if (QX.parkOnPan) return;
+    settleWeave();
+  }
+
+  function restoreWeaveAfterGesture() {
+    if (!QX.parkOnPan || !weaveParked) return;
+    clearTimeout(weaveSettleTimer);
+    settleWeave();
+  }
+
+  function settleWeave() {
     weaveSettleTimer = setTimeout(() => {
       weaveParked = false;
       const g = weaveG;
