@@ -152,6 +152,55 @@ should print `0`, since a correct resolution moves line numbers and nothing
 else. Hand-merging the hunks is how a reviewed string quietly reverts to
 `unreviewed`, and the ledger exists precisely to keep that record honest.
 
+### A ratchet only tightens
+
+**Never add a line to `errcheck.baseline`, and never add an entry to
+`filesize.ceilings` or raise a number in it. Fix the code, or stop and
+ask.** Both files grandfather a backlog, and both are compared with
+main's copy on every pull request (`scripts/ratchet-check.sh`, `make
+ratchet`), so an addition fails CI whatever the tree looks like
+(docs/adr/2026-12-11-a-ratchet-only-tightens.md). The errcheck baseline
+grew by 84 entries in twelve weeks before that check existed, each one
+added by a session doing what the failure message told it to.
+
+- **errcheck**: an entry matches on the text of its line, so editing a
+  line that discards an error means handling that error in the same
+  change. After fixing discards, `make errcheck-baseline` removes their
+  lines. Test files and `rows.Close()` / `tx.Rollback()` are not counted
+  (`scripts/errcheck-exclude.txt`).
+- **file size**: no new source file over 800 lines, and a file already
+  over it does not grow (`TestNoSourceFileOutgrowsItsCeiling`). Adding to
+  one means moving at least as much out into a file of its own. After a
+  split, `make filesize-ceilings` lowers the numbers.
+- **citations**: `TestEveryADRCitationResolves` fails on a `docs/adr/...`
+  citation that names no record. Wrapping a dated filename across lines is
+  fine; a range (`083-085`) is not, so cite each record.
+
+### Where a person reads the diff
+
+`.github/tier1-paths` lists the paths where a person, not a test and not
+another session, reads the change before it merges: auth, middleware,
+federation, migrations, the helpers that decide who may read or decide,
+the allowlists that exempt something from a guard test, and CI itself
+(docs/adr/2026-12-11-a-person-reads-what-decides-who-may-do-what.md). A
+pull request that touches one waits on the `sign-off` check until the
+maintainer approves it in GitHub, and every push asks again.
+
+- **You cannot pass it and must not try.** The workflow and the list are
+  read from main, so editing either in a branch changes nothing for that
+  branch. When a change needs a Tier 1 file, say so in the pull request
+  body, list which files and why, and keep that part of the diff small:
+  it is going to be read line by line.
+- **Keep Tier 1 changes out of unrelated work.** A feature that needs one
+  migration and forty other files is easier to sign off as two pull
+  requests than as one.
+- **A pull request targets `main`.** Do not open one against another open
+  pull request's branch, and do not merge one feature branch into
+  another, unless the maintainer asked for the stack. What a person
+  approved has to be what merges.
+- **A new gate helper or guard allowlist joins the list** in the pull
+  request that adds it.
+
 ### Verifying frontend changes
 
 There is no Svelte render library in this project — every frontend test asserts against **source text**, so the suite cannot catch a rendering bug. Run the app and read the page for anything user-visible. In one session four of five browser checks found real defects the green suite had missed, including a page reciting a voting mechanic its patch does not run.
