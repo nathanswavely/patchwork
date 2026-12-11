@@ -304,7 +304,9 @@ func TestDeleteComment(t *testing.T) {
 		t.Fatalf("non-author member delete: expected 403, got %d: %s", w.Code, w.Body.String())
 	}
 	var count int
-	db.QueryRow("SELECT COUNT(*) FROM proposal_comments WHERE id = ?", commentID).Scan(&count)
+	if err := db.QueryRow("SELECT COUNT(*) FROM proposal_comments WHERE id = ?", commentID).Scan(&count); err != nil {
+		t.Fatal(err)
+	}
 	if count != 1 {
 		t.Fatalf("expected comment to survive non-author delete, found %d", count)
 	}
@@ -317,7 +319,9 @@ func TestDeleteComment(t *testing.T) {
 	}
 
 	// Verify it's gone.
-	db.QueryRow("SELECT COUNT(*) FROM proposal_comments WHERE id = ?", commentID).Scan(&count)
+	if err := db.QueryRow("SELECT COUNT(*) FROM proposal_comments WHERE id = ?", commentID).Scan(&count); err != nil {
+		t.Fatal(err)
+	}
 	if count != 0 {
 		t.Errorf("expected comment to be deleted, but found %d", count)
 	}
@@ -350,7 +354,9 @@ func TestAddReaction(t *testing.T) {
 
 	// Verify reaction exists in DB.
 	var count int
-	db.QueryRow("SELECT COUNT(*) FROM comment_reactions WHERE comment_id = ?", commentID).Scan(&count)
+	if err := db.QueryRow("SELECT COUNT(*) FROM comment_reactions WHERE comment_id = ?", commentID).Scan(&count); err != nil {
+		t.Fatal(err)
+	}
 	if count != 1 {
 		t.Errorf("expected 1 reaction, got %d", count)
 	}
@@ -391,7 +397,9 @@ func TestRemoveReaction(t *testing.T) {
 
 	// Verify reaction is gone.
 	var count int
-	db.QueryRow("SELECT COUNT(*) FROM comment_reactions WHERE comment_id = ?", commentID).Scan(&count)
+	if err := db.QueryRow("SELECT COUNT(*) FROM comment_reactions WHERE comment_id = ?", commentID).Scan(&count); err != nil {
+		t.Fatal(err)
+	}
 	if count != 0 {
 		t.Errorf("expected 0 reactions, got %d", count)
 	}

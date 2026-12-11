@@ -82,7 +82,9 @@ func TestAPNodeInbox_ValidSignatureAccepted(t *testing.T) {
 	}
 
 	var count int
-	db.QueryRow("SELECT COUNT(*) FROM ap_followers WHERE local_actor_id = ? AND remote_actor_id = ?", nodeID, remoteActor).Scan(&count)
+	if err := db.QueryRow("SELECT COUNT(*) FROM ap_followers WHERE local_actor_id = ? AND remote_actor_id = ?", nodeID, remoteActor).Scan(&count); err != nil {
+		t.Fatal(err)
+	}
 	if count != 1 {
 		t.Errorf("expected follower recorded, got %d", count)
 	}
@@ -137,7 +139,9 @@ func TestAPNodeInbox_StaleDateRejected(t *testing.T) {
 	}
 
 	var count int
-	db.QueryRow("SELECT COUNT(*) FROM ap_followers WHERE local_actor_id = ? AND remote_actor_id = ?", nodeID, remoteActor).Scan(&count)
+	if err := db.QueryRow("SELECT COUNT(*) FROM ap_followers WHERE local_actor_id = ? AND remote_actor_id = ?", nodeID, remoteActor).Scan(&count); err != nil {
+		t.Fatal(err)
+	}
 	if count != 0 {
 		t.Errorf("expected no follower recorded for stale request, got %d", count)
 	}
@@ -223,8 +227,12 @@ func TestAPNodeInbox_ActorMismatchRejectedWithNoSideEffects(t *testing.T) {
 		t.Fatalf("expected 401 for actor mismatch on node inbox, got %d: %s", w.Code, w.Body.String())
 	}
 	var followers, queued int
-	db.QueryRow("SELECT COUNT(*) FROM ap_followers").Scan(&followers)
-	db.QueryRow("SELECT COUNT(*) FROM ap_outbox_queue").Scan(&queued)
+	if err := db.QueryRow("SELECT COUNT(*) FROM ap_followers").Scan(&followers); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.QueryRow("SELECT COUNT(*) FROM ap_outbox_queue").Scan(&queued); err != nil {
+		t.Fatal(err)
+	}
 	if followers != 0 || queued != 0 {
 		t.Errorf("expected zero DB side effects, got ap_followers=%d ap_outbox_queue=%d", followers, queued)
 	}
@@ -272,8 +280,12 @@ func TestAPUserInbox_UnsignedAndActorMismatchRejected(t *testing.T) {
 	})
 
 	var followers, queued int
-	db.QueryRow("SELECT COUNT(*) FROM ap_followers").Scan(&followers)
-	db.QueryRow("SELECT COUNT(*) FROM ap_outbox_queue").Scan(&queued)
+	if err := db.QueryRow("SELECT COUNT(*) FROM ap_followers").Scan(&followers); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.QueryRow("SELECT COUNT(*) FROM ap_outbox_queue").Scan(&queued); err != nil {
+		t.Fatal(err)
+	}
 	if followers != 0 || queued != 0 {
 		t.Errorf("expected zero DB side effects on user inbox, got ap_followers=%d ap_outbox_queue=%d", followers, queued)
 	}
@@ -339,8 +351,12 @@ func TestAPInstanceInbox_UnsignedAndActorMismatchRejected(t *testing.T) {
 	})
 
 	var notifCount, accepted int
-	db.QueryRow("SELECT COUNT(*) FROM notifications WHERE user_id = ?", follower.ID).Scan(&notifCount)
-	db.QueryRow("SELECT accepted FROM ap_following WHERE remote_actor_id = ?", victimPatch).Scan(&accepted)
+	if err := db.QueryRow("SELECT COUNT(*) FROM notifications WHERE user_id = ?", follower.ID).Scan(&notifCount); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.QueryRow("SELECT accepted FROM ap_following WHERE remote_actor_id = ?", victimPatch).Scan(&accepted); err != nil {
+		t.Fatal(err)
+	}
 	if notifCount != 0 || accepted != 0 {
 		t.Errorf("expected zero DB side effects on instance inbox, got notifications=%d accepted=%d", notifCount, accepted)
 	}
@@ -390,7 +406,9 @@ func TestAPNodeInbox_TamperedBodyDigestRejected(t *testing.T) {
 	}
 
 	var followers int
-	db.QueryRow("SELECT COUNT(*) FROM ap_followers WHERE local_actor_id = ?", nodeID).Scan(&followers)
+	if err := db.QueryRow("SELECT COUNT(*) FROM ap_followers WHERE local_actor_id = ?", nodeID).Scan(&followers); err != nil {
+		t.Fatal(err)
+	}
 	if followers != 0 {
 		t.Errorf("expected zero followers after tampered body, got %d", followers)
 	}

@@ -57,10 +57,12 @@ func TestDestroyUserSessionsRevokesAll(t *testing.T) {
 	userID := NewUUIDv7()
 	bystanderID := NewUUIDv7()
 	now := time.Now().UTC().Format(time.RFC3339)
-	db.Exec(
+	if _, err := db.Exec(
 		`INSERT INTO users (id, username, display_name, role, created_at, updated_at) VALUES (?, ?, ?, 'member', ?, ?)`,
 		userID, "revoke-test", "Revoke Test", now, now,
-	)
+	); err != nil {
+		t.Fatal(err)
+	}
 	db.Exec(
 		`INSERT INTO users (id, username, display_name, role, created_at, updated_at) VALUES (?, ?, ?, 'member', ?, ?)`,
 		bystanderID, "revoke-bystander", "Revoke Bystander", now, now,
@@ -91,10 +93,12 @@ func TestDestroyOtherUserSessionsKeepsCurrent(t *testing.T) {
 	userID := NewUUIDv7()
 	bystanderID := NewUUIDv7()
 	now := time.Now().UTC().Format(time.RFC3339)
-	db.Exec(
+	if _, err := db.Exec(
 		`INSERT INTO users (id, username, display_name, role, created_at, updated_at) VALUES (?, ?, ?, 'member', ?, ?)`,
 		userID, "keep-test", "Keep Test", now, now,
-	)
+	); err != nil {
+		t.Fatal(err)
+	}
 	db.Exec(
 		`INSERT INTO users (id, username, display_name, role, created_at, updated_at) VALUES (?, ?, ?, 'member', ?, ?)`,
 		bystanderID, "keep-bystander", "Keep Bystander", now, now,
