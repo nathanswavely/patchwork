@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/go-git/go-git/v5"
+	"github.com/go-git/go-git/v5/plumbing/object"
 
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/model"
@@ -106,10 +107,16 @@ func TemplateRules(template string) (*GovernanceRules, error) {
 }
 
 // ReadRules reads the governance rules from the git repo for a node.
-// Returns an error on git/I/O failures or malformed JSON so callers never
-// silently downgrade an existing patch's rules to defaults.
+//
+// A repo that has never had a rules file answers the defaults, which is what
+// such a patch has always run on. Anything else that goes wrong, a git or I/O
+// failure or a file that does not parse, is an error: answering defaults
+// there would let a sync quietly reset a patch that chose other rules.
 func ReadRules(dataDir, nodeID string) (*GovernanceRules, error) {
 	content, err := GetDocument(dataDir, nodeID, "governance-rules.json")
+	if errors.Is(err, object.ErrFileNotFound) {
+		return DefaultRules(), nil
+	}
 	if err != nil {
 		return nil, fmt.Errorf("read governance rules for %s: %w", nodeID, err)
 	}

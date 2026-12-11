@@ -113,7 +113,7 @@ func resolveElection(db *database.DB, proposalID string) bool {
 		log.Printf("election %s: begin resolve tx: %v", proposalID, err)
 		return false
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }()
 
 	res, err := tx.Exec(`UPDATE proposals SET status = 'approved', state = 'in_effect', applied_at = ?, updated_at = ?
 	         WHERE id = ? AND status = 'open'`, now, now, proposalID)
@@ -411,11 +411,27 @@ func seatsMarked(db *database.DB, proposalID string) ([]string, error) {
 	return out, nil
 }
 
-// seatWinnersTx fills the chairs the contest was for inside the election
-// resolution transaction, returning notifications to send once committed.
-// Winners take those chairs and the admin role; whoever held one of them and
-// was not returned steps down. Every DB error aborts the transaction so a
-// transient failure never demotes incumbents or corrupts seats.
+// seatWinnersTx fills the chairs the contest was for. Winners take those chairs
+// and the admin role; whoever held one of them and was not returned steps
+// down, which is the other half of what an election decides.
+//
+// **Only those chairs.** This used to refill the council in created order and
+// step down every admin it had not seated, which is right for a contest
+// covering the whole council and wrong for every other kind. A council with
+// one chair ending in March and two running to the following year put its
+// March chair up, and the resolution seated the winner in the *oldest* chair,
+// emptied the other two, and removed two admins nobody had voted out
+// (docs/adr/103). Staggering is what docs/adr/051 put the clock on the seat
+// for, and SetSeatTerm is the box that makes it; the contest had to learn
+// which chairs it was for.
+//
+// The last-admin floor still holds. Every winner becomes an admin before
+// anyone steps down, so a resolved election cannot empty a patch.
+//
+// It runs inside the resolution's transaction and returns the notifications
+// to send once that commits. Every database error aborts the whole
+// resolution, so a transient failure can never demote an incumbent or leave
+// the chairs half filled.
 func seatWinnersTx(tx *sql.Tx, nodeID, slug, nodeName, proposalID string, winners []electionTallyRow, chairs []string, termEnds string) ([]notifications.Event, error) {
 	// Who sat in a contested chair going in. Read before anything is written:
 	// these are the people the contest is deciding about, and they are the
@@ -450,6 +466,11 @@ func seatWinnersTx(tx *sql.Tx, nodeID, slug, nodeName, proposalID string, winner
 			wnr.UserID, nullIfEmpty(termEnds), chairs[i]); err != nil {
 			return nil, err
 		}
+		// And on the contest, so the record can name who it seated without
+		// re-deriving it from a tally that moves when somebody leaves the
+		// patch. This is the only moment the answer is known for certain:
+		// the line above clears `contested_in`, after which nothing joins
+		// this contest to the chairs it filled.
 		if _, err := tx.Exec(`UPDATE election_candidates SET seated = 1 WHERE id = ?`, wnr.CandidateID); err != nil {
 			return nil, err
 		}
@@ -480,7 +501,10 @@ func seatWinnersTx(tx *sql.Tx, nodeID, slug, nodeName, proposalID string, winner
 	}
 
 	// A contested chair beyond the ones just filled is vacant: it was put to
-	// the electorate and nobody won it.
+	// the electorate and nobody won it. The chair stays for the next contest —
+	// on the council's calendar (docs/adr/108), not on the stale date of
+	// whoever sat in it last, which would bring it back round in eight weeks
+	// under a twelve-month term.
 	var unfilled []string
 	for i := len(winners); i < len(chairs); i++ {
 		if _, err := tx.Exec(`UPDATE seats SET holder_id = NULL, contested_in = NULL WHERE id = ?`, chairs[i]); err != nil {
@@ -488,6 +512,8 @@ func seatWinnersTx(tx *sql.Tx, nodeID, slug, nodeName, proposalID string, winner
 		}
 		unfilled = append(unfilled, chairs[i])
 	}
+	// The winners' chairs already carry their new term ends from the loop
+	// above, so this borrows a date the electorate just set.
 	if err := restVacantChairsTx(tx, nodeID, unfilled); err != nil {
 		return nil, err
 	}

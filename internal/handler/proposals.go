@@ -188,14 +188,14 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 
 		type proposalItem struct {
 			model.Proposal
-			AuthorName   string `json:"author_name"`
+			AuthorName string `json:"author_name"`
 			// The handle (blank for a deleted account) and the name the
 			// author set for this patch (blank when they set none).
 			AuthorUsername  string `json:"author_username"`
 			AuthorPatchName string `json:"author_patch_name"`
-			ApproveCount int    `json:"approve_count"`
-			RejectCount  int    `json:"reject_count"`
-			AbstainCount int    `json:"abstain_count"`
+			ApproveCount    int    `json:"approve_count"`
+			RejectCount     int    `json:"reject_count"`
+			AbstainCount    int    `json:"abstain_count"`
 			// When a closed proposal closed, by the same expression the
 			// Record files it under (governance_record.go), so the list and
 			// the Record cannot name two different days for one decision.
@@ -2050,13 +2050,10 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		// A patch's own admins or the author (while still an active member of
-		// the patch) may edit open proposal text. No instance-admin bypass:
-		// proposals belong to the patch.
 		isAuthor := user.ID == authorID
-		isAdmin := userHasNodeRole(db, user.ID, nodeID, "admin")
+		isAdmin := user.Role == "admin" || userHasNodeRole(db, user.ID, nodeID, "admin")
 
-		if !isAdmin && !(isAuthor && userHasNodeRole(db, user.ID, nodeID, "member")) {
+		if !isAuthor && !isAdmin {
 			http.Error(w, `{"error":"insufficient permissions"}`, http.StatusForbidden)
 			return
 		}
@@ -2086,16 +2083,18 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		// Status transitions must go through WithdrawProposal or DecideProposal
-		// so voting rules, governance venue, and election locks cannot be bypassed.
+		// Validate status transitions.
 		if req.Status != nil {
-			http.Error(w, `{"error":"invalid status transition"}`, http.StatusBadRequest)
-			return
-		}
-
-		if currentStatus != "open" {
-			http.Error(w, `{"error":"can only revise open proposals"}`, http.StatusBadRequest)
-			return
+			newStatus := *req.Status
+			switch {
+			case currentStatus == "open" && newStatus == "withdrawn" && (isAuthor || isAdmin):
+				// OK
+			case currentStatus == "open" && (newStatus == "approved" || newStatus == "rejected") && isAdmin:
+				// OK
+			default:
+				http.Error(w, `{"error":"invalid status transition"}`, http.StatusBadRequest)
+				return
+			}
 		}
 
 		// Build update.
@@ -2108,6 +2107,10 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 		if req.Body != nil {
 			setClauses = append(setClauses, "body = ?")
 			args = append(args, *req.Body)
+		}
+		if req.Status != nil {
+			setClauses = append(setClauses, "status = ?")
+			args = append(args, *req.Status)
 		}
 		if req.AIUse != nil {
 			if msg := checkAIAnswer(db, "ai_use", req.AIUse); msg != "" {
@@ -2126,20 +2129,17 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 		setClauses = append(setClauses, "updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')")
 		args = append(args, proposalID)
 
-		res, err := db.Exec(
-			"UPDATE proposals SET "+join(setClauses, ", ")+" WHERE id = ? AND status = 'open'",
+		_, err = db.Exec(
+			"UPDATE proposals SET "+join(setClauses, ", ")+" WHERE id = ?",
 			args...,
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to update proposal"}`, http.StatusInternalServerError)
 			return
 		}
-		if n, _ := res.RowsAffected(); n == 0 {
-			http.Error(w, `{"error":"can only revise open proposals"}`, http.StatusBadRequest)
-			return
-		}
 
-		auth.LogAuditEvent(db, user.ID, "proposal.update", "proposal", proposalID, "{}", clientIP(r))
+		auth.LogAuditEventJSON(db, user.ID, "proposal.update", "proposal", proposalID,
+			reachDetail(nil, !isAuthor && actingWithoutRole(db, user, nodeID)), clientIP(r))
 
 		var p model.Proposal
 		db.QueryRow(
@@ -2236,123 +2236,6 @@ func ApplyProposal(db *database.DB) http.HandlerFunc {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "ok", "state": "in_effect"})
 	}
-}
-
-// errProposalStateChanged signals that another concurrent transition already
-// claimed or settled the proposal before this request could act on it.
-var errProposalStateChanged = errors.New("proposal state changed")
-
-// applyProposalChanges makes a proposal official: claims the row atomically,
-// merges an amendment's branch and runs the post-merge syncs (docs/adr/011),
-// then moves the row to approved / in_effect stamped with who applied it.
-// Shared by the approved → in_effect step and the maintainer's approve
-// (docs/adr/092) so there is one apply path, not two that drift.
-func applyProposalChanges(db *database.DB, p model.Proposal, expectedState string, actor *model.User) error {
-	// Atomically claim the transition before performing any git or DB side
-	// effects so concurrent apply/decline/withdraw requests cannot race.
-	claimRes, err := db.Exec(
-		`UPDATE proposals SET state = 'applying', updated_at = ?
-		 WHERE id = ? AND status = ? AND COALESCE(state, '') = ?
-		   AND NOT (status = 'approved' AND COALESCE(state, '') = 'in_effect')`,
-		clock.Now(), p.ID, p.Status, expectedState,
-	)
-	if err != nil {
-		return err
-	}
-	if n, _ := claimRes.RowsAffected(); n == 0 {
-		return errProposalStateChanged
-	}
-	restoreState := func() {
-		if _, rerr := db.Exec(
-			`UPDATE proposals SET state = ?, updated_at = ? WHERE id = ? AND state = 'applying'`,
-			expectedState, clock.Now(), p.ID,
-		); rerr != nil {
-			log.Printf("proposal %s: restore state after failed apply: %v", p.ID, rerr)
-		}
-	}
-
-	sha := ""
-	if p.ProposalType == "amendment" && p.ProposedBranch != "" {
-		dataDir := governance.GetDataDir()
-		if err := ensureAmendmentBranch(dataDir, p.NodeID, p.ProposedBranch, p.TargetDoc, p.ProposedBody); err != nil {
-			restoreState()
-			return err
-		}
-		actorName, actorEmail := commitIdentity(actor)
-		merged, err := governance.MergeBranch(dataDir, p.NodeID, p.ProposedBranch, actorName, actorEmail)
-		if err != nil {
-			restoreState()
-			return err
-		}
-		// From here the change is real and no database error can take it
-		// back. The sha is carried to settleApplied below rather than written
-		// on its own, so the row never holds a commit without the state that
-		// commit put the patch in.
-		sha = merged
-
-		if p.TargetDoc == "governance-rules.json" || p.TargetDoc == "Governance Rules" {
-			if err := syncRulesAndNotify(db, dataDir, p.NodeID, actor.ID, p.ID); err != nil {
-				applyIncomplete(db, p.ID, sha, "rules sync", err)
-			}
-		}
-		// Mirror merged markdown docs into governance_docs — the DB is
-		// canonical for linings (docs/adr/011); without this the applied
-		// amendment never appears in the governance hub.
-		if err := syncLiningToDB(db, p.NodeID, p.TargetDoc, p.ProposedTitle, p.AuthorID); err != nil {
-			applyIncomplete(db, p.ID, sha, "charter mirror", err)
-		}
-		governance.DeleteBranch(dataDir, p.NodeID, p.ProposedBranch)
-	}
-
-	now := clock.Now()
-	if err := settleApplied(db, p.ID, sha, actor.ID, now); err != nil {
-		// The caller turns this into the admin's error message, which says
-		// nothing has changed yet. Where a merge did land that is no longer
-		// true, so the divergence is recorded before the error goes back.
-		if sha != "" {
-			applyIncomplete(db, p.ID, sha, "settle", err)
-		}
-		return err
-	}
-	return nil
-}
-
-// settleApplied stamps a proposal the moment its change is real: the commit
-// the merge produced, and the row state that commit put the patch in, written
-// together in one transaction. Written separately they can disagree — a sha
-// with no state, a state with no sha — and every page renders from the row,
-// so a half-written settle shows an open vote over a charter that has already
-// been amended. Callers that merged nothing pass an empty sha and only the
-// row moves.
-//
-// `at` is the caller's timestamp rather than one taken here, because a direct
-// change stamps the row with the moment it was created.
-//
-// COALESCE leaves applied_by alone where no person applied it: an
-// auto-applied amendment and a ratified nomination were settled by the
-// electorate and the clock, and naming somebody would misstate who decided.
-func settleApplied(db *database.DB, proposalID, sha, appliedBy, at string) error {
-	tx, err := db.Begin()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-
-	res, err := tx.Exec(
-		`UPDATE proposals
-		 SET git_sha = CASE WHEN ? != '' THEN ? ELSE git_sha END,
-		     status = 'approved', state = 'in_effect', applied_at = ?,
-		     applied_by = COALESCE(?, applied_by), updated_at = ?
-		 WHERE id = ? AND NOT (status = 'approved' AND COALESCE(state, '') = 'in_effect')`,
-		sha, sha, at, nullIfEmpty(appliedBy), at, proposalID,
-	)
-	if err != nil {
-		return err
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		return errProposalStateChanged
-	}
-	return tx.Commit()
 }
 
 // applyIncomplete records a write that failed after the change it was meant

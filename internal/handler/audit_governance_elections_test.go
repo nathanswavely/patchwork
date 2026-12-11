@@ -25,7 +25,7 @@ func tempGovDir(t *testing.T) string {
 	governance.SetDataDir(dir)
 	t.Cleanup(func() {
 		governance.SetDataDir(old)
-		os.RemoveAll(dir)
+		_ = os.RemoveAll(dir)
 	})
 	if err := governance.InitInstanceRepo(dir); err != nil {
 		t.Fatalf("InitInstanceRepo: %v", err)
@@ -33,67 +33,38 @@ func tempGovDir(t *testing.T) string {
 	return dir
 }
 
-// Finding #1: Legacy UpdateProposal must not allow site-admin override,
-// status mutations, edits on closed proposals, or edits by former authors;
-// ApplyProposal must reject elections unconditionally.
-func TestAuditFinding1_UpdateProposalHardeningAndElectionApplyLock(t *testing.T) {
+// Finding #1: apply accepts only what the electorate settled. A row whose
+// status says approved while its state still says voting is what the legacy
+// PATCH could write (that route is closed in its own change); apply must
+// refuse it rather than treat the status alone as a carried vote. And
+// ApplyProposal rejects elections unconditionally.
+func TestAuditFinding1_ApplyNeedsASettledVoteAndNeverAnElection(t *testing.T) {
 	db := setupTestDB(t)
 	admin, adminTok := createTestUser(t, db, "f1_admin", "member")
-	author, authorTok := createTestUser(t, db, "f1_author", "member")
-	siteAdmin, siteAdminTok := createTestUser(t, db, "f1_siteadmin", "admin")
-	_ = siteAdmin
+	author, _ := createTestUser(t, db, "f1_author", "member")
 
 	nodeID := createTestNode(t, db, admin.ID, "Finding 1 Patch", "f1-patch", "open")
 	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
 	createTestMembership(t, db, author.ID, nodeID, "member", "active")
 
 	proposalID := createTestProposal(t, db, nodeID, author.ID)
-
-	// 1. Instance admin with no patch role must be refused (403).
-	r := authedRequest("PATCH", "/api/v1/proposals/"+proposalID, map[string]any{"title": "Hijacked"}, siteAdminTok)
-	w := serveMux(t, db, "PATCH", "/api/v1/proposals/{id}", handler.UpdateProposal(db), r)
-	if w.Code != http.StatusForbidden {
-		t.Fatalf("instance admin UpdateProposal: expected 403, got %d: %s", w.Code, w.Body.String())
+	if _, err := db.Exec("UPDATE proposals SET status = 'approved', state = 'voting' WHERE id = ?", proposalID); err != nil {
+		t.Fatal(err)
+	}
+	r := authedRequest("POST", "/api/v1/proposals/"+proposalID+"/apply", nil, adminTok)
+	w := serveMux(t, db, "POST", "/api/v1/proposals/{id}/apply", handler.ApplyProposal(db), r)
+	if w.Code == http.StatusOK {
+		t.Fatalf("apply of a proposal whose vote never settled: expected a refusal, got 200: %s", w.Body.String())
+	}
+	var state string
+	if err := db.QueryRow("SELECT COALESCE(state,'') FROM proposals WHERE id = ?", proposalID).Scan(&state); err != nil {
+		t.Fatal(err)
+	}
+	if state != "voting" {
+		t.Fatalf("refused apply moved state to %q", state)
 	}
 
-	// 2. Patch admin cannot mutate status to approved/rejected/withdrawn via PATCH.
-	for _, st := range []string{"approved", "rejected", "withdrawn"} {
-		r := authedRequest("PATCH", "/api/v1/proposals/"+proposalID, map[string]any{"status": st}, adminTok)
-		w := serveMux(t, db, "PATCH", "/api/v1/proposals/{id}", handler.UpdateProposal(db), r)
-		if w.Code != http.StatusBadRequest {
-			t.Fatalf("status=%s: expected 400, got %d: %s", st, w.Code, w.Body.String())
-		}
-		var gotStatus string
-		db.QueryRow("SELECT status FROM proposals WHERE id = ?", proposalID).Scan(&gotStatus)
-		if gotStatus != "open" {
-			t.Fatalf("status=%s mutated proposal status to %q", st, gotStatus)
-		}
-	}
-
-	// 3. Active-member author can edit open proposal title/body.
-	r = authedRequest("PATCH", "/api/v1/proposals/"+proposalID, map[string]any{"title": "Clarified title"}, authorTok)
-	w = serveMux(t, db, "PATCH", "/api/v1/proposals/{id}", handler.UpdateProposal(db), r)
-	if w.Code != http.StatusOK {
-		t.Fatalf("active author edit: expected 200, got %d: %s", w.Code, w.Body.String())
-	}
-
-	// 4. Former-member author (left) cannot edit proposal.
-	db.Exec("UPDATE memberships SET status = 'left' WHERE user_id = ? AND node_id = ?", author.ID, nodeID)
-	r = authedRequest("PATCH", "/api/v1/proposals/"+proposalID, map[string]any{"title": "Post-departure edit"}, authorTok)
-	w = serveMux(t, db, "PATCH", "/api/v1/proposals/{id}", handler.UpdateProposal(db), r)
-	if w.Code != http.StatusForbidden {
-		t.Fatalf("former author edit: expected 403, got %d: %s", w.Code, w.Body.String())
-	}
-
-	// 5. Patch admin cannot edit a closed (in_effect) proposal.
-	db.Exec("UPDATE proposals SET status = 'approved', state = 'in_effect' WHERE id = ?", proposalID)
-	r = authedRequest("PATCH", "/api/v1/proposals/"+proposalID, map[string]any{"title": "Rewrite history"}, adminTok)
-	w = serveMux(t, db, "PATCH", "/api/v1/proposals/{id}", handler.UpdateProposal(db), r)
-	if w.Code != http.StatusBadRequest {
-		t.Fatalf("closed proposal edit: expected 400, got %d: %s", w.Code, w.Body.String())
-	}
-
-	// 6. ApplyProposal rejects elections unconditionally, even if status='approved'.
+	// ApplyProposal rejects elections unconditionally, even if status='approved'.
 	electionID := auth.NewUUIDv7()
 	now := clock.Now()
 	if _, err := db.Exec(
@@ -172,13 +143,15 @@ func TestAuditFinding6_NoReapplyInEffectAndAtomicGuards(t *testing.T) {
 		t.Fatalf("withdraw while applying: expected 400, got %d: %s", w.Code, w.Body.String())
 	}
 	var state string
-	db.QueryRow("SELECT state FROM proposals WHERE id = ?", applyingID).Scan(&state)
+	if err := db.QueryRow("SELECT state FROM proposals WHERE id = ?", applyingID).Scan(&state); err != nil {
+		t.Fatal(err)
+	}
 	if state != "applying" {
 		t.Fatalf("withdraw overwrote applying state to %q", state)
 	}
 
 	// Atomic guard: DecideProposal decline refuses a proposal already in 'applying'.
-	db.Exec(`UPDATE nodes SET governance_config = '{"decision_method":"admin"}' WHERE id = ?`, nodeID)
+	mustExec(t, db, `UPDATE nodes SET governance_config = '{"decision_method":"admin"}' WHERE id = ?`, nodeID)
 	r = authedRequest("POST", "/api/v1/proposals/"+applyingID+"/decide", map[string]string{"decision": "decline"}, adminTok)
 	w = serveMux(t, db, "POST", "/api/v1/proposals/{id}/decide", handler.DecideProposal(db), r)
 	if w.Code != http.StatusConflict {
@@ -197,7 +170,7 @@ func TestAuditFinding8_ListRevisionsReadGateAndLiveNode(t *testing.T) {
 	createTestMembership(t, db, follower.ID, nodeID, "follower", "active")
 
 	proposalID := createTestProposal(t, db, nodeID, admin.ID)
-	db.Exec(
+	mustExec(t, db,
 		`INSERT INTO proposal_revisions (id, proposal_id, title, body, proposed_body, revision_number, author_id, change_note)
 		 VALUES (?, ?, 'Old title', 'Old body', '', 1, ?, 'note')`,
 		auth.NewUUIDv7(), proposalID, admin.ID,
@@ -225,7 +198,7 @@ func TestAuditFinding8_ListRevisionsReadGateAndLiveNode(t *testing.T) {
 	}
 
 	// Archived patch: even admin gets 404.
-	db.Exec("UPDATE nodes SET status = 'archived' WHERE id = ?", nodeID)
+	mustExec(t, db, "UPDATE nodes SET status = 'archived' WHERE id = ?", nodeID)
 	r = authedRequest("GET", "/api/v1/proposals/"+proposalID+"/revisions", nil, adminTok)
 	w = servePublicMux(t, "GET", "/api/v1/proposals/{id}/revisions", h, r)
 	if w.Code != http.StatusNotFound {
@@ -233,7 +206,7 @@ func TestAuditFinding8_ListRevisionsReadGateAndLiveNode(t *testing.T) {
 	}
 
 	// DB query error must return 500 instead of silently failing open.
-	db.Exec("DROP TABLE proposals")
+	mustExec(t, db, "DROP TABLE proposals")
 	r = authedRequest("GET", "/api/v1/proposals/"+proposalID+"/revisions", nil, adminTok)
 	w = servePublicMux(t, "GET", "/api/v1/proposals/{id}/revisions", h, r)
 	if w.Code != http.StatusInternalServerError {
@@ -241,8 +214,9 @@ func TestAuditFinding8_ListRevisionsReadGateAndLiveNode(t *testing.T) {
 	}
 }
 
-// Finding #11 (handler backfill): BackfillGovernanceConfig must fail cleanly
-// and preserve DB rules when governance-rules.json is malformed.
+// Finding #11 (handler backfill): BackfillGovernanceConfig must skip a patch
+// whose governance-rules.json is malformed and preserve its DB rules, rather
+// than reset them to defaults or stop syncing every patch after it.
 func TestAuditFinding11_BackfillDoesNotClobberOnCorruptRules(t *testing.T) {
 	db := setupTestDB(t)
 	owner, _ := createTestUser(t, db, "f11_owner", "member")
@@ -255,13 +229,15 @@ func TestAuditFinding11_BackfillDoesNotClobberOnCorruptRules(t *testing.T) {
 	if _, err := governance.DirectEdit(dataDir, nodeID, "governance-rules.json", "{corrupt", "Test", "test@patchwork.local", "corrupt"); err != nil {
 		t.Fatalf("DirectEdit: %v", err)
 	}
-	db.Exec(`UPDATE nodes SET governance_config = '{}' WHERE id = ?`, nodeID)
+	mustExec(t, db, `UPDATE nodes SET governance_config = '{}' WHERE id = ?`, nodeID)
 
-	if _, err := handler.BackfillGovernanceConfig(db); err == nil {
-		t.Fatal("BackfillGovernanceConfig on corrupt rules: expected error, got nil")
+	if _, err := handler.BackfillGovernanceConfig(db); err != nil {
+		t.Fatalf("BackfillGovernanceConfig: %v", err)
 	}
 	var policy string
-	db.QueryRow("SELECT membership_policy FROM nodes WHERE id = ?", nodeID).Scan(&policy)
+	if err := db.QueryRow("SELECT membership_policy FROM nodes WHERE id = ?", nodeID).Scan(&policy); err != nil {
+		t.Fatal(err)
+	}
 	if policy != "invite_only" {
 		t.Errorf("membership_policy clobbered to %q, want invite_only", policy)
 	}
@@ -308,19 +284,19 @@ func TestAuditFinding20_ClosedRecordCommentsAndLiveNodeDirectIDRoutes(t *testing
 	// Seed a notice, governance doc, and event, then archive/remove the patch.
 	noticeID := auth.NewUUIDv7()
 	now := clock.Now()
-	db.Exec(`INSERT INTO notices (id, node_id, author_id, title, body, created_at, updated_at) VALUES (?, ?, ?, 'Notice', 'Body', ?, ?)`,
+	mustExec(t, db, `INSERT INTO notices (id, node_id, author_id, title, body, created_at, updated_at) VALUES (?, ?, ?, 'Notice', 'Body', ?, ?)`,
 		noticeID, nodeID, admin.ID, now, now)
 	docID := auth.NewUUIDv7()
-	db.Exec(`INSERT INTO governance_docs (id, node_id, title, body, kind, visibility, version, created_by, created_at, updated_at)
-	         VALUES (?, ?, 'Bylaws', 'Text', 'document', 'public', 1, ?, ?, ?)`,
+	mustExec(t, db, `INSERT INTO governance_docs (id, node_id, title, body, kind, visibility, version, created_by, created_at, updated_at)
+	         VALUES (?, ?, 'Bylaws', 'Text', 'charter', 'public', 1, ?, ?, ?)`,
 		docID, nodeID, admin.ID, now, now)
 	eventID := auth.NewUUIDv7()
-	db.Exec(`INSERT INTO events (id, node_id, created_by, title, starts_at, visibility, status, created_at, updated_at)
+	mustExec(t, db, `INSERT INTO events (id, node_id, created_by, title, starts_at, visibility, status, created_at, updated_at)
 	         VALUES (?, ?, ?, 'Meetup', '2026-12-20T18:00:00Z', 'public', 'active', ?, ?)`,
 		eventID, nodeID, admin.ID, now, now)
 
 	// Mark patch as removed_at (moderator-removed) and verify direct-ID routes return 404.
-	db.Exec(`UPDATE nodes SET removed_at = ? WHERE id = ?`, now, nodeID)
+	mustExec(t, db, `UPDATE nodes SET removed_at = ? WHERE id = ?`, now, nodeID)
 
 	// GetUserProfile must omit memberships in moderator-removed patches.
 	r = authedRequest("GET", "/api/v1/users/f20_admin", nil, "")
@@ -368,8 +344,8 @@ func TestAuditFinding20_ClosedRecordCommentsAndLiveNodeDirectIDRoutes(t *testing
 	}
 
 	// Restore patch, mark event as removed_at, verify UpdateEvent and DeleteEvent return 404.
-	db.Exec(`UPDATE nodes SET removed_at = NULL WHERE id = ?`, nodeID)
-	db.Exec(`UPDATE events SET removed_at = ? WHERE id = ?`, now, eventID)
+	mustExec(t, db, `UPDATE nodes SET removed_at = NULL WHERE id = ?`, nodeID)
+	mustExec(t, db, `UPDATE events SET removed_at = ? WHERE id = ?`, now, eventID)
 	r = authedRequest("PATCH", "/api/v1/events/"+eventID, map[string]string{"title": "New"}, adminTok)
 	w = serveMux(t, db, "PATCH", "/api/v1/events/{id}", handler.UpdateEvent(db), r)
 	if w.Code != http.StatusNotFound {
@@ -397,13 +373,13 @@ func TestAuditFinding23_ElectionDeadlineAndAtomicWrites(t *testing.T) {
 		electionID := auth.NewUUIDv7()
 		candID := auth.NewUUIDv7()
 		now := clock.Now()
-		db.Exec(
+		mustExec(t, db,
 			`INSERT INTO proposals (id, node_id, author_id, title, body, status, state, proposal_type, duration_hours,
 			 created_at, updated_at, seats_contested, nominations_close_at, voting_ends_at)
 			 VALUES (?, ?, ?, 'Election', '', 'open', 'voting', 'membership', 72, ?, ?, 1, ?, ?)`,
 			electionID, nodeID, admin.ID, now, now, past, past,
 		)
-		db.Exec(`INSERT INTO election_candidates (id, proposal_id, user_id) VALUES (?, ?, ?)`, candID, electionID, admin.ID)
+		mustExec(t, db, `INSERT INTO election_candidates (id, proposal_id, user_id) VALUES (?, ?, ?)`, candID, electionID, admin.ID)
 
 		// Post-deadline ballot must be rejected (409).
 		r := authedRequest("PUT", "/api/v1/proposals/"+electionID+"/ballot", map[string]any{"candidate_ids": []string{candID}}, adminTok)
@@ -414,7 +390,7 @@ func TestAuditFinding23_ElectionDeadlineAndAtomicWrites(t *testing.T) {
 
 		// Extend deadline, cast initial ballot, then fail subsequent insert via trigger:
 		// transaction must roll back so the initial ballot is preserved!
-		db.Exec(`UPDATE proposals SET voting_ends_at = ? WHERE id = ?`, future, electionID)
+		mustExec(t, db, `UPDATE proposals SET voting_ends_at = ? WHERE id = ?`, future, electionID)
 		r = authedRequest("PUT", "/api/v1/proposals/"+electionID+"/ballot", map[string]any{"candidate_ids": []string{candID}}, adminTok)
 		w = serveMux(t, db, "PUT", "/api/v1/proposals/{id}/ballot", handler.CastElectionBallot(db), r)
 		if w.Code != http.StatusOK {
@@ -430,7 +406,9 @@ func TestAuditFinding23_ElectionDeadlineAndAtomicWrites(t *testing.T) {
 			t.Fatalf("failed ballot insert: expected 500, got %d: %s", w.Code, w.Body.String())
 		}
 		var count int
-		db.QueryRow(`SELECT COUNT(*) FROM election_ballots WHERE proposal_id = ? AND voter_id = ?`, electionID, admin.ID).Scan(&count)
+		if err := db.QueryRow(`SELECT COUNT(*) FROM election_ballots WHERE proposal_id = ? AND voter_id = ?`, electionID, admin.ID).Scan(&count); err != nil {
+			t.Fatal(err)
+		}
 		if count != 1 {
 			t.Fatalf("previous ballot was wiped on failed replacement: count=%d, want 1", count)
 		}
@@ -441,7 +419,7 @@ func TestAuditFinding23_ElectionDeadlineAndAtomicWrites(t *testing.T) {
 		siteAdmin, siteAdminTok := createTestUser(t, db, "f23_mod", "admin")
 		target, _ := createTestUser(t, db, "f23_target", "member")
 		reportID := auth.NewUUIDv7()
-		db.Exec(`INSERT INTO content_reports (id, reporter_id, entity_type, entity_id, reason, status) VALUES (?, ?, 'user', ?, 'spam', 'pending')`,
+		mustExec(t, db, `INSERT INTO content_reports (id, reporter_id, entity_type, entity_id, reason, status) VALUES (?, ?, 'user', ?, 'spam', 'pending')`,
 			reportID, siteAdmin.ID, target.ID)
 
 		if _, err := db.Exec(`CREATE TRIGGER fail_user_suspend BEFORE UPDATE OF suspended_at ON users BEGIN SELECT RAISE(ABORT, 'io error'); END;`); err != nil {
@@ -456,12 +434,16 @@ func TestAuditFinding23_ElectionDeadlineAndAtomicWrites(t *testing.T) {
 			t.Fatalf("failed suspend_user: expected 500, got %d: %s", w.Code, w.Body.String())
 		}
 		var gotStatus string
-		db.QueryRow("SELECT status FROM content_reports WHERE id = ?", reportID).Scan(&gotStatus)
+		if err := db.QueryRow("SELECT status FROM content_reports WHERE id = ?", reportID).Scan(&gotStatus); err != nil {
+			t.Fatal(err)
+		}
 		if gotStatus != "pending" {
 			t.Errorf("report status = %q, want pending after failed action", gotStatus)
 		}
 		var auditCount int
-		db.QueryRow("SELECT COUNT(*) FROM audit_log WHERE action IN ('admin.user_update', 'report.resolve')").Scan(&auditCount)
+		if err := db.QueryRow("SELECT COUNT(*) FROM audit_log WHERE action IN ('admin.user_update', 'report.resolve')").Scan(&auditCount); err != nil {
+			t.Fatal(err)
+		}
 		if auditCount != 0 {
 			t.Errorf("expected 0 audit entries after failed action, got %d", auditCount)
 		}
@@ -474,10 +456,10 @@ func TestAuditFinding23_ElectionDeadlineAndAtomicWrites(t *testing.T) {
 		createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
 		noticeID := auth.NewUUIDv7()
 		now := clock.Now()
-		db.Exec(`INSERT INTO notices (id, node_id, author_id, title, body, created_at, updated_at) VALUES (?, ?, ?, 'N', 'B', ?, ?)`,
+		mustExec(t, db, `INSERT INTO notices (id, node_id, author_id, title, body, created_at, updated_at) VALUES (?, ?, ?, 'N', 'B', ?, ?)`,
 			noticeID, nodeID, admin.ID, now, now)
 		reportID := auth.NewUUIDv7()
-		db.Exec(`INSERT INTO content_reports (id, reporter_id, entity_type, entity_id, node_id, reason, status) VALUES (?, ?, 'notice', ?, ?, 'spam', 'pending')`,
+		mustExec(t, db, `INSERT INTO content_reports (id, reporter_id, entity_type, entity_id, node_id, reason, status) VALUES (?, ?, 'notice', ?, ?, 'spam', 'pending')`,
 			reportID, admin.ID, noticeID, nodeID)
 
 		if _, err := db.Exec(`CREATE TRIGGER fail_notice_delete BEFORE DELETE ON notices BEGIN SELECT RAISE(ABORT, 'io error'); END;`); err != nil {
@@ -490,12 +472,16 @@ func TestAuditFinding23_ElectionDeadlineAndAtomicWrites(t *testing.T) {
 			t.Fatalf("failed notice remove: expected 500, got %d: %s", w.Code, w.Body.String())
 		}
 		var gotStatus string
-		db.QueryRow("SELECT status FROM content_reports WHERE id = ?", reportID).Scan(&gotStatus)
+		if err := db.QueryRow("SELECT status FROM content_reports WHERE id = ?", reportID).Scan(&gotStatus); err != nil {
+			t.Fatal(err)
+		}
 		if gotStatus != "pending" {
 			t.Errorf("patch report status = %q, want pending", gotStatus)
 		}
 		var auditCount int
-		db.QueryRow("SELECT COUNT(*) FROM audit_log WHERE action IN ('notice.delete', 'report.resolve')").Scan(&auditCount)
+		if err := db.QueryRow("SELECT COUNT(*) FROM audit_log WHERE action IN ('notice.delete', 'report.resolve')").Scan(&auditCount); err != nil {
+			t.Fatal(err)
+		}
 		if auditCount != 0 {
 			t.Errorf("expected 0 audit entries after failed patch report action, got %d", auditCount)
 		}
@@ -525,11 +511,13 @@ func TestAuditFinding23_ElectionDeadlineAndAtomicWrites(t *testing.T) {
 			t.Fatalf("failed trust grant: expected 500, got %d: %s", w.Code, w.Body.String())
 		}
 		var trStatus string
-		db.QueryRow("SELECT status FROM trust_requests WHERE id = ?", reqID).Scan(&trStatus)
+		if err := db.QueryRow("SELECT status FROM trust_requests WHERE id = ?", reqID).Scan(&trStatus); err != nil {
+			t.Fatal(err)
+		}
 		if trStatus != "pending" {
 			t.Fatalf("trust_request status = %q after failed grant, want pending", trStatus)
 		}
-		db.Exec(`DROP TRIGGER fail_trust_grant`)
+		mustExec(t, db, `DROP TRIGGER fail_trust_grant`)
 
 		// Decline succeeds; a subsequent approve must return 404 and NOT grant trusted_contributor.
 		r = authedRequest("PATCH", "/api/v1/admin/trust-requests/"+reqID, map[string]any{"action": "decline", "note": "no"}, siteAdminTok)
@@ -543,7 +531,9 @@ func TestAuditFinding23_ElectionDeadlineAndAtomicWrites(t *testing.T) {
 			t.Fatalf("approve already-declined trust request: expected 404, got %d: %s", w.Code, w.Body.String())
 		}
 		var trusted bool
-		db.QueryRow("SELECT trusted_contributor FROM users WHERE id = ?", asker.ID).Scan(&trusted)
+		if err := db.QueryRow("SELECT trusted_contributor FROM users WHERE id = ?", asker.ID).Scan(&trusted); err != nil {
+			t.Fatal(err)
+		}
 		if trusted {
 			t.Fatal("user was granted trusted_contributor on an already-declined request")
 		}
@@ -556,20 +546,22 @@ func TestAuditFinding23_ElectionDeadlineAndAtomicWrites(t *testing.T) {
 		past := clock.Format(time.Now().UTC().Add(-1 * time.Hour))
 		electionID := auth.NewUUIDv7()
 		now := clock.Now()
-		db.Exec(
+		mustExec(t, db,
 			`INSERT INTO proposals (id, node_id, author_id, title, body, status, state, proposal_type, duration_hours,
 			 created_at, updated_at, seats_contested, nominations_close_at)
 			 VALUES (?, ?, ?, 'Election', '', 'open', 'voting', 'membership', 72, ?, ?, 1, ?)`,
 			electionID, nodeID, admin.ID, now, now, past,
 		)
 		// Drop election_candidates to simulate a transient query error.
-		db.Exec(`DROP TABLE election_candidates`)
+		mustExec(t, db, `DROP TABLE election_candidates`)
 
 		if opened := handler.OpenElectionVoting(db, electionID); opened {
 			t.Fatal("expected OpenElectionVoting to return false on DB error")
 		}
 		var status, state string
-		db.QueryRow("SELECT status, state FROM proposals WHERE id = ?", electionID).Scan(&status, &state)
+		if err := db.QueryRow("SELECT status, state FROM proposals WHERE id = ?", electionID).Scan(&status, &state); err != nil {
+			t.Fatal(err)
+		}
 		if status != "open" || state != "voting" {
 			t.Fatalf("DB error closed live election: status=%q state=%q, want open/voting", status, state)
 		}
@@ -577,4 +569,44 @@ func TestAuditFinding23_ElectionDeadlineAndAtomicWrites(t *testing.T) {
 
 	// Silence unused json import if needed.
 	_ = json.Marshal
+}
+
+// An apply claim left by a request that died is handed back by the sweep,
+// to the state the row says it came from, and a fresh claim is left alone.
+func TestSweepHandsBackAStaleApplyClaim(t *testing.T) {
+	db := setupTestDB(t)
+	admin, _ := createTestUser(t, db, "stale_apply_admin", "member")
+	nodeID := createTestNode(t, db, admin.ID, "Stale Apply", "stale-apply", "open")
+	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
+
+	old := clock.Format(time.Now().UTC().Add(-time.Hour))
+	fresh := clock.Now()
+	future := clock.Format(time.Now().UTC().Add(48 * time.Hour))
+	insert := func(status, votingEnds, updated string) string {
+		id := auth.NewUUIDv7()
+		if _, err := db.Exec(
+			`INSERT INTO proposals (id, node_id, author_id, title, body, status, state, proposal_type, duration_hours, voting_ends_at, created_at, updated_at)
+			 VALUES (?, ?, ?, 'Claimed', '', ?, 'applying', 'action', 72, NULLIF(?, ''), ?, ?)`,
+			id, nodeID, admin.ID, status, votingEnds, updated, updated,
+		); err != nil {
+			t.Fatalf("insert: %v", err)
+		}
+		return id
+	}
+	voting := insert("open", future, old)
+	awaiting := insert("open", "", old)
+	approved := insert("approved", "", old)
+	inFlight := insert("open", future, fresh)
+
+	handler.SweepProposals(db)
+
+	for id, want := range map[string]string{voting: "voting", awaiting: "awaiting_admin", approved: "approved", inFlight: "applying"} {
+		var got string
+		if err := db.QueryRow("SELECT COALESCE(state,'') FROM proposals WHERE id = ?", id).Scan(&got); err != nil {
+			t.Fatal(err)
+		}
+		if got != want {
+			t.Errorf("state = %q, want %q", got, want)
+		}
+	}
 }

@@ -628,7 +628,7 @@ func CastElectionBallot(db *database.DB) http.HandlerFunc {
 			writeJSONError(w, http.StatusInternalServerError, "failed to record your ballot")
 			return
 		}
-		defer tx.Rollback()
+		defer func() { _ = tx.Rollback() }()
 
 		if _, err := tx.Exec(`DELETE FROM election_ballots WHERE proposal_id = ? AND voter_id = ?`, proposalID, user.ID); err != nil {
 			writeJSONError(w, http.StatusInternalServerError, "failed to record your ballot")

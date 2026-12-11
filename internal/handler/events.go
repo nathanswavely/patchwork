@@ -826,14 +826,10 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 		eventID := r.PathValue("id")
 
 		// Get event to check permissions (live event on a live patch only).
-		var nodeID, nodeStatus, createdBy, eventStatus, storedVisibility string
+		var nodeID, createdBy, eventStatus, storedVisibility string
 		var sourceID, seriesID *string
 		var seriesOccurrence string
-		err := db.QueryRow(
-			`SELECT e.node_id, n.status, e.created_by, e.status, e.source_id, e.visibility, e.series_id, e.series_occurrence
-			 FROM events e JOIN nodes n ON n.id = e.node_id
-			 WHERE e.id = ? AND e.removed_at IS NULL AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, eventID,
-		).Scan(&nodeID, &nodeStatus, &createdBy, &eventStatus, &sourceID, &storedVisibility, &seriesID, &seriesOccurrence)
+		err := db.QueryRow("SELECT node_id, created_by, status, source_id, visibility, series_id, series_occurrence FROM events WHERE id = ? AND removed_at IS NULL"+onLivePatch("events.node_id"), eventID).Scan(&nodeID, &createdBy, &eventStatus, &sourceID, &storedVisibility, &seriesID, &seriesOccurrence)
 		if err != nil {
 			http.Error(w, `{"error":"event not found"}`, http.StatusNotFound)
 			return
@@ -846,6 +842,8 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"this event comes from an event source. Edit it in the source calendar, or detach it first"}`, http.StatusForbidden)
 			return
 		}
+		var nodeStatus string
+		db.QueryRow("SELECT status FROM nodes WHERE id = ?", nodeID).Scan(&nodeStatus)
 
 		isCreator := user.ID == createdBy
 		// onRole and onGrant are the standing half of eventDirectEditor's
@@ -1153,11 +1151,8 @@ func DeleteEvent(db *database.DB) http.HandlerFunc {
 		var nodeID, createdBy string
 		var sourceID, sourceUID, seriesID *string
 		var sourceOccurrence, seriesOccurrence string
-		err := db.QueryRow(
-			`SELECT e.node_id, e.created_by, e.source_id, e.source_uid, e.source_occurrence, e.series_id, e.series_occurrence
-			 FROM events e JOIN nodes n ON n.id = e.node_id
-			 WHERE e.id = ? AND e.removed_at IS NULL AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, eventID,
-		).Scan(&nodeID, &createdBy, &sourceID, &sourceUID, &sourceOccurrence, &seriesID, &seriesOccurrence)
+		err := db.QueryRow("SELECT node_id, created_by, source_id, source_uid, source_occurrence, series_id, series_occurrence FROM events WHERE id = ? AND removed_at IS NULL"+onLivePatch("events.node_id"), eventID).
+			Scan(&nodeID, &createdBy, &sourceID, &sourceUID, &sourceOccurrence, &seriesID, &seriesOccurrence)
 		if err != nil {
 			http.Error(w, `{"error":"event not found"}`, http.StatusNotFound)
 			return
