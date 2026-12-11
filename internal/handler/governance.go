@@ -430,7 +430,10 @@ func GetGovernanceDoc(db *database.DB) http.HandlerFunc {
 		docID := r.PathValue("id")
 
 		var doc model.GovernanceDoc
-		err := db.QueryRow(governanceDocColumns+` WHERE id = ?`, docID).Scan(
+		err := db.QueryRow(
+			governanceDocColumns+` WHERE id = ? AND EXISTS (SELECT 1 FROM nodes n WHERE n.id = governance_docs.node_id AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL)`,
+			docID,
+		).Scan(
 			&doc.ID, &doc.NodeID, &doc.Title, &doc.Body, &doc.Kind, &doc.Visibility, &doc.Version,
 			&doc.CreatedBy, &doc.CreatedAt, &doc.UpdatedAt)
 		if err != nil {
@@ -477,7 +480,11 @@ func UpdateGovernanceDoc(db *database.DB) http.HandlerFunc {
 		// Get the doc to check node ownership.
 		var nodeID, docKind string
 		var currentVersion int
-		err := db.QueryRow("SELECT node_id, kind, version FROM governance_docs WHERE id = ?", docID).Scan(&nodeID, &docKind, &currentVersion)
+		err := db.QueryRow(
+			`SELECT d.node_id, d.kind, d.version FROM governance_docs d
+			 JOIN nodes n ON n.id = d.node_id
+			 WHERE d.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, docID,
+		).Scan(&nodeID, &docKind, &currentVersion)
 		if err != nil {
 			http.Error(w, `{"error":"governance doc not found"}`, http.StatusNotFound)
 			return
@@ -649,7 +656,11 @@ func GetGovernanceVersions(db *database.DB) http.HandlerFunc {
 
 		// Get the doc to find the node and derive the filename
 		var nodeID, title, visibility string
-		err := db.QueryRow("SELECT node_id, title, visibility FROM governance_docs WHERE id = ?", docID).Scan(&nodeID, &title, &visibility)
+		err := db.QueryRow(
+			`SELECT d.node_id, d.title, d.visibility FROM governance_docs d
+			 JOIN nodes n ON n.id = d.node_id
+			 WHERE d.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, docID,
+		).Scan(&nodeID, &title, &visibility)
 		if err != nil {
 			http.Error(w, `{"error":"governance doc not found"}`, http.StatusNotFound)
 			return
@@ -702,7 +713,11 @@ func GetGovernanceDiff(db *database.DB) http.HandlerFunc {
 		}
 
 		var nodeID, title, visibility string
-		err := db.QueryRow("SELECT node_id, title, visibility FROM governance_docs WHERE id = ?", docID).Scan(&nodeID, &title, &visibility)
+		err := db.QueryRow(
+			`SELECT d.node_id, d.title, d.visibility FROM governance_docs d
+			 JOIN nodes n ON n.id = d.node_id
+			 WHERE d.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, docID,
+		).Scan(&nodeID, &title, &visibility)
 		if err != nil {
 			http.Error(w, `{"error":"governance doc not found"}`, http.StatusNotFound)
 			return

@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -1378,9 +1379,11 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			 `+patchNameExpr("tu", "p.node_id")+` as target_user_name,
 			 COALESCE(`+usernameExpr("u")+`,''), COALESCE(`+ownPatchNameExpr("u", "p.node_id")+`,''),
 			 COALESCE(`+usernameExpr("tu")+`,''), COALESCE(`+ownPatchNameExpr("tu", "p.node_id")+`,'')
-			 FROM proposals p LEFT JOIN users u ON u.id = p.author_id
+			 FROM proposals p
+			 JOIN nodes n ON n.id = p.node_id
+			 LEFT JOIN users u ON u.id = p.author_id
 			 LEFT JOIN users tu ON tu.id = p.target_user_id
-			 WHERE p.id = ?`, proposalID,
+			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, proposalID,
 		).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.State, &appliedAt, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.TargetDoc, &p.TargetUserID, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.GitSHA, &seatsContested, &nominationsCloseAt, &p.AIUse, &authorName, &targetUserName, &authorUsername, &authorPatchName, &targetUsername, &targetPatchName)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
@@ -1760,7 +1763,11 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 		// Get proposal's node, status, state, and voting_ends_at.
 		var nodeID, status, state string
 		var votingEndsAt *string
-		err := db.QueryRow("SELECT node_id, status, COALESCE(state,''), voting_ends_at FROM proposals WHERE id = ?", proposalID).Scan(&nodeID, &status, &state, &votingEndsAt)
+		err := db.QueryRow(
+			`SELECT p.node_id, p.status, COALESCE(p.state,''), p.voting_ends_at
+			 FROM proposals p JOIN nodes n ON n.id = p.node_id
+			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, proposalID,
+		).Scan(&nodeID, &status, &state, &votingEndsAt)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
@@ -1943,7 +1950,11 @@ func WithdrawProposal(db *database.DB) http.HandlerFunc {
 
 		var authorID, nodeID, currentStatus string
 		var seatsContested int
-		err := db.QueryRow("SELECT author_id, node_id, status, seats_contested FROM proposals WHERE id = ?", proposalID).Scan(&authorID, &nodeID, &currentStatus, &seatsContested)
+		err := db.QueryRow(
+			`SELECT p.author_id, p.node_id, p.status, p.seats_contested
+			 FROM proposals p JOIN nodes n ON n.id = p.node_id
+			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, proposalID,
+		).Scan(&authorID, &nodeID, &currentStatus, &seatsContested)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
@@ -1982,12 +1993,18 @@ func WithdrawProposal(db *database.DB) http.HandlerFunc {
 
 		// Both columns: `state` is what the SPA renders from (migration 016),
 		// so leaving it at 'voting' left the page looking untouched.
-		_, err = db.Exec(
-			"UPDATE proposals SET status = 'withdrawn', state = 'withdrawn', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
+		res, err := db.Exec(
+			`UPDATE proposals SET status = 'withdrawn', state = 'withdrawn', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+			 WHERE id = ? AND status = 'open'
+			   AND COALESCE(state, 'voting') NOT IN ('applying', 'in_effect', 'withdrawn', 'approved', 'rejected', 'lapsed', 'unsettled')`,
 			proposalID,
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to withdraw proposal"}`, http.StatusInternalServerError)
+			return
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			http.Error(w, `{"error":"can only withdraw open proposals"}`, http.StatusBadRequest)
 			return
 		}
 
@@ -2023,16 +2040,23 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 		proposalID := r.PathValue("id")
 
 		var authorID, nodeID, currentStatus string
-		err := db.QueryRow("SELECT author_id, node_id, status FROM proposals WHERE id = ?", proposalID).Scan(&authorID, &nodeID, &currentStatus)
+		err := db.QueryRow(
+			`SELECT p.author_id, p.node_id, p.status
+			 FROM proposals p JOIN nodes n ON n.id = p.node_id
+			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, proposalID,
+		).Scan(&authorID, &nodeID, &currentStatus)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
 		}
 
+		// A patch's own admins or the author (while still an active member of
+		// the patch) may edit open proposal text. No instance-admin bypass:
+		// proposals belong to the patch.
 		isAuthor := user.ID == authorID
-		isAdmin := user.Role == "admin" || userHasNodeRole(db, user.ID, nodeID, "admin")
+		isAdmin := userHasNodeRole(db, user.ID, nodeID, "admin")
 
-		if !isAuthor && !isAdmin {
+		if !isAdmin && !(isAuthor && userHasNodeRole(db, user.ID, nodeID, "member")) {
 			http.Error(w, `{"error":"insufficient permissions"}`, http.StatusForbidden)
 			return
 		}
@@ -2062,18 +2086,16 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		// Validate status transitions.
+		// Status transitions must go through WithdrawProposal or DecideProposal
+		// so voting rules, governance venue, and election locks cannot be bypassed.
 		if req.Status != nil {
-			newStatus := *req.Status
-			switch {
-			case currentStatus == "open" && newStatus == "withdrawn" && (isAuthor || isAdmin):
-				// OK
-			case currentStatus == "open" && (newStatus == "approved" || newStatus == "rejected") && isAdmin:
-				// OK
-			default:
-				http.Error(w, `{"error":"invalid status transition"}`, http.StatusBadRequest)
-				return
-			}
+			http.Error(w, `{"error":"invalid status transition"}`, http.StatusBadRequest)
+			return
+		}
+
+		if currentStatus != "open" {
+			http.Error(w, `{"error":"can only revise open proposals"}`, http.StatusBadRequest)
+			return
 		}
 
 		// Build update.
@@ -2086,10 +2108,6 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 		if req.Body != nil {
 			setClauses = append(setClauses, "body = ?")
 			args = append(args, *req.Body)
-		}
-		if req.Status != nil {
-			setClauses = append(setClauses, "status = ?")
-			args = append(args, *req.Status)
 		}
 		if req.AIUse != nil {
 			if msg := checkAIAnswer(db, "ai_use", req.AIUse); msg != "" {
@@ -2108,17 +2126,20 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 		setClauses = append(setClauses, "updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')")
 		args = append(args, proposalID)
 
-		_, err = db.Exec(
-			"UPDATE proposals SET "+join(setClauses, ", ")+" WHERE id = ?",
+		res, err := db.Exec(
+			"UPDATE proposals SET "+join(setClauses, ", ")+" WHERE id = ? AND status = 'open'",
 			args...,
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to update proposal"}`, http.StatusInternalServerError)
 			return
 		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			http.Error(w, `{"error":"can only revise open proposals"}`, http.StatusBadRequest)
+			return
+		}
 
-		auth.LogAuditEventJSON(db, user.ID, "proposal.update", "proposal", proposalID,
-			reachDetail(nil, !isAuthor && actingWithoutRole(db, user, nodeID)), clientIP(r))
+		auth.LogAuditEvent(db, user.ID, "proposal.update", "proposal", proposalID, "{}", clientIP(r))
 
 		var p model.Proposal
 		db.QueryRow(
@@ -2142,17 +2163,20 @@ func ApplyProposal(db *database.DB) http.HandlerFunc {
 		// columns are NULL on non-amendment proposals, and a bare Scan into
 		// string fields turns that NULL into a bogus "proposal not found".
 		var seatsContested int
+		var rawState string
 		err := db.QueryRow(
-			`SELECT id, node_id, author_id, status, COALESCE(state,'voting'), proposal_type,
-			 COALESCE(target_doc,''), COALESCE(proposed_branch,''), COALESCE(proposed_body,''), COALESCE(proposed_title,''),
-			 COALESCE(target_user_id,''), COALESCE(seats_contested,0)
-			 FROM proposals WHERE id = ?`, proposalID,
-		).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Status, &p.State, &p.ProposalType, &p.TargetDoc, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle,
+			`SELECT p.id, p.node_id, p.author_id, p.status, COALESCE(p.state,''), p.proposal_type,
+			 COALESCE(p.target_doc,''), COALESCE(p.proposed_branch,''), COALESCE(p.proposed_body,''), COALESCE(p.proposed_title,''),
+			 COALESCE(p.target_user_id,''), COALESCE(p.seats_contested,0)
+			 FROM proposals p JOIN nodes n ON n.id = p.node_id
+			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, proposalID,
+		).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Status, &rawState, &p.ProposalType, &p.TargetDoc, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle,
 			&p.TargetUserID, &seatsContested)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
 		}
+		p.State = rawState
 
 		// A patch admin's act. No `user.Role == "admin"` bypass: an instance
 		// admin "curates instance-wide options; does not override per-patch
@@ -2163,26 +2187,22 @@ func ApplyProposal(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		// Two things an admin may apply: a proposal the electorate approved,
-		// on any patch — the approved → in_effect step — and an open one on
-		// an admin-decides patch, where applying is the decision itself
-		// (docs/adr/092). Nothing else. This once accepted any open proposal
-		// from any admin, which on a majority patch was an apply-before-the-
-		// vote-ends bypass the rules never granted; docs/adr/041 says every
-		// voting method votes, admins included, and the endpoint now agrees.
-		//
 		// An election is never the maintainer's, here any more than at decide
-		// (docs/adr/051): the electorate closes it. Without this, apply was
-		// the door around decide's refusal, settling a contest `in_effect`
-		// with nobody seated.
-		terms := votingTerms(db, proposalID, p.NodeID)
-		electorateApproved := p.State == "approved" || p.Status == "approved"
-		maintainersToDecide := terms.DecisionMethod == "admin" && p.Status == "open" &&
-			(p.State == "voting" || p.State == "awaiting_admin") && seatsContested == 0
-		if seatsContested > 0 && p.Status == "open" {
+		// (docs/adr/051): the electorate closes it. Reject unconditionally,
+		// regardless of status.
+		if seatsContested > 0 {
 			http.Error(w, `{"error":"an election is closed by the electorate, not by an admin (docs/adr/051)"}`, http.StatusConflict)
 			return
 		}
+
+		// Two things an admin may apply: a proposal the electorate approved,
+		// on any patch — the approved → in_effect step (never re-applying one
+		// already in_effect) — and an open one on an admin-decides patch, where
+		// applying is the decision itself (docs/adr/092). Nothing else.
+		terms := votingTerms(db, proposalID, p.NodeID)
+		electorateApproved := rawState != "in_effect" && (rawState == "approved" || (rawState == "" && p.Status == "approved"))
+		maintainersToDecide := terms.DecisionMethod == "admin" && p.Status == "open" &&
+			(rawState == "" || rawState == "voting" || rawState == "awaiting_admin")
 		if !electorateApproved && !maintainersToDecide {
 			if p.Status == "open" {
 				http.Error(w, `{"error":"this patch decides proposals by vote; wait for the window to close"}`, http.StatusConflict)
@@ -2192,7 +2212,11 @@ func ApplyProposal(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		if err := applyProposalChanges(db, p, user); err != nil {
+		if err := applyProposalChanges(db, p, rawState, user); err != nil {
+			if errors.Is(err, errProposalStateChanged) {
+				http.Error(w, `{"error":"proposal cannot be applied in its current state"}`, http.StatusConflict)
+				return
+			}
 			log.Printf("proposal %s: apply failed: %v", proposalID, err)
 			http.Error(w, `{"error":"`+applyFailureMessage+`"}`, http.StatusInternalServerError)
 			return
@@ -2214,21 +2238,50 @@ func ApplyProposal(db *database.DB) http.HandlerFunc {
 	}
 }
 
-// applyProposalChanges makes a proposal official: merges an amendment's
-// branch and runs the post-merge syncs (docs/adr/011), then moves the row to
-// approved / in_effect stamped with who applied it. Shared by the
-// approved → in_effect step and the maintainer's approve (docs/adr/092) so
-// there is one apply path, not two that drift.
-func applyProposalChanges(db *database.DB, p model.Proposal, actor *model.User) error {
+// errProposalStateChanged signals that another concurrent transition already
+// claimed or settled the proposal before this request could act on it.
+var errProposalStateChanged = errors.New("proposal state changed")
+
+// applyProposalChanges makes a proposal official: claims the row atomically,
+// merges an amendment's branch and runs the post-merge syncs (docs/adr/011),
+// then moves the row to approved / in_effect stamped with who applied it.
+// Shared by the approved → in_effect step and the maintainer's approve
+// (docs/adr/092) so there is one apply path, not two that drift.
+func applyProposalChanges(db *database.DB, p model.Proposal, expectedState string, actor *model.User) error {
+	// Atomically claim the transition before performing any git or DB side
+	// effects so concurrent apply/decline/withdraw requests cannot race.
+	claimRes, err := db.Exec(
+		`UPDATE proposals SET state = 'applying', updated_at = ?
+		 WHERE id = ? AND status = ? AND COALESCE(state, '') = ?
+		   AND NOT (status = 'approved' AND COALESCE(state, '') = 'in_effect')`,
+		clock.Now(), p.ID, p.Status, expectedState,
+	)
+	if err != nil {
+		return err
+	}
+	if n, _ := claimRes.RowsAffected(); n == 0 {
+		return errProposalStateChanged
+	}
+	restoreState := func() {
+		if _, rerr := db.Exec(
+			`UPDATE proposals SET state = ?, updated_at = ? WHERE id = ? AND state = 'applying'`,
+			expectedState, clock.Now(), p.ID,
+		); rerr != nil {
+			log.Printf("proposal %s: restore state after failed apply: %v", p.ID, rerr)
+		}
+	}
+
 	sha := ""
 	if p.ProposalType == "amendment" && p.ProposedBranch != "" {
 		dataDir := governance.GetDataDir()
 		if err := ensureAmendmentBranch(dataDir, p.NodeID, p.ProposedBranch, p.TargetDoc, p.ProposedBody); err != nil {
+			restoreState()
 			return err
 		}
 		actorName, actorEmail := commitIdentity(actor)
 		merged, err := governance.MergeBranch(dataDir, p.NodeID, p.ProposedBranch, actorName, actorEmail)
 		if err != nil {
+			restoreState()
 			return err
 		}
 		// From here the change is real and no database error can take it
@@ -2285,16 +2338,19 @@ func settleApplied(db *database.DB, proposalID, sha, appliedBy, at string) error
 	}
 	defer tx.Rollback()
 
-	if sha != "" {
-		if _, err := tx.Exec("UPDATE proposals SET git_sha = ? WHERE id = ?", sha, proposalID); err != nil {
-			return err
-		}
-	}
-	if _, err := tx.Exec(
-		"UPDATE proposals SET status = 'approved', state = 'in_effect', applied_at = ?, applied_by = COALESCE(?, applied_by), updated_at = ? WHERE id = ?",
-		at, nullIfEmpty(appliedBy), at, proposalID,
-	); err != nil {
+	res, err := tx.Exec(
+		`UPDATE proposals
+		 SET git_sha = CASE WHEN ? != '' THEN ? ELSE git_sha END,
+		     status = 'approved', state = 'in_effect', applied_at = ?,
+		     applied_by = COALESCE(?, applied_by), updated_at = ?
+		 WHERE id = ? AND NOT (status = 'approved' AND COALESCE(state, '') = 'in_effect')`,
+		sha, sha, at, nullIfEmpty(appliedBy), at, proposalID,
+	)
+	if err != nil {
 		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return errProposalStateChanged
 	}
 	return tx.Commit()
 }

@@ -208,7 +208,4 @@ var instanceAdminReach = map[string]struct {
 			"governance act and the rule reaches it. CreateProposal's comment used to call withdrawing, " +
 			"applying and moderating stewardship the instance admin keeps; ApplyProposal's bypass was " +
 			"already gone, and the comment now keeps only commenting."},
-
-	"proposals.go:UpdateProposal": {reachNone, 1, false,
-		"Editing a patch's proposal. Same reasoning as WithdrawProposal."},
 }

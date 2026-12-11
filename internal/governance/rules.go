@@ -2,7 +2,11 @@ package governance
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"os"
+
+	"github.com/go-git/go-git/v5"
 
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/model"
@@ -102,16 +106,17 @@ func TemplateRules(template string) (*GovernanceRules, error) {
 }
 
 // ReadRules reads the governance rules from the git repo for a node.
-// Returns defaults if the file doesn't exist or can't be parsed.
+// Returns an error on git/I/O failures or malformed JSON so callers never
+// silently downgrade an existing patch's rules to defaults.
 func ReadRules(dataDir, nodeID string) (*GovernanceRules, error) {
 	content, err := GetDocument(dataDir, nodeID, "governance-rules.json")
 	if err != nil {
-		return DefaultRules(), nil
+		return nil, fmt.Errorf("read governance rules for %s: %w", nodeID, err)
 	}
 
 	rules := DefaultRules()
 	if err := json.Unmarshal([]byte(content), rules); err != nil {
-		return DefaultRules(), nil
+		return nil, fmt.Errorf("parse governance rules for %s: %w", nodeID, err)
 	}
 
 	return rules, nil
@@ -165,13 +170,18 @@ func MarshalConfig(rules *GovernanceRules) (string, error) {
 }
 
 // SyncConfigToDB writes only the governance_config cache column from the
-// node's git rules (defaults when no repo exists). Unlike SyncRulesToDB it
-// leaves membership_policy and follower_permissions alone — at creation
-// those are the creator's form choices, which a template must not override.
+// node's git rules (defaults when no repo exists yet at creation time). Unlike
+// SyncRulesToDB it leaves membership_policy and follower_permissions alone —
+// at creation those are the creator's form choices, which a template must not
+// override.
 func SyncConfigToDB(db *database.DB, dataDir, nodeID string) error {
 	rules, err := ReadRules(dataDir, nodeID)
 	if err != nil {
-		return err
+		if errors.Is(err, git.ErrRepositoryNotExists) || errors.Is(err, os.ErrNotExist) {
+			rules = DefaultRules()
+		} else {
+			return err
+		}
 	}
 	gcJSON, err := MarshalConfig(rules)
 	if err != nil {

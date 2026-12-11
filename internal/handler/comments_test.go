@@ -64,6 +64,7 @@ func TestCreateComment_FollowerMayComment(t *testing.T) {
 	admin, _ := createTestUser(t, db, "c_admin_f", "member")
 	nodeID := createTestNode(t, db, admin.ID, "Follower Comment", "follower-comment", "open")
 	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
+	openGovernanceRecord(t, db, nodeID)
 	proposalID := createTestProposal(t, db, nodeID, admin.ID)
 
 	follower, followerToken := createTestUser(t, db, "c_follower", "member")

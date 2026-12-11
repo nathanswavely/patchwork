@@ -103,7 +103,6 @@ var instanceAdminRoutes = map[string]struct {
 	"GET /api/v1/nodes/{slug}/amendment-attestations": {endNone, "same"},
 	"GET /api/v1/nodes/{slug}/governance/overview":    {endNone, "same"},
 	"GET /api/v1/nodes/{slug}/governance/record":      {endNone, "same"},
-	"PATCH /api/v1/proposals/{id}":                    {endNone, "UpdateProposal"},
 	"DELETE /api/v1/proposals/{id}":                   {endNone, "WithdrawProposal"},
 	"DELETE /api/v1/comments/{id}":                    {endNone, "DeleteComment: moderation goes through the report queue"},
 

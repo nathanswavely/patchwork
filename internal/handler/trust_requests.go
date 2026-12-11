@@ -524,12 +524,17 @@ func DecideTrustRequest(db *database.DB) http.HandlerFunc {
 		now := trustNow()
 
 		if req.Action == "decline" {
-			if _, err := db.Exec(
+			res, err := db.Exec(
 				`UPDATE trust_requests SET status = 'declined', note = ?, decided_by = ?, decided_at = ?
 				 WHERE id = ? AND status = 'pending'`,
 				req.Note, admin.ID, now, requestID,
-			); err != nil {
+			)
+			if err != nil {
 				http.Error(w, `{"error":"failed to record the decision"}`, http.StatusInternalServerError)
+				return
+			}
+			if n, _ := res.RowsAffected(); n == 0 {
+				http.Error(w, `{"error":"trust request not found"}`, http.StatusNotFound)
 				return
 			}
 			auth.LogAuditEvent(db, admin.ID, "trust.declined", "user", askerID,
@@ -560,14 +565,8 @@ func DecideTrustRequest(db *database.DB) http.HandlerFunc {
 		}
 
 		var granted interface{}
-		var grantedNodes []trustNodeRef
+		var grantedIDs []string
 		if req.Scope == "all" {
-			if _, err := db.Exec(
-				`UPDATE users SET trusted_contributor = 1, updated_at = ? WHERE id = ?`, now, askerID,
-			); err != nil {
-				http.Error(w, `{"error":"failed to grant"}`, http.StatusInternalServerError)
-				return
-			}
 			granted = "all"
 		} else {
 			if len(req.NodeIDs) == 0 {
@@ -579,8 +578,45 @@ func DecideTrustRequest(db *database.DB) http.HandlerFunc {
 				http.Error(w, `{"error":"a grant may only name unclaimed patches"}`, http.StatusBadRequest)
 				return
 			}
-			for _, nodeID := range ids {
-				if _, err := db.Exec(
+			grantedIDs = ids
+			granted = ids
+		}
+
+		grantedScopeJSON, _ := json.Marshal(granted)
+
+		// Claim the pending request first and apply the grant inside a single
+		// transaction so a concurrent decline cannot leave a grant applied.
+		tx, err := db.Begin()
+		if err != nil {
+			http.Error(w, `{"error":"failed to record the decision"}`, http.StatusInternalServerError)
+			return
+		}
+		defer tx.Rollback()
+
+		res, err := tx.Exec(
+			`UPDATE trust_requests SET status = 'approved', note = ?, granted_scope = ?, decided_by = ?, decided_at = ?
+			 WHERE id = ? AND status = 'pending'`,
+			req.Note, string(grantedScopeJSON), admin.ID, now, requestID,
+		)
+		if err != nil {
+			http.Error(w, `{"error":"failed to record the decision"}`, http.StatusInternalServerError)
+			return
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			http.Error(w, `{"error":"trust request not found"}`, http.StatusNotFound)
+			return
+		}
+
+		if req.Scope == "all" {
+			if _, err := tx.Exec(
+				`UPDATE users SET trusted_contributor = 1, updated_at = ? WHERE id = ?`, now, askerID,
+			); err != nil {
+				http.Error(w, `{"error":"failed to grant"}`, http.StatusInternalServerError)
+				return
+			}
+		} else {
+			for _, nodeID := range grantedIDs {
+				if _, err := tx.Exec(
 					`INSERT OR IGNORE INTO node_trusted_contributors (user_id, node_id, granted_by, granted_at, source)
 					 VALUES (?, ?, ?, ?, 'request')`,
 					askerID, nodeID, admin.ID, now,
@@ -589,18 +625,16 @@ func DecideTrustRequest(db *database.DB) http.HandlerFunc {
 					return
 				}
 			}
-			granted = ids
-			grantedNodes = nodeRefs(db, ids)
 		}
 
-		grantedScopeJSON, _ := json.Marshal(granted)
-		if _, err := db.Exec(
-			`UPDATE trust_requests SET status = 'approved', note = ?, granted_scope = ?, decided_by = ?, decided_at = ?
-			 WHERE id = ? AND status = 'pending'`,
-			req.Note, string(grantedScopeJSON), admin.ID, now, requestID,
-		); err != nil {
+		if err := tx.Commit(); err != nil {
 			http.Error(w, `{"error":"failed to record the decision"}`, http.StatusInternalServerError)
 			return
+		}
+
+		var grantedNodes []trustNodeRef
+		if req.Scope == "patches" {
+			grantedNodes = nodeRefs(db, grantedIDs)
 		}
 
 		auth.LogAuditEvent(db, admin.ID, "trust.granted", "user", askerID,
