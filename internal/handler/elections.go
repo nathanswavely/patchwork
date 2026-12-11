@@ -570,7 +570,11 @@ func CastElectionBallot(db *database.DB) http.HandlerFunc {
 
 		// The electorate is one set (docs/adr/044), judged by the terms this
 		// vote opened with (docs/adr/047).
-		gc := votingTerms(db, proposalID, nodeID)
+		gc, err := votingTerms(db, proposalID, nodeID)
+		if err != nil {
+			writeJSONError(w, http.StatusInternalServerError, "failed to record your ballot")
+			return
+		}
 		if denial := electorateDenial(db, user.ID, nodeID, gc); denial != "" {
 			http.Error(w, `{"error":"`+denial+`"}`, http.StatusForbidden)
 			return

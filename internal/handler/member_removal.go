@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -137,6 +138,23 @@ func banUntilFromDays(n int) interface{} {
 	return clock.Format(time.Now().UTC().AddDate(0, 0, n))
 }
 
+// removeMembershipTx performs the membership row update for a removal inside a
+// caller-managed transaction, requiring an active row and RowsAffected() == 1.
+func removeMembershipTx(tx *sql.Tx, nodeID, userID string) error {
+	res, err := tx.Exec(`UPDATE memberships SET status = 'left', banned_until = NULL,
+		requested_at = NULL, join_message = NULL, invited_at = NULL, invited_by = NULL
+		WHERE user_id = ? AND node_id = ? AND status = 'active'`, userID, nodeID)
+	if err != nil {
+		return err
+	}
+	if n, err := res.RowsAffected(); err != nil {
+		return err
+	} else if n != 1 {
+		return sql.ErrNoRows
+	}
+	return nil
+}
+
 // removeMembership ends a membership: the row leaves, everything open on it
 // goes, and the room stops being able to reach them. Shared by a direct
 // removal and a carried removal proposal.
@@ -149,6 +167,23 @@ func removeMembership(db *database.DB, actorID, nodeID, userID string, wasAdmin 
 	DropContactSharesFor(db, userID, nodeID)
 	if wasAdmin {
 		vacateSeatsOf(db, actorID, nodeID, userID, "removed")
+	}
+	return nil
+}
+
+// banMembershipTx performs the membership row update for a direct ban inside a
+// caller-managed transaction, requiring an active row and RowsAffected() == 1.
+func banMembershipTx(tx *sql.Tx, nodeID, userID string, until interface{}) error {
+	res, err := tx.Exec(`UPDATE memberships SET status = 'banned', banned_until = ?,
+		requested_at = NULL, join_message = NULL, invited_at = NULL, invited_by = NULL
+		WHERE user_id = ? AND node_id = ? AND status = 'active'`, until, userID, nodeID)
+	if err != nil {
+		return err
+	}
+	if n, err := res.RowsAffected(); err != nil {
+		return err
+	} else if n != 1 {
+		return sql.ErrNoRows
 	}
 	return nil
 }

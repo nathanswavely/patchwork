@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"strconv"
@@ -178,17 +179,23 @@ func GovernanceRepoNodeID(db *database.DB) func(*http.Request, string) string {
 // who is not in the patch keeps this function about one question.
 func followerMayJoinProposals(db *database.DB, userID, nodeID string) bool {
 	var role string
-	if err := db.QueryRow(
+	err := db.QueryRow(
 		"SELECT role FROM memberships WHERE user_id = ? AND node_id = ? AND status = 'active'",
 		userID, nodeID,
-	).Scan(&role); err != nil {
+	).Scan(&role)
+	if err == sql.ErrNoRows {
 		return true
+	}
+	if err != nil {
+		return false
 	}
 	if role != "follower" {
 		return true
 	}
 	var fpJSON string
-	db.QueryRow("SELECT COALESCE(follower_permissions,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&fpJSON)
+	if err := db.QueryRow("SELECT COALESCE(follower_permissions,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&fpJSON); err != nil {
+		return false
+	}
 	// Absent means allowed: the shipped default is every box ticked, and a
 	// patch that has never opened the rules editor has not said otherwise.
 	fp := model.FollowerPermissions{Events: true, Proposals: true, Charters: true, Members: true}
@@ -200,24 +207,27 @@ func followerMayJoinProposals(db *database.DB, userID, nodeID string) bool {
 // charters. An amendment proposal carries the full proposed text of the doc it
 // targets, and proposals are a public read — without this, a members-only
 // charter is one amendment away from being world-readable anyway.
-func membersOnlyDocFilenames(db *database.DB, nodeID string) map[string]bool {
+func membersOnlyDocFilenames(db *database.DB, nodeID string) (map[string]bool, error) {
 	rows, err := db.Query("SELECT title FROM governance_docs WHERE node_id = ? AND visibility = 'members'", nodeID)
 	if err != nil {
-		return nil
+		return nil, err
 	}
 	defer rows.Close()
 	hidden := map[string]bool{}
 	for rows.Next() {
 		var title string
-		if rows.Scan(&title) != nil {
-			continue
+		if err := rows.Scan(&title); err != nil {
+			return nil, err
 		}
 		hidden[governanceFilename(title)] = true
 	}
-	if len(hidden) == 0 {
-		return nil
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
-	return hidden
+	if len(hidden) == 0 {
+		return nil, nil
+	}
+	return hidden, nil
 }
 
 // hiddenDocRedactor returns a predicate reporting whether a proposal's
@@ -232,7 +242,13 @@ func hiddenDocRedactor(db *database.DB, r *http.Request, nodeID string) func(tar
 	if canReadPatchDocs(db, r, nodeID) {
 		return func(string) bool { return false }
 	}
-	hidden := membersOnlyDocFilenames(db, nodeID)
+	hidden, err := membersOnlyDocFilenames(db, nodeID)
+	if err != nil {
+		// Fail closed: if we cannot verify which charters are members-only,
+		// redact every targeted charter's proposed body rather than risking
+		// disclosing a members-only charter.
+		return func(targetDoc string) bool { return targetDoc != "" }
+	}
 	if hidden == nil {
 		return func(string) bool { return false }
 	}

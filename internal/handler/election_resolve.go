@@ -62,7 +62,11 @@ func resolveElection(db *database.DB, proposalID string) bool {
 
 	// Judged by the terms it opened with (docs/adr/047) — for an election that
 	// is the photograph taken when nominations closed, not when they opened.
-	gc := votingTerms(db, proposalID, nodeID)
+	gc, err := votingTerms(db, proposalID, nodeID)
+	if err != nil {
+		log.Printf("election %s: load voting terms: %v", proposalID, err)
+		return false
+	}
 
 	// Quorum counts people who cast a ballot, over the electorate that could
 	// have. An approval ballot with nobody on it leaves no rows, so it cannot
@@ -75,7 +79,11 @@ func resolveElection(db *database.DB, proposalID string) bool {
 	// with the thing that decided. The old inline count also drew its
 	// numerator from every ballot row and its denominator from the current
 	// electorate, so the two came from different populations.
-	turnout := electionTurnoutOf(db, proposalID, nodeID, gc)
+	turnout, err := electionTurnoutOfE(db, proposalID, nodeID, gc)
+	if err != nil {
+		log.Printf("election %s: compute turnout: %v", proposalID, err)
+		return false
+	}
 	if !turnout.Met {
 		closeElectionUnsettled(db, proposalID, nodeID, slug, nodeName,
 			quorumShortfall(turnout))

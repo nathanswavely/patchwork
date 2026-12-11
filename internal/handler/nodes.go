@@ -1013,24 +1013,49 @@ func CreateNode(db *database.DB) http.HandlerFunc {
 		// when it joined the quilt (docs/adr/076). Submitted listings take a
 		// different path and stay NULL until a claim completes.
 		activatedAt := clock.Now()
-		_, err := db.Exec(
+		tx, err := db.Begin()
+		if err != nil {
+			http.Error(w, `{"error":"failed to create node"}`, http.StatusInternalServerError)
+			return
+		}
+		if _, err := tx.Exec(
 			`INSERT INTO nodes (id, owner_id, name, slug, description, latitude, longitude, address, timezone, website, links, follower_permissions, visibility, membership_policy, appearance, ap_id, activated_at, public_member_list, public_governance_record, nonprofit, ai_use, ai_work)
 			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			id, user.ID, req.Name, slug, req.Description, req.Latitude, req.Longitude, req.Address, timezone, req.Website, linksStr, fpStr, req.Visibility, req.MembershipPolicy, appearanceStr, apID, activatedAt, publicMemberList, publicGovernanceRecord, req.Nonprofit, aiAnswerValue(req.AIUse), req.AIWork,
-		)
-		if err != nil {
+		); err != nil {
+			tx.Rollback()
+			http.Error(w, `{"error":"failed to create node"}`, http.StatusInternalServerError)
+			return
+		}
+
+		// Array order is the stored order — the admin's priority order
+		// (first motif-bearing tag derives the motif; docs/adr/021).
+		if len(tagIDs) > 0 {
+			if err := setNodeTagsQ(tx, id, tagIDs); err != nil {
+				tx.Rollback()
+				http.Error(w, `{"error":"failed to create node"}`, http.StatusInternalServerError)
+				return
+			}
+		}
+
+		// Auto-create admin membership for the creator inside the same
+		// transaction so a patch is never created without its founding admin.
+		memID := auth.NewUUIDv7()
+		if _, err := tx.Exec(
+			`INSERT INTO memberships (id, user_id, node_id, role, status) VALUES (?, ?, ?, 'admin', 'active')`,
+			memID, user.ID, id,
+		); err != nil {
+			tx.Rollback()
+			http.Error(w, `{"error":"failed to create node"}`, http.StatusInternalServerError)
+			return
+		}
+		if err := tx.Commit(); err != nil {
 			http.Error(w, `{"error":"failed to create node"}`, http.StatusInternalServerError)
 			return
 		}
 
 		// Generate keypair for ActivityPub federation.
 		ap.EnsureNodeKeypair(db, id)
-
-		// Array order is the stored order — the admin's priority order
-		// (first motif-bearing tag derives the motif; docs/adr/021).
-		if len(tagIDs) > 0 {
-			setNodeTags(db, id, tagIDs)
-		}
 
 		// Suggested tags are attached after the picked ones, so a word still
 		// awaiting review never wins motif derivation (docs/adr/114). The
@@ -1043,13 +1068,6 @@ func CreateNode(db *database.DB) http.HandlerFunc {
 				notifyAdminsOfTagSuggestion(strings.Join(req.SuggestTags, ", "), user.ID)
 			}
 		}
-
-		// Auto-create admin membership for the creator.
-		memID := auth.NewUUIDv7()
-		db.Exec(
-			`INSERT INTO memberships (id, user_id, node_id, role, status) VALUES (?, ?, ?, 'admin', 'active')`,
-			memID, user.ID, id,
-		)
 
 		// Fork governance repo for the new patch, absorb the creation form's
 		// membership choices into the template's rules file, and sync the

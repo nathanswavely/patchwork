@@ -124,7 +124,7 @@ func ValidateSession(db *database.DB, rawToken string) (*model.User, error) {
 		SELECT u.id, COALESCE(u.email,''), u.username, u.display_name, u.bio, u.avatar_url, u.role, u.trusted_contributor, u.start_on_my_quilt, u.suspended_at, u.created_at, u.updated_at, s.expires_at, COALESCE(s.last_used_at,'')
 		FROM sessions s
 		JOIN users u ON u.id = s.user_id
-		WHERE s.token = ?
+		WHERE s.token = ? AND u.deleted_at IS NULL
 	`, tokenHash).Scan(
 		&user.ID, &user.Email, &user.Username, &user.DisplayName,
 		&user.Bio, &user.AvatarURL, &user.Role, &user.TrustedContributor, &user.StartOnMyQuilt, &user.SuspendedAt, &user.CreatedAt, &user.UpdatedAt,
@@ -294,7 +294,7 @@ func ListUserSessions(db *database.DB, userID, currentRawToken string) ([]Sessio
 	for rows.Next() {
 		var id, userAgent, expiresAt, lastUsedAt, createdAt, tokenHash string
 		if err := rows.Scan(&id, &userAgent, &expiresAt, &lastUsedAt, &createdAt, &tokenHash); err != nil {
-			continue
+			return nil, fmt.Errorf("scan session: %w", err)
 		}
 
 		if exp, err := clock.Parse(expiresAt); err == nil && now.After(exp) {
@@ -311,6 +311,9 @@ func ListUserSessions(db *database.DB, userID, currentRawToken string) ([]Sessio
 			LastUsedAt: lastUsedAt,
 			Current:    tokenHash == currentHash,
 		})
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("read sessions: %w", err)
 	}
 
 	// Newest activity first; the current session tends to sort to the top,

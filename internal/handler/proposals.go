@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -403,9 +404,19 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 		// a config that moved mid-request.
 		isNodeAdmin := userHasNodeRole(db, user.ID, nodeID, "admin")
 		var gcJSON string
-		db.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&gcJSON)
+		if err := db.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&gcJSON); err != nil {
+			if err == sql.ErrNoRows {
+				http.Error(w, `{"error":"node not found"}`, http.StatusNotFound)
+				return
+			}
+			http.Error(w, `{"error":"failed to create proposal"}`, http.StatusInternalServerError)
+			return
+		}
 		var gc model.GovernanceConfig
-		json.Unmarshal([]byte(gcJSON), &gc)
+		if err := json.Unmarshal([]byte(gcJSON), &gc); err != nil {
+			http.Error(w, `{"error":"failed to create proposal"}`, http.StatusInternalServerError)
+			return
+		}
 
 		if req.DurationHours <= 0 {
 			if gc.DefaultVoteDuration > 0 {
@@ -889,6 +900,11 @@ var countedBallot = electorateMembership("m.")
 // tallyProposal counts a proposal's approve/reject/abstain ballots, excluding
 // any cast by people the electorate no longer counts (see countedBallot).
 func tallyProposal(db *database.DB, proposalID string) (approve, reject, abstain int) {
+	approve, reject, abstain, _ = tallyProposalE(db, proposalID)
+	return approve, reject, abstain
+}
+
+func tallyProposalE(db *database.DB, proposalID string) (approve, reject, abstain int, err error) {
 	rows, err := db.Query(
 		`SELECT v.value, COUNT(*)
 		 FROM votes v
@@ -897,14 +913,14 @@ func tallyProposal(db *database.DB, proposalID string) (approve, reject, abstain
 		 WHERE v.proposal_id = ? AND `+countedBallot+`
 		 GROUP BY v.value`, proposalID)
 	if err != nil {
-		return 0, 0, 0
+		return 0, 0, 0, err
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var value string
 		var n int
-		if rows.Scan(&value, &n) != nil {
-			continue
+		if err := rows.Scan(&value, &n); err != nil {
+			return 0, 0, 0, err
 		}
 		switch value {
 		case "approve":
@@ -915,7 +931,10 @@ func tallyProposal(db *database.DB, proposalID string) (approve, reject, abstain
 			abstain = n
 		}
 	}
-	return approve, reject, abstain
+	if err := rows.Err(); err != nil {
+		return 0, 0, 0, err
+	}
+	return approve, reject, abstain, nil
 }
 
 // votingTerms returns the rules a proposal is judged by: the governance config
@@ -933,15 +952,25 @@ func tallyProposal(db *database.DB, proposalID string) (approve, reject, abstain
 // `amendment_auto_apply` is the exception and is NOT read from here — it says
 // what happens after a vote, not who wins it, and a safety valve has to take
 // effect when it is flipped. Callers that need it read the live config.
-func votingTerms(db *database.DB, proposalID, nodeID string) model.GovernanceConfig {
+func votingTerms(db *database.DB, proposalID, nodeID string) (model.GovernanceConfig, error) {
 	var termsJSON string
-	db.QueryRow("SELECT COALESCE(voting_terms,'') FROM proposals WHERE id = ?", proposalID).Scan(&termsJSON)
+	err := db.QueryRow("SELECT COALESCE(voting_terms,'') FROM proposals WHERE id = ?", proposalID).Scan(&termsJSON)
+	if err != nil && err != sql.ErrNoRows {
+		return model.GovernanceConfig{}, err
+	}
 	if termsJSON == "" || termsJSON == "{}" {
-		db.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&termsJSON)
+		if err := db.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&termsJSON); err != nil {
+			return model.GovernanceConfig{}, err
+		}
+	}
+	if termsJSON == "" {
+		termsJSON = "{}"
 	}
 	var gc model.GovernanceConfig
-	json.Unmarshal([]byte(termsJSON), &gc)
-	return gc
+	if err := json.Unmarshal([]byte(termsJSON), &gc); err != nil {
+		return model.GovernanceConfig{}, err
+	}
+	return gc, nil
 }
 
 // eligibleVoters returns how many people may currently vote on a node's
@@ -960,17 +989,21 @@ func votingTerms(db *database.DB, proposalID, nodeID string) model.GovernanceCon
 // the comment in resolveProposal describes being fixed once already. A
 // contrived self-vote is the lesser fault, and it is at least a vote that
 // resolves.
-func recusedSubject(db *database.DB, nodeID string, gc model.GovernanceConfig, targetUserID string) string {
+func recusedSubject(db *database.DB, nodeID string, gc model.GovernanceConfig, targetUserID string) (string, error) {
 	if !gc.SubjectRecusal || targetUserID == "" {
-		return ""
+		return "", nil
 	}
-	if remaining, _ := eligibleVotersExcept(db, nodeID, gc, targetUserID); remaining == 0 {
-		return ""
+	remaining, _, err := eligibleVotersExcept(db, nodeID, gc, targetUserID)
+	if err != nil {
+		return "", err
 	}
-	return targetUserID
+	if remaining == 0 {
+		return "", nil
+	}
+	return targetUserID, nil
 }
 
-func eligibleVoters(db *database.DB, nodeID string, gc model.GovernanceConfig) (int, string) {
+func eligibleVoters(db *database.DB, nodeID string, gc model.GovernanceConfig) (int, string, error) {
 	return eligibleVotersExcept(db, nodeID, gc, "")
 }
 
@@ -980,13 +1013,16 @@ func eligibleVoters(db *database.DB, nodeID string, gc model.GovernanceConfig) (
 // denominator, the tally, and the UI all name one set: barring someone from
 // casting while still dividing quorum by them would make a nomination
 // unpassable.
-func eligibleVotersExcept(db *database.DB, nodeID string, gc model.GovernanceConfig, exceptUserID string) (int, string) {
-	ids := electorateUserIDs(db, nodeID, gc, exceptUserID)
+func eligibleVotersExcept(db *database.DB, nodeID string, gc model.GovernanceConfig, exceptUserID string) (int, string, error) {
+	ids, err := electorateUserIDs(db, nodeID, gc, exceptUserID)
+	if err != nil {
+		return 0, "", err
+	}
 	sole := ""
 	if len(ids) == 1 {
 		sole = ids[0]
 	}
-	return len(ids), sole
+	return len(ids), sole, nil
 }
 
 // electorateUserIDs names the electorate rather than counting it: the same
@@ -998,7 +1034,7 @@ func eligibleVotersExcept(db *database.DB, nodeID string, gc model.GovernanceCon
 // (docs/adr/093). It is one query, not a second definition: everything about
 // who belongs comes from electorateFilter, and eligibleVoters is now a count
 // of what this returns.
-func electorateUserIDs(db *database.DB, nodeID string, gc model.GovernanceConfig, exceptUserID string) []string {
+func electorateUserIDs(db *database.DB, nodeID string, gc model.GovernanceConfig, exceptUserID string) ([]string, error) {
 	cond, tenureArgs := electorateFilter(db, nodeID, "", gc)
 	args := append([]interface{}{nodeID}, tenureArgs...)
 	if exceptUserID != "" {
@@ -1007,17 +1043,21 @@ func electorateUserIDs(db *database.DB, nodeID string, gc model.GovernanceConfig
 	}
 	rows, err := db.Query(`SELECT user_id FROM memberships WHERE node_id = ? AND `+cond+` ORDER BY joined_at`, args...)
 	if err != nil {
-		return nil
+		return nil, err
 	}
 	defer rows.Close()
 	var ids []string
 	for rows.Next() {
 		var id string
-		if rows.Scan(&id) == nil {
-			ids = append(ids, id)
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
 		}
+		ids = append(ids, id)
 	}
-	return ids
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return ids, nil
 }
 
 // quorumReached is the quorum test, written once. resolveProposal decides a
@@ -1091,11 +1131,19 @@ func resolveProposal(db *database.DB, proposalID string) string {
 	}
 
 	// Tally votes for resolution.
-	approveCount, rejectCount, abstainCount := tallyProposal(db, proposalID)
+	approveCount, rejectCount, abstainCount, err := tallyProposalE(db, proposalID)
+	if err != nil {
+		log.Printf("proposal %s: tally failed: %v", proposalID, err)
+		return ""
+	}
 
 	// The rules this vote is judged by are the ones it opened with, not the
 	// node's current ones (docs/adr/047).
-	gc := votingTerms(db, proposalID, p.NodeID)
+	gc, err := votingTerms(db, proposalID, p.NodeID)
+	if err != nil {
+		log.Printf("proposal %s: load voting terms: %v", proposalID, err)
+		return ""
+	}
 
 	// An advisory vote resolves nothing (docs/adr/092). Its window closing
 	// hands the proposal back to the maintainer with the tally attached; the
@@ -1112,25 +1160,27 @@ func resolveProposal(db *database.DB, proposalID string) string {
 	// off has to stop in-flight amendments from applying themselves.
 	var liveGC model.GovernanceConfig
 	var liveGCJSON string
-	db.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", p.NodeID).Scan(&liveGCJSON)
-	json.Unmarshal([]byte(liveGCJSON), &liveGC)
+	if err := db.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", p.NodeID).Scan(&liveGCJSON); err != nil {
+		log.Printf("proposal %s: load live governance config: %v", proposalID, err)
+		return ""
+	}
+	if err := json.Unmarshal([]byte(liveGCJSON), &liveGC); err != nil {
+		log.Printf("proposal %s: parse live governance config: %v", proposalID, err)
+		return ""
+	}
 
 	// Quorum check. The denominator is the electorate — the same set the vote
 	// gate admits and the proposal page displays (docs/adr/044).
-	//
-	// This once counted active admins and members inline, ignoring
-	// min_voting_tenure_days, so the arithmetic divided by people who could
-	// not cast a ballot. On the Formal defaults (quorum 50%, tenure 30 days)
-	// a patch where more than half the members joined inside the tenure
-	// window could not reach quorum at all: every proposal sat open past its
-	// window and never resolved, silently. ADR 044 called eligibleVoters "the
-	// denominator every quorum calculation divides by"; this is the quorum
-	// calculation, and it wasn't.
-	// The subject of a nomination is out of its own electorate where the
-	// patch recuses subjects (docs/adr/051) — out of the gate and out of this
-	// denominator both, or the vote could not be carried.
-	recused := recusedSubject(db, p.NodeID, gc, p.TargetUserID)
-	eligibleCount, _ := eligibleVotersExcept(db, p.NodeID, gc, recused)
+	recused, err := recusedSubject(db, p.NodeID, gc, p.TargetUserID)
+	if err != nil {
+		log.Printf("proposal %s: compute recused subject: %v", proposalID, err)
+		return ""
+	}
+	eligibleCount, _, err := eligibleVotersExcept(db, p.NodeID, gc, recused)
+	if err != nil {
+		log.Printf("proposal %s: count eligible voters: %v", proposalID, err)
+		return ""
+	}
 	totalVotes := approveCount + rejectCount + abstainCount
 	quorumMet := quorumReached(gc, totalVotes, eligibleCount)
 	if !quorumMet {
@@ -1523,9 +1573,21 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 		// Electorate size — drives the sole-voter notice in the UI
 		// (docs/adr/041). Measured against this vote's own terms
 		// (docs/adr/047), so the number matches who the gate will admit.
-		gc := votingTerms(db, proposalID, p.NodeID)
-		recused := recusedSubject(db, p.NodeID, gc, p.TargetUserID)
-		eligibleCount, _ := eligibleVotersExcept(db, p.NodeID, gc, recused)
+		gc, err := votingTerms(db, proposalID, p.NodeID)
+		if err != nil {
+			http.Error(w, `{"error":"failed to list proposals"}`, http.StatusInternalServerError)
+			return
+		}
+		recused, err := recusedSubject(db, p.NodeID, gc, p.TargetUserID)
+		if err != nil {
+			http.Error(w, `{"error":"failed to list proposals"}`, http.StatusInternalServerError)
+			return
+		}
+		eligibleCount, _, err := eligibleVotersExcept(db, p.NodeID, gc, recused)
+		if err != nil {
+			http.Error(w, `{"error":"failed to list proposals"}`, http.StatusInternalServerError)
+			return
+		}
 
 		// Whether this viewer is in the electorate, answered by the same
 		// condition VoteOnProposal gates on. The page used to work this out in
@@ -1801,15 +1863,30 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 		// This vote's terms, not the patch's current rules (docs/adr/047):
 		// someone who was eligible when voting opened stays eligible for it,
 		// and someone who became eligible afterward votes on the next one.
-		gc := votingTerms(db, proposalID, nodeID)
+		gc, err := votingTerms(db, proposalID, nodeID)
+		if err != nil {
+			http.Error(w, `{"error":"failed to cast vote"}`, http.StatusInternalServerError)
+			return
+		}
 
 		// Who this proposal is about, if anyone, and whether its terms recuse
 		// them (docs/adr/051). Read from the frozen terms like everything else
 		// that decides the vote: a patch switching recusal on mid-vote does not
 		// retroactively void a ballot already cast (docs/adr/047).
 		var voteTargetUser string
-		db.QueryRow("SELECT COALESCE(target_user_id,'') FROM proposals WHERE id = ?", proposalID).Scan(&voteTargetUser)
-		voteRecused := recusedSubject(db, nodeID, gc, voteTargetUser)
+		if err := db.QueryRow("SELECT COALESCE(target_user_id,'') FROM proposals WHERE id = ?", proposalID).Scan(&voteTargetUser); err != nil {
+			if err == sql.ErrNoRows {
+				http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
+				return
+			}
+			http.Error(w, `{"error":"failed to cast vote"}`, http.StatusInternalServerError)
+			return
+		}
+		voteRecused, err := recusedSubject(db, nodeID, gc, voteTargetUser)
+		if err != nil {
+			http.Error(w, `{"error":"failed to cast vote"}`, http.StatusInternalServerError)
+			return
+		}
 
 		// Require the vote to come from someone the electorate counts — role
 		// and tenure both, evaluated by the one condition eligibleVoters
@@ -1846,6 +1923,10 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 		// Upsert vote.
 		var existingID string
 		err = db.QueryRow("SELECT id FROM votes WHERE proposal_id = ? AND user_id = ?", proposalID, user.ID).Scan(&existingID)
+		if err != nil && err != sql.ErrNoRows {
+			http.Error(w, `{"error":"failed to cast vote"}`, http.StatusInternalServerError)
+			return
+		}
 		if err == nil {
 			// Update existing vote.
 			_, err = db.Exec("UPDATE votes SET value = ?, created_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?", req.Value, existingID)
@@ -2175,7 +2256,11 @@ func ApplyProposal(db *database.DB) http.HandlerFunc {
 		// (docs/adr/051): the electorate closes it. Without this, apply was
 		// the door around decide's refusal, settling a contest `in_effect`
 		// with nobody seated.
-		terms := votingTerms(db, proposalID, p.NodeID)
+		terms, err := votingTerms(db, proposalID, p.NodeID)
+		if err != nil {
+			http.Error(w, `{"error":"`+applyFailureMessage+`"}`, http.StatusInternalServerError)
+			return
+		}
 		electorateApproved := p.State == "approved" || p.Status == "approved"
 		maintainersToDecide := terms.DecisionMethod == "admin" && p.Status == "open" &&
 			(p.State == "voting" || p.State == "awaiting_admin") && seatsContested == 0
