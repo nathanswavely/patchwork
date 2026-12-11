@@ -176,6 +176,7 @@ copy-check:
 script-test:
 	node --test scripts/audit-signatures.test.js
 	bash scripts/tier1-match.test.sh
+	bash scripts/reviewer-guide-check.test.sh
 
 copy-report:
 	$(SLOPCHOP) report
