@@ -96,6 +96,7 @@ func deletionRules() map[string]deletionRule {
 		"event_sources":               {kept, "a feed belongs to the patch it was attached to; added_by is provenance."},
 		"intro_sends":                 {kept, "a record that the quilt wrote to a listing's owner, kept with the patch so nobody writes twice; sent_by is provenance (docs/adr/2026-10-16-a-page-made-for-someone-tells-them-so.md)."},
 		"native_apps":                 {kept, "the quilt vouches for the app, not the admin who typed it in (docs/adr/2026-09-20-an-instance-vouches-for-an-app.md). Purging it would quietly unpublish an identifier — and so break sign-in for everybody using that app — because one admin closed their account; added_by is provenance, and removing a listing is an admin's deliberate act."},
+		"patch_invites":               {kept, "a patch's invite link and its unanswered emailed invitations are the patch's own way in, which any of its admins can turn off; created_by is provenance, and the page a link opens names a deleted inviter the way every surface does (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md)."},
 		"governance_docs":             {kept, "a charter is the community's text; created_by is provenance and the document outlives everyone."},
 		"invite_links":                {kept, "instance-scoped and single-use (docs/adr/001); created_by is provenance. NOTE: this records what already happens rather than a decision anybody made — an unspent link outliving the admin who issued it may deserve a second look, and this boundary is where that argument belongs."},
 

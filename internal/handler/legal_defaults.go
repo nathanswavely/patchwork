@@ -23,6 +23,11 @@ package handler
 // is true of this deployment right now, because visitor counting is a
 // switch and the policy has to say which way it is set.
 //
+// The paragraph on embeds is bound the same way to
+// internal/handler/embed.go and to where its route is registered
+// (docs/adr/2026-12-09-a-patch-shows-its-events-on-its-own-site.md): no
+// script, no cookie, nothing stored, outside the visitor counter.
+//
 // Formatting: one line per paragraph and per list item — the frontend
 // renders markdown with breaks:true (single newlines become <br>), so a
 // wrapped paragraph would render ragged.
@@ -43,11 +48,13 @@ This site, {quilt_name}, is not for profit and there is no monetization. There a
 
 **People you block.** If you block someone, the site keeps that list. It is private to you, no patch admin or site admin screen shows it and it writes nothing to the audit log, and the person who runs the database can read it, as they can everything else stored here.
 
-**Messages to the people who run this site.** If you write to them through the form on the [Label](/label), the site keeps the message, the account it came from or the address you gave for an answer, and when you sent it. If you chose "something is broken", it also keeps the page you sent it from, the version of this site and the browser or app you used. Only this site's administrators can read it.
+**Feedback.** The [feedback form](/feedback) keeps your message, your account or the address you gave, and when you sent it. A "something is broken" report also keeps the page, the site version and your browser or app. Only administrators can read it.
 
 **Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.
 
 {usage_stats}
+
+**Embeds.** A patch can embed its public events on its own website. The embed runs no script, sets no cookie and is not counted. Loading it sends this server your IP address, as any web request does.
 
 ## What other people can see
 
@@ -80,7 +87,7 @@ A few conveniences are kept in your browser's own storage rather than on the ser
 
 ## Email
 
-Sign-in links and any notifications you turn on go out through the email server this site's stewards configured. Email always passes through the providers involved on both ends, yours and this site's.
+Sign-in links and any notifications you turn on go out through the email server this site's stewards configured. So does a patch invitation sent by email. The address is deleted when the invitation is used, taken back or expires. Email always passes through the providers involved on both ends, yours and this site's.
 
 ## The seamrip: data portability
 

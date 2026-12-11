@@ -133,10 +133,15 @@ describe('the relationship row is told about the invitation on both surfaces tha
 describe('PatchSettingsMembers — the admin side', () => {
   const src = source('pages/PatchSettingsMembers.svelte');
 
-  it('has an invite-by-username form posting to the invitations route', () => {
+  // The form moved into the Invite dialog, which this page and the Members
+  // page both open (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md).
+  const dialog = source('components/InviteDialog.svelte');
+
+  it('opens the Invite dialog, whose username form posts to the invitations route', () => {
     expect(src).toMatch(/<h3 class="section-heading">Invite a member<\/h3>/);
-    expect(src).toMatch(/aria-label="Username to invite"/);
-    expect(src).toMatch(/api\(`nodes\/\$\{slug\}\/invitations`, \{ method: 'POST', body: \{ username \} \}\)/);
+    expect(src).toContain('<InviteDialog');
+    expect(dialog).toMatch(/<label class="invite-label" for="invite-username">Username<\/label>/);
+    expect(dialog).toMatch(/api\(`nodes\/\$\{slug\}\/invitations`, \{ method: 'POST', body: \{ username: name \} \}\)/);
   });
 
   it('reads the invited list from the members payload and offers Rescind', () => {
@@ -148,7 +153,8 @@ describe('PatchSettingsMembers — the admin side', () => {
   });
 
   it('says what Invite does not do — it asks, it never admits', () => {
-    expect(src).toMatch(/They're notified and join only if they accept\./);
+    expect(dialog).toMatch(/They're notified and join only if they accept\./);
+    expect(src).toContain('Nobody joins until they accept.');
   });
 
   // docs/adr/117 refuses promoting a follower and says to invite them; the

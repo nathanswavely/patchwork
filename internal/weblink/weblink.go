@@ -137,12 +137,12 @@ func AdminOverview() string {
 	return "/admin"
 }
 
-// Label is the quilt's Label, the page that carries the form for writing to
-// the people who run it — SPA route /label. Where a reply to a message sent
-// through that form points, so the next thing to do is write again
+// Feedback is the quilt's feedback form — SPA route /feedback
+// (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md). Where a reply to
+// a message sent through it points, so the next thing to do is write again
 // (docs/adr/2026-12-08-a-message-gets-one-answer.md).
-func Label() string {
-	return "/label"
+func Feedback() string {
+	return "/feedback"
 }
 
 // AdminReportMessages is the messages tab of the instance admins' queue —
@@ -171,6 +171,14 @@ func RemotePatch(host, slug string) string {
 // (docs/adr/2026-09-28-a-link-knows-where-it-was-asked-for.md).
 func SignInLink(token string) string {
 	return "/login/link/" + token
+}
+
+// PatchInvite is the page a patch's invite link or emailed invitation opens:
+// /join/:token. Opening it spends nothing and admits nobody; the person
+// signs in and presses Join there
+// (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md).
+func PatchInvite(token string) string {
+	return "/join/" + token
 }
 
 // Absolute turns an in-app path into a full URL on this instance, for the

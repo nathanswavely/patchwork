@@ -1,6 +1,7 @@
 package main
 
 import (
+	"io/fs"
 	"log"
 	"net/http"
 	"strings"
@@ -70,6 +71,9 @@ type serverDeps struct {
 	notifier *notifications.Notifier
 	usage    *middleware.UsageCounter
 	spa      http.Handler
+	// assets is the built frontend (web/dist), which holds the typeface the
+	// embed serves. Nil in tests that build no bundle.
+	assets fs.FS
 }
 
 // buildRoutes registers every route and hands back the mux plus the list of
@@ -220,6 +224,14 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/events.rss", handler.QuiltRSSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/tags/{name}/events.ics", handler.TagICSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/tags/{name}/events.rss", handler.TagRSSFeed(d.db, d.cfg))
+
+	// A patch's upcoming public events as a page for a frame on the patch's
+	// own website (docs/adr/2026-12-09-a-patch-shows-its-events-on-its-own-site.md).
+	// Outside /api/ because it is a page and not data, and outside the SPA
+	// handler so the visitor counter never sees it: a person reading
+	// somebody else's website has not visited this one.
+	t.handleFunc("GET /embed/patches/{slug}/events", handler.NodeEventsEmbed(d.db, d.cfg))
+	t.handleFunc("GET /embed/font.woff2", handler.EmbedFont(d.assets))
 	t.handleFunc("GET /api/v1/users/me/feed-secret", middleware.AuthRequired(d.db, handler.FeedSecretStatus(d.db)))
 	t.handleFunc("POST /api/v1/users/me/feed-secret", middleware.AuthRequired(d.db, handler.GenerateFeedSecret(d.db, d.cfg)))
 	t.handleFunc("DELETE /api/v1/users/me/feed-secret", middleware.AuthRequired(d.db, handler.DeleteFeedSecret(d.db)))
@@ -260,6 +272,18 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("POST /api/v1/nodes/{slug}/invitations/decline", middleware.AuthRequired(d.db, handler.DeclineInvitation(d.db)))
 	t.handleFunc("DELETE /api/v1/nodes/{slug}/invitations/{userId}", middleware.AuthRequired(d.db, handler.RescindInvitation(d.db)))
 	t.handleFunc("GET /api/v1/users/me/invitations", middleware.AuthRequired(d.db, handler.ListMyInvitations(d.db)))
+	// A patch's invite link and emailed invitations
+	// (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md). The admin
+	// side checks the room in the handler, as the invitations above do. The
+	// page a link opens reads without a session and spends nothing; joining
+	// is the signed-in person's own POST.
+	t.handleFunc("GET /api/v1/nodes/{slug}/invites", middleware.AuthRequired(d.db, handler.ListPatchInvites(d.db, d.cfg)))
+	t.handleFunc("PUT /api/v1/nodes/{slug}/invite-link", middleware.AuthRequired(d.db, handler.SetPatchInviteLink(d.db, d.cfg)))
+	t.handleFunc("DELETE /api/v1/nodes/{slug}/invite-link", middleware.AuthRequired(d.db, handler.EndPatchInviteLink(d.db, d.cfg)))
+	t.handleFunc("POST /api/v1/nodes/{slug}/invite-emails", middleware.AuthRequired(d.db, handler.SendPatchInviteEmails(d.db, d.cfg)))
+	t.handleFunc("DELETE /api/v1/nodes/{slug}/invite-emails/{id}", middleware.AuthRequired(d.db, handler.RescindPatchInviteEmail(d.db, d.cfg)))
+	t.handleFunc("GET /api/v1/patch-invites/{token}", rl(middleware.AuthOptional(d.db, handler.GetPatchInvite(d.db))))
+	t.handleFunc("POST /api/v1/patch-invites/{token}/accept", middleware.AuthRequired(d.db, handler.AcceptPatchInvite(d.db)))
 	// Interim admin offers (docs/adr/2026-10-19-an-interim-admin-is-asked-first.md):
 	// the inactivity sweep asks, the person answers. Anybody nobody asked gets
 	// the same 404 as an unknown patch.

@@ -74,10 +74,15 @@ An imported event is read-only until it is detached (docs/adr/031), so it
 cannot be marked by hand either. An unclaimed venue's imported calendar
 therefore says nothing, which is accurate.
 
-**6. Shown only when said.** A list row says "Paid" through
-`EventRowFacts`, the same component that says a row repeats. The event
-page says it beside the event's own link. An event that does not say
+**6. Shown only when said, and only on the event's page.** The event
+page says "Paid" beside the event's own link. An event that does not say
 shows no word, and a value a client does not recognize shows none either.
+No list row says it and neither does the events embed
+(docs/adr/2026-12-09-a-patch-shows-its-events-on-its-own-site.md). Both
+were built, a pill through `EventRowFacts` and one on the embed row, and
+the owner cut them the next day: it is a detail of one event, read by
+somebody already looking at that event. List rows still carry `admission`
+on the wire.
 
 **7. It travels with the row.** A fact about the event, so both seamrips
 and the personal export carry it. An archive written before the column

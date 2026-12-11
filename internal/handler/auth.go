@@ -150,6 +150,10 @@ func RedeemInviteLink(db *database.DB, cfg *config.Config) http.HandlerFunc {
 
 		ip := clientIP(r)
 
+		// A new account starts by following the home patch, where the quilt
+		// names one (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md).
+		followHomePatch(db, user.ID, ip)
+
 		// Create session.
 		token, err := auth.CreateSession(db, user.ID, ip, r.UserAgent())
 		if err != nil {
@@ -548,6 +552,10 @@ func CompleteSignup(db *database.DB) http.HandlerFunc {
 		}
 
 		ip := clientIP(r)
+
+		// A new account starts by following the home patch, where the quilt
+		// names one (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md).
+		followHomePatch(db, user.ID, ip)
 
 		token, err := auth.CreateSession(db, user.ID, ip, r.UserAgent())
 		if err != nil {
