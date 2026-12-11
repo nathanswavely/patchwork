@@ -1867,3 +1867,152 @@ func TestSubmittedListingsAreNotBornOpen(t *testing.T) {
 		t.Error("a listing is born open: a claim would activate a door nobody chose")
 	}
 }
+
+func TestClaimMetaTag_StrictHeadMetaRedirectsAndNoHTTPFallback(t *testing.T) {
+	db := setupTestDB(t)
+	cfg := claimCfg(false)
+	owner, _ := createTestUser(t, db, "owner", "member")
+	_, aliceToken := createTestUser(t, db, "alice", "member")
+
+	nodeID := createTestNode(t, db, owner.ID, "Strict Meta Venue", "strict-meta-venue", "open")
+	makeClaimable(t, db, nodeID, "strictmeta.example")
+
+	resp, code := openClaim(t, db, cfg, aliceToken, "strict-meta-venue", map[string]interface{}{"method": "meta_tag"})
+	if code != http.StatusCreated {
+		t.Fatalf("open meta claim: got %d", code)
+	}
+	claimID := resp["id"].(string)
+	token := resp["meta_content"].(string)
+
+	origClient := handler.ClaimHTTPClient
+	t.Cleanup(func() { handler.ClaimHTTPClient = origClient })
+
+	verify := func() map[string]interface{} {
+		t.Helper()
+		r := authedRequest("POST", "/api/v1/claims/"+claimID+"/verify", nil, aliceToken)
+		w := serveMux(t, db, "POST", "/api/v1/claims/{id}/verify", handler.VerifyClaim(db), r)
+		var vr map[string]interface{}
+		json.Unmarshal(w.Body.Bytes(), &vr)
+		return vr
+	}
+
+	makeResp := func(status int, body string, loc string) *http.Response {
+		hdr := make(http.Header)
+		if loc != "" {
+			hdr.Set("Location", loc)
+		}
+		return &http.Response{
+			StatusCode: status,
+			Header:     hdr,
+			Body:       io.NopCloser(strings.NewReader(body)),
+		}
+	}
+
+	// 1. Plaintext http:// fallback must never be attempted when https:// fails.
+	var seenSchemes []string
+	handler.ClaimHTTPClient = &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		seenSchemes = append(seenSchemes, req.URL.Scheme)
+		return nil, fmt.Errorf("tls failed")
+	})}
+	if vr := verify(); vr["verified"] != false {
+		t.Fatalf("expected failure when https fails, got %v", vr)
+	}
+	if len(seenSchemes) != 1 || seenSchemes[0] != "https" {
+		t.Fatalf("expected exactly one https attempt with no http fallback, got %v", seenSchemes)
+	}
+
+	// 2. Reject non-200 responses, body-planted tokens, comments, scripts, and wrong meta names.
+	rejectCases := []struct {
+		name   string
+		status int
+		html   string
+	}{
+		{"404 with valid meta tag", http.StatusNotFound, `<html><head><meta name="patchwork-verify" content="` + token + `"></head></html>`},
+		{"token in body text", http.StatusOK, `<html><head><title>Hi</title></head><body>` + token + `</body></html>`},
+		{"meta tag inside body", http.StatusOK, `<html><head><title>Hi</title></head><body><meta name="patchwork-verify" content="` + token + `"></body></html>`},
+		{"meta tag inside html comment", http.StatusOK, `<html><head><!-- <meta name="patchwork-verify" content="` + token + `"> --></head></html>`},
+		{"meta tag inside script", http.StatusOK, `<html><head><script>const x = '<meta name="patchwork-verify" content="` + token + `">';</script></head></html>`},
+		{"meta tag with wrong name", http.StatusOK, `<html><head><meta name="description" content="` + token + `"></head></html>`},
+		{"meta tag with partial content", http.StatusOK, `<html><head><meta name="patchwork-verify" content="extra-` + token + `"></head></html>`},
+	}
+	for _, tc := range rejectCases {
+		handler.ClaimHTTPClient = &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			return makeResp(tc.status, tc.html, ""), nil
+		})}
+		if vr := verify(); vr["verified"] != false {
+			t.Errorf("%s: expected verified=false, got %v", tc.name, vr)
+		}
+	}
+
+	// 3. Cross-domain redirect must be refused.
+	handler.ClaimHTTPClient = &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		if req.URL.Hostname() == "strictmeta.example" {
+			return makeResp(http.StatusFound, "", "https://evil.example/"), nil
+		}
+		return makeResp(http.StatusOK, `<html><head><meta name="patchwork-verify" content="`+token+`"></head></html>`, ""), nil
+	})}
+	if vr := verify(); vr["verified"] != false {
+		t.Errorf("cross-domain redirect: expected verified=false, got %v", vr)
+	}
+
+	// 4. HTTPS -> HTTP downgrade redirect must be refused.
+	handler.ClaimHTTPClient = &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		if req.URL.Scheme == "https" {
+			return makeResp(http.StatusFound, "", "http://strictmeta.example/"), nil
+		}
+		return makeResp(http.StatusOK, `<html><head><meta name="patchwork-verify" content="`+token+`"></head></html>`, ""), nil
+	})}
+	if vr := verify(); vr["verified"] != false {
+		t.Errorf("https->http redirect downgrade: expected verified=false, got %v", vr)
+	}
+
+	// 5. Same-domain HTTPS redirect to www.<domain> with valid <head><meta> succeeds.
+	handler.ClaimHTTPClient = &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		if req.URL.Hostname() == "strictmeta.example" {
+			return makeResp(http.StatusMovedPermanently, "", "https://www.strictmeta.example/"), nil
+		}
+		return makeResp(http.StatusOK, `<!doctype html><html><head><meta charset="utf-8"><meta content="`+token+`" name="PATCHWORK-VERIFY"></head><body>ok</body></html>`, ""), nil
+	})}
+	if vr := verify(); vr["verified"] != true {
+		t.Fatalf("same-domain www https redirect: expected verified=true, got %v", vr)
+	}
+}
+
+func TestClaimStateTransitions_GuardedAgainstNonPendingOverwrite(t *testing.T) {
+	db := setupTestDB(t)
+	cfg := claimCfg(false)
+	owner, _ := createTestUser(t, db, "owner", "member")
+	_, aliceToken := createTestUser(t, db, "alice", "member")
+	_, adminToken := createTestUser(t, db, "siteadmin", "admin")
+
+	nodeID := createTestNode(t, db, owner.ID, "Guard Venue", "guard-venue", "open")
+	makeClaimable(t, db, nodeID, "guardvenue.example")
+
+	resp, code := openClaim(t, db, cfg, aliceToken, "guard-venue", map[string]interface{}{"method": "admin", "evidence": "mine"})
+	if code != http.StatusCreated {
+		t.Fatalf("open claim: got %d", code)
+	}
+	claimID := resp["id"].(string)
+
+	// Approve claim.
+	r := authedRequest("PATCH", "/api/v1/admin/claims/"+claimID, map[string]interface{}{"action": "approve", "note": "ok"}, adminToken)
+	w := serveAdminMux(t, db, "PATCH", "/api/v1/admin/claims/{id}", handler.ReviewClaim(db), r)
+	if w.Code != http.StatusOK {
+		t.Fatalf("approve: got %d %s", w.Code, w.Body.String())
+	}
+
+	// Subsequent reject or withdraw must fail and preserve 'approved' status.
+	r = authedRequest("PATCH", "/api/v1/admin/claims/"+claimID, map[string]interface{}{"action": "reject"}, adminToken)
+	w = serveAdminMux(t, db, "PATCH", "/api/v1/admin/claims/{id}", handler.ReviewClaim(db), r)
+	if w.Code == http.StatusOK {
+		t.Fatalf("rejecting already-approved claim should fail, got 200")
+	}
+	r = authedRequest("POST", "/api/v1/claims/"+claimID+"/withdraw", nil, aliceToken)
+	w = serveMux(t, db, "POST", "/api/v1/claims/{id}/withdraw", handler.WithdrawClaim(db), r)
+	if w.Code == http.StatusOK {
+		t.Fatalf("withdrawing already-approved claim should fail, got 200")
+	}
+	if s := claimStatus(t, db, claimID); s != "approved" {
+		t.Fatalf("claim status corrupted: got %q, want approved", s)
+	}
+}

@@ -79,3 +79,58 @@ func TestDeliverActivity_RefusesPrivateAddresses(t *testing.T) {
 		t.Fatal("request never reached the server with guard lifted")
 	}
 }
+
+func TestDeliverActivity_DoesNotFollowRedirects(t *testing.T) {
+	tmpFile, err := os.CreateTemp("", "patchwork-ap-delivery-redir-*.db")
+	if err != nil {
+		t.Fatalf("create temp db: %v", err)
+	}
+	tmpFile.Close()
+	t.Cleanup(func() { os.Remove(tmpFile.Name()) })
+
+	migrations, err := fs.Sub(patchwork.MigrationsFS, "migrations")
+	if err != nil {
+		t.Fatalf("migrations fs: %v", err)
+	}
+	db, err := database.Open(tmpFile.Name(), migrations)
+	if err != nil {
+		t.Fatalf("open db: %v", err)
+	}
+	t.Cleanup(func() { db.Close() })
+
+	userAPID := "https://test.example.com/ap/users/user-deliver-redir"
+	if _, err := db.Exec(
+		`INSERT INTO users (id, email, username, display_name, role, ap_id, created_at, updated_at)
+		 VALUES ('user-deliver-redir', 'dr@example.com', 'deliverredir', 'DeliverRedir', 'member', ?, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')`,
+		userAPID,
+	); err != nil {
+		t.Fatalf("insert user: %v", err)
+	}
+	if _, _, err := EnsureUserKeypair(db, "user-deliver-redir"); err != nil {
+		t.Fatalf("ensure keypair: %v", err)
+	}
+
+	var targetHit bool
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		targetHit = true
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer target.Close()
+
+	redirector := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, target.URL+"/stolen", http.StatusTemporaryRedirect)
+	}))
+	defer redirector.Close()
+
+	prev := SetAllowPrivateAddresses(true)
+	defer SetAllowPrivateAddresses(prev)
+
+	activity, _ := json.Marshal(map[string]any{"type": "Create", "actor": userAPID})
+	err = deliverActivity(context.Background(), db, string(activity), redirector.URL+"/inbox")
+	if err == nil || !strings.Contains(err.Error(), "307") {
+		t.Fatalf("expected 307 refusal without following redirect, got %v", err)
+	}
+	if targetHit {
+		t.Fatal("signed delivery followed 307 redirect to target server")
+	}
+}

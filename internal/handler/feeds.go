@@ -97,9 +97,19 @@ func escapeICSText(s string) string {
 	return r.Replace(s)
 }
 
-func writeICS(w http.ResponseWriter, r *http.Request, cfg *config.Config, calName string, events []feedEvent) {
+func writeICS(w http.ResponseWriter, r *http.Request, cfg *config.Config, calName string, events []feedEvent, isPublic, varyCookie bool) {
+	if varyCookie {
+		w.Header().Add("Vary", "Cookie")
+	}
+	if isPublic {
+		w.Header().Set("Cache-Control", "public, max-age=300")
+	} else {
+		w.Header().Set("Cache-Control", "private, no-store")
+	}
+
 	etag := feedEtag(events)
 	if r.Header.Get("If-None-Match") == etag {
+		w.Header().Set("ETag", etag)
 		w.WriteHeader(http.StatusNotModified)
 		return
 	}
@@ -112,7 +122,6 @@ func writeICS(w http.ResponseWriter, r *http.Request, cfg *config.Config, calNam
 	if len(events) == 0 {
 		w.Header().Set("Content-Type", "text/calendar; charset=utf-8")
 		w.Header().Set("ETag", etag)
-		w.Header().Set("Cache-Control", "public, max-age=300")
 		fmt.Fprintf(w, "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Patchwork//%s//EN\r\nX-WR-CALNAME:%s\r\nEND:VCALENDAR\r\n",
 			escapeICSText(cfg.Instance.Domain), escapeICSText(calName))
 		return
@@ -164,7 +173,6 @@ func writeICS(w http.ResponseWriter, r *http.Request, cfg *config.Config, calNam
 
 	w.Header().Set("Content-Type", "text/calendar; charset=utf-8")
 	w.Header().Set("ETag", etag)
-	w.Header().Set("Cache-Control", "public, max-age=300")
 	if err := ical.NewEncoder(w).Encode(cal); err != nil {
 		// Headers are gone; nothing to do but log-level silence. The
 		// client sees a truncated body and retries on its next poll.
@@ -236,7 +244,7 @@ func NodeICSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			http.Error(w, "not found", http.StatusNotFound)
 			return
 		}
-		writeICS(w, r, cfg, nodeName+" — "+cfg.Instance.Name, events)
+		writeICS(w, r, cfg, nodeName+" — "+cfg.Instance.Name, events, true, false)
 	}
 }
 
@@ -292,7 +300,7 @@ func EventICS(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		// Named for the event, so a downloads folder holding six of these
 		// says which is which.
 		w.Header().Set("Content-Disposition", `attachment; filename="`+generateSlug(fe.Title)+`.ics"`)
-		writeICS(w, r, cfg, fe.Title, []feedEvent{fe})
+		writeICS(w, r, cfg, fe.Title, []feedEvent{fe}, visibility == "public", true)
 	}
 }
 
@@ -469,7 +477,7 @@ func QuiltICSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			http.Error(w, "feed unavailable", http.StatusInternalServerError)
 			return
 		}
-		writeICS(w, r, cfg, cfg.Instance.Name, events)
+		writeICS(w, r, cfg, cfg.Instance.Name, events, true, false)
 	}
 }
 
@@ -504,7 +512,7 @@ func TagICSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			http.Error(w, "feed unavailable", http.StatusInternalServerError)
 			return
 		}
-		writeICS(w, r, cfg, cfg.Instance.Name+": "+tagName, events)
+		writeICS(w, r, cfg, cfg.Instance.Name+": "+tagName, events, true, false)
 	}
 }
 
@@ -586,7 +594,7 @@ func PersonalICSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			http.Error(w, "feed unavailable", http.StatusInternalServerError)
 			return
 		}
-		writeICS(w, r, cfg, "My Quilt — "+cfg.Instance.Name, events)
+		writeICS(w, r, cfg, "My Quilt — "+cfg.Instance.Name, events, false, false)
 	}
 }
 

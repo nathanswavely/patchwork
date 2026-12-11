@@ -14,9 +14,12 @@ import (
 // are attacker-influenced (inbound keyIds, user-supplied remote follows),
 // so fetching them must never probe the host's own network.
 func TestFetchActor_RefusesPrivateAddresses(t *testing.T) {
+	var srvURL string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte(`{"id":"x","inbox":"x/inbox","publicKey":{"publicKeyPem":"pem"}}`))
+		actorID := srvURL + "/actor"
+		w.Write([]byte(`{"id":"` + actorID + `","inbox":"` + actorID + `/inbox","publicKey":{"id":"` + actorID + `#main-key","owner":"` + actorID + `","publicKeyPem":"pem"}}`))
 	}))
+	srvURL = srv.URL
 	defer srv.Close()
 	ap.ClearActorCache()
 	t.Cleanup(ap.ClearActorCache)
