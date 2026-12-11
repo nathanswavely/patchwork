@@ -181,16 +181,40 @@ added by a session doing what the failure message told it to.
 `.github/tier1-paths` lists the paths where a person, not a test and not
 another session, reads the change before it merges: auth, middleware,
 federation, migrations, the helpers that decide who may read or decide,
-the allowlists that exempt something from a guard test, and CI itself
+the route guard's allowlists, and the workflows
 (docs/adr/2026-12-11-a-person-reads-what-decides-who-may-do-what.md). A
 pull request that touches one waits on the `sign-off` check until the
-maintainer approves it in GitHub, and every push asks again.
+maintainer approves it in GitHub, and every push asks again. The list is
+kept short so that the read stays a read.
 
 - **You cannot pass it and must not try.** The workflow and the list are
   read from main, so editing either in a branch changes nothing for that
-  branch. When a change needs a Tier 1 file, say so in the pull request
-  body, list which files and why, and keep that part of the diff small:
-  it is going to be read line by line.
+  branch.
+- **Write the reviewer guide, or nobody is asked.** A pull request that
+  touches a Tier 1 path carries this in its description, and the
+  `tier1-paths` job fails until it does (`scripts/reviewer-guide-check.sh`
+  holds the format). After adding it to an open pull request, re-run the
+  failed job; editing a description starts no run.
+
+  ```
+  ## Reviewer guide
+
+  **Who can do what:** what a caller can now do, read or decide that they
+  could not before, or no longer can. "Nothing changes" is a claim the
+  reader will check.
+
+  **Decisions touched:** each ADR or rule in this file that the change
+  alters, narrows or reverses, by path. Say "reverses" when it does.
+  "None" is an answer.
+
+  **Read these lines:** internal/auth/session.go:120-164, and why those.
+  ```
+
+  The second answer is the one that matters most. A security fix once
+  required step-up to add or remove a passkey, reversing docs/adr/017
+  inside a pull request about something else, and its description did not
+  mention it. Read the ADRs the files cite before answering, and keep the
+  Tier 1 part of the diff small: it is going to be read line by line.
 - **Keep Tier 1 changes out of unrelated work.** A feature that needs one
   migration and forty other files is easier to sign off as two pull
   requests than as one.

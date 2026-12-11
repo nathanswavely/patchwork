@@ -1,8 +1,9 @@
 name: Sign-off
 
 # A pull request that changes a Tier 1 path (.github/tier1-paths) cannot
-# merge until the maintainer has read the diff and approved this workflow's
-# `sign-off` check. Everything else passes it at once.
+# merge until its description carries a reviewer guide and the maintainer
+# has read the diff and approved this workflow's `sign-off` check.
+# Everything else passes it at once.
 # docs/adr/2026-12-11-a-person-reads-what-decides-who-may-do-what.md
 #
 # How it holds:
@@ -14,6 +15,14 @@ name: Sign-off
 #   - The approval is a GitHub environment (`human-review`) with a required
 #     reviewer. That is a click in GitHub's own interface by a named person,
 #     which nothing committed to a branch can produce.
+#   - The maintainer is asked only once the description says what to read:
+#     what the change does to who can do what, which recorded decision it
+#     touches, and which lines (scripts/reviewer-guide-check.sh, also read
+#     from the base branch). Without it the `tier1-paths` job fails and no
+#     approval is requested. The description is read through the API at
+#     run time, so after adding the guide, re-running the failed job is
+#     enough. Editing a description does not start a run by itself, on
+#     purpose: it would throw away an approval already given.
 #   - Every push starts a new run, so an approval covers the diff that was
 #     read and not what was pushed after it.
 #   - It fails closed. If the environment is missing or has no required
@@ -65,6 +74,7 @@ jobs:
           fetch() { gh api -H "Accept: application/vnd.github.raw" "repos/${REPO}/contents/$1?ref=${BASE_REF}"; }
           fetch .github/tier1-paths > tier1-paths
           fetch scripts/tier1-match.sh > tier1-match.sh
+          fetch scripts/reviewer-guide-check.sh > reviewer-guide-check.sh
 
           # Every changed path, and a renamed file's old path too: moving a
           # file out of a Tier 1 directory is a change to that directory.
@@ -122,12 +132,45 @@ jobs:
             echo "The \`${REVIEW_ENVIRONMENT}\` environment is missing, has no required reviewer, or could not be read. The sign-off check fails until it is set up (see the top of .github/workflows/sign-off.yaml)." >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      # Last, so that the outputs above are set either way. The description
+      # is somebody's text and is only ever piped to the checker and into
+      # the summary; nothing in it is run.
+      - name: The description says what to read
+        if: steps.match.outputs.touched == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -uo pipefail
+          gh api "repos/${REPO}/pulls/${PR}" --jq '.body // ""' > body
+          if bash reviewer-guide-check.sh < body > guide 2> problems; then
+            {
+              echo
+              echo "### Reviewer guide, from the pull request description"
+              echo
+              cat guide
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            cat problems >&2
+            {
+              echo
+              echo "### No reviewer guide"
+              echo
+              echo '```'
+              cat problems
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
   # Waits here until the required reviewer approves the deployment to the
-  # environment. Rejecting it fails the job.
+  # environment. Rejecting it fails the job. It does not start, and nobody
+  # is asked, while the job above has failed.
   read:
     name: maintainer has read the Tier 1 diff
     needs: tier1
-    if: needs.tier1.outputs.touched == 'true' && needs.tier1.outputs.guarded == 'true'
+    if: needs.tier1.result == 'success' && needs.tier1.outputs.touched == 'true' && needs.tier1.outputs.guarded == 'true'
     runs-on: ubuntu-latest
     environment: human-review
     steps:
@@ -151,7 +194,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$TIER1_RESULT" != "success" ]; then
-            echo "Could not work out which files this pull request changes, so it is not signed off." >&2
+            echo "The tier1-paths job did not pass, so this is not signed off. Either the description has no reviewer guide (add one, then re-run that job) or the changed files could not be listed. That job's log says which." >&2
             exit 1
           fi
           if [ "$TOUCHED" != "true" ]; then
