@@ -245,8 +245,7 @@ func DeleteEventSource(db *database.DB) http.HandlerFunc {
 		sourceID := r.PathValue("id")
 
 		var exists int
-		db.QueryRow(`SELECT COUNT(*) FROM event_sources WHERE id = ? AND node_id = ? AND aggregator_id IS NULL`, sourceID, nodeID).Scan(&exists)
-		if exists == 0 {
+		if err := db.QueryRow(`SELECT COUNT(*) FROM event_sources WHERE id = ? AND node_id = ? AND aggregator_id IS NULL`, sourceID, nodeID).Scan(&exists); err != nil || exists == 0 {
 			http.Error(w, `{"error":"event source not found"}`, http.StatusNotFound)
 			return
 		}
@@ -449,8 +448,7 @@ func UpdateEventSource(db *database.DB) http.HandlerFunc {
 		sourceID := r.PathValue("id")
 
 		var exists int
-		db.QueryRow(`SELECT COUNT(*) FROM event_sources WHERE id = ? AND node_id = ? AND aggregator_id IS NULL`, sourceID, nodeID).Scan(&exists)
-		if exists == 0 {
+		if err := db.QueryRow(`SELECT COUNT(*) FROM event_sources WHERE id = ? AND node_id = ? AND aggregator_id IS NULL`, sourceID, nodeID).Scan(&exists); err != nil || exists == 0 {
 			http.Error(w, `{"error":"event source not found"}`, http.StatusNotFound)
 			return
 		}

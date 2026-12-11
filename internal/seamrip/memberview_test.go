@@ -508,7 +508,9 @@ func TestMemberExport_RoundTrip(t *testing.T) {
 	}
 
 	var violations int
-	dst.QueryRow(`SELECT COUNT(*) FROM pragma_foreign_key_check`).Scan(&violations)
+	if err := dst.QueryRow(`SELECT COUNT(*) FROM pragma_foreign_key_check`).Scan(&violations); err != nil {
+		t.Fatalf("foreign key check: %v", err)
+	}
 	if violations != 0 {
 		t.Errorf("the fork has %d foreign key violations", violations)
 	}
@@ -777,7 +779,9 @@ func TestMemberExport_ExcludesArchivedAndPendingReviewNodes(t *testing.T) {
 		}
 	}
 	var violations int
-	dst.QueryRow(`SELECT COUNT(*) FROM pragma_foreign_key_check`).Scan(&violations)
+	if err := dst.QueryRow(`SELECT COUNT(*) FROM pragma_foreign_key_check`).Scan(&violations); err != nil {
+		t.Fatalf("foreign key check: %v", err)
+	}
 	if violations != 0 {
 		t.Errorf("foreign key violations after import: %d", violations)
 	}
@@ -974,7 +978,9 @@ func TestMemberExport_WithheldIdentitiesOnNodesAndSeatsBlankedAndImportable(t *t
 		}
 	}
 	var violations int
-	dst.QueryRow(`SELECT COUNT(*) FROM pragma_foreign_key_check`).Scan(&violations)
+	if err := dst.QueryRow(`SELECT COUNT(*) FROM pragma_foreign_key_check`).Scan(&violations); err != nil {
+		t.Fatalf("foreign key check: %v", err)
+	}
 	if violations != 0 {
 		t.Errorf("redacted bundle produced %d foreign key violations", violations)
 	}
