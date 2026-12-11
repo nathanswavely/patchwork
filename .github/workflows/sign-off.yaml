@@ -1,0 +1,169 @@
+name: Sign-off
+
+# A pull request that changes a Tier 1 path (.github/tier1-paths) cannot
+# merge until the maintainer has read the diff and approved this workflow's
+# `sign-off` check. Everything else passes it at once.
+# docs/adr/2026-12-11-a-person-reads-what-decides-who-may-do-what.md
+#
+# How it holds:
+#
+#   - `pull_request_target`, not `pull_request`. This workflow, the path
+#     list and the matcher are all read from the base branch, so a pull
+#     request cannot edit its own gate. It never checks out or runs the pull
+#     request's code; it only asks the API which files changed.
+#   - The approval is a GitHub environment (`human-review`) with a required
+#     reviewer. That is a click in GitHub's own interface by a named person,
+#     which nothing committed to a branch can produce.
+#   - Every push starts a new run, so an approval covers the diff that was
+#     read and not what was pushed after it.
+#   - It fails closed. If the environment is missing or has no required
+#     reviewer, GitHub would wave the job through, so the check fails
+#     instead and says why.
+#
+# Setup the repository owner does once (docs/DEPLOYMENT.md does not cover
+# this; it is about the repository, not an instance):
+#   1. Settings, Environments, New environment `human-review`, with
+#      yourself as a required reviewer and "Prevent self-review" off.
+#   2. Settings, Rules, Rulesets, `main`: add `sign-off` to the required
+#      status checks, once it has passed on one pull request.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# Read-only, and no checkout anywhere below: with pull_request_target the
+# token belongs to the base repository even for a fork's pull request.
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: sign-off-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  REVIEW_ENVIRONMENT: human-review
+
+jobs:
+  tier1:
+    name: tier1-paths
+    runs-on: ubuntu-latest
+    outputs:
+      touched: ${{ steps.match.outputs.touched }}
+      guarded: ${{ steps.guard.outputs.guarded }}
+    steps:
+      - name: Which Tier 1 files does this pull request change
+        id: match
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          set -euo pipefail
+          # The list and the matcher as they are on the base branch.
+          fetch() { gh api -H "Accept: application/vnd.github.raw" "repos/${REPO}/contents/$1?ref=${BASE_REF}"; }
+          fetch .github/tier1-paths > tier1-paths
+          fetch scripts/tier1-match.sh > tier1-match.sh
+
+          # Every changed path, and a renamed file's old path too: moving a
+          # file out of a Tier 1 directory is a change to that directory.
+          : > changed
+          page=1
+          overflow=false
+          while :; do
+            out="$(gh api "repos/${REPO}/pulls/${PR}/files?per_page=100&page=${page}" \
+              --jq '.[] | .filename, (.previous_filename // empty)')"
+            [ -z "$out" ] && break
+            printf '%s\n' "$out" >> changed
+            page=$((page + 1))
+            # The API stops listing at 3,000 files. Past that this cannot
+            # know what changed, so it asks for the read.
+            if [ "$page" -gt 30 ]; then overflow=true; break; fi
+          done
+
+          bash tier1-match.sh tier1-paths < changed > touched
+
+          if [ "$overflow" = true ]; then
+            echo "touched=true" >> "$GITHUB_OUTPUT"
+            echo "This pull request changes more files than the API lists, so it needs the maintainer's sign-off." >> "$GITHUB_STEP_SUMMARY"
+          elif [ -s touched ]; then
+            echo "touched=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Tier 1 files in this pull request"
+              echo
+              echo "These need a person to read the diff before it merges:"
+              echo
+              sed 's/^/- `/; s/$/`/' touched
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "touched=false" >> "$GITHUB_OUTPUT"
+            echo "No Tier 1 path is changed. Nothing to sign off." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # GitHub creates an environment the first time a job names one, with
+      # no protection at all, and such a job runs straight through. So the
+      # approval only means something if the environment has a required
+      # reviewer, and this says whether it does.
+      - name: Is the review environment protected
+        id: guard
+        if: steps.match.outputs.touched == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          reviewers="$(gh api "repos/${REPO}/environments/${REVIEW_ENVIRONMENT}" \
+            --jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[]?] | length' 2>/dev/null || echo 0)"
+          if [ "${reviewers:-0}" -gt 0 ] 2>/dev/null; then
+            echo "guarded=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "guarded=false" >> "$GITHUB_OUTPUT"
+            echo "The \`${REVIEW_ENVIRONMENT}\` environment is missing, has no required reviewer, or could not be read. The sign-off check fails until it is set up (see the top of .github/workflows/sign-off.yaml)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # Waits here until the required reviewer approves the deployment to the
+  # environment. Rejecting it fails the job.
+  read:
+    name: maintainer has read the Tier 1 diff
+    needs: tier1
+    if: needs.tier1.outputs.touched == 'true' && needs.tier1.outputs.guarded == 'true'
+    runs-on: ubuntu-latest
+    environment: human-review
+    steps:
+      - run: echo "Approved by a required reviewer of the human-review environment."
+
+  # The one name the ruleset requires. It always reports, so a pull request
+  # that touches nothing in Tier 1 is not left waiting on a check that
+  # never ran.
+  sign-off:
+    name: sign-off
+    needs: [tier1, read]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Decide
+        env:
+          TIER1_RESULT: ${{ needs.tier1.result }}
+          TOUCHED: ${{ needs.tier1.outputs.touched }}
+          GUARDED: ${{ needs.tier1.outputs.guarded }}
+          READ_RESULT: ${{ needs.read.result }}
+        run: |
+          set -euo pipefail
+          if [ "$TIER1_RESULT" != "success" ]; then
+            echo "Could not work out which files this pull request changes, so it is not signed off." >&2
+            exit 1
+          fi
+          if [ "$TOUCHED" != "true" ]; then
+            echo "No Tier 1 path is changed."
+            exit 0
+          fi
+          if [ "$GUARDED" != "true" ]; then
+            echo "Tier 1 paths are changed and the human-review environment has no required reviewer." >&2
+            exit 1
+          fi
+          if [ "$READ_RESULT" != "success" ]; then
+            echo "Tier 1 paths are changed and the maintainer has not approved this run (result: ${READ_RESULT})." >&2
+            exit 1
+          fi
+          echo "Tier 1 paths are changed and the maintainer approved this run."
