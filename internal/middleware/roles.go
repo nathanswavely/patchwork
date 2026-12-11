@@ -27,8 +27,8 @@ func RequireNodeRole(db *database.DB, roles ...string) func(http.HandlerFunc) ht
 				return
 			}
 
-			// Site admin bypasses node role checks.
-			if user.Role == "admin" {
+			// Site admin bypasses node role checks, unless suspended.
+			if user.Role == "admin" && user.SuspendedAt == nil {
 				next.ServeHTTP(w, r)
 				return
 			}

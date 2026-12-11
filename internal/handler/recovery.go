@@ -17,6 +17,16 @@ func GenerateRecoveryCodes(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
 
+		hasFactor, err := hasStepUpFactor(db, user.ID)
+		if err != nil {
+			http.Error(w, `{"error":"failed to generate recovery codes"}`, http.StatusInternalServerError)
+			return
+		}
+		if hasFactor && !middleware.SudoSatisfied(db, r) {
+			middleware.WriteSudoRequired(db, w, r)
+			return
+		}
+
 		codes, err := auth.GenerateRecoveryCodes(db, user.ID)
 		if err != nil {
 			http.Error(w, `{"error":"failed to generate recovery codes"}`, http.StatusInternalServerError)
@@ -66,15 +76,21 @@ func RedeemRecoveryCode(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		username := auth.NormalizeUsername(req.Username)
+		if username == "" {
+			http.Error(w, `{"error":"username and code are required"}`, http.StatusBadRequest)
+			return
+		}
+
 		ip := clientIP(r)
 
-		if err := middleware.CheckRecoveryRedeemRate(req.Username, ip); err != nil {
+		if err := middleware.CheckRecoveryRedeemRate(username, ip); err != nil {
 			w.Header().Set("Retry-After", "120")
 			http.Error(w, `{"error":"too many attempts. Wait a couple of minutes"}`, http.StatusTooManyRequests)
 			return
 		}
 
-		user, err := auth.RedeemRecoveryCode(db, req.Username, req.Code)
+		user, err := auth.RedeemRecoveryCode(db, username, req.Code)
 		if err != nil {
 			// One message for every failure shape; see errInvalidRecovery.
 			http.Error(w, `{"error":"invalid username or recovery code"}`, http.StatusBadRequest)

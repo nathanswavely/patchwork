@@ -170,6 +170,19 @@ func (s *sessionStore) Delete(key string) {
 	delete(s.data, key)
 }
 
+// Take atomically retrieves and deletes a ceremony session under a single lock,
+// preventing concurrent replay of a single-use WebAuthn challenge.
+func (s *sessionStore) Take(key string) (*webauthn.SessionData, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	entry, ok := s.data[key]
+	delete(s.data, key)
+	if !ok || time.Now().After(entry.expiresAt) {
+		return nil, false
+	}
+	return entry.sessionData, true
+}
+
 func (s *sessionStore) cleanup() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -423,11 +436,10 @@ func (s *WebAuthnService) FinishRegistration(user *model.User, response *protoco
 		return nil, err
 	}
 
-	sessionData, ok := s.sessions.Get("reg:" + user.ID)
+	sessionData, ok := s.sessions.Take("reg:" + user.ID)
 	if !ok {
 		return nil, fmt.Errorf("no registration session found")
 	}
-	s.sessions.Delete("reg:" + user.ID)
 
 	cred, err := s.engine().CreateCredential(waUser, *sessionData, response)
 	if err != nil {
@@ -453,6 +465,11 @@ func (s *WebAuthnService) FinishRegistration(user *model.User, response *protoco
 // machine-readable condition so the UI can offer enrollment rather than
 // reporting a generic failure.
 var ErrNoCredentials = errors.New("no passkey enrolled")
+
+// ErrClonedAuthenticator is returned when go-webauthn flags a non-advancing
+// non-zero signature counter (CloneWarning), indicating a potentially cloned
+// authenticator.
+var ErrClonedAuthenticator = errors.New("authenticator clone warning detected")
 
 // BeginStepUp starts a WebAuthn assertion for an already-authenticated user
 // (docs/adr/017). Unlike BeginLogin this is not discoverable: the challenge is
@@ -494,20 +511,31 @@ func (s *WebAuthnService) FinishStepUp(user *model.User, response *protocol.Pars
 		return ErrNoCredentials
 	}
 
-	sessionData, ok := s.sessions.Get("sudo:" + user.ID)
+	// Single use: atomically take and delete so concurrent requests cannot
+	// replay one assertion into multiple step-up windows.
+	sessionData, ok := s.sessions.Take("sudo:" + user.ID)
 	if !ok {
 		return fmt.Errorf("no step-up challenge found — it may have expired")
 	}
-	// Single use: a challenge that verified once cannot be replayed into a
-	// second window.
-	s.sessions.Delete("sudo:" + user.ID)
 
 	cred, err := s.engine().ValidateLogin(waUser, *sessionData, response)
 	if err != nil {
 		return fmt.Errorf("validate step-up: %w", err)
 	}
+	if cred.Authenticator.CloneWarning {
+		log.Printf("webauthn: clone warning detected during step-up for user %s", user.ID)
+		return ErrClonedAuthenticator
+	}
 
-	s.db.Exec(`UPDATE credentials SET sign_count = ? WHERE credential_id = ?`, cred.Authenticator.SignCount, cred.ID)
+	if _, err := s.db.Exec(
+		`UPDATE credentials
+		    SET sign_count = ?,
+		        backup_state = CASE WHEN backup_eligible IS NULL THEN backup_state ELSE ? END
+		  WHERE credential_id = ?`,
+		cred.Authenticator.SignCount, cred.Flags.BackupState, cred.ID,
+	); err != nil {
+		log.Printf("webauthn: could not update credential after step-up: %v", err)
+	}
 	return nil
 }
 
@@ -531,13 +559,12 @@ func (s *WebAuthnService) BeginLogin() ([]byte, error) {
 
 // FinishLogin completes login and returns the user.
 func (s *WebAuthnService) FinishLogin(response *protocol.ParsedCredentialAssertionData) (*model.User, error) {
-	// Find the session by challenge.
+	// Find and atomically consume the session by challenge.
 	key := fmt.Sprintf("login:%x", response.Response.CollectedClientData.Challenge)
-	sessionData, ok := s.sessions.Get(key)
+	sessionData, ok := s.sessions.Take(key)
 	if !ok {
 		return nil, fmt.Errorf("no login session found")
 	}
-	s.sessions.Delete(key)
 
 	// Discoverable login handler: look up user by credential.
 	var foundUser *WebAuthnUser
@@ -547,7 +574,7 @@ func (s *WebAuthnService) FinishLogin(response *protocol.ParsedCredentialAsserti
 		userID := string(userHandle)
 		var user model.User
 		err := s.db.QueryRow(
-			`SELECT id, COALESCE(email,''), username, display_name, bio, avatar_url, role, created_at, updated_at FROM users WHERE id = ?`,
+			`SELECT id, COALESCE(email,''), username, display_name, bio, avatar_url, role, created_at, updated_at FROM users WHERE id = ? AND suspended_at IS NULL`,
 			userID,
 		).Scan(&user.ID, &user.Email, &user.Username, &user.DisplayName, &user.Bio, &user.AvatarURL, &user.Role, &user.CreatedAt, &user.UpdatedAt)
 		if err != nil {
@@ -565,6 +592,14 @@ func (s *WebAuthnService) FinishLogin(response *protocol.ParsedCredentialAsserti
 	cred, err := s.engine().ValidateDiscoverableLogin(handler, *sessionData, response)
 	if err != nil {
 		return nil, fmt.Errorf("validate login: %w", err)
+	}
+	if cred.Authenticator.CloneWarning {
+		uid := ""
+		if foundUser != nil && foundUser.User != nil {
+			uid = foundUser.User.ID
+		}
+		log.Printf("webauthn: clone warning detected during login for user %s", uid)
+		return nil, ErrClonedAuthenticator
 	}
 
 	// Persist what this assertion taught us: the advanced sign counter, and the

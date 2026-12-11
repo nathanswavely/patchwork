@@ -578,10 +578,40 @@ func CompleteSignup(db *database.DB) http.HandlerFunc {
 // us an unbounded read.
 const maxCredentialPayloadBytes = 1 << 20
 
+// hasStepUpFactor reports whether the user already holds a second factor
+// (at least one enrolled passkey or at least one unused recovery code).
+// Once an account holds any second factor, adding, replacing, or removing
+// credentials or recovery codes requires a live step-up window so a stolen
+// session cookie cannot mint its own factor or displace the real one.
+func hasStepUpFactor(db *database.DB, userID string) (bool, error) {
+	var credCount int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM credentials WHERE user_id = ?`, userID).Scan(&credCount); err != nil {
+		return false, err
+	}
+	if credCount > 0 {
+		return true, nil
+	}
+	_, remaining, err := auth.CountRecoveryCodes(db, userID)
+	if err != nil {
+		return false, err
+	}
+	return remaining > 0, nil
+}
+
 // WebAuthnRegisterBegin handles POST /api/v1/auth/webauthn/register/begin.
 func WebAuthnRegisterBegin(db *database.DB, wa *auth.WebAuthnService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
+
+		hasFactor, err := hasStepUpFactor(db, user.ID)
+		if err != nil {
+			http.Error(w, `{"error":"failed to begin registration"}`, http.StatusInternalServerError)
+			return
+		}
+		if hasFactor && !middleware.SudoSatisfied(db, r) {
+			middleware.WriteSudoRequired(db, w, r)
+			return
+		}
 
 		optJSON, err := wa.BeginRegistration(user)
 		if err != nil {
@@ -598,6 +628,16 @@ func WebAuthnRegisterBegin(db *database.DB, wa *auth.WebAuthnService) http.Handl
 func WebAuthnRegisterFinish(db *database.DB, wa *auth.WebAuthnService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
+
+		hasFactor, err := hasStepUpFactor(db, user.ID)
+		if err != nil {
+			http.Error(w, `{"error":"failed to begin registration"}`, http.StatusInternalServerError)
+			return
+		}
+		if hasFactor && !middleware.SudoSatisfied(db, r) {
+			middleware.WriteSudoRequired(db, w, r)
+			return
+		}
 
 		// The name rides alongside the credential as a sibling field rather than
 		// wrapping it, so a client that sends only the raw credential still
@@ -1197,6 +1237,16 @@ func DeleteCredential(db *database.DB) http.HandlerFunc {
 		credID := r.PathValue("id")
 		if credID == "" {
 			http.Error(w, `{"error":"credential id required"}`, http.StatusBadRequest)
+			return
+		}
+
+		hasFactor, err := hasStepUpFactor(db, user.ID)
+		if err != nil {
+			http.Error(w, `{"error":"failed to delete credential"}`, http.StatusInternalServerError)
+			return
+		}
+		if hasFactor && !middleware.SudoSatisfied(db, r) {
+			middleware.WriteSudoRequired(db, w, r)
 			return
 		}
 

@@ -749,7 +749,7 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			// trusted contributor who may enter it, see it; nobody else does.
 			// Bound as `u` so the docs/adr/115 guard counts it beside the
 			// is_admin check below rather than letting it ride in unseen.
-			if u := viewer; u != nil && (u.Role == "admin" || userTrustedOn(db, u, n.ID)) {
+			if u := viewer; u != nil && ((u.Role == "admin" && u.SuspendedAt == nil) || userTrustedOn(db, u, n.ID)) {
 				var ce, cu string
 				if err := db.QueryRow("SELECT contact_email, contact_url FROM nodes WHERE id = ?", n.ID).Scan(&ce, &cu); err == nil {
 					resp["contact_email"] = ce
@@ -794,7 +794,7 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			// Global admins can manage any patch (matches the write-side
 			// authz: every admin-gated node endpoint accepts user.Role ==
 			// "admin"). Surface that so the UI shows the management surface.
-			if user.Role == "admin" {
+			if user.Role == "admin" && user.SuspendedAt == nil {
 				resp["is_admin"] = true
 				// How many claims on this listing are waiting on a
 				// reviewer. The patch page offers an instance admin
@@ -1736,7 +1736,7 @@ func writeNodeNotFound(db *database.DB, w http.ResponseWriter, viewer *model.Use
 		err := db.QueryRow(
 			`SELECT id, name FROM nodes WHERE slug = ? AND status = 'archived' AND removed_at IS NULL`, slug,
 		).Scan(&id, &name)
-		if err == nil && (viewer.Role == "admin" || userHasNodeRole(db, viewer.ID, id, "admin")) {
+		if err == nil && ((viewer.Role == "admin" && viewer.SuspendedAt == nil) || userHasNodeRole(db, viewer.ID, id, "admin")) {
 			json.NewEncoder(w).Encode(map[string]interface{}{
 				"error":    "patch archived",
 				"archived": true,
