@@ -471,19 +471,27 @@ func TestAPProposal_EnforcesPublicLiveOpenRecordNode(t *testing.T) {
 	check("default closed record", http.StatusNotFound)
 
 	// Public live patch with open record returns 200.
-	db.Exec("UPDATE nodes SET public_governance_record = 'everyone' WHERE id = ?", nodeID)
+	if _, err := db.Exec("UPDATE nodes SET public_governance_record = 'everyone' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
 	check("public live open record", http.StatusOK)
 
 	// Private patch with open record must return 404.
-	db.Exec("UPDATE nodes SET visibility = 'private' WHERE id = ?", nodeID)
+	if _, err := db.Exec("UPDATE nodes SET visibility = 'private' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
 	check("private patch", http.StatusNotFound)
 
 	// Archived patch with open record must return 404.
-	db.Exec("UPDATE nodes SET visibility = 'public', status = 'archived' WHERE id = ?", nodeID)
+	if _, err := db.Exec("UPDATE nodes SET visibility = 'public', status = 'archived' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
 	check("archived patch", http.StatusNotFound)
 
 	// Removed patch with open record must return 404.
-	db.Exec("UPDATE nodes SET status = 'active', removed_at = '2026-02-01T00:00:00Z' WHERE id = ?", nodeID)
+	if _, err := db.Exec("UPDATE nodes SET status = 'active', removed_at = '2026-02-01T00:00:00Z' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
 	check("removed patch", http.StatusNotFound)
 }
 
@@ -522,13 +530,19 @@ func TestAPGovernanceDoc_EnforcesPublicLiveNodeAndDocVisibility(t *testing.T) {
 	check("public doc on public live patch", pubDocID, http.StatusOK)
 	check("members doc on public live patch", memDocID, http.StatusNotFound)
 
-	db.Exec("UPDATE nodes SET visibility = 'private' WHERE id = ?", nodeID)
+	if _, err := db.Exec("UPDATE nodes SET visibility = 'private' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
 	check("public doc on private patch", pubDocID, http.StatusNotFound)
 
-	db.Exec("UPDATE nodes SET visibility = 'public', status = 'archived' WHERE id = ?", nodeID)
+	if _, err := db.Exec("UPDATE nodes SET visibility = 'public', status = 'archived' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
 	check("public doc on archived patch", pubDocID, http.StatusNotFound)
 
-	db.Exec("UPDATE nodes SET status = 'active', removed_at = '2026-02-01T00:00:00Z' WHERE id = ?", nodeID)
+	if _, err := db.Exec("UPDATE nodes SET status = 'active', removed_at = '2026-02-01T00:00:00Z' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
 	check("public doc on removed patch", pubDocID, http.StatusNotFound)
 }
 
@@ -561,9 +575,15 @@ func TestAPNodeFollowers_OmitsLocalUsersAndCountsOnlyActiveNonSuspended(t *testi
 	deletedLocal, _ := createTestUser(t, db, "foldel", "member")
 
 	activeAPID := "https://test.example.com/ap/users/" + activeLocal.ID
-	db.Exec("UPDATE users SET ap_id = ? WHERE id = ?", activeAPID, activeLocal.ID)
-	db.Exec("UPDATE users SET ap_id = ?, suspended_at = '2026-01-01T00:00:00Z' WHERE id = ?", "https://test.example.com/ap/users/"+suspendedLocal.ID, suspendedLocal.ID)
-	db.Exec("UPDATE users SET ap_id = ?, deleted_at = '2026-01-01T00:00:00Z' WHERE id = ?", "https://test.example.com/ap/users/"+deletedLocal.ID, deletedLocal.ID)
+	if _, err := db.Exec("UPDATE users SET ap_id = ? WHERE id = ?", activeAPID, activeLocal.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec("UPDATE users SET ap_id = ?, suspended_at = '2026-01-01T00:00:00Z' WHERE id = ?", "https://test.example.com/ap/users/"+suspendedLocal.ID, suspendedLocal.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec("UPDATE users SET ap_id = ?, deleted_at = '2026-01-01T00:00:00Z' WHERE id = ?", "https://test.example.com/ap/users/"+deletedLocal.ID, deletedLocal.ID); err != nil {
+		t.Fatal(err)
+	}
 
 	nodeID := createTestNode(t, db, owner.ID, "Follower Privacy Patch", "follower-privacy-patch", "open")
 	createTestMembership(t, db, owner.ID, nodeID, "admin", "active")
@@ -609,9 +629,9 @@ func TestCreateProposal_RedactsMembersOnlyCharterInAPBroadcast(t *testing.T) {
 	t.Cleanup(func() {
 		governance.SetDataDir(oldDir)
 		// Ensure bare git objects are writable on Windows before TempDir cleanup.
-		filepath.WalkDir(tmp, func(p string, d fs.DirEntry, err error) error {
+		_ = filepath.WalkDir(tmp, func(p string, d fs.DirEntry, err error) error {
 			if err == nil && !d.IsDir() {
-				os.Chmod(p, 0666)
+				_ = os.Chmod(p, 0666)
 			}
 			return nil
 		})

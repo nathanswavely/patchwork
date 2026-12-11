@@ -257,7 +257,9 @@ func TestAPNodeInbox_DigestOmittedTamperedAndCaseSensitive(t *testing.T) {
 	r.Header.Set("Content-Type", "application/activity+json")
 	r.Header.Set("Date", time.Now().UTC().Format(http.TimeFormat))
 	r.Header.Set("Digest", "SHA-256="+b64)
-	ap.SignRequest(r, keyID, priv)
+	if err := ap.SignRequest(r, keyID, priv); err != nil {
+		t.Fatal(err)
+	}
 	w = servePublicMux(t, "POST", "/ap/nodes/{id}/inbox", handler.APNodeInbox(db), r)
 	if w.Code != http.StatusUnauthorized {
 		t.Fatalf("tampered body digest: got %d, want 401", w.Code)
@@ -278,7 +280,9 @@ func TestAPNodeInbox_DigestOmittedTamperedAndCaseSensitive(t *testing.T) {
 	r.Header.Set("Content-Type", "application/activity+json")
 	r.Header.Set("Date", time.Now().UTC().Format(http.TimeFormat))
 	r.Header.Set("Digest", "SHA-256="+flippedCase)
-	ap.SignRequest(r, keyID, priv)
+	if err := ap.SignRequest(r, keyID, priv); err != nil {
+		t.Fatal(err)
+	}
 	w = servePublicMux(t, "POST", "/ap/nodes/{id}/inbox", handler.APNodeInbox(db), r)
 	if w.Code != http.StatusUnauthorized {
 		t.Fatalf("wrong-case base64 digest: got %d, want 401", w.Code)
@@ -289,7 +293,9 @@ func TestAPNodeInbox_DigestOmittedTamperedAndCaseSensitive(t *testing.T) {
 	r.Header.Set("Content-Type", "application/activity+json")
 	r.Header.Set("Date", time.Now().UTC().Format(http.TimeFormat))
 	r.Header.Set("Digest", "sha-256="+b64)
-	ap.SignRequest(r, keyID, priv)
+	if err := ap.SignRequest(r, keyID, priv); err != nil {
+		t.Fatal(err)
+	}
 	w = servePublicMux(t, "POST", "/ap/nodes/{id}/inbox", handler.APNodeInbox(db), r)
 	if w.Code != http.StatusAccepted {
 		t.Fatalf("lowercase sha-256 prefix with exact base64: got %d, want 202: %s", w.Code, w.Body.String())
@@ -304,7 +310,9 @@ func TestAPInboxes_FollowObjectMatchAndDeletedUser404(t *testing.T) {
 
 	owner, _ := createTestUser(t, db, "objcheckowner", "member")
 	deletedUser, _ := createTestUser(t, db, "deletedinboxuser", "member")
-	db.Exec("UPDATE users SET deleted_at = '2026-01-01T00:00:00Z' WHERE id = ?", deletedUser.ID)
+	if _, err := db.Exec("UPDATE users SET deleted_at = '2026-01-01T00:00:00Z' WHERE id = ?", deletedUser.ID); err != nil {
+		t.Fatal(err)
+	}
 
 	nodeID := createTestNode(t, db, owner.ID, "Obj Check Patch", "obj-check-patch", "open")
 

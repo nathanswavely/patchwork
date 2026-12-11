@@ -133,7 +133,7 @@ func TestNewClient_SetsTimeoutsAndStripsAuthOnRedirect(t *testing.T) {
 	if err != nil {
 		t.Fatalf("client.Do: %v", err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	if seenSig != "" || seenAuth != "" {
 		t.Fatalf("auth headers leaked across redirect: Signature=%q Authorization=%q", seenSig, seenAuth)
 	}

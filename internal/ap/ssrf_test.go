@@ -17,7 +17,7 @@ func TestFetchActor_RefusesPrivateAddresses(t *testing.T) {
 	var srvURL string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		actorID := srvURL + "/actor"
-		w.Write([]byte(`{"id":"` + actorID + `","inbox":"` + actorID + `/inbox","publicKey":{"id":"` + actorID + `#main-key","owner":"` + actorID + `","publicKeyPem":"pem"}}`))
+		_, _ = w.Write([]byte(`{"id":"` + actorID + `","inbox":"` + actorID + `/inbox","publicKey":{"id":"` + actorID + `#main-key","owner":"` + actorID + `","publicKeyPem":"pem"}}`))
 	}))
 	srvURL = srv.URL
 	defer srv.Close()

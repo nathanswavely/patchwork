@@ -46,7 +46,9 @@ func openClaim(t *testing.T, db *database.DB, cfg *config.Config, token, slug st
 	r := authedRequest("POST", "/api/v1/nodes/"+slug+"/claim", body, token)
 	w := serveMux(t, db, "POST", "/api/v1/nodes/{slug}/claim", handler.RequestClaim(db, cfg), r)
 	var resp map[string]interface{}
-	json.Unmarshal(w.Body.Bytes(), &resp)
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatal(err)
+	}
 	return resp, w.Code
 }
 
@@ -156,7 +158,9 @@ func TestClaimDNSVerify(t *testing.T) {
 	r := authedRequest("POST", "/api/v1/claims/"+claimID+"/verify", nil, aliceToken)
 	w := serveMux(t, db, "POST", "/api/v1/claims/{id}/verify", handler.VerifyClaim(db), r)
 	var vr map[string]interface{}
-	json.Unmarshal(w.Body.Bytes(), &vr)
+	if err := json.Unmarshal(w.Body.Bytes(), &vr); err != nil {
+		t.Fatal(err)
+	}
 	if vr["verified"] != false {
 		t.Fatal("verification passed with wrong TXT record")
 	}
@@ -170,7 +174,9 @@ func TestClaimDNSVerify(t *testing.T) {
 	}
 	r = authedRequest("POST", "/api/v1/claims/"+claimID+"/verify", nil, aliceToken)
 	w = serveMux(t, db, "POST", "/api/v1/claims/{id}/verify", handler.VerifyClaim(db), r)
-	json.Unmarshal(w.Body.Bytes(), &vr)
+	if err := json.Unmarshal(w.Body.Bytes(), &vr); err != nil {
+		t.Fatal(err)
+	}
 	if vr["verified"] != true {
 		t.Fatalf("dns verification failed: %s", w.Body.String())
 	}
@@ -246,7 +252,9 @@ func TestClaimMetaTagVerify(t *testing.T) {
 	r := authedRequest("POST", "/api/v1/claims/"+claimID+"/verify", nil, aliceToken)
 	w := serveMux(t, db, "POST", "/api/v1/claims/{id}/verify", handler.VerifyClaim(db), r)
 	var vr map[string]interface{}
-	json.Unmarshal(w.Body.Bytes(), &vr)
+	if err := json.Unmarshal(w.Body.Bytes(), &vr); err != nil {
+		t.Fatal(err)
+	}
 	if vr["verified"] != false {
 		t.Fatal("verification passed without the meta tag")
 	}
@@ -256,7 +264,9 @@ func TestClaimMetaTagVerify(t *testing.T) {
 	page = fmt.Sprintf(`<html><head><meta name="patchwork-verify" content="%s"></head></html>`, metaContent)
 	r = authedRequest("POST", "/api/v1/claims/"+claimID+"/verify", nil, aliceToken)
 	w = serveMux(t, db, "POST", "/api/v1/claims/{id}/verify", handler.VerifyClaim(db), r)
-	json.Unmarshal(w.Body.Bytes(), &vr)
+	if err := json.Unmarshal(w.Body.Bytes(), &vr); err != nil {
+		t.Fatal(err)
+	}
 	if vr["verified"] != true {
 		t.Fatalf("meta_tag verification failed: %s", w.Body.String())
 	}
@@ -337,7 +347,9 @@ func TestClaimEmailRoundTrip(t *testing.T) {
 	r := authedRequest("GET", "/api/v1/claims/verify-email?token="+token, nil, "")
 	w := servePublicMux(t, "GET", "/api/v1/claims/verify-email", handler.EmailClaimInfo(db), r)
 	var info map[string]interface{}
-	json.Unmarshal(w.Body.Bytes(), &info)
+	if err := json.Unmarshal(w.Body.Bytes(), &info); err != nil {
+		t.Fatal(err)
+	}
 	if info["node_name"] != "Mail Venue" || info["expired"] != false {
 		t.Fatalf("email claim info: %s", w.Body.String())
 	}
@@ -353,7 +365,9 @@ func TestClaimEmailRoundTrip(t *testing.T) {
 		t.Fatalf("complete email claim: %d %s", w.Code, w.Body.String())
 	}
 	var completeResp map[string]interface{}
-	json.Unmarshal(w.Body.Bytes(), &completeResp)
+	if err := json.Unmarshal(w.Body.Bytes(), &completeResp); err != nil {
+		t.Fatal(err)
+	}
 	if completeResp["setup_required"] != true {
 		t.Fatalf("complete-email response missing setup_required: %s", w.Body.String())
 	}
@@ -410,7 +424,9 @@ func TestClaimEmailExpiryAndResendLimit(t *testing.T) {
 	var token string
 	db.QueryRow("SELECT verification_token FROM claim_requests WHERE id = ?", claimID).Scan(&token)
 	past := time.Now().Add(-time.Hour).UTC().Format("2006-01-02T15:04:05.000Z")
-	db.Exec("UPDATE claim_requests SET email_token_expires_at = ? WHERE id = ?", past, claimID)
+	if _, err := db.Exec("UPDATE claim_requests SET email_token_expires_at = ? WHERE id = ?", past, claimID); err != nil {
+		t.Fatal(err)
+	}
 
 	r := authedRequest("POST", "/api/v1/claims/verify-email", map[string]interface{}{"token": token}, "")
 	w := servePublicMux(t, "POST", "/api/v1/claims/verify-email", handler.CompleteEmailClaim(db), r)
@@ -483,7 +499,9 @@ func TestWithdrawThenChooseAnotherMethod(t *testing.T) {
 	r = authedRequest("GET", "/api/v1/nodes/regret-venue/claims/mine", nil, aliceToken)
 	w = serveMux(t, db, "GET", "/api/v1/nodes/{slug}/claims/mine", handler.MyClaim(db, cfg), r)
 	var mine map[string]interface{}
-	json.Unmarshal(w.Body.Bytes(), &mine)
+	if err := json.Unmarshal(w.Body.Bytes(), &mine); err != nil {
+		t.Fatal(err)
+	}
 	if mine["claim"] != nil {
 		t.Fatalf("open claim survived withdrawal: %s", w.Body.String())
 	}
@@ -514,7 +532,9 @@ func TestMyClaimSurvivesReload(t *testing.T) {
 		Claim   map[string]interface{} `json:"claim"`
 		Methods map[string]bool        `json:"methods"`
 	}
-	json.Unmarshal(w.Body.Bytes(), &mine)
+	if err := json.Unmarshal(w.Body.Bytes(), &mine); err != nil {
+		t.Fatal(err)
+	}
 	if mine.Claim == nil || mine.Claim["record_value"] != wantRecord {
 		t.Fatalf("claims/mine lost the claim or its instructions: %s", w.Body.String())
 	}
@@ -562,7 +582,9 @@ func TestAdminReviewClaim(t *testing.T) {
 		t.Fatalf("approve: got %d %s", w.Code, w.Body.String())
 	}
 	var reviewResp map[string]interface{}
-	json.Unmarshal(w.Body.Bytes(), &reviewResp)
+	if err := json.Unmarshal(w.Body.Bytes(), &reviewResp); err != nil {
+		t.Fatal(err)
+	}
 	if reviewResp["setup_required"] != true {
 		t.Fatalf("review-approve response missing setup_required: %s", w.Body.String())
 	}
@@ -637,7 +659,9 @@ func TestSetupClaimHappyPath(t *testing.T) {
 		t.Fatalf("setup: got %d %s", w.Code, w.Body.String())
 	}
 	var resp map[string]interface{}
-	json.Unmarshal(w.Body.Bytes(), &resp)
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatal(err)
+	}
 	if resp["status"] != "ok" || resp["slug"] != "setup-venue" {
 		t.Fatalf("setup response: %s", w.Body.String())
 	}
@@ -771,7 +795,9 @@ func TestSetupClaimAfterExpiry(t *testing.T) {
 	claimID := approveAdminClaim(t, db, cfg, "lapsed-venue", aliceToken, adminToken)
 
 	past := time.Now().Add(-time.Hour).UTC().Format("2006-01-02T15:04:05.000Z")
-	db.Exec("UPDATE claim_requests SET setup_expires_at = ? WHERE id = ?", past, claimID)
+	if _, err := db.Exec("UPDATE claim_requests SET setup_expires_at = ? WHERE id = ?", past, claimID); err != nil {
+		t.Fatal(err)
+	}
 
 	r := authedRequest("POST", "/api/v1/claims/"+claimID+"/setup", nil, aliceToken)
 	w := serveMux(t, db, "POST", "/api/v1/claims/{id}/setup", handler.SetupClaim(db), r)
@@ -844,7 +870,9 @@ func TestRequestClaimNotBlockedByExpiredApprovedClaim(t *testing.T) {
 	claimID := approveAdminClaim(t, db, cfg, "lapsed-open-venue", aliceToken, adminToken)
 
 	past := time.Now().Add(-time.Hour).UTC().Format("2006-01-02T15:04:05.000Z")
-	db.Exec("UPDATE claim_requests SET setup_expires_at = ? WHERE id = ?", past, claimID)
+	if _, err := db.Exec("UPDATE claim_requests SET setup_expires_at = ? WHERE id = ?", past, claimID); err != nil {
+		t.Fatal(err)
+	}
 
 	if _, code := openClaim(t, db, cfg, bobToken, "lapsed-open-venue", map[string]interface{}{"method": "admin", "evidence": "now it's me"}); code != http.StatusCreated {
 		t.Fatalf("claim after the prior one expired: got %d, want 201", code)
@@ -870,7 +898,9 @@ func TestMyClaimReturnsApprovedClaim(t *testing.T) {
 	var mine struct {
 		Claim map[string]interface{} `json:"claim"`
 	}
-	json.Unmarshal(w.Body.Bytes(), &mine)
+	if err := json.Unmarshal(w.Body.Bytes(), &mine); err != nil {
+		t.Fatal(err)
+	}
 	if mine.Claim == nil {
 		t.Fatalf("no claim returned: %s", w.Body.String())
 	}
@@ -897,7 +927,9 @@ func TestAdminAssignOwnerOpensSetupWindow(t *testing.T) {
 		t.Fatalf("assign: got %d %s", w.Code, w.Body.String())
 	}
 	var resp map[string]interface{}
-	json.Unmarshal(w.Body.Bytes(), &resp)
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatal(err)
+	}
 	if resp["setup_required"] != true {
 		t.Fatalf("assign response missing setup_required: %s", w.Body.String())
 	}
@@ -955,7 +987,9 @@ func TestExpireStaleClaims(t *testing.T) {
 
 	// Backdate past 30 days: swept to expired.
 	old := time.Now().Add(-31 * 24 * time.Hour).UTC().Format("2006-01-02T15:04:05.000Z")
-	db.Exec("UPDATE claim_requests SET created_at = ? WHERE id = ?", old, claimID)
+	if _, err := db.Exec("UPDATE claim_requests SET created_at = ? WHERE id = ?", old, claimID); err != nil {
+		t.Fatal(err)
+	}
 	notifications.ExpireStaleClaims(db)
 	if s := claimStatus(t, db, claimID); s != "expired" {
 		t.Fatalf("stale claim not expired: %s", s)
@@ -1003,7 +1037,9 @@ func TestMyClaimsListsOpenClaimsAcrossPatches(t *testing.T) {
 	var got struct {
 		Items []map[string]interface{} `json:"items"`
 	}
-	json.Unmarshal(w.Body.Bytes(), &got)
+	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
 	if len(got.Items) != 2 {
 		t.Fatalf("got %d claims, want alice's 2: %s", len(got.Items), w.Body.String())
 	}
@@ -1056,14 +1092,18 @@ func TestMyClaimsDropsLapsedApproval(t *testing.T) {
 	claimID := approveAdminClaim(t, db, cfg, "lapsed-hall", aliceToken, adminToken)
 
 	past := time.Now().Add(-time.Hour).UTC().Format("2006-01-02T15:04:05.000Z")
-	db.Exec("UPDATE claim_requests SET setup_expires_at = ? WHERE id = ?", past, claimID)
+	if _, err := db.Exec("UPDATE claim_requests SET setup_expires_at = ? WHERE id = ?", past, claimID); err != nil {
+		t.Fatal(err)
+	}
 
 	r := authedRequest("GET", "/api/v1/users/me/claims", nil, aliceToken)
 	w := serveMux(t, db, "GET", "/api/v1/users/me/claims", handler.MyClaims(db), r)
 	var got struct {
 		Items []map[string]interface{} `json:"items"`
 	}
-	json.Unmarshal(w.Body.Bytes(), &got)
+	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
 	if len(got.Items) != 0 {
 		t.Fatalf("a lapsed approval is not a right still held: %s", w.Body.String())
 	}
@@ -1094,7 +1134,9 @@ func TestAdminClaimsListsApprovedAwaitingSetup(t *testing.T) {
 		var got struct {
 			Items []map[string]interface{} `json:"items"`
 		}
-		json.Unmarshal(w.Body.Bytes(), &got)
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+			t.Fatal(err)
+		}
 		return got.Items
 	}
 
@@ -1120,7 +1162,9 @@ func TestAdminClaimsListsApprovedAwaitingSetup(t *testing.T) {
 
 	// Once the window closes the claim is not awaiting anybody.
 	past := time.Now().Add(-time.Hour).UTC().Format("2006-01-02T15:04:05.000Z")
-	db.Exec("UPDATE claim_requests SET setup_expires_at = ? WHERE id = ?", past, claimID)
+	if _, err := db.Exec("UPDATE claim_requests SET setup_expires_at = ? WHERE id = ?", past, claimID); err != nil {
+		t.Fatal(err)
+	}
 	if items := listClaims("?status=approved"); len(items) != 0 {
 		t.Fatalf("lapsed approval still listed as awaiting setup: %d", len(items))
 	}
@@ -1155,7 +1199,9 @@ func TestAdminClaimsDropsClaimOnceSetupIsDone(t *testing.T) {
 		var got struct {
 			Items []map[string]interface{} `json:"items"`
 		}
-		json.Unmarshal(w.Body.Bytes(), &got)
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+			t.Fatal(err)
+		}
 		return got.Items
 	}
 
@@ -1176,7 +1222,9 @@ func TestAdminClaimsDropsClaimOnceSetupIsDone(t *testing.T) {
 	// And the window passing later must not rewrite a claim that succeeded
 	// into one that lapsed.
 	past := time.Now().Add(-time.Hour).UTC().Format("2006-01-02T15:04:05.000Z")
-	db.Exec("UPDATE claim_requests SET setup_expires_at = ? WHERE id = ?", past, claimID)
+	if _, err := db.Exec("UPDATE claim_requests SET setup_expires_at = ? WHERE id = ?", past, claimID); err != nil {
+		t.Fatal(err)
+	}
 	listApproved()
 	if s := claimStatus(t, db, claimID); s != "approved" {
 		t.Fatalf("completed claim status = %s, want approved", s)
@@ -1261,7 +1309,9 @@ func TestReviewSubmissionSetsAnchor(t *testing.T) {
 	r := authedRequest("POST", "/api/v1/submissions", map[string]interface{}{"name": "Pending Venue", "website": "https://pending.example"}, memberToken)
 	w := serveMux(t, db, "POST", "/api/v1/submissions", handler.SubmitPatch(db, cfg), r)
 	var sub map[string]interface{}
-	json.Unmarshal(w.Body.Bytes(), &sub)
+	if err := json.Unmarshal(w.Body.Bytes(), &sub); err != nil {
+		t.Fatal(err)
+	}
 	nodeID := sub["id"].(string)
 
 	// The review queue suggests the derived domain to the admin.
@@ -1430,7 +1480,9 @@ func submitPendingWithTags(t *testing.T, db *database.DB, token string, name str
 		t.Fatalf("submit: got %d %s", w.Code, w.Body.String())
 	}
 	var sub map[string]interface{}
-	json.Unmarshal(w.Body.Bytes(), &sub)
+	if err := json.Unmarshal(w.Body.Bytes(), &sub); err != nil {
+		t.Fatal(err)
+	}
 	return sub["id"].(string)
 }
 
@@ -1571,7 +1623,9 @@ func TestClaimDIDVerify(t *testing.T) {
 		r := authedRequest("POST", "/api/v1/claims/"+claimID+"/verify", nil, aliceToken)
 		w := serveMux(t, db, "POST", "/api/v1/claims/{id}/verify", handler.VerifyClaim(db), r)
 		var vr map[string]interface{}
-		json.Unmarshal(w.Body.Bytes(), &vr)
+		if err := json.Unmarshal(w.Body.Bytes(), &vr); err != nil {
+			t.Fatal(err)
+		}
 		return vr
 	}
 
@@ -1744,7 +1798,9 @@ func TestSetupClaimAppliesChosenMembershipPolicy(t *testing.T) {
 
 	// The listing carries 'open', exactly as unclaimed.go used to write it.
 	nodeID := createTestNode(t, db, owner.ID, "Candy Factory", "candy-factory", "open")
-	db.Exec("UPDATE nodes SET membership_policy = 'open' WHERE id = ?", nodeID)
+	if _, err := db.Exec("UPDATE nodes SET membership_policy = 'open' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
 	makeClaimable(t, db, nodeID, "")
 	claimID := approveAdminClaim(t, db, cfg, "candy-factory", aliceToken, adminToken)
 
@@ -1791,7 +1847,9 @@ func TestSetupClaimFallsBackToTemplatePolicyNotTheListing(t *testing.T) {
 	t.Cleanup(func() { governance.SetDataDir(oldDir) })
 
 	nodeID := createTestNode(t, db, owner.ID, "Minimal Venue", "minimal-venue", "open")
-	db.Exec("UPDATE nodes SET membership_policy = 'open' WHERE id = ?", nodeID)
+	if _, err := db.Exec("UPDATE nodes SET membership_policy = 'open' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
 	makeClaimable(t, db, nodeID, "")
 	claimID := approveAdminClaim(t, db, cfg, "minimal-venue", aliceToken, adminToken)
 
@@ -1892,7 +1950,9 @@ func TestClaimMetaTag_StrictHeadMetaRedirectsAndNoHTTPFallback(t *testing.T) {
 		r := authedRequest("POST", "/api/v1/claims/"+claimID+"/verify", nil, aliceToken)
 		w := serveMux(t, db, "POST", "/api/v1/claims/{id}/verify", handler.VerifyClaim(db), r)
 		var vr map[string]interface{}
-		json.Unmarshal(w.Body.Bytes(), &vr)
+		if err := json.Unmarshal(w.Body.Bytes(), &vr); err != nil {
+			t.Fatal(err)
+		}
 		return vr
 	}
 

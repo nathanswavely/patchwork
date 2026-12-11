@@ -24,8 +24,8 @@ func TestDeliverActivity_RefusesPrivateAddresses(t *testing.T) {
 	if err != nil {
 		t.Fatalf("create temp db: %v", err)
 	}
-	tmpFile.Close()
-	t.Cleanup(func() { os.Remove(tmpFile.Name()) })
+	_ = tmpFile.Close()
+	t.Cleanup(func() { _ = os.Remove(tmpFile.Name()) })
 
 	migrations, err := fs.Sub(patchwork.MigrationsFS, "migrations")
 	if err != nil {
@@ -35,7 +35,7 @@ func TestDeliverActivity_RefusesPrivateAddresses(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open db: %v", err)
 	}
-	t.Cleanup(func() { db.Close() })
+	t.Cleanup(func() { _ = db.Close() })
 
 	// A local actor with a keypair, so signing succeeds and the request
 	// reaches the dialer where the guard lives.
@@ -85,8 +85,8 @@ func TestDeliverActivity_DoesNotFollowRedirects(t *testing.T) {
 	if err != nil {
 		t.Fatalf("create temp db: %v", err)
 	}
-	tmpFile.Close()
-	t.Cleanup(func() { os.Remove(tmpFile.Name()) })
+	_ = tmpFile.Close()
+	t.Cleanup(func() { _ = os.Remove(tmpFile.Name()) })
 
 	migrations, err := fs.Sub(patchwork.MigrationsFS, "migrations")
 	if err != nil {
@@ -96,7 +96,7 @@ func TestDeliverActivity_DoesNotFollowRedirects(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open db: %v", err)
 	}
-	t.Cleanup(func() { db.Close() })
+	t.Cleanup(func() { _ = db.Close() })
 
 	userAPID := "https://test.example.com/ap/users/user-deliver-redir"
 	if _, err := db.Exec(

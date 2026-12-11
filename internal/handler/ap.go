@@ -446,12 +446,15 @@ func APNodeFollowers(db *database.DB) http.HandlerFunc {
 		// follower identities are strictly private and never enumerated in
 		// Items — only the aggregate count contributes to TotalItems.
 		var localCount int
-		db.QueryRow(
+		if err := db.QueryRow(
 			`SELECT COUNT(*) FROM memberships m
 			 JOIN users u ON u.id = m.user_id
 			 WHERE m.node_id = ? AND m.role = 'follower' AND m.status = 'active'
 			   AND u.suspended_at IS NULL AND u.deleted_at IS NULL`, nodeID,
-		).Scan(&localCount)
+		).Scan(&localCount); err != nil {
+			http.Error(w, `{"error":"node not found"}`, http.StatusNotFound)
+			return
+		}
 
 		// Count remote AP followers.
 		var remoteCount int
@@ -560,4 +563,15 @@ func APUserFollowers(db *database.DB) http.HandlerFunc {
 
 		writeAP(w, collection)
 	}
+}
+
+// proposalForBroadcast is the proposal as it may leave the instance. An
+// amendment to a members-only charter carries that charter's proposed text,
+// which the public record withholds from anyone outside the room
+// (docs/adr/036), so the federated copy drops it the same way.
+func proposalForBroadcast(db *database.DB, nodeID string, p model.Proposal) model.Proposal {
+	if p.TargetDoc != "" && membersOnlyDocFilenames(db, nodeID)[p.TargetDoc] {
+		p.ProposedBody = ""
+	}
+	return p
 }

@@ -637,15 +637,11 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 		// assertion leaves a test unable to tell "withheld" from "hasn't run
 		// yet".
 		if !isRemoval && governanceRecordIsPublic(db, nodeID) {
-			broadcastProposal := p
-			if broadcastProposal.TargetDoc != "" && membersOnlyDocFilenames(db, nodeID)[broadcastProposal.TargetDoc] {
-				broadcastProposal.ProposedBody = ""
-			}
 			ap.BroadcastToFollowers(db, "node", nodeID, map[string]interface{}{
 				"@context": ap.GovernanceContext(),
 				"type":     "Create",
 				"actor":    ap.NodeAPID(ap.GetDomain(), nodeID),
-				"object":   ap.ProposalToObject(broadcastProposal, ap.GetDomain(), !membershipHidden(db, nodeID, p.AuthorID)),
+				"object":   ap.ProposalToObject(proposalForBroadcast(db, nodeID, p), ap.GetDomain(), !membershipHidden(db, nodeID, p.AuthorID)),
 			})
 		}
 
