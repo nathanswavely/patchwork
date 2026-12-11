@@ -173,3 +173,31 @@ func membershipHidden(db *database.DB, nodeID, userID string) bool {
 	}
 	return visible == 0
 }
+
+// memberIdentityPublic reports whether a member's identity on a patch may be
+// shown to an outsider under the patch's public_member_list setting and the
+// member's own visibility switch (docs/adr/006, docs/adr/095).
+func memberIdentityPublic(db *database.DB, nodeID, userID, publicList string) bool {
+	if publicList != "everyone" && publicList != "admins" {
+		return false
+	}
+	var role string
+	var visible int
+	err := db.QueryRow(
+		"SELECT role, COALESCE(visible, 1) FROM memberships WHERE user_id = ? AND node_id = ?",
+		userID, nodeID,
+	).Scan(&role, &visible)
+	if err == sql.ErrNoRows {
+		return publicList == "everyone"
+	}
+	if err != nil {
+		return false
+	}
+	if visible == 0 {
+		return false
+	}
+	if publicList == "admins" && role != "admin" {
+		return false
+	}
+	return true
+}

@@ -384,9 +384,12 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 		}
 
 		// Load the report to get entity info for action execution.
+		// Scoped to the instance queue (node_id IS NULL) plus escalated comment
+		// reports, matching ListReports — patch-scoped noticeboard reports stay
+		// inside their patch's queue (docs/adr/081).
 		var rpt model.ContentReport
 		err := db.QueryRow(
-			`SELECT id, reporter_id, entity_type, entity_id, status FROM content_reports WHERE id = ?`, reportID,
+			`SELECT id, reporter_id, entity_type, entity_id, status FROM content_reports WHERE id = ? AND (node_id IS NULL OR `+escalatedCommentReport+`)`, reportID,
 		).Scan(&rpt.ID, &rpt.ReporterID, &rpt.EntityType, &rpt.EntityID, &rpt.Status)
 		if err != nil {
 			http.Error(w, `{"error":"report not found"}`, http.StatusNotFound)
@@ -468,7 +471,7 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 		// A comment report can be answered from the patch's queue too, so its
 		// write here is a claim only one of the two can win: whoever acts
 		// first settles it, and the other is told it already was.
-		where := "id = ?"
+		where := "id = ? AND (node_id IS NULL OR " + escalatedCommentReport + ")"
 		if rpt.EntityType == "comment" {
 			where += " AND status = 'pending'"
 		}

@@ -664,3 +664,318 @@ func TestMemberExport_LinkBookkeepingStaysWithItsSides(t *testing.T) {
 		}
 	})
 }
+
+func TestMemberExport_AttestationNamesFollowRecordSetting(t *testing.T) {
+	db := testDB(t)
+	f := seedTwoRooms(t, db)
+	now := "2026-01-01T00:00:00Z"
+
+	// A user referenced ONLY by an attestation on pubOther (whose record is closed by default).
+	attPerson := nextID()
+	mustExec(t, db,
+		`INSERT INTO users (id, email, username, display_name, role, created_at, updated_at)
+		 VALUES (?, 'attperson@example.com', 'attperson', 'Att Person', 'member', ?, ?)`,
+		attPerson, now, now)
+
+	attID := nextID()
+	nameID := nextID()
+	mustExec(t, db,
+		`INSERT INTO attestations (id, node_id, kind, decided_at, summary, recorded_by, created_at)
+		 VALUES (?, ?, 'leadership', '2026-01-01', 'Annual meeting', ?, ?)`,
+		attID, f.pubOther, f.stranger, now)
+	mustExec(t, db,
+		`INSERT INTO attestation_names (id, attestation_id, user_id, display_name, position, effect)
+		 VALUES (?, ?, ?, 'Att Person', 0, 'seated')`,
+		nameID, attID, attPerson)
+
+	// Outsider on closed record: neither attestation nor its names nor the referenced user stub travel.
+	mine := memberFiles(t, db, f.viewer)
+	if has(mine["attestations.json"], "id", attID) {
+		t.Error("closed record attestation travelled to an outsider")
+	}
+	if has(mine["attestation_names.json"], "id", nameID) {
+		t.Error("closed record attestation_names row travelled to an outsider")
+	}
+	if has(mine["users.json"], "id", attPerson) {
+		t.Error("user referenced only by closed-record attestation leaked into users.json")
+	}
+
+	// Insider on closed record: sees both.
+	theirs := memberFiles(t, db, f.stranger)
+	if !has(theirs["attestations.json"], "id", attID) || !has(theirs["attestation_names.json"], "id", nameID) {
+		t.Error("insider did not carry their own patch's attestation and names")
+	}
+
+	// Once pubOther opens its governance record, the outsider carries both.
+	mustExec(t, db, `UPDATE nodes SET public_governance_record = 'everyone' WHERE id = ?`, f.pubOther)
+	mine = memberFiles(t, db, f.viewer)
+	if !has(mine["attestations.json"], "id", attID) || !has(mine["attestation_names.json"], "id", nameID) {
+		t.Error("open record attestation and names did not travel to outsider")
+	}
+	if !has(mine["users.json"], "id", attPerson) {
+		t.Error("open record attestation user did not enter users.json closure")
+	}
+}
+
+func TestMemberExport_ExcludesArchivedAndPendingReviewNodes(t *testing.T) {
+	db := testDB(t)
+	f := seedTwoRooms(t, db)
+	now := "2026-01-01T00:00:00Z"
+
+	archived := nextID()
+	pending := nextID()
+	for _, n := range []struct{ id, slug, status string }{
+		{archived, "old-archived", "archived"},
+		{pending, "unapproved-sub", "pending_review"},
+	} {
+		mustExec(t, db,
+			`INSERT INTO nodes (id, owner_id, name, slug, description, visibility, membership_policy, status, created_at, updated_at)
+			 VALUES (?, ?, ?, ?, '', 'public', 'open', ?, ?, ?)`,
+			n.id, f.viewer, n.slug, n.slug, n.status, now, now)
+	}
+	// Even if the viewer was an active admin of the archived patch and had a feed
+	// and notification config on it, none of those rows may travel or dangle on import.
+	mustExec(t, db,
+		`INSERT INTO memberships (id, user_id, node_id, role, status, visible, joined_at)
+		 VALUES (?, ?, ?, 'admin', 'active', 1, ?)`,
+		nextID(), f.viewer, archived, now)
+	srcID := nextID()
+	mustExec(t, db,
+		`INSERT INTO event_sources (id, node_id, type, url, added_by)
+		 VALUES (?, ?, 'ics', 'https://archived.example/feed.ics', ?)`,
+		srcID, archived, f.viewer)
+	mustExec(t, db,
+		`INSERT INTO patch_notification_config (node_id, category, enabled)
+		 VALUES (?, 'events', 1)`,
+		archived)
+
+	mine := memberFiles(t, db, f.viewer)
+	if has(mine["nodes.json"], "id", archived) {
+		t.Error("archived patch travelled in member seamrip")
+	}
+	if has(mine["nodes.json"], "id", pending) {
+		t.Error("pending_review submission travelled in member seamrip")
+	}
+	if has(mine["event_sources.json"], "id", srcID) {
+		t.Error("event source of an archived patch travelled in member seamrip")
+	}
+	if has(mine["patch_notification_config.json"], "node_id", archived) {
+		t.Error("notification config of an archived patch travelled in member seamrip")
+	}
+
+	// Import cleanly with zero skipped rows or FK violations.
+	dst := testDB(t)
+	_, results, err := Import(dst,
+		func(file string) ([]map[string]any, error) { return mine[file], nil },
+		nextID)
+	if err != nil {
+		t.Fatalf("import: %v", err)
+	}
+	for _, r := range results {
+		if r.Skipped > 0 {
+			t.Errorf("table %s skipped %d rows", r.Table, r.Skipped)
+		}
+	}
+	var violations int
+	dst.QueryRow(`SELECT COUNT(*) FROM pragma_foreign_key_check`).Scan(&violations)
+	if violations != 0 {
+		t.Errorf("foreign key violations after import: %d", violations)
+	}
+}
+
+func TestMemberExport_NonActiveMembershipsRequireAdmin(t *testing.T) {
+	db := testDB(t)
+	f := seedTwoRooms(t, db)
+	now := "2026-01-01T00:00:00Z"
+
+	statuses := []string{"invited", "pending", "banned", "left"}
+	byStatus := map[string]string{}
+	for _, st := range statuses {
+		uid := nextID()
+		byStatus[st] = uid
+		mustExec(t, db,
+			`INSERT INTO users (id, email, username, display_name, role, created_at, updated_at)
+			 VALUES (?, ?, ?, ?, 'member', ?, ?)`,
+			uid, st+"@example.com", "user-"+st, st, now, now)
+		var invitedBy any
+		if st == "invited" {
+			invitedBy = f.insider
+		}
+		mustExec(t, db,
+			`INSERT INTO memberships (id, user_id, node_id, role, status, visible, joined_at, invited_by)
+			 VALUES (?, ?, ?, 'member', ?, 1, ?, ?)`,
+			nextID(), uid, f.pubOwn, st, now, invitedBy)
+	}
+
+	// Viewer's own invited row on another patch must still travel (user_id = ?).
+	mustExec(t, db,
+		`INSERT INTO memberships (id, user_id, node_id, role, status, visible, joined_at, invited_by)
+		 VALUES (?, ?, ?, 'member', 'invited', 1, ?, ?)`,
+		nextID(), f.viewer, f.pubOther, now, f.stranger)
+
+	// viewer is an ordinary member of pubOwn (not admin).
+	mine := memberFiles(t, db, f.viewer)
+	for _, st := range statuses {
+		uid := byStatus[st]
+		if hasMembership(mine, uid, f.pubOwn) {
+			t.Errorf("ordinary member received %s membership row on their patch", st)
+		}
+		if has(mine["users.json"], "id", uid) {
+			t.Errorf("ordinary member received users stub for %s membership", st)
+		}
+	}
+	if !hasMembership(mine, f.viewer, f.pubOther) {
+		t.Error("viewer lost their own invited membership row")
+	}
+
+	// insider is an admin of pubOwn and MUST see all four non-active rows.
+	adminFiles := memberFiles(t, db, f.insider)
+	for _, st := range statuses {
+		uid := byStatus[st]
+		if !hasMembership(adminFiles, uid, f.pubOwn) {
+			t.Errorf("patch admin did not receive %s membership row on their patch", st)
+		}
+	}
+}
+
+func TestMemberExport_WithheldIdentitiesOnNodesAndSeatsBlankedAndImportable(t *testing.T) {
+	db := testDB(t)
+	f := seedTwoRooms(t, db)
+	now := "2026-01-01T00:00:00Z"
+
+	mkUser := func(handle string) string {
+		uid := nextID()
+		mustExec(t, db,
+			`INSERT INTO users (id, email, username, display_name, role, created_at, updated_at)
+			 VALUES (?, ?, ?, ?, 'member', ?, ?)`,
+			uid, handle+"@example.com", handle, handle, now, now)
+		return uid
+	}
+
+	// Patch 1: public_member_list = 'nobody' -> owner, successor, and seat holder all withheld from outsiders.
+	ownerClosed := mkUser("owner-closed")
+	heirClosed := mkUser("heir-closed")
+	holderClosed := mkUser("holder-closed")
+	pubClosed := nextID()
+	mustExec(t, db,
+		`INSERT INTO nodes (id, owner_id, designated_successor_id, name, slug, description, visibility, membership_policy, status, public_member_list, created_at, updated_at)
+		 VALUES (?, ?, ?, 'Closed Roster Patch', 'closed-roster-patch', '', 'public', 'open', 'active', 'nobody', ?, ?)`,
+		pubClosed, ownerClosed, heirClosed, now, now)
+	mustExec(t, db, `INSERT INTO memberships (id, user_id, node_id, role, status, visible, joined_at) VALUES (?, ?, ?, 'admin', 'active', 1, ?)`, nextID(), ownerClosed, pubClosed, now)
+	mustExec(t, db, `INSERT INTO memberships (id, user_id, node_id, role, status, visible, joined_at) VALUES (?, ?, ?, 'member', 'active', 1, ?)`, nextID(), heirClosed, pubClosed, now)
+	mustExec(t, db, `INSERT INTO memberships (id, user_id, node_id, role, status, visible, joined_at) VALUES (?, ?, ?, 'admin', 'active', 1, ?)`, nextID(), holderClosed, pubClosed, now)
+	seatClosed := nextID()
+	mustExec(t, db, `INSERT INTO seats (id, node_id, holder_id, term_ends_at, created_at) VALUES (?, ?, ?, '2027-09-01', ?)`, seatClosed, pubClosed, holderClosed, now)
+
+	// Patch 2: public_member_list = 'everyone', but owner/successor/holder all have visible = 0.
+	ownerHidden := mkUser("owner-hidden")
+	heirHidden := mkUser("heir-hidden")
+	holderHidden := mkUser("holder-hidden")
+	pubHidden := nextID()
+	mustExec(t, db,
+		`INSERT INTO nodes (id, owner_id, designated_successor_id, name, slug, description, visibility, membership_policy, status, public_member_list, created_at, updated_at)
+		 VALUES (?, ?, ?, 'Hidden People Patch', 'hidden-people-patch', '', 'public', 'open', 'active', 'everyone', ?, ?)`,
+		pubHidden, ownerHidden, heirHidden, now, now)
+	mustExec(t, db, `INSERT INTO memberships (id, user_id, node_id, role, status, visible, joined_at) VALUES (?, ?, ?, 'admin', 'active', 0, ?)`, nextID(), ownerHidden, pubHidden, now)
+	mustExec(t, db, `INSERT INTO memberships (id, user_id, node_id, role, status, visible, joined_at) VALUES (?, ?, ?, 'member', 'active', 0, ?)`, nextID(), heirHidden, pubHidden, now)
+	mustExec(t, db, `INSERT INTO memberships (id, user_id, node_id, role, status, visible, joined_at) VALUES (?, ?, ?, 'admin', 'active', 0, ?)`, nextID(), holderHidden, pubHidden, now)
+	seatHidden := nextID()
+	mustExec(t, db, `INSERT INTO seats (id, node_id, holder_id, term_ends_at, created_at) VALUES (?, ?, ?, '2027-09-01', ?)`, seatHidden, pubHidden, holderHidden, now)
+
+	// Patch 3: public_member_list = 'admins' -> visible admin owner travels, plain-member successor does not.
+	ownerAdmins := mkUser("owner-admins")
+	heirAdmins := mkUser("heir-admins")
+	pubAdmins := nextID()
+	mustExec(t, db,
+		`INSERT INTO nodes (id, owner_id, designated_successor_id, name, slug, description, visibility, membership_policy, status, public_member_list, created_at, updated_at)
+		 VALUES (?, ?, ?, 'Admins Only Patch', 'admins-only-patch', '', 'public', 'open', 'active', 'admins', ?, ?)`,
+		pubAdmins, ownerAdmins, heirAdmins, now, now)
+	mustExec(t, db, `INSERT INTO memberships (id, user_id, node_id, role, status, visible, joined_at) VALUES (?, ?, ?, 'admin', 'active', 1, ?)`, nextID(), ownerAdmins, pubAdmins, now)
+	mustExec(t, db, `INSERT INTO memberships (id, user_id, node_id, role, status, visible, joined_at) VALUES (?, ?, ?, 'member', 'active', 1, ?)`, nextID(), heirAdmins, pubAdmins, now)
+
+	// Export as outsider (f.viewer).
+	mine := memberFiles(t, db, f.viewer)
+	findRow := func(file, id string) map[string]any {
+		for _, row := range mine[file] {
+			if s, _ := row["id"].(string); s == id {
+				return row
+			}
+		}
+		t.Fatalf("%s missing row %s", file, id)
+		return nil
+	}
+
+	for _, tc := range []struct {
+		name   string
+		nodeID string
+		seatID string
+		users  []string
+	}{
+		{"closed roster", pubClosed, seatClosed, []string{ownerClosed, heirClosed, holderClosed}},
+		{"hidden memberships", pubHidden, seatHidden, []string{ownerHidden, heirHidden, holderHidden}},
+	} {
+		nRow := findRow("nodes.json", tc.nodeID)
+		if got, _ := nRow["owner_id"].(string); got != SentinelUserID {
+			t.Errorf("%s: owner_id = %q, want SentinelUserID", tc.name, got)
+		}
+		if nRow["designated_successor_id"] != nil {
+			t.Errorf("%s: designated_successor_id = %v, want nil", tc.name, nRow["designated_successor_id"])
+		}
+		sRow := findRow("seats.json", tc.seatID)
+		if sRow["holder_id"] != nil {
+			t.Errorf("%s: seat holder_id = %v, want nil", tc.name, sRow["holder_id"])
+		}
+		for _, uid := range tc.users {
+			if has(mine["users.json"], "id", uid) {
+				t.Errorf("%s: withheld user %s leaked into users.json", tc.name, uid)
+			}
+		}
+	}
+
+	adminsNode := findRow("nodes.json", pubAdmins)
+	if got, _ := adminsNode["owner_id"].(string); got != ownerAdmins {
+		t.Errorf("admins-only roster: visible admin owner_id = %q, want %q", got, ownerAdmins)
+	}
+	if adminsNode["designated_successor_id"] != nil {
+		t.Errorf("admins-only roster: member successor leaked: %v", adminsNode["designated_successor_id"])
+	}
+	if has(mine["users.json"], "id", heirAdmins) {
+		t.Error("admins-only roster: member successor stub leaked into users.json")
+	}
+
+	// Insider on pubClosed still sees the real identities.
+	insiderFiles := memberFiles(t, db, ownerClosed)
+	var closedNode, closedSeat map[string]any
+	for _, r := range insiderFiles["nodes.json"] {
+		if r["id"] == pubClosed {
+			closedNode = r
+		}
+	}
+	for _, r := range insiderFiles["seats.json"] {
+		if r["id"] == seatClosed {
+			closedSeat = r
+		}
+	}
+	if closedNode["owner_id"] != ownerClosed || closedNode["designated_successor_id"] != heirClosed || closedSeat["holder_id"] != holderClosed {
+		t.Errorf("insider lost identities on their own closed patch: node=%v seat=%v", closedNode, closedSeat)
+	}
+
+	// Redacted outsider bundle imports cleanly with 0 skipped rows and 0 FK violations.
+	dst := testDB(t)
+	_, results, err := Import(dst,
+		func(file string) ([]map[string]any, error) { return mine[file], nil },
+		nextID)
+	if err != nil {
+		t.Fatalf("import redacted bundle: %v", err)
+	}
+	for _, r := range results {
+		if r.Skipped > 0 {
+			t.Errorf("table %s skipped %d rows importing redacted bundle", r.Table, r.Skipped)
+		}
+	}
+	var violations int
+	dst.QueryRow(`SELECT COUNT(*) FROM pragma_foreign_key_check`).Scan(&violations)
+	if violations != 0 {
+		t.Errorf("redacted bundle produced %d foreign key violations", violations)
+	}
+}
