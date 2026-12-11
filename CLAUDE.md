@@ -176,6 +176,31 @@ added by a session doing what the failure message told it to.
   citation that names no record. Wrapping a dated filename across lines is
   fine; a range (`083-085`) is not, so cite each record.
 
+### Where a person reads the diff
+
+`.github/tier1-paths` lists the paths where a person, not a test and not
+another session, reads the change before it merges: auth, middleware,
+federation, migrations, the helpers that decide who may read or decide,
+the allowlists that exempt something from a guard test, and CI itself
+(docs/adr/2026-12-11-a-person-reads-what-decides-who-may-do-what.md). A
+pull request that touches one waits on the `sign-off` check until the
+maintainer approves it in GitHub, and every push asks again.
+
+- **You cannot pass it and must not try.** The workflow and the list are
+  read from main, so editing either in a branch changes nothing for that
+  branch. When a change needs a Tier 1 file, say so in the pull request
+  body, list which files and why, and keep that part of the diff small:
+  it is going to be read line by line.
+- **Keep Tier 1 changes out of unrelated work.** A feature that needs one
+  migration and forty other files is easier to sign off as two pull
+  requests than as one.
+- **A pull request targets `main`.** Do not open one against another open
+  pull request's branch, and do not merge one feature branch into
+  another, unless the maintainer asked for the stack. What a person
+  approved has to be what merges.
+- **A new gate helper or guard allowlist joins the list** in the pull
+  request that adds it.
+
 ### Verifying frontend changes
 
 There is no Svelte render library in this project — every frontend test asserts against **source text**, so the suite cannot catch a rendering bug. Run the app and read the page for anything user-visible. In one session four of five browser checks found real defects the green suite had missed, including a page reciting a voting mechanic its patch does not run.

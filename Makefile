@@ -175,6 +175,7 @@ copy-check:
 # branch that decides which kind is tested against a stubbed npm.
 script-test:
 	node --test scripts/audit-signatures.test.js
+	bash scripts/tier1-match.test.sh
 
 copy-report:
 	$(SLOPCHOP) report
