@@ -50,7 +50,7 @@ This site, {quilt_name}, is not for profit and there is no monetization. There a
 
 **Feedback.** The [feedback form](/feedback) keeps your message, your account or the address you gave, and when you sent it. A "something is broken" report also keeps the page, the site version and your browser or app. Only administrators can read it.
 
-**Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.
+**Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The IP address is removed from each entry after 30 days. The audit log records that you voted on a proposal, never how. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.
 
 {usage_stats}
 

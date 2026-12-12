@@ -86,3 +86,43 @@ func TestAuditLog_InstantBoundsAreHonoured(t *testing.T) {
 	got := auditActions(t, db, query)
 	assertActions(t, got, []string{"evening", "last-moment", "day-after"}, "local-day instants")
 }
+
+// The filters a person can use without looking anything up: an area of
+// actions, a username, and the list of actions the log actually holds.
+func TestAuditLogFiltersByAreaUsernameAndListsItsActions(t *testing.T) {
+	db := setupTestDB(t)
+	alice, _ := createTestUser(t, db, "alice", "member")
+	bob, _ := createTestUser(t, db, "bob", "member")
+	for _, row := range []struct{ user, action string }{
+		{alice.ID, "node.claim_requested"},
+		{alice.ID, "node.claim_approved"},
+		{bob.ID, "node.claimed_by_nobody_x"},
+		{bob.ID, "membership.join"},
+		// A literal underscore in the prefix must not match any character.
+		{bob.ID, "nodeXclaim"},
+	} {
+		auth.LogAuditEvent(db, row.user, row.action, "node", "n1", "", "")
+	}
+
+	assertActions(t, auditActions(t, db, "action_prefix=node.claim"),
+		[]string{"node.claim_requested", "node.claim_approved", "node.claimed_by_nobody_x"}, "prefix node.claim")
+	assertActions(t, auditActions(t, db, "action_prefix=node.claim_"),
+		[]string{"node.claim_requested", "node.claim_approved"}, "prefix node.claim_")
+	assertActions(t, auditActions(t, db, "username=%40Alice"),
+		[]string{"node.claim_requested", "node.claim_approved"}, "username @Alice")
+	assertActions(t, auditActions(t, db, "username=nobody"), nil, "unknown username")
+
+	r := authedRequest("GET", "/api/v1/admin/audit-log/actions", nil, "")
+	w := servePublicMux(t, "GET", "/api/v1/admin/audit-log/actions", handler.AuditLogActions(db), r)
+	if w.Code != http.StatusOK {
+		t.Fatalf("actions: %d %s", w.Code, w.Body.String())
+	}
+	got := map[string]float64{}
+	for _, it := range decodeJSON(t, w)["actions"].([]interface{}) {
+		m := it.(map[string]interface{})
+		got[m["action"].(string)] = m["count"].(float64)
+	}
+	if got["membership.join"] != 1 || got["node.claim_approved"] != 1 || got["auth.login"] != 0 {
+		t.Errorf("actions = %v", got)
+	}
+}

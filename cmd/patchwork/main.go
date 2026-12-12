@@ -266,6 +266,9 @@ func main() {
 			// their own calendar feed
 			// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
 			handler.SweepGoing(db)
+			// An audit entry keeps the address it came from for 30 days,
+			// long enough to troubleshoot and no longer.
+			handler.PruneAuditIPs(db)
 			// After the windows that closed have closed: the people a still-
 			// open vote is waiting on, told once each (docs/adr/093).
 			handler.SweepVoteNotices(db)

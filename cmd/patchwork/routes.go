@@ -560,6 +560,7 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// field on the PATCH above (docs/adr/072).
 	t.handleFunc("PUT /api/v1/admin/users/{id}/email", middleware.AdminRequired(d.db, middleware.SudoRequired(d.db, handler.SetUserEmail(d.db, d.cfg))))
 	t.handleFunc("GET /api/v1/admin/audit-log", middleware.AdminRequired(d.db, handler.AuditLog(d.db)))
+	t.handleFunc("GET /api/v1/admin/audit-log/actions", middleware.AdminRequired(d.db, handler.AuditLogActions(d.db)))
 	// Signing an outsider's nonce as this quilt (docs/adr/087). Step-up
 	// gated like the other actions that hand something outward: the blob
 	// leaves the building and stands on its own for fifteen minutes.

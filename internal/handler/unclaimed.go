@@ -443,7 +443,7 @@ func CreateUnclaimedPatch(db *database.DB) http.HandlerFunc {
 			db.Exec("INSERT OR IGNORE INTO node_tags (node_id, tag_id) VALUES (?, ?)", id, tagID)
 		}
 
-		auth.LogAuditEvent(db, user.ID, "node.create_unclaimed", "node", id, r.RemoteAddr, "")
+		auth.LogAuditEvent(db, user.ID, "node.create_unclaimed", "node", id, "", r.RemoteAddr)
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)

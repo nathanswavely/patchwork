@@ -1733,7 +1733,7 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		auth.LogAuditEvent(db, user.ID, "proposal.vote", "proposal", proposalID, `{"value":"`+req.Value+`"}`, clientIP(r))
+		auth.LogAuditEvent(db, user.ID, "proposal.vote", "proposal", proposalID, "", clientIP(r)) // that a vote was cast, never how: instance admins read this log
 
 		// Unanimous turnout closes the vote
 		// (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md):
