@@ -570,7 +570,11 @@ func APUserFollowers(db *database.DB) http.HandlerFunc {
 // which the public record withholds from anyone outside the room
 // (docs/adr/036), so the federated copy drops it the same way.
 func proposalForBroadcast(db *database.DB, nodeID string, p model.Proposal) model.Proposal {
-	if p.TargetDoc != "" && membersOnlyDocFilenames(db, nodeID)[p.TargetDoc] {
+	if p.TargetDoc == "" {
+		return p
+	}
+	// A read that fails withholds the text, the way a members-only doc would.
+	if hidden, err := membersOnlyDocFilenames(db, nodeID); err != nil || hidden[p.TargetDoc] {
 		p.ProposedBody = ""
 	}
 	return p

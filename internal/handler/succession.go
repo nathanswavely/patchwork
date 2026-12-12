@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
 	"log"
 	"net/http"
@@ -12,6 +13,14 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/notifications"
 	"github.com/patchwork-toolkit/patchwork/internal/weblink"
 )
+
+// sqlExecutor is the subset of *database.DB and *sql.Tx shared by helpers that
+// run either standalone or inside a caller's BEGIN IMMEDIATE transaction.
+type sqlExecutor interface {
+	Exec(query string, args ...any) (sql.Result, error)
+	Query(query string, args ...any) (*sql.Rows, error)
+	QueryRow(query string, args ...any) *sql.Row
+}
 
 // Succession follows the leadership model (docs/adr/051). This file carries
 // the `maintainer` mechanic: one person runs the patch and names who inherits
@@ -47,8 +56,12 @@ const roleSinceNow = "role_since = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"
 // this is used — the conservative direction, since every caller is deciding
 // whether to permit a power transfer.
 func leadershipModel(db *database.DB, nodeID string) string {
+	return leadershipModelQ(db, nodeID)
+}
+
+func leadershipModelQ(q sqlExecutor, nodeID string) string {
 	var gcJSON string
-	if err := db.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&gcJSON); err != nil {
+	if err := q.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&gcJSON); err != nil {
 		return ""
 	}
 	var gc model.GovernanceConfig
@@ -64,13 +77,16 @@ func leadershipModel(db *database.DB, nodeID string) string {
 // membership is re-checked here rather than trusted from when it was written.
 // A follower is never eligible — admin is a rung on the member ladder.
 func designatedSuccessor(db *database.DB, nodeID string) string {
+	return designatedSuccessorQ(db, nodeID)
+}
+
+func designatedSuccessorQ(q sqlExecutor, nodeID string) string {
 	var successorID string
-	db.QueryRow("SELECT COALESCE(designated_successor_id,'') FROM nodes WHERE id = ?", nodeID).Scan(&successorID)
-	if successorID == "" {
+	if err := q.QueryRow("SELECT COALESCE(designated_successor_id,'') FROM nodes WHERE id = ?", nodeID).Scan(&successorID); err != nil || successorID == "" {
 		return ""
 	}
 	var role string
-	err := db.QueryRow(
+	err := q.QueryRow(
 		"SELECT role FROM memberships WHERE user_id = ? AND node_id = ? AND status = 'active'",
 		successorID, nodeID,
 	).Scan(&role)
@@ -463,27 +479,45 @@ func ClearSuccessor(db *database.DB) http.HandlerFunc {
 // maintainer earns their own exit: name who takes over, and the door opens.
 // Without a designation the floor holds, because the alternative is a patch
 // with nobody who can administer it.
-func succeedOnDeparture(db *database.DB, r *http.Request, nodeID, slug, departingUserID string) bool {
-	if leadershipModel(db, nodeID) != "maintainer" {
-		return false
+// succeedOnDepartureTx executes the database writes for maintainer succession
+// inside a caller-managed transaction. It verifies RowsAffected() > 0 before
+// clearing the designation and returning true, so a successor who left or was
+// banned concurrently cannot be treated as promoted.
+func succeedOnDepartureTx(tx *sql.Tx, nodeID, departingUserID string) (string, bool) {
+	if leadershipModelQ(tx, nodeID) != "maintainer" {
+		return "", false
 	}
-	successorID := designatedSuccessor(db, nodeID)
+	successorID := designatedSuccessorQ(tx, nodeID)
 	if successorID == "" || successorID == departingUserID {
-		return false
+		return "", false
 	}
 
-	if _, err := db.Exec(
-		"UPDATE memberships SET role = 'admin', "+roleSinceNow+" WHERE user_id = ? AND node_id = ? AND status = 'active'",
+	res, err := tx.Exec(
+		"UPDATE memberships SET role = 'admin', "+roleSinceNow+" WHERE user_id = ? AND node_id = ? AND status = 'active' AND role IN ('admin', 'member')",
 		successorID, nodeID,
-	); err != nil {
-		return false
+	)
+	if err != nil {
+		return "", false
+	}
+	n, err := res.RowsAffected()
+	if err != nil || n == 0 {
+		return "", false
 	}
 	// The designation is spent. Leaving it in place would name the new
 	// maintainer as their own successor, and re-naming is theirs to do.
-	db.Exec("UPDATE nodes SET designated_successor_id = NULL WHERE id = ?", nodeID)
+	if _, err := tx.Exec("UPDATE nodes SET designated_successor_id = NULL WHERE id = ?", nodeID); err != nil {
+		return "", false
+	}
+	return successorID, true
+}
 
+func recordSuccessionSideEffects(db *database.DB, r *http.Request, nodeID, slug, departingUserID, successorID string) {
+	ip := ""
+	if r != nil {
+		ip = clientIP(r)
+	}
 	auth.LogAuditEvent(db, departingUserID, "node.succession", "node", nodeID,
-		`{"successor_id":"`+successorID+`"}`, clientIP(r))
+		`{"successor_id":"`+successorID+`"}`, ip)
 
 	var nodeName string
 	db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&nodeName)
@@ -498,5 +532,22 @@ func succeedOnDeparture(db *database.DB, r *http.Request, nodeID, slug, departin
 		Body:     "The previous admin has left and named you as their successor.",
 		Link:     weblink.Patch(slug),
 	})
+}
+
+func succeedOnDeparture(db *database.DB, r *http.Request, nodeID, slug, departingUserID string) bool {
+	tx, err := db.Begin()
+	if err != nil {
+		return false
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	successorID, ok := succeedOnDepartureTx(tx, nodeID, departingUserID)
+	if !ok {
+		return false
+	}
+	if err := tx.Commit(); err != nil {
+		return false
+	}
+	recordSuccessionSideEffects(db, r, nodeID, slug, departingUserID, successorID)
 	return true
 }

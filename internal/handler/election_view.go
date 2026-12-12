@@ -110,14 +110,25 @@ func electionTurnoutFor(db *database.DB, seatsContested int, proposalID, nodeID 
 // by. gc is the frozen photograph (docs/adr/047), never the patch's live
 // rules, for the same reason every other reader of a vote's terms is.
 func electionTurnoutOf(db *database.DB, proposalID, nodeID string, gc model.GovernanceConfig) electionTurnout {
+	t, err := electionTurnoutOfE(db, proposalID, nodeID, gc)
+	if err != nil {
+		return electionTurnout{Met: false}
+	}
+	return t
+}
+
+func electionTurnoutOfE(db *database.DB, proposalID, nodeID string, gc model.GovernanceConfig) (electionTurnout, error) {
 	voted := ballotsCast(db, proposalID)
-	eligible, _ := eligibleVoters(db, nodeID, gc)
+	eligible, _, err := eligibleVoters(db, nodeID, gc)
+	if err != nil {
+		return electionTurnout{}, err
+	}
 	return electionTurnout{
 		Voted:    voted,
 		Eligible: eligible,
 		Needed:   votesNeededForQuorum(gc, eligible),
 		Met:      quorumReached(gc, voted, eligible),
-	}
+	}, nil
 }
 
 type candidateView struct {

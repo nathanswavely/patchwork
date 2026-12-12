@@ -43,7 +43,9 @@ func inRoom(db *database.DB, user *model.User, nodeID string) bool {
 // its members too. Callers have already established the user is in the room.
 func mayPostNotice(db *database.DB, user *model.User, nodeID string) bool {
 	var policy string
-	db.QueryRow("SELECT notice_posting FROM nodes WHERE id = ?", nodeID).Scan(&policy)
+	if err := db.QueryRow("SELECT notice_posting FROM nodes WHERE id = ?", nodeID).Scan(&policy); err != nil {
+		return false
+	}
 	if policy == "admins" {
 		return userHasNodeRole(db, user.ID, nodeID, "admin")
 	}

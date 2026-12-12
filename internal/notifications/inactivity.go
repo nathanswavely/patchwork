@@ -243,7 +243,10 @@ func sweepNode(n *Notifier, nodeID, slug, name string, rules governanceRules) {
 		return
 	}
 	var remaining int
-	db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'admin' AND status = 'active'`, nodeID).Scan(&remaining)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'admin' AND status = 'active'`, nodeID).Scan(&remaining); err != nil {
+		log.Printf("inactivity: %s: count remaining admins: %v", slug, err)
+		return
+	}
 	if remaining == 0 {
 		fillEmptyCouncil(n, nodeID, slug, name, rules, vacatedUsers)
 	}

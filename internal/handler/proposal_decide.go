@@ -58,7 +58,11 @@ func maintainerDecidable(db *database.DB, w http.ResponseWriter, user *model.Use
 		http.Error(w, `{"error":"only this patch's admins can decide its proposals"}`, http.StatusForbidden)
 		return p, model.GovernanceConfig{}, false
 	}
-	gc := votingTerms(db, proposalID, p.NodeID)
+	gc, err := votingTerms(db, proposalID, p.NodeID)
+	if err != nil {
+		http.Error(w, `{"error":"failed to update proposal"}`, http.StatusInternalServerError)
+		return p, gc, false
+	}
 	if gc.DecisionMethod != "admin" {
 		http.Error(w, `{"error":"this patch decides proposals by vote, not by its admins"}`, http.StatusConflict)
 		return p, gc, false

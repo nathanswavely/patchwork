@@ -160,7 +160,7 @@ func countProposalsAwaitingVote(db *database.DB, nodeID, userID, nodeGCJSON stri
 		// on it, the subject's ballot is the only one there will be, and the
 		// proposal really does need it.
 		if targetUserID == userID {
-			if others, _ := eligibleVotersExcept(db, nodeID, gc, userID); others > 0 {
+			if others, _, err := eligibleVotersExcept(db, nodeID, gc, userID); err != nil || others > 0 {
 				continue
 			}
 		}
@@ -180,9 +180,20 @@ func GovernanceOverview(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		// Get governance config from DB cache.
+		// Get governance config and roster visibility from DB cache.
 		var gcJSON, membershipPolicy string
-		db.QueryRow("SELECT COALESCE(governance_config,'{}'), membership_policy FROM nodes WHERE id = ?", nodeID).Scan(&gcJSON, &membershipPolicy)
+		rosterSetting := "nobody"
+		if err := db.QueryRow(
+			"SELECT COALESCE(governance_config,'{}'), membership_policy, public_member_list FROM nodes WHERE id = ?",
+			nodeID,
+		).Scan(&gcJSON, &membershipPolicy, &rosterSetting); err != nil {
+			if err == sql.ErrNoRows {
+				http.Error(w, `{"error":"node not found"}`, http.StatusNotFound)
+				return
+			}
+			http.Error(w, `{"error":"failed to list members"}`, http.StatusInternalServerError)
+			return
+		}
 		var overviewGC model.GovernanceConfig
 		json.Unmarshal([]byte(gcJSON), &overviewGC)
 
@@ -208,8 +219,6 @@ func GovernanceOverview(db *database.DB) http.HandlerFunc {
 		// listing where those two rungs agree, since admins are what it lists.
 		// The member's switch subtracts on top, the one direction no patch
 		// setting may overrule.
-		rosterSetting := "nobody"
-		db.QueryRow("SELECT public_member_list FROM nodes WHERE id = ?", nodeID).Scan(&rosterSetting)
 		adminInsider := viewerIsInPatchRoom(db, r, nodeID)
 		adminQuery := `SELECT u.id, ` + usernameExpr("u") + `, ` + patchNameExpr("u", "m.node_id") + `, CASE WHEN u.deleted_at IS NOT NULL THEN '' ELSE COALESCE(u.avatar_url, '') END, m.joined_at
 			 FROM memberships m JOIN users u ON m.user_id = u.id
