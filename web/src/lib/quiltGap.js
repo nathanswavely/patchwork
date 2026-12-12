@@ -231,3 +231,31 @@ export function warpPolyline(pts, warp, size, quality) {
 /** The sides of a tile that face the lamp, and the ones that face away. */
 export const LIT_SIDES = [[0, 1], [0, 0], [1, 0]];
 export const SHADOW_SIDES = [[1, 0], [1, 1], [0, 1]];
+
+/** Even-odd point-in-polygon, for a block piece in unit block space. */
+export function insidePolygon(x, y, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * The bevel and raking light drawn inside each tile's edge (?quiltx=inshade).
+ * A stroke centred on the edge and clipped to the fabric shows its inner
+ * half, so each band is a stroke of half the width along a line stepped in
+ * by a quarter of it. The light is the two sides facing the lamp, stepped
+ * in by its shift. `bevel` is the bevel depth in quilt units.
+ */
+export function inShadeLayers(bevel, bevelLayers) {
+  return {
+    bevel: bevelLayers.map(([mult, alpha]) => ({
+      alpha, width: (bevel * 2 * mult) / 2, inset: (bevel * 2 * mult) / 4, chunks: new Map(),
+    })),
+    off: bevel * 1.1 || 4,
+    lit: new Map(),
+    shadow: new Map(),
+  };
+}

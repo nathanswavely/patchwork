@@ -14,9 +14,10 @@
   import { quiltLayout, OPEN_SQUARE_ID } from '../lib/quiltLayout.js';
   import {
     QX, gapInsets, insetWarp, gapTier, backingColour, categoriesFor,
-    deepen, warpPolyline, LIT_SIDES, SHADOW_SIDES,
+    deepen, warpPolyline, LIT_SIDES, SHADOW_SIDES, inShadeLayers, insidePolygon,
   } from '../lib/quiltGap.js';
   import { colorForTag } from '../lib/quiltTheme.js';
+  import { measureShapes } from '../lib/badgeMeasure.js';
   import { showsOpenSquare, OPEN_SQUARE_HREF } from '../lib/openSquare.js';
   import { scopedPath } from '../lib/scope.js';
   import { Plus } from 'phosphor-svelte';
@@ -377,38 +378,7 @@
   }
 
   /**
-   * Narrowest balanced width for `words` broken into exactly `lines` lines —
-   * the width of the longest line under the best split, mirroring what CSS
-   * `text-wrap: balance` will do inside the pill.
-   *
-   * Recursive with a memo rather than a scan of split points: at two lines
-   * those are the same thing, but at three the choices interact, and taking
-   * the greedy split first can strand a long tail word on its own line.
-   */
-  function balancedWidth(words, lines, from, memo) {
-    if (lines === 1) return measureCtx.measureText(words.slice(from).join(' ')).width;
-    // One slot per (start word, lines remaining); lines is small and bounded
-    // by LABEL_MAX_LINES, so the stride only has to clear it.
-    const key = from * 8 + lines;
-    const hit = memo.get(key);
-    if (hit !== undefined) return hit;
-    let best = Infinity;
-    // Leave at least one word for each remaining line.
-    for (let end = from + 1; end <= words.length - (lines - 1); end++) {
-      const head = measureCtx.measureText(words.slice(from, end).join(' ')).width;
-      // A line already wider than the best full answer can't be beaten by
-      // whatever follows it — max() is monotone in this term.
-      if (head >= best) break;
-      best = Math.min(best, Math.max(head, balancedWidth(words, lines - 1, end, memo)));
-    }
-    memo.set(key, best);
-    return best;
-  }
-
-  /**
-   * Every shape one name can wear, shallowest first: {textW, lines} for each
-   * line count that actually buys a narrower pill.
-   *
+   * Every shape one name can wear, shallowest first (lib/badgeMeasure.js).
    * Measured per name and cached; which of them a badge wears is decided per
    * placement (updateLabels), because the same name wants a different answer
    * on a roomy tile than on one hemmed in by its neighbours' badges.
@@ -419,29 +389,7 @@
     if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
     const { font, textMax } = badgeType();
     measureCtx.font = font;
-    shapes = [];
-    const full = measureCtx.measureText(name).width;
-    if (full <= textMax) shapes.push({ textW: Math.ceil(full), lines: 1 });
-    // Deeper splits, kept only while each one is still narrower than the last
-    // — a line that buys no width is a line spent for nothing. +2px slack
-    // absorbs canvas-vs-layout rounding.
-    const words = name.split(/\s+/);
-    let narrowest = full;
-    for (let lines = 2; lines <= LABEL_MAX_LINES && words.length >= lines; lines++) {
-      const best = balancedWidth(words, lines, 0, new Map());
-      if (best >= narrowest) break;
-      narrowest = best;
-      if (best <= textMax) shapes.push({ textW: Math.ceil(best) + 2, lines });
-    }
-    if (shapes.length === 0) {
-      // Nothing fits on word boundaries: one unbroken word, or more name than
-      // the budget holds. Sit at the cap and let word-break/line-clamp take it
-      // mid-word — estimating the line count from the run length rather than
-      // always claiming the maximum, so a name that overshoots by a little
-      // doesn't get a pill sized for one that overshoots by a lot.
-      const wrapped = Math.min(Math.ceil(full / textMax), LABEL_MAX_LINES);
-      shapes.push({ textW: textMax, lines: Math.max(2, wrapped) });
-    }
+    shapes = measureShapes(measureCtx, name, textMax, LABEL_MAX_LINES);
     measureCache.set(name, shapes);
     return shapes;
   }
@@ -2587,14 +2535,8 @@
   let qxInsets = null;
   let qxOutlines = new Map();
   let qxTier = 1;
-  // Experiment (?quiltx=inshade): the bevel and the raking light, drawn
-  // inside each tile's edge instead of along it and clipped. A stroke
-  // centred on the edge and clipped to the fabric shows its inner half, so
-  // the same band is a stroke of half the width along a line stepped in by
-  // a quarter of it. The light was the edge shifted toward the lamp, which
-  // on the fabric is the two sides facing it, stepped in by the shift.
-  // How finely an edge follows the wobble between its corners. `straight`
-  // (lib/quiltGap.js) takes one step, so it does not follow it at all.
+  // How finely an edge follows the wobble between its corners; `straight`
+  // (lib/quiltGap.js) takes one step. ?quiltx=inshade is inShadeLayers.
   const EDGE_STEPS = QX.straight ? 0 : CLOTH.quality;
   let qxShade = null;
   const BEVEL_LAYERS = [[3.2, 0.05], [1.9, 0.07], [1.0, 0.13]];
@@ -2604,17 +2546,7 @@
     qxInsets = gapInsets(tiles, affinityData, k);
     qxOutlines = new Map();
     qxShade = null;
-    if (QX.inShade && !QX.noShade && lattice) {
-      const lip = CLOTH.bevel * lattice.bu * 2;
-      qxShade = {
-        bevel: BEVEL_LAYERS.map(([mult, alpha]) => ({
-          alpha, width: (lip * mult) / 2, inset: (lip * mult) / 4, chunks: new Map(),
-        })),
-        off: CLOTH.bevel * lattice.bu * 1.1 || 4,
-        lit: new Map(),
-        shadow: new Map(),
-      };
-    }
+    if (QX.inShade && !QX.noShade && lattice) qxShade = inShadeLayers(CLOTH.bevel * lattice.bu, BEVEL_LAYERS);
   }
 
   /** Hold the gap's screen width: re-cut when the scale crosses a tier. */
@@ -2845,16 +2777,6 @@
       }
     }
     return (entry.fabrics[corner] = [...fills]);
-  }
-
-  /** Even-odd point-in-polygon, for a block piece in unit block space. */
-  function insidePolygon(x, y, pts) {
-    let inside = false;
-    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-      const [xi, yi] = pts[i], [xj, yj] = pts[j];
-      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-    }
-    return inside;
   }
 
   /**
