@@ -705,8 +705,8 @@ func GetNode(db *database.DB) http.HandlerFunc {
 		).Scan(&n.UpcomingEventCount)
 
 		isUnclaimed := n.Status == "unclaimed"
+		owner, ownerVisible := patchOwnerFor(db, r, &n, isUnclaimed)
 
-		// Include owner info (hide for unclaimed patches — owner is system user).
 		resp := map[string]interface{}{
 			"node":         n,
 			"is_unclaimed": isUnclaimed,
@@ -757,11 +757,7 @@ func GetNode(db *database.DB) http.HandlerFunc {
 				}
 			}
 		}
-		if !isUnclaimed {
-			var owner model.User
-			db.QueryRow(
-				`SELECT id, username, display_name, avatar_url FROM users WHERE id = ?`, n.OwnerID,
-			).Scan(&owner.ID, &owner.Username, &owner.DisplayName, &owner.AvatarURL)
+		if ownerVisible {
 			resp["owner"] = owner
 		}
 		if user := viewer; user != nil {
