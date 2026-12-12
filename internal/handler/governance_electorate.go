@@ -446,7 +446,10 @@ func effectiveTenureDays(db *database.DB, nodeID string, gc model.GovernanceConf
 // not honour.
 func patchAgeDays(db *database.DB, nodeID string) (int, bool) {
 	var foundedAt, createdAt string
-	db.QueryRow("SELECT COALESCE(founded_at,''), created_at FROM nodes WHERE id = ?", nodeID).Scan(&foundedAt, &createdAt)
+	if err := db.QueryRow("SELECT COALESCE(founded_at,''), created_at FROM nodes WHERE id = ?", nodeID).Scan(&foundedAt, &createdAt); err != nil {
+		// An unreadable row has no knowable age.
+		return 0, false
+	}
 	var since time.Time
 	if d, err := time.Parse("2006-01-02", foundedAt); err == nil {
 		since = d

@@ -14,8 +14,10 @@
   import { quiltLayout, OPEN_SQUARE_ID } from '../lib/quiltLayout.js';
   import {
     QX, gapInsets, insetWarp, gapTier, backingColour, categoriesFor,
+    deepen, warpPolyline, LIT_SIDES, SHADOW_SIDES, inShadeLayers, insidePolygon,
   } from '../lib/quiltGap.js';
   import { colorForTag } from '../lib/quiltTheme.js';
+  import { measureShapes } from '../lib/badgeMeasure.js';
   import { showsOpenSquare, OPEN_SQUARE_HREF } from '../lib/openSquare.js';
   import { scopedPath } from '../lib/scope.js';
   import { Plus } from 'phosphor-svelte';
@@ -376,38 +378,7 @@
   }
 
   /**
-   * Narrowest balanced width for `words` broken into exactly `lines` lines —
-   * the width of the longest line under the best split, mirroring what CSS
-   * `text-wrap: balance` will do inside the pill.
-   *
-   * Recursive with a memo rather than a scan of split points: at two lines
-   * those are the same thing, but at three the choices interact, and taking
-   * the greedy split first can strand a long tail word on its own line.
-   */
-  function balancedWidth(words, lines, from, memo) {
-    if (lines === 1) return measureCtx.measureText(words.slice(from).join(' ')).width;
-    // One slot per (start word, lines remaining); lines is small and bounded
-    // by LABEL_MAX_LINES, so the stride only has to clear it.
-    const key = from * 8 + lines;
-    const hit = memo.get(key);
-    if (hit !== undefined) return hit;
-    let best = Infinity;
-    // Leave at least one word for each remaining line.
-    for (let end = from + 1; end <= words.length - (lines - 1); end++) {
-      const head = measureCtx.measureText(words.slice(from, end).join(' ')).width;
-      // A line already wider than the best full answer can't be beaten by
-      // whatever follows it — max() is monotone in this term.
-      if (head >= best) break;
-      best = Math.min(best, Math.max(head, balancedWidth(words, lines - 1, end, memo)));
-    }
-    memo.set(key, best);
-    return best;
-  }
-
-  /**
-   * Every shape one name can wear, shallowest first: {textW, lines} for each
-   * line count that actually buys a narrower pill.
-   *
+   * Every shape one name can wear, shallowest first (lib/badgeMeasure.js).
    * Measured per name and cached; which of them a badge wears is decided per
    * placement (updateLabels), because the same name wants a different answer
    * on a roomy tile than on one hemmed in by its neighbours' badges.
@@ -418,29 +389,7 @@
     if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
     const { font, textMax } = badgeType();
     measureCtx.font = font;
-    shapes = [];
-    const full = measureCtx.measureText(name).width;
-    if (full <= textMax) shapes.push({ textW: Math.ceil(full), lines: 1 });
-    // Deeper splits, kept only while each one is still narrower than the last
-    // — a line that buys no width is a line spent for nothing. +2px slack
-    // absorbs canvas-vs-layout rounding.
-    const words = name.split(/\s+/);
-    let narrowest = full;
-    for (let lines = 2; lines <= LABEL_MAX_LINES && words.length >= lines; lines++) {
-      const best = balancedWidth(words, lines, 0, new Map());
-      if (best >= narrowest) break;
-      narrowest = best;
-      if (best <= textMax) shapes.push({ textW: Math.ceil(best) + 2, lines });
-    }
-    if (shapes.length === 0) {
-      // Nothing fits on word boundaries: one unbroken word, or more name than
-      // the budget holds. Sit at the cap and let word-break/line-clamp take it
-      // mid-word — estimating the line count from the run length rather than
-      // always claiming the maximum, so a name that overshoots by a little
-      // doesn't get a pill sized for one that overshoots by a lot.
-      const wrapped = Math.min(Math.ceil(full / textMax), LABEL_MAX_LINES);
-      shapes.push({ textW: textMax, lines: Math.max(2, wrapped) });
-    }
+    shapes = measureShapes(measureCtx, name, textMax, LABEL_MAX_LINES);
     measureCache.set(name, shapes);
     return shapes;
   }
@@ -1383,7 +1332,10 @@
       .filter(event => event.type !== 'dblclick')
       .on('start', () => { quiltGestureMoved = false; })
       // The badges get their vellum back when the quilt comes to rest.
-      .on('end', () => { labelsEl?.style.removeProperty('--lt-layer-backdrop'); })
+      .on('end', () => {
+        labelsEl?.style.removeProperty('--lt-layer-backdrop');
+        restoreWeaveAfterGesture();
+      })
       .on('zoom', (event) => {
         // A pan and a tap arrive as the same sequence, ending in the same
         // click. Anything that actually moved the quilt was not a tap on it.
@@ -2247,9 +2199,9 @@
     // seal stroke below is paid once per fabric rather than once per piece.
     const byFabric = new Map();
     for (const piece of pieces) {
-      const d = warpPolygon(piece.pts, warp, sz, CLOTH.quality);
+      const d = warpPolygon(piece.pts, warp, sz, EDGE_STEPS);
       byFabric.set(piece.fill, (byFabric.get(piece.fill) || '') + d);
-      if (!filler && weaveChunks) {
+      if (!filler && weaveChunks && !QX.noWeave) {
         const wi = weaveFor(piece.fill);
         const key = `${lattice.chunkKey(tile.nc, tile.nr)}|${wi}`;
         const cut = weaveChunks.get(key);
@@ -2286,10 +2238,22 @@
         .attr('width', span - qxInset.l - qxInset.r)
         .attr('height', span - qxInset.t - qxInset.b);
       const edge = insetWarp(lattice.makeWarp(tile.nc, tile.nr, sz, 0), qxInset, sz * lattice.bu, 0);
-      const outline = warpPolygon([[0, 0], [1, 0], [1, 1], [0, 1]], edge, sz, CLOTH.quality);
+      const outline = warpPolygon([[0, 0], [1, 0], [1, 1], [0, 1]], edge, sz, EDGE_STEPS);
       if (!filler) {
         const ck = lattice.chunkKey(tile.nc, tile.nr);
         qxOutlines.set(ck, (qxOutlines.get(ck) || '') + outline);
+        if (qxShade) {
+          const base = lattice.makeWarp(tile.nc, tile.nr, sz, 0);
+          const add = (map, d) => map.set(ck, (map.get(ck) || '') + d);
+          const square = [[0, 0], [1, 0], [1, 1], [0, 1]];
+          qxShade.bevel.forEach((layer) => {
+            add(layer.chunks, warpPolygon(square,
+              insetWarp(base, deepen(qxInset, layer.inset), span, 0), sz, EDGE_STEPS));
+          });
+          const dome = insetWarp(base, deepen(qxInset, qxShade.off), span, 0);
+          add(qxShade.lit, warpPolyline(LIT_SIDES, dome, sz, EDGE_STEPS));
+          add(qxShade.shadow, warpPolyline(SHADOW_SIDES, dome, sz, EDGE_STEPS));
+        }
       }
       return outline;
     }
@@ -2380,8 +2344,8 @@
     // Shading is centred on the edge, and half of it would fall on whatever
     // shows through the gap, so it is held to the fabric.
     let qxClip = null;
-    if (QX.gap) {
-      drawBacking(contentG, layout);
+    if (QX.gap) drawBacking(contentG, layout);
+    if (QX.gap && !qxShade && !QX.noShade) {
       qxClip = `pw-qxclip-${Math.round(bu)}-${cols}x${rows}`;
       contentG.append('defs').attr('class', 'cloth-defs')
         .append('clipPath').attr('id', qxClip)
@@ -2427,7 +2391,7 @@
     // One baked image masked to the quilt's own silhouette, so folds stop at
     // the ragged edge. Ordinary alpha rather than a blend mode: a blend would
     // force the whole quilt into an isolated compositing buffer.
-    if (CLOTH.wrinkleAmt > 0 && cols > 0 && rows > 0) {
+    if (CLOTH.wrinkleAmt > 0 && cols > 0 && rows > 0 && !QX.noFolds) {
       const maskId = `pw-quiltmask-${Math.round(bu)}-${cols}x${rows}`;
       contentG.append('defs').attr('class', 'cloth-defs')
         .append('clipPath').attr('id', maskId)
@@ -2450,13 +2414,23 @@
     // the same relationship needs it to be pale. Liquid Textile owns
     // the triplet and a gain on the alpha, since a pale stroke needs more of
     // it than a black one to read at all.
-    if (CLOTH.bevel > 0) {
+    if (CLOTH.bevel > 0 && !QX.noShade) {
       const lip = CLOTH.bevel * bu * 2;
       const bevelG = clothG.append('g').attr('class', 'bevel');
       if (qxClip) bevelG.attr('clip-path', `url(#${qxClip})`);
-      for (const [mult, alpha] of [[3.2, 0.05], [1.9, 0.07], [1.0, 0.13]]) {
+      const shade = alpha =>
+        `rgba(var(--lt-seam-shade), calc(${(alpha * (1 + CLOTH.puff * 2)).toFixed(3)} * var(--lt-seam-shade-gain)))`;
+      if (qxShade) {
+        for (const layer of qxShade.bevel) {
+          strokeChunks(bevelG, layer.chunks, {
+            stroke: shade(layer.alpha),
+            'stroke-width': layer.width.toFixed(2),
+            'stroke-linejoin': 'miter',
+          });
+        }
+      } else for (const [mult, alpha] of BEVEL_LAYERS) {
         strokeChunks(bevelG, seams.chunks, {
-          stroke: `rgba(var(--lt-seam-shade), calc(${(alpha * (1 + CLOTH.puff * 2)).toFixed(3)} * var(--lt-seam-shade-gain)))`,
+          stroke: shade(alpha),
           'stroke-width': (lip * mult).toFixed(2),
           'stroke-linecap': 'round',
           'stroke-linejoin': 'round',
@@ -2471,7 +2445,7 @@
     // whole quilt say that, where a per-tile gradient needed a fill each —
     // and randomising the *angle* per tile, as the old shadow layer did,
     // cancels the illusion outright.
-    if (CLOTH.lightAmt > 0) {
+    if (CLOTH.lightAmt > 0 && !QX.noShade) {
       const off = CLOTH.bevel * bu * 1.1 || 4;
       const domeG = clothG.append('g').attr('class', 'doming');
       if (qxClip) domeG.attr('clip-path', `url(#${qxClip})`);
@@ -2481,8 +2455,17 @@
         [off, '255,252,244', 1],
         [-off, 'var(--lt-seam-shadow)', 'var(--lt-seam-shadow-gain)'],
       ]) {
+        const stroke = `rgba(${colour}, calc(${(CLOTH.lightAmt * 1.7).toFixed(3)} * ${weight}))`;
+        if (qxShade) {
+          strokeChunks(domeG, shift > 0 ? qxShade.lit : qxShade.shadow, {
+            stroke,
+            'stroke-width': (off * 1.6).toFixed(2),
+            'stroke-linejoin': 'miter',
+          });
+          continue;
+        }
         strokeChunks(domeG, seams.chunks, {
-          stroke: `rgba(${colour}, calc(${(CLOTH.lightAmt * 1.7).toFixed(3)} * ${weight}))`,
+          stroke,
           'stroke-width': (off * 1.6).toFixed(2),
           transform: `translate(${shift.toFixed(2)},${shift.toFixed(2)})`,
           'stroke-linecap': 'round',
@@ -2552,11 +2535,18 @@
   let qxInsets = null;
   let qxOutlines = new Map();
   let qxTier = 1;
+  // How finely an edge follows the wobble between its corners; `straight`
+  // (lib/quiltGap.js) takes one step. ?quiltx=inshade is inShadeLayers.
+  const EDGE_STEPS = QX.straight ? 0 : CLOTH.quality;
+  let qxShade = null;
+  const BEVEL_LAYERS = [[3.2, 0.05], [1.9, 0.07], [1.0, 0.13]];
   function qxPrepare(tiles, k = currentTransform.k) {
     if (!QX.gap) return;
     qxTier = gapTier(k);
     qxInsets = gapInsets(tiles, affinityData, k);
     qxOutlines = new Map();
+    qxShade = null;
+    if (QX.inShade && !QX.noShade && lattice) qxShade = inShadeLayers(CLOTH.bevel * lattice.bu, BEVEL_LAYERS);
   }
 
   /** Hold the gap's screen width: re-cut when the scale crosses a tier. */
@@ -2677,13 +2667,29 @@
     // lifted, which read as the quilt loading late (GitHub issue 573).
     const k = currentTransform.k || 1;
     if (weaveScale === null) weaveScale = k;
-    if (k === weaveScale) return;
+    // Experiment (?quiltx=panweave): WebKit repaints the quilt on every
+    // frame of a pan too, so there a pan is not free and the weave was the
+    // largest cost of one. It stands down for any move and stays down until
+    // the gesture ends (restoreWeaveAfterGesture), so a finger resting
+    // mid-drag does not bring it back only to lose it again.
+    if (k === weaveScale && !QX.parkOnPan) return;
     weaveScale = k;
     if (!weaveParked) {
       weaveParked = true;
       weaveG.style('transition', null).style('display', 'none');
     }
     clearTimeout(weaveSettleTimer);
+    if (QX.parkOnPan) return;
+    settleWeave();
+  }
+
+  function restoreWeaveAfterGesture() {
+    if (!QX.parkOnPan || !weaveParked) return;
+    clearTimeout(weaveSettleTimer);
+    settleWeave();
+  }
+
+  function settleWeave() {
     weaveSettleTimer = setTimeout(() => {
       weaveParked = false;
       const g = weaveG;
@@ -2771,16 +2777,6 @@
       }
     }
     return (entry.fabrics[corner] = [...fills]);
-  }
-
-  /** Even-odd point-in-polygon, for a block piece in unit block space. */
-  function insidePolygon(x, y, pts) {
-    let inside = false;
-    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-      const [xi, yi] = pts[i], [xj, yj] = pts[j];
-      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-    }
-    return inside;
   }
 
   /**

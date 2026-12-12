@@ -15,12 +15,12 @@
 830	internal/handler/governance.go
 1363	internal/handler/memberships.go
 1595	internal/handler/nodes.go
-2283	internal/handler/proposals.go
+2125	internal/handler/proposals.go
 812	internal/handler/unclaimed.go
 883	internal/seamrip/seamrip.go
 925	web/src/App.svelte
 1183	web/src/components/GovernanceOverview.svelte
-3495	web/src/components/QuiltCanvas.svelte
+3491	web/src/components/QuiltCanvas.svelte
 1452	web/src/components/SocialShell.svelte
 847	web/src/components/WorkspaceSearch.svelte
 1138	web/src/pages/AccountSettings.svelte

@@ -7252,14 +7252,14 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1740,
+          "line": 1659,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2056,
+          "line": 1975,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -8442,7 +8442,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2076,
+          "line": 1995,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -9060,14 +9060,14 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1942,
+          "line": 1861,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2040,
+          "line": 1959,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -10339,35 +10339,35 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1643,
+          "line": 1562,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1703,
+          "line": 1622,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1885,
+          "line": 1804,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2032,
+          "line": 1951,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2132,
+          "line": 2051,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
@@ -21241,7 +21241,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2093,
+          "line": 2012,
           "kind": "go-error-body",
           "raw": "failed to update proposal",
           "quote": null
@@ -21305,7 +21305,7 @@
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2157,
+          "line": 2076,
           "kind": "go-error-body",
           "raw": "an election is closed by the electorate, not by an admin (docs/adr/051)",
           "quote": null
@@ -21631,7 +21631,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1651,
+          "line": 1570,
           "kind": "go-error-body",
           "raw": "a sense check has no ballot",
           "quote": null
@@ -21649,7 +21649,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1656,
+          "line": 1575,
           "kind": "go-error-body",
           "raw": "proposal is not open for voting",
           "quote": null
@@ -21667,7 +21667,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1667,
+          "line": 1586,
           "kind": "go-error-body",
           "raw": "this patch decides elsewhere; the decision is recorded here after it is made",
           "quote": null
@@ -21685,7 +21685,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1674,
+          "line": 1593,
           "kind": "go-error-body",
           "raw": "this proposal is waiting on the maintainer; there is no vote open on it",
           "quote": null
@@ -21703,7 +21703,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1682,
+          "line": 1601,
           "kind": "go-error-body",
           "raw": "voting period has ended",
           "quote": null
@@ -21721,21 +21721,21 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1692,
+          "line": 1611,
           "kind": "go-error-body",
           "raw": "failed to cast vote",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1706,
+          "line": 1625,
           "kind": "go-error-body",
           "raw": "failed to cast vote",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1711,
+          "line": 1630,
           "kind": "go-error-body",
           "raw": "failed to cast vote",
           "quote": null
@@ -21753,7 +21753,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1744,
+          "line": 1663,
           "kind": "go-error-body",
           "raw": "value must be approve, reject, or abstain",
           "quote": null
@@ -21771,7 +21771,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1755,
+          "line": 1674,
           "kind": "go-error-body",
           "raw": "a reason is at most 2000 characters",
           "quote": null
@@ -21789,14 +21789,14 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1902,
+          "line": 1821,
           "kind": "go-error-body",
           "raw": "can only withdraw open proposals",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1959,
+          "line": 1878,
           "kind": "go-error-body",
           "raw": "can only withdraw open proposals",
           "quote": null
@@ -21814,7 +21814,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1920,
+          "line": 1839,
           "kind": "go-error-body",
           "raw": "an election cannot be withdrawn: the calendar opens it and the electorate closes it (docs/adr/051)",
           "quote": null
@@ -21832,7 +21832,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1929,
+          "line": 1848,
           "kind": "go-error-body",
           "raw": "the person a removal is about cannot withdraw it",
           "quote": null
@@ -21850,7 +21850,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 1955,
+          "line": 1874,
           "kind": "go-error-body",
           "raw": "failed to withdraw proposal",
           "quote": null
@@ -21868,7 +21868,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2063,
+          "line": 1982,
           "kind": "go-error-body",
           "raw": "state is not settable: proposals open for voting when they are created (docs/adr/048)",
           "quote": null
@@ -21886,7 +21886,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2067,
+          "line": 1986,
           "kind": "go-error-body",
           "raw": "status is not settable: a proposal is settled by its vote or by the maintainer's decision, and withdrawn with DELETE",
           "quote": null
@@ -21904,7 +21904,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2071,
+          "line": 1990,
           "kind": "go-error-body",
           "raw": "title and body are not settable here: revise an open proposal with POST /api/v1/proposals/{id}/revisions",
           "quote": null
@@ -21922,7 +21922,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2142,
+          "line": 2061,
           "kind": "go-error-body",
           "raw": "only this patch's admins can make proposals official",
           "quote": null
@@ -21940,7 +21940,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2149,
+          "line": 2068,
           "kind": "go-error-body",
           "raw": "a sense check decides nothing, so there is nothing to apply",
           "quote": null
@@ -21958,7 +21958,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2175,
+          "line": 2094,
           "kind": "go-error-body",
           "raw": "this patch decides proposals by vote; wait for the window to close",
           "quote": null
@@ -21976,14 +21976,14 @@
       "occurrences": [
         {
           "file": "internal/handler/proposals.go",
-          "line": 2178,
+          "line": 2097,
           "kind": "go-error-body",
           "raw": "proposal cannot be applied in its current state",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 2184,
+          "line": 2103,
           "kind": "go-error-body",
           "raw": "proposal cannot be applied in its current state",
           "quote": null
@@ -33770,7 +33770,7 @@
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3133,
+          "line": 3129,
           "kind": "markup",
           "raw": "Try Again",
           "quote": null
@@ -42104,7 +42104,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 768,
+          "line": 717,
           "kind": "js-string",
           "raw": "This quilt",
           "quote": "'"
@@ -42122,7 +42122,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1180,
+          "line": 1129,
           "kind": "js-string",
           "raw": "'Space Grotesk Variable', system-ui, sans-serif",
           "quote": "\""
@@ -42140,7 +42140,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1844,
+          "line": 1796,
           "kind": "js-string",
           "raw": " (Unclaimed)",
           "quote": "'"
@@ -42158,7 +42158,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2136,
+          "line": 2088,
           "kind": "js-string",
           "raw": "Find more patches",
           "quote": "'"
@@ -42183,7 +42183,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2158,
+          "line": 2110,
           "kind": "js-string",
           "raw": "Find more",
           "quote": "'"
@@ -42201,7 +42201,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2842,
+          "line": 2838,
           "kind": "js-string",
           "raw": "You're an admin here",
           "quote": "\""
@@ -42219,7 +42219,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2843,
+          "line": 2839,
           "kind": "js-string",
           "raw": "You're a member here",
           "quote": "\""
@@ -42237,7 +42237,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2844,
+          "line": 2840,
           "kind": "js-string",
           "raw": "You follow this patch",
           "quote": "'"
@@ -42255,7 +42255,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3128,
+          "line": 3124,
           "kind": "markup",
           "raw": "Loading quilt...",
           "quote": null
@@ -42273,14 +42273,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3139,
+          "line": 3135,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3182,
+          "line": 3178,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
@@ -42301,14 +42301,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3146,
+          "line": 3142,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3189,
+          "line": 3185,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -42340,14 +42340,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3149,
+          "line": 3145,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3192,
+          "line": 3188,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
@@ -42372,7 +42372,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3160,
+          "line": 3156,
           "kind": "markup",
           "raw": "Your quilt is empty for now.",
           "quote": null
@@ -42390,7 +42390,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3161,
+          "line": 3157,
           "kind": "markup",
           "raw": "It fills in with the patches you follow and join.",
           "quote": null
@@ -42408,7 +42408,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3170,
+          "line": 3166,
           "kind": "markup",
           "raw": "This quilt is empty.",
           "quote": null
@@ -42426,7 +42426,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3171,
+          "line": 3167,
           "kind": "markup",
           "raw": "Create the first patch to get started.",
           "quote": null
