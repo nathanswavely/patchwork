@@ -28,6 +28,27 @@
  *   tagsash  the backing under each tile is its category's colour
  *   names    every tile big enough carries its name as a caption inside its
  *            own bottom edge, in place of the floating badges
+ *
+ * The quilt draws lean by default. Measured in WebKit, which repaints the
+ * whole quilt on every frame of a gesture, the bevel, the raking light, the
+ * fold image and the wobble along every edge cost more in frame time and in
+ * graphics memory than they gave, so they are off and the weave stands down
+ * for a pan as it already did for a zoom. Each comes back with a flag:
+ *
+ *   shade     the bevel and the raking light, clipped to the fabric
+ *   inshade   the same shading drawn along lines stepped in from each
+ *             tile's edge, so it needs no clip. The clip was the largest
+ *             single cost of a frame, more than the strokes it clipped
+ *   folds     the fold and wrinkle shading (one image the size of the quilt)
+ *   wobble    tile and piece edges follow the lattice's wobble between their
+ *             corners instead of running straight (seven times the geometry)
+ *   weavepan  the weave stays up while the quilt is panned
+ *   full      all of the above, with the clipped shading: the quilt as it
+ *             was drawn before
+ *
+ * And one takes away what is left:
+ *
+ *   noweave   no weave texture at any zoom
  */
 const raw = typeof location !== 'undefined'
   ? new URLSearchParams(location.search).get('quiltx') || ''
@@ -47,6 +68,12 @@ export const QX = {
   ground: flags.has('dark') ? 'dark' : flags.has('sash') ? 'sash' : 'page',
   tagSash: flags.has('tagsash'),
   names: flags.has('names'),
+  inShade: flags.has('inshade'),
+  parkOnPan: !flags.has('weavepan') && !flags.has('full'),
+  noWeave: flags.has('noweave'),
+  noShade: !flags.has('shade') && !flags.has('inshade') && !flags.has('full'),
+  noFolds: !flags.has('folds') && !flags.has('full'),
+  straight: !flags.has('wobble') && !flags.has('full'),
 };
 
 /** Affinity gap widths in px: close, acquainted, apart (or the quilt's edge). */
@@ -171,5 +198,64 @@ export function insetWarp(base, inset, span, rotation = 0) {
       v = dx * sinR + dy * cosR + 0.5;
     }
     return base(l + u * w, t + v * h);
+  };
+}
+
+const r2 = n => Math.round(n * 100) / 100;
+
+/** `inset`, stepped a further `by` world units in from every side. */
+export function deepen(inset, by) {
+  return { l: inset.l + by, t: inset.t + by, r: inset.r + by, b: inset.b + by };
+}
+
+/**
+ * An open run of a tile's sides, walked through its warp the way
+ * warpPolygon walks a closed piece. `pts` are block coordinates.
+ */
+export function warpPolyline(pts, warp, size, quality) {
+  let d = '';
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const steps = Math.max(1, Math.round(len * size * quality));
+    for (let s = 0; s < steps; s++) {
+      const t = s / steps;
+      const [x, y] = warp(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t);
+      d += (d ? 'L' : 'M') + r2(x) + ' ' + r2(y);
+    }
+  }
+  const [x, y] = warp(...pts[pts.length - 1]);
+  return d + 'L' + r2(x) + ' ' + r2(y);
+}
+
+/** The sides of a tile that face the lamp, and the ones that face away. */
+export const LIT_SIDES = [[0, 1], [0, 0], [1, 0]];
+export const SHADOW_SIDES = [[1, 0], [1, 1], [0, 1]];
+
+/** Even-odd point-in-polygon, for a block piece in unit block space. */
+export function insidePolygon(x, y, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * The bevel and raking light drawn inside each tile's edge (?quiltx=inshade).
+ * A stroke centred on the edge and clipped to the fabric shows its inner
+ * half, so each band is a stroke of half the width along a line stepped in
+ * by a quarter of it. The light is the two sides facing the lamp, stepped
+ * in by its shift. `bevel` is the bevel depth in quilt units.
+ */
+export function inShadeLayers(bevel, bevelLayers) {
+  return {
+    bevel: bevelLayers.map(([mult, alpha]) => ({
+      alpha, width: (bevel * 2 * mult) / 2, inset: (bevel * 2 * mult) / 4, chunks: new Map(),
+    })),
+    off: bevel * 1.1 || 4,
+    lit: new Map(),
+    shadow: new Map(),
   };
 }
