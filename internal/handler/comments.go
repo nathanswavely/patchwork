@@ -93,7 +93,7 @@ func ListComments(db *database.DB) http.HandlerFunc {
 		var currentUserID string
 		cookie, _ := r.Cookie(auth.CookieName)
 		if cookie != nil {
-			if u, _ := auth.ValidateSession(db, cookie.Value); u != nil {
+			if u, _ := auth.ValidateSession(db, cookie.Value); u != nil && u.SuspendedAt == nil {
 				currentUserID = u.ID
 			}
 		}

@@ -1350,7 +1350,7 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 		var myVote, viewerID string
 		cookie, _ := r.Cookie(auth.CookieName)
 		if cookie != nil {
-			if u, _ := auth.ValidateSession(db, cookie.Value); u != nil {
+			if u, _ := auth.ValidateSession(db, cookie.Value); u != nil && u.SuspendedAt == nil {
 				viewerID = u.ID
 				db.QueryRow("SELECT value FROM votes WHERE proposal_id = ? AND user_id = ?", proposalID, u.ID).Scan(&myVote)
 			}

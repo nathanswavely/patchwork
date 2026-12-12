@@ -43,6 +43,9 @@ var labelMessageTopics = map[string]string{
 	"other":          "Something else",
 }
 
+// labelMessageAppealWords are what the bell says for an appeal of a suspension.
+const labelMessageAppealWords = "An appeal of a suspension"
+
 // looksLikeAddress is the whole of the check on an address given for an
 // answer: one @, something on both sides, no spaces, a length a mailbox can
 // have. Whether it is real is the admin's to find out by writing to it.
@@ -187,6 +190,7 @@ type labelMessageView struct {
 	Page              string              `json:"page"`
 	QuiltVersion      string              `json:"quilt_version"`
 	Client            string              `json:"client"`
+	Appeal            bool                `json:"appeal"`
 	Status            string              `json:"status"`
 	Reply             string              `json:"reply"`
 	HandledByUsername string              `json:"handled_by_username"`
@@ -200,7 +204,7 @@ type labelMessageView struct {
 // message and later deleted their account reads as a blank handle, never
 // their retired one.
 var labelMessageSelect = `SELECT m.id, m.topic, m.body, m.reply_to, m.page, m.quilt_version, m.client,
-		m.status, m.reply, m.created_at, m.updated_at,
+		m.appeal, m.status, m.reply, m.created_at, m.updated_at,
 		COALESCE(u.id, ''), ` + usernameExpr("u") + `, ` + displayNameExpr("u") + `,
 		` + usernameExpr("h") + `
 	FROM label_messages m
@@ -211,7 +215,7 @@ func scanLabelMessage(sc interface{ Scan(...any) error }) (labelMessageView, err
 	var m labelMessageView
 	var sender labelMessageSender
 	err := sc.Scan(&m.ID, &m.Topic, &m.Body, &m.ReplyTo, &m.Page, &m.QuiltVersion, &m.Client,
-		&m.Status, &m.Reply, &m.CreatedAt, &m.UpdatedAt,
+		&m.Appeal, &m.Status, &m.Reply, &m.CreatedAt, &m.UpdatedAt,
 		&sender.ID, &sender.Username, &sender.DisplayName, &m.HandledByUsername)
 	if err != nil {
 		return m, err
