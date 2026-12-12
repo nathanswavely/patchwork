@@ -52,7 +52,10 @@ func Open(path string, migrationsFS fs.FS) (*DB, error) {
 	startup.Close()
 
 	// Open the real pool with PRAGMAs applied per-connection via the DSN.
-	dsn := path + "?_journal_mode=WAL&_synchronous=NORMAL&_busy_timeout=5000&_foreign_keys=ON&_cache_size=-64000"
+	// _txlock=immediate ensures db.Begin() acquires BEGIN IMMEDIATE under WAL
+	// so concurrent writers wait on _busy_timeout instead of failing immediately
+	// with SQLITE_BUSY_SNAPSHOT when upgrading a deferred read transaction.
+	dsn := path + "?_journal_mode=WAL&_synchronous=NORMAL&_busy_timeout=5000&_foreign_keys=ON&_cache_size=-64000&_txlock=immediate"
 	pool, err := sql.Open("sqlite3", dsn)
 	if err != nil {
 		return nil, fmt.Errorf("open pool: %w", err)
