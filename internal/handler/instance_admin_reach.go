@@ -141,16 +141,16 @@ var instanceAdminReach = map[string]struct {
 	"event_upload.go:BulkCreateEvents": {reachCustodyUnclaimed, 1, false,
 		"The CSV door onto a patch's calendar."},
 
-	"events.go:CreateEvent": {reachCustodyUnclaimed, 1, false,
+	"event_create.go:CreateEvent": {reachCustodyUnclaimed, 1, false,
 		"Publishing straight to a calendar. ADR 026's grant 'must not reach into active patches'."},
 
 	// UpdateEvent's direct door, lifted into a function so GetEvent can ask
 	// it too (docs/adr/2026-10-19-co-hosts-read-as-equals-and-the-owner-can-
 	// share-the-pen.md). Same check, same disposition.
-	"events.go:eventDirectEditor": {reachCustodyUnclaimed, 1, false,
+	"event_update.go:eventDirectEditor": {reachCustodyUnclaimed, 1, false,
 		"Editing anything on a patch's calendar."},
 
-	"events.go:DeleteEvent": {reachCustodyUnclaimed, 1, false,
+	"event_update.go:DeleteEvent": {reachCustodyUnclaimed, 1, false,
 		"Removing an event from a patch's calendar."},
 
 	"events.go:GetEvent": {reachCustodyUnclaimed, 1, false,
@@ -161,13 +161,13 @@ var instanceAdminReach = map[string]struct {
 			"charter: it is every doc body, revision, diff and committer name, in one condition. There is " +
 			"no half-clone, so the door carries the whole rule."},
 
-	"governance.go:CreateGovernanceDoc": {reachNone, 1, false,
+	"governance_docs.go:CreateGovernanceDoc": {reachNone, 1, false,
 		"Writing a charter into a patch that runs itself."},
 
-	"governance.go:UpdateGovernanceDoc": {reachNone, 1, false,
+	"governance_docs.go:UpdateGovernanceDoc": {reachNone, 1, false,
 		"Rewriting a charter a patch adopted."},
 
-	"memberships.go:ListMembers": {reachNone, 2, false,
+	"members_list.go:ListMembers": {reachNone, 2, false,
 		"The pending/banned filter and the `insider` flag. The second exposes hidden memberships and " +
 			"followers, and ADR 006 makes that switch the member's own."},
 

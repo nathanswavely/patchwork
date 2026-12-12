@@ -7,13 +7,7 @@
 #
 # Format: <lines><TAB><path>, forward slashes, sorted by path.
 1879	cmd/seed/main.go
-836	internal/eventsource/sync.go
-829	internal/governance/repo.go
-1233	internal/handler/auth.go
 1431	internal/handler/claims.go
-1213	internal/handler/events.go
-830	internal/handler/governance.go
-1363	internal/handler/memberships.go
 1595	internal/handler/nodes.go
 2172	internal/handler/proposals.go
 812	internal/handler/unclaimed.go
