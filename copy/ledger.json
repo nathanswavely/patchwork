@@ -6639,15 +6639,22 @@
           "quote": null
         },
         {
-          "file": "internal/handler/nodes.go",
-          "line": 721,
+          "file": "internal/handler/node_locations.go",
+          "line": 182,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1020,
+          "line": 694,
+          "kind": "go-error-body",
+          "raw": "invalid request body",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/nodes.go",
+          "line": 993,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7399,15 +7406,22 @@
           "quote": null
         },
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1008,
+          "file": "internal/handler/node_locations.go",
+          "line": 171,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1515,
+          "line": 981,
+          "kind": "go-error-body",
+          "raw": "node not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/nodes.go",
+          "line": 1488,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7942,7 +7956,7 @@
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1406,
+          "line": 1379,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -8496,15 +8510,22 @@
           "quote": null
         },
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1014,
+          "file": "internal/handler/node_locations.go",
+          "line": 175,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1521,
+          "line": 987,
+          "kind": "go-error-body",
+          "raw": "insufficient permissions",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/nodes.go",
+          "line": 1494,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -9361,6 +9382,20 @@
           "quote": null
         },
         {
+          "file": "internal/handler/node_locations.go",
+          "line": 218,
+          "kind": "go-error-body",
+          "raw": "failed to save",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/node_locations.go",
+          "line": 224,
+          "kind": "go-error-body",
+          "raw": "failed to save",
+          "quote": null
+        },
+        {
           "file": "internal/handler/whats_new.go",
           "line": 86,
           "kind": "go-error-body",
@@ -9570,7 +9605,7 @@
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 453,
+          "line": 425,
           "kind": "go-error-body",
           "raw": "slug required",
           "quote": null
@@ -18401,7 +18436,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 367,
+          "line": 339,
           "kind": "go-error-body",
           "raw": "status must be active or unclaimed",
           "quote": null
@@ -18419,7 +18454,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 410,
+          "line": 382,
           "kind": "go-error-body",
           "raw": "failed to list nodes",
           "quote": null
@@ -18437,7 +18472,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 725,
+          "line": 698,
           "kind": "go-error-body",
           "raw": "name is required",
           "quote": null
@@ -18483,35 +18518,35 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 846,
+          "line": 819,
           "kind": "go-error-body",
           "raw": "failed to create node",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 855,
+          "line": 828,
           "kind": "go-error-body",
           "raw": "failed to create node",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 864,
+          "line": 837,
           "kind": "go-error-body",
           "raw": "failed to create node",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 877,
+          "line": 850,
           "kind": "go-error-body",
           "raw": "failed to create node",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 881,
+          "line": 854,
           "kind": "go-error-body",
           "raw": "failed to create node",
           "quote": null
@@ -18529,7 +18564,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1122,
+          "line": 1095,
           "kind": "go-error-body",
           "raw": "failed to read this patch's calendar",
           "quote": null
@@ -18547,7 +18582,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1180,
+          "line": 1153,
           "kind": "go-error-body",
           "raw": "notice_posting must be admins or members",
           "quote": null
@@ -18565,7 +18600,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1186,
+          "line": 1159,
           "kind": "go-error-body",
           "raw": "notice_replies_default must be true or false",
           "quote": null
@@ -18583,7 +18618,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1216,
+          "line": 1189,
           "kind": "go-error-body",
           "raw": "ai_work must be true, false or null",
           "quote": null
@@ -18601,14 +18636,14 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1221,
+          "line": 1194,
           "kind": "go-error-body",
           "raw": "failed to read node",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1247,
+          "line": 1220,
           "kind": "go-error-body",
           "raw": "failed to read node",
           "quote": null
@@ -18626,7 +18661,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1225,
+          "line": 1198,
           "kind": "go-error-body",
           "raw": "an unclaimed patch carries no AI work declaration; whoever claims it answers",
           "quote": null
@@ -18644,7 +18679,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1242,
+          "line": 1215,
           "kind": "go-error-body",
           "raw": "added_by_hidden must be true or false",
           "quote": null
@@ -18662,7 +18697,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1254,
+          "line": 1227,
           "kind": "go-error-body",
           "raw": "an unclaimed patch has no owner to hide who added it",
           "quote": null
@@ -18680,7 +18715,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1263,
+          "line": 1236,
           "kind": "go-error-body",
           "raw": "nonprofit must be true or false",
           "quote": null
@@ -18698,14 +18733,14 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1309,
+          "line": 1282,
           "kind": "go-error-body",
           "raw": "tags must be an array of tag names",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1316,
+          "line": 1289,
           "kind": "go-error-body",
           "raw": "tags must be an array of tag names",
           "quote": null
@@ -18723,7 +18758,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1330,
+          "line": 1303,
           "kind": "go-error-body",
           "raw": "failed to update tags",
           "quote": null
@@ -18741,14 +18776,14 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1339,
+          "line": 1312,
           "kind": "go-error-body",
           "raw": "suggest_tags must be an array of tag names",
           "quote": null
         },
         {
           "file": "internal/handler/nodes.go",
-          "line": 1346,
+          "line": 1319,
           "kind": "go-error-body",
           "raw": "suggest_tags must be an array of tag names",
           "quote": null
@@ -18766,7 +18801,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1418,
+          "line": 1391,
           "kind": "go-error-body",
           "raw": "failed to update node",
           "quote": null
@@ -18791,7 +18826,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1427,
+          "line": 1400,
           "kind": "go-error-body",
           "raw": "the timezone saved, but this patch's events could not be moved",
           "quote": null
@@ -18809,7 +18844,7 @@
       "occurrences": [
         {
           "file": "internal/handler/nodes.go",
-          "line": 1529,
+          "line": 1502,
           "kind": "go-error-body",
           "raw": "failed to archive node",
           "quote": null
@@ -23608,7 +23643,7 @@
       "occurrences": [
         {
           "file": "internal/handler/tree.go",
-          "line": 146,
+          "line": 150,
           "kind": "go-error-body",
           "raw": "failed to query nodes",
           "quote": null
@@ -32961,7 +32996,7 @@
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3133,
+          "line": 3129,
           "kind": "markup",
           "raw": "Try Again",
           "quote": null
@@ -41007,7 +41042,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 768,
+          "line": 717,
           "kind": "js-string",
           "raw": "This quilt",
           "quote": "'"
@@ -41025,7 +41060,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1180,
+          "line": 1129,
           "kind": "js-string",
           "raw": "'Space Grotesk Variable', system-ui, sans-serif",
           "quote": "\""
@@ -41043,7 +41078,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1844,
+          "line": 1796,
           "kind": "js-string",
           "raw": " (Unclaimed)",
           "quote": "'"
@@ -41061,7 +41096,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2136,
+          "line": 2088,
           "kind": "js-string",
           "raw": "Find more patches",
           "quote": "'"
@@ -41086,7 +41121,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2158,
+          "line": 2110,
           "kind": "js-string",
           "raw": "Find more",
           "quote": "'"
@@ -41104,7 +41139,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2842,
+          "line": 2838,
           "kind": "js-string",
           "raw": "You're an admin here",
           "quote": "\""
@@ -41122,7 +41157,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2843,
+          "line": 2839,
           "kind": "js-string",
           "raw": "You're a member here",
           "quote": "\""
@@ -41140,7 +41175,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2844,
+          "line": 2840,
           "kind": "js-string",
           "raw": "You follow this patch",
           "quote": "'"
@@ -41158,7 +41193,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3128,
+          "line": 3124,
           "kind": "markup",
           "raw": "Loading quilt...",
           "quote": null
@@ -41176,14 +41211,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3139,
+          "line": 3135,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3182,
+          "line": 3178,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
@@ -41204,14 +41239,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3146,
+          "line": 3142,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3189,
+          "line": 3185,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -41243,14 +41278,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3149,
+          "line": 3145,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3192,
+          "line": 3188,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
@@ -41275,7 +41310,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3160,
+          "line": 3156,
           "kind": "markup",
           "raw": "Your quilt is empty for now.",
           "quote": null
@@ -41293,7 +41328,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3161,
+          "line": 3157,
           "kind": "markup",
           "raw": "It fills in with the patches you follow and join.",
           "quote": null
@@ -41311,7 +41346,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3170,
+          "line": 3166,
           "kind": "markup",
           "raw": "This quilt is empty.",
           "quote": null
@@ -41329,7 +41364,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3171,
+          "line": 3167,
           "kind": "markup",
           "raw": "Create the first patch to get started.",
           "quote": null

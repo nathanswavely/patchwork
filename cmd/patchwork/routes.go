@@ -211,6 +211,7 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("POST /api/v1/nodes", middleware.AuthRequired(d.db, handler.CreateNode(d.db)))
 	t.handleFunc("PATCH /api/v1/nodes/{slug}", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.UpdateNode(d.db))))
 	t.handleFunc("DELETE /api/v1/nodes/{slug}", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.DeleteNode(d.db))))
+	t.handleFunc("PUT /api/v1/nodes/{slug}/locations", middleware.AuthRequired(d.db, handler.SetNodeLocations(d.db)))
 
 	// Membership routes — auth required.
 	// Outbound calendar feeds (docs/adr/031): every public patch is
