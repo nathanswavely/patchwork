@@ -14,7 +14,7 @@
 1213	internal/handler/events.go
 830	internal/handler/governance.go
 1363	internal/handler/memberships.go
-1595	internal/handler/nodes.go
+1594	internal/handler/nodes.go
 2125	internal/handler/proposals.go
 812	internal/handler/unclaimed.go
 883	internal/seamrip/seamrip.go
@@ -30,7 +30,7 @@
 882	web/src/pages/EventsPage.svelte
 913	web/src/pages/PatchEvents.svelte
 1195	web/src/pages/PatchForm.svelte
-1480	web/src/pages/PatchSettingsInfo.svelte
+1475	web/src/pages/PatchSettingsInfo.svelte
 1102	web/src/pages/PatchSettingsMembers.svelte
 863	web/src/pages/PatchSettingsSources.svelte
 1695	web/src/pages/SocialHome.svelte
