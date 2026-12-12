@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"log"
 	"time"
 
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
@@ -113,22 +114,43 @@ func markClaimApproved(db *database.DB, claimID, reviewedBy, reviewNote string) 
 // approveClaim marks a claim approved (docs/adr/039) and logs the audit
 // event under actorID — the claimant for self-service verification.
 func approveClaim(db *database.DB, claimID, actorID, remoteAddr string) error {
-	nodeID, err := markClaimApproved(db, claimID, "", "")
+	facts, err := loadClaimFacts(db, claimID)
 	if err != nil {
 		return err
 	}
-	auth.LogAuditEvent(db, actorID, "node.claim_approved", "node", nodeID, remoteAddr, "")
+	if _, err := markClaimApproved(db, claimID, "", ""); err != nil {
+		return err
+	}
+	// The claimant approving their own claim is self-verification; anyone
+	// else is an admin who reviewed it. The method says which proof.
+	approval := claimAdminReviewed
+	if actorID == facts.ClaimantID && facts.selfVerifying() {
+		approval = claimSelfVerified
+	}
+	logClaimAudit(db, facts, actorID, "node.claim_approved", map[string]any{"approval": approval}, remoteAddr)
+	if approval == claimSelfVerified {
+		// A failed read leaves the deadline out of the bell rather than
+		// failing an approval that has already been made.
+		var expiresAt string
+		if err := db.QueryRow("SELECT COALESCE(setup_expires_at,'') FROM claim_requests WHERE id = ?", claimID).Scan(&expiresAt); err != nil {
+			log.Printf("claims: reading setup window of claim %s: %v", claimID, err)
+		}
+		notify(claimVerifiedNotice(facts, expiresAt))
+	}
 	return nil
 }
 
 // approveClaimWithReview marks a claim approved with admin review metadata
 // atomically in one transaction and logs the audit event.
 func approveClaimWithReview(db *database.DB, claimID, adminID, note, remoteAddr string) error {
-	nodeID, err := markClaimApproved(db, claimID, adminID, note)
+	facts, err := loadClaimFacts(db, claimID)
 	if err != nil {
 		return err
 	}
-	auth.LogAuditEvent(db, adminID, "node.claim_approved", "node", nodeID, remoteAddr, "")
+	if _, err := markClaimApproved(db, claimID, adminID, note); err != nil {
+		return err
+	}
+	logClaimAudit(db, facts, adminID, "node.claim_approved", map[string]any{"approval": claimAdminReviewed}, remoteAddr)
 	return nil
 }
 

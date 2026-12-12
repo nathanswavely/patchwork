@@ -73,6 +73,15 @@ func CheckUsernameAvailable(q rowQuerier, username string) error {
 	if n > 0 {
 		return fmt.Errorf("that username is taken")
 	}
+	// An address a patch gave up still answers for it, its fediverse
+	// handle included, so a person given that name would take the handle
+	// over (docs/adr/2026-12-07-a-patch-can-change-its-address.md).
+	if err := q.QueryRow(`SELECT COUNT(*) FROM node_slug_history WHERE slug = ?`, username).Scan(&n); err != nil {
+		return fmt.Errorf("check username: %w", err)
+	}
+	if n > 0 {
+		return fmt.Errorf("that username is taken")
+	}
 	return nil
 }
 

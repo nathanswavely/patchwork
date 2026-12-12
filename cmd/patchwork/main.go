@@ -266,6 +266,9 @@ func main() {
 			// their own calendar feed
 			// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
 			handler.SweepGoing(db)
+			// An audit entry keeps the address it came from for 30 days,
+			// long enough to troubleshoot and no longer.
+			handler.PruneAuditIPs(db)
 			// After the windows that closed have closed: the people a still-
 			// open vote is waiting on, told once each (docs/adr/093).
 			handler.SweepVoteNotices(db)
@@ -426,12 +429,17 @@ func main() {
 		assets:   dist,
 	})
 
-	// Middleware stack: BlockAICrawlers → Compress → CORS → CSRF → routes.
+	// Middleware stack: BlockAICrawlers → Compress → CORS → CSRF → RetiredSlugs → routes.
 	// BlockAICrawlers is outermost so matching crawlers are rejected before
 	// any other work; federation, preview, and search agents pass through.
 	// Compress sits above everything that writes a body — the SPA bundle and
 	// the JSON alike — and below the crawler gate, which writes none.
-	var root http.Handler = mux
+	//
+	// RetiredSlugs sits directly on the routes: a patch's old address is
+	// turned into its current one before any pattern is matched, so every
+	// {slug} route answers for it without knowing it exists
+	// (docs/adr/2026-12-07-a-patch-can-change-its-address.md).
+	var root http.Handler = middleware.RetiredSlugs(db, mux)
 	root = middleware.CSRF(root)
 	root = middleware.CORS(cfg, root)
 	root = middleware.Compress(root)
