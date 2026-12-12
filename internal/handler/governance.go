@@ -3,6 +3,7 @@ package handler
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
@@ -95,9 +96,17 @@ func canReadPatchDocs(db *database.DB, r *http.Request, nodeID string) bool {
 		return true
 	}
 	var fpJSON string
-	db.QueryRow("SELECT COALESCE(follower_permissions,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&fpJSON)
+	if err := db.QueryRow("SELECT COALESCE(follower_permissions,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&fpJSON); err != nil {
+		if !errors.Is(err, sql.ErrNoRows) {
+			log.Printf("governance: reading follower permissions of patch %s: %v", nodeID, err)
+		}
+		return false
+	}
 	var fp model.FollowerPermissions
-	json.Unmarshal([]byte(fpJSON), &fp)
+	if err := json.Unmarshal([]byte(fpJSON), &fp); err != nil {
+		log.Printf("governance: parsing follower permissions of patch %s: %v", nodeID, err)
+		return false
+	}
 	return fp.Charters
 }
 
@@ -199,7 +208,12 @@ func followerMayJoinProposals(db *database.DB, userID, nodeID string) bool {
 	// Absent means allowed: the shipped default is every box ticked, and a
 	// patch that has never opened the rules editor has not said otherwise.
 	fp := model.FollowerPermissions{Events: true, Proposals: true, Charters: true, Members: true}
-	json.Unmarshal([]byte(fpJSON), &fp)
+	if err := json.Unmarshal([]byte(fpJSON), &fp); err != nil {
+		// The defaults above are permissive, so a stored value that cannot be
+		// read must not be allowed to fall back to them.
+		log.Printf("governance: parsing follower permissions of patch %s: %v", nodeID, err)
+		return false
+	}
 	return fp.Proposals
 }
 
@@ -343,13 +357,20 @@ func CreateGovernanceDoc(db *database.DB) http.HandlerFunc {
 			reachDetail(nil, actingWithoutRole(db, user, nodeID)), clientIP(r))
 
 		var doc model.GovernanceDoc
-		db.QueryRow(governanceDocColumns+` WHERE id = ?`, id).Scan(
+		if err := db.QueryRow(governanceDocColumns+` WHERE id = ?`, id).Scan(
 			&doc.ID, &doc.NodeID, &doc.Title, &doc.Body, &doc.Kind, &doc.Visibility, &doc.Version,
-			&doc.CreatedBy, &doc.CreatedAt, &doc.UpdatedAt)
+			&doc.CreatedBy, &doc.CreatedAt, &doc.UpdatedAt); err != nil {
+			// The row is already written; only the answer cannot be built.
+			log.Printf("governance: doc %s was created but reading it back failed: %v", id, err)
+			http.Error(w, `{"error":"failed to create governance doc"}`, http.StatusInternalServerError)
+			return
+		}
 
 		// Notify members about the new governance doc.
 		var nodeNameN string
-		db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&nodeNameN)
+		if err := db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&nodeNameN); err != nil {
+			log.Printf("governance: reading name of patch %s for a new doc notification: %v", nodeID, err)
+		}
 		notify(notifications.Event{
 			Type:     notifications.GovernanceDocUpdated,
 			NodeID:   nodeID,
@@ -363,7 +384,9 @@ func CreateGovernanceDoc(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(doc)
+		if err := json.NewEncoder(w).Encode(doc); err != nil {
+			log.Printf("governance: writing created doc %s: %v", id, err)
+		}
 	}
 }
 
@@ -426,7 +449,7 @@ func ListGovernanceDocs(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"items": items,
 			// Which kind of empty an empty list is. Counting rows cannot tell
 			// "this patch has published nothing" from "you are not being shown
@@ -436,7 +459,9 @@ func ListGovernanceDocs(db *database.DB) http.HandlerFunc {
 			// withholding a single thing — so it discloses neither the
 			// existence nor the count of anything hidden.
 			"published_only": !readsAll,
-		})
+		}); err != nil {
+			log.Printf("governance: writing doc list for patch %s: %v", nodeID, err)
+		}
 	}
 }
 
@@ -462,7 +487,7 @@ func GetGovernanceDoc(db *database.DB) http.HandlerFunc {
 
 		filename := governanceFilename(doc.Title)
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"id":      doc.ID,
 			"node_id": doc.NodeID,
 			"title":   doc.Title,
@@ -480,7 +505,9 @@ func GetGovernanceDoc(db *database.DB) http.HandlerFunc {
 			"created_at": doc.CreatedAt,
 			"updated_at": doc.UpdatedAt,
 			"filename":   filename,
-		})
+		}); err != nil {
+			log.Printf("governance: writing doc %s: %v", docID, err)
+		}
 	}
 }
 
@@ -566,7 +593,13 @@ func UpdateGovernanceDoc(db *database.DB) http.HandlerFunc {
 		}
 
 		var curTitle, curBody, curVisibility string
-		db.QueryRow(`SELECT title, body, visibility FROM governance_docs WHERE id = ?`, docID).Scan(&curTitle, &curBody, &curVisibility)
+		if err := db.QueryRow(`SELECT title, body, visibility FROM governance_docs WHERE id = ?`, docID).Scan(&curTitle, &curBody, &curVisibility); err != nil {
+			// Without the stored values a partial edit would write blanks over
+			// whatever it did not name.
+			log.Printf("governance: reading doc %s before an update: %v", docID, err)
+			http.Error(w, `{"error":"failed to update governance doc"}`, http.StatusInternalServerError)
+			return
+		}
 		newTitle, newBody, newVisibility := curTitle, curBody, curVisibility
 		if req.Title != nil {
 			newTitle = *req.Title
@@ -616,14 +649,21 @@ func UpdateGovernanceDoc(db *database.DB) http.HandlerFunc {
 			reachDetail(map[string]any{"visibility": newVisibility}, actingWithoutRole(db, user, nodeID)), clientIP(r))
 
 		var doc model.GovernanceDoc
-		db.QueryRow(governanceDocColumns+` WHERE id = ?`, docID).Scan(
+		if err := db.QueryRow(governanceDocColumns+` WHERE id = ?`, docID).Scan(
 			&doc.ID, &doc.NodeID, &doc.Title, &doc.Body, &doc.Kind, &doc.Visibility, &doc.Version,
-			&doc.CreatedBy, &doc.CreatedAt, &doc.UpdatedAt)
+			&doc.CreatedBy, &doc.CreatedAt, &doc.UpdatedAt); err != nil {
+			// The update is already written; only the answer cannot be built.
+			log.Printf("governance: doc %s was updated but reading it back failed: %v", docID, err)
+			http.Error(w, `{"error":"failed to update governance doc"}`, http.StatusInternalServerError)
+			return
+		}
 
 		if contentChanged {
 			// Notify members about the governance doc update.
 			var nodeSlugN, nodeNameN string
-			db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
+			if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN); err != nil {
+				log.Printf("governance: reading patch %s for a doc update notification: %v", nodeID, err)
+			}
 			notify(notifications.Event{
 				Type:     notifications.GovernanceDocUpdated,
 				NodeID:   nodeID,
@@ -648,12 +688,16 @@ func UpdateGovernanceDoc(db *database.DB) http.HandlerFunc {
 					"actor":    ap.NodeAPID(ap.GetDomain(), doc.NodeID),
 					"object":   docObj,
 				}
-				ap.BroadcastToFollowers(db, "node", doc.NodeID, activity)
+				if err := ap.BroadcastToFollowers(db, "node", doc.NodeID, activity); err != nil {
+					log.Printf("governance: broadcasting update of doc %s: %v", doc.ID, err)
+				}
 			}()
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(doc)
+		if err := json.NewEncoder(w).Encode(doc); err != nil {
+			log.Printf("governance: writing updated doc %s: %v", docID, err)
+		}
 	}
 }
 
@@ -684,7 +728,9 @@ func GetGovernanceVersions(db *database.DB) http.HandlerFunc {
 		if dataDir == "" {
 			// No governance repos configured — return empty
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]interface{}{"items": []interface{}{}})
+			if err := json.NewEncoder(w).Encode(map[string]interface{}{"items": []interface{}{}}); err != nil {
+				log.Printf("governance: writing empty history for doc %s: %v", docID, err)
+			}
 			return
 		}
 
@@ -692,15 +738,19 @@ func GetGovernanceVersions(db *database.DB) http.HandlerFunc {
 		if err != nil {
 			// Repo might not exist — return empty
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]interface{}{"items": []interface{}{}})
+			if err := json.NewEncoder(w).Encode(map[string]interface{}{"items": []interface{}{}}); err != nil {
+				log.Printf("governance: writing empty history for doc %s: %v", docID, err)
+			}
 			return
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"items":    history,
 			"filename": filename,
-		})
+		}); err != nil {
+			log.Printf("governance: writing history for doc %s: %v", docID, err)
+		}
 	}
 }
 
@@ -741,7 +791,9 @@ func GetGovernanceDiff(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(diff)
+		if err := json.NewEncoder(w).Encode(diff); err != nil {
+			log.Printf("governance: writing diff for doc %s: %v", docID, err)
+		}
 	}
 }
 
@@ -762,11 +814,22 @@ func GetGovernanceRules(db *database.DB) http.HandlerFunc {
 		}
 
 		// Parse the DB-cached values into the combined rules response.
+		// The editor spreads this answer back into its next save, so defaults
+		// standing in for a value that could not be read would be written over
+		// the patch's real rules.
 		var gc model.GovernanceConfig
-		json.Unmarshal([]byte(gcJSON), &gc)
+		if err := json.Unmarshal([]byte(gcJSON), &gc); err != nil {
+			log.Printf("governance: parsing governance config of patch %s: %v", slug, err)
+			http.Error(w, `{"error":"failed to list governance docs"}`, http.StatusInternalServerError)
+			return
+		}
 
 		var fp model.FollowerPermissions
-		json.Unmarshal([]byte(fpJSON), &fp)
+		if err := json.Unmarshal([]byte(fpJSON), &fp); err != nil {
+			log.Printf("governance: parsing follower permissions of patch %s: %v", slug, err)
+			http.Error(w, `{"error":"failed to list governance docs"}`, http.StatusInternalServerError)
+			return
+		}
 
 		// Every field, not the subset this endpoint used to send.
 		//
@@ -804,7 +867,9 @@ func GetGovernanceRules(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(rules)
+		if err := json.NewEncoder(w).Encode(rules); err != nil {
+			log.Printf("governance: writing rules for patch %s: %v", slug, err)
+		}
 	}
 }
 
