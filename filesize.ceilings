@@ -7,15 +7,15 @@
 #
 # Format: <lines><TAB><path>, forward slashes, sorted by path.
 1879	cmd/seed/main.go
-1527	internal/handler/claims.go
-1749	internal/handler/nodes.go
-2377	internal/handler/proposals.go
+1431	internal/handler/claims.go
+1595	internal/handler/nodes.go
+2172	internal/handler/proposals.go
 812	internal/handler/unclaimed.go
 860	internal/model/model.go
 892	internal/seamrip/seamrip.go
 925	web/src/App.svelte
 1186	web/src/components/GovernanceOverview.svelte
-3495	web/src/components/QuiltCanvas.svelte
+3491	web/src/components/QuiltCanvas.svelte
 1452	web/src/components/SocialShell.svelte
 847	web/src/components/WorkspaceSearch.svelte
 1138	web/src/pages/AccountSettings.svelte

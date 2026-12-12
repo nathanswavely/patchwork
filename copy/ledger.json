@@ -33045,7 +33045,7 @@
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3133,
+          "line": 3129,
           "kind": "markup",
           "raw": "Try Again",
           "quote": null
@@ -41091,7 +41091,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 768,
+          "line": 717,
           "kind": "js-string",
           "raw": "This quilt",
           "quote": "'"
@@ -41109,7 +41109,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1180,
+          "line": 1129,
           "kind": "js-string",
           "raw": "'Space Grotesk Variable', system-ui, sans-serif",
           "quote": "\""
@@ -41127,7 +41127,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1844,
+          "line": 1796,
           "kind": "js-string",
           "raw": " (Unclaimed)",
           "quote": "'"
@@ -41145,7 +41145,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2136,
+          "line": 2088,
           "kind": "js-string",
           "raw": "Find more patches",
           "quote": "'"
@@ -41170,7 +41170,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2158,
+          "line": 2110,
           "kind": "js-string",
           "raw": "Find more",
           "quote": "'"
@@ -41188,7 +41188,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2842,
+          "line": 2838,
           "kind": "js-string",
           "raw": "You're an admin here",
           "quote": "\""
@@ -41206,7 +41206,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2843,
+          "line": 2839,
           "kind": "js-string",
           "raw": "You're a member here",
           "quote": "\""
@@ -41224,7 +41224,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2844,
+          "line": 2840,
           "kind": "js-string",
           "raw": "You follow this patch",
           "quote": "'"
@@ -41242,7 +41242,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3128,
+          "line": 3124,
           "kind": "markup",
           "raw": "Loading quilt...",
           "quote": null
@@ -41260,14 +41260,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3139,
+          "line": 3135,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3182,
+          "line": 3178,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
@@ -41288,14 +41288,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3146,
+          "line": 3142,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3189,
+          "line": 3185,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -41327,14 +41327,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3149,
+          "line": 3145,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3192,
+          "line": 3188,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
@@ -41359,7 +41359,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3160,
+          "line": 3156,
           "kind": "markup",
           "raw": "Your quilt is empty for now.",
           "quote": null
@@ -41377,7 +41377,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3161,
+          "line": 3157,
           "kind": "markup",
           "raw": "It fills in with the patches you follow and join.",
           "quote": null
@@ -41395,7 +41395,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3170,
+          "line": 3166,
           "kind": "markup",
           "raw": "This quilt is empty.",
           "quote": null
@@ -41413,7 +41413,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 3171,
+          "line": 3167,
           "kind": "markup",
           "raw": "Create the first patch to get started.",
           "quote": null
