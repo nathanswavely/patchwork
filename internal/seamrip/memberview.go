@@ -63,23 +63,29 @@ type MemberView struct {
 
 // sqlVisibleNodes: the patches this viewer may carry. Public ones, plus
 // private ones they hold an active membership on — private is unlisted, not
-// locked, and this is the same set ListNodes serves under scope=my.
+// locked, and this is the same set ListNodes serves under scope=my. Archived
+// and pending_review patches are admin-only and never travel in a member export.
 const sqlVisibleNodes = `SELECT vn.id FROM nodes vn
-	WHERE vn.removed_at IS NULL
+	WHERE vn.removed_at IS NULL AND vn.status IN ('active','unclaimed')
 	AND (vn.visibility = 'public'
 		OR EXISTS (SELECT 1 FROM memberships vm
 			WHERE vm.node_id = vn.id AND vm.user_id = ? AND vm.status = 'active'))`
 
 // sqlInsiderNodes: the patches this viewer is inside — an active admin or
-// member. The line ADR 006 draws for hidden memberships, ADR 036 for
-// members-only charters, and ListEvents for members-only events.
+// member on a live patch. The line ADR 006 draws for hidden memberships,
+// ADR 036 for members-only charters, and ListEvents for members-only events.
 const sqlInsiderNodes = `SELECT im.node_id FROM memberships im
-	WHERE im.user_id = ? AND im.status = 'active' AND im.role IN ('member','admin')`
+	JOIN nodes in_n ON in_n.id = im.node_id
+	WHERE im.user_id = ? AND im.status = 'active' AND im.role IN ('member','admin')
+	AND in_n.removed_at IS NULL AND in_n.status IN ('active','unclaimed')`
 
-// sqlAdminNodes: the patches this viewer administers. Only an admin sees a
-// calendar feed's URL, which can carry a token.
+// sqlAdminNodes: the patches this viewer administers (live patches only).
+// Only an admin sees a calendar feed's URL, which can carry a token, or
+// non-active membership rows (invited, pending, banned, left).
 const sqlAdminNodes = `SELECT am.node_id FROM memberships am
-	WHERE am.user_id = ? AND am.status = 'active' AND am.role = 'admin'`
+	JOIN nodes an ON an.id = am.node_id
+	WHERE am.user_id = ? AND am.status = 'active' AND am.role = 'admin'
+	AND an.removed_at IS NULL AND an.status IN ('active','unclaimed')`
 
 // sqlOpenRosterNodes / sqlAdminRosterNodes: the patches that publish their
 // member list, and the ones that publish only their admins (docs/adr/095).
@@ -270,9 +276,29 @@ func memberViews() map[string]MemberView {
 			},
 		},
 		"nodes": {
-			Rule:  "public patches, plus private ones the viewer holds an active membership on.",
+			Rule:  "live public patches, plus private ones the viewer holds an active membership on; withheld owner and successor identities are blanked for outsiders.",
 			Where: "id IN (" + sqlVisibleNodes + ")",
 			Cols: map[string]string{
+				// owner_id is NOT NULL REFERENCES users(id), so outsiders get
+				// the sentinel system user when the patch withholds its roster
+				// or the owner hid their membership (matching event_links.requested_by).
+				"owner_id": `CASE WHEN owner_id = '` + SentinelUserID + `'
+					OR id IN (` + sqlInsiderNodes + `)
+					OR (public_member_list != 'nobody'
+						AND NOT EXISTS (SELECT 1 FROM memberships om
+							WHERE om.node_id = mv.id AND om.user_id = mv.owner_id
+							AND (om.visible = 0 OR (mv.public_member_list = 'admins' AND om.role != 'admin'))))
+					THEN owner_id ELSE '` + SentinelUserID + `' END`,
+				// Nullable FK into users(id): blanked to NULL for outsiders when
+				// withheld by public_member_list or memberships.visible = 0 so FK
+				// closure never exports a hidden/withheld user stub.
+				"designated_successor_id": `CASE WHEN designated_successor_id IS NULL
+					OR id IN (` + sqlInsiderNodes + `)
+					OR (public_member_list != 'nobody'
+						AND NOT EXISTS (SELECT 1 FROM memberships sm
+							WHERE sm.node_id = mv.id AND sm.user_id = mv.designated_successor_id
+							AND (sm.visible = 0 OR (mv.public_member_list = 'admins' AND sm.role != 'admin'))))
+					THEN designated_successor_id ELSE NULL END`,
 				// Who put an unclaimed listing up is the instance's review
 				// record (docs/adr/026), not the patch's. No read path
 				// shows it outside the admin queue.
@@ -312,8 +338,8 @@ func memberViews() map[string]MemberView {
 			// would leave as a member of a patch the person never agreed
 			// to join, and a pending request or a departed member would
 			// travel the same way.
-			Rule: "on a patch that travelled: the viewer's own rows, every row on a patch they are inside, and otherwise only visible active member/admin rows that the patch itself publishes.",
-			Where: `node_id IN (` + sqlVisibleNodes + `) AND (user_id = ? OR node_id IN (` + sqlInsiderNodes + `) OR (visible = 1 AND status = 'active' AND (` +
+			Rule: "on a patch that travelled: the viewer's own rows, every row on a patch they administer, active rows on a patch they are inside, and otherwise only visible active member/admin rows that the patch itself publishes.",
+			Where: `node_id IN (` + sqlVisibleNodes + `) AND (user_id = ? OR node_id IN (` + sqlAdminNodes + `) OR (status = 'active' AND node_id IN (` + sqlInsiderNodes + `)) OR (visible = 1 AND status = 'active' AND (` +
 				`(role IN ('member','admin') AND node_id IN (` + sqlOpenRosterNodes + `))` +
 				` OR (role = 'admin' AND node_id IN (` + sqlAdminRosterNodes + `)))))`,
 		},
@@ -341,10 +367,19 @@ func memberViews() map[string]MemberView {
 			Never: true,
 		},
 		"seats": {
-			// A council is public: the governance overview names the
-			// admins and the next term end to anybody (docs/adr/051).
-			Rule:  "the council of a patch that travelled.",
+			// A council's structure is public (docs/adr/051), while holder
+			// identities follow the roster gate and member visibility switch
+			// (docs/adr/006, docs/adr/095), matching withholdSeatHolders.
+			Rule:  "the council of a patch that travelled; holder_id is blanked for outsiders when withheld by the patch's roster setting or the member's visibility switch.",
 			Where: "node_id IN (" + sqlVisibleNodes + ")",
+			Cols: map[string]string{
+				"holder_id": `CASE WHEN holder_id IS NULL
+					OR node_id IN (` + sqlInsiderNodes + `)
+					OR (node_id IN (SELECT rn.id FROM nodes rn WHERE rn.public_member_list != 'nobody')
+						AND NOT EXISTS (SELECT 1 FROM memberships hm
+							WHERE hm.node_id = mv.node_id AND hm.user_id = mv.holder_id AND hm.visible = 0))
+					THEN holder_id ELSE NULL END`,
+			},
 		},
 		"aggregators": {
 			Rule:  "never: an aggregator is instance-level crosswalk curation read only in the admin panel (docs/adr/056), and its URL is a quasi-secret.",
@@ -439,7 +474,7 @@ func memberViews() map[string]MemberView {
 		},
 		"attestation_names": {
 			Rule:  "the names on an attestation that travelled.",
-			Where: "attestation_id IN (SELECT va.id FROM attestations va WHERE va.node_id IN (" + sqlVisibleNodes + "))",
+			Where: "attestation_id IN (SELECT va.id FROM attestations va WHERE va.node_id IN (" + sqlRecordNodes + "))",
 		},
 		"votes": {
 			Rule:  "the votes on a proposal that travelled: a tally is what makes the record a decision.",

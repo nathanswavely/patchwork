@@ -384,6 +384,10 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/me/nodes", middleware.AuthRequired(d.db, handler.ListMyMemberships(d.db)))
 	// Personal export (docs/adr/012, affordance 1): everything about the
 	// person asking, with no admin involved. Rate-limited inside the handler.
+	// A suspended account's one page
+	// (docs/adr/2026-12-12-a-suspended-account-signs-in-to-one-page.md).
+	t.handleFunc("GET /api/v1/users/me/suspension", middleware.AuthRequired(d.db, handler.MySuspension(d.db)))
+	t.handleFunc("POST /api/v1/users/me/suspension/appeal", middleware.AuthRequired(d.db, handler.AppealSuspension(d.db)))
 	t.handleFunc("GET /api/v1/users/me/export", middleware.AuthRequired(d.db, handler.PersonalExport(d.db, d.cfg)))
 	// Member seamrip (docs/adr/012, affordance 2; docs/adr/089): the quilt
 	// as this member can already see it, in the import format, so a fork

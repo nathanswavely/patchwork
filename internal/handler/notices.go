@@ -43,7 +43,9 @@ func inRoom(db *database.DB, user *model.User, nodeID string) bool {
 // its members too. Callers have already established the user is in the room.
 func mayPostNotice(db *database.DB, user *model.User, nodeID string) bool {
 	var policy string
-	db.QueryRow("SELECT notice_posting FROM nodes WHERE id = ?", nodeID).Scan(&policy)
+	if err := db.QueryRow("SELECT notice_posting FROM nodes WHERE id = ?", nodeID).Scan(&policy); err != nil {
+		return false
+	}
 	if policy == "admins" {
 		return userHasNodeRole(db, user.ID, nodeID, "admin")
 	}
@@ -103,7 +105,7 @@ func scanNotice(row interface{ Scan(...interface{}) error }) (noticeItem, error)
 // A notice the caller may not read is reported as not found, not forbidden:
 // the room's existence is not the caller's to learn.
 func noticeRoom(db *database.DB, w http.ResponseWriter, user *model.User, noticeID string) (noticeItem, bool) {
-	n, err := scanNotice(db.QueryRow(noticeSelect+" WHERE n.id = ?", noticeID))
+	n, err := scanNotice(db.QueryRow(noticeSelect+" JOIN nodes nd ON nd.id = n.node_id WHERE n.id = ? AND nd.status IN ('active','unclaimed') AND nd.removed_at IS NULL", noticeID))
 	if err != nil || !inRoom(db, user, n.NodeID) {
 		http.Error(w, `{"error":"notice not found"}`, http.StatusNotFound)
 		return noticeItem{}, false

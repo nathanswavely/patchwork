@@ -531,18 +531,23 @@ func TestVoteAfterWindowExpires(t *testing.T) {
 
 func TestWithdrawByAuthor(t *testing.T) {
 	db := setupTestDB(t)
+	admin, _ := createTestUser(t, db, "admin6", "member")
 	author, authorToken := createTestUser(t, db, "author6", "member")
-	nodeID := createTestNode(t, db, author.ID, "Withdraw Node", "withdraw-node", "open")
-	createTestMembership(t, db, author.ID, nodeID, "admin", "active")
+	nodeID := createTestNode(t, db, admin.ID, "Withdraw Node", "withdraw-node", "open")
+	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
+	createTestMembership(t, db, author.ID, nodeID, "member", "active")
 
-	// Create proposal.
+	// Create proposal as a plain member.
 	body := map[string]interface{}{"title": "To Withdraw", "duration_hours": 72}
 	r := authedRequest("POST", "/api/v1/nodes/withdraw-node/proposals", body, authorToken)
 	w := serveMux(t, db, "POST", "/api/v1/nodes/{slug}/proposals", handler.CreateProposal(db), r)
+	if w.Code != http.StatusCreated {
+		t.Fatalf("create proposal: expected 201, got %d: %s", w.Code, w.Body.String())
+	}
 	createResult := decodeJSON(t, w)
 	proposalID := createResult["id"].(string)
 
-	// Withdraw.
+	// Withdraw as the plain-member author (not an admin).
 	r = authedRequest("DELETE", "/api/v1/proposals/"+proposalID, nil, authorToken)
 	w = serveMux(t, db, "DELETE", "/api/v1/proposals/{id}", handler.WithdrawProposal(db), r)
 
@@ -568,9 +573,10 @@ func TestWithdrawByAuthor(t *testing.T) {
 func TestWithdrawByNonAuthor(t *testing.T) {
 	db := setupTestDB(t)
 	author, authorToken := createTestUser(t, db, "author7", "member")
-	_, otherToken := createTestUser(t, db, "other7", "member")
+	other, otherToken := createTestUser(t, db, "other7", "member")
 	nodeID := createTestNode(t, db, author.ID, "NonWith Node", "nonwith-node", "open")
 	createTestMembership(t, db, author.ID, nodeID, "admin", "active")
+	createTestMembership(t, db, other.ID, nodeID, "member", "active")
 
 	// Create proposal.
 	body := map[string]interface{}{"title": "Cannot Withdraw", "duration_hours": 72}
@@ -579,12 +585,20 @@ func TestWithdrawByNonAuthor(t *testing.T) {
 	createResult := decodeJSON(t, w)
 	proposalID := createResult["id"].(string)
 
-	// Try to withdraw as non-author, non-admin.
+	// Try to withdraw as a non-author active member of the same patch.
 	r = authedRequest("DELETE", "/api/v1/proposals/"+proposalID, nil, otherToken)
 	w = serveMux(t, db, "DELETE", "/api/v1/proposals/{id}", handler.WithdrawProposal(db), r)
 
 	if w.Code != http.StatusForbidden {
 		t.Fatalf("expected 403, got %d: %s", w.Code, w.Body.String())
+	}
+
+	var status string
+	if err := db.QueryRow("SELECT status FROM proposals WHERE id = ?", proposalID).Scan(&status); err != nil {
+		t.Fatalf("read status: %v", err)
+	}
+	if status != "open" {
+		t.Errorf("expected proposal status to remain 'open', got %q", status)
 	}
 }
 

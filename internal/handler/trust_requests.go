@@ -524,12 +524,17 @@ func DecideTrustRequest(db *database.DB) http.HandlerFunc {
 		now := trustNow()
 
 		if req.Action == "decline" {
-			if _, err := db.Exec(
+			res, err := db.Exec(
 				`UPDATE trust_requests SET status = 'declined', note = ?, decided_by = ?, decided_at = ?
 				 WHERE id = ? AND status = 'pending'`,
 				req.Note, admin.ID, now, requestID,
-			); err != nil {
+			)
+			if err != nil {
 				http.Error(w, `{"error":"failed to record the decision"}`, http.StatusInternalServerError)
+				return
+			}
+			if n, _ := res.RowsAffected(); n == 0 {
+				http.Error(w, `{"error":"trust request not found"}`, http.StatusNotFound)
 				return
 			}
 			auth.LogAuditEvent(db, admin.ID, "trust.declined", "user", askerID,
@@ -560,14 +565,8 @@ func DecideTrustRequest(db *database.DB) http.HandlerFunc {
 		}
 
 		var granted interface{}
-		var grantedNodes []trustNodeRef
+		var grantedIDs []string
 		if req.Scope == "all" {
-			if _, err := db.Exec(
-				`UPDATE users SET trusted_contributor = 1, updated_at = ? WHERE id = ?`, now, askerID,
-			); err != nil {
-				http.Error(w, `{"error":"failed to grant"}`, http.StatusInternalServerError)
-				return
-			}
 			granted = "all"
 		} else {
 			if len(req.NodeIDs) == 0 {
@@ -579,8 +578,45 @@ func DecideTrustRequest(db *database.DB) http.HandlerFunc {
 				http.Error(w, `{"error":"a grant may only name unclaimed patches"}`, http.StatusBadRequest)
 				return
 			}
-			for _, nodeID := range ids {
-				if _, err := db.Exec(
+			grantedIDs = ids
+			granted = ids
+		}
+
+		grantedScopeJSON, _ := json.Marshal(granted)
+
+		// Claim the pending request first and apply the grant inside a single
+		// transaction so a concurrent decline cannot leave a grant applied.
+		tx, err := db.Begin()
+		if err != nil {
+			http.Error(w, `{"error":"failed to record the decision"}`, http.StatusInternalServerError)
+			return
+		}
+		defer func() { _ = tx.Rollback() }()
+
+		res, err := tx.Exec(
+			`UPDATE trust_requests SET status = 'approved', note = ?, granted_scope = ?, decided_by = ?, decided_at = ?
+			 WHERE id = ? AND status = 'pending'`,
+			req.Note, string(grantedScopeJSON), admin.ID, now, requestID,
+		)
+		if err != nil {
+			http.Error(w, `{"error":"failed to record the decision"}`, http.StatusInternalServerError)
+			return
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			http.Error(w, `{"error":"trust request not found"}`, http.StatusNotFound)
+			return
+		}
+
+		if req.Scope == "all" {
+			if _, err := tx.Exec(
+				`UPDATE users SET trusted_contributor = 1, updated_at = ? WHERE id = ?`, now, askerID,
+			); err != nil {
+				http.Error(w, `{"error":"failed to grant"}`, http.StatusInternalServerError)
+				return
+			}
+		} else {
+			for _, nodeID := range grantedIDs {
+				if _, err := tx.Exec(
 					`INSERT OR IGNORE INTO node_trusted_contributors (user_id, node_id, granted_by, granted_at, source)
 					 VALUES (?, ?, ?, ?, 'request')`,
 					askerID, nodeID, admin.ID, now,
@@ -589,18 +625,16 @@ func DecideTrustRequest(db *database.DB) http.HandlerFunc {
 					return
 				}
 			}
-			granted = ids
-			grantedNodes = nodeRefs(db, ids)
 		}
 
-		grantedScopeJSON, _ := json.Marshal(granted)
-		if _, err := db.Exec(
-			`UPDATE trust_requests SET status = 'approved', note = ?, granted_scope = ?, decided_by = ?, decided_at = ?
-			 WHERE id = ? AND status = 'pending'`,
-			req.Note, string(grantedScopeJSON), admin.ID, now, requestID,
-		); err != nil {
+		if err := tx.Commit(); err != nil {
 			http.Error(w, `{"error":"failed to record the decision"}`, http.StatusInternalServerError)
 			return
+		}
+
+		var grantedNodes []trustNodeRef
+		if req.Scope == "patches" {
+			grantedNodes = nodeRefs(db, grantedIDs)
 		}
 
 		auth.LogAuditEvent(db, admin.ID, "trust.granted", "user", askerID,
@@ -646,82 +680,6 @@ func auditJSON(m map[string]interface{}) string {
 		return "{}"
 	}
 	return string(b)
-}
-
-// GrantTrustedPatch handles POST /api/v1/admin/users/{id}/trusted-patches —
-// the per-patch grant given outright, with no request behind it.
-//
-// No notification, matching the quilt-wide toggle in UpdateUser, which has
-// never sent one either. The two are the same act at two scopes, and one of
-// them announcing itself while the other stays quiet would be the kind of
-// inconsistency nobody can explain later.
-func GrantTrustedPatch(db *database.DB) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		admin := middleware.UserFromContext(r.Context())
-		targetID := r.PathValue("id")
-
-		var req struct {
-			NodeID string `json:"node_id"`
-		}
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
-			return
-		}
-		if !userExistsUndeleted(db, targetID) {
-			http.Error(w, `{"error":"user not found"}`, http.StatusNotFound)
-			return
-		}
-		ids, err := unclaimedNodeIDs(db, []string{req.NodeID})
-		if err != nil || len(ids) != 1 {
-			http.Error(w, `{"error":"a grant may only name an unclaimed patch"}`, http.StatusBadRequest)
-			return
-		}
-
-		if _, err := db.Exec(
-			`INSERT OR IGNORE INTO node_trusted_contributors (user_id, node_id, granted_by, granted_at, source)
-			 VALUES (?, ?, ?, ?, 'admin')`,
-			targetID, ids[0], admin.ID, trustNow(),
-		); err != nil {
-			http.Error(w, `{"error":"failed to grant"}`, http.StatusInternalServerError)
-			return
-		}
-
-		auth.LogAuditEvent(db, admin.ID, "trust.granted", "user", targetID,
-			auditJSON(map[string]interface{}{"scope": "patches", "granted": ids, "source": "admin"}), clientIP(r))
-
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
-	}
-}
-
-// RevokeTrustedPatch handles DELETE /api/v1/admin/users/{id}/trusted-patches/{nodeId}.
-func RevokeTrustedPatch(db *database.DB) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		admin := middleware.UserFromContext(r.Context())
-		targetID := r.PathValue("id")
-		nodeID := r.PathValue("nodeId")
-		if !userExistsUndeleted(db, targetID) {
-			http.Error(w, `{"error":"user not found"}`, http.StatusNotFound)
-			return
-		}
-
-		// Never a grant an active patch's own admins gave: that one is
-		// theirs to take back (patch_trust.go), and an instance admin with
-		// no role there does neither (docs/adr/115).
-		if _, err := db.Exec(
-			`DELETE FROM node_trusted_contributors WHERE user_id = ? AND node_id = ? AND source != 'patch'`, targetID, nodeID,
-		); err != nil {
-			http.Error(w, `{"error":"failed to revoke"}`, http.StatusInternalServerError)
-			return
-		}
-
-		auth.LogAuditEvent(db, admin.ID, "trust.revoked", "user", targetID,
-			auditJSON(map[string]interface{}{"scope": "patches", "revoked": []string{nodeID}}), clientIP(r))
-
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
-	}
 }
 
 // trustedNodesByUser returns the per-patch grants held by a page of users,
