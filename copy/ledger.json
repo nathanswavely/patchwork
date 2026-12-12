@@ -6514,7 +6514,7 @@
         },
         {
           "file": "internal/handler/elections.go",
-          "line": 588,
+          "line": 612,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -12387,21 +12387,21 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 370,
+          "line": 389,
           "kind": "go-error-body",
           "raw": "election not found",
           "quote": null
         },
         {
           "file": "internal/handler/elections.go",
-          "line": 458,
+          "line": 477,
           "kind": "go-error-body",
           "raw": "election not found",
           "quote": null
         },
         {
           "file": "internal/handler/elections.go",
-          "line": 559,
+          "line": 583,
           "kind": "go-error-body",
           "raw": "election not found",
           "quote": null
@@ -12419,7 +12419,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 374,
+          "line": 393,
           "kind": "go-error-body",
           "raw": "nominations have closed",
           "quote": null
@@ -12437,7 +12437,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 379,
+          "line": 398,
           "kind": "go-error-body",
           "raw": "must be a member of this patch to nominate",
           "quote": null
@@ -12455,7 +12455,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 409,
+          "line": 428,
           "kind": "go-error-body",
           "raw": "a candidate must be an active member of this patch",
           "quote": null
@@ -12473,7 +12473,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 417,
+          "line": 436,
           "kind": "go-error-body",
           "raw": "failed to add the candidate",
           "quote": null
@@ -12491,7 +12491,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 462,
+          "line": 481,
           "kind": "go-error-body",
           "raw": "nominations have closed: the slate is what people are voting on",
           "quote": null
@@ -12509,7 +12509,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 469,
+          "line": 488,
           "kind": "go-error-body",
           "raw": "failed to withdraw",
           "quote": null
@@ -12527,7 +12527,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 473,
+          "line": 492,
           "kind": "go-error-body",
           "raw": "you are not standing in this election",
           "quote": null
@@ -12545,7 +12545,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 563,
+          "line": 587,
           "kind": "go-error-body",
           "raw": "this election has closed",
           "quote": null
@@ -12563,7 +12563,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 567,
+          "line": 591,
           "kind": "go-error-body",
           "raw": "nominations are still open; voting has not started",
           "quote": null
