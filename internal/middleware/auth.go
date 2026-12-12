@@ -40,9 +40,10 @@ func AuthRequired(db *database.DB, next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 
-		// Suspension enforcement: suspended users can read but not mutate.
-		if user.SuspendedAt != nil && r.Method != http.MethodGet && r.Method != http.MethodHead && r.Method != http.MethodOptions {
-			http.Error(w, `{"error":"Your account has been suspended"}`, http.StatusForbidden)
+		// A suspended account signs in to one page and nothing else
+		// (docs/adr/2026-12-12-a-suspended-account-signs-in-to-one-page.md).
+		if user.SuspendedAt != nil && !SuspendedMayReach(r) {
+			writeSuspended(w)
 			return
 		}
 
@@ -59,7 +60,9 @@ func AuthOptional(db *database.DB, next http.HandlerFunc) http.HandlerFunc {
 		cookie, err := r.Cookie(auth.CookieName)
 		if err == nil {
 			user, err := auth.ValidateSession(db, cookie.Value)
-			if err == nil && user != nil {
+			// A suspended session reads what a signed-out visitor reads:
+			// no members-only room opens to it.
+			if err == nil && user != nil && (user.SuspendedAt == nil || SuspendedMayReach(r)) {
 				ctx := context.WithValue(r.Context(), userContextKey, user)
 				r = r.WithContext(ctx)
 			}
@@ -68,14 +71,58 @@ func AuthOptional(db *database.DB, next http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
+// suspendedRoutes are the only routes a suspended session reaches
+// (docs/adr/2026-12-12-a-suspended-account-signs-in-to-one-page.md): read
+// who you are, see the suspension and appeal it, download your data, delete
+// the account (with the step-up it takes, and a passkey to give that
+// step-up), and sign out. Everything else answers 403, reads included, and an
+// AuthOptional read treats the session as signed out. Matched on the route
+// pattern the mux chose, so a path parameter cannot widen it.
+var suspendedRoutes = map[string]bool{
+	"GET /api/v1/auth/me":                        true,
+	"POST /api/v1/auth/logout":                   true,
+	"GET /api/v1/users/me/suspension":            true,
+	"POST /api/v1/users/me/suspension/appeal":    true,
+	"GET /api/v1/users/me/export":                true,
+	"DELETE /api/v1/users/me":                    true,
+	"GET /api/v1/auth/step-up":                   true,
+	"POST /api/v1/auth/step-up/begin":            true,
+	"POST /api/v1/auth/step-up/finish":           true,
+	"POST /api/v1/auth/step-up/recovery":         true,
+	"POST /api/v1/auth/webauthn/register/begin":  true,
+	"POST /api/v1/auth/webauthn/register/finish": true,
+}
+
+// SuspendedMayReach reports whether a suspended session may use the route
+// this request was matched to.
+func SuspendedMayReach(r *http.Request) bool {
+	return suspendedRoutes[r.Pattern]
+}
+
+// SuspendedRoutes lists the routes a suspended session reaches, for the
+// test that holds the list to the route table.
+func SuspendedRoutes() []string {
+	out := make([]string, 0, len(suspendedRoutes))
+	for p := range suspendedRoutes {
+		out = append(out, p)
+	}
+	return out
+}
+
+func writeSuspended(w http.ResponseWriter) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusForbidden)
+	if err := json.NewEncoder(w).Encode(map[string]any{"error": "Your account has been suspended", "suspended": true}); err != nil {
+		return
+	}
+}
+
 // AdminRequired wraps AuthRequired and additionally checks that the user has the
 // "admin" role and is not suspended.
 //
-// AuthRequired deliberately lets suspended users keep reading — a suspended
-// member can still browse the patches they were part of. That carve-out is wrong
-// for admin routes: the reads behind them are the instance export, the user list,
-// and the audit log. Suspending a misbehaving admin has to cut those off at once,
-// otherwise their live session outlives the suspension by up to 30 days.
+// AuthRequired already confines a suspended session to SuspendedMayReach,
+// which names no admin route; the check here stays so that an admin route can
+// never be opened to one by adding it to that list.
 func AdminRequired(db *database.DB, next http.HandlerFunc) http.HandlerFunc {
 	return AuthRequired(db, func(w http.ResponseWriter, r *http.Request) {
 		user := UserFromContext(r.Context())
