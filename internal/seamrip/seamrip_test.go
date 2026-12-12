@@ -550,6 +550,7 @@ func TestEveryTableHasABoundaryDecision(t *testing.T) {
 		"aggregator_listings":         "the cache of one fetch, rebuilt when the fork's steward resumes the aggregator",
 		"ap_followers":                "remote followers belong to the old instance's identity",
 		"ap_following":                "same, outbound",
+		"event_going":                 "who said they are going to what; no surface lists it here and a fork has no use for where the old quilt's people meant to be (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md)",
 		"blocked_people":              "a person's private preference about another account on this instance (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md)",
 		"ap_outbox_queue":             "delivery state, not a record of anything",
 		"audit_log":                   "instance operations, not community data",
@@ -563,6 +564,7 @@ func TestEveryTableHasABoundaryDecision(t *testing.T) {
 		"interim_admin_offers":        "one instance's inactivity sweep asking one person about one emptying; a fork runs its own sweep on its own clock and asks again if it needs to (docs/adr/2026-10-19-an-interim-admin-is-asked-first.md)",
 		"intro_sends":                 "one steward's correspondence with a listing's owner, carrying an address given for that one exchange and a claim token minted against this instance's verification domain (docs/adr/2026-10-16-a-page-made-for-someone-tells-them-so.md)",
 		"invite_links":                "single-use URLs pointing at the old domain",
+		"patch_invites":               "links pointing at the old domain, and addresses given for one invitation each; a fork's admins invite again from where they are (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md)",
 		"label":                       "instance-level cost transparency, not a patch's data",
 		"label_cost_items":            "same",
 		"label_stewards":              "same",
@@ -737,6 +739,8 @@ func TestEveryColumnHasABoundaryDecision(t *testing.T) {
 			"suggested_feed_url": "a feed waiting on this instance's listing review; it is review state, not the patch's data, and once the listing publishes the feed is an event_sources row that travels " +
 				"(docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar.md)",
 			"suggested_feed_count": "the count one fetch found for that pending feed, for the admin reading the queue",
+			"missing_tags": "a note to this instance's listing reviewer about a word its tag list lacks; review state, cleared when the review ends " +
+				"(docs/adr/2026-12-09-a-suggestion-can-name-a-word-the-list-lacks.md)",
 			"contact_email": "an address a person gave this steward for one correspondence; a fork is a steward the giver never heard of " +
 				"(docs/adr/2026-10-16-a-page-made-for-someone-tells-them-so.md)",
 			"contact_url": "the link to message them on, given for the same one correspondence; same reason",

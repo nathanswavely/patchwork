@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"net"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -126,6 +127,15 @@ type Instance struct {
 	// (caddy.d/short-domain.caddy.example). It only tells the app which
 	// name to print in a patch's short link.
 	ShortDomain string `yaml:"short_domain"`
+
+	// ReleaseSource is where an instance that has turned update checks on
+	// looks for the latest release.json
+	// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+	// Empty means this project's releases. A fork points it at its own, so
+	// its admins never hear about a release their maintainers did not cut.
+	// Naming it fetches nothing: the check is a switch in the admin panel
+	// and is off until somebody turns it on.
+	ReleaseSource string `yaml:"release_source"`
 
 	// Timezone is the deprecated home of the community's zone. It moved
 	// to geographic.timezone, beside the coordinates that already declare
@@ -393,6 +403,12 @@ func Load(path string) (*Config, error) {
 	}
 	cfg.Instance.ShortDomain = short
 
+	source, err := parseReleaseSource(cfg.Instance.ReleaseSource)
+	if err != nil {
+		return nil, fmt.Errorf("instance.release_source: %w", err)
+	}
+	cfg.Instance.ReleaseSource = source
+
 	// A typo here is invisible until an imported calendar is hours off,
 	// so it fails at startup like the session durations below.
 	if _, err := parseTimezone(cfg.Geographic.Timezone); err != nil {
@@ -468,6 +484,34 @@ func (c *Config) Warnings() []string {
 // parseShortDomain normalizes instance.short_domain: a bare hostname, lower
 // case, and not the instance's own domain (a short domain that is the main
 // one would print links the main site does not route).
+// DefaultReleaseSource is this project's latest release.json
+// (docs/adr/085): GitHub redirects the path to the newest release's asset.
+const DefaultReleaseSource = "https://github.com/nathanswavely/patchwork/releases/latest/download/release.json"
+
+// ReleaseSourceURL is the address an update check fetches: the configured
+// one, or the project's own.
+func (i Instance) ReleaseSourceURL() string {
+	if i.ReleaseSource != "" {
+		return i.ReleaseSource
+	}
+	return DefaultReleaseSource
+}
+
+// parseReleaseSource accepts an http(s) address or nothing. It is fetched by
+// the server and its host is shown to admins as a link, so anything else
+// fails at startup.
+func parseReleaseSource(raw string) (string, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return "", nil
+	}
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
+		return "", fmt.Errorf("%q is not an http(s) address", raw)
+	}
+	return raw, nil
+}
+
 func parseShortDomain(raw, domain string) (string, error) {
 	s := strings.ToLower(strings.TrimSpace(raw))
 	if s == "" {

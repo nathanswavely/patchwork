@@ -28,6 +28,7 @@
   import { navigate } from '../stores/router.svelte.js';
   import { isLoggedIn, isAdmin as isInstanceAdmin } from '../stores/auth.svelte.js';
   import PatchCover from './PatchCover.svelte';
+  import PatchDesign from './PatchDesign.svelte';
   import PatchRelationship from './PatchRelationship.svelte';
   import PatchOverflow from './PatchOverflow.svelte';
   import MovedNotice from './MovedNotice.svelte';
@@ -43,7 +44,11 @@
   // the card in the cards pane's slot — where the cover bleeds to the box's
   // own edges, the text sits left, and the relationship row's controls fill
   // the width. Same cover, same name, same row — a patch has one face —
-  // laid out for a box narrower than a page.
+  // laid out for a box narrower than a page. 'sheet' is the docked layout
+  // at the foot of a phone, which rests at one fixed height: there the
+  // relationship row is laid directly under the cover, ahead of the
+  // description, so the primary action is on screen at rest however much a
+  // patch wrote about itself.
   // `onToQuilt` is how the container gets the reader back to the quilt
   // after a tag sets its filter: a docked profile is already over the
   // quilt (or the map) and leaves by closing, keeping the reader's scope
@@ -65,6 +70,8 @@
   // tell-the-owner.md). Rides on the outreach switch; not offered to
   // someone whose own claim is in progress, who has said whose it is.
   let tellOwnerOpen = $state(false);
+  // The patch's whole design, opened by the cover or the overflow.
+  let designOpen = $state(false);
   let outreachOn = $derived(getOutreachEnabled());
 
   let node = $derived(loaded?.node ?? seed);
@@ -201,7 +208,7 @@
     <a href="/" class="lt-btn lt-btn-secondary" onclick={go('/')}>Back to Quilt</a>
   </div>
 {:else if node}
-  <div class="profile-head" class:docked={layout === 'docked'}>
+  <div class="profile-head" class:docked={layout !== 'page'} class:sheet={layout === 'sheet'}>
   <!-- Header: the patch's own block as a cover, name and stats sitting in it -->
   <div class="profile-header">
     <div class="profile-cover" style="background: {identityColorForPatch(node)}">
@@ -212,6 +219,20 @@
         <PatchCover patch={node} />
         <div class="cover-scrim"></div>
       </div>
+      <!-- The cover opens the whole design: the band shows a strip of the
+           block under a scrim and a name. Not on the sheet, where a tap on
+           the cover pulls the sheet up and a button here would take that
+           tap from the largest thing on it; the overflow's entry is the
+           way in there. The name and counts let the press through. -->
+      {#if layout !== 'sheet'}
+        <button
+          type="button"
+          class="cover-open"
+          aria-label="View design"
+          title="View design"
+          onclick={() => { designOpen = true; }}
+        ></button>
+      {/if}
       <div class="cover-text">
         <h1 class="profile-name">{node.name}</h1>
         <p class="profile-stats">
@@ -247,9 +268,10 @@
             <span>Settings</span>
           </a>
         {/if}
-        <PatchOverflow {slug} {node} {isAdmin} {isUnclaimed} {hasStanding} />
+        <PatchOverflow {slug} {node} {isAdmin} {isUnclaimed} {hasStanding} onViewDesign={() => { designOpen = true; }} />
       </div>
     </div>
+    <PatchDesign open={designOpen} onClose={() => { designOpen = false; }} {node} {slug} {isAdmin} />
 
     <!-- Where this patch went, said at the top (docs/adr/090). Above the
          description because a reader who has landed on a patch the
@@ -463,6 +485,29 @@
     position: relative;
     padding: 0.75rem 1rem;
     width: 100%;
+  }
+
+  /* The whole band is the press. Under the name in paint order, so the
+     name stays readable text; the name's box lets the press through. */
+  .cover-open {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: inherit;
+    cursor: zoom-in;
+  }
+
+  .cover-open:focus-visible {
+    outline: 2px solid var(--color-on-fabric);
+    outline-offset: -4px;
+  }
+
+  .profile-head:not(.sheet) .cover-text {
+    pointer-events: none;
   }
 
   /* The header's acts ride the cover's top-right corner: present, never
@@ -708,4 +753,28 @@
     font-size: 0.9rem;
   }
 
+  /* ---- The sheet: the docked layout at one resting height -------------- */
+  /* The row moves up under the cover, in paint order only. The header's box
+     dissolves so its children and the row are siblings of one column, and
+     `order` lifts the cover (and a moved notice, which answers the row and
+     so stays above it) and then the row ahead of the rest. The source
+     order, which a screen reader and the Tab key follow, is unchanged. */
+  .profile-head.sheet {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .profile-head.sheet .profile-header {
+    display: contents;
+  }
+
+  .profile-head.sheet .profile-cover,
+  .profile-head.sheet :global(.moved-notice) {
+    order: -2;
+  }
+
+  .profile-head.sheet .profile-actions {
+    order: -1;
+    margin: 0 0 0.9rem;
+  }
 </style>

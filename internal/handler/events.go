@@ -188,7 +188,7 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 			}
 		}
 
-		query := `SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, ` + eventZoneSQL + ` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.created_at, e.updated_at, n.name AS node_name, n.slug AS node_slug, n.status AS node_status FROM events e JOIN nodes n ON e.node_id = n.id`
+		query := `SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, ` + eventZoneSQL + ` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.admission, e.created_at, e.updated_at, n.name AS node_name, n.slug AS node_slug, n.status AS node_status, ` + listRepeatsSQL + ` FROM events e JOIN nodes n ON e.node_id = n.id`
 		var conditions []string
 		var args []interface{}
 
@@ -213,14 +213,21 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 			// non-public event is admitted only on the strength of a
 			// relationship with the event's OWN patch — a confirmed link
 			// never widens visibility.
-			conditions = append(conditions, `EXISTS (
+			//
+			// The second way in is the person's own mark: an event they said
+			// they are going to is on their calendar whatever their
+			// relationship with its patch, while they can still read it
+			// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
+			goingCond, goingArgs := goingOnOwnCalendarSQL("e", viewer)
+			conditions = append(conditions, `(EXISTS (
 				SELECT 1 FROM memberships m
 				WHERE m.user_id = ? AND m.status = 'active'
 				AND (m.node_id = e.node_id OR EXISTS (
 					SELECT 1 FROM event_links el WHERE el.event_id = e.id
 					AND el.node_id = m.node_id AND el.status = 'confirmed'))
-				AND `+eventVisibleToMatchedMembership("m", "e", "n")+`)`)
+				AND `+eventVisibleToMatchedMembership("m", "e", "n")+`) OR `+goingCond+`)`)
 			args = append(args, viewer.ID)
+			args = append(args, goingArgs...)
 		} else if nodeID != "" {
 			// One patch's own calendar, which is where a tier is for. The
 			// question here is only about the event's own patch, so the
@@ -254,23 +261,29 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 		conditions = append(conditions, "n.status IN ('active','unclaimed')")
 		conditions = append(conditions, "n.removed_at IS NULL")
 		if nodeID == "" && !myScope {
-			// Discovery gates, and My Quilt is not discovery — it is the set
-			// of patches this person already stood up and joined, so both of
-			// these are skipped under scope=my.
+			// Discovery gates, and My Quilt is not discovery: it is the
+			// patches this person already stood up and joined, plus the
+			// events they said they are going to, so these are skipped
+			// under scope=my.
 
-			// Private is unlisted, not locked. Under scope=my every row is
-			// one the viewer holds an active membership on, so a private
-			// patch they belong to is already theirs to see — and the quilt,
-			// the map and this listing agree on that (see ListNodes).
+			// Private is unlisted, not locked. Under scope=my a row is one
+			// the viewer holds an active relationship with, so a private
+			// patch they belong to is already theirs to see (the quilt, the
+			// map and this listing agree on that, see ListNodes), or it is
+			// an event they marked as going, which they reached by its own
+			// address and chose themselves
+			// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
+			// Neither is discovery.
 			conditions = append(conditions, "n.visibility = 'public'")
 
 			// Amended-lining discovery filter (docs/adr/037): the instance-wide
 			// feed drops a diverged patch's events, except for viewers who
 			// knowingly joined or followed it — the filter protects browsers,
 			// not participants. A patch's own page (nodeID != "") is a direct
-			// link, and direct links always work. Under scope=my the whole
-			// list is patches they knowingly joined, which is the exemption —
-			// tree.go declines the filter for the same reason.
+			// link, and direct links always work. Under scope=my the list
+			// is patches they knowingly joined and events they marked
+			// themselves, which is the exemption; tree.go declines the
+			// filter for the same reason.
 			if hideAmendedLinings(db, r) {
 				for divergedID, status := range NodeLiningStatuses(db) {
 					if status != governance.LiningDiverged {
@@ -346,14 +359,23 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 			NodeName   string `json:"node_name"`
 			NodeSlug   string `json:"node_slug"`
 			NodeStatus string `json:"node_status"`
+			// The viewer's own mark; false for a signed-out reader. No row
+			// of a list carries a count.
+			ViewerGoing bool `json:"viewer_going"`
+			// Repeats says a row is a date of a repeating event and how
+			// often, and nothing else about the rule; absent on any other
+			// event (docs/adr/2026-12-09-a-list-row-may-say-it-repeats.md).
+			Repeats *listRepeats `json:"repeats,omitempty"`
 		}
 
 		var events []eventWithNode
 		for rows.Next() {
 			var e eventWithNode
-			if err := rows.Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.CreatedAt, &e.UpdatedAt, &e.NodeName, &e.NodeSlug, &e.NodeStatus); err != nil {
+			var seriesRule *string
+			if err := rows.Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Admission, &e.CreatedAt, &e.UpdatedAt, &e.NodeName, &e.NodeSlug, &e.NodeStatus, &seriesRule); err != nil {
 				continue
 			}
+			e.Repeats = listRepeatsOf(seriesRule)
 			events = append(events, e)
 		}
 
@@ -364,6 +386,16 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 		}
 		if events == nil {
 			events = []eventWithNode{}
+		}
+		if viewer != nil {
+			ids := make([]string, len(events))
+			for i := range events {
+				ids[i] = events[i].ID
+			}
+			marked := viewerGoingAmong(db, viewer, ids)
+			for i := range events {
+				events[i].ViewerGoing = marked[events[i].ID]
+			}
 		}
 
 		w.Header().Set("Content-Type", "application/json")
@@ -415,15 +447,21 @@ func GetEvent(db *database.DB) http.HandlerFunc {
 			// "may edit everything but who it is for" without re-deriving
 			// either rule.
 			ViewerCoEdits bool `json:"viewer_co_edits"`
+			// ViewerGoing is the viewer's own mark, and the only thing about
+			// who is going that any reader is told. GoingCount is the host
+			// side's number, zero included, and is absent for everyone else
+			// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
+			ViewerGoing bool `json:"viewer_going"`
+			GoingCount  *int `json:"going_count,omitempty"`
 		}
 		// An archived or removed patch takes its events with it — same gate
 		// as GetNode, so an event link doesn't outlive its patch page.
 		err := db.QueryRow(
-			`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.status, e.source_id, e.created_at, e.updated_at, n.name AS node_name, n.slug AS node_slug, n.status AS node_status
+			`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.admission, e.status, e.source_id, e.created_at, e.updated_at, n.name AS node_name, n.slug AS node_slug, n.status AS node_status
 			 FROM events e JOIN nodes n ON e.node_id = n.id
 			 WHERE e.id = ? AND e.removed_at IS NULL
 			   AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, settings.EffectiveTimezone(db), eventID,
-		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Status, &e.SourceID, &e.CreatedAt, &e.UpdatedAt, &e.NodeName, &e.NodeSlug, &e.NodeStatus)
+		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Admission, &e.Status, &e.SourceID, &e.CreatedAt, &e.UpdatedAt, &e.NodeName, &e.NodeSlug, &e.NodeStatus)
 		if err != nil {
 			http.Error(w, `{"error":"event not found"}`, http.StatusNotFound)
 			return
@@ -438,7 +476,7 @@ func GetEvent(db *database.DB) http.HandlerFunc {
 		// submission must not vanish from the queue that has to answer it.
 		user := middleware.UserFromContext(r.Context())
 		if e.Status == "pending_review" {
-			if user == nil || (user.ID != e.CreatedBy && user.Role != "admin" && !userHasNodeRole(db, user.ID, e.NodeID, "admin")) {
+			if user == nil || (user.ID != e.CreatedBy && !user.ActsAsInstanceAdmin() && !userHasNodeRole(db, user.ID, e.NodeID, "admin")) {
 				http.Error(w, `{"error":"event not found"}`, http.StatusNotFound)
 				return
 			}
@@ -466,6 +504,12 @@ func GetEvent(db *database.DB) http.HandlerFunc {
 		e.ViewerCoEdits = user != nil && e.Status == "active" &&
 			!eventDirectEditor(db, user, e.NodeID, e.NodeStatus, e.CreatedBy) &&
 			userCoEditsEvent(db, user, e.ID)
+		if e.Status == "active" {
+			e.ViewerGoing = viewerGoing(db, user, e.ID)
+			if hostsEvent(db, user, e.ID, e.NodeID) {
+				e.GoingCount = goingForHost(db, e.ID)
+			}
+		}
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(e)
@@ -527,6 +571,9 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			// The event's own page out on the web (docs/adr/079) —
 			// tickets, the venue's listing, the RSVP form.
 			EventURL string `json:"event_url"`
+			// Whether it is a paid event: "paid", or left out for unsaid
+			// (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md).
+			Admission *string `json:"admission"`
 			// Whether AI made the description and the flyer
 			// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md).
 			AIUse   *string `json:"ai_use"`
@@ -548,6 +595,11 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		}
 		if msg := validateEventURL(req.EventURL); msg != "" {
 			writeJSONError(w, http.StatusBadRequest, msg)
+			return
+		}
+		admission, ok := admissionAnswer(req.Admission)
+		if !ok {
+			writeJSONError(w, http.StatusBadRequest, badAdmissionMessage)
 			return
 		}
 		if msg := checkAIAnswer(db, "ai_use", req.AIUse); msg != "" {
@@ -677,7 +729,7 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 				NodeID: req.NodeID, Title: req.Title, Description: req.Description,
 				Location: req.Location, StartsAt: req.StartsAt, EndsAt: req.EndsAt,
 				Timezone: req.Timezone, Visibility: req.Visibility, ImageURL: req.ImageURL,
-				ImageAlt: req.ImageAlt, EventURL: req.EventURL,
+				ImageAlt: req.ImageAlt, EventURL: req.EventURL, Admission: admission,
 				AIUse: aiAnswerValue(req.AIUse), ImageAI: imageAI, Rule: *req.Repeat,
 			})
 			if msg != "" {
@@ -701,9 +753,9 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		id := auth.NewUUIDv7()
 		apID := ap.EventAPID(ap.GetDomain(), id)
 		_, err = db.Exec(
-			`INSERT INTO events (id, node_id, created_by, title, description, location, latitude, longitude, starts_at, ends_at, timezone, recurrence, visibility, image_url, image_alt, event_url, status, ap_id, ai_use, image_ai)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			id, req.NodeID, user.ID, req.Title, req.Description, req.Location, req.Latitude, req.Longitude, req.StartsAt, req.EndsAt, nullableZone(req.Timezone), req.Recurrence, req.Visibility, strings.TrimSpace(req.ImageURL), strings.TrimSpace(req.ImageAlt), strings.TrimSpace(req.EventURL), status, apID, aiAnswerValue(req.AIUse), imageAI,
+			`INSERT INTO events (id, node_id, created_by, title, description, location, latitude, longitude, starts_at, ends_at, timezone, recurrence, visibility, image_url, image_alt, event_url, status, ap_id, ai_use, image_ai, admission)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			id, req.NodeID, user.ID, req.Title, req.Description, req.Location, req.Latitude, req.Longitude, req.StartsAt, req.EndsAt, nullableZone(req.Timezone), req.Recurrence, req.Visibility, strings.TrimSpace(req.ImageURL), strings.TrimSpace(req.ImageAlt), strings.TrimSpace(req.EventURL), status, apID, aiAnswerValue(req.AIUse), imageAI, admission,
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to create event"}`, http.StatusInternalServerError)
@@ -714,10 +766,15 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			actingWithoutRoleOrGrant(db, user, req.NodeID, "member", "admin")), clientIP(r))
 
 		var e model.Event
-		db.QueryRow(
-			`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.status, e.created_at, e.updated_at
+		if err := db.QueryRow(
+			`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.admission, e.status, e.created_at, e.updated_at
 			 FROM events e JOIN nodes n ON e.node_id = n.id WHERE e.id = ?`, settings.EffectiveTimezone(db), id,
-		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Status, &e.CreatedAt, &e.UpdatedAt)
+		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Admission, &e.Status, &e.CreatedAt, &e.UpdatedAt); err != nil {
+			// The write landed; answering with an empty event would hand a form
+			// that spreads the response back a blank to save over it.
+			http.Error(w, `{"error":"the event was created but could not be read back"}`, http.StatusInternalServerError)
+			return
+		}
 
 		var nodeSlugN, nodeNameN string
 		db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", req.NodeID).Scan(&nodeSlugN, &nodeNameN)
@@ -859,6 +916,7 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 			"ends_at": true, "timezone": true, "recurrence": true,
 			"visibility": true, "image_url": true, "image_alt": true,
 			"event_url": true, "ai_use": true, "image_ai": true,
+			"admission": true,
 		}
 
 		// A zone that isn't a zone would resolve to nothing and silently
@@ -951,6 +1009,14 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 			}
 		}
 
+		// Whether it is a paid event. Absent keeps the stored answer; null or ""
+		// takes it back to unsaid. A co-host may answer it like any other
+		// field: it is a fact about the event, not about who may read it.
+		if msg := patchedAdmission(req); msg != "" {
+			writeJSONError(w, http.StatusBadRequest, msg)
+			return
+		}
+
 		// Unlike the image pair, this one is judged alone: it has no second
 		// half to be valid against. Sending "" clears it.
 		if raw, present := req["event_url"]; present {
@@ -1007,10 +1073,15 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 			reachDetail(nil, without), clientIP(r))
 
 		var e model.Event
-		db.QueryRow(
-			`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.status, e.created_at, e.updated_at
+		if err := db.QueryRow(
+			`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.admission, e.status, e.created_at, e.updated_at
 			 FROM events e JOIN nodes n ON e.node_id = n.id WHERE e.id = ?`, settings.EffectiveTimezone(db), eventID,
-		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Status, &e.CreatedAt, &e.UpdatedAt)
+		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Admission, &e.Status, &e.CreatedAt, &e.UpdatedAt); err != nil {
+			// The write landed; answering with an empty event would hand a form
+			// that spreads the response back a blank to save over it.
+			http.Error(w, `{"error":"failed to update event"}`, http.StatusInternalServerError)
+			return
+		}
 
 		var nodeSlugN, nodeNameN string
 		db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
@@ -1058,7 +1129,7 @@ func eventDirectEditor(db *database.DB, user *model.User, nodeID, nodeStatus, cr
 		return false
 	}
 	isCreator := user.ID == createdBy
-	return user.Role == "admin" ||
+	return user.ActsAsInstanceAdmin() ||
 		(nodeStatus == "active" && userHasNodeRole(db, user.ID, nodeID, "admin")) ||
 		(nodeStatus == "active" && isCreator && userHasNodeRole(db, user.ID, nodeID, "member")) ||
 		(isCreator && viewerTrustedOn(db, user, nodeID, nodeStatus))

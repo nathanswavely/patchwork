@@ -42,7 +42,7 @@ describe('SubmitPatch.svelte: a suggestion may carry a feed (decision 6)', () =>
 
   it('hints at what is checked, and when', () => {
     expect(src).toContain(
-      'A calendar Patchwork can read: an ICS address, a Squarespace events page, or a page with event markup. Checked when you submit.'
+      'An ICS link or an events page. An RSS feed works if its site has a calendar.'
     );
   });
 
@@ -114,8 +114,14 @@ describe('Dashboard and Discover no longer promise creation before the fork', ()
     );
   });
 
-  it('GlobalBar’s New menu keeps "New patch" (it sits under New and promises nothing)', () => {
+  // The bar had a "+" whose menu said "New patch", fine under the word New.
+  // The "+" is gone (GitHub issue 582) and the row stands alone in the user
+  // menu, so it takes the words the Dashboard and Discover already use for
+  // the same door: "Add a patch", which promises nothing before the fork.
+  it('the user menu’s row reads "Add a patch", like the Dashboard’s', () => {
     const src = source('components/GlobalBar.svelte');
-    expect(src).toContain('>New patch</a>');
+    expect(src).toMatch(/href="\/patches\/new".*>Add a patch<\/a>/);
+    expect(src).not.toContain('>New patch</a>');
+    expect(src).not.toMatch(/>\s*Create a patch\s*</);
   });
 });

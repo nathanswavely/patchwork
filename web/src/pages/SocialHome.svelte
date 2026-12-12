@@ -1,5 +1,5 @@
 <script>
-  import { Heart, Wrench, UsersThree, LinkBreak, FrameCorners, SidebarSimple, Plus } from 'phosphor-svelte';
+  import { Heart, Wrench, UsersThree, FrameCorners, SidebarSimple, Plus } from 'phosphor-svelte';
   import { api } from '../lib/api.js';
   import { navigate, replaceRoute } from '../stores/router.svelte.js';
   import { scopedPath, surfaceForRoute } from '../lib/scope.js';
@@ -12,6 +12,7 @@
   import { showsOpenSquare, OPEN_SQUARE_HREF } from '../lib/openSquare.js';
   import { isLoggedIn } from '../stores/auth.svelte.js';
   import { loadMemberships } from '../stores/memberships.svelte.js';
+  import { notFollowingYet } from '../lib/notFollowing.js';
   import { showToast } from '../stores/toast.svelte.js';
   import {
     getSelectedTags,
@@ -19,6 +20,8 @@
     getInstanceModules,
     getSubmissionsEnabled,
     resetFilters,
+    getNotFollowingOnly,
+    toggleNotFollowingOnly,
     getListOrder,
     setListOrder,
     getInViewOnly,
@@ -287,7 +290,7 @@
   // Remote follows (My Quilt, docs/adr/024) carry no affinity links and hold
   // no tile in the home layout, so they keep the tail rather than being
   // handed a place in a quilt they are not part of.
-  let ordered = $derived.by(() => {
+  let sorted = $derived.by(() => {
     const list = narrowed;
     if (getListOrder() === 'alpha') {
       return [...list].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
@@ -337,6 +340,26 @@
   // because it is the reader's and not this surface's to discard.
   let lensAvailable = $derived(winW > 768 && !paneHidden);
   let inViewActive = $derived(lensAvailable && getInViewOnly());
+
+  // "Not following yet" (issue #579): a second list-only lens. Offered to a
+  // signed-in reader on the whole quilt; on My Quilt every row is one they
+  // hold, so it could only empty the list and is suspended there, kept and
+  // not cleared, the way the in-view lens is on mobile. Signed out there is
+  // no standing to read and the control is absent.
+  let notFollowingAvailable = $derived(isLoggedIn() && quiltScope !== 'my');
+  let notFollowingActive = $derived(notFollowingAvailable && getNotFollowingOnly());
+  // Patches followed from a card while the lens is on stay in the list
+  // until it is next switched (lib/notFollowing.js).
+  let keptWhileNarrowed = $state(new Set());
+  function pressNotFollowing() {
+    keptWhileNarrowed = new Set();
+    toggleNotFollowingOnly();
+  }
+  // The list in order: every patch the filter left, or with the lens on,
+  // the ones the reader does not hold yet. The in-view lens narrows this.
+  let ordered = $derived(
+    notFollowingActive ? notFollowingYet(sorted, { kept: keptWhileNarrowed }) : sorted
+  );
 
   let filtered = $derived.by(() => {
     if (!inViewActive || !inViewIds) return ordered;
@@ -394,6 +417,8 @@
     const next = standing || undefined;
     const row = allPatches.find((p) => !p._source && p.slug === slug);
     if (!row || row.viewer_standing === next) return;
+    // Under "Not following yet" the card just acted on stays put.
+    if (notFollowingActive && next) keptWhileNarrowed = new Set(keptWhileNarrowed).add(row.id);
     allPatches = allPatches.map((p) => (p === row ? { ...p, viewer_standing: next } : p));
   }
   let busySlugs = $state(new Set());
@@ -599,12 +624,11 @@
           >
             <div class="card-image" style="background: {identityColorForPatch(patch)}">
               <PatchTile {patch} />
-              <!-- Same mark the quilt tile wears, same corner (docs/adr/030).
-                   The right corner is spoken for by the role/follow chip. -->
+              <!-- The patch's state in a word, where the quilt's name badge
+                   says it with a dashed outline (CONTEXT.md "Unclaimed
+                   outline"). The right corner is the role/follow chip's. -->
               {#if patch.is_unclaimed}
-                <span class="card-unclaimed" title="Unclaimed" aria-label="Unclaimed">
-                  <LinkBreak size={13} weight="bold" />
-                </span>
+                <span class="card-unclaimed-chip">Unclaimed</span>
               {/if}
               {#if patch._source}
                 <span class="card-source-chip" title="On {remoteHost(patch._source)}">
@@ -762,6 +786,19 @@
             In view
           </button>
         {/if}
+        {#if notFollowingAvailable}
+          <button
+            class="list-control"
+            class:active={getNotFollowingOnly()}
+            aria-pressed={getNotFollowingOnly()}
+            onclick={pressNotFollowing}
+            title={getNotFollowingOnly()
+              ? 'Hiding the patches you follow, belong to or run. Click to show every patch.'
+              : 'Hide the patches you already follow, belong to or run'}
+          >
+            Not following yet
+          </button>
+        {/if}
         <select
           class="list-order"
           aria-label="Order patches"
@@ -801,7 +838,18 @@
         </div>
       {:else if filtered.length === 0}
         <div class="cards-empty">
-          {#if inViewActive && ordered.length > 0}
+          {#if notFollowingActive && sorted.length > 0 && ordered.length === 0}
+            <!-- The lens that hides what the reader holds left nothing:
+                 every patch that matches is already theirs. Named, with the
+                 one step back, like every lens that empties the list
+                 (docs/adr/033). -->
+            <p class="lt-muted">
+              You already follow every patch{getSelectedTags().length > 0 || getSearchQuery().trim() ? ' that matches your filter' : ' here'}.
+            </p>
+            <div class="empty-actions">
+              <button class="lt-btn lt-btn-secondary" onclick={pressNotFollowing}>Show them all</button>
+            </div>
+          {:else if inViewActive && ordered.length > 0}
             <!-- The lens narrowed to nothing while the quilt still holds
                  patches: say how many, and offer the one step back. -->
             <p class="lt-muted">
@@ -1281,19 +1329,18 @@
     color: var(--color-text);
   }
 
-  /* Unclaimed mark: matches the quilt tile's — dark disc, white broken link. */
-  .card-unclaimed {
+  /* Unclaimed chip: the word itself, in the source chip's glass, so a card
+     says a patch's state where a phone can read it. */
+  .card-unclaimed-chip {
     position: absolute;
     top: 8px;
     left: 8px;
-    width: 22px;
-    height: 22px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: var(--color-fabric-scrim);
-    color: var(--color-on-fabric);
+    background: var(--color-glass);
+    color: var(--color-text);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
   }
 
   /* Source chip: which quilt a remote patch lives on (docs/adr/024). */

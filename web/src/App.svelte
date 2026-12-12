@@ -37,6 +37,7 @@
   import PatchMembers from './pages/PatchMembers.svelte';
   import PatchEvents from './pages/PatchEvents.svelte';
   import PatchNoticeboard from './pages/PatchNoticeboard.svelte';
+  import PatchModerationLog from './pages/PatchModerationLog.svelte';
   import NoticeDetail from './pages/NoticeDetail.svelte';
   import EventForm from './pages/EventForm.svelte';
   import PatchForm from './pages/PatchForm.svelte';
@@ -75,6 +76,7 @@
   import AdminAggregators from './pages/AdminAggregators.svelte';
   import AdminLabel from './pages/AdminLabel.svelte';
   import Label from './pages/Label.svelte';
+  import Feedback from './pages/Feedback.svelte';
   import About from './pages/About.svelte';
   import Lining from './pages/Lining.svelte';
   import Governance from './pages/Governance.svelte';
@@ -85,6 +87,7 @@
   import AdminApps from './pages/AdminApps.svelte';
   import LegalDoc from './pages/LegalDoc.svelte';
   import AiPage from './pages/AiPage.svelte';
+  import WhatsNew from './pages/WhatsNew.svelte';
   import SubmitPatch from './pages/SubmitPatch.svelte';
   import ClaimPatch from './pages/ClaimPatch.svelte';
   import PatchContribute from './pages/PatchContribute.svelte';
@@ -98,6 +101,7 @@
   import PatchSettingsNotifications from './pages/PatchSettingsNotifications.svelte';
   import Login from './pages/Login.svelte';
   import InviteLanding from './pages/InviteLanding.svelte';
+  import PatchInvite from './pages/PatchInvite.svelte';
   import PatchForOwner from './pages/PatchForOwner.svelte';
   import SignupComplete from './pages/SignupComplete.svelte';
   import SignInLink from './pages/SignInLink.svelte';
@@ -134,10 +138,16 @@
   addRoute('/lining', 'lining');
   addRoute('/governance', 'governance');
 
+  // Feedback to the people who run this quilt — public, readable logged
+  // out, and the quilt's rather than the Label's
+  // (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md).
+  addRoute('/feedback', 'feedback');
+
   // Legal documents (docs/adr/028) — public, readable logged out.
   addRoute('/privacy', 'privacy');
   addRoute('/terms', 'terms');
   addRoute('/ai', 'ai');
+  addRoute('/whats-new', 'whatsNew');
 
   // Patch routes
   addRoute('/patches/new', 'patchNew');
@@ -192,6 +202,7 @@
   addRoute('/patches/:slug/noticeboard/new', 'patchNoticeNew');
   addRoute('/patches/:slug/noticeboard/:id', 'patchNotice');
   addRoute('/patches/:slug/noticeboard', 'patchNoticeboard');
+  addRoute('/patches/:slug/moderation', 'patchModerationLog');
   addRoute('/patches/:slug/settings/info', 'patchSettingsInfo');
   addRoute('/patches/:slug/settings/appearance', 'patchSettingsAppearance');
   addRoute('/patches/:slug/settings/members', 'patchSettingsMembers');
@@ -222,6 +233,10 @@
   // Auth + onboarding
   addRoute('/login', 'login');
   addRoute('/invite/:token', 'invite');
+  // The page a patch's invite link opens. Public: it spends nothing, and
+  // the reader signs in from it
+  // (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md).
+  addRoute('/join/:token', 'patchInvite');
   addRoute('/signup/complete', 'signupComplete');
   // The page a sign-in email's link opens. Public: the token is the proof,
   // and the click may happen in a browser with no session.
@@ -326,7 +341,7 @@
     'governanceRecord',
     'governanceDocs', 'governanceDocNew', 'governanceDocDetail', 'governanceDocHistory', 'governanceDocPropose', 'governanceRulesPropose', 'governanceRules',
     'patchMembers', 'patchEvents',
-    'patchNoticeboard', 'patchNoticeNew', 'patchNotice',
+    'patchNoticeboard', 'patchNoticeNew', 'patchNotice', 'patchModerationLog',
     'patchSettings', 'patchSettingsInfo', 'patchSettingsAppearance', 'patchSettingsMembers', 'patchSettingsSources', 'patchSettingsNotifications', 'patchSettingsNoticeboard', 'patchSettingsVerification', 'patchSettingsIntro', 'patchSettingsDanger',
   ]);
   let isPatchShellRoute = $derived(patchShellRoutes.has(routeName));
@@ -337,7 +352,7 @@
   let isAdminRoute = $derived(adminRoutes.has(routeName));
 
   // Standalone routes — no shell wrapper
-  const standaloneRoutes = new Set(['welcome', 'login', 'invite', 'signupComplete', 'signInLink', 'patchForOwner']);
+  const standaloneRoutes = new Set(['welcome', 'login', 'invite', 'signupComplete', 'signInLink', 'patchForOwner', 'patchInvite']);
   let isStandaloneRoute = $derived(standaloneRoutes.has(routeName));
 
   // Social shell wraps everything except standalone pages (admin included —
@@ -356,6 +371,8 @@
     // page, and 'patchNotice*' are the room's.
     if (name.startsWith('patchSettings')) return 'settings';
     if (name.startsWith('patchNotice')) return 'noticeboard';
+    // The moderation log is the room's, like the noticeboard it is reached from.
+    if (name === 'patchModerationLog') return 'noticeboard';
     if (name === 'claimPatch') return 'claim';
     // Its own id for the reason the claim has one: an unclaimed patch must
     // render it, and a 'governance' tab is redirected away from one.
@@ -368,7 +385,7 @@
   let authRequired = $derived(
     ['settings', 'settingsNotifications', 'settingsSecurity', 'settingsBlocked', 'settingsPatches', 'notifications', 'activity', 'dashboard', 'submitPatch', 'claimPatch', 'patchSetup', 'patchNew', 'eventNew', 'eventEdit',
      'governanceProposalNew', 'governanceDocNew',
-     'patchNoticeboard', 'patchNoticeNew', 'patchNotice',
+     'patchNoticeboard', 'patchNoticeNew', 'patchNotice', 'patchModerationLog',
      'adminDashboard', 'adminReviewIndex', 'adminReports', 'adminTags', 'adminTagSuggestions', 'adminUsers', 'adminAudit', 'adminSubmissions', 'adminEventSubmissions', 'adminClaims', 'adminSettingsIndex', 'adminArchived', 'adminQuilt', 'adminNeighbors', 'adminAggregators', 'adminOutreach', 'adminUsage', 'adminLabel', 'adminLegal', 'adminAttestation', 'adminApps'].includes(routeName)
   );
 
@@ -566,7 +583,7 @@
       // 'discover' is exempt for the same reason 'patchNew' is: it is a
       // place a new person can deliberately go, and yanking them back to
       // orientation from the surface orientation hands off to is a loop.
-      if (!['welcome', 'discover', 'login', 'invite', 'signupComplete', 'claimPatch', 'patchSetup', 'patchNew', 'signInLink', 'patchForOwner', 'patchContribute'].includes(routeName)
+      if (!['welcome', 'discover', 'login', 'invite', 'signupComplete', 'claimPatch', 'patchSetup', 'patchNew', 'signInLink', 'patchForOwner', 'patchContribute', 'patchInvite'].includes(routeName)
           && !isOnboardingDismissed(getUser()?.id)) {
         // The address they asked for rides along (F-053): someone who
         // followed a link to a patch is returned there, not to /discover.
@@ -599,6 +616,8 @@
         <SignInLink />
       {:else if routeName === 'patchForOwner'}
         <PatchForOwner />
+      {:else if routeName === 'patchInvite'}
+        <PatchInvite />
       {/if}
     {/snippet}
   </ThresholdShell>
@@ -704,6 +723,8 @@
           <PatchNoticeboard />
         {:else if routeName === 'patchNotice'}
           <NoticeDetail />
+        {:else if routeName === 'patchModerationLog'}
+          <PatchModerationLog />
         {:else if routeName === 'claimPatch'}
           <ClaimPatch />
         {:else if routeName === 'patchContribute'}
@@ -770,6 +791,8 @@
       <!-- ===== THE LABEL (docs/adr/023) ===== -->
       {:else if routeName === 'label'}
         <Label />
+      {:else if routeName === 'feedback'}
+        <Feedback />
 
       <!-- ===== ABOUT + THE LINING (docs/adr/040) ===== -->
       {:else if routeName === 'discover'}
@@ -790,6 +813,10 @@
       <!-- ===== WHERE AI IS (docs/adr/2026-10-20-the-site-says-where-ai-is.md) ===== -->
       {:else if routeName === 'ai'}
         <AiPage />
+
+      <!-- ===== WHAT'S NEW (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md) ===== -->
+      {:else if routeName === 'whatsNew'}
+        <WhatsNew />
 
       <!-- ===== EMAIL-CLAIM CONFIRMATION (docs/adr/030) ===== -->
       {:else if routeName === 'claimVerifyEmail'}

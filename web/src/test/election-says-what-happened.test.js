@@ -203,7 +203,8 @@ describe('An election nobody proposed', () => {
 
   it('gives a candidate a name to read and a box to press', () => {
     // The name is a link to the person, which is what it is everywhere else.
-    expect(panel).toMatch(/<a class="who" href=\{`\/users\/\$\{c\.username\}`\}>/);
+    // PersonName is that link, with the handle beside a name set for the patch.
+    expect(panel).toMatch(/<span class="who"><PersonName name=\{c\.display_name\} username=\{c\.username\} patchName=\{c\.patch_name\} \/><\/span>/);
     // And the label wraps the checkbox alone.
     expect(panel).toMatch(/<label class="tick"[\s\S]*?<input type="checkbox"[\s\S]*?<\/label>/);
     expect(panel).not.toMatch(/<label>\s*\n\s*<input type="checkbox"/);

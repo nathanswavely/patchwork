@@ -49,6 +49,51 @@ func displayNameExpr(alias string) string {
 		" ELSE COALESCE(" + alias + ".display_name, " + alias + ".username, '') END"
 }
 
+// patchNameExpr renders the name a person goes by in one patch
+// (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md): the
+// tombstone label first, then the name on their active member or admin row in
+// that patch, then exactly what displayNameExpr yields.
+//
+// 'banned' is in the status list for one case only. The trigger in
+// migrations/20261208T060611_patch_name.sql clears the name on every row that
+// stops being an active membership except one held out by an interim ban
+// while its vote is open, so a banned row that still carries a name is that
+// row, and the room goes on reading the name it knows until the vote settles.
+//
+// This is the one place the rule is written. nodeExpr is SQL for the patch's
+// id as the surrounding query can name it: a column (`p.node_id`), a scalar
+// subquery, or `?` where the caller binds it. It is a correlated subquery and
+// not a join so that a query gains no rows and loses none, and a LEFT JOIN
+// that matched nobody still falls through to ''.
+//
+// Use it on a surface that names a person as a participant in that patch.
+// Anything about the account itself (the profile, the admin screens, the
+// instance's report queues) keeps displayNameExpr.
+func patchNameExpr(alias, nodeExpr string) string {
+	return "CASE WHEN " + alias + ".deleted_at IS NOT NULL THEN '" + DeletedAccountName + "'" +
+		" ELSE COALESCE(" + patchNameRow(alias, nodeExpr) + ", " +
+		alias + ".display_name, " + alias + ".username, '') END"
+}
+
+// patchNameRow is the one subquery both expressions read: the name on the
+// person's member or admin row in that patch, NULL when they set none.
+func patchNameRow(alias, nodeExpr string) string {
+	return "(SELECT pnm.patch_name FROM memberships pnm" +
+		" WHERE pnm.user_id = " + alias + ".id AND pnm.node_id = " + nodeExpr +
+		" AND pnm.status IN ('active','banned') AND pnm.role IN ('member','admin') AND pnm.patch_name <> '')"
+}
+
+// ownPatchNameExpr renders the name a person set for one patch and nothing
+// else: blank when they set none, and blank for a tombstone. It travels
+// beside patchNameExpr and usernameExpr wherever a person is named as a
+// participant, so the page can tell a name chosen for this patch from the
+// account's own and put the handle beside it (decision 1 of the ADR: the
+// name is presentation, and the account stays one click away).
+func ownPatchNameExpr(alias, nodeExpr string) string {
+	return "CASE WHEN " + alias + ".deleted_at IS NOT NULL THEN ''" +
+		" ELSE COALESCE(" + patchNameRow(alias, nodeExpr) + ", '') END"
+}
+
 // usernameExpr renders the username, blank for a tombstone. Blank rather
 // than the label because this value is what profile links are built from:
 // a surface that renders a handle at all has to be able to tell that there
@@ -93,7 +138,7 @@ func viewerIsInPatchRoom(db *database.DB, r *http.Request, nodeID string) bool {
 	if user == nil {
 		return false
 	}
-	if user.Role == "admin" {
+	if user.ActsAsInstanceAdmin() {
 		return true
 	}
 	var role string

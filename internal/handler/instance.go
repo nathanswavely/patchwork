@@ -47,12 +47,23 @@ type InstanceResponse struct {
 	// for both, so a quilt that writes to nobody who did not ask first
 	// does not ask its visitors to do it instead.
 	OutreachEnabled bool `json:"outreach_enabled"`
+	// Whether the stewards keep a What's new page
+	// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+	// The footer links to it only when this is true; with nothing written
+	// the page is a 404.
+	WhatsNew bool `json:"whats_new"`
 	// Neighbor quilts are the instance's public statement of adjacency
 	// (docs/adr/024) — visible to every visitor, anonymous included.
 	NeighborQuilts []NeighborQuiltPublic `json:"neighbor_quilts"`
 	// The Label's cross-quilt-safe summary: steward count, monthly total,
 	// staleness — never handles (docs/adr/023).
 	Label LabelSummary `json:"label"`
+	// The one patch this quilt offers a newcomer to join, or null
+	// (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md).
+	// Present only while the offer would be true for anybody: the patch
+	// is active, public, not moved, and takes members. It says nothing
+	// about the viewer, whose own standing a client reads from the patch.
+	HomePatch *HomePatchPublic `json:"home_patch"`
 }
 
 // NeighborQuiltPublic is the anonymous-visible shape of a neighbor quilt.
@@ -146,6 +157,7 @@ func Instance(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			EmailEnabled:    cfg.SMTP.Configured(),
 			InviteOnly:      settings.InviteOnly(db),
 			OutreachEnabled: settings.OutreachEnabled(db),
+			WhatsNew:        settings.HasWhatsNew(db),
 			Version:         Version,
 			MultiQuilt:      cfg.MultiQuilt,
 			Federation:      cfg.Federation.Enabled,
@@ -160,6 +172,7 @@ func Instance(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			AIDisclosure:   settings.AIDisclosure(db),
 			NeighborQuilts: neighbors,
 			Label:          labelSummary(db),
+			HomePatch:      publicHomePatch(db),
 		}
 
 		w.Header().Set("Content-Type", "application/json")

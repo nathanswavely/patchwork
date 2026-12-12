@@ -278,3 +278,29 @@ func TestShortDomain(t *testing.T) {
 		}
 	}
 }
+
+// instance.release_source is fetched by the server and linked for admins
+// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md),
+// so only an http(s) address is accepted, and none means the project's own.
+func TestReleaseSource(t *testing.T) {
+	load := func(source string) (*Config, error) {
+		return Load(writeConfig(t, "instance:\n  name: Test\n  domain: quilt.example\n  release_source: \""+source+"\"\n"))
+	}
+	cfg, err := load("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := cfg.Instance.ReleaseSourceURL(); got != DefaultReleaseSource {
+		t.Errorf("unset should mean the project's releases, got %q", got)
+	}
+	fork := "https://github.com/a-fork/patchwork/releases/latest/download/release.json"
+	cfg, err = load(fork)
+	if err != nil || cfg.Instance.ReleaseSourceURL() != fork {
+		t.Errorf("a fork's source: %v, %q", err, cfg.Instance.ReleaseSourceURL())
+	}
+	for _, bad := range []string{"file:///etc/passwd", "javascript:alert(1)", "releases.example/release.json"} {
+		if _, err := load(bad); err == nil {
+			t.Errorf("%q was accepted", bad)
+		}
+	}
+}

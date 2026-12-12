@@ -66,6 +66,7 @@ func deletionRules() map[string]deletionRule {
 		"recovery_codes":           {purged, "a way back into an account that no longer opens."},
 		"notifications":            {purged, "delivery state for a reader who will not read."},
 		"notification_preferences": {purged, "how to reach somebody who has asked not to be reached at all."},
+		"patch_notification_levels": {purged, "how loudly one patch may reach somebody who will not be reached at all (issue #557)."},
 
 		// Relationships that end when the person does.
 		"memberships":         {purged, "standing in a community is a relationship, and it ends. Removing it is also what ends every contact disclosure (docs/adr/083)."},
@@ -73,6 +74,7 @@ func deletionRules() map[string]deletionRule {
 		"remote_follows":      {purged, "a follow the person made, relayed by the instance actor on their behalf."},
 		"label_stewards":      {purged, "a steward listing names a person to contact."},
 		"ap_followers":        {purged, "an inbox to deliver to, for an actor that is now gone."},
+		"event_going":         {purged, "a person's private mark that they are going to an event; the host's count simply stops including them (docs/adr/086, docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md)."},
 		"blocked_people":      {purged, "a person's private preference about another account, erased on either side: the rows they made and the rows made about them (docs/adr/086, docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md)."},
 		"contact_items":       {purged, "a contact card is the person, never an act. Ending the disclosure is not erasing the value, and CASCADE cannot fire against a tombstone (docs/adr/083)."},
 		"contact_item_shares": {purged, "with the items they disclose."},
@@ -94,6 +96,7 @@ func deletionRules() map[string]deletionRule {
 		"event_sources":               {kept, "a feed belongs to the patch it was attached to; added_by is provenance."},
 		"intro_sends":                 {kept, "a record that the quilt wrote to a listing's owner, kept with the patch so nobody writes twice; sent_by is provenance (docs/adr/2026-10-16-a-page-made-for-someone-tells-them-so.md)."},
 		"native_apps":                 {kept, "the quilt vouches for the app, not the admin who typed it in (docs/adr/2026-09-20-an-instance-vouches-for-an-app.md). Purging it would quietly unpublish an identifier — and so break sign-in for everybody using that app — because one admin closed their account; added_by is provenance, and removing a listing is an admin's deliberate act."},
+		"patch_invites":               {kept, "a patch's invite link and its unanswered emailed invitations are the patch's own way in, which any of its admins can turn off; created_by is provenance, and the page a link opens names a deleted inviter the way every surface does (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md)."},
 		"governance_docs":             {kept, "a charter is the community's text; created_by is provenance and the document outlives everyone."},
 		"invite_links":                {kept, "instance-scoped and single-use (docs/adr/001); created_by is provenance. NOTE: this records what already happens rather than a decision anybody made — an unspent link outliving the admin who issued it may deserve a second look, and this boundary is where that argument belongs."},
 
@@ -113,6 +116,8 @@ func deletionRules() map[string]deletionRule {
 		"event_series":           {kept, "a repeating event is the patch's calendar; who set it up is provenance, and its admins can still change or end it."},
 		"notices":                {kept, "a notice is addressed to a room and stays in it (docs/adr/081)."},
 		"notice_replies":         {kept, "part of the notice's record."},
+		"notice_reactions":       {kept, "part of the notice's record, as a comment's reactions are."},
+		"notice_reply_reactions": {kept, "part of the same record."},
 		"nodes":                  {kept, "a patch outlives its creator; deletion is refused while they are its only admin."},
 		"seats":                  {kept, "a seat outlives its holder; holder_id is nulled by hand because CASCADE cannot fire (docs/adr/086)."},
 		"attestations":           {kept, "a community's statement about a decision it made."},
@@ -123,6 +128,7 @@ func deletionRules() map[string]deletionRule {
 		"content_reports":        {kept, "a report is a moderation record; the queue must not lose its history."},
 		"label_messages":         {kept, "a message to the people who run the quilt is part of the queue's history, like a report; the account it came from is the tombstone's, and the admins clear what they have answered."},
 		"event_links":            {kept, "a link between an event and a patch, neither of which is the person."},
+		"mentions":               {kept, "part of what somebody else wrote. The row stays so the sentence still has somebody in it, and every read names the tombstone \"Deleted account\" (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md)."},
 		"election_ballots":       {kept, "an approval vote that stays counted."},
 		"election_abstentions":   {kept, "a ballot cast for nobody, which is a vote and stays counted: turnout is what decides a contest."},
 
@@ -142,6 +148,7 @@ func deletionPurges() []string {
 		`DELETE FROM recovery_codes WHERE user_id = ?`,
 		`DELETE FROM notifications WHERE user_id = ?`,
 		`DELETE FROM notification_preferences WHERE user_id = ?`,
+		`DELETE FROM patch_notification_levels WHERE user_id = ?`,
 		`DELETE FROM memberships WHERE user_id = ?`,
 		`DELETE FROM user_quilts WHERE user_id = ?`,
 		`DELETE FROM remote_follows WHERE user_id = ?`,
@@ -159,6 +166,7 @@ func deletionPurges() []string {
 		// schema to see that it goes.
 		// Blocks, in both directions. Two statements because each binds the
 		// person once: the ones they made, and the ones made about them.
+		`DELETE FROM event_going WHERE user_id = ?`,
 		`DELETE FROM blocked_people WHERE blocker_id = ?`,
 		`DELETE FROM blocked_people WHERE blocked_id = ?`,
 		`DELETE FROM contact_item_shares WHERE item_id IN (SELECT id FROM contact_items WHERE user_id = ?)`,

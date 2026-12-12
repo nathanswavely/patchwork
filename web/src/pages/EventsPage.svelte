@@ -20,6 +20,7 @@
   import MadeWithAI from '../components/MadeWithAI.svelte';
   import SubscribeFeeds from '../components/SubscribeFeeds.svelte';
   import { listAiValue } from '../lib/aiUse.js';
+  import EventRowFacts from '../components/EventRowFacts.svelte';
   import { getRemoteFollows } from '../stores/multiQuilt.svelte.js';
   import { sortByDate } from '../lib/multiQuilt.js';
   import { textMatches } from '../lib/textMatch.js';
@@ -227,6 +228,9 @@
       if (seq !== loadSeq) return;
       listCursor = cursor;
       hasMore = !!cursor;
+      // Only a filter reads the map, so only a filter pays for the lookups.
+      if (quiltScope === 'my' && filterActive) await addMarkedPatches(events);
+      if (seq !== loadSeq) return;
 
       // My Quilt merges events from remote followed patches, date-sorted,
       // each carrying its source quilt (docs/adr/024). Unreachable quilts
@@ -267,6 +271,39 @@
     } finally {
       if (seq === loadSeq) loading = false;
     }
+  }
+
+  // My Quilt lists events the person said they are going to on patches they
+  // hold no relationship with
+  // (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md), and those
+  // patches are deliberately not in the scope=my tree: going to one night
+  // does not put a patch on your quilt. The tag and search filter resolves
+  // an event through patchMap, so without an entry such an event vanished
+  // the moment a filter was on. Each of those patches is read by its own
+  // address and added to the map; one that cannot be read still gets its
+  // name from the event row, so a search by name finds it.
+  async function addMarkedPatches(events) {
+    const known = untrack(() => patchMap);
+    const missing = new Map();
+    for (const e of events) {
+      if (e._source || !e.node_id || known.has(e.node_id) || missing.has(e.node_id)) continue;
+      missing.set(e.node_id, e);
+    }
+    if (missing.size === 0) return;
+    const found = await Promise.all(
+      [...missing.values()].map(async (e) => {
+        try {
+          const data = await api(`nodes/${e.node_slug}`);
+          const n = data.node || data;
+          return { id: e.node_id, name: n.name, description: n.description, tags: n.tags || [] };
+        } catch {
+          return { id: e.node_id, name: e.node_name, description: '', tags: [] };
+        }
+      })
+    );
+    const map = new Map(untrack(() => patchMap));
+    for (const patch of found) map.set(patch.id, patch);
+    patchMap = map;
   }
 
   async function loadMore() {
@@ -435,6 +472,13 @@
             <div class="event-title">
               {event.title}
               <EventTierChip visibility={event.visibility} />
+              {#if event.viewer_going}
+                <!-- The viewer's own mark, and why an event from a patch
+                     they do not follow is on My Quilt
+                     (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md). -->
+                <span class="lt-pill lt-tone-accent">Going</span>
+              {/if}
+              <EventRowFacts {event} />
               <MadeWithAI value={listAiValue(event)} />
             </div>
             {#if event.location}
@@ -446,11 +490,10 @@
                 {#if event._source}
                   <span class="event-source-chip">{event._source.replace(/^https?:\/\//, '')}</span>
                 {/if}
-                {#if event.node_status === 'unclaimed'}
-                  <!-- Events on unclaimed patches wear the community-submitted
-                       label away from their patch (docs/adr/026). -->
-                  <span class="event-source-chip">Community-submitted</span>
-                {/if}
+                <!-- No "Community-submitted" chip here (issue #575). While
+                     most patches are unclaimed it sat on most rows and told
+                     a reader nothing that helps them choose. The event's own
+                     page and the patch still say it (docs/adr/026). -->
               </div>
             {/if}
           </div>

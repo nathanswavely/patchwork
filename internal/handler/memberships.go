@@ -619,7 +619,7 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 		// role they would have.
 		switch statusFilter {
 		case "pending", "banned":
-			if user == nil || (user.Role != "admin" && !patchAdmin) {
+			if user == nil || (!user.ActsAsInstanceAdmin() && !patchAdmin) {
 				// Non-admins just see active members.
 				statusFilter = "active"
 			}
@@ -656,7 +656,7 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 		// relationships are never public (docs/adr/006).
 		insider := false
 		if user != nil {
-			if user.Role == "admin" {
+			if user.ActsAsInstanceAdmin() {
 				insider = true
 			} else {
 				var role string
@@ -744,7 +744,12 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 				                   WHERE b.blocker_id = ci.user_id AND b.blocked_id = ?))`, nodeID, user.ID).Scan(&anyContact)
 		}
 
-		cols := "m.id, m.user_id, m.node_id, m.role, m.status, m.joined_at, u.username, u.display_name, u.avatar_url"
+		// display_name is the name the person goes by here (patchNameExpr);
+		// patch_name says whether that is a name they set for this patch, so
+		// a client can tell the two apart without a second read
+		// (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+		cols := "m.id, m.user_id, m.node_id, m.role, m.status, m.joined_at, u.username, " +
+			patchNameExpr("u", "m.node_id") + ", u.avatar_url, COALESCE(m.patch_name,''), COALESCE(m.title_label,''), m.declines_title"
 		if includeMessage {
 			cols += ", m.join_message"
 		}
@@ -785,9 +790,12 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 		// not discoverable by typing their name (docs/adr/006). The counts
 		// below stay the patch's size and ignore it.
 		if search := searchParam(r); search != "" {
-			query += " AND (u.username LIKE ?" + likeEscape + " OR u.display_name LIKE ?" + likeEscape + ")"
+			// The name a reader sees and the one a member may know them by:
+			// the patch name, the account's name and the username.
+			query += " AND (u.username LIKE ?" + likeEscape + " OR u.display_name LIKE ?" + likeEscape +
+				" OR m.patch_name LIKE ?" + likeEscape + ")"
 			p := containsPattern(search)
-			args = append(args, p, p)
+			args = append(args, p, p, p)
 		}
 
 		if after != "" {
@@ -814,6 +822,19 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			Username    string `json:"username"`
 			DisplayName string `json:"display_name"`
 			AvatarURL   string `json:"avatar_url"`
+			// PatchName is the name this member set for this patch, empty
+			// when they go by their account's. DisplayName already carries
+			// whichever applies.
+			PatchName string `json:"patch_name"`
+			// Title is a label this patch's admins gave the member
+			// ("Treasurer"). Display only: it grants nothing and nothing
+			// reads it to decide anything (titles.go).
+			Title string `json:"title"`
+			// TitleDeclined says the member removed a title and has not
+			// allowed another, so giving one would be refused. Sent to the
+			// patch's own admins only: it is why their control is off, and
+			// nobody else's to know.
+			TitleDeclined bool `json:"title_declined,omitempty"`
 			// JoinMessage is the join sheet's intro note. Present only on the
 			// admin-only pending listing (docs/adr/040).
 			JoinMessage string `json:"join_message,omitempty"`
@@ -827,10 +848,11 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			// Attached after the page loads, in one batched query.
 			Contact []model.ContactItem `json:"contact,omitempty"`
 		}
+		viewerRunsPatch := user != nil && userHasNodeRole(db, user.ID, nodeID, "admin")
 		var members []memberResponse
 		for rows.Next() {
 			var m memberResponse
-			dest := []interface{}{&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.JoinedAt, &m.Username, &m.DisplayName, &m.AvatarURL}
+			dest := []interface{}{&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.JoinedAt, &m.Username, &m.DisplayName, &m.AvatarURL, &m.PatchName, &m.Title, &m.TitleDeclined}
 			var jm sql.NullString
 			if includeMessage {
 				dest = append(dest, &jm)
@@ -846,6 +868,9 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			}
 			if listingBans {
 				m.InterimProposalID = openInterimBan(db, nodeID, m.UserID)
+			}
+			if !viewerRunsPatch {
+				m.TitleDeclined = false
 			}
 			members = append(members, m)
 		}
@@ -966,7 +991,7 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 		// patch can read (docs/adr/083). It answers the question this page
 		// exists for — what does each patch know about me — without a request
 		// per row.
-		query := `SELECT m.id, m.user_id, m.node_id, m.role, m.status, m.visible, m.share_contact, m.joined_at,
+		query := `SELECT m.id, m.user_id, m.node_id, m.role, m.status, m.visible, m.share_contact, m.joined_at, COALESCE(m.patch_name,''), COALESCE(m.title_label,''), m.declines_title,
 			` + openRequest("m") + `, m.requested_at,
 			n.name, n.slug, n.description, n.visibility, n.membership_policy, n.status,
 			(SELECT COUNT(*) FROM contact_item_shares s
@@ -1067,6 +1092,15 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 			Visible          bool   `json:"visible"`
 			ShareContact     bool   `json:"share_contact"`
 			JoinedAt         string `json:"joined_at"`
+			// PatchName is the name the caller goes by in this patch, empty
+			// when it is their account's.
+			PatchName string `json:"patch_name"`
+			// Title is the label this patch's admins gave the caller, which
+			// the caller may remove (titles.go).
+			Title string `json:"title"`
+			// TitleDeclined: the caller removed a title here and has not
+			// allowed another (allow_title on their membership turns it off).
+			TitleDeclined    bool   `json:"title_declined"`
 			NodeName         string `json:"node_name"`
 			NodeSlug         string `json:"node_slug"`
 			NodeDescription  string `json:"node_description"`
@@ -1085,7 +1119,7 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 		for rows.Next() {
 			var m membershipResponse
 			var requestedAt sql.NullString
-			if err := rows.Scan(&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.Visible, &m.ShareContact, &m.JoinedAt,
+			if err := rows.Scan(&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.Visible, &m.ShareContact, &m.JoinedAt, &m.PatchName, &m.Title, &m.TitleDeclined,
 				&m.Requested, &requestedAt, &m.NodeName, &m.NodeSlug, &m.NodeDescription, &m.NodeVisibility, &m.MembershipPolicy,
 				&m.NodeStatus, &m.ContactItemsShared); err != nil {
 				continue
@@ -1164,9 +1198,31 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 			// When a ban ends: a date, or empty for a ban with no end
 			// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
 			BannedUntil string `json:"banned_until"`
+			// Clearing the name a member goes by here: only ever "", because
+			// an admin resets a name and never gives one
+			// (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+			PatchName *string `json:"patch_name"`
+			// A display-only label ("Treasurer"); "" clears it (titles.go).
+			Title *string `json:"title"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
+			return
+		}
+
+		// How a member is shown, apart from whether they belong. Its own
+		// request: mixed with a role or status change it would be two acts
+		// under one audit line.
+		if req.PatchName != nil || req.Title != nil {
+			if req.Role != nil || req.Status != nil || (req.PatchName != nil && req.Title != nil) {
+				http.Error(w, `{"error":"change how a member is shown in a request of its own"}`, http.StatusBadRequest)
+				return
+			}
+			if req.Title != nil {
+				setMemberTitle(db, w, r, user, nodeID, targetUserID, memID, currentRole, currentStatus, *req.Title)
+				return
+			}
+			resetMemberPatchName(db, w, r, user, nodeID, targetUserID, memID, *req.PatchName)
 			return
 		}
 
@@ -1282,11 +1338,11 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 				}
 				if banning {
 					auth.LogAuditEventJSON(db, user.ID, "membership.ban", "membership", memID,
-						map[string]any{"target_user_id": targetUserID, "banned_until": until}, clientIP(r))
+						map[string]any{"node_id": nodeID, "target_user_id": targetUserID, "banned_until": until}, clientIP(r))
 					notifyBanned(db, nodeID, user.ID, targetUserID, "A patch admin banned you.", until)
 				} else {
 					auth.LogAuditEventJSON(db, user.ID, "membership.remove", "membership", memID,
-						map[string]any{"target_user_id": targetUserID}, clientIP(r))
+						map[string]any{"node_id": nodeID, "target_user_id": targetUserID}, clientIP(r))
 					notifyRemoved(db, nodeID, user.ID, targetUserID, "A patch admin removed you.")
 				}
 
@@ -1321,7 +1377,7 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 						return
 					}
 					auth.LogAuditEventJSON(db, user.ID, "membership.reinstate", "membership", memID,
-						reachDetail(map[string]any{"target_user_id": targetUserID}, without), clientIP(r))
+						reachDetail(map[string]any{"node_id": nodeID, "target_user_id": targetUserID}, without), clientIP(r))
 
 					var reinstateSlug, reinstateName string
 					db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&reinstateSlug, &reinstateName)
@@ -1575,7 +1631,7 @@ func notifyRoleChanged(db *database.DB, nodeID, slug string, actor *model.User, 
 	if err := db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&name); err != nil {
 		return
 	}
-	who := personName(actor)
+	who := personNameIn(db, actor, nodeID)
 	var title, body string
 	switch {
 	case newRole == "admin" && restoringEmptyCouncil:

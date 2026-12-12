@@ -19,6 +19,7 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/governance"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
+	"github.com/patchwork-toolkit/patchwork/internal/model"
 	"github.com/patchwork-toolkit/patchwork/internal/weblink"
 )
 
@@ -171,21 +172,33 @@ func writeICS(w http.ResponseWriter, r *http.Request, cfg *config.Config, calNam
 	}
 }
 
-// publicNodeFeedEvents loads the feed rows for one public patch.
-func publicNodeFeedEvents(db *database.DB, slug string) (nodeName string, events []feedEvent, ok bool) {
-	var nodeID string
+// feedNode is a patch that keeps a public calendar.
+type feedNode struct {
+	ID     string
+	Name   string
+	Status string
+}
+
+// publicFeedNode finds the patch a public calendar may be served for: public,
+// alive, and active or unclaimed. Every anonymous per-patch surface (the ICS
+// and RSS feeds, the embed) asks here, so the rule is written once.
+func publicFeedNode(db *database.DB, slug string) (feedNode, bool) {
+	n := feedNode{}
 	err := db.QueryRow(
-		`SELECT id, name FROM nodes WHERE slug = ? AND visibility = 'public'
+		`SELECT id, name, status FROM nodes WHERE slug = ? AND visibility = 'public'
 		 AND status IN ('active','unclaimed') AND removed_at IS NULL`, slug,
-	).Scan(&nodeID, &nodeName)
-	if err != nil {
-		return "", nil, false
-	}
-	since := clock.Format(time.Now().Add(-feedWindowBack))
+	).Scan(&n.ID, &n.Name, &n.Status)
+	return n, err == nil
+}
+
+// publicNodeEventsSince is what a signed-out reader sees on one public
+// patch's calendar from an instant on. It is the one copy of that rule: the
+// feeds and the embed differ only in the window they ask for.
+func publicNodeEventsSince(db *database.DB, nodeID, since string, limit int) ([]feedEvent, error) {
 	// Own events plus confirmed event links (docs/adr/032) — a linked
 	// gig belongs on the patch's public calendar. The owner patch must
 	// itself be public and alive for its events to blend here.
-	events, err = scanFeedEvents(db,
+	return scanFeedEvents(db,
 		`SELECT e.id, e.title, e.description, e.location, e.latitude, e.longitude,
 		 e.starts_at, e.ends_at, COALESCE(e.event_url,''), n.slug, n.name, e.created_at, e.updated_at
 		 FROM events e JOIN nodes n ON e.node_id = n.id
@@ -196,11 +209,21 @@ func publicNodeFeedEvents(db *database.DB, slug string) (nodeName string, events
 		 AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL
 		 AND e.status = 'active' AND e.visibility = 'public'
 		 AND e.removed_at IS NULL AND e.starts_at >= ?
-		 ORDER BY e.starts_at LIMIT ?`, nodeID, nodeID, nodeID, since, feedMaxEvents)
+		 ORDER BY e.starts_at LIMIT ?`, nodeID, nodeID, nodeID, since, limit)
+}
+
+// publicNodeFeedEvents loads the feed rows for one public patch.
+func publicNodeFeedEvents(db *database.DB, slug string) (nodeName string, events []feedEvent, ok bool) {
+	node, found := publicFeedNode(db, slug)
+	if !found {
+		return "", nil, false
+	}
+	events, err := publicNodeEventsSince(db, node.ID,
+		clock.Format(time.Now().Add(-feedWindowBack)), feedMaxEvents)
 	if err != nil {
 		return "", nil, false
 	}
-	return nodeName, events, true
+	return node.Name, events, true
 }
 
 // NodeICSFeed handles GET /api/v1/nodes/{slug}/events.ics — the
@@ -535,20 +558,30 @@ func PersonalICSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		// only on the strength of a relationship with the event's own
 		// patch, and only as far as its tier reaches that relationship;
 		// a link never widens visibility.
+		//
+		// EXISTS rather than a JOIN, as ListEvents' scope=my is, because
+		// there is a second way in that has no membership row to join: an
+		// event the person marked as going, while they can still read it
+		// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
+		goingCond, goingArgs := goingOnOwnCalendarSQL("e", &model.User{ID: userID})
+		feedArgs := append([]any{userID}, goingArgs...)
+		feedArgs = append(feedArgs, since, feedMaxEvents)
 		events, err := scanFeedEvents(db,
-			`SELECT DISTINCT e.id, e.title, e.description, e.location, e.latitude, e.longitude,
+			`SELECT e.id, e.title, e.description, e.location, e.latitude, e.longitude,
 			 e.starts_at, e.ends_at, COALESCE(e.event_url,''), n.slug, n.name, e.created_at, e.updated_at
 			 FROM events e
 			 JOIN nodes n ON e.node_id = n.id
-			 JOIN memberships m ON m.user_id = ? AND m.status = 'active'
+			 WHERE e.status = 'active' AND e.removed_at IS NULL AND n.removed_at IS NULL
+			 AND n.status IN ('active','unclaimed')
+			 AND (EXISTS (
+			   SELECT 1 FROM memberships m
+			   WHERE m.user_id = ? AND m.status = 'active'
 			   AND (m.node_id = e.node_id OR EXISTS (
 			      SELECT 1 FROM event_links el WHERE el.event_id = e.id
 			      AND el.node_id = m.node_id AND el.status = 'confirmed'))
-			 WHERE e.status = 'active' AND e.removed_at IS NULL AND n.removed_at IS NULL
-			 AND n.status IN ('active','unclaimed')
-			 AND `+eventVisibleToMatchedMembership("m", "e", "n")+`
+			   AND `+eventVisibleToMatchedMembership("m", "e", "n")+`) OR `+goingCond+`)
 			 AND e.starts_at >= ?
-			 ORDER BY e.starts_at LIMIT ?`, userID, since, feedMaxEvents)
+			 ORDER BY e.starts_at LIMIT ?`, feedArgs...)
 		if err != nil {
 			http.Error(w, "feed unavailable", http.StatusInternalServerError)
 			return

@@ -3,10 +3,12 @@
   import { api } from '../lib/api.js';
   import { navigate } from '../stores/router.svelte.js';
   import PersonCard from '../components/PersonCard.svelte';
-  import { invitationNote } from '../lib/invitations.js';
+  import { invitationNote, emailInviteNote, inviteLinkNote } from '../lib/invitations.js';
+  import InviteDialog from '../components/InviteDialog.svelte';
 
   const patch = getContext('patch');
   let slug = $derived(patch.value.slug);
+  let patchName = $derived(patch.value.node?.name || '');
   let isMember = $derived(patch.value.isMember);
   let isAdmin = $derived(patch.value.isAdmin);
   let membershipRole = $derived(patch.value.membershipRole);
@@ -60,6 +62,35 @@
   // who invited somebody can see on this page that she did. Listed below the
   // members and never counted with them: an invited person has not said yes.
   let invited = $state([]);
+  // The other two ways in (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md):
+  // addresses the quilt has emailed, and the patch's one invite link. Read
+  // from their own endpoint, which answers the patch's admins alone, so
+  // nobody else's page asks.
+  let invitedEmails = $state([]);
+  let inviteLink = $state(null);
+  let inviteOpen = $state(false);
+  let anyInvited = $derived(invited.length > 0 || invitedEmails.length > 0 || !!inviteLink);
+
+  $effect(() => {
+    if (slug && isAdmin) loadInvites();
+  });
+
+  async function loadInvites() {
+    try {
+      const data = await api(`nodes/${slug}/invites`);
+      invitedEmails = data.emails || [];
+      inviteLink = data.link || null;
+    } catch {
+      invitedEmails = [];
+      inviteLink = null;
+    }
+  }
+
+  function invitesChanged() {
+    loadInvites();
+    loadMembers();
+  }
+
   let offerSharing = $derived(inRoom && !viewerSharesContact);
 
   $effect(() => {
@@ -123,9 +154,12 @@
   {:else if members.length === 0}
     <div class="lt-empty">
       <p class="lt-empty-title">No members yet.</p>
-      <p class="lt-muted">Share your patch's invite link to grow your community.</p>
+      {#if isAdmin}
+        <button type="button" class="lt-btn lt-btn-primary" onclick={() => { inviteOpen = true; }}>Invite</button>
+      {/if}
     </div>
   {:else}
+    <div class="members-top">
     <div class="members-header">
       <span class="lt-muted">{memberCount === 1 ? '1 member' : `${memberCount} members`}{#if followerCount > 0}{' · '}{followerCount === 1 ? '1 following' : `${followerCount} following`}{/if}</span>
       {#if adminsOnly}
@@ -139,6 +173,10 @@
              left admins thinking the controls did not exist. -->
         <a class="manage-link" href="/patches/{slug}/settings/members" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/settings/members`); }}>Roles and requests</a>
       {/if}
+    </div>
+    {#if isAdmin}
+      <button type="button" class="lt-btn lt-btn-primary lt-btn-sm invite-button" onclick={() => { inviteOpen = true; }}>Invite</button>
+    {/if}
     </div>
     <!-- "Share yours with this patch in My Patches" had no noun and nothing
          above it supplied one when nobody had shared: the whole paragraph
@@ -175,9 +213,20 @@
                  carries the shared items, so the list stays a list. -->
             <span class="member-name">
               <PersonCard person={member} role={member.role} />
+              <!-- A name set for this patch is not a second identity, so the
+                   handle sits beside it
+                   (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md). -->
+              {#if member.patch_name}
+                <span class="lt-muted member-handle">@{member.username}</span>
+              {/if}
             </span>
             <span class="member-marks">
               <span class="lt-pill">{member.role}</span>
+              <!-- A label the patch's admins gave: it grants nothing, so it
+                   sits beside the role and never replaces it. -->
+              {#if member.title}
+                <span class="lt-pill member-title" title="A title from this patch. A label only, no powers.">{member.title}</span>
+              {/if}
               {#if (member.contact || []).length > 0}
                 <span class="reachable" title="Shares contact details with this patch">reachable</span>
               {/if}
@@ -193,7 +242,7 @@
         onclick={() => loadMembers(nextCursor)}
       >{loadingMore ? 'Loading...' : 'Load more'}</button>
     {/if}
-    {#if invited.length > 0}
+    {#if isAdmin && anyInvited}
       <section class="invited-section">
         <h3 class="invited-heading">Invited</h3>
         <ul class="member-list">
@@ -205,14 +254,53 @@
               </div>
             </li>
           {/each}
+          {#each invitedEmails as row (row.id)}
+            <li class="member-row">
+              <div class="member-main">
+                <span class="member-name">{row.email}</span>
+                <span class="lt-muted invited-note">{emailInviteNote(row)}</span>
+              </div>
+            </li>
+          {/each}
+          {#if inviteLink}
+            <li class="member-row">
+              <div class="member-main">
+                <span class="member-name">Invite link</span>
+                <span class="lt-muted invited-note">{inviteLinkNote(inviteLink)}</span>
+              </div>
+            </li>
+          {/if}
         </ul>
       </section>
     {/if}
+  {/if}
+  {#if isAdmin}
+    <InviteDialog
+      open={inviteOpen}
+      onClose={() => { inviteOpen = false; }}
+      onChanged={invitesChanged}
+      {slug}
+      {patchName}
+    />
   {/if}
 </div>
 {/if}
 
 <style>
+
+  /* The counts on the left, Invite at the top right, where an admin looks
+     for the way to add somebody. */
+  .members-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .invite-button {
+    flex: none;
+  }
+
 
   .members-header {
     display: flex;
@@ -315,4 +403,13 @@
     padding: 0.05rem 0.4rem;
   }
 
+
+  .member-handle {
+    font-size: 0.8rem;
+    margin-left: 0.35rem;
+  }
+
+  .member-title {
+    font-style: italic;
+  }
 </style>

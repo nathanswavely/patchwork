@@ -20,6 +20,7 @@
   import EventTierChip from '../components/EventTierChip.svelte';
   import MadeWithAI from '../components/MadeWithAI.svelte';
   import { listAiValue } from '../lib/aiUse.js';
+  import EventRowFacts from '../components/EventRowFacts.svelte';
 
   const patch = getContext('patch');
   let slug = $derived(patch.value.slug);
@@ -584,6 +585,7 @@
                   <span class="event-title">
                     {event.title}
                     <EventTierChip visibility={event.visibility} />
+                    <EventRowFacts {event} />
                     <MadeWithAI value={listAiValue(event)} />
                   </span>
                   {#if event.location}
