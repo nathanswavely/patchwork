@@ -25,10 +25,11 @@
   import FilterChips from './FilterChips.svelte';
   import { discoveryFinderProvider, discoveryFinderSearch, DISCOVERY_TYPE_ORDER } from '../lib/finderProviders.js';
   import { getUnread } from '../stores/notifications.svelte.js';
-  import { ArrowLeft, ArrowSquareOut, Bell, CaretDown, Compass, FunnelSimple, Info, MagnifyingGlass, Minus, Plus, SquaresFour, CalendarBlank, SidebarSimple, House } from 'phosphor-svelte';
+  import { ArrowLeft, ArrowSquareOut, Bell, CaretDown, Compass, FunnelSimple, Info, MagnifyingGlass, Minus, Plus, CalendarBlank, SidebarSimple, House } from 'phosphor-svelte';
   import { hasCanvasZoom, canZoomIn, canZoomOut, zoomCanvas } from '../stores/canvasZoom.svelte.js';
   import LabelFooter from './LabelFooter.svelte';
   import IntroCard from './IntroCard.svelte';
+  import QuiltIcon from './QuiltIcon.svelte';
   import { getLabel, loadLabel, formatMoney } from '../stores/label.svelte.js';
 
   let {
@@ -196,13 +197,12 @@
   // Nav items for the sidebar. Patches and Events carry scope: moving
   // between surfaces keeps the quilt you're in (docs/adr/035), so their
   // hrefs are computed from the current scope rather than fixed.
-  //
   // Three places. On a phone the bottom bar adds Search beside them, and
   // Notifications signed in or About signed out: five, where it carried
   // six (GitHub issue 582). Dashboard is the person's own page and moved to
   // the user menu at every width.
   const navItems = [
-    { id: 'patches', label: 'Patches', surface: 'quilt', icon: SquaresFour,
+    { id: 'patches', label: 'Patches', surface: 'quilt', icon: QuiltIcon,
       routes: ['home', 'homeMy', 'quilt', 'patchList', 'map', 'mapMy'] },
     { id: 'events', label: 'Events', surface: 'events', icon: CalendarBlank,
       routes: ['eventList', 'eventListMy', 'eventDetail'] },
