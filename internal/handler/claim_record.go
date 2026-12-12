@@ -128,6 +128,14 @@ func logClaimAudit(db *database.DB, c claimFacts, actorID, action string, extra 
 	auth.LogAuditEventJSON(db, actorID, action, "node", c.NodeID, p, ip)
 }
 
+// auditClaim loads a claim's facts and writes its audit entry. A claim whose
+// row cannot be read writes none.
+func auditClaim(db *database.DB, claimID, actorID, action string, extra map[string]any, ip string) {
+	if c, err := loadClaimFacts(db, claimID); err == nil {
+		logClaimAudit(db, c, actorID, action, extra, ip)
+	}
+}
+
 // proofPhrase says, in words for an admin, what the claimant is doing or
 // did to prove the claim: "by email at @example.org". Empty for the methods
 // an admin decides.

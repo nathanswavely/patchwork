@@ -383,9 +383,7 @@ func RequestClaim(db *database.DB, cfg *config.Config) http.HandlerFunc {
 				http.Error(w, `{"error":"failed to create claim"}`, http.StatusInternalServerError)
 				return
 			}
-			if facts, err := loadClaimFacts(db, id); err == nil {
-				logClaimAudit(db, facts, user.ID, "node.claim_requested", nil, r.RemoteAddr)
-			}
+			auditClaim(db, id, user.ID, "node.claim_requested", nil, r.RemoteAddr)
 			if err := approveClaim(db, id, user.ID, r.RemoteAddr); err != nil {
 				http.Error(w, `{"error":"failed to approve claim"}`, http.StatusInternalServerError)
 				return
@@ -649,9 +647,7 @@ func WithdrawClaim(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"claim is not pending"}`, http.StatusConflict)
 			return
 		}
-		if facts, err := loadClaimFacts(db, claimID); err == nil {
-			logClaimAudit(db, facts, user.ID, "node.claim_withdrawn", nil, r.RemoteAddr)
-		}
+		auditClaim(db, claimID, user.ID, "node.claim_withdrawn", nil, r.RemoteAddr)
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "withdrawn"})
@@ -1106,9 +1102,7 @@ func ReviewClaim(db *database.DB) http.HandlerFunc {
 				http.Error(w, `{"error":"claim is not pending"}`, http.StatusConflict)
 				return
 			}
-			if facts, err := loadClaimFacts(db, claimID); err == nil {
-				logClaimAudit(db, facts, admin.ID, "node.claim_rejected", map[string]any{"has_note": req.Note != ""}, r.RemoteAddr)
-			}
+			auditClaim(db, claimID, admin.ID, "node.claim_rejected", map[string]any{"has_note": req.Note != ""}, r.RemoteAddr)
 
 		default:
 			http.Error(w, `{"error":"action must be 'approve' or 'reject'"}`, http.StatusBadRequest)
@@ -1420,9 +1414,7 @@ func SetupClaim(db *database.DB) http.HandlerFunc {
 		// The claim row stays 'approved' — a second setup attempt is refused
 		// because the node is no longer unclaimed, not because the claim
 		// changed state (docs/adr/039).
-		if facts, err := loadClaimFacts(db, claimID); err == nil {
-			logClaimAudit(db, facts, user.ID, "node.claimed", nil, r.RemoteAddr)
-		}
+		auditClaim(db, claimID, user.ID, "node.claimed", nil, r.RemoteAddr)
 		// The person who added the listing hears that its owner came
 		// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md,
 		// decision 7). After activation, because setup is the moment the
