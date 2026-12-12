@@ -12,6 +12,7 @@
   import DiffView from '../components/DiffView.svelte';
   import CommentThread from '../components/CommentThread.svelte';
   import RevisionHistory from '../components/RevisionHistory.svelte';
+  import ReviseProposal from '../components/ReviseProposal.svelte';
   import StructuredRulesDiff from '../components/StructuredRulesDiff.svelte';
   import ProposalStatusBanner from '../components/ProposalStatusBanner.svelte';
   import VoteSection from '../components/VoteSection.svelte';
@@ -126,6 +127,18 @@
   let diffBase = $derived(settledDiff ? proposal?.prior_doc_content : proposal?.current_doc_content);
   let changeApplied = $derived(effectiveState === 'in_effect');
 
+  // The author may reword an open proposal, and only through a revision,
+  // which keeps the earlier text (CreateRevision). Never an election: its
+  // named author stands in for the calendar that opened it (docs/adr/051),
+  // and the server refuses that too.
+  let canRevise = $derived(!!isAuthor && proposal?.status === 'open' && !proposal?.election_phase);
+  let revising = $state(false);
+
+  async function handleRevised() {
+    revising = false;
+    await refreshAfterVote();
+  }
+
   // Tabs.
   let activeTab = $state('overview');
   // The server's count until the thread has loaded, then the thread's own,
@@ -160,6 +173,7 @@
     loading = true;
     error = '';
     threadCount = null;
+    revising = false;
     try {
       proposal = await api(`proposals/${proposalId}`);
     } catch (e) {
@@ -273,6 +287,16 @@
     />
 
     <!-- Title + meta — always visible -->
+    {#if revising}
+      <ReviseProposal
+        proposalId={proposal.id}
+        title={proposal.title}
+        body={proposal.body || ''}
+        {hasBallots}
+        onSaved={handleRevised}
+        onCancel={() => (revising = false)}
+      />
+    {/if}
     <div class="proposal-header">
       <h1>{proposal.title}</h1>
       <div class="proposal-meta">
@@ -297,6 +321,9 @@
         {/if}
         <span class="lt-muted">{formatDay(proposal.created_at)}</span>
         <MadeWithAI value={proposal.ai_use} />
+        {#if canRevise && !revising}
+          <button class="lt-btn-link" onclick={() => (revising = true)}>Edit</button>
+        {/if}
         <ReportButton entityType="proposal" entityId={proposal.id} entityName={proposal.title} />
       </div>
     </div>
