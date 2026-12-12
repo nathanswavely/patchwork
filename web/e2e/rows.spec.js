@@ -37,16 +37,19 @@ test.describe('Rows and the stacked audit log', () => {
     await expect(page.locator('table.lt-table-stack thead')).toBeVisible();
   });
 
-  test("on a phone My Patches' Leave sits apart from the two that tune the row", async ({ page }) => {
+  // Leaving moved into the per-patch sheet (GitHub issue 567), so a row's
+  // one control is Manage.
+  test("on a phone My Patches' Manage sits at the row's far edge", async ({ page }) => {
     await page.setViewportSize(PHONE);
     await goto(page, '/settings/patches');
-    const row = page.locator('.patch-row', { has: page.getByRole('button', { name: 'Leave' }) }).first();
-    const leave = await row.getByRole('button', { name: 'Leave' }).boundingBox();
+    const row = page.locator('.patch-row', { has: page.getByRole('button', { name: 'Manage' }) }).first();
+    const manage = await row.getByRole('button', { name: 'Manage' }).boundingBox();
     const box = await row.boundingBox();
-    expect(Math.abs(leave.x + leave.width - (box.x + box.width))).toBeLessThan(2);
-    // Under the name, which keeps its line.
+    expect(Math.abs(manage.x + manage.width - (box.x + box.width))).toBeLessThan(2);
+    // One button fits beside the name, so the name is never squeezed out.
     const name = await row.locator('.patch-name').boundingBox();
-    expect(leave.y).toBeGreaterThan(name.y + name.height - 1);
+    expect(name.width).toBeGreaterThan(80);
+    await expect(row.getByRole('button', { name: 'Leave' })).toHaveCount(0);
   });
 
   // A field and its button share a phone's line: the field shrinks rather

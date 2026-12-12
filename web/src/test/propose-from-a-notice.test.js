@@ -33,14 +33,16 @@ describe('NoticeDetail: Propose this', () => {
 describe('ProposalForm: started from a notice', () => {
   const src = source('pages/ProposalForm.svelte');
 
+  const lib = source('lib/proposalPrefill.js');
+
   it('fetches the notice by id and checks it belongs to this patch', () => {
     expect(src).toMatch(/getQuery\(\)\.get\('from_notice'\)/);
-    expect(src).toMatch(/api\(`notices\/\$\{encodeURIComponent\(asked\)\}`\)/);
-    expect(src).toMatch(/data\.node_slug !== slug/);
+    expect(lib).toMatch(/api\(`notices\/\$\{encodeURIComponent\(asked\)\}`\)/);
+    expect(lib).toMatch(/data\.node_slug !== slug/);
   });
 
   it('prefills only from the viewer\'s own notice', () => {
-    expect(src).toMatch(/if \(data\.may_edit !== true\) return;/);
+    expect(lib).toMatch(/if \(data\.may_edit !== true\) return null;/);
   });
 
   it('never reads a title or body from the query string', () => {
@@ -80,7 +82,7 @@ describe('ProposalList: feed link', () => {
 describe('ProposalForm: a hidden notice quotes nothing', () => {
   it('skips a notice hidden by a block and follows the id, not the first read', () => {
     const src = source('pages/ProposalForm.svelte');
-    expect(src).toMatch(/data\.notice\.hidden_by_block/);
+    expect(source('lib/proposalPrefill.js')).toMatch(/data\.notice\.hidden_by_block/);
     expect(src).toMatch(/let noticeId = \$derived\(getQuery\(\)/);
   });
 });

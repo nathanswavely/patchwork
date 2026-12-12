@@ -324,6 +324,15 @@ func CreateTrustRequest(db *database.DB) http.HandlerFunc {
 			}
 		}
 
+		// Last, so only an ask that would ring the admins spends an
+		// allowance: one refused above for a waiting request, a cooldown or
+		// a bad scope cost the stewards nothing.
+		if !middleware.TrustRequestRateLimit(r) {
+			w.Header().Set("Retry-After", "3600")
+			writeJSONError(w, http.StatusTooManyRequests, "you have asked several times just now. Try again in an hour")
+			return
+		}
+
 		id := auth.NewUUIDv7()
 		now := trustNow()
 		if _, err := db.Exec(
@@ -363,6 +372,52 @@ func CreateTrustRequest(db *database.DB) http.HandlerFunc {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
 		json.NewEncoder(w).Encode(trustRequestPayload(db, user.ID))
+	}
+}
+
+// WithdrawTrustRequest handles POST /api/v1/users/me/trust-request/withdraw
+// (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md,
+// decision 12).
+//
+// The caller's own waiting request and nothing else. It takes no id, because
+// a person has one open request. It follows the membership withdrawal
+// (WithdrawMembershipRequest) point for point: the row is kept, so the audit
+// log can tell "changed their mind before anyone answered" from a decline
+// and from `moot`; the message is cleared, having been written for an ask
+// that no longer stands; nobody is told; and no cooldown starts, because the
+// thirty days follow a decline and nobody declined.
+//
+// The UPDATE names `status = 'pending'`, as an admin's answer does
+// (DecideTrustRequest), so whichever of the two lands first stands and the
+// other is told there is nothing waiting.
+func WithdrawTrustRequest(db *database.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		user := middleware.UserFromContext(r.Context())
+
+		var id string
+		if err := db.QueryRow(
+			`SELECT id FROM trust_requests WHERE user_id = ? AND status = 'pending' LIMIT 1`, user.ID,
+		).Scan(&id); err != nil {
+			writeJSONError(w, http.StatusConflict, "you have no request waiting")
+			return
+		}
+		res, err := db.Exec(
+			`UPDATE trust_requests SET status = 'withdrawn', message = '', decided_at = ?
+			 WHERE id = ? AND status = 'pending'`, trustNow(), id,
+		)
+		if err != nil {
+			writeJSONError(w, http.StatusInternalServerError, "failed to withdraw the request")
+			return
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			writeJSONError(w, http.StatusConflict, "you have no request waiting")
+			return
+		}
+
+		auth.LogAuditEventJSON(db, user.ID, "trust.withdrawn", "trust_request", id, map[string]any{}, clientIP(r))
+
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(trustRequestPayload(db, user.ID))
 	}
 }
 
@@ -469,12 +524,17 @@ func DecideTrustRequest(db *database.DB) http.HandlerFunc {
 		now := trustNow()
 
 		if req.Action == "decline" {
-			if _, err := db.Exec(
+			res, err := db.Exec(
 				`UPDATE trust_requests SET status = 'declined', note = ?, decided_by = ?, decided_at = ?
 				 WHERE id = ? AND status = 'pending'`,
 				req.Note, admin.ID, now, requestID,
-			); err != nil {
+			)
+			if err != nil {
 				http.Error(w, `{"error":"failed to record the decision"}`, http.StatusInternalServerError)
+				return
+			}
+			if n, _ := res.RowsAffected(); n == 0 {
+				http.Error(w, `{"error":"trust request not found"}`, http.StatusNotFound)
 				return
 			}
 			auth.LogAuditEvent(db, admin.ID, "trust.declined", "user", askerID,
@@ -505,14 +565,8 @@ func DecideTrustRequest(db *database.DB) http.HandlerFunc {
 		}
 
 		var granted interface{}
-		var grantedNodes []trustNodeRef
+		var grantedIDs []string
 		if req.Scope == "all" {
-			if _, err := db.Exec(
-				`UPDATE users SET trusted_contributor = 1, updated_at = ? WHERE id = ?`, now, askerID,
-			); err != nil {
-				http.Error(w, `{"error":"failed to grant"}`, http.StatusInternalServerError)
-				return
-			}
 			granted = "all"
 		} else {
 			if len(req.NodeIDs) == 0 {
@@ -524,8 +578,45 @@ func DecideTrustRequest(db *database.DB) http.HandlerFunc {
 				http.Error(w, `{"error":"a grant may only name unclaimed patches"}`, http.StatusBadRequest)
 				return
 			}
-			for _, nodeID := range ids {
-				if _, err := db.Exec(
+			grantedIDs = ids
+			granted = ids
+		}
+
+		grantedScopeJSON, _ := json.Marshal(granted)
+
+		// Claim the pending request first and apply the grant inside a single
+		// transaction so a concurrent decline cannot leave a grant applied.
+		tx, err := db.Begin()
+		if err != nil {
+			http.Error(w, `{"error":"failed to record the decision"}`, http.StatusInternalServerError)
+			return
+		}
+		defer func() { _ = tx.Rollback() }()
+
+		res, err := tx.Exec(
+			`UPDATE trust_requests SET status = 'approved', note = ?, granted_scope = ?, decided_by = ?, decided_at = ?
+			 WHERE id = ? AND status = 'pending'`,
+			req.Note, string(grantedScopeJSON), admin.ID, now, requestID,
+		)
+		if err != nil {
+			http.Error(w, `{"error":"failed to record the decision"}`, http.StatusInternalServerError)
+			return
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			http.Error(w, `{"error":"trust request not found"}`, http.StatusNotFound)
+			return
+		}
+
+		if req.Scope == "all" {
+			if _, err := tx.Exec(
+				`UPDATE users SET trusted_contributor = 1, updated_at = ? WHERE id = ?`, now, askerID,
+			); err != nil {
+				http.Error(w, `{"error":"failed to grant"}`, http.StatusInternalServerError)
+				return
+			}
+		} else {
+			for _, nodeID := range grantedIDs {
+				if _, err := tx.Exec(
 					`INSERT OR IGNORE INTO node_trusted_contributors (user_id, node_id, granted_by, granted_at, source)
 					 VALUES (?, ?, ?, ?, 'request')`,
 					askerID, nodeID, admin.ID, now,
@@ -534,18 +625,16 @@ func DecideTrustRequest(db *database.DB) http.HandlerFunc {
 					return
 				}
 			}
-			granted = ids
-			grantedNodes = nodeRefs(db, ids)
 		}
 
-		grantedScopeJSON, _ := json.Marshal(granted)
-		if _, err := db.Exec(
-			`UPDATE trust_requests SET status = 'approved', note = ?, granted_scope = ?, decided_by = ?, decided_at = ?
-			 WHERE id = ? AND status = 'pending'`,
-			req.Note, string(grantedScopeJSON), admin.ID, now, requestID,
-		); err != nil {
+		if err := tx.Commit(); err != nil {
 			http.Error(w, `{"error":"failed to record the decision"}`, http.StatusInternalServerError)
 			return
+		}
+
+		var grantedNodes []trustNodeRef
+		if req.Scope == "patches" {
+			grantedNodes = nodeRefs(db, grantedIDs)
 		}
 
 		auth.LogAuditEvent(db, admin.ID, "trust.granted", "user", askerID,
@@ -591,79 +680,6 @@ func auditJSON(m map[string]interface{}) string {
 		return "{}"
 	}
 	return string(b)
-}
-
-// GrantTrustedPatch handles POST /api/v1/admin/users/{id}/trusted-patches —
-// the per-patch grant given outright, with no request behind it.
-//
-// No notification, matching the quilt-wide toggle in UpdateUser, which has
-// never sent one either. The two are the same act at two scopes, and one of
-// them announcing itself while the other stays quiet would be the kind of
-// inconsistency nobody can explain later.
-func GrantTrustedPatch(db *database.DB) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		admin := middleware.UserFromContext(r.Context())
-		targetID := r.PathValue("id")
-
-		var req struct {
-			NodeID string `json:"node_id"`
-		}
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
-			return
-		}
-		if !userExistsUndeleted(db, targetID) {
-			http.Error(w, `{"error":"user not found"}`, http.StatusNotFound)
-			return
-		}
-		ids, err := unclaimedNodeIDs(db, []string{req.NodeID})
-		if err != nil || len(ids) != 1 {
-			http.Error(w, `{"error":"a grant may only name an unclaimed patch"}`, http.StatusBadRequest)
-			return
-		}
-
-		if _, err := db.Exec(
-			`INSERT OR IGNORE INTO node_trusted_contributors (user_id, node_id, granted_by, granted_at, source)
-			 VALUES (?, ?, ?, ?, 'admin')`,
-			targetID, ids[0], admin.ID, trustNow(),
-		); err != nil {
-			http.Error(w, `{"error":"failed to grant"}`, http.StatusInternalServerError)
-			return
-		}
-
-		auth.LogAuditEvent(db, admin.ID, "trust.granted", "user", targetID,
-			auditJSON(map[string]interface{}{"scope": "patches", "granted": ids, "source": "admin"}), clientIP(r))
-
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
-	}
-}
-
-// RevokeTrustedPatch handles DELETE /api/v1/admin/users/{id}/trusted-patches/{nodeId}.
-func RevokeTrustedPatch(db *database.DB) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		admin := middleware.UserFromContext(r.Context())
-		targetID := r.PathValue("id")
-		nodeID := r.PathValue("nodeId")
-		if !userExistsUndeleted(db, targetID) {
-			http.Error(w, `{"error":"user not found"}`, http.StatusNotFound)
-			return
-		}
-
-		if _, err := db.Exec(
-			`DELETE FROM node_trusted_contributors WHERE user_id = ? AND node_id = ?`, targetID, nodeID,
-		); err != nil {
-			http.Error(w, `{"error":"failed to revoke"}`, http.StatusInternalServerError)
-			return
-		}
-
-		auth.LogAuditEvent(db, admin.ID, "trust.revoked", "user", targetID,
-			auditJSON(map[string]interface{}{"scope": "patches", "revoked": []string{nodeID}}), clientIP(r))
-
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
-	}
 }
 
 // trustedNodesByUser returns the per-patch grants held by a page of users,

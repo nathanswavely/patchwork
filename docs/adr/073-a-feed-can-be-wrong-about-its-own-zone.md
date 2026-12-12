@@ -72,7 +72,7 @@ key (docs/adr/031), not a time anybody reads; shifting it would make the
 first sync after the switch a delete-and-reinsert of every recurring
 event — duplicate notifications, and `event_source_skips` rows orphaned so
 events an admin hid come back. Left alone, the correction lands as an
-UPDATE in place and events keep their ids, links and RSVPs.
+UPDATE in place and events keep their ids and links.
 
 **4. Flipping the switch clears the conditional-GET state.** Otherwise it
 would sit there doing nothing until the venue next edited its calendar: an

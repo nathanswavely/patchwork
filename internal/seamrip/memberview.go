@@ -1,12 +1,5 @@
 package seamrip
 
-import (
-	"fmt"
-	"strings"
-
-	"github.com/patchwork-toolkit/patchwork/internal/database"
-)
-
 // The member seamrip (docs/adr/089, docs/adr/012 affordance 2).
 //
 // The portability boundary has two axes, and this file is the second one.
@@ -63,23 +56,29 @@ type MemberView struct {
 
 // sqlVisibleNodes: the patches this viewer may carry. Public ones, plus
 // private ones they hold an active membership on — private is unlisted, not
-// locked, and this is the same set ListNodes serves under scope=my.
+// locked, and this is the same set ListNodes serves under scope=my. Archived
+// and pending_review patches are admin-only and never travel in a member export.
 const sqlVisibleNodes = `SELECT vn.id FROM nodes vn
-	WHERE vn.removed_at IS NULL
+	WHERE vn.removed_at IS NULL AND vn.status IN ('active','unclaimed')
 	AND (vn.visibility = 'public'
 		OR EXISTS (SELECT 1 FROM memberships vm
 			WHERE vm.node_id = vn.id AND vm.user_id = ? AND vm.status = 'active'))`
 
 // sqlInsiderNodes: the patches this viewer is inside — an active admin or
-// member. The line ADR 006 draws for hidden memberships, ADR 036 for
-// members-only charters, and ListEvents for members-only events.
+// member on a live patch. The line ADR 006 draws for hidden memberships,
+// ADR 036 for members-only charters, and ListEvents for members-only events.
 const sqlInsiderNodes = `SELECT im.node_id FROM memberships im
-	WHERE im.user_id = ? AND im.status = 'active' AND im.role IN ('member','admin')`
+	JOIN nodes in_n ON in_n.id = im.node_id
+	WHERE im.user_id = ? AND im.status = 'active' AND im.role IN ('member','admin')
+	AND in_n.removed_at IS NULL AND in_n.status IN ('active','unclaimed')`
 
-// sqlAdminNodes: the patches this viewer administers. Only an admin sees a
-// calendar feed's URL, which can carry a token.
+// sqlAdminNodes: the patches this viewer administers (live patches only).
+// Only an admin sees a calendar feed's URL, which can carry a token, or
+// non-active membership rows (invited, pending, banned, left).
 const sqlAdminNodes = `SELECT am.node_id FROM memberships am
-	WHERE am.user_id = ? AND am.status = 'active' AND am.role = 'admin'`
+	JOIN nodes an ON an.id = am.node_id
+	WHERE am.user_id = ? AND am.status = 'active' AND am.role = 'admin'
+	AND an.removed_at IS NULL AND an.status IN ('active','unclaimed')`
 
 // sqlOpenRosterNodes / sqlAdminRosterNodes: the patches that publish their
 // member list, and the ones that publish only their admins (docs/adr/095).
@@ -281,9 +280,29 @@ func memberViews() map[string]MemberView {
 			},
 		},
 		"nodes": {
-			Rule:  "public patches, plus private ones the viewer holds an active membership on.",
+			Rule:  "live public patches, plus private ones the viewer holds an active membership on; withheld owner and successor identities are blanked for outsiders.",
 			Where: "id IN (" + sqlVisibleNodes + ")",
 			Cols: map[string]string{
+				// owner_id is NOT NULL REFERENCES users(id), so outsiders get
+				// the sentinel system user when the patch withholds its roster
+				// or the owner hid their membership (matching event_links.requested_by).
+				"owner_id": `CASE WHEN owner_id = '` + SentinelUserID + `'
+					OR id IN (` + sqlInsiderNodes + `)
+					OR (public_member_list != 'nobody'
+						AND NOT EXISTS (SELECT 1 FROM memberships om
+							WHERE om.node_id = mv.id AND om.user_id = mv.owner_id
+							AND (om.visible = 0 OR (mv.public_member_list = 'admins' AND om.role != 'admin'))))
+					THEN owner_id ELSE '` + SentinelUserID + `' END`,
+				// Nullable FK into users(id): blanked to NULL for outsiders when
+				// withheld by public_member_list or memberships.visible = 0 so FK
+				// closure never exports a hidden/withheld user stub.
+				"designated_successor_id": `CASE WHEN designated_successor_id IS NULL
+					OR id IN (` + sqlInsiderNodes + `)
+					OR (public_member_list != 'nobody'
+						AND NOT EXISTS (SELECT 1 FROM memberships sm
+							WHERE sm.node_id = mv.id AND sm.user_id = mv.designated_successor_id
+							AND (sm.visible = 0 OR (mv.public_member_list = 'admins' AND sm.role != 'admin'))))
+					THEN designated_successor_id ELSE NULL END`,
 				// Who put an unclaimed listing up is the instance's review
 				// record (docs/adr/026), not the patch's. No read path
 				// shows it outside the admin queue.
@@ -323,8 +342,8 @@ func memberViews() map[string]MemberView {
 			// would leave as a member of a patch the person never agreed
 			// to join, and a pending request or a departed member would
 			// travel the same way.
-			Rule: "on a patch that travelled: the viewer's own rows, every row on a patch they are inside, and otherwise only visible active member/admin rows that the patch itself publishes.",
-			Where: `node_id IN (` + sqlVisibleNodes + `) AND (user_id = ? OR node_id IN (` + sqlInsiderNodes + `) OR (visible = 1 AND status = 'active' AND (` +
+			Rule: "on a patch that travelled: the viewer's own rows, every row on a patch they administer, active rows on a patch they are inside, and otherwise only visible active member/admin rows that the patch itself publishes.",
+			Where: `node_id IN (` + sqlVisibleNodes + `) AND (user_id = ? OR node_id IN (` + sqlAdminNodes + `) OR (status = 'active' AND node_id IN (` + sqlInsiderNodes + `)) OR (visible = 1 AND status = 'active' AND (` +
 				`(role IN ('member','admin') AND node_id IN (` + sqlOpenRosterNodes + `))` +
 				` OR (role = 'admin' AND node_id IN (` + sqlAdminRosterNodes + `)))))`,
 		},
@@ -352,10 +371,19 @@ func memberViews() map[string]MemberView {
 			Never: true,
 		},
 		"seats": {
-			// A council is public: the governance overview names the
-			// admins and the next term end to anybody (docs/adr/051).
-			Rule:  "the council of a patch that travelled.",
+			// A council's structure is public (docs/adr/051), while holder
+			// identities follow the roster gate and member visibility switch
+			// (docs/adr/006, docs/adr/095), matching withholdSeatHolders.
+			Rule:  "the council of a patch that travelled; holder_id is blanked for outsiders when withheld by the patch's roster setting or the member's visibility switch.",
 			Where: "node_id IN (" + sqlVisibleNodes + ")",
+			Cols: map[string]string{
+				"holder_id": `CASE WHEN holder_id IS NULL
+					OR node_id IN (` + sqlInsiderNodes + `)
+					OR (node_id IN (SELECT rn.id FROM nodes rn WHERE rn.public_member_list != 'nobody')
+						AND NOT EXISTS (SELECT 1 FROM memberships hm
+							WHERE hm.node_id = mv.node_id AND hm.user_id = mv.holder_id AND hm.visible = 0))
+					THEN holder_id ELSE NULL END`,
+			},
 		},
 		"aggregators": {
 			Rule:  "never: an aggregator is instance-level crosswalk curation read only in the admin panel (docs/adr/056), and its URL is a quasi-secret.",
@@ -450,7 +478,7 @@ func memberViews() map[string]MemberView {
 		},
 		"attestation_names": {
 			Rule:  "the names on an attestation that travelled.",
-			Where: "attestation_id IN (SELECT va.id FROM attestations va WHERE va.node_id IN (" + sqlVisibleNodes + "))",
+			Where: "attestation_id IN (SELECT va.id FROM attestations va WHERE va.node_id IN (" + sqlRecordNodes + "))",
 		},
 		"votes": {
 			// A removal's ballots are not carried while it is open or if it was
@@ -492,6 +520,14 @@ func memberViews() map[string]MemberView {
 			Never: true,
 		},
 		"notice_replies": {
+			Rule:  "never, with the noticeboard.",
+			Never: true,
+		},
+		"notice_reactions": {
+			Rule:  "never, with the noticeboard.",
+			Never: true,
+		},
+		"notice_reply_reactions": {
 			Rule:  "never, with the noticeboard.",
 			Never: true,
 		},
@@ -540,6 +576,14 @@ func memberViews() map[string]MemberView {
 			Rule:  "never: a person's own settings travel in their own export (docs/adr/012, affordance 1), not in somebody else's fork.",
 			Never: true,
 		},
+		"mentions": {
+			Rule:  "mentions in comments under a proposal that travelled, in a patch the viewer is inside; never one on the noticeboard, which does not travel. Outside the room a mention can name a member the viewer could not list, so those stay and the text reads \"@Someone\" (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).",
+			Where: "comment_id IN (SELECT mc.id FROM proposal_comments mc JOIN proposals mp ON mp.id = mc.proposal_id WHERE mp.node_id IN (" + sqlInsiderNodes + ") AND mp.id IN (" + sqlVisibleProposals + "))",
+		},
+		"patch_notification_levels": {
+			Rule:  "never: which patches a person has quieted is their own setting, and travels in their own export, not in somebody else's fork (issue #557).",
+			Never: true,
+		},
 		"patch_notification_config": {
 			Rule:  "the notification categories of a patch the viewer is inside.",
 			Where: "node_id IN (" + sqlInsiderNodes + ")",
@@ -552,219 +596,3 @@ func (t Table) View() (MemberView, bool) {
 	v, ok := memberViews()[t.Name]
 	return v, ok
 }
-
-// memberQuery wraps a table's own query in the viewer's member view. The
-// column list is the table's, in order, so the rows this returns are the
-// same shape the admin export writes — a member seamrip is the same archive
-// with fewer rows in it and some fields emptied.
-func memberQuery(t Table, v MemberView) string {
-	cols := make([]string, len(t.Columns))
-	for i, col := range t.Columns {
-		if expr, replaced := v.Cols[col.Name]; replaced {
-			cols[i] = "(" + expr + ") AS " + col.Name
-			continue
-		}
-		cols[i] = col.Name
-	}
-	q := fmt.Sprintf("SELECT %s FROM (%s) AS mv", strings.Join(cols, ", "), t.Query)
-	if v.Where != "" {
-		q += " WHERE " + v.Where
-	}
-	return q
-}
-
-// MemberExport writes the member seamrip: the same tables the admin export
-// writes, narrowed to the rows viewerID may already read, with people
-// reduced to stubs. sink is called once per table in Tables() order, so a
-// consumer writing a zip or a directory of files needs no other knowledge.
-//
-// Two passes, and the second one is why. Every table but `users` is queried
-// through its member view; while that happens, MemberExport collects the
-// user ids those rows name, reading the columns from the schema's own
-// foreign keys into `users` rather than from a hand-kept list. Then `users`
-// is exported restricted to exactly that set.
-//
-// The closure is not a nicety. The import mints a new id for every value in
-// a remapped column, so a membership naming a person the archive left out
-// would arrive pointing at a users row that does not exist, and SQLite would
-// refuse the insert — a silent row loss in the mechanism whose whole job is
-// not to lose rows. Deriving the set from the FKs means a new
-// user-referencing column joins the closure the day it is added.
-func MemberExport(db *database.DB, viewerID string, sink func(t Table, items []map[string]any) error) error {
-	tables := Tables()
-	rows := make(map[string][]map[string]any, len(tables))
-
-	// The viewer is always in the bundle: they are the person seeding the
-	// fork, and a bundle whose own author is missing reads as a mistake.
-	people := map[string]bool{viewerID: true}
-
-	for _, t := range tables {
-		if t.Name == "users" {
-			continue
-		}
-		v, ok := t.View()
-		if !ok {
-			return fmt.Errorf("table %s has no member-view rule", t.Name)
-		}
-		if v.Never {
-			rows[t.Name] = []map[string]any{}
-			continue
-		}
-		items, err := queryMemberTable(db, t, v, viewerID)
-		if err != nil {
-			return fmt.Errorf("member export %s: %w", t.Name, err)
-		}
-		rows[t.Name] = items
-
-		refs, err := userRefColumns(db, t.Name)
-		if err != nil {
-			return fmt.Errorf("member export %s: %w", t.Name, err)
-		}
-		for _, col := range refs {
-			for _, item := range items {
-				if s, ok := item[col].(string); ok && s != "" && s != SentinelUserID {
-					people[s] = true
-				}
-			}
-		}
-	}
-
-	for _, t := range tables {
-		if t.Name != "users" {
-			continue
-		}
-		v, _ := t.View()
-		all, err := queryMemberTable(db, t, v, viewerID)
-		if err != nil {
-			return fmt.Errorf("member export users: %w", err)
-		}
-		stubs := []map[string]any{}
-		for _, item := range all {
-			if s, ok := item["id"].(string); ok && people[s] {
-				stubs = append(stubs, item)
-			}
-		}
-		rows["users"] = stubs
-	}
-
-	for _, t := range tables {
-		if err := sink(t, rows[t.Name]); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// queryMemberTable runs one table's member-view query. Every `?` in the
-// wrapped SQL binds the viewer's id — the only parameter a member view has,
-// which is what stops one from being written to reach another person's rows.
-func queryMemberTable(db *database.DB, t Table, v MemberView, viewerID string) ([]map[string]any, error) {
-	q := memberQuery(t, v)
-	args := make([]any, strings.Count(q, "?"))
-	for i := range args {
-		args[i] = viewerID
-	}
-	return scanRows(db, q, t.Columns, args)
-}
-
-// scanRows reads a result set into column-keyed maps, the shape Import
-// reads back.
-func scanRows(db *database.DB, query string, columns []Column, args []any) ([]map[string]any, error) {
-	rs, err := db.Query(query, args...)
-	if err != nil {
-		return nil, err
-	}
-	defer rs.Close()
-
-	items := []map[string]any{}
-	for rs.Next() {
-		values := make([]any, len(columns))
-		ptrs := make([]any, len(columns))
-		for i := range values {
-			ptrs[i] = &values[i]
-		}
-		if err := rs.Scan(ptrs...); err != nil {
-			return nil, err
-		}
-		item := make(map[string]any, len(columns))
-		for i, col := range columns {
-			if b, ok := values[i].([]byte); ok {
-				item[col.Name] = string(b)
-			} else {
-				item[col.Name] = values[i]
-			}
-		}
-		items = append(items, item)
-	}
-	return items, rs.Err()
-}
-
-// userRefColumns returns the columns of a table whose foreign key points at
-// `users`. Read from the schema so the closure above cannot fall behind a
-// migration: a column added with `REFERENCES users(id)` is in the answer the
-// moment it exists.
-func userRefColumns(db *database.DB, table string) ([]string, error) {
-	rs, err := db.Query(`SELECT "from" FROM pragma_foreign_key_list(?) WHERE "table" = 'users'`, table)
-	if err != nil {
-		return nil, err
-	}
-	defer rs.Close()
-	var cols []string
-	for rs.Next() {
-		var col string
-		if err := rs.Scan(&col); err != nil {
-			return nil, err
-		}
-		cols = append(cols, col)
-	}
-	return cols, rs.Err()
-}
-
-// MemberReadmeText documents a member seamrip for whoever opens the archive.
-// It differs from ReadmeText where the bundles differ, and says so: this one
-// is a view, it carries no addresses, and the fork re-invites its people.
-const MemberReadmeText = `Patchwork Member Seamrip
-========================
-
-This archive is one member's view of a Patchwork quilt, in the same format
-as a full seamrip, so a community can stand itself up again elsewhere
-without waiting for an administrator. manifest.json says who took it, when,
-and from where.
-
-It carries what that person could already read: public patches and the
-private ones they belong to, the member lists they can see, events,
-charters, proposals with their votes and discussion, seats and the records
-of what was decided elsewhere.
-
-It does NOT carry other people's secrets. There are no email addresses in
-it, so nobody can be signed in on the new quilt from this file alone.
-People travel as stubs — a username, a display name, an avatar — which is
-enough for the memberships to keep their shape, so the threads between
-patches survive the move. The new quilt invites people back the way the
-old one did, and each person re-joins by choice and sets their own
-visibility again.
-
-Also absent: hidden memberships outside the patches the person belongs to,
-members-only charters and events from patches they are not in, every
-patch's noticeboard, contact cards, calendar feed URLs for patches they do
-not administer, claims, reports, and the audit log.
-
-WHAT TO DO WITH THIS FILE
-
-Any Patchwork can read it. Give it to whoever sets up the new quilt and
-they can load your community into it: the patches, the people's names,
-who was in what, and everything those patches had decided. You do not
-need to do anything technical with it yourself, and it is no use to
-anyone as a way into this quilt or into your account.
-
-Keep it somewhere you will still have it later. It is a photograph of
-the day it was taken and it does not update itself.
-
-FOR WHOEVER SETS UP THE NEW QUILT
-
-Unzip it anywhere. -in is the folder you unzipped it into, whatever it is
-called; the JSON files sit directly inside it. From a Patchwork checkout:
-  go run ./cmd/import -db ./new-patchwork.db -in ./that-folder/
-
-Import rewrites every ID and writes the old-to-new mapping to id_map.json.
-`

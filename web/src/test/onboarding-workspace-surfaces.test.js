@@ -15,8 +15,37 @@ function source(relPath) {
 describe('JoinSheet', () => {
   const src = source('components/JoinSheet.svelte');
 
-  it('carries no checkbox — joining informed is the agreement', () => {
-    expect(src).not.toMatch(/type="checkbox"/);
+  // Joining informed is the agreement (docs/adr/040), so nothing on the
+  // sheet is ticked to agree. Its one checkbox is a setting: the member's
+  // own listing switch, offered in the act that makes the membership
+  // (docs/adr/2026-12-07-joining-says-where-you-are-listed.md).
+  it('carries one checkbox, the listing choice, and nothing ticked to agree', () => {
+    expect(src.match(/type="checkbox"/g)).toHaveLength(1);
+    expect(src).toMatch(/type="checkbox" bind:checked=\{listed\}/);
+    expect(src).not.toMatch(/I agree|I accept|I have read/i);
+  });
+
+  it('starts listed every time it opens, since that is what a membership is born as', () => {
+    expect(src).toMatch(/let listed = \$state\(true\)/);
+    expect(src).toMatch(/if \(open && slug\) \{[\s\S]*?listed = true;/);
+  });
+
+  it('says whether this patch publishes its member list', () => {
+    expect(src).toMatch(/api\(`nodes\/\$\{slug\}`\)/);
+    expect(src).toContain("On your profile and on this patch's public member list.");
+    expect(src).toContain('On your profile. This patch publishes only its admins.');
+    expect(src).toContain('On your profile. This patch does not publish its member list.');
+    // Unknown setting: say only what is certain, never guess a roster.
+    expect(src).toMatch(/: 'On your profile\.'/);
+  });
+
+  it('says the room still sees a member who is not listed', () => {
+    expect(src).toContain('Its admins and members see you either way.');
+  });
+
+  it('keeps user-facing copy free of em dashes in the listing choice', () => {
+    const block = src.slice(src.indexOf('class="lt-check join-listing"'), src.indexOf('class="join-actions"'));
+    expect(block).not.toContain('—');
   });
 
   it('states the membership policy in one sentence for both policies', () => {
@@ -55,7 +84,7 @@ describe('JoinSheet', () => {
 
   it('leaves the actual join call and post-join handling to the caller via onConfirm', () => {
     expect(src).not.toMatch(/method: 'POST'.*\/join/);
-    expect(src).toMatch(/onConfirm\(isApproval && trimmed \? trimmed : undefined\)/);
+    expect(src).toMatch(/onConfirm\(isApproval && trimmed \? trimmed : undefined, listed\)/);
   });
 });
 
@@ -80,9 +109,9 @@ describe('PatchRelationship wires the join sheet for both surfaces', () => {
     expect(src).toMatch(/onclick={handleFollow}[\s\S]{0,60}>Follow</);
   });
 
-  it('handleJoin accepts an optional message and still performs the original API call and toasts', () => {
-    expect(src).toMatch(/async function handleJoin\(message\)/);
-    expect(src).toMatch(/body: message \? \{ message \} : undefined/);
+  it('handleJoin accepts an optional message and the listing choice, and still performs the original API call and toasts', () => {
+    expect(src).toMatch(/async function handleJoin\(message, listed = true\)/);
+    expect(src).toMatch(/body: message \? \{ message, visible: listed \} : \{ visible: listed \}/);
     expect(src).toContain("'Membership request sent'");
   });
 

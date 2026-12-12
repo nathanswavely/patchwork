@@ -119,7 +119,17 @@ describe('surfaces that state where you stand', () => {
     expect(settings).toMatch(/async function handleLeave\(m, withdrawing = false\)/);
     expect(settings).toMatch(/nodes\/\$\{m\.node_slug\}\/\$\{withdrawing \? 'withdraw' : 'leave'\}/);
     expect(settings).toMatch(/label="Withdraw" variant="default" onConfirm=\{\(\) => handleLeave\(m, true\)\}/);
-    expect(settings).toMatch(/label="Unfollow" variant="default" onConfirm=\{\(\) => handleLeave\(m\)\}/);
+    // Unfollow and Leave are in the per-patch sheet (GitHub issue 567),
+    // which hands the row back to this page's one exit function. The sheet
+    // is never mounted on a Requested row, so it cannot offer leave there.
+    expect(settings).toContain('onLeave={(m) => handleLeave(m)}');
+    const sheet = read('components/YouInPatchSheet.svelte');
+    expect(sheet).toContain("label={m.role === 'follower' ? 'Unfollow' : 'Leave patch'}");
+    const requested = settings.slice(
+      settings.indexOf('<h3 class="section-heading">Requested</h3>'),
+      settings.indexOf('<h3 class="section-heading">Following</h3>'),
+    );
+    expect(requested).not.toContain('manageButton');
 
     const rel = read('components/PatchRelationship.svelte');
     expect(rel).toMatch(/api\(`nodes\/\$\{slug\}\/withdraw`, \{ method: 'POST' \}\)/);

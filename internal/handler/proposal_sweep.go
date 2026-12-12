@@ -58,6 +58,7 @@ func SweepProposals(db *database.DB) {
 		resolveProposal(db, id)
 	}
 
+	recoverStuckApplies(db)
 	sweepUnanimousTurnout(db)
 }
 
@@ -91,11 +92,18 @@ func sweepUnanimousTurnout(db *database.DB) {
 	_ = rows.Close()
 
 	for _, o := range props {
-		gc := votingTerms(db, o.id, o.nodeID)
+		gc, err := votingTerms(db, o.id, o.nodeID)
+		if err != nil {
+			continue
+		}
 		if !closesEarly(gc, 0) {
 			continue
 		}
-		if settledByTurnout(db, o.id, o.nodeID, gc, recusedSubject(db, o.nodeID, gc, o.target)) {
+		recused, err := recusedSubject(db, o.nodeID, gc, o.target)
+		if err != nil {
+			continue
+		}
+		if settledByTurnout(db, o.id, o.nodeID, gc, recused) {
 			resolveProposal(db, o.id)
 		}
 	}

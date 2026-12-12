@@ -3,6 +3,10 @@
    * The Messages tab of the instance queue: what people wrote through the
    * Label's form (docs/adr/2026-12-02-the-label-takes-a-message.md).
    * Message text and addresses are plain text here, never markup.
+   *
+   * A signed-in sender's message may be marked handled with a reply, which
+   * reaches them as a notification (docs/adr/2026-12-08-a-message-gets-one-answer.md).
+   * One answer, not a thread: a sender with more to say writes again.
    */
   import { api } from '../lib/api.js';
   import { showToast } from '../stores/toast.svelte.js';
@@ -26,6 +30,8 @@
   let status = $state('pending');
   let topic = $state('');
   let busyId = $state('');
+  // What the admin is writing back, by message id, until it is sent.
+  let replies = $state({});
 
   $effect(() => {
     void status;
@@ -58,11 +64,15 @@
 
   async function answer(m, action) {
     busyId = m.id;
+    // A reply goes only with handled; dismissing tells nobody.
+    const reply = action === 'handled' ? (replies[m.id] || '').trim() : '';
+    const body = reply ? { action, reply } : { action };
     try {
-      const updated = await api(`admin/label/messages/${m.id}`, { method: 'PATCH', body: { action } });
-      showToast(action === 'handled' ? 'Marked handled' : 'Dismissed', 'success');
+      const updated = await api(`admin/label/messages/${m.id}`, { method: 'PATCH', body });
+      showToast(action === 'handled' ? (reply ? 'Reply sent' : 'Marked handled') : 'Dismissed', 'success');
       // The Review badge counts waiting messages too.
       adminInboxChanged();
+      delete replies[m.id];
       if (status === 'pending') {
         messages = messages.filter((x) => x.id !== m.id);
       } else {
@@ -102,7 +112,7 @@
     {#each messages as m (m.id)}
       <div class="lt-card msg-card">
         <div class="msg-header">
-          <span class="lt-pill">{labelMessageTopic(m.topic)}</span>
+          <span class="lt-pill">{labelMessageTopic(m.topic)}</span>{#if m.appeal}<span class="lt-pill">Appeal of a suspension</span>{/if}
           <span class="msg-date lt-muted">{formatDate(m.created_at)}</span>
         </div>
         <p class="msg-text">{m.body}</p>
@@ -127,12 +137,32 @@
           </dl>
         {/if}
         {#if m.status === 'pending'}
+          {#if m.sender}
+            <div class="msg-reply">
+              <label class="lt-label" for={`reply-${m.id}`}><span>Reply to @{m.sender.username} <span class="lt-optional">(optional)</span></span></label>
+              <textarea
+                id={`reply-${m.id}`}
+                class="lt-field"
+                rows="3"
+                maxlength="4000"
+                bind:value={replies[m.id]}
+                disabled={busyId === m.id}
+              ></textarea>
+              <span class="lt-hint">They'll get it as a notification. They can't reply to it.</span>
+            </div>
+          {/if}
           <div class="msg-actions">
-            <button class="lt-btn lt-btn-primary" disabled={busyId === m.id} onclick={() => answer(m, 'handled')}>Mark handled</button>
+            <button class="lt-btn lt-btn-primary" disabled={busyId === m.id} onclick={() => answer(m, 'handled')}>{(replies[m.id] || '').trim() ? 'Send reply and mark handled' : 'Mark handled'}</button>
             <button class="lt-btn lt-btn-secondary" disabled={busyId === m.id} onclick={() => answer(m, 'dismiss')}>Dismiss</button>
           </div>
         {:else if m.status === 'handled'}
           <!-- A blank handle is a deleted account: say what happened, not who. -->
+          {#if m.reply}
+            <div class="msg-reply-sent">
+              <span class="lt-muted">Reply sent</span>
+              <p class="msg-text">{m.reply}</p>
+            </div>
+          {/if}
           <p class="msg-answered lt-muted">{#if m.handled_by_username}Handled by @{m.handled_by_username}{:else}Handled{/if}</p>
         {:else if m.status === 'dismissed'}
           <p class="msg-answered lt-muted">{#if m.handled_by_username}Dismissed by @{m.handled_by_username}{:else}Dismissed{/if}</p>
@@ -187,6 +217,18 @@
   .msg-from {
     font-size: 0.85rem;
     margin-bottom: 0.4rem;
+  }
+  .msg-reply {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0.6rem 0;
+  }
+  .msg-reply-sent {
+    border-left: 2px solid var(--color-border);
+    padding-left: 0.75rem;
+    margin: 0.5rem 0;
+    font-size: 0.85rem;
   }
   .msg-sent-with {
     font-size: 0.8rem;

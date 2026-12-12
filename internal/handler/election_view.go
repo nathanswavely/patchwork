@@ -110,14 +110,25 @@ func electionTurnoutFor(db *database.DB, seatsContested int, proposalID, nodeID 
 // by. gc is the frozen photograph (docs/adr/047), never the patch's live
 // rules, for the same reason every other reader of a vote's terms is.
 func electionTurnoutOf(db *database.DB, proposalID, nodeID string, gc model.GovernanceConfig) electionTurnout {
+	t, err := electionTurnoutOfE(db, proposalID, nodeID, gc)
+	if err != nil {
+		return electionTurnout{Met: false}
+	}
+	return t
+}
+
+func electionTurnoutOfE(db *database.DB, proposalID, nodeID string, gc model.GovernanceConfig) (electionTurnout, error) {
 	voted := ballotsCast(db, proposalID)
-	eligible, _ := eligibleVoters(db, nodeID, gc)
+	eligible, _, err := eligibleVoters(db, nodeID, gc)
+	if err != nil {
+		return electionTurnout{}, err
+	}
 	return electionTurnout{
 		Voted:    voted,
 		Eligible: eligible,
 		Needed:   votesNeededForQuorum(gc, eligible),
 		Met:      quorumReached(gc, voted, eligible),
-	}
+	}, nil
 }
 
 type candidateView struct {
@@ -125,6 +136,9 @@ type candidateView struct {
 	UserID      string `json:"user_id"`
 	Username    string `json:"username"`
 	DisplayName string `json:"display_name"`
+	// PatchName is the name the candidate set for this patch, blank when
+	// they stand under their account's (ownPatchNameExpr).
+	PatchName string `json:"patch_name"`
 	Approvals   int    `json:"approvals"`
 	// ApprovedByMe is this viewer's own ballot, so the page can render the set
 	// they currently hold rather than an empty form they have to rebuild.
@@ -149,7 +163,7 @@ type candidateView struct {
 func electionCandidates(db *database.DB, proposalID, viewerID string) []candidateView {
 	out := []candidateView{}
 	rows, err := db.Query(`
-		SELECT c.id, c.user_id, `+usernameExpr("u")+`, `+displayNameExpr("u")+`,
+		SELECT c.id, c.user_id, `+usernameExpr("u")+`, `+patchNameExpr("u", "p.node_id")+`, `+ownPatchNameExpr("u", "p.node_id")+`,
 		       (SELECT COUNT(*) FROM election_ballots b
 		          JOIN memberships m ON m.user_id = b.voter_id AND m.node_id = p.node_id
 		          WHERE b.candidate_id = c.id AND `+countedBallot+`) AS approvals,
@@ -169,7 +183,7 @@ func electionCandidates(db *database.DB, proposalID, viewerID string) []candidat
 		var c candidateView
 		var mine int
 		var seated int
-		if rows.Scan(&c.ID, &c.UserID, &c.Username, &c.DisplayName, &c.Approvals, &mine, &seated, &c.Statement) != nil {
+		if rows.Scan(&c.ID, &c.UserID, &c.Username, &c.DisplayName, &c.PatchName, &c.Approvals, &mine, &seated, &c.Statement) != nil {
 			continue
 		}
 		c.ApprovedByMe = mine > 0
@@ -216,7 +230,11 @@ func electionTieNames(db *database.DB, nodeID, proposalID string, seatsContested
 	if seatsContested <= 0 || !open {
 		return nil
 	}
-	tied := electionTieAt(cands, len(contestedSeats(db, nodeID, proposalID, seatsContested)))
+	chairs, err := contestedSeats(db, nodeID, proposalID, seatsContested)
+	if err != nil {
+		return nil
+	}
+	tied := electionTieAt(cands, len(chairs))
 	if tied == nil {
 		return nil
 	}

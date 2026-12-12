@@ -3,6 +3,7 @@ package handler
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 	"strings"
@@ -20,12 +21,15 @@ import (
 // The Label takes a message (docs/adr/2026-12-02-the-label-takes-a-message.md).
 // The default legal text sends a reader to the Label for a person to ask; this
 // is the door. Anyone may write to the people who run the quilt, signed in or
-// not, the message lands in the instance admins' queue beside reports, and
-// there is no answer inside Patchwork: an admin writes back at the address
-// given, or acts and marks it handled.
+// not, and the message lands in the instance admins' queue beside reports.
+// An admin writes back at the address given, or acts and marks it handled,
+// and a signed-in sender may be sent one reply with that
+// (docs/adr/2026-12-08-a-message-gets-one-answer.md). There is no thread:
+// a sender with more to say writes again, and that is a new message.
 
 const (
 	labelMessageMaxBody  = 4000
+	labelMessageMaxReply = 4000
 	labelMessageMaxFact  = 300 // page and client, for a bug
 	labelMessageMaxEmail = 254
 )
@@ -38,6 +42,9 @@ var labelMessageTopics = map[string]string{
 	"broken":         "Something is broken",
 	"other":          "Something else",
 }
+
+// labelMessageAppealWords are what the bell says for an appeal of a suspension.
+const labelMessageAppealWords = "An appeal of a suspension"
 
 // looksLikeAddress is the whole of the check on an address given for an
 // answer: one @, something on both sides, no spaces, a length a mailbox can
@@ -68,14 +75,14 @@ func cutRunes(s string, n int) string {
 	return string([]rune(s)[:n])
 }
 
-// PostLabelMessage handles POST /api/v1/label/message. Open to anyone and
-// wrapped in its own rate limiter and AuthOptional where it is routed.
+// PostLabelMessage handles POST /api/v1/label/message, the quilt's feedback
+// form. Open to anyone and wrapped in its own rate limiter and AuthOptional
+// where it is routed. It answers whether or not a Label is published: the
+// route keeps its name, but feedback is the quilt's and not the Label's
+// (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md). Until then it was
+// a 404 on a quilt with no Label, which left that quilt with no way in.
 func PostLabelMessage(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if _, _, _, _, _, _, published, ok := loadLabelRow(db); !ok || !published {
-			http.Error(w, `{"error":"not found"}`, http.StatusNotFound)
-			return
-		}
 
 		var req struct {
 			Topic   string `json:"topic"`
@@ -183,7 +190,9 @@ type labelMessageView struct {
 	Page              string              `json:"page"`
 	QuiltVersion      string              `json:"quilt_version"`
 	Client            string              `json:"client"`
+	Appeal            bool                `json:"appeal"`
 	Status            string              `json:"status"`
+	Reply             string              `json:"reply"`
 	HandledByUsername string              `json:"handled_by_username"`
 	CreatedAt         string              `json:"created_at"`
 	UpdatedAt         string              `json:"updated_at"`
@@ -195,7 +204,7 @@ type labelMessageView struct {
 // message and later deleted their account reads as a blank handle, never
 // their retired one.
 var labelMessageSelect = `SELECT m.id, m.topic, m.body, m.reply_to, m.page, m.quilt_version, m.client,
-		m.status, m.created_at, m.updated_at,
+		m.appeal, m.status, m.reply, m.created_at, m.updated_at,
 		COALESCE(u.id, ''), ` + usernameExpr("u") + `, ` + displayNameExpr("u") + `,
 		` + usernameExpr("h") + `
 	FROM label_messages m
@@ -206,7 +215,7 @@ func scanLabelMessage(sc interface{ Scan(...any) error }) (labelMessageView, err
 	var m labelMessageView
 	var sender labelMessageSender
 	err := sc.Scan(&m.ID, &m.Topic, &m.Body, &m.ReplyTo, &m.Page, &m.QuiltVersion, &m.Client,
-		&m.Status, &m.CreatedAt, &m.UpdatedAt,
+		&m.Appeal, &m.Status, &m.Reply, &m.CreatedAt, &m.UpdatedAt,
 		&sender.ID, &sender.Username, &sender.DisplayName, &m.HandledByUsername)
 	if err != nil {
 		return m, err
@@ -301,8 +310,10 @@ func AdminListLabelMessages(db *database.DB) http.HandlerFunc {
 // AdminAnswerLabelMessage handles PATCH /api/v1/admin/label/messages/{id}.
 // "handled" and "dismiss" each settle a pending message once. A handled
 // message from a signed-in sender tells them so, as a resolved report tells
-// its reporter; a dismissed one tells nobody. The audit line holds the id and
-// the topic and never the text or an address.
+// its reporter, and "reply" puts the admin's words in that notification
+// instead (docs/adr/2026-12-08-a-message-gets-one-answer.md); a dismissed one
+// tells nobody. The audit line holds the id, the topic and whether a reply
+// went, never the text of either or an address.
 func AdminAnswerLabelMessage(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		admin := middleware.UserFromContext(r.Context())
@@ -310,6 +321,7 @@ func AdminAnswerLabelMessage(db *database.DB) http.HandlerFunc {
 
 		var req struct {
 			Action string `json:"action"`
+			Reply  string `json:"reply"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
@@ -344,9 +356,36 @@ func AdminAnswerLabelMessage(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		// A reply goes to an account, with "handled". A dismissed message
+		// tells nobody, and a signed-out sender is answered at the address
+		// they gave, by the admin's own mail, as before.
+		reply := strings.TrimSpace(req.Reply)
+		if reply != "" {
+			if newStatus != "handled" {
+				http.Error(w, `{"error":"a dismissed message can't carry a reply"}`, http.StatusBadRequest)
+				return
+			}
+			if utf8.RuneCountInString(reply) > labelMessageMaxReply {
+				http.Error(w, `{"error":"reply must be 4000 characters or fewer"}`, http.StatusBadRequest)
+				return
+			}
+			var live bool
+			if senderID.Valid && senderID.String != "" {
+				err := db.QueryRow(`SELECT 1 FROM users WHERE id = ? AND deleted_at IS NULL`, senderID.String).Scan(&live)
+				if err != nil && !errors.Is(err, sql.ErrNoRows) {
+					http.Error(w, `{"error":"failed to update message"}`, http.StatusInternalServerError)
+					return
+				}
+			}
+			if !live {
+				http.Error(w, `{"error":"this sender has no account to reply to"}`, http.StatusBadRequest)
+				return
+			}
+		}
+
 		res, err := db.Exec(
-			`UPDATE label_messages SET status = ?, handled_by = ?, updated_at = ? WHERE id = ? AND status = 'pending'`,
-			newStatus, admin.ID, clock.Now(), id)
+			`UPDATE label_messages SET status = ?, handled_by = ?, reply = ?, updated_at = ? WHERE id = ? AND status = 'pending'`,
+			newStatus, admin.ID, reply, clock.Now(), id)
 		if err != nil {
 			http.Error(w, `{"error":"failed to update message"}`, http.StatusInternalServerError)
 			return
@@ -359,9 +398,24 @@ func AdminAnswerLabelMessage(db *database.DB) http.HandlerFunc {
 
 		action := "label_message." + req.Action
 		auth.LogAuditEventJSON(db, admin.ID, action, "label_message", id,
-			map[string]any{"topic": topic}, clientIP(r))
+			map[string]any{"topic": topic, "replied": reply != ""}, clientIP(r))
 
-		if newStatus == "handled" && senderID.Valid && senderID.String != "" {
+		switch {
+		case reply != "":
+			// Through the notifier rather than straight into the table, so
+			// it can reach a mailbox: a reply nobody comes back to read is
+			// the silence this exists to end. Signed by the role, never the
+			// admin's name, as the form is addressed to the role.
+			notify(notifications.Event{
+				Type:     notifications.LabelReply,
+				ActorID:  admin.ID,
+				TargetID: senderID.String,
+				EntityID: id,
+				Title:    "Reply to your message",
+				Body:     reply,
+				Link:     weblink.Feedback(),
+			})
+		case newStatus == "handled" && senderID.Valid && senderID.String != "":
 			CreateNotification(db, senderID.String, "report.resolved", "Message read",
 				"The people who run this quilt read your message and marked it handled.", "")
 		}

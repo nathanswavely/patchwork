@@ -1,16 +1,18 @@
 <script>
   import { X } from 'phosphor-svelte';
   import { api } from '../lib/api.js';
-  import { toZonedInputValue, fromZonedInputValue, sameZoneAsViewer, isPlaceZone, formatDay } from '../lib/datetime.js';
+  import { toZonedInputValue, fromZonedInputValue, sameZoneAsViewer, isPlaceZone } from '../lib/datetime.js';
   import { navigate, getQuery } from '../stores/router.svelte.js';
   import VocabLabel from '../components/VocabLabel.svelte';
   import WorkspaceSearch from '../components/WorkspaceSearch.svelte';
-  import TrustScopePicker from '../components/TrustScopePicker.svelte';
+  import TrustAsk from '../components/TrustAsk.svelte';
+  import JoinToPost from '../components/JoinToPost.svelte';
   import CoHostPicker from '../components/CoHostPicker.svelte';
   import AIUseQuestion from '../components/AIUseQuestion.svelte';
   import { aiField, aiAnswerMissing } from '../lib/aiUse.js';
+  import { admissionField } from '../lib/admission.js';
   import { reachablePatchPickerProvider } from '../lib/finderProviders.js';
-  import { isAdmin, isTrustedContributor, getTrustedPatches } from '../stores/auth.svelte.js';
+  import { isAdmin, isTrustedContributor, getTrustedPatches, getPatchTrustedOn } from '../stores/auth.svelte.js';
   import { allMyMemberships } from '../lib/pages.js';
   import { getSubmissionsEnabled, getInstanceTimezone, getAiDisclosure } from '../stores/quilt.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
@@ -37,6 +39,10 @@
   let imageUrl = $state('');
   let imageAlt = $state('');
   let eventUrl = $state('');
+  // The "Paid event" checkbox
+  // (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md). Unticked
+  // is unsaid, never "free".
+  let paidEvent = $state(false);
   // Whether AI made the description and the image, asked separately because
   // a flyer and its words are often made by different hands
   // (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md). Null until
@@ -155,6 +161,9 @@
   // carries-its-calendar). It is read here rather than asked separately,
   // since every path that sets the hosting patch already calls this.
   let hostingViewerTrusted = $state(false);
+  // The patch's membership policy, for the line that tells a suggester what
+  // would spare them the review (JoinToPost). Read from the same fetch.
+  let hostingMembershipPolicy = $state('');
   // The patch's `follower_permissions.events`, which the ADR makes a ceiling
   // on the tier rather than a default for it. The node payload already
   // carries the whole blob, so this is read from the fetch the form makes
@@ -167,6 +176,7 @@
     if (!slug) {
       patchTimezone = fallback;
       hostingViewerTrusted = false;
+      hostingMembershipPolicy = '';
       followersMayHaveEvents = true;
       return;
     }
@@ -175,10 +185,12 @@
       const node = data.node || data;
       patchTimezone = node.timezone || fallback;
       hostingViewerTrusted = data.viewer_trusted === true;
+      hostingMembershipPolicy = node.membership_policy || '';
       followersMayHaveEvents = node.follower_permissions?.events !== false;
     } catch {
       patchTimezone = fallback;
       hostingViewerTrusted = false;
+      hostingMembershipPolicy = '';
       followersMayHaveEvents = true;
     }
   }
@@ -237,6 +249,7 @@
       imageUrl = event.image_url || '';
       imageAlt = event.image_alt || '';
       eventUrl = event.event_url || '';
+      paidEvent = event.admission === 'paid';
       aiUse = event.ai_use ?? null;
       imageAi = event.image_ai ?? null;
       imported = !!event.source_id;
@@ -283,6 +296,7 @@
         status: data.is_unclaimed ? 'unclaimed' : node.status || 'active',
       };
       hostingViewerTrusted = data.viewer_trusted === true;
+      hostingMembershipPolicy = node.membership_policy || '';
       followersMayHaveEvents = node.follower_permissions?.events !== false;
       patchTimezone = node.timezone || getInstanceTimezone() || '';
       if (!isEdit) timezone = patchTimezone;
@@ -301,34 +315,54 @@
   // would make a submission. The server's role filter is active rows only.
   let activeRoles = $state(new Map());
 
-  $effect(() => {
-    allMyMemberships({ role: 'admin,member' })
+  function loadActiveRoles() {
+    return allMyMemberships({ role: 'admin,member' })
       .then((rows) => {
         activeRoles = new Map(rows.filter((m) => m.status === 'active').map((m) => [m.node_slug, m.role]));
       })
       .catch(() => {
         activeRoles = new Map();
       });
+  }
+
+  $effect(() => {
+    loadActiveRoles();
   });
 
   // Who may post straight to a patch, mirroring CreateEvent (docs/adr/026):
   // members and admins of an active patch, the instance admin anywhere, and
-  // a trusted contributor on an unclaimed one. Everybody else may still
-  // suggest, and the field says so rather than finding out on submit.
+  // a trusted contributor. Everybody else may still suggest, and the field
+  // says so rather than finding out on submit.
   //
-  // Trust is now scoped per patch (docs/adr/2026-09-18-trust-has-a-scope-
-  // and-a-suggestion-carries-its-calendar): `unclaimedTrusted` defaults to
-  // the signed-in flag, which only ever means quilt-wide, for the picker's
-  // bulk preview below, where most rows have never been fetched and so
-  // their own `viewer_trusted` is unknown. The one decision that actually
-  // gates the button and the review notice — the chosen patch — passes its
-  // own fetched value instead, so a per-patch grant is answered correctly.
-  function postsDirectly(status, slug, unclaimedTrusted = isTrustedContributor()) {
+  // Trust is given by whoever would otherwise review
+  // (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md):
+  // an instance admin on an unclaimed patch, at either scope, and the
+  // patch's own admins on an active one. The quilt-wide flag is never read
+  // for an active patch.
+  //
+  // `viewerTrusted` is the patch's own `viewer_trusted`, which answers for
+  // whichever granter applies. The picker's bulk preview below has not
+  // fetched most rows and passes nothing, so it falls back to what the
+  // signed-in user carries: the flag for unclaimed patches, and the list of
+  // patches that gave the grant for active ones. The one decision that
+  // actually gates the button and the review notice, the chosen patch,
+  // passes its own fetched value.
+  let patchTrustedSlugs = $derived(new Set(getPatchTrustedOn().map((p) => p.slug)));
+  function postsDirectly(status, slug, viewerTrusted) {
     if (isAdmin()) return true;
-    if (status === 'unclaimed') return unclaimedTrusted;
+    if (status === 'unclaimed') return viewerTrusted ?? isTrustedContributor();
     const role = activeRoles.get(slug);
-    return role === 'member' || role === 'admin';
+    return role === 'member' || role === 'admin' || (viewerTrusted ?? patchTrustedSlugs.has(slug));
   }
+
+  // Posting on the patch's grant and nothing else: outside the room, so the
+  // event is public and the form offers no other tier (decision 3). The
+  // server refuses one.
+  let onPatchGrant = $derived.by(() => {
+    if (!hostingPatch || hostingPatch.status !== 'active' || isAdmin()) return false;
+    const role = activeRoles.get(hostingPatch.slug);
+    return hostingViewerTrusted && role !== 'member' && role !== 'admin';
+  });
 
   // Why a suggestion would be refused, in the words the server would use.
   // A patch that will not take one is shown and refused with the reason
@@ -351,7 +385,7 @@
         // Your own patches wear the standing that lets you post to them;
         // everything else says what pressing the button will actually do.
         sublabel: direct
-          ? activeRoles.get(n.slug) || ''
+          ? activeRoles.get(n.slug) || (patchTrustedSlugs.has(n.slug) ? 'trusted contributor' : '')
           : refusal || 'will be reviewed',
         disabled: !!refusal,
         id: n.id,
@@ -401,7 +435,7 @@
   // the form does not offer a choice it cannot keep. Nor does a co-host's:
   // the tier is read against the owner's Follower Permissions, and the
   // server refuses a co-host who changes it.
-  let showTierControl = $derived(!!hostingPatch && !willReview && !coEditing);
+  let showTierControl = $derived(!!hostingPatch && !willReview && !coEditing && !onPatchGrant);
 
   // Mirrors the server's userSpeaksForNode, the standing the link handshake
   // asks for (docs/adr/032, docs/adr/057): instance admins, the patch's
@@ -494,8 +528,9 @@
   }
 
   // Who may make an event repeat, mirroring the server's seriesEditable:
-  // a member or admin of an active patch, and on an unclaimed one whoever
-  // the trusted-contributor grant reaches, or an instance admin. Narrower
+  // a member or admin of an active patch, or a trusted contributor its own
+  // admins named, and on an unclaimed one whoever the instance admin's
+  // grant reaches, or an instance admin. Narrower
   // than who posts directly: an instance admin with no role on a patch
   // that has its own admins can add a date to its calendar but not stand
   // a rule on it (docs/adr/115). A suggestion is one date.
@@ -503,7 +538,7 @@
     if (!hostingPatch) return false;
     if (hostingPatch.status === 'unclaimed') return isAdmin() || hostingViewerTrusted;
     const role = activeRoles.get(hostingPatch.slug);
-    return role === 'member' || role === 'admin';
+    return role === 'member' || role === 'admin' || hostingViewerTrusted;
   });
   let showRepeat = $derived(!!seriesId || (!isEdit && canRepeat));
   let repeatRule = $derived(
@@ -546,75 +581,34 @@
     !isEdit && !!hostingPatch && hostingPatch.status === 'unclaimed' && willReview
   );
 
-  // Fetched once, the first time the ask becomes relevant — not on every
-  // form load, since most events never touch this door.
-  let trustRequestChecked = $state(false);
-  let trustRequestStatus = $state(''); // '' | 'pending' | 'declined' | 'approved' | 'moot'
-  let trustCanAskAgainAt = $state(null);
-  let trustPanelOpen = $state(false);
-  let trustAll = $state(false);
-  let trustSelected = $state([]);
-  let trustMessage = $state('');
-  let trustSubmitting = $state(false);
-  let trustError = $state('');
-
-  // A declined request may be asked again once the cooldown passes
-  // (docs/adr/2026-09-18-..., decision 7: "a person is not a word to be
-  // spent"). No date at all reads as no cooldown standing in the way.
-  let trustCanAskAgain = $derived(
-    !trustCanAskAgainAt || new Date(trustCanAskAgainAt) <= new Date()
+  // The ask itself, its states and its request live in TrustAsk, which the
+  // patch's own page also renders
+  // (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md,
+  // decision 11). The form holds only what it needs to lead there.
+  let trustAskRef = $state(null);
+  let trustReady = $state(false);
+  let trustCanAsk = $state(false);
+  let trustPatch = $derived(
+    hostingPatch ? { id: hostingPatch.id, slug: hostingPatch.slug, name: hostingPatch.name } : null
   );
 
-  $effect(() => {
-    if (showTrustAsk && !trustRequestChecked) loadTrustRequest();
-  });
+  // The Repeats control is absent for a suggester on an unclaimed patch, and
+  // an absent control explains nothing. A line stands where it would be and
+  // leads to the same ask: one panel and one request, so the button opens
+  // the panel above and brings it into view; it does not render a second.
+  // Shown under exactly the ask's own condition, which already rules out
+  // an edit, an active patch, an instance admin and anyone the grant
+  // reaches (all of whom either have the control or are owed no ask). A
+  // waiting request and a decline still in its cooldown are both said above
+  // already, so the line keeps its sentence and drops its button.
+  let showRepeatHint = $derived(showTrustAsk && trustReady && !showRepeat);
 
-  async function loadTrustRequest() {
-    trustRequestChecked = true;
-    try {
-      const data = await api('users/me/trust-request');
-      trustRequestStatus = data.request?.status || '';
-      trustCanAskAgainAt = data.can_ask_again_at || null;
-    } catch {
-      // Left at '' — the ask button still renders, which is the safe
-      // direction: worst case it offers an ask that 409s.
-    }
-  }
+  // The same place on an active patch, for the same reason: a new event
+  // about to queue for that patch's admins.
+  let showJoinToPost = $derived(
+    !isEdit && !!hostingPatch && hostingPatch.status === 'active' && willReview
+  );
 
-  function openTrustPanel() {
-    trustSelected = hostingPatch
-      ? [{ id: hostingPatch.id, slug: hostingPatch.slug, name: hostingPatch.name }]
-      : [];
-    trustAll = false;
-    trustMessage = '';
-    trustError = '';
-    trustPanelOpen = true;
-  }
-
-  function cancelTrustPanel() {
-    trustPanelOpen = false;
-    trustError = '';
-  }
-
-  async function sendTrustRequest() {
-    trustSubmitting = true;
-    trustError = '';
-    try {
-      const body = {
-        scope: trustAll ? 'all' : 'patches',
-        node_ids: trustAll ? [] : trustSelected.map((n) => n.id),
-        message: trustMessage.trim() || undefined,
-      };
-      const res = await api('users/me/trust-request', { method: 'POST', body });
-      trustRequestStatus = res.request?.status || 'pending';
-      trustCanAskAgainAt = res.can_ask_again_at || null;
-      trustPanelOpen = false;
-    } catch (e) {
-      trustError = e.data?.error || e.message || 'Failed to send that request';
-    } finally {
-      trustSubmitting = false;
-    }
-  }
 
   function validate() {
     if (!title.trim()) return 'Title is required';
@@ -655,6 +649,9 @@
         image_url: imageUrl.trim(),
         image_alt: imageAlt.trim(),
         event_url: eventUrl.trim(),
+        // Always sent: a key left out of a PATCH is a stored answer kept,
+        // and unticking the box is the only way to take "paid" back.
+        admission: imported ? undefined : admissionField(paidEvent),
         visibility,
         ai_use: imported ? undefined : aiField(getAiDisclosure(), aiUse),
         // No image, no answer about one: a removed image takes its answer with it.
@@ -718,58 +715,22 @@
      door's heading and the picker's field hint. A snippet rather than two
      copies, since both spots gate on the same `showTrustAsk`, which already
      rules out an active patch, an instance admin, and anyone whose grant
-     already reaches this patch. -->
+     already reaches this patch. Only one of the two spots renders at a
+     time, so there is one TrustAsk and `trustAskRef` is it. -->
 {#snippet trustAsk()}
-  {#if showTrustAsk && trustRequestChecked}
-    <div class="trust-ask">
-      {#if trustRequestStatus === 'pending'}
-        <p class="lt-muted">Your request to be a trusted contributor is waiting for an admin.</p>
-      {:else if trustRequestStatus === 'declined' && !trustCanAskAgain}
-        <p class="lt-muted">Your last request was declined. You can ask again on {formatDay(trustCanAskAgainAt)}.</p>
-      {:else if trustPanelOpen}
-        <div class="trust-panel">
-          <TrustScopePicker
-            bind:all={trustAll}
-            bind:selected={trustSelected}
-            disabled={trustSubmitting}
-            label="Where"
-          />
-          <div class="field">
-            <label class="lt-label" for="trust-message">Why (optional)</label>
-            <textarea
-              class="lt-field"
-              id="trust-message"
-              rows="2"
-              placeholder="I book shows at three venues here."
-              bind:value={trustMessage}
-              disabled={trustSubmitting}
-            ></textarea>
-          </div>
-          {#if trustError}
-            <p class="lt-error-text">{trustError}</p>
-          {/if}
-          <div class="lt-actions field-actions">
-            <button
-              type="button"
-              class="lt-btn lt-btn-primary lt-btn-sm"
-              disabled={trustSubmitting}
-              onclick={sendTrustRequest}
-            >{trustSubmitting ? 'Sending…' : 'Send request'}</button>
-            <button
-              type="button"
-              class="lt-btn lt-btn-secondary lt-btn-sm"
-              disabled={trustSubmitting}
-              onclick={cancelTrustPanel}
-            >Cancel</button>
-          </div>
-        </div>
-      {:else}
-        <p class="lt-muted trust-line">
-          An instance admin reviews events on unclaimed patches. Add them often?
-          <button type="button" class="link-button trust-ask-btn" onclick={openTrustPanel}>Ask to be a trusted contributor.</button>
-        </p>
-      {/if}
-    </div>
+  {#if showTrustAsk}
+    <TrustAsk bind:this={trustAskRef} bind:ready={trustReady} bind:canAsk={trustCanAsk} patch={trustPatch} />
+  {:else if showJoinToPost}
+    <!-- On an active patch what spares a suggester the review is
+         membership, offered by the patch's own policy (decision 6). Joining
+         happens in a sheet over the form, so a half-written event is kept,
+         and the form is a member's form the moment it succeeds. -->
+    <JoinToPost
+      slug={hostingPatch.slug}
+      patchName={hostingPatch.name}
+      membershipPolicy={hostingMembershipPolicy}
+      onChanged={loadActiveRoles}
+    />
   {/if}
 {/snippet}
 
@@ -987,6 +948,17 @@
           </p>
         </div>
 
+        <!-- Not asked of an imported event: nobody here wrote it, and the
+             importer never answers for it. -->
+        {#if !imported}
+          <div class="field">
+            <label class="lt-check">
+              <input type="checkbox" bind:checked={paidEvent} disabled={submitting} />
+              <span>Paid event</span>
+            </label>
+          </div>
+        {/if}
+
         <div class="field">
           <label class="lt-label" for="image-url">Image address</label>
           <input class="lt-field" id="image-url" type="url" bind:value={imageUrl} disabled={submitting} placeholder="https://..." />
@@ -1085,6 +1057,13 @@
               date empty to keep going until you end it.
             </p>
           {/if}
+        {:else if showRepeatHint}
+          <p class="lt-hint image-hint">
+            Only trusted contributors can make an event repeat here.
+            {#if trustCanAsk}
+              <button type="button" class="link-button trust-ask-btn" onclick={() => trustAskRef?.open()}>Ask to be one.</button>
+            {/if}
+          </p>
         {/if}
 
         <!--
@@ -1155,16 +1134,6 @@
 </div>
 
 <style>
-  .trust-ask {
-    margin-top: 0.5rem;
-  }
-
-  .trust-line {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-  }
-
   .trust-ask-btn {
     padding: 0;
     border: none;
@@ -1174,17 +1143,6 @@
     color: var(--color-primary);
     cursor: pointer;
     text-decoration: underline;
-  }
-
-  .trust-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: 0.75rem;
-    margin-top: 0.25rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
   }
 
   .series-note {

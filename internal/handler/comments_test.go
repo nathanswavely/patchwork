@@ -64,6 +64,7 @@ func TestCreateComment_FollowerMayComment(t *testing.T) {
 	admin, _ := createTestUser(t, db, "c_admin_f", "member")
 	nodeID := createTestNode(t, db, admin.ID, "Follower Comment", "follower-comment", "open")
 	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
+	openGovernanceRecord(t, db, nodeID)
 	proposalID := createTestProposal(t, db, nodeID, admin.ID)
 
 	follower, followerToken := createTestUser(t, db, "c_follower", "member")
@@ -278,13 +279,17 @@ func TestUpdateComment_AuthorOnly(t *testing.T) {
 
 func TestDeleteComment(t *testing.T) {
 	db := setupTestDB(t)
+	admin, _ := createTestUser(t, db, "c_admin5", "member")
 	author, authorToken := createTestUser(t, db, "c_author5", "member")
-	nodeID := createTestNode(t, db, author.ID, "DelComment Node", "delcomment-node", "open")
-	createTestMembership(t, db, author.ID, nodeID, "admin", "active")
+	other, otherToken := createTestUser(t, db, "c_other5", "member")
+	nodeID := createTestNode(t, db, admin.ID, "DelComment Node", "delcomment-node", "open")
+	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
+	createTestMembership(t, db, author.ID, nodeID, "member", "active")
+	createTestMembership(t, db, other.ID, nodeID, "member", "active")
 
-	proposalID := createTestProposal(t, db, nodeID, author.ID)
+	proposalID := createTestProposal(t, db, nodeID, admin.ID)
 
-	// Create a comment.
+	// Create a comment as a plain member.
 	body := map[string]interface{}{"body": "To be deleted"}
 	r := authedRequest("POST", "/api/v1/proposals/"+proposalID+"/comments", body, authorToken)
 	w := serveMux(t, db, "POST", "/api/v1/proposals/{id}/comments", handler.CreateComment(db), r)
@@ -293,7 +298,21 @@ func TestDeleteComment(t *testing.T) {
 	}
 	commentID := decodeJSON(t, w)["id"].(string)
 
-	// Delete it.
+	// A non-author active member of the same patch must be refused.
+	r = authedRequest("DELETE", "/api/v1/comments/"+commentID, nil, otherToken)
+	w = serveMux(t, db, "DELETE", "/api/v1/comments/{id}", handler.DeleteComment(db), r)
+	if w.Code != http.StatusForbidden {
+		t.Fatalf("non-author member delete: expected 403, got %d: %s", w.Code, w.Body.String())
+	}
+	var count int
+	if err := db.QueryRow("SELECT COUNT(*) FROM proposal_comments WHERE id = ?", commentID).Scan(&count); err != nil {
+		t.Fatal(err)
+	}
+	if count != 1 {
+		t.Fatalf("expected comment to survive non-author delete, found %d", count)
+	}
+
+	// The plain-member author (not an admin) can delete their own comment.
 	r = authedRequest("DELETE", "/api/v1/comments/"+commentID, nil, authorToken)
 	w = serveMux(t, db, "DELETE", "/api/v1/comments/{id}", handler.DeleteComment(db), r)
 	if w.Code != http.StatusOK {
@@ -301,8 +320,9 @@ func TestDeleteComment(t *testing.T) {
 	}
 
 	// Verify it's gone.
-	var count int
-	db.QueryRow("SELECT COUNT(*) FROM proposal_comments WHERE id = ?", commentID).Scan(&count)
+	if err := db.QueryRow("SELECT COUNT(*) FROM proposal_comments WHERE id = ?", commentID).Scan(&count); err != nil {
+		t.Fatal(err)
+	}
 	if count != 0 {
 		t.Errorf("expected comment to be deleted, but found %d", count)
 	}
@@ -335,7 +355,9 @@ func TestAddReaction(t *testing.T) {
 
 	// Verify reaction exists in DB.
 	var count int
-	db.QueryRow("SELECT COUNT(*) FROM comment_reactions WHERE comment_id = ?", commentID).Scan(&count)
+	if err := db.QueryRow("SELECT COUNT(*) FROM comment_reactions WHERE comment_id = ?", commentID).Scan(&count); err != nil {
+		t.Fatal(err)
+	}
 	if count != 1 {
 		t.Errorf("expected 1 reaction, got %d", count)
 	}
@@ -376,7 +398,9 @@ func TestRemoveReaction(t *testing.T) {
 
 	// Verify reaction is gone.
 	var count int
-	db.QueryRow("SELECT COUNT(*) FROM comment_reactions WHERE comment_id = ?", commentID).Scan(&count)
+	if err := db.QueryRow("SELECT COUNT(*) FROM comment_reactions WHERE comment_id = ?", commentID).Scan(&count); err != nil {
+		t.Fatal(err)
+	}
 	if count != 0 {
 		t.Errorf("expected 0 reactions, got %d", count)
 	}

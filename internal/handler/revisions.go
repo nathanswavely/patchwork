@@ -3,6 +3,7 @@ package handler
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 	"strings"
@@ -21,20 +22,34 @@ func ListRevisions(db *database.DB) http.HandlerFunc {
 		proposalID := r.PathValue("id")
 
 		// Revisions snapshot the proposed charter text, so they inherit the
-		// target charter's visibility (docs/adr/036).
+		// target charter's visibility (docs/adr/036), and live-node gating.
 		var revNodeID, revTargetDoc string
-		db.QueryRow("SELECT node_id, COALESCE(target_doc,'') FROM proposals WHERE id = ?", proposalID).Scan(&revNodeID, &revTargetDoc)
+		err := db.QueryRow(
+			`SELECT p.node_id, COALESCE(p.target_doc,'')
+			 FROM proposals p JOIN nodes n ON n.id = p.node_id
+			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`,
+			proposalID,
+		).Scan(&revNodeID, &revTargetDoc)
+		if err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
+				return
+			}
+			http.Error(w, `{"error":"failed to list revisions"}`, http.StatusInternalServerError)
+			return
+		}
 		// A proposal's earlier drafts are the proposal, so they answer to its
 		// read gate: the record's setting, and the room for a removal.
-		if revNodeID == "" || !canReadProposal(db, r, revNodeID, proposalID) {
+		if !canReadProposal(db, r, revNodeID, proposalID) {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
 		}
-		docTextHidden := revNodeID != "" && hiddenDocRedactor(db, r, revNodeID)(revTargetDoc)
+		docTextHidden := hiddenDocRedactor(db, r, revNodeID)(revTargetDoc)
 
 		rows, err := db.Query(
 			`SELECT r.id, r.proposal_id, r.title, r.body, COALESCE(r.proposed_body,''), r.revision_number, r.author_id, r.change_note, r.created_at,
-			 `+displayNameExpr("u")+` as author_name
+			 `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = r.proposal_id)")+` as author_name,
+			 `+usernameExpr("u")+`, `+ownPatchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = r.proposal_id)")+`
 			 FROM proposal_revisions r
 			 LEFT JOIN users u ON u.id = r.author_id
 			 WHERE r.proposal_id = ?
@@ -55,14 +70,18 @@ func ListRevisions(db *database.DB) http.HandlerFunc {
 			RevisionNumber int    `json:"revision_number"`
 			AuthorID       string `json:"author_id"`
 			AuthorName     string `json:"author_name"`
-			ChangeNote     string `json:"change_note"`
-			CreatedAt      string `json:"created_at"`
+			// The handle and the name set for this patch, so the history
+			// names an author the way the comments do.
+			AuthorUsername  string `json:"author_username"`
+			AuthorPatchName string `json:"author_patch_name"`
+			ChangeNote      string `json:"change_note"`
+			CreatedAt       string `json:"created_at"`
 		}
 
 		var revisions []revisionItem
 		for rows.Next() {
 			var rev revisionItem
-			if err := rows.Scan(&rev.ID, &rev.ProposalID, &rev.Title, &rev.Body, &rev.ProposedBody, &rev.RevisionNumber, &rev.AuthorID, &rev.ChangeNote, &rev.CreatedAt, &rev.AuthorName); err != nil {
+			if err := rows.Scan(&rev.ID, &rev.ProposalID, &rev.Title, &rev.Body, &rev.ProposedBody, &rev.RevisionNumber, &rev.AuthorID, &rev.ChangeNote, &rev.CreatedAt, &rev.AuthorName, &rev.AuthorUsername, &rev.AuthorPatchName); err != nil {
 				continue
 			}
 			if docTextHidden {
@@ -92,8 +111,9 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 		var currentProposedBody, targetDoc, proposedBranch string
 		var seatsContested int
 		err := db.QueryRow(
-			`SELECT author_id, node_id, status, title, body, COALESCE(proposed_body,''), COALESCE(target_doc,''), COALESCE(proposed_branch,''), seats_contested
-			 FROM proposals WHERE id = ?`, proposalID,
+			`SELECT p.author_id, p.node_id, p.status, p.title, p.body, COALESCE(p.proposed_body,''), COALESCE(p.target_doc,''), COALESCE(p.proposed_branch,''), p.seats_contested
+			 FROM proposals p JOIN nodes n ON n.id = p.node_id
+			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, proposalID,
 		).Scan(&authorID, &nodeID, &status, &currentTitle, &currentBody, &currentProposedBody, &targetDoc, &proposedBranch, &seatsContested)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)

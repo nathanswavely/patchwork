@@ -257,6 +257,10 @@ func main() {
 		defer ticker.Stop()
 		sweep := func() {
 			handler.RunHourlySweeps(db)
+			// A newer release, looked for once a day and only where an
+			// admin turned the check on
+			// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+			handler.CheckForUpdate(db, cfg, false)
 		}
 		sweep()
 		for {
@@ -406,7 +410,8 @@ func main() {
 		gaz:      gaz,
 		notifier: notifier,
 		usage:    usage,
-		spa:      usage.Wrap(seoWrapped),
+		spa:      usage.Wrap(middleware.NoFraming(seoWrapped)),
+		assets:   dist,
 	})
 
 	// Middleware stack: BlockAICrawlers → Compress → CORS → CSRF → routes.

@@ -18,22 +18,22 @@
   import { isHandheld } from '../stores/viewport.svelte.js';
   import { isLoggedIn, isAdmin as isGlobalAdmin, getUser, logout } from '../stores/auth.svelte.js';
   import { getInviteOnly } from '../stores/quilt.svelte.js';
-  import { Plus, Sliders } from 'phosphor-svelte';
+  import { Sliders } from 'phosphor-svelte';
   import DisplayMenu from './DisplayMenu.svelte';
-  import { ltMenu } from '../lib/lt.js';
   import NotificationBell from './NotificationBell.svelte';
   import NotificationDropdown from './NotificationDropdown.svelte';
 
   // shelfBell: the discovery shell shows notifications on its mobile bottom
   // shelf, so the bar's bell hides under 768px there. Workspace/admin shells
   // have no shelf and keep the bar bell on every size.
-  // patchContext: a patch workspace on a phone puts creating an event in the
-  // patch's own sheet (PatchBarMenu), scoped to that patch, and gives the
-  // bar's width to the patch name; the global "+" steps aside there.
-  let { glass = false, bordered = false, shelfBell = false, patchContext = false, leading, search } = $props();
+  // There is no "+" in the bar. Most people read and few write, and nobody
+  // adds an event every day (GitHub issue 582), so adding is two rows of the
+  // user menu and the bar's width goes to the name in the leading slot. That
+  // also retired `patchContext`, whose one job was hiding the "+" on a phone
+  // inside a patch workspace.
+  let { glass = false, bordered = false, shelfBell = false, leading, search } = $props();
 
   let userMenuOpen = $state(false);
-  let newMenuEl = $state(null);
   let displayMenuOpen = $state(false);
 
   // The bell's dropdown. A desktop opens it under the bell; a phone goes
@@ -89,7 +89,7 @@
 
 <svelte:window onclick={handleWindowClick} onkeydown={handleWindowKeydown} />
 
-<header class="top-bar" class:quilt-mode={glass} class:bordered class:patch-context={patchContext}>
+<header class="top-bar" class:quilt-mode={glass} class:bordered>
   {#if leading}
     {@render leading()}
   {/if}
@@ -100,20 +100,6 @@
 
   <div class="bar-right">
     {#if isLoggedIn()}
-      <div class="new-menu-container">
-        <button
-          class="bar-new-btn"
-          aria-label="Create new"
-          use:ltMenu={{ list: newMenuEl, align: 'end' }}
-        >
-          <Plus size={16} weight="bold" />
-          <span class="bar-new-label">New</span>
-        </button>
-        <div class="lt-popover lt-menu new-dropdown" bind:this={newMenuEl}>
-          <a href="/patches/new" class="lt-menu-item" onclick={(e) => handleNav(e, '/patches/new')}>New patch</a>
-          <a href="/events/new" class="lt-menu-item" onclick={(e) => handleNav(e, '/events/new')}>New event</a>
-        </div>
-      </div>
       <div class="notif-menu-container">
         <div class="bar-bell" class:shelf-bell={shelfBell}>
           <NotificationBell onOpen={handleBellOpen} expanded={isHandheld() ? undefined : notifMenuOpen} controls="notif-dropdown" />
@@ -145,7 +131,21 @@
               {/if}
             </div>
             <a class="lt-menu-item" href="/users/{getUser()?.username}" onclick={(e) => { handleNav(e, `/users/${getUser()?.username}`); userMenuOpen = false; }}>Your profile</a>
+            <!-- The personal page lives here at every width, and for someone
+                 in no patch too: it left the rail so the phone's bottom bar
+                 could carry four items (GitHub issue 582). -->
+            <a class="lt-menu-item" href="/dashboard" onclick={(e) => { handleNav(e, '/dashboard'); userMenuOpen = false; }}>Dashboard</a>
             <a class="lt-menu-item" href="/settings" onclick={(e) => { handleNav(e, '/settings'); userMenuOpen = false; }}>Settings</a>
+            <div class="lt-menu-divider"></div>
+            <!-- What the bar's "+" offered. Two rows and no submenu: one tap
+                 after the menu opens, and each row says what it adds. -->
+            <a class="lt-menu-item" href="/patches/new" onclick={(e) => { handleNav(e, '/patches/new'); userMenuOpen = false; }}>Add a patch</a>
+            <a class="lt-menu-item" href="/events/new" onclick={(e) => { handleNav(e, '/events/new'); userMenuOpen = false; }}>Add an event</a>
+            <div class="lt-menu-divider"></div>
+            <!-- About sits above the Label: a signed-in newcomer looked here
+                 for "what is this" and "The Label" did not read as the
+                 answer (GitHub issue 576). -->
+            <a class="lt-menu-item" href="/about" onclick={(e) => { handleNav(e, '/about'); userMenuOpen = false; }}>About</a>
             <a class="lt-menu-item" href="/label" onclick={(e) => { handleNav(e, '/label'); userMenuOpen = false; }}>The Label</a>
             {#if isGlobalAdmin()}
               <a class="lt-menu-item" href="/admin" onclick={(e) => { handleNav(e, '/admin'); userMenuOpen = false; }}>Admin</a>
@@ -223,7 +223,7 @@
      window and the controls float on it. Glass was still a band: at 0.92
      alpha it read as an opaque strip laid over the tiles, and the seam it
      drew across the canvas was the jank. The controls carry their own
-     surfaces (the search pill, the avatar, the New button), so the bar
+     surfaces (the search pill, the avatar), so the bar
      itself has nothing left to paint. Specificity keeps this winning over
      the mobile `.top-bar` background below. */
   .top-bar.quilt-mode {
@@ -232,14 +232,13 @@
     -webkit-backdrop-filter: none;
   }
 
-  /* With nothing behind them, the bare controls (bell, + New, Log In) would
+  /* With nothing behind them, the bare controls (bell, Log In) would
      sit straight on the tiles, and a quilt is the worst possible backdrop
      for muted text — saturated, light, and different under every control.
      So each carries its own chip: the same backdrop the collapsed rail's
      chips use, which makes the two floating clusters read as one family
      rather than as a bar that lost its paint. The avatar, the Sign Up
      button and the search pill already own surfaces and are left alone. */
-  .top-bar.quilt-mode .bar-new-btn,
   .top-bar.quilt-mode .bar-login,
   .top-bar.quilt-mode .bar-bell {
     background: color-mix(in srgb, var(--color-bg) 65%, transparent);
@@ -248,8 +247,6 @@
     border-radius: var(--radius);
   }
 
-  .top-bar.quilt-mode .bar-new-btn:hover,
-  .top-bar.quilt-mode .bar-new-btn:global([aria-expanded="true"]),
   .top-bar.quilt-mode .bar-login:hover {
     background: color-mix(in srgb, var(--color-bg) 80%, transparent);
   }
@@ -332,43 +329,22 @@
     }
   }
 
-  /* --- + New button --- */
-  /* Liquid Textile's menu (ltMenu); the list is the popover below. */
-  .new-menu-container {
-    position: relative;
-    --lt-z-menu: 200;
-  }
-
-  .bar-new-btn {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    padding: 0.4rem 0.7rem 0.4rem 0.55rem;
-    border: none;
-    background: none;
-    color: var(--color-text-muted);
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    border-radius: var(--radius);
-    min-width: var(--lt-target);
-    min-height: var(--lt-target);
-  }
-
-  .bar-new-btn:hover,
-  .bar-new-btn:global([aria-expanded="true"]) {
-    color: var(--color-text);
-    background: var(--color-overlay);
-  }
-
-  /* Match the notification bell: icon-only under 768px */
-  @media (max-width: 768px) {
-    .bar-new-label {
-      display: none;
+  /* A phone: the quilt's name has first call on the row (GitHub issue
+     571), so the bar's own margins and the Sign Up button give up a few
+     pixels each. The button keeps its 44px-tall tap target. */
+  @media (max-width: 480px) {
+    .top-bar {
+      gap: 8px;
+      padding: 0 12px 0 8px;
     }
 
-    .bar-new-btn {
-      padding: 0.4rem;
+    .bar-right {
+      gap: 4px;
+    }
+
+    .bar-signup {
+      padding-left: 12px;
+      padding-right: 12px;
     }
   }
 
@@ -414,7 +390,12 @@
     right: 0;
     min-width: 180px;
     z-index: 200;
-    overflow: hidden;
+    /* The menu holds the personal page, adding, About and the display
+       choices now, so on a short screen it scrolls inside itself rather
+       than running off the foot. */
+    max-height: calc(100dvh - 68px);
+    overflow-x: hidden;
+    overflow-y: auto;
     padding: 4px;
   }
 
@@ -439,20 +420,5 @@
 
   .notif-menu-container {
     position: relative;
-  }
-
-  /* The bar's buttons and every menu row are at least --lt-target tall,
-     a thumb's height on a finger; there the new button's icon sits
-     centred in the larger box. */
-  @media (pointer: coarse) {
-    .bar-new-btn {
-      justify-content: center;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .top-bar.patch-context .new-menu-container {
-      display: none;
-    }
   }
 </style>

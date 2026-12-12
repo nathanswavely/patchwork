@@ -1,7 +1,8 @@
 /**
- * The web half of docs/adr/2026-12-02-the-label-takes-a-message.md: the form
- * on the Label, "Report a problem" in the page footer, and the Messages tab
- * of the instance queue. Source text only.
+ * The web half of docs/adr/2026-12-02-the-label-takes-a-message.md, as
+ * amended by docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md: the
+ * feedback form at /feedback, the Label's link to it, "Feedback" in both
+ * footers, and the Feedback tab of the instance queue. Source text only.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -28,20 +29,31 @@ describe('the four topics', () => {
   });
 });
 
-describe('the form on the Label', () => {
-  const src = shipped('pages/Label.svelte');
+describe('the feedback form at /feedback', () => {
+  const src = shipped('pages/Feedback.svelte');
   it('posts to the public route', () => {
     expect(src).toContain("api('label/message', { method: 'POST', body: payload })");
   });
   it('says what it is and what it cannot do', () => {
-    expect(src).toContain('Write to the people who run this quilt');
+    expect(src).toContain('<title>Feedback | {instanceName}</title>');
+    expect(src).toContain('<h1>Send feedback</h1>');
     expect(src).toContain("It goes to this quilt's admins. They can't reply here, so leave an address if you want an answer.");
-    expect(src).toContain("It goes to this quilt's admins. They can't reply inside Patchwork.");
+    expect(src).toContain("It goes to this quilt's admins. They can send you one answer, as a notification.");
+    expect(src).not.toContain("They can't reply inside Patchwork.");
     expect(src).toContain('<option value="" disabled>Choose one</option>');
   });
-  it('sits under the stewards and inside the published branch', () => {
-    expect(src.indexOf('id="write"')).toBeGreaterThan(src.indexOf('class="stewards"'));
-    expect(src.indexOf('id="write"')).toBeGreaterThan(src.indexOf('{:else}\n    <header'));
+  it('is the quilt\'s own route, and does not wait for a Label', () => {
+    const app = readFileSync(resolve(__dirname, '../App.svelte'), 'utf8');
+    expect(app).toContain("addRoute('/feedback', 'feedback');");
+    expect(app).toMatch(/routeName === 'feedback'\}\s*<Feedback \/>/);
+    expect(app).not.toContain('/label/write');
+    expect(src).not.toContain('label?.published');
+    expect(src).not.toContain('No Label yet');
+  });
+  it('offers the public feedback link under the form, by its host, never as a second button', () => {
+    expect(src).toContain("let publicHref = $derived(httpHref(label?.feedback_url || ''));");
+    expect(src).toMatch(/\{#if publicHref && publicHost\}\s*<p class="write-public lt-muted">\s*Rather say it in public\? This quilt also takes feedback at\s*<a href=\{publicHref\} target="_blank" rel="noopener">\{publicHost\}<\/a>\./);
+    expect(src.indexOf('class="write-public')).toBeGreaterThan(src.indexOf('</form>'));
   });
   it('caps the message and asks for an address only of a signed-out reader', () => {
     expect(src).toContain('maxlength="4000"');
@@ -61,15 +73,15 @@ describe('the form on the Label', () => {
   });
   it('lists what a bug report carries, and only for a bug', () => {
     expect(src).toMatch(/\{#if topic === 'broken'\}\s*<div class="write-attached">\s*<h3>Sent with your message<\/h3>/);
-    for (const s of ['The page you were on', "This quilt's version", 'Your browser', '{label.version}', '{userAgent}', 'navigator.userAgent']) {
+    for (const s of ['The page you were on', "This quilt's version", 'Your browser', '{label?.version}', '{userAgent}', 'navigator.userAgent']) {
       expect(src).toContain(s);
     }
     expect(src).toMatch(/if \(topic === 'broken'\) \{\s*payload\.page = pageValue;\s*payload\.client = userAgent;/);
   });
   it('guards the deep link', () => {
-    expect(src).toContain('isSafeRedirectPath(from) ? from.slice(0, 300) : \'/label\'');
+    expect(src).toContain('if (isSafeRedirectPath(from)) pageValue = from.slice(0, 300);');
     expect(src).toContain("getQuery()");
-    expect(src).toContain("q.get('write')");
+    expect(src).toContain("q.get('topic')");
     expect(readFileSync(resolve(__dirname, '../stores/router.svelte.js'), 'utf8')).toContain("!path.startsWith('//')");
   });
   it('answers in the words it was given', () => {
@@ -81,14 +93,42 @@ describe('the form on the Label', () => {
   });
 });
 
+describe('the Label links to the form and no longer carries it', () => {
+  const src = shipped('pages/Label.svelte');
+  it('has no form of its own', () => {
+    expect(src).not.toContain('<form');
+    expect(src).not.toContain("api('label/message'");
+    expect(src).not.toContain('id="write"');
+  });
+  it('links to /feedback from the links row, below what the quilt runs on', () => {
+    expect(src).toMatch(/<a class="lt-btn lt-btn-secondary" href="\/feedback" onclick=\{goFeedback\}>\s*<ChatCircleText size=\{16\} weight="duotone" \/> Send feedback\s*<\/a>/);
+    const link = src.indexOf('href="/feedback"');
+    expect(link).toBeGreaterThan(src.indexOf('class="stewards"'));
+    expect(link).toBeGreaterThan(src.indexOf('<section class="costs">'));
+    expect(link).toBeLessThan(src.indexOf('<section class="the-door">'));
+  });
+  it('the links row renders without a support link, and the public feedback link is not on it', () => {
+    expect(src).not.toContain('{#if label.support_url || label.feedback_url}');
+    expect(src).not.toContain('label.feedback_url');
+    expect(src.match(/Send feedback/g)).toHaveLength(1);
+  });
+  it('sends an old /label?write= link on to Feedback with what it carried', () => {
+    expect(src).toContain("const write = q.get('write');");
+    expect(src).toContain('new URLSearchParams({ topic: write })');
+    expect(src).toContain("replaceRoute(`/feedback?${next}`);");
+  });
+});
+
 describe('the page footer', () => {
   const src = shipped('components/LabelFooter.svelte');
-  it('has Report a problem once, in the page variant, only when published', () => {
-    expect(src.match(/Report a problem/g)).toHaveLength(1);
+  it('has Feedback in both variants, whether or not a Label is published', () => {
+    expect(src).not.toContain('Report a problem');
+    expect(src).toContain('let feedbackHref = $derived(`/feedback?from=${encodeURIComponent(getPath())}`);');
     const page = src.slice(src.indexOf('{:else}\n  <footer'));
-    const overlay = src.slice(0, src.indexOf('{:else}\n  <footer'));
-    expect(page).toMatch(/\{#if label\?\.published\}\s*<span class="strip-sep">&middot;<\/span>\s*<a href=\{`\/label\?write=broken&from=\$\{encodeURIComponent\(getPath\(\)\)\}`\}/);
-    expect(overlay).not.toContain('Report a problem');
+    const overlay = src.slice(src.indexOf('<div class="label-strip">'), src.indexOf('{:else}\n  <footer'));
+    for (const part of [page, overlay]) {
+      expect(part).toMatch(/<a href="\/terms"[^\n]*>Terms<\/a>\s*<span class="strip-sep">&middot;<\/span>\s*<a href=\{feedbackHref\} onclick=\{goFeedback\}>Feedback<\/a>/);
+    }
   });
 });
 
@@ -99,7 +139,7 @@ describe('the Messages tab', () => {
     expect(page).toContain("getQuery().get('tab') === 'messages'");
     expect(page).toContain('replaceRoute(');
     expect(page).toContain('>Reports</button>');
-    expect(page).toContain('>Messages</button>');
+    expect(page).toContain('>Feedback</button>');
   });
   it('reads the admin route with a status and a topic filter', () => {
     expect(q).toContain('admin/label/messages?');
@@ -118,7 +158,7 @@ describe('the Messages tab', () => {
   it('sends the two actions and shows who answered', () => {
     expect(q).toContain("answer(m, 'handled')");
     expect(q).toContain("answer(m, 'dismiss')");
-    expect(q).toContain('method: \'PATCH\', body: { action }');
+    expect(q).toContain("method: 'PATCH', body });");
     expect(q).toContain('Handled by @{m.handled_by_username}');
     expect(q).toContain('Dismissed by @{m.handled_by_username}');
     expect(q).toContain('No messages waiting.');
@@ -159,5 +199,27 @@ describe('mailtoSafe matches the server rule', async () => {
     for (const bad of ['a@b.org?bcc=x%40evil.org', 'a@b.org&body=hi', 'a,b@c.org', 'a@b.org;c@d.org', 'a@b@c', 'x y@z.org', '', null]) {
       expect(mailtoSafe(bad)).toBe(false);
     }
+  });
+});
+
+// docs/adr/2026-12-08-a-message-gets-one-answer.md
+describe('a message gets one answer', () => {
+  const q = shipped('components/LabelMessagesQueue.svelte');
+  it('offers a reply only to a signed-in sender, on a waiting message', () => {
+    const pending = q.slice(q.indexOf("{#if m.status === 'pending'}"), q.indexOf("{:else if m.status === 'handled'}"));
+    expect(pending).toContain('{#if m.sender}');
+    expect(pending).toContain('Reply to @{m.sender.username}');
+    expect(pending).toContain('maxlength="4000"');
+  });
+  it('sends the reply with handled and never with dismiss', () => {
+    expect(q).toContain("const reply = action === 'handled' ? (replies[m.id] || '').trim() : '';");
+    expect(q).toContain('const body = reply ? { action, reply } : { action };');
+  });
+  it('says plainly that it is not a conversation', () => {
+    expect(q).toContain("They can't reply to it.");
+  });
+  it('shows what was sent, as text, on a handled message', () => {
+    expect(q).toContain('{#if m.reply}');
+    expect(q).toContain('<p class="msg-text">{m.reply}</p>');
   });
 });

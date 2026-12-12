@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"strings"
@@ -95,7 +96,7 @@ type invitedPerson struct {
 func invitedPeople(db *database.DB, nodeID string) []invitedPerson {
 	rows, err := db.Query(`SELECT m.id, m.user_id, `+usernameExpr("u")+`, `+displayNameExpr("u")+`,
 			COALESCE(u.avatar_url, ''), COALESCE(m.invited_at, m.joined_at), m.status = 'active',
-			COALESCE(m.invited_by, ''), `+usernameExpr("iu")+`, `+displayNameExpr("iu")+`
+			COALESCE(m.invited_by, ''), `+usernameExpr("iu")+`, `+patchNameExpr("iu", "m.node_id")+`
 		FROM memberships m JOIN users u ON u.id = m.user_id LEFT JOIN users iu ON iu.id = m.invited_by
 		WHERE m.node_id = ? AND `+openInvitation("m")+`
 		ORDER BY COALESCE(m.invited_at, m.joined_at) ASC, m.id ASC`, nodeID)
@@ -243,7 +244,7 @@ func InviteMember(db *database.DB) http.HandlerFunc {
 			ActorID:  user.ID,
 			TargetID: targetID,
 			Title:    "You're invited to join " + nodeName,
-			Body:     personName(user) + " invited you.",
+			Body:     personNameIn(db, user, nodeID) + " invited you.",
 			Link:     weblink.Patch(nodeSlug),
 		})
 
@@ -261,23 +262,34 @@ func InviteMember(db *database.DB) http.HandlerFunc {
 // invitation, in either shape. A follower accepting gets today as joined_at,
 // the day they became a member, as a follower approved or joining an open
 // patch does.
-func acceptInvitedRow(db *database.DB, r *http.Request, user *model.User, memID, nodeID string) error {
+func acceptInvitedRowTx(tx *sql.Tx, memID, expectedStatus string) (bool, error) {
 	var wasFollower bool
-	if err := db.QueryRow("SELECT status = 'active' FROM memberships WHERE id = ?", memID).Scan(&wasFollower); err != nil {
-		return err
+	if err := tx.QueryRow("SELECT status = 'active' FROM memberships WHERE id = ? AND status = ?", memID, expectedStatus).Scan(&wasFollower); err != nil {
+		return false, err
 	}
-	_, err := db.Exec(
-		"UPDATE memberships SET status = 'active', role = 'member', join_message = NULL, requested_at = NULL, invited_by = NULL, invited_at = NULL, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND "+openInvitation("memberships"),
-		memID,
+	res, err := tx.Exec(
+		"UPDATE memberships SET status = 'active', role = 'member', join_message = NULL, requested_at = NULL, invited_by = NULL, invited_at = NULL, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = ? AND "+openInvitation("memberships"),
+		memID, expectedStatus,
 	)
 	if err != nil {
-		return err
+		return false, err
 	}
+	if n, err := res.RowsAffected(); err != nil {
+		return false, err
+	} else if n != 1 {
+		return false, sql.ErrNoRows
+	}
+	return wasFollower, nil
+}
+
+func recordAcceptedInviteSideEffects(db *database.DB, r *http.Request, user *model.User, memID, nodeID string, wasFollower bool) {
 	detail := "{}"
 	if wasFollower {
 		detail = `{"from":"follower"}`
 	}
 	auth.LogAuditEvent(db, user.ID, "membership.accept_invite", "membership", memID, detail, clientIP(r))
+	// A membership replaces the patch's grant (patch_trust.go).
+	dropPatchTrust(db, user.ID, nodeID)
 
 	// The admins hear what they hear for any other join: the person is in.
 	var nodeSlug, nodeName string
@@ -292,6 +304,27 @@ func acceptInvitedRow(db *database.DB, r *http.Request, user *model.User, memID,
 		Body:     personName(user) + " joined, accepting an invitation.",
 		Link:     weblink.PatchMembers(nodeSlug),
 	})
+}
+
+func acceptInvitedRow(db *database.DB, r *http.Request, user *model.User, memID, nodeID string) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var currentStatus string
+	if err := tx.QueryRow("SELECT status FROM memberships WHERE id = ? AND "+openInvitation("memberships"), memID).Scan(&currentStatus); err != nil {
+		return err
+	}
+	wasFollower, err := acceptInvitedRowTx(tx, memID, currentStatus)
+	if err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	recordAcceptedInviteSideEffects(db, r, user, memID, nodeID, wasFollower)
 	return nil
 }
 
@@ -410,7 +443,7 @@ func ListMyInvitations(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
 		rows, err := db.Query(`SELECT m.id, m.node_id, n.slug, n.name, COALESCE(m.invited_at, m.joined_at), m.status = 'active',
-				COALESCE(m.invited_by, ''), `+usernameExpr("iu")+`, `+displayNameExpr("iu")+`
+				COALESCE(m.invited_by, ''), `+usernameExpr("iu")+`, `+patchNameExpr("iu", "m.node_id")+`
 			FROM memberships m JOIN nodes n ON n.id = m.node_id LEFT JOIN users iu ON iu.id = m.invited_by
 			WHERE m.user_id = ? AND `+openInvitation("m")+`
 			  AND n.status = 'active' AND n.removed_at IS NULL

@@ -284,6 +284,11 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 		// Shared followers (weight 1 per shared follower). Same
 		// memberships.visible rule as shared admins/members above
 		// (docs/adr/2026-09-18-a-hidden-membership-does-not-place.md).
+		//
+		// The home patch's follows are left out: every new account follows
+		// it, so they say nothing about a shared audience
+		// (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md).
+		homeID := homePatchForPlacement(db)
 		followerRows, err := db.Query(`
 			SELECT m1.node_id, m2.node_id, COUNT(*) AS score
 			FROM memberships m1
@@ -292,10 +297,11 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 				AND m1.status = 'active' AND m2.status = 'active'
 				AND m1.visible = 1 AND m2.visible = 1
 				AND m1.role = 'follower' AND m2.role = 'follower'
+				AND m1.node_id != ? AND m2.node_id != ?
 			JOIN nodes n1 ON m1.node_id = n1.id AND n1.status IN ('active','unclaimed') AND n1.removed_at IS NULL AND n1.visibility = 'public'
 			JOIN nodes n2 ON m2.node_id = n2.id AND n2.status IN ('active','unclaimed') AND n2.removed_at IS NULL AND n2.visibility = 'public'
 			GROUP BY m1.node_id, m2.node_id
-		`)
+		`, homeID, homeID)
 		if err == nil {
 			defer followerRows.Close()
 			for followerRows.Next() {

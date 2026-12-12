@@ -28,6 +28,7 @@
   import { formatEventDate, formatEventTime, upcomingFrom, formatDay } from '../lib/datetime.js';
   import MadeWithAI from './MadeWithAI.svelte';
   import { listAiValue } from '../lib/aiUse.js';
+  import EventRowFacts from './EventRowFacts.svelte';
   import { httpHref, linkHost } from '../lib/links.js';
 
   // The glimpse shows three, not the five it used to fetch. A stacked row
@@ -377,6 +378,9 @@
                        (docs/adr/046), so the ellipsis eats the postal
                        tail and keeps the venue. -->
                   <span class="event-location lt-muted">{event.location}</span>
+                {/if}
+                {#if event.repeats}
+                  <span><EventRowFacts {event} /></span>
                 {/if}
                 {#if listAiValue(event)}
                   <span><MadeWithAI value={listAiValue(event)} /></span>

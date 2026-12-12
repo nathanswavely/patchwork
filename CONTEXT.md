@@ -115,6 +115,15 @@ patch's visibility"; "private event" and "unlisted event" name nothing
 now, and a comment using either is about the node column or is stale.
 _Avoid_: private event, unlisted event, hidden event, secret event
 
+**Going**:
+A person's private mark that they mean to be at an event (`event_going`,
+docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md). It puts the
+event on that person's own My Quilt events and personal feed, and the
+event's hosts read how many people are going, exactly. No surface lists
+who is going, to anyone. Not an RSVP: an RSVP answers an invitation, and
+there are none (docs/adr/093).
+_Avoid_: RSVP, attendee, attendance, interested, guest list
+
 **Event page** (the field):
 The event's own page out on the web, where its publisher put it — the
 ticket page, the venue's listing, the RSVP form (`events.event_url`,
@@ -244,6 +253,15 @@ _Avoid_: tag submission (a person submits patches and events,
 docs/adr/026), custom tag (no patch owns one), category (that is this
 concept, see **Tag**)
 
+**Missing-tag note**:
+What a person suggesting a listing writes under "A tag you couldn't find":
+free text for the instance admin who reviews the listing, cleared when the
+review ends (docs/adr/2026-12-09-a-suggestion-can-name-a-word-the-list-lacks.md).
+It is not a **suggested tag**: it writes no row in the vocabulary, nobody
+wears it, and nothing is approved or declined. The admin reads it and adds
+the word in the tag picker, or doesn't.
+_Avoid_: suggested tag (that is a patch admin's pending row), tag request
+
 **Quilt**:
 The treemap visualization of all patches on one instance, placed by member
 overlap (with shared tags as a weak attractor for patches that lack it). The quilt is a view, not an entity. By sanctioned metonymy, "the
@@ -301,7 +319,13 @@ fiscal host or the machine)
 **Global bar**:
 The single slim top bar that persists on every screen: context crumb, a
 contextual search, the notification bell, and the user menu. The bell and
-user menu never move.
+user menu never move. The bar has no create button: adding a patch or an
+event is two rows of the user menu ("Add a patch", "Add an event"), which
+also holds the person's own pages (profile, Dashboard, Settings), About
+above the Label, the display menu and logging out. The Dashboard is
+reached from there at every width and is not an item of the discovery
+rail. A signed-out visitor has no user menu: the bar offers Sign Up (and
+Log In where there is room) and the display menu in the avatar's slot.
 _Avoid_: top bar (per-context), header, navbar
 
 **Context crumb**:
@@ -442,7 +466,11 @@ workspace: that patch's members, proposals, documents, events; admin
 panel: users, reports, submissions. Never instance-wide people: people
 appear only where a context legitimizes the result (a workspace's
 members, the admin panel's users) — people are discovered through
-patches. Code artifacts keep the older "finder" naming (WorkspaceSearch,
+patches. In discovery, search starts where the person stands: opened
+from My Quilt it searches My Quilt (follows on other quilts included, from
+their snapshots) and says so on a chip, "Searching in My Quilt", whose X
+widens that one search to the whole quilt without moving the page; opened
+anywhere else it searches the whole quilt and shows no control. On a phone search is a screen of its own, results a full-width list, left by its back arrow. Code artifacts keep the older "finder" naming (WorkspaceSearch,
 finderProviders); prose does not. Shares its implementation with the patch
 picker, and is not one: search goes somewhere, a picker fills in a field.
 _Avoid_: finder, scoped finder (renamed), search index, command palette,
@@ -496,8 +524,27 @@ unattended and the instance admin's to mend, which under custody
 custody; a claimed patch with no admin leads it, and a fault on a patch that
 has admins of its own never appears. Standing conditions (mail is off, the
 admin holds no passkey) are stated plainly, never nagged or dismissed. A
-quilt with nothing waiting shows a quiet page.
+quilt with nothing waiting shows a quiet page. Last on it is the version the
+quilt runs, and the **update notice** when there is one.
 _Avoid_: admin dashboard, stats, KPIs
+
+**Update notice**:
+What an instance admin is told when a newer release exists
+(docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md):
+a statement on Overview and one bell. It exists only on a quilt whose admins
+turned the daily check on, reaches instance admins and nobody else, and
+never updates anything.
+_Avoid_: auto-update, upgrade prompt, changelog (that is the repository's
+release notes)
+
+**What's new page**:
+A public page a quilt's stewards write to say what has changed for their
+community, at `/whats-new` (same record). One document, signed by the quilt.
+It notifies nobody and keeps no record of who has read it, which is what
+keeps it from being a second broadcast (see the bulletin, docs/adr/076). A
+quilt that has written nothing has no such page.
+_Avoid_: changelog, release notes (the project's, written for operators),
+announcements, "what's new for you"
 
 ## Layout & spacing
 
@@ -584,6 +631,15 @@ docked in the **cards pane's slot** on a desktop. One thing in two forms,
 and which form a reader gets follows the room on screen, never how they
 arrived. It is the profile itself and not a summary of one — the same
 rendering the page shows, so a patch has one face and it cannot drift.
+
+At the foot of a phone it has two heights. At **rest** it is the same
+height on every patch, showing the cover, the name and the relationship
+row, which on a phone sits directly under the cover so that a long
+description cannot push it off screen. **Pulled up** it shows everything
+and scrolls, stopping short of the top of the screen. A **scrim** lies
+behind it: light at rest, where it takes no touches and the surface behind
+stays live, and full once pulled up, where a tap on it brings the profile
+back to rest.
 
 A discovery surface is the only thing that hands one back. Everywhere else
 a patch is named — an events list, search results, a notification, inside
@@ -911,39 +967,57 @@ take the patch out of the adder's list. A list, never a count
 _Avoid_: founder, creator, owner, contributor score, points
 
 **Trusted contributor**:
-An instance admin's grant, given and revoked explicitly and never earned
-automatically, that lets a person record events on unclaimed patches
-without review. It has a scope: the whole quilt, or one patch. The
-quilt-wide grant waives every queue the instance admin holds alone: events
-on any unclaimed patch, and the review of a suggested listing, which lands
-as an unclaimed patch at once. The per-patch grant is the same
-standing on one unclaimed patch and nothing else, and the ordinary way it
-is given is at the moment an instance admin approves that person's patch
-suggestion, where it is offered as a checked line the admin may uncheck:
-approving a listing is a judgement about the place, and letting its
-suggester keep its calendar is a second judgement the admin should see
-before making. Either scope is orthogonal to patch roles: not a rung
-between member and admin, and worth nothing on active patches, where every
-suggestion still goes through that patch's admins. A per-patch grant ends
-when the patch is claimed, because the calendar it opened now has an owner.
-Review is owed to whoever owns the calendar; the grant only waives the
-instance admin's own queue. Trust is per-instance, and standing on another
-quilt earns it nowhere.
+A person the calendar's reviewer has said need not be reviewed. The grant
+is given by whoever would otherwise review, explicitly, and never earned
+automatically
+(docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md).
+
+On an unclaimed patch that is an instance admin. Their grant has a scope:
+the whole quilt, or one patch. The quilt-wide grant waives every queue the
+instance admin holds alone: events on any unclaimed patch, and the review
+of a suggested listing, which lands as an unclaimed patch at once. The
+per-patch grant is the same standing on one unclaimed patch and nothing
+else, and the ordinary way it is given is at the moment an instance admin
+approves that person's patch suggestion, where it is offered as a checked
+line the admin may uncheck: approving a listing is a judgement about the
+place, and letting its suggester keep its calendar is a second judgement
+the admin should see before making. It ends when the patch is claimed,
+because the calendar it opened now has an owner.
+
+On an active patch it is that patch's own admins, and never an instance
+admin: the quilt-wide grant is not read there. It is offered on the review
+card, as an unchecked line beside approving a suggestion, with "Invite to
+join" next to it. It is narrower than on an unclaimed patch: the holder
+posts their own events without review, makes them repeat, and edits what
+they made, all of it public. Feeds, CSV upload and co-host links stay with
+the patch's admins.
+
+Either way it is orthogonal to patch roles and is not a rung between
+follower and member. It adds no vote, no place in the member list or the
+member count, no thread, and no reading of what the room keeps. A
+membership replaces it, and a ban ends it. Trust is per-instance, and
+standing on another quilt earns it nowhere.
 _Avoid_: correspondent, steward, keeper, moderator, contributor (alone),
 trusted user, patch contributor, suggester's rights
 
 **Trust request**:
-A person's ask to become a trusted contributor, made from the one place
-the review cost is being paid: the event form, when the event is about to
-queue on an unclaimed patch. It names a scope, that patch by default, more
-unclaimed patches, or the whole quilt, and may carry a short message. One
-open request per person. It is answered, never merely seen: an instance
-admin approves it at whatever scope they judge right, wider or narrower
-than what was asked, or declines it, and the requester is told either way.
-A declined person may ask again after a while, because a person is not a
-word to be spent. A named patch that is claimed before the answer drops
-off the request, and a request with nothing left resolves itself as moot.
-Active patches are never askable, since the grant is worth nothing there.
+A person's ask to an instance admin to become a trusted contributor on
+unclaimed patches. It is made in two places, which are one component: the
+event form, when the event is about to queue on an unclaimed patch, and
+that patch's own page at `/patches/{slug}/contribute`, which other surfaces
+link to. Neither is in navigation or account settings: nobody should go
+looking for a rank. From the form it names a scope, that patch by default,
+more unclaimed patches, or the whole quilt; from the page it names that
+patch and no other. It may carry a short message. One open request per
+person. It is answered, never merely seen: an instance admin approves it at
+whatever scope they judge right, wider or narrower than what was asked, or
+declines it, and the requester is told either way. A declined person may
+ask again after a while, because a person is not a word to be spent. The
+asker may withdraw a waiting request, which tells nobody and starts no
+wait. A named patch that is claimed before the answer drops off the
+request, and a request with nothing left resolves itself as moot. Active
+patches are never askable: there the grant is the patch's own admins' to
+offer, and what a suggester is offered is membership.
 _Avoid_: application, apply (both read as a job posting), trust
 application, contributor request, promotion request
 
@@ -953,6 +1027,8 @@ community, not announced by the organization. Derived from the patch's
 unclaimed status, never stored per event — even an instance admin's event
 on an unclaimed patch carries it. An event suggested to an active patch
 and approved by its admins is simply an event: adoption erases provenance.
+Said on the event's own page and once on the patch, never on a row of an
+events list, where it would sit on most rows (issue #575).
 _Avoid_: unverified (doubts the event, not the source), unofficial
 (apologizes for it), community-recorded
 
@@ -992,11 +1068,30 @@ or holding an open request: the patch's membership policy, its lining
 state (including an amended lining, with the changes one link away), and
 its published charters. A lens over the patch's public face, never a
 bypass of document visibility — a members-only charter stays unseen.
-Informative, not contractual: no checkbox; joining informed is the
-agreement. On approval-required patches it carries the one optional intro
-message to the admins — a field, never a questionnaire. Follows never see it:
-following has no ceremony.
+Informative, not contractual: nothing is ticked to agree; joining informed
+is the agreement. It also says where the membership will be listed (the
+profile, and the patch's member list if the patch publishes one) and
+carries the member's own listing switch, which is a setting and not consent
+(docs/adr/2026-12-07-joining-says-where-you-are-listed.md). On
+approval-required patches it carries the one optional intro message to the
+admins — a field, never a questionnaire. Follows never see it: following
+has no ceremony.
 _Avoid_: join agreement, application form, consent modal, membership form
+
+**Home patch**:
+The one patch a quilt's stewards name for newcomers to start in
+(docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md): an
+instance setting, empty by default, chosen at Admin → Quilt settings. A
+new account follows it from signup, so a person's quilt holds one real
+patch from the first minute, and Welcome says so. A follow and never a
+membership: becoming a member is the ordinary join on the patch's page.
+It is an ordinary patch and the word is an admin's and a developer's: no
+page a visitor reads says "home patch", and the patch wears nothing that
+marks it. Copy says it is for talking about the quilt and never that it
+runs it, and says "become a member", never "join", because the reader
+has an account on a quilt the patch is likely named after.
+_Avoid_: official patch, main patch, default patch, meta patch, quilt
+government, auto-join, auto-member
 
 **Unlock panel**:
 The dismissible panel a new member meets on their first workspace visit
@@ -1399,6 +1494,10 @@ _Avoid_: board (a governing body), bulletin (the monthly broadcast),
 feed (the calendar feeds, and the thing the front door promises not to
 be), forum, wall, timeline, channel
 
+**Pinned notice**:
+A notice a patch admin keeps at the top of the noticeboard, at most three to a
+patch. Pinning tells nobody. Not a map pin, and never a word for an event.
+
 **Notice**:
 Something put up on the noticeboard by an admin or member — a title and a
 markdown body with, at most, one image reference (docs/adr/007), read by
@@ -1416,8 +1515,8 @@ notice that told members is still a notice, not a second kind), pin
 (retired, docs/adr/027), message, update, status
 
 **Reply**:
-A member's response under a notice, in a flat list — no reply to a reply,
-no reactions. Made by anyone who can read the room. Reaches the bell only
+A member's response under a notice, in a flat list — no reply to a reply.
+A notice and a reply both take reactions, which tell nobody. Made by anyone who can read the room. Reaches the bell only
 for the notice's participants: its author and the people who already
 replied; nobody is told about a conversation they have not joined, and
 there is no way to summon someone into one (no @mentions, no @patch —
@@ -1710,8 +1809,9 @@ it exposes the Label's gist inline and hands off to /label for the full
 statement of who runs the quilt and what it costs; the two pages never
 trade jobs. The community's own voice here is the instance description
 and the exposed Label, never a separate editable document. Reached from
-the sidebar's "What is Patchwork?" entry (anonymous visitors only) and
-the intro card.
+the sidebar's "What is Patchwork?" entry (anonymous visitors only), the
+intro card, the footer's "About Patchwork" link, and, signed in, the
+user menu's "About" row, which sits above the Label.
 _Avoid_: help page, FAQ, marketing page, landing page (discovery is the
 landing), about (as a name for the Label)
 
@@ -1997,20 +2097,27 @@ A patch as rendered in the quilt: its palette, block, and rotation.
 _Avoid_: square, cell
 
 **Tile seam**:
-The line where two tiles meet. It belongs to the boundary, not to either
-tile — both neighbours read the same wandering lattice, so they meet
-exactly and the seam is stitched *on top* rather than being a gap left
-underneath (docs/adr/066). Drawn in screen pixels, so it reads the same
-however far in the quilt is zoomed; the fabric's own depth either side of
-it — the bevel, the batting puff, the light — is drawn in world units,
-because that is a property of cloth rather than a mark on a map. The
-quilt's outer edge wears a heavier one, the **binding**.
+The line two neighbouring tiles share. It belongs to the boundary, not to
+either tile: both neighbours read the same wandering lattice
+(docs/adr/066). Since
+docs/adr/2026-12-09-tiles-stand-a-small-gap-apart.md the tiles no longer
+meet on it. Each steps back half a **tile gap** from the seam, so the seam
+is the centre line of the gap and is not itself drawn.
+
+**Tile gap**:
+The space between two tiles, 5 screen pixels, with the page showing
+through. Cut from the lattice, so it follows the seam's wobble and two
+tiles can never overlap; held at its width by re-cutting the fabric when
+the zoom crosses a power of two. Each tile's own edge carries the stitch
+ink (screen pixels) and the bevel, puff and light (world units, a
+property of cloth). There is no **binding** any more: a quilt of separate
+tiles has no outer join to bind.
 
 Plain "seam" is the block drafter's (below): a line sewn *within* one
 block. Same word, two scales, as in real quilting — say which when both
 are in play. The quilt canvas draws the drafter's seams too, as the
 hairlines between fabrics inside a tile.
-_Avoid_: border, gap, gutter, raw edge (the retired per-tile outline),
+_Avoid_: border, gutter, raw edge (the retired per-tile outline),
 sashing (that is the framing between remote-quilt regions — see above)
 
 **Name badge**:
@@ -2040,10 +2147,11 @@ pin (retired — docs/adr/027), card, marker
 
 **Corner mark**:
 A small glyph a quilt tile wears in one of its corners, drawn straight on
-the fabric with no disc under it. Three of them, one per corner and one job
-each: the **motif** (top-left) says what the patch is, the **unclaimed
-mark** (top-right) and the viewer's **role mark** (bottom-right) say how it
-stands. The motif is white on every tile, never the patch's identity color:
+the fabric with no disc under it. Two of them, one per corner and one job
+each: the **motif** (top-left) says what the patch is, and the viewer's
+**role mark** (bottom-right) says how they stand with it. (A third, the
+unclaimed mark, was retired: see **Unclaimed outline**.) The motif is white
+on every tile, never the patch's identity color:
 the fabric already shows how a patch looks, and a colored disc in three
 corners of every tile was the loudest thing on the quilt. The role mark
 keeps its gold star and red heart, which is how it stays distinct from the
@@ -2063,13 +2171,19 @@ including where no name badge fits, and none says it twice. A static hero
 miniature wears none of them, the same way it wears no name badges.
 _Avoid_: pip, chip, badge (that's the name badge), overlay
 
-**Unclaimed mark**:
-The broken chain link that marks an unclaimed patch, worn in
-the same corner on a quilt tile (where it is one of the three corner marks)
-and on a patch card. The word it carries is "Unclaimed" — the patch's state,
-not what a visitor should do about it.
-_Avoid_: question mark (retired — read as "unknown", not "unclaimed"),
-badge (that's the name badge), warning, flag
+**Unclaimed outline**:
+How the quilt shows that a patch is unclaimed: its name badge is outlined in
+dashes where a held patch's has a hairline. Dashed means provisional here as
+it does on a suggested placement's marker. It is on the badge and not the
+tile, so a tile showing no badge shows nothing; the tooltip, the patch popup
+and the patch page say "Unclaimed" in words, and the badge says it to a
+screen reader. A patch card does not wear the outline: it carries an
+**Unclaimed chip**, the word itself on the card's image. The word is the
+patch's state, not what a visitor should do about it.
+_Avoid_: unclaimed mark, broken chain link (both retired: a corner glyph
+nobody could read without a hover, GitHub issue 574), question mark
+(retired — read as "unknown", not "unclaimed"), badge (that's the name
+badge), warning, flag
 
 **Palette**:
 A named, pre-cut bundle of fabrics a tile is drawn with (the classic
@@ -2215,9 +2329,7 @@ view options
 
 **Ink on fabric**:
 Anything drawn over a patch's own fabric rather than over a theme surface
-— the cover's name and stats, the unclaimed mark's disc, the block
-drafter's seams and grid. (The mark is status and not fabric, but it is
-still drawn on fabric, so it takes its ink from here.)
+— the cover's name and stats, the block drafter's seams and grid.
 Ink on fabric does not belong to the light/dark theme and must not flip
 with it: what is underneath is a member-chosen bundle under a scrim, never
 `--color-bg`. So the tokens live in `:root`, not in the two theme blocks,

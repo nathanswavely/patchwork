@@ -13,6 +13,8 @@ import (
 )
 
 // eventSubmission is a pending event plus enough context to review it.
+// It states the suggester's answer to whether the event is a paid one, so a queue
+// never reports "unsaid" for a submission that said.
 type eventSubmission struct {
 	model.Event
 	NodeName          string `json:"node_name"`
@@ -20,16 +22,51 @@ type eventSubmission struct {
 	NodeStatus        string `json:"node_status"`
 	SubmitterUsername string `json:"submitter_username"`
 	SubmitterDisplay  string `json:"submitter_display_name"`
+	// SubmitterStanding is what the review card needs to know before it
+	// offers the patch's grant beside Approve
+	// (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md,
+	// decision 6): "none" is the only answer the offer is made on. Set on a
+	// patch's own queue only; the instance admin's queue is unclaimed
+	// patches, where the grant is given another way.
+	SubmitterStanding string `json:"submitter_standing,omitempty"`
+}
+
+// submitterStanding says where a suggester stands on an active patch now,
+// which may not be where they stood when they suggested: "member" (they
+// joined since, and post directly), "trusted" (they already hold the grant),
+// "unavailable" (banned, gone, or the system user a feed posts as), or
+// "none".
+func submitterStanding(db *database.DB, nodeID, userID string) string {
+	if userID == "" || userID == model.SystemUserID || !userExistsUndeleted(db, userID) {
+		return "unavailable"
+	}
+	var status, role string
+	_ = db.QueryRow(`SELECT status, role FROM memberships WHERE user_id = ? AND node_id = ?`, userID, nodeID).Scan(&status, &role)
+	switch {
+	case status == "banned":
+		return "unavailable"
+	case status == "active" && (role == "member" || role == "admin"):
+		return "member"
+	}
+	var n int
+	_ = db.QueryRow(
+		`SELECT COUNT(*) FROM node_trusted_contributors WHERE user_id = ? AND node_id = ? AND source = 'patch'`,
+		userID, nodeID,
+	).Scan(&n)
+	if n > 0 {
+		return "trusted"
+	}
+	return "none"
 }
 
 var eventSubmissionSelect = `SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location,
 	e.latitude, e.longitude, e.starts_at, e.ends_at, e.recurrence, e.visibility, e.status,
-	e.created_at, e.updated_at, n.name, n.slug, n.status,
+	e.admission, e.created_at, e.updated_at, n.name, n.slug, n.status,
 	` + usernameExpr("u") + `, ` + displayNameExpr("u") + `
 	FROM events e
 	JOIN nodes n ON n.id = e.node_id
 	LEFT JOIN users u ON u.id = e.created_by
-	WHERE e.status = 'pending_review' AND e.removed_at IS NULL`
+	WHERE e.status = 'pending_review' AND e.removed_at IS NULL AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`
 
 func scanEventSubmissions(db *database.DB, query string, args ...interface{}) ([]eventSubmission, error) {
 	rows, err := db.Query(query, args...)
@@ -43,7 +80,7 @@ func scanEventSubmissions(db *database.DB, query string, args ...interface{}) ([
 		var s eventSubmission
 		if err := rows.Scan(&s.ID, &s.NodeID, &s.CreatedBy, &s.Title, &s.Description, &s.Location,
 			&s.Latitude, &s.Longitude, &s.StartsAt, &s.EndsAt, &s.Recurrence, &s.Visibility, &s.Status,
-			&s.CreatedAt, &s.UpdatedAt, &s.NodeName, &s.NodeSlug, &s.NodeStatus,
+			&s.Admission, &s.CreatedAt, &s.UpdatedAt, &s.NodeName, &s.NodeSlug, &s.NodeStatus,
 			&s.SubmitterUsername, &s.SubmitterDisplay); err != nil {
 			continue
 		}
@@ -88,7 +125,7 @@ func ListAdminEventSubmissions(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}
 }
 
@@ -100,12 +137,12 @@ func ListNodeEventSubmissions(db *database.DB) http.HandlerFunc {
 		slug := r.PathValue("slug")
 
 		var nodeID string
-		err := db.QueryRow("SELECT id FROM nodes WHERE slug = ? AND removed_at IS NULL", slug).Scan(&nodeID)
+		err := db.QueryRow("SELECT id FROM nodes WHERE slug = ? AND status IN ('active','unclaimed') AND removed_at IS NULL", slug).Scan(&nodeID)
 		if err != nil {
 			http.Error(w, `{"error":"node not found"}`, http.StatusNotFound)
 			return
 		}
-		if user.Role != "admin" && !userHasNodeRole(db, user.ID, nodeID, "admin") {
+		if !user.ActsAsInstanceAdmin() && !userHasNodeRole(db, user.ID, nodeID, "admin") {
 			http.Error(w, `{"error":"insufficient permissions"}`, http.StatusForbidden)
 			return
 		}
@@ -115,6 +152,11 @@ func ListNodeEventSubmissions(db *database.DB) http.HandlerFunc {
 		if err != nil {
 			http.Error(w, `{"error":"failed to query event submissions"}`, http.StatusInternalServerError)
 			return
+		}
+		for i := range items {
+			if items[i].NodeStatus == "active" {
+				items[i].SubmitterStanding = submitterStanding(db, nodeID, items[i].CreatedBy)
+			}
 		}
 
 		w.Header().Set("Content-Type", "application/json")
@@ -135,6 +177,11 @@ func ReviewEventSubmission(db *database.DB) http.HandlerFunc {
 		var req struct {
 			Action string `json:"action"` // "approve" or "reject"
 			Note   string `json:"note"`
+			// With an approval on an active patch: also let the suggester
+			// post here without review from now on
+			// (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md,
+			// decision 6). Offered where the cost it waives is being paid.
+			GrantTrust bool `json:"grant_trust"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
@@ -150,7 +197,7 @@ func ReviewEventSubmission(db *database.DB) http.HandlerFunc {
 		err := db.QueryRow(
 			`SELECT e.id, e.node_id, e.created_by, e.title, e.visibility, e.status, n.status, n.slug, n.name
 			 FROM events e JOIN nodes n ON n.id = e.node_id
-			 WHERE e.id = ? AND e.removed_at IS NULL`, eventID,
+			 WHERE e.id = ? AND e.removed_at IS NULL AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, eventID,
 		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Visibility, &e.Status, &nodeStatus, &nodeSlug, &nodeName)
 		if err != nil {
 			http.Error(w, `{"error":"event not found"}`, http.StatusNotFound)
@@ -179,6 +226,27 @@ func ReviewEventSubmission(db *database.DB) http.HandlerFunc {
 			}
 		}
 
+		// The grant rides on an approval, on an active patch, from one of
+		// that patch's own admins. Checked before anything is written, so a
+		// refusal here leaves the suggestion waiting as it was.
+		if req.GrantTrust {
+			switch {
+			case req.Action != "approve":
+				writeJSONError(w, http.StatusBadRequest, "grant_trust goes with an approval")
+				return
+			case nodeStatus != "active":
+				writeJSONError(w, http.StatusBadRequest, "on an unclaimed patch the grant is an instance admin's to give")
+				return
+			case !userHasNodeRole(db, user.ID, e.NodeID, "admin"):
+				// The instance admin who reviews here on the reach
+				// docs/adr/115 has not yet removed does not also decide
+				// who keeps this calendar.
+				writeJSONError(w, http.StatusForbidden, "only this patch's admins give its grant")
+				return
+			}
+		}
+
+		trust := ""
 		switch req.Action {
 		case "approve":
 			_, err := db.Exec(
@@ -213,6 +281,13 @@ func ReviewEventSubmission(db *database.DB) http.HandlerFunc {
 				 FROM events WHERE id = ?`, eventID,
 			).Scan(&full.ID, &full.NodeID, &full.CreatedBy, &full.Title, &full.Description, &full.Location, &full.Latitude, &full.Longitude, &full.StartsAt, &full.EndsAt, &full.Recurrence, &full.Visibility, &full.Status, &full.CreatedAt, &full.UpdatedAt)
 			broadcastEventCreate(db, full, e.NodeID)
+
+			// After the approval, and never able to undo it: a suggester
+			// who joined while their event waited is already past needing
+			// this, and the answer says so without failing the review.
+			if req.GrantTrust {
+				trust = string(givePatchTrust(db, user, e.NodeID, e.CreatedBy, clientIP(r)))
+			}
 
 		case "reject":
 			// A submission that came from a feed must be skip-listed
@@ -253,7 +328,11 @@ func ReviewEventSubmission(db *database.DB) http.HandlerFunc {
 			})
 		}
 
+		resp := map[string]string{"status": "ok"}
+		if trust != "" {
+			resp["trust"] = trust
+		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		_ = json.NewEncoder(w).Encode(resp)
 	}
 }

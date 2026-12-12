@@ -335,14 +335,18 @@ func resolveTagIDs(db *database.DB, names []string) ([]string, string) {
 // suggestion every time its admin edited tags for an unrelated reason. A
 // suggestion can only be removed by asking.
 func setNodeTags(db *database.DB, nodeID string, tagIDs []string) error {
-	if _, err := db.Exec(
+	return setNodeTagsQ(db, nodeID, tagIDs)
+}
+
+func setNodeTagsQ(q sqlExecutor, nodeID string, tagIDs []string) error {
+	if _, err := q.Exec(
 		`DELETE FROM node_tags WHERE node_id = ? AND tag_id IN (
 		     SELECT id FROM tags WHERE status = 'approved')`, nodeID,
 	); err != nil {
 		return err
 	}
 	for i, tagID := range tagIDs {
-		if _, err := db.Exec(
+		if _, err := q.Exec(
 			"INSERT OR IGNORE INTO node_tags (node_id, tag_id, position) VALUES (?, ?, ?)",
 			nodeID, tagID, i,
 		); err != nil {

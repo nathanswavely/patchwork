@@ -1,4 +1,5 @@
 <script>
+  import PersonName from '../components/PersonName.svelte';
   import { getContext } from 'svelte';
   import { api } from '../lib/api.js';
   import { docLabel } from '../lib/docLabel.js';
@@ -344,7 +345,7 @@
         {:else if isSense}
           <span class="lt-muted">Asked by {proposal.author_name || 'unknown'}</span>
         {:else}
-          <span class="lt-muted">{isDirectChange ? 'Applied by' : 'Proposed by'} {proposal.author_name || 'unknown'}</span>
+          <span class="lt-muted">{isDirectChange ? 'Applied by' : 'Proposed by'} <PersonName name={proposal.author_name} username={proposal.author_username} patchName={proposal.author_patch_name} fallback="unknown" /></span>
         {/if}
         <span class="lt-muted">{formatDay(proposal.created_at)}</span>
         <MadeWithAI value={proposal.ai_use} />
@@ -381,9 +382,9 @@
         {#if proposal.removal && proposal.target_user_name}
           <p class="nominee-line">
             {#if proposal.removal.kind === 'ban'}
-              If this passes, {proposal.target_user_name} is banned from this patch{proposal.removal.ban_days ? ` for ${proposal.removal.ban_days} day${proposal.removal.ban_days === 1 ? '' : 's'}` : ''}, and can't join, follow or ask to join until the ban ends.
+              If this passes, <PersonName name={proposal.target_user_name} username={proposal.target_user_username} patchName={proposal.target_user_patch_name} /> is banned from this patch{proposal.removal.ban_days ? ` for ${proposal.removal.ban_days} day${proposal.removal.ban_days === 1 ? '' : 's'}` : ''}, and can't join, follow or ask to join until the ban ends.
             {:else}
-              If this passes, {proposal.target_user_name} is removed from this patch, and can come back the way anyone joins it.
+              If this passes, <PersonName name={proposal.target_user_name} username={proposal.target_user_username} patchName={proposal.target_user_patch_name} /> is removed from this patch, and can come back the way anyone joins it.
             {/if}
             They don't vote on it.
             {#if proposal.removal.interim_ban}
@@ -393,9 +394,9 @@
         {:else if proposal.proposal_type === 'membership' && proposal.target_user_id && proposal.target_user_name}
           <p class="nominee-line">
             {#if proposal.target_user_id === proposal.author_id}
-              {proposal.target_user_name} is standing for admin.
+              <PersonName name={proposal.target_user_name} username={proposal.target_user_username} patchName={proposal.target_user_patch_name} /> is standing for admin.
             {:else}
-              {proposal.author_name || 'An admin'} nominated {proposal.target_user_name} for admin.
+              <PersonName name={proposal.author_name} username={proposal.author_username} patchName={proposal.author_patch_name} fallback="An admin" /> nominated <PersonName name={proposal.target_user_name} username={proposal.target_user_username} patchName={proposal.target_user_patch_name} /> for admin.
             {/if}
             If this passes, they become an admin.
           </p>
@@ -544,7 +545,7 @@
 
       {:else if activeTab === 'discussion'}
         <section class="proposal-section">
-          <CommentThread proposalId={proposal.id} isMember={hasStanding} isAdmin={!!patchIsAdmin} focusId={focusCommentId} oncount={(n) => (threadCount = n)} />
+          <CommentThread proposalId={proposal.id} slug={patch.value.slug} isMember={hasStanding} isAdmin={!!patchIsAdmin} publicThread={patch.value.node?.public_governance_record === 'everyone' && !proposal.removal} focusId={focusCommentId} oncount={(n) => (threadCount = n)} />
         </section>
 
       {:else if activeTab === 'history'}

@@ -47,8 +47,10 @@ describe('ProposalForm: raising a sense check', () => {
 
   it('starts from a sense check the way it starts from a notice: by id, this patch only, an untouched form', () => {
     expect(src).toMatch(/getQuery\(\)\.get\('from_proposal'\)/);
-    expect(src).toMatch(/api\(`proposals\/\$\{encodeURIComponent\(asked\)\}`\)/);
-    expect(src).toMatch(/data\.sense_check == null \|\| data\.node_id !== patch\.value\.node\?\.id/);
+    const lib = source('lib/proposalPrefill.js');
+    expect(lib).toMatch(/api\(`proposals\/\$\{encodeURIComponent\(asked\)\}`\)/);
+    expect(lib).toMatch(/data\.sense_check == null \|\| data\.node_id !== nodeId/);
+    expect(src).toMatch(/senseCheckPrefill\(sourceId, patch\.value\.node\?\.id\)/);
     expect(src).toMatch(/if \(title\.trim\(\) \|\| body\.trim\(\)\) return;/);
     expect(src).toMatch(/Started from a sense check\. This is a new proposal\./);
     // Not shown once the type is Sense check: that is not a proposal.

@@ -1,4 +1,5 @@
 <script>
+  import PersonName from '../components/PersonName.svelte';
   import { getContext } from 'svelte';
   import { api } from '../lib/api.js';
   import { timeLeft, timeLeftShort, formatDay } from '../lib/datetime.js';
@@ -258,7 +259,7 @@
                   {#if proposal.election_phase}
                     <span class="lt-muted">opened by the election calendar</span>
                   {:else if proposal.author_name}
-                    <span class="lt-muted">{isDirectRow(proposal) ? 'applied by' : 'by'} {proposal.author_name}</span>
+                    <span class="lt-muted">{isDirectRow(proposal) ? 'applied by' : 'by'} <PersonName name={proposal.author_name} username={proposal.author_username} patchName={proposal.author_patch_name} plain /></span>
                   {/if}
                   {#if proposal.state === 'awaiting_admin'}
                     <!-- No ballot and no clock (docs/adr/092): the row says

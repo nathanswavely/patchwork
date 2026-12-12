@@ -81,6 +81,27 @@ const (
 	// or code, and an invite link is the only way to a new account. Absent
 	// or anything else means open, which is what the software ships.
 	KeyInviteOnly = "invite_only"
+
+	// The home patch
+	// (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md): the
+	// id of one ordinary patch that first-run surfaces offer a newcomer to
+	// join. No key means no offer anywhere, which is what the software
+	// ships. An id and not a slug, so it never comes to mean another patch.
+	KeyHomePatch = "home_patch"
+	// Checking for a newer release
+	// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+	// "true" lets the server fetch the release source's release.json once a
+	// day. Off by default: the server makes no outside call an operator did
+	// not choose. KeyUpdateState is what the last check found, a JSON
+	// object the server writes; it is the one key here no admin edits.
+	KeyUpdateCheck = "update_check"
+	KeyUpdateState = "update_state"
+
+	// The What's new page (same record): one Markdown document the stewards
+	// write, and its answer to whether AI made it. No key means the quilt
+	// keeps no such page, and the page answers 404.
+	KeyWhatsNew      = "whats_new"
+	KeyWhatsNewAIUse = "whats_new_ai_use"
 )
 
 // The three AI disclosure modes. Optional is the default.
@@ -130,6 +151,18 @@ func InviteOnly(q rowQuerier) bool {
 		return false
 	}
 	return v == "true"
+}
+
+// UpdateCheckEnabled reports whether an admin has turned update checks on.
+func UpdateCheckEnabled(db *database.DB) bool {
+	v, _ := Get(db, KeyUpdateCheck)
+	return v == "true"
+}
+
+// HasWhatsNew reports whether the stewards have written a What's new page.
+func HasWhatsNew(db *database.DB) bool {
+	v, _ := Get(db, KeyWhatsNew)
+	return strings.TrimSpace(v) != ""
 }
 
 // UsageStatsEnabled reports whether the admin has turned visitor counting on.

@@ -16,6 +16,13 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/settings"
 )
 
+// materializeNow is the instant a save measures the 90-day horizon from
+// when it puts a series' dates on the calendar. A variable because the tests
+// count those dates: on the real clock, a run on the one weekday whose
+// horizon ends on the series' own weekday counted one more or one fewer,
+// depending on the hour. Nothing outside a test replaces it.
+var materializeNow = time.Now
+
 // Repeating events
 // (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md).
 //
@@ -50,6 +57,7 @@ type seriesInput struct {
 	EventURL    string
 	AIUse       *string
 	ImageAI     *string
+	Admission   *string
 	Rule        eventsource.Rule
 }
 
@@ -121,12 +129,12 @@ func createEventSeries(db *database.DB, user *model.User, in seriesInput) (first
 	id := auth.NewUUIDv7()
 	if _, err := tx.Exec(
 		`INSERT INTO event_series (id, node_id, created_by, rule, starts_at, duration_seconds, timezone,
-		 title, description, location, visibility, image_url, image_alt, event_url, ai_use, image_ai)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		 title, description, location, visibility, image_url, image_alt, event_url, ai_use, image_ai, admission)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		id, in.NodeID, user.ID, string(ruleJSON), clock.Format(start), int64(duration/time.Second),
 		nullableZone(in.Timezone), in.Title, in.Description, in.Location, in.Visibility,
 		strings.TrimSpace(in.ImageURL), strings.TrimSpace(in.ImageAlt), strings.TrimSpace(in.EventURL),
-		in.AIUse, in.ImageAI,
+		in.AIUse, in.ImageAI, in.Admission,
 	); err != nil {
 		return "", http.StatusInternalServerError, "failed to create event"
 	}
@@ -134,7 +142,7 @@ func createEventSeries(db *database.DB, user *model.User, in seriesInput) (first
 	if err != nil {
 		return "", http.StatusInternalServerError, "failed to create event"
 	}
-	added, err := s.Materialize(tx, time.Now())
+	added, err := s.Materialize(tx, materializeNow())
 	if err != nil {
 		return "", http.StatusInternalServerError, "failed to create event"
 	}
@@ -158,9 +166,9 @@ func createEventSeries(db *database.DB, user *model.User, in seriesInput) (first
 func loadEventRow(db *database.DB, id string) (model.Event, error) {
 	var e model.Event
 	err := db.QueryRow(
-		`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.status, e.series_id, e.created_at, e.updated_at
+		`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.admission, e.status, e.series_id, e.created_at, e.updated_at
 		 FROM events e JOIN nodes n ON e.node_id = n.id WHERE e.id = ?`, settings.EffectiveTimezone(db), id,
-	).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Status, &e.SeriesID, &e.CreatedAt, &e.UpdatedAt)
+	).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Admission, &e.Status, &e.SeriesID, &e.CreatedAt, &e.UpdatedAt)
 	return e, err
 }
 
@@ -183,6 +191,50 @@ func eventRepeat(db *database.DB, eventID string) (*string, *eventsource.Rule) {
 		return seriesID, nil
 	}
 	return seriesID, &rule
+}
+
+// listRepeats is all a list row says about a repeating event: that it
+// repeats, by the week or by the month, and every how many. It carries no
+// series id, no weekdays and no last date, so a list still cannot address
+// or reconstruct a rule (docs/adr/2026-12-09-a-list-row-may-say-it-repeats.md).
+type listRepeats struct {
+	// Freq is "weekly" or "monthly". Both monthly shapes read as monthly.
+	Freq string `json:"freq"`
+	// Interval is every N weeks or months, always at least 1.
+	Interval int `json:"interval"`
+}
+
+// listRepeatsSQL selects the rule a list row still follows, NULL for
+// every other event. It reads the row's own series_id, which an edit of
+// one date, an ended series and a detach all clear, and which an imported
+// event never has: nothing here infers a repeat from a title or a feed.
+// A scalar subquery rather than a JOIN so no condition written against
+// the list's other tables can become ambiguous.
+const listRepeatsSQL = `(SELECT es.rule FROM event_series es WHERE es.id = e.series_id) AS series_rule`
+
+// listRepeatsOf reads a stored rule down to what a row may say. A rule
+// that does not parse, or names a shape this does not know, says nothing.
+func listRepeatsOf(ruleJSON *string) *listRepeats {
+	if ruleJSON == nil {
+		return nil
+	}
+	var rule eventsource.Rule
+	if json.Unmarshal([]byte(*ruleJSON), &rule) != nil {
+		return nil
+	}
+	out := listRepeats{Interval: rule.Interval}
+	if out.Interval < 1 {
+		out.Interval = 1
+	}
+	switch rule.Freq {
+	case "weekly":
+		out.Freq = "weekly"
+	case "monthly_date", "monthly_weekday":
+		out.Freq = "monthly"
+	default:
+		return nil
+	}
+	return &out
 }
 
 // leaveSeries takes one event out of its series and remembers the date,
@@ -214,6 +266,11 @@ func leaveSeries(db *database.DB, eventID, seriesID, occurrence string, detach b
 // standing machinery on a calendar, so it is not handed to somebody with
 // no role on a patch that has people to answer for it. There is no review
 // door either: a suggestion is never a series.
+//
+// A trusted contributor the patch's own admins named is not that somebody:
+// the patch gave them standing on its calendar, which is what decision 10
+// of the repeating-events record asks for
+// (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md).
 func seriesEditable(db *database.DB, user *model.User, nodeID, createdBy string) bool {
 	var nodeStatus string
 	if err := db.QueryRow("SELECT status FROM nodes WHERE id = ?", nodeID).Scan(&nodeStatus); err != nil {
@@ -223,9 +280,10 @@ func seriesEditable(db *database.DB, user *model.User, nodeID, createdBy string)
 	switch nodeStatus {
 	case "active":
 		return userHasNodeRole(db, user.ID, nodeID, "admin") ||
-			(isCreator && userHasNodeRole(db, user.ID, nodeID, "member"))
+			(isCreator && userHasNodeRole(db, user.ID, nodeID, "member")) ||
+			(isCreator && userTrustedByPatch(db, user, nodeID))
 	case "unclaimed":
-		return user.Role == "admin" || (isCreator && userTrustedOn(db, user, nodeID))
+		return user.ActsAsInstanceAdmin() || (isCreator && userTrustedOn(db, user, nodeID))
 	}
 	return false
 }
@@ -251,6 +309,7 @@ type seriesPayload struct {
 	EventURL    string           `json:"event_url"`
 	AIUse       *string          `json:"ai_use"`
 	ImageAI     *string          `json:"image_ai"`
+	Admission   *string          `json:"admission"`
 	Repeat      eventsource.Rule `json:"repeat"`
 	// NextEventID is the next date still following the series, so the
 	// form has somewhere to land after a save. Empty when none is left.
@@ -263,7 +322,8 @@ func buildSeriesPayload(db *database.DB, s *eventsource.Series) seriesPayload {
 		Description: s.Description, Location: s.Location, StartsAt: s.StartsAt,
 		Timezone: s.Zone.String(), Visibility: s.Visibility, ImageURL: s.ImageURL,
 		ImageAlt: s.ImageAlt, EventURL: s.EventURL, AIUse: s.AIUse, ImageAI: s.ImageAI,
-		Repeat: s.Rule,
+		Admission: s.Admission,
+		Repeat:    s.Rule,
 	}
 	if s.Duration > 0 {
 		if start, err := clock.Parse(s.StartsAt); err == nil {
@@ -288,6 +348,13 @@ func loadEditableSeries(w http.ResponseWriter, r *http.Request, db *database.DB)
 	user := middleware.UserFromContext(r.Context())
 	s, err := eventsource.LoadSeries(db, r.PathValue("id"), settings.EffectiveTimezone(db))
 	if err != nil || user == nil || !seriesEditable(db, user, s.NodeID, s.CreatedBy) {
+		http.Error(w, `{"error":"repeating event not found"}`, http.StatusNotFound)
+		return nil, nil, false
+	}
+	// A series the patch's admins have moved inside the room is not read or
+	// changed on the patch's grant, which opens the calendar and not the
+	// room. The same 404: to this caller it has no address.
+	if s.Visibility != "public" && postsOnPatchGrant(db, user, s.NodeID) {
 		http.Error(w, `{"error":"repeating event not found"}`, http.StatusNotFound)
 		return nil, nil, false
 	}
@@ -353,6 +420,10 @@ func UpdateEventSeries(db *database.DB) http.HandlerFunc {
 				writeJSONError(w, http.StatusBadRequest, badVisibilityMessage)
 				return
 			}
+			if v != "public" && postsOnPatchGrant(db, user, s.NodeID) {
+				writeJSONError(w, http.StatusForbidden, trustedEventIsPublicMessage)
+				return
+			}
 			s.Visibility = v
 		}
 		if raw, present := req["timezone"]; present {
@@ -383,6 +454,19 @@ func UpdateEventSeries(db *database.DB) http.HandlerFunc {
 			s.ImageAI = nil
 			if v, _ := raw.(string); v != "" {
 				s.ImageAI = &v
+			}
+		}
+		// Whether it is a paid event, as on an event: absent keeps the template's
+		// answer, null or "" takes it back to unsaid, and the dates that
+		// still follow the series take whatever the template now says.
+		if msg := patchedAdmission(req); msg != "" {
+			writeJSONError(w, http.StatusBadRequest, msg)
+			return
+		}
+		if raw, present := req["admission"]; present {
+			s.Admission = nil
+			if v, _ := raw.(string); v != "" {
+				s.Admission = &v
 			}
 		}
 		if s.ImageURL == "" {
@@ -474,18 +558,18 @@ func UpdateEventSeries(db *database.DB) http.HandlerFunc {
 		if _, err := tx.Exec(
 			`UPDATE event_series SET rule = ?, starts_at = ?, duration_seconds = ?, timezone = ?,
 			 title = ?, description = ?, location = ?, visibility = ?, image_url = ?, image_alt = ?,
-			 event_url = ?, ai_use = ?, image_ai = ?,
+			 event_url = ?, ai_use = ?, image_ai = ?, admission = ?,
 			 updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
 			string(ruleJSON), clock.Format(start), int64(duration/time.Second), nullableZone(s.Timezone),
 			s.Title, s.Description, s.Location, s.Visibility, s.ImageURL, s.ImageAlt,
-			s.EventURL, s.AIUse, s.ImageAI, s.ID,
+			s.EventURL, s.AIUse, s.ImageAI, s.Admission, s.ID,
 		); err != nil {
 			http.Error(w, `{"error":"failed to update repeating event"}`, http.StatusInternalServerError)
 			return
 		}
 		updated, err := eventsource.LoadSeries(tx, s.ID, instanceZone)
 		if err == nil {
-			err = updated.Reconcile(tx, time.Now())
+			err = updated.Reconcile(tx, materializeNow())
 		}
 		if err == nil {
 			err = tx.Commit()
@@ -540,11 +624,11 @@ func splitEventSeries(w http.ResponseWriter, r *http.Request, db *database.DB, t
 		args  []any
 	}{
 		{`INSERT INTO event_series (id, node_id, created_by, rule, starts_at, duration_seconds, timezone,
-		   title, description, location, visibility, image_url, image_alt, event_url, ai_use, image_ai)
-		  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		   title, description, location, visibility, image_url, image_alt, event_url, ai_use, image_ai, admission)
+		  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			[]any{newID, s.NodeID, s.CreatedBy, ruleJSON, clock.Format(start), int64(duration / time.Second),
 				nullableZone(s.Timezone), s.Title, s.Description, s.Location, s.Visibility,
-				s.ImageURL, s.ImageAlt, s.EventURL, s.AIUse, s.ImageAI}},
+				s.ImageURL, s.ImageAlt, s.EventURL, s.AIUse, s.ImageAI, s.Admission}},
 		{`UPDATE events SET series_id = ? WHERE series_id = ? AND series_occurrence >= ?`,
 			[]any{newID, s.ID, fromKey}},
 		{`UPDATE event_series_skips SET series_id = ? WHERE series_id = ? AND occurrence >= ?`,
@@ -560,7 +644,7 @@ func splitEventSeries(w http.ResponseWriter, r *http.Request, db *database.DB, t
 	}
 	made, err := eventsource.LoadSeries(tx, newID, settings.EffectiveTimezone(db))
 	if err == nil {
-		err = made.Reconcile(tx, time.Now())
+		err = made.Reconcile(tx, materializeNow())
 	}
 	var dates int
 	if err == nil {

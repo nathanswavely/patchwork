@@ -17,10 +17,21 @@ export function getUser() {
 }
 
 /**
- * Whether the user is logged in.
+ * Whether the user is logged in. A suspended account is not: its session
+ * reaches one page and nothing else
+ * (docs/adr/2026-12-12-a-suspended-account-signs-in-to-one-page.md), so
+ * every surface that asks this treats it as signed out.
  */
 export function isLoggedIn() {
-  return user !== null;
+  return user !== null && !user.suspended_at;
+}
+
+/**
+ * Whether the signed-in account is suspended. The app shows the suspension
+ * page in place of everything else (Root.svelte).
+ */
+export function isSuspended() {
+  return !!user?.suspended_at;
 }
 
 /**
@@ -62,12 +73,25 @@ export function getTrustedPatches() {
 }
 
 /**
+ * The active patches whose own admins let this person post events without
+ * review (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md)
+ * — `{ id, slug, name }`. Kept apart from getTrustedPatches() on purpose:
+ * that list is the unclaimed patches a person may speak for (feeds, the link
+ * handshake), and this grant opens posting their own public events and
+ * nothing else. A caller that read the two as one would offer the wider
+ * reach on the narrower grant.
+ */
+export function getPatchTrustedOn() {
+  return user?.patch_trusted_on || [];
+}
+
+/**
  * Called after auth succeeds. Fetches user profile.
  */
 export async function login() {
   try {
     user = await api('auth/me');
-    loadMemberships();
+    if (!user?.suspended_at) loadMemberships();
   } catch {
     user = null;
   } finally {
@@ -94,7 +118,7 @@ export async function logout() {
 export async function checkAuth() {
   try {
     user = await api('auth/me');
-    loadMemberships();
+    if (!user?.suspended_at) loadMemberships();
   } catch {
     user = null;
   } finally {

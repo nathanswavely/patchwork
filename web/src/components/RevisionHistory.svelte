@@ -1,4 +1,5 @@
 <script>
+  import PersonName from './PersonName.svelte';
   import { api } from '../lib/api.js';
   import { formatDay } from '../lib/datetime.js';
   import DiffView from './DiffView.svelte';
@@ -82,7 +83,7 @@
             {#if rev.change_note}
               <span class="revision-note">{rev.change_note}</span>
             {/if}
-            <span class="revision-meta">by {rev.author_name} &middot; {timeAgo(rev.created_at)}</span>
+            <span class="revision-meta">by <PersonName name={rev.author_name} username={rev.author_username} patchName={rev.author_patch_name} /> &middot; {timeAgo(rev.created_at)}</span>
             <details class="revision-changes">
               <summary>What changed</summary>
               {#if titleChanged}

@@ -1,4 +1,5 @@
 <script>
+  import PersonName from '../components/PersonName.svelte';
   import { getContext } from 'svelte';
   import { api } from '../lib/api.js';
   import { navigate, getParams } from '../stores/router.svelte.js';
@@ -6,9 +7,11 @@
   import { getUser } from '../stores/auth.svelte.js';
   import { formatRelative } from '../lib/datetime.js';
   import MarkdownRenderer from '../components/MarkdownRenderer.svelte';
+  import MentionField from '../components/MentionField.svelte';
   import ReportButton from '../components/ReportButton.svelte';
   import BlockButton from '../components/BlockButton.svelte';
   import HiddenByBlock from '../components/HiddenByBlock.svelte';
+  import ReactionBar from '../components/ReactionBar.svelte';
   import ConfirmAction from '../components/ConfirmAction.svelte';
   import AIUseQuestion from '../components/AIUseQuestion.svelte';
   import MadeWithAI from '../components/MadeWithAI.svelte';
@@ -16,8 +19,9 @@
   import { getAiDisclosure } from '../stores/quilt.svelte.js';
 
   // One notice and its replies (docs/adr/081). Replies are a flat list — no
-  // reply to a reply, no reactions — and the reply box is there only while
-  // the notice takes replies. Removal is a hard delete: the row goes.
+  // reply to a reply — and the reply box is there only while the notice takes
+  // replies. Reactions on both stay open either way. Removal is a hard
+  // delete: the row goes.
   const patch = getContext('patch');
   let slug = $derived(patch.value.slug);
   let isAdmin = $derived(patch.value.membershipRole === 'admin');
@@ -31,6 +35,7 @@
   let notice = $state(null);
   let mayEdit = $state(false);
   let mayManage = $state(false);
+  let mayPin = $state(false);
   let replies = $state([]);
   let nextCursor = $state('');
   let loading = $state(true);
@@ -52,6 +57,7 @@
       notice = data.notice;
       mayEdit = !!data.may_edit;
       mayManage = !!data.may_manage;
+      mayPin = !!data.may_pin;
       await loadReplies();
     } catch (e) {
       error = e.message || 'Notice not found';
@@ -76,6 +82,17 @@
       showToast(open ? 'Replies are on' : 'Replies are off. Existing replies stay.', 'info');
     } catch (e) {
       showToast(e.message || 'Could not change replies', 'error');
+    }
+  }
+
+  // Pinning is an admin's: up to three stay at the top of the board, and
+  // nobody is told.
+  async function setPinned(pinned) {
+    try {
+      notice = await api(`notices/${noticeId}/pin`, { method: pinned ? 'PUT' : 'DELETE' });
+      showToast(pinned ? 'Notice pinned' : 'Notice unpinned', 'info');
+    } catch (e) {
+      showToast(e.message || 'Could not change the pin', 'error');
     }
   }
 
@@ -183,7 +200,7 @@
       </div>
       <div class="field">
         <label class="lt-label" for="edit-body">Notice</label>
-        <textarea class="lt-field" id="edit-body" bind:value={editBody} rows="8" disabled={saving}></textarea>
+        <MentionField id="edit-body" bind:value={editBody} {slug} rows={8} disabled={saving} />
       </div>
       {#if getAiDisclosure() !== 'off'}
         <div class="field">
@@ -214,6 +231,11 @@
         <HiddenByBlock username={notice.author_username} name={notice.author_display_name || notice.author_username} />
         {#if mayManage}
           <div class="notice-actions">
+            {#if mayPin}
+              <button class="action-link" onclick={() => setPinned(!notice.pinned_at)}>
+                {notice.pinned_at ? 'Unpin' : 'Pin'}
+              </button>
+            {/if}
             <button class="action-link" onclick={() => setReplies(!notice.replies_open)}>
               {notice.replies_open ? 'Switch replies off' : 'Switch replies on'}
             </button>
@@ -226,8 +248,9 @@
     <article class="notice">
       <h2 class="notice-title">{notice.title}</h2>
       <div class="notice-meta lt-muted">
-        <span>{notice.author_display_name || notice.author_username}</span>
+        <span><PersonName name={notice.author_display_name} username={notice.author_username} patchName={notice.author_patch_name} /></span>
         <span>{formatRelative(notice.created_at)}</span>
+        {#if notice.pinned_at}<span class="mark">pinned</span>{/if}
         {#if notice.members_told}<span class="mark">members told</span>{/if}
         {#if !notice.replies_open}<span class="mark">replies off</span>{/if}
         <MadeWithAI value={notice.ai_use} />
@@ -239,9 +262,14 @@
 
       {#if notice.body}
         <div class="notice-body">
-          <MarkdownRenderer content={notice.body} />
+          <MarkdownRenderer content={notice.body} mentions={notice.mentions} unnamed={notice.unnamed_mentions} />
         </div>
       {/if}
+
+      <div class="notice-reactions">
+        <ReactionBar path={`notices/${notice.id}`} reactions={notice.reactions || []}
+          onchange={(reactions) => { notice = { ...notice, reactions }; }} />
+      </div>
 
       <div class="notice-actions">
         {#if canPropose && mayEdit}
@@ -253,6 +281,11 @@
         {/if}
         {#if mayEdit}
           <button class="action-link" onclick={startEdit}>Edit</button>
+        {/if}
+        {#if mayPin}
+          <button class="action-link" onclick={() => setPinned(!notice.pinned_at)}>
+            {notice.pinned_at ? 'Unpin' : 'Pin'}
+          </button>
         {/if}
         {#if mayManage}
           <button class="action-link" onclick={() => setReplies(!notice.replies_open)}>
@@ -292,13 +325,15 @@
             {/if}
           {:else}
           <div class="comment-header">
-            <span class="comment-author">{reply.author_display_name || reply.author_username}</span>
+            <span class="comment-author"><PersonName name={reply.author_display_name} username={reply.author_username} patchName={reply.author_patch_name} /></span>
             <span class="comment-time">{formatRelative(reply.created_at)}</span>
           </div>
           <div class="comment-body">
-            <MarkdownRenderer content={reply.body} />
+            <MarkdownRenderer content={reply.body} mentions={reply.mentions} unnamed={reply.unnamed_mentions} />
           </div>
           <div class="comment-footer">
+            <ReactionBar path={`replies/${reply.id}`} reactions={reply.reactions || []}
+              onchange={(reactions) => { replies = replies.map((r) => (r.id === reply.id ? { ...r, reactions } : r)); }} />
             <div class="comment-actions">
               {#if me && (reply.author_id === me.id || isAdmin)}
                 <button class="action-link danger" onclick={() => removeReply(reply.id)}>
@@ -322,7 +357,7 @@
 
       {#if notice.replies_open}
         <form class="reply-form" onsubmit={(e) => { e.preventDefault(); sendReply(); }}>
-          <textarea class="lt-field" bind:value={replyText} rows="3" placeholder="Reply to this notice" disabled={replying}></textarea>
+          <MentionField bind:value={replyText} {slug} rows={3} placeholder="Reply to this notice" disabled={replying} />
           <div class="lt-actions form-actions">
             <button type="submit" class="lt-btn lt-btn-primary lt-btn-sm" disabled={replying || !replyText.trim()}>{replying ? 'Sending…' : 'Reply'}</button>
           </div>
@@ -353,8 +388,9 @@
   .comment-time { font-size: 0.75rem; color: var(--color-text-muted); }
   .comment-body { font-size: 0.9rem; line-height: 1.6; }
   .comment-body :global(p) { margin: 0.25rem 0; }
-  .comment-footer { display: flex; justify-content: flex-end; margin-top: 0.5rem; }
-  .comment-actions { display: flex; gap: 0.75rem; align-items: center; }
+  .comment-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+  .comment-actions { display: flex; gap: 0.75rem; align-items: center; margin-left: auto; }
+  .notice-reactions { margin-top: 0.75rem; }
 
   .reply-form, .edit-form { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem; }
   .edit-form { gap: 1rem; max-width: 40rem; }

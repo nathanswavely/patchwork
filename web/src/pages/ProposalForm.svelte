@@ -2,6 +2,7 @@
   import { getContext } from 'svelte';
   import { api } from '../lib/api.js';
   import { allMembers } from '../lib/patchMembers.js';
+  import { noticePrefill, senseCheckPrefill } from '../lib/proposalPrefill.js';
   import { navigate, getQuery } from '../stores/router.svelte.js';
   import { formatDay } from '../lib/datetime.js';
   import MarkdownRenderer from '../components/MarkdownRenderer.svelte';
@@ -69,58 +70,34 @@
   // (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md). Null until
   // somebody answers.
   let aiUse = $state(null);
-  // "Propose this" on a notice links here with ?from_notice=<id> and nothing
-  // else: the notice is members-only, so its words never ride in the address.
-  // The form reads it once, through the room-gated notice route, and keeps no
-  // link to it afterwards (nothing about the notice is sent with the proposal).
+  // A notice or a sense check can start a proposal: only its id is in the
+  // address, and lib/proposalPrefill.js reads it through its own gate.
   let noticeId = $derived(getQuery().get('from_notice') || '');
   let startedFromNotice = $state(false);
   let noticeTried = '';
   $effect(() => {
     // Keyed on the id, so a form reused for another notice reads that one.
     if (!noticeId || !slug || noticeTried === noticeId) return;
-    const asked = noticeId;
-    noticeTried = asked;
-    api(`notices/${encodeURIComponent(asked)}`)
-      .then((data) => {
-        // A notice from another patch is not this form's to quote, and one
-        // hidden by a block has no text to quote.
-        if (!data || data.node_slug !== slug || !data.notice || data.notice.hidden_by_block) return;
-        // Only the viewer's own notice (the server's `may_edit` is the
-        // author's): somebody else's members-only words are not theirs to
-        // carry into a proposal that may be public.
-        if (data.may_edit !== true) return;
-        if (title.trim() || body.trim()) return;
-        title = data.notice.title || '';
-        body = data.notice.body || '';
-        startedFromNotice = true;
-      })
-      .catch(() => {});
+    noticeTried = noticeId;
+    noticePrefill(noticeId, slug).then((got) => {
+      if (!got) return;
+      if (title.trim() || body.trim()) return;
+      ({ title, body } = got);
+      startedFromNotice = true;
+    });
   });
-
-  // "Raise as a proposal" on a sense check links here with
-  // ?from_proposal=<id>, the way a notice does: the form reads the sense
-  // check once, through the proposal's own read gate, prefills an untouched
-  // form with its title and text, and keeps no link to it. Nothing about the
-  // sense check is sent with the new proposal, which is born voting on
-  // today's terms like any other (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
   let sourceId = $derived(getQuery().get('from_proposal') || '');
   let startedFromSense = $state(false);
   let sourceTried = '';
   $effect(() => {
-    if (!sourceId || !slug || sourceTried === sourceId) return;
-    const asked = sourceId;
-    sourceTried = asked;
-    api(`proposals/${encodeURIComponent(asked)}`)
-      .then((data) => {
-        // Only a sense check, and only this patch's own.
-        if (!data || data.sense_check == null || data.node_id !== patch.value.node?.id) return;
-        if (title.trim() || body.trim()) return;
-        title = data.title || '';
-        body = data.body || '';
-        startedFromSense = true;
-      })
-      .catch(() => {});
+    if (!sourceId || !slug || !patch.value.node?.id || sourceTried === sourceId) return;
+    sourceTried = sourceId;
+    senseCheckPrefill(sourceId, patch.value.node?.id).then((got) => {
+      if (!got) return;
+      if (title.trim() || body.trim()) return;
+      ({ title, body } = got);
+      startedFromSense = true;
+    });
   });
 
   // The council page links here with ?type=membership from a vacant chair's

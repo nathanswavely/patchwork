@@ -3,7 +3,8 @@
   import { api } from '../lib/api.js';
   import { allPages } from '../lib/pages.js';
   import { formatDay } from '../lib/datetime.js';
-  import { invitationNote } from '../lib/invitations.js';
+  import { invitationNote, emailInviteNote, inviteLinkNote } from '../lib/invitations.js';
+  import InviteDialog from '../components/InviteDialog.svelte';
   import { refreshUnread } from '../stores/notifications.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
   import { getUser } from '../stores/auth.svelte.js';
@@ -130,6 +131,7 @@
       loadMembers();
       loadPendingMembers();
       loadBannedMembers();
+      loadTrusted();
     }
   });
 
@@ -137,8 +139,42 @@
   // An admin asks by username; the person answers. The list rides on the
   // members payload under its own key, for the patch's admins only.
   let invited = $state([]);
-  let inviteUsername = $state('');
   let inviting = $state(false);
+
+  // Trusted contributors
+  // (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md):
+  // people this patch's admins have let post events without review. They
+  // are not members, so they are listed apart, as followers are. The grant
+  // is given on the review card where a suggestion is approved; here it is
+  // seen and taken back. The read is for the patch's own admins, and anyone
+  // else (an instance admin with no role here) is answered with a refusal,
+  // which reads as an empty list.
+  let trusted = $state([]);
+  let removingTrust = $state('');
+
+  async function loadTrusted() {
+    try {
+      const data = await api(`nodes/${slug}/trusted-contributors`);
+      trusted = data.items || [];
+    } catch {
+      trusted = [];
+    }
+  }
+
+  // Taking it back tells nobody and leaves what they posted (decisions 5
+  // and 9): the events are the patch's, and its admins keep any series.
+  async function removeTrust(userId) {
+    removingTrust = userId;
+    try {
+      await api(`nodes/${slug}/trusted-contributors/${userId}`, { method: 'DELETE' });
+      showToast('Their events will be reviewed again', 'success');
+      await loadTrusted();
+    } catch (err) {
+      showToast(err.message || 'Could not remove', 'error');
+    } finally {
+      removingTrust = '';
+    }
+  }
 
   // Followers are their own relationship, listed apart and with no role
   // control (docs/adr/117). They used to arrive in the same array as the
@@ -173,20 +209,51 @@
     }
   }
 
-  async function inviteMember(e) {
-    e?.preventDefault?.();
-    const username = inviteUsername.trim();
-    if (!username || inviting) return;
-    inviting = true;
+  // The other two ways in
+  // (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md): addresses the
+  // quilt has emailed and the patch's invite link. The Invite dialog makes
+  // them; this page lists them and takes them back.
+  let invitedEmails = $state([]);
+  let inviteLink = $state(null);
+  let inviteOpen = $state(false);
+
+  $effect(() => {
+    if (slug) loadInvites();
+  });
+
+  async function loadInvites() {
     try {
-      await api(`nodes/${slug}/invitations`, { method: 'POST', body: { username } });
-      showToast('Invitation sent', 'success');
-      inviteUsername = '';
-      await loadMembers();
+      const data = await api(`nodes/${slug}/invites`);
+      invitedEmails = data.emails || [];
+      inviteLink = data.link || null;
+    } catch {
+      invitedEmails = [];
+      inviteLink = null;
+    }
+  }
+
+  function invitesChanged() {
+    loadInvites();
+    loadMembers();
+  }
+
+  async function rescindEmail(id) {
+    try {
+      const data = await api(`nodes/${slug}/invite-emails/${id}`, { method: 'DELETE' });
+      invitedEmails = data.emails || [];
+      showToast('Invitation rescinded', 'success');
     } catch (err) {
-      showToast(err.message || 'Could not invite', 'error');
-    } finally {
-      inviting = false;
+      showToast(err.message || 'Could not rescind invitation', 'error');
+    }
+  }
+
+  async function endInviteLink() {
+    try {
+      const data = await api(`nodes/${slug}/invite-link`, { method: 'DELETE' });
+      inviteLink = data.link || null;
+      showToast('Link turned off', 'success');
+    } catch (err) {
+      showToast(err.message || 'Could not turn the link off', 'error');
     }
   }
 
@@ -335,6 +402,50 @@
     }
   }
 
+  // Clearing the name a member goes by here, as moderation: an admin resets
+  // a name and never gives one
+  // (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+  async function resetPatchName(member) {
+    try {
+      await api(`nodes/${slug}/members/${member.user_id}`, {
+        method: 'PATCH',
+        body: { patch_name: '' },
+      });
+      showToast("Name reset. They've been told.", 'success');
+      await loadMembers();
+    } catch (e) {
+      showToast(e.message || 'Failed to reset the name', 'error');
+    }
+  }
+
+  // A title: a display-only label an admin gives a member (GitHub issue
+  // 551). It grants nothing, and the form says so where it is given.
+  let titlingId = $state('');
+  let titleDraft = $state('');
+  let titleBusy = $state(false);
+
+  function openTitle(member) {
+    titlingId = member.user_id;
+    titleDraft = member.title || '';
+  }
+
+  async function saveTitle(member, value) {
+    titleBusy = true;
+    try {
+      await api(`nodes/${slug}/members/${member.user_id}`, {
+        method: 'PATCH',
+        body: { title: value },
+      });
+      titlingId = '';
+      showToast(value.trim() ? 'Title saved' : 'Title removed', 'success');
+      await loadMembers();
+    } catch (e) {
+      showToast(e.message || 'Failed to save the title', 'error');
+    } finally {
+      titleBusy = false;
+    }
+  }
+
   function setRoleEdit(userId, newRole) {
     roleEdits = { ...roleEdits, [userId]: newRole };
   }
@@ -461,25 +572,21 @@
        way in, and costs the same. -->
   <section class="members-section">
     <h3 class="section-heading">Invite a member</h3>
-    <form class="invite-form" onsubmit={inviteMember}>
-      <input
-        data-density="compact" class="lt-field invite-input"
-        type="text"
-        placeholder="Username"
-        aria-label="Username to invite"
-        autocomplete="off"
-        bind:value={inviteUsername}
-        disabled={inviting}
-      />
-      <button class="lt-btn lt-btn-primary lt-btn-sm" type="submit" disabled={inviting || !inviteUsername.trim()}>
-        Invite
-      </button>
-    </form>
-    <!-- The one thing the form cannot show: what pressing Invite does not
-         do. It asks; it never admits. -->
-    <p class="setting-desc lt-muted">They're notified and join only if they accept.</p>
+    <!-- The three ways to ask are in one dialog, the same one the Members
+         page opens (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md). -->
+    <p class="setting-desc lt-muted">By username, by email, or with a link you share. Nobody joins until they accept.</p>
+    <div>
+      <button class="lt-btn lt-btn-primary lt-btn-sm" type="button" onclick={() => { inviteOpen = true; }}>Invite</button>
+    </div>
+    <InviteDialog
+      open={inviteOpen}
+      onClose={() => { inviteOpen = false; }}
+      onChanged={invitesChanged}
+      {slug}
+      patchName={node?.name || ''}
+    />
 
-    {#if !loadingMembers && invited.length > 0}
+    {#if !loadingMembers && (invited.length > 0 || invitedEmails.length > 0 || inviteLink)}
       <h4 class="subheading">Invited</h4>
       <ul class="member-list">
         {#each invited as person (person.user_id)}
@@ -499,6 +606,40 @@
             </div>
           </li>
         {/each}
+        {#each invitedEmails as row (row.id)}
+          <li class="lt-item member-row">
+            <div class="lt-item-main member-info">
+              <span class="member-name">{row.email}</span>
+              <span class="lt-pill lt-tone-muted">invited</span>
+              <span class="lt-muted invited-note">{emailInviteNote(row)}</span>
+            </div>
+            <div class="lt-item-actions member-actions">
+              <ConfirmAction
+                label="Rescind"
+                confirmLabel="Rescind"
+                variant="danger"
+                onConfirm={() => rescindEmail(row.id)}
+              />
+            </div>
+          </li>
+        {/each}
+        {#if inviteLink}
+          <li class="lt-item member-row">
+            <div class="lt-item-main member-info">
+              <span class="member-name">Invite link</span>
+              <span class="lt-pill lt-tone-muted">on</span>
+              <span class="lt-muted invited-note">{inviteLinkNote(inviteLink)}</span>
+            </div>
+            <div class="lt-item-actions member-actions">
+              <ConfirmAction
+                label="Turn off"
+                confirmLabel="Turn off"
+                variant="danger"
+                onConfirm={endInviteLink}
+              />
+            </div>
+          </li>
+        {/if}
       </ul>
     {/if}
   </section>
@@ -530,9 +671,29 @@
             <div class="lt-item member-row-main">
               <div class="lt-item-main member-info">
                 <span class="member-name">{member.display_name || member.username}</span>
+                {#if member.patch_name}
+                  <span class="lt-muted member-handle" title="The name this member chose for this patch. Their account is @{member.username}.">@{member.username}</span>
+                {/if}
                 <span class="lt-pill">{member.role}</span>
+                {#if member.title}
+                  <span class="lt-pill member-title">{member.title}</span>
+                {/if}
               </div>
               <div class="lt-item-actions member-actions">
+                <!-- A member who removed their title has refused the next
+                     one too, and only they can allow it again, so there is
+                     no control to offer here. -->
+                {#if member.title_declined}
+                  <span class="lt-muted title-declined" title="This member removed their title. Only they can allow another, under My Patches.">Removed their title</span>
+                {:else}
+                  <button
+                    class="lt-btn lt-btn-sm"
+                    aria-expanded={titlingId === member.user_id}
+                    onclick={() => (titlingId === member.user_id ? (titlingId = '') : openTitle(member))}
+                  >
+                    {member.title ? 'Change title' : 'Give a title'}
+                  </button>
+                {/if}
                 <select
                   data-density="compact" class="lt-field role-select"
                   value={roleEdits[member.user_id] ?? member.role}
@@ -555,6 +716,14 @@
                     Save
                   </button>
                 {/if}
+                {#if member.patch_name && member.user_id !== myId}
+                  <ConfirmAction
+                    label="Reset name"
+                    confirmLabel="Reset name"
+                    variant="default"
+                    onConfirm={() => resetPatchName(member)}
+                  />
+                {/if}
                 {#if member.user_id !== myId}
                   {#if removalByVote}
                     <button class="lt-btn lt-btn-danger lt-btn-sm" onclick={() => proposeRemoval(member.user_id)}>
@@ -576,6 +745,30 @@
             </div>
             {#if banningId === member.user_id}
               {@render banForm(member)}
+            {/if}
+            {#if titlingId === member.user_id}
+              <form class="title-form" onsubmit={(e) => { e.preventDefault(); saveTitle(member, titleDraft); }}>
+                <label class="lt-label" for="title-{member.user_id}">Title</label>
+                <input
+                  data-density="compact" class="lt-field title-input"
+                  id="title-{member.user_id}"
+                  type="text"
+                  maxlength="40"
+                  placeholder="Treasurer"
+                  bind:value={titleDraft}
+                  disabled={titleBusy}
+                />
+                <button class="lt-btn lt-btn-primary lt-btn-sm" type="submit" disabled={titleBusy}>Save</button>
+                {#if member.title}
+                  <button class="lt-btn lt-btn-sm" type="button" disabled={titleBusy} onclick={() => saveTitle(member, '')}>Remove</button>
+                {/if}
+                <button class="lt-btn lt-btn-sm" type="button" disabled={titleBusy} onclick={() => (titlingId = '')}>Cancel</button>
+                <p class="setting-desc lt-muted title-note">
+                  A label like Treasurer or Booking, shown beside their name here and on
+                  their profile. It gives no powers. They're told and can remove it.
+                  After that, only they can allow another.
+                </p>
+              </form>
             {/if}
           </li>
         {/each}
@@ -607,6 +800,46 @@
       />
     </div>
   {/snippet}
+
+  {#if trusted.length > 0}
+    <section class="members-section">
+      <h3 class="section-heading">Trusted contributors</h3>
+      <p class="setting-desc lt-muted">
+        They post their own events here without review. They are not members.
+      </p>
+      <ul class="member-list">
+        {#each trusted as person (person.user_id)}
+          <li class="stacked-row">
+            <div class="lt-item member-row-main">
+              <div class="lt-item-main member-info">
+                <span class="member-name">{person.display_name || person.username}</span>
+                <span class="lt-muted trusted-since">
+                  {#if person.granted_by_name}Added by {person.granted_by_name}{' · '}{/if}{formatDay(person.granted_at)}
+                </span>
+                {#if invitedIds.has(person.user_id)}
+                  <span class="lt-pill lt-tone-muted">invited</span>
+                {/if}
+              </div>
+              <div class="lt-item-actions member-actions">
+                {#if !invitedIds.has(person.user_id) && person.username}
+                  <button
+                    class="lt-btn lt-btn-secondary lt-btn-sm"
+                    onclick={() => inviteFollower(person.username)}
+                    disabled={inviting}
+                  >Invite to join</button>
+                {/if}
+                <button
+                  class="lt-btn lt-btn-secondary lt-btn-sm"
+                  onclick={() => removeTrust(person.user_id)}
+                  disabled={removingTrust === person.user_id}
+                >Remove</button>
+              </div>
+            </div>
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
 
   <section class="members-section">
     <h3 class="section-heading">Followers</h3>
@@ -710,6 +943,7 @@
   }
   .setting-info { display: flex; flex-direction: column; gap: 0.1rem; }
   .setting-desc { font-size: 0.8rem; max-width: 42rem; }
+  .trusted-since { font-size: 0.8rem; }
 
   .settings-members {
     max-width: var(--pw-measure-narrow);
@@ -791,17 +1025,7 @@
   }
 
   /* Invitations: the field and its button on one line, the list below. */
-  .invite-form {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    max-width: 24rem;
-  }
 
-  .invite-input {
-    flex: 1;
-    min-width: 0;
-  }
 
   .subheading {
     font-size: 0.82rem;
@@ -849,5 +1073,30 @@
     font-size: 0.7rem;
     color: var(--color-text-muted);
     margin-left: 0.25rem;
+  }
+
+  .member-handle {
+    font-size: 0.8rem;
+  }
+
+  .member-title {
+    font-style: italic;
+  }
+  .title-declined {
+    font-size: 0.85rem;
+  }
+  .title-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0 0.75rem;
+  }
+  .title-input {
+    max-width: 16rem;
+  }
+  .title-note {
+    flex-basis: 100%;
+    margin: 0;
   }
 </style>

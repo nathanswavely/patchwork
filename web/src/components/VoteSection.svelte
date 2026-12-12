@@ -1,5 +1,6 @@
 <script>
   import { tick } from 'svelte';
+  import PersonName from './PersonName.svelte';
   import { api } from '../lib/api.js';
   import { timeLeft as timeLeftFor, timeLeftPhrase } from '../lib/datetime.js';
   import { showToast } from '../stores/toast.svelte.js';
@@ -388,7 +389,7 @@
       <ul class="voter-list">
         {#each voters as voter}
           <li class:uncounted={voter.counted === false}>
-            <span class="voter-name">{voter.display_name || voter.username}</span>
+            <span class="voter-name"><PersonName name={voter.display_name} username={voter.username} patchName={voter.patch_name} /></span>
             {#if voter.counted === false}
               <span class="voter-note lt-muted">not counted</span>
             {/if}

@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 	"time"
@@ -38,16 +39,19 @@ func maintainerDecidable(db *database.DB, w http.ResponseWriter, user *model.Use
 	var p model.Proposal
 	var votingEndsAt *string
 	var seatsContested int
+	var rawState string
 	err := db.QueryRow(
-		`SELECT id, node_id, author_id, status, COALESCE(state,'voting'), proposal_type,
-		 COALESCE(target_doc,''), COALESCE(proposed_branch,''), COALESCE(proposed_body,''), COALESCE(proposed_title,''),
-		 COALESCE(target_user_id,''), voting_ends_at, seats_contested
-		 FROM proposals WHERE id = ?`, proposalID,
-	).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Status, &p.State, &p.ProposalType, &p.TargetDoc, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.TargetUserID, &votingEndsAt, &seatsContested)
+		`SELECT p.id, p.node_id, p.author_id, p.status, COALESCE(p.state,''), p.proposal_type,
+		 COALESCE(p.target_doc,''), COALESCE(p.proposed_branch,''), COALESCE(p.proposed_body,''), COALESCE(p.proposed_title,''),
+		 COALESCE(p.target_user_id,''), p.voting_ends_at, p.seats_contested
+		 FROM proposals p JOIN nodes n ON n.id = p.node_id
+		 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, proposalID,
+	).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Status, &rawState, &p.ProposalType, &p.TargetDoc, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.TargetUserID, &votingEndsAt, &seatsContested)
 	if err != nil {
 		http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 		return p, model.GovernanceConfig{}, false
 	}
+	p.State = rawState
 	p.VotingEndsAt = votingEndsAt
 
 	if !userHasNodeRole(db, user.ID, p.NodeID, "admin") {
@@ -61,7 +65,11 @@ func maintainerDecidable(db *database.DB, w http.ResponseWriter, user *model.Use
 		http.Error(w, `{"error":"a sense check decides nothing, so there is nothing for an admin to decide"}`, http.StatusConflict)
 		return p, model.GovernanceConfig{}, false
 	}
-	gc := votingTerms(db, proposalID, p.NodeID)
+	gc, err := votingTerms(db, proposalID, p.NodeID)
+	if err != nil {
+		http.Error(w, `{"error":"failed to update proposal"}`, http.StatusInternalServerError)
+		return p, gc, false
+	}
 	if gc.DecisionMethod != "admin" {
 		http.Error(w, `{"error":"this patch decides proposals by vote, not by its admins"}`, http.StatusConflict)
 		return p, gc, false
@@ -73,7 +81,7 @@ func maintainerDecidable(db *database.DB, w http.ResponseWriter, user *model.Use
 		http.Error(w, `{"error":"an election is closed by the electorate, not by an admin (docs/adr/051)"}`, http.StatusConflict)
 		return p, gc, false
 	}
-	if p.Status != "open" || (p.State != "voting" && p.State != "awaiting_admin") {
+	if p.Status != "open" || (rawState != "" && rawState != "voting" && rawState != "awaiting_admin") {
 		http.Error(w, `{"error":"this proposal is not open for a decision"}`, http.StatusConflict)
 		return p, gc, false
 	}
@@ -119,9 +127,13 @@ func DecideProposal(db *database.DB) http.HandlerFunc {
 		}
 
 		approve, reject, abstain := tallyProposal(db, proposalID)
+		fromState := p.State
+		if fromState == "" {
+			fromState = "voting"
+		}
 		detail := map[string]any{
 			"decision":   req.Decision,
-			"from_state": p.State,
+			"from_state": fromState,
 			"advice": map[string]any{
 				"approve": approve,
 				"reject":  reject,
@@ -135,7 +147,11 @@ func DecideProposal(db *database.DB) http.HandlerFunc {
 		db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&title)
 
 		if req.Decision == "approve" {
-			if err := applyProposalChanges(db, p, user); err != nil {
+			if err := applyProposalChanges(db, p, p.State, user); err != nil {
+				if errors.Is(err, errProposalStateChanged) {
+					http.Error(w, `{"error":"this proposal is not open for a decision"}`, http.StatusConflict)
+					return
+				}
 				log.Printf("proposal %s: maintainer approve failed to apply: %v", proposalID, err)
 				http.Error(w, `{"error":"`+applyFailureMessage+`"}`, http.StatusInternalServerError)
 				return
@@ -154,11 +170,17 @@ func DecideProposal(db *database.DB) http.HandlerFunc {
 		// in place, like a vote that failed leaves it — the proposal page
 		// still shows what was asked for.
 		now := clock.Now()
-		if _, err := db.Exec(
-			"UPDATE proposals SET status = 'rejected', state = 'rejected', declined_by = ?, updated_at = ? WHERE id = ?",
+		res, err := db.Exec(
+			`UPDATE proposals SET status = 'rejected', state = 'rejected', declined_by = ?, updated_at = ?
+			 WHERE id = ? AND status = 'open' AND COALESCE(state, 'voting') IN ('voting', 'awaiting_admin')`,
 			user.ID, now, proposalID,
-		); err != nil {
+		)
+		if err != nil {
 			http.Error(w, `{"error":"failed to decline proposal"}`, http.StatusInternalServerError)
+			return
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			http.Error(w, `{"error":"this proposal is not open for a decision"}`, http.StatusConflict)
 			return
 		}
 		auth.LogAuditEventJSON(db, user.ID, "proposal.decided", "proposal", proposalID, detail, clientIP(r))
@@ -171,7 +193,7 @@ func DecideProposal(db *database.DB) http.HandlerFunc {
 			TargetID: p.AuthorID,
 			EntityID: proposalID,
 			Title:    "Proposal declined: " + title,
-			Body:     user.DisplayName + " declined this proposal.",
+			Body:     personNameIn(db, user, p.NodeID) + " declined this proposal.",
 			Link:     weblink.Proposal(nodeSlug, proposalID),
 		})
 
@@ -217,11 +239,17 @@ func OpenAdvisoryVote(db *database.DB) http.HandlerFunc {
 		}
 		now := time.Now().UTC()
 		endsAt := clock.Format(now.Add(time.Duration(req.DurationHours) * time.Hour))
-		if _, err := db.Exec(
-			"UPDATE proposals SET state = 'voting', voting_ends_at = ?, duration_hours = ?, updated_at = ? WHERE id = ?",
+		res, err := db.Exec(
+			`UPDATE proposals SET state = 'voting', voting_ends_at = ?, duration_hours = ?, updated_at = ?
+			 WHERE id = ? AND status = 'open' AND state = 'awaiting_admin' AND (voting_ends_at IS NULL OR voting_ends_at = '')`,
 			endsAt, req.DurationHours, clock.Format(now), proposalID,
-		); err != nil {
+		)
+		if err != nil {
 			http.Error(w, `{"error":"failed to open vote"}`, http.StatusInternalServerError)
+			return
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			http.Error(w, `{"error":"a vote is already open on this proposal"}`, http.StatusConflict)
 			return
 		}
 		auth.LogAuditEventJSON(db, user.ID, "proposal.advisory_vote_opened", "proposal", proposalID,

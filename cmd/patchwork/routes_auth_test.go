@@ -62,7 +62,7 @@ var openToAnyone = map[string]string{
 	"POST /ap/users/{id}/inbox":                                "ActivityPub inbox: remote callers have no local session, and the HTTP signature is the check",
 	"POST /ap/nodes/{id}/inbox":                                "ActivityPub inbox, same as above",
 	"POST /ap/instance/inbox":                                  "the instance service actor's inbox (docs/adr/024), same as above",
-	"POST /api/v1/nodes/{slug}/governance.git/git-upload-pack": "git smart-HTTP fetch: a POST that reads, gated on canReadPatchDocs inside the transport (docs/adr/110)",
+	"POST /api/v1/nodes/{slug}/governance.git/git-upload-pack": "git smart-HTTP fetch: a POST that reads, gated on viewerIsInPatchRoom inside the transport (docs/adr/110, 116)",
 }
 
 // openToAnySignedInUser: routes that refuse anonymous callers but accept a
@@ -70,58 +70,49 @@ var openToAnyone = map[string]string{
 // the person acting on their own account, or a rung of the contributor ladder
 // that has to be reachable from outside a patch for the ladder to exist.
 var openToAnySignedInUser = map[string]string{
+	"POST /api/v1/patch-invites/{token}/accept": "joining by a patch's invite link: the token is the patch admins' invitation, given in advance to whoever holds it, and the handler refuses a ban (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md)",
+	"PUT /api/v1/events/{id}/going":    "your own mark on an event you can read; the handler 404s one you cannot, and nobody is told (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md)",
+	"DELETE /api/v1/events/{id}/going": "taking back your own mark: scoped to the caller's own row, same answer whatever the event (same record)",
 	// The person's own account and its credentials.
-	"PATCH /api/v1/auth/me":                             "editing your own profile",
-	"POST /api/v1/auth/logout":                          "ending your own session",
-	"POST /api/v1/auth/recovery-codes":                  "minting your own recovery codes",
-	"PATCH /api/v1/auth/credentials/{id}":               "renaming your own passkey; the handler scopes the row to the caller",
-	"DELETE /api/v1/auth/credentials/{id}":              "removing your own passkey, same scoping",
-	"POST /api/v1/auth/sessions/revoke-others":          "signing your other devices out",
-	"DELETE /api/v1/auth/sessions/{id}":                 "revoking one of your own sessions",
-	"POST /api/v1/auth/step-up/begin":                   "proving presence for your own account (docs/adr/017)",
-	"POST /api/v1/auth/step-up/finish":                  "same ceremony, second leg",
-	"POST /api/v1/auth/step-up/recovery":                "the same proof for a person whose device makes no passkey (docs/adr/099)",
-	"POST /api/v1/auth/webauthn/register/begin":         "enrolling a passkey on your own account",
-	"POST /api/v1/auth/webauthn/register/finish":        "same ceremony, second leg",
-	"POST /api/v1/users/me/feed-secret":                 "your own My Quilt calendar URL",
-	"DELETE /api/v1/users/me/feed-secret":               "revoking it",
-	"POST /api/v1/users/me/contact-items":               "your own contact card (docs/adr/083)",
-	"PATCH /api/v1/users/me/contact-items/{id}":         "same card, scoped to the caller's own items",
-	"DELETE /api/v1/users/me/contact-items/{id}":        "same",
-	"DELETE /api/v1/users/me/contact-items/{id}/shares": "unshare-everywhere, the one item-first write; it can only reduce exposure",
-	"POST /api/v1/users/me/quilts":                      "your own connected quilts (docs/adr/024)",
-	"DELETE /api/v1/users/me/quilts/{id}":               "same",
-	"POST /api/v1/users/me/remote-follows":              "following a patch on another quilt is a fact about you, kept here",
-	"PATCH /api/v1/users/me/remote-follows/{id}":        "same",
-	"DELETE /api/v1/users/me/remote-follows/{id}":       "same",
-	"PATCH /api/v1/users/me/steward":                    "the Label steward's own self-listing switch (docs/adr/023)",
-	"DELETE /api/v1/users/me/steward":                   "same",
-	"POST /api/v1/users/me/trust-request":               "asking for trust is exactly the act of someone who holds nothing yet",
-	"PATCH /api/v1/users/me/memberships/{nodeId}":       "the one switch a member owns on their own membership (docs/adr/006); a non-member has no row to hit",
-	"PUT /api/v1/users/me/blocked/{userId}":             "your own block list: a private preference about another account, scoped to the caller's own rows (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md)",
-	"DELETE /api/v1/users/me/blocked/{userId}":          "same",
-	"PUT /api/v1/notifications/preferences":             "your own notification settings",
-	"POST /api/v1/notifications/read-all":               "your own notifications",
-	"PATCH /api/v1/notifications/{id}/read":             "same, scoped to the caller's rows",
-	"DELETE /api/v1/notifications/{id}":                 "same",
-	"DELETE /api/v1/notifications":                      "same",
+	"PATCH /api/v1/auth/me":                        "editing your own profile",
+	"POST /api/v1/auth/logout":                     "ending your own session",
+	"POST /api/v1/auth/recovery-codes":             "minting your own recovery codes",
+	"POST /api/v1/auth/sessions/revoke-others":     "signing your other devices out",
+	"POST /api/v1/auth/step-up/begin":              "proving presence for your own account (docs/adr/017)",
+	"POST /api/v1/auth/step-up/finish":             "same ceremony, second leg",
+	"POST /api/v1/auth/step-up/recovery":           "the same proof for a person whose device makes no passkey (docs/adr/099)",
+	"POST /api/v1/auth/webauthn/register/begin":    "enrolling a passkey on your own account",
+	"POST /api/v1/auth/webauthn/register/finish":   "same ceremony, second leg",
+	"DELETE /api/v1/users/me":                      "deleting your own account (docs/adr/086); step-up gated, and outsider holds sudo so this walk enters the handler",
+	"POST /api/v1/users/me/feed-secret":            "your own My Quilt calendar URL",
+	"DELETE /api/v1/users/me/feed-secret":          "revoking it",
+	"POST /api/v1/users/me/contact-items":          "your own contact card (docs/adr/083)",
+	"POST /api/v1/users/me/quilts":                 "your own connected quilts (docs/adr/024)",
+	"POST /api/v1/users/me/remote-follows":         "following a patch on another quilt is a fact about you, kept here",
+	"PATCH /api/v1/users/me/remote-follows/{id}":   "scopes UPDATE to WHERE id = ? AND user_id = caller and answers 200 on zero rows affected",
+	"PATCH /api/v1/users/me/steward":               "the Label steward's own self-listing switch (docs/adr/023)",
+	"DELETE /api/v1/users/me/steward":              "same",
+	"POST /api/v1/users/me/trust-request":          "asking for trust is exactly the act of someone who holds nothing yet",
+	"POST /api/v1/users/me/trust-request/withdraw": "taking your own waiting ask back; scoped to the caller's row, like the two withdrawals below",
+	"PATCH /api/v1/users/me/memberships/{nodeId}":  "the one switch a member owns on their own membership (docs/adr/006); a non-member has no row to hit",
+	"PUT /api/v1/users/me/blocked/{userId}":        "your own block list: a private preference about another account, scoped to the caller's own rows (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md)",
+	"DELETE /api/v1/users/me/blocked/{userId}":     "same",
+	"PUT /api/v1/notifications/preferences":        "your own notification settings",
+	"POST /api/v1/notifications/read-all":          "your own notifications",
+	"DELETE /api/v1/notifications":                 "same",
 
 	// The contributor ladder: the rungs a stranger has to be able to reach.
-	"POST /api/v1/nodes":                            "anyone signed in may start a patch",
-	"POST /api/v1/nodes/{slug}/join":                "joining or following is frictionless by design; approval_required patches queue the row",
-	"POST /api/v1/nodes/{slug}/leave":               "leaving your own membership; a non-member's call finds no row",
-	"POST /api/v1/nodes/{slug}/withdraw":            "withdrawing your own pending request (the verb that is not leave)",
-	"POST /api/v1/nodes/{slug}/invitations/accept":  "answering an invitation addressed to you (docs/adr/098); the invitee is by definition not a member yet",
+	"POST /api/v1/nodes":                           "anyone signed in may start a patch",
+	"POST /api/v1/nodes/{slug}/join":               "joining or following is frictionless by design; approval_required patches queue the row",
+	"POST /api/v1/nodes/{slug}/leave":              "leaving your own membership; a non-member's call finds no row",
+	"POST /api/v1/nodes/{slug}/withdraw":           "withdrawing your own pending request (the verb that is not leave)",
+	"POST /api/v1/nodes/{slug}/invitations/accept": "answering an invitation addressed to you (docs/adr/098); the invitee is by definition not a member yet",
 	"POST /api/v1/nodes/{slug}/invitations/decline": "the other half of the same answer",
-	"POST /api/v1/submissions":                      "suggesting a patch the quilt does not have; the whole point is that outsiders may",
-	"POST /api/v1/events":                           "posting an event; a caller with no standing gets status pending_review (docs/adr/026)",
-	"POST /api/v1/reports":                          "reporting content, and a reader who holds nothing is the most likely reporter",
-	"POST /api/v1/nodes/{slug}/claim":               "claiming an unclaimed patch (docs/adr/030); the claimant holds nothing yet, that is the point",
-	"POST /api/v1/claims/{id}/verify":               "your own claim; the handler scopes it to the caller",
-	"POST /api/v1/claims/{id}/withdraw":             "same",
-	"POST /api/v1/claims/{id}/resend-email":         "same",
-	"POST /api/v1/claims/{id}/setup":                "same",
-	"DELETE /api/v1/proposals/{id}/candidates/me":   "withdrawing your own candidacy (docs/adr/107); scoped to the caller's row",
+	"POST /api/v1/submissions":                     "suggesting a patch the quilt does not have; the whole point is that outsiders may",
+	"POST /api/v1/events":                          "posting an event; a caller with no standing gets status pending_review (docs/adr/026)",
+	"POST /api/v1/reports":                         "reporting content, and a reader who holds nothing is the most likely reporter",
+	"POST /api/v1/nodes/{slug}/claim":              "claiming an unclaimed patch (docs/adr/030); the claimant holds nothing yet, that is the point",
+	"DELETE /api/v1/proposals/{id}/candidates/me":  "withdrawing your own candidacy (docs/adr/107); scoped to the caller's row",
 }
 
 // ---------------------------------------------------------------------------
@@ -263,6 +254,8 @@ var bodyFields = map[string]map[string]any{
 	"PUT /api/v1/proposals/{id}/sense-answer":   {"answer": "good"},
 	"POST /api/v1/aggregator-holds/{id}/decide": {"decision": "same"},
 	"POST /api/v1/comments/{id}/reactions":      {"emoji": "👍"},
+	"POST /api/v1/notices/{id}/reactions":       {"emoji": "👍"},
+	"POST /api/v1/replies/{id}/reactions":       {"emoji": "👍"},
 	"PATCH /api/v1/events/{id}/review":          {"action": "approve"},
 	"POST /api/v1/events/{id}/links":            {"target": "the-selvage"},
 	"PATCH /api/v1/events/{id}/links/{nodeId}":  {"can_edit": true},
@@ -335,12 +328,7 @@ func newRouteFixture(t *testing.T) *routeFixture {
 	t.Helper()
 
 	db := routesTestDB(t)
-	cfg := &config.Config{}
-	cfg.Instance.Name = "Test Quilt"
-	cfg.Instance.Domain = "quilt.example"
-	// Federation on, so the AP and git-transport mounts are walked too. They
-	// are part of the surface on a real instance and they take POSTs.
-	cfg.Federation.Enabled = true
+	cfg := fixtureConfig()
 
 	ap.SetDomain(cfg.Instance.Domain)
 	governance.SetDataDir(t.TempDir())
@@ -368,6 +356,16 @@ func newRouteFixture(t *testing.T) *routeFixture {
 	f := &routeFixture{db: db, mux: mux, routes: routes, ids: map[string]string{}}
 	f.seed(t)
 	return f
+}
+
+func fixtureConfig() *config.Config {
+	cfg := &config.Config{}
+	cfg.Instance.Name = "Test Quilt"
+	cfg.Instance.Domain = "quilt.example"
+	// Federation on, so the AP and git-transport mounts are walked too. They
+	// are part of the surface on a real instance and they take POSTs.
+	cfg.Federation.Enabled = true
+	return cfg
 }
 
 func routesTestDB(t *testing.T) *database.DB {
@@ -432,6 +430,13 @@ func (f *routeFixture) seed(t *testing.T) {
 	if err != nil {
 		t.Fatalf("create outsider session: %v", err)
 	}
+	// Grant a live step-up window so SudoRequired-wrapped patch handlers
+	// (SetSuccessor, CreateAttestation, LinkAttestationName, StrikeAttestation,
+	// CreateAmendmentAttestation) are actually entered instead of short-circuiting
+	// on the sudo gate before reaching their patch-role checks.
+	if _, err := auth.GrantSudo(f.db, token); err != nil {
+		t.Fatalf("grant outsider sudo: %v", err)
+	}
 	f.outsiderToken = token
 
 	// The owner's session, so {id} under /auth/sessions is a real row that is
@@ -466,6 +471,19 @@ func (f *routeFixture) seed(t *testing.T) {
 	nominating := auth.NewUUIDv7()
 	f.exec(t, `INSERT INTO proposals (id, node_id, author_id, title, seats_contested, nominations_close_at) VALUES (?, ?, ?, 'An election', 1, ?)`,
 		nominating, node, owner, soon)
+	// A live invite link and an open emailed invitation on that patch, so the
+	// link routes are asked about real rows
+	// (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md).
+	inviteToken := auth.NewUUIDv7()
+	f.exec(t, `INSERT INTO patch_invites (id, node_id, kind, token, token_hash, created_by, expires_at) VALUES (?, ?, 'link', ?, ?, ?, ?)`,
+		auth.NewUUIDv7(), node, inviteToken, auth.HashToken(inviteToken), owner, soon)
+	f.ids["/api/v1/patch-invites/{token}/accept {token}"] = inviteToken
+	f.ids["/api/v1/patch-invites/{token} {token}"] = inviteToken
+	emailInvite := auth.NewUUIDv7()
+	f.exec(t, `INSERT INTO patch_invites (id, node_id, kind, token_hash, email, created_by, expires_at) VALUES (?, ?, 'email', ?, 'asked@example.com', ?, ?)`,
+		emailInvite, node, auth.HashToken(auth.NewUUIDv7()), owner, soon)
+	f.ids["/api/v1/nodes/{slug}/invite-emails/{id} {id}"] = emailInvite
+
 	f.ids["/api/v1/proposals/{id}/candidates {id}"] = nominating
 	voting := auth.NewUUIDv7()
 	f.exec(t, `INSERT INTO proposals (id, node_id, author_id, title, seats_contested, nominations_close_at, voting_ends_at) VALUES (?, ?, ?, 'An election, voting', 1, ?, ?)`,
@@ -527,6 +545,10 @@ func (f *routeFixture) seed(t *testing.T) {
 	reply := id("replies")
 	f.exec(t, `INSERT INTO notice_replies (id, notice_id, author_id, body) VALUES (?, ?, ?, 'A reply')`,
 		reply, notice, owner)
+	f.exec(t, `INSERT INTO notice_reactions (id, notice_id, user_id, emoji) VALUES (?, ?, ?, '🧵')`,
+		auth.NewUUIDv7(), notice, owner)
+	f.exec(t, `INSERT INTO notice_reply_reactions (id, reply_id, user_id, emoji) VALUES (?, ?, ?, '🧵')`,
+		auth.NewUUIDv7(), reply, owner)
 
 	doc := id("governance")
 	f.exec(t, `INSERT INTO governance_docs (id, node_id, title, body, created_by) VALUES (?, ?, 'Charter', 'Body', ?)`,

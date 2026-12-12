@@ -30,10 +30,6 @@
 // column added here reaches both bundles or neither.
 package seamrip
 
-import (
-	"github.com/patchwork-toolkit/patchwork/internal/database"
-)
-
 // Column describes one exported field. Remap marks ID columns whose values
 // must be rewritten through the old→new ID map on import. Nullable remap
 // columns (parent_id, reviewed_by, ...) import as NULL when absent.
@@ -245,7 +241,7 @@ func Tables() []Table {
 			File: "memberships.json",
 			Name: "memberships",
 			Query: `SELECT id, user_id, node_id, role, status, visible, share_contact, joined_at, role_since,
-				invited_by, requested_at, invited_at, banned_until
+				invited_by, requested_at, invited_at, banned_until, patch_name, title_label, declines_title
 				FROM memberships`,
 			// `visible` is the member's own switch (docs/adr/006), and it
 			// defaults to 1. Leaving it behind meant a fork re-exposed every
@@ -288,7 +284,23 @@ func Tables() []Table {
 				// When a ban ends (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
 				// Left behind, a ban with an end would arrive on the fork as
 				// a ban with none.
-				def("banned_until", nil)),
+				def("banned_until", nil),
+				// The name a member goes by in this patch
+				// (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+				// It travels with its row: a fork is the community going on
+				// somewhere else, and its people should arrive called what
+				// they were called. NULL on older archives, which reads as
+				// the account's name.
+				def("patch_name", nil),
+				// A title the patch's admins gave this member (GitHub issue
+				// 551). A label and nothing more, and it travels with the
+				// membership it labels. NULL on older archives.
+				def("title_label", nil),
+				// The holder's own refusal of another title, set when they
+				// removed one. It travels with the membership: left behind,
+				// a fork's admins could put back a label its holder took
+				// off. 0 on older archives.
+				def("declines_title", 0)),
 		},
 		{
 			// The contact card in the shape docs/adr/083 gives it: an ordered
@@ -425,11 +437,14 @@ func Tables() []Table {
 			Name: "event_series",
 			Query: `SELECT id, node_id, created_by, rule, starts_at, duration_seconds,
 				timezone, title, description, location, visibility, image_url, image_alt,
-				event_url, ai_use, image_ai, created_at, updated_at FROM event_series`,
+				event_url, ai_use, image_ai, admission, created_at, updated_at FROM event_series`,
 			Columns: cols(id("id"), id("node_id"), id("created_by"), c("rule"),
 				c("starts_at"), c("duration_seconds"), c("timezone"), c("title"),
 				c("description"), c("location"), c("visibility"), c("image_url"),
 				c("image_alt"), c("event_url"), c("ai_use"), c("image_ai"),
+				// Whether its dates are paid ones, as on events below. An archive
+				// written before the column existed imports as unsaid.
+				def("admission", nil),
 				c("created_at"), c("updated_at")),
 		},
 		{
@@ -446,7 +461,7 @@ func Tables() []Table {
 			Name: "events",
 			Query: `SELECT id, node_id, created_by, title, description, location,
 				latitude, longitude, starts_at, ends_at, timezone, recurrence, visibility,
-				image_url, image_alt, event_url, ai_use, image_ai,
+				image_url, image_alt, event_url, ai_use, image_ai, admission,
 				source_id, source_uid, source_occurrence,
 				series_id, series_occurrence,
 				created_at, updated_at FROM events
@@ -466,6 +481,11 @@ func Tables() []Table {
 				// The author's AI answers travel with the event, as with a
 				// patch's above.
 				def("ai_use", nil), def("image_ai", nil),
+				// Whether the event is a paid one, as a person stated it
+				// (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md).
+				// A fact about the event, so it travels with the row; an
+				// archive written before the column imports as unsaid.
+				def("admission", nil),
 				id("source_id"), c("source_uid"), def("source_occurrence", ""),
 				// Which series a date follows, and which of its dates it is.
 				// Both or neither: the pair is what stops the fork's first
@@ -592,10 +612,13 @@ func Tables() []Table {
 			// from the term ends alone.
 			File: "seats.json",
 			Name: "seats",
-			Query: `SELECT id, node_id, holder_id, term_ends_at, contested_in, created_at
+			// title_label is the chair's label and belongs to the seat
+			// (GitHub issue 551), so it travels with it. NULL on older
+			// archives.
+			Query: `SELECT id, node_id, holder_id, term_ends_at, contested_in, created_at, title_label
 				FROM seats`,
 			Columns: cols(id("id"), id("node_id"), id("holder_id"),
-				c("term_ends_at"), id("contested_in"), c("created_at")),
+				c("term_ends_at"), id("contested_in"), c("created_at"), def("title_label", nil)),
 		},
 		{
 			// A community's record of what it decided elsewhere travels with
@@ -742,10 +765,10 @@ func Tables() []Table {
 			File: "notices.json",
 			Name: "notices",
 			Query: `SELECT id, node_id, author_id, title, body, image_url, image_alt,
-				replies_open, members_told, ai_use, created_at, updated_at FROM notices`,
+				replies_open, members_told, ai_use, pinned_at, created_at, updated_at FROM notices`,
 			Columns: cols(id("id"), id("node_id"), id("author_id"), c("title"), c("body"),
 				def("image_url", ""), def("image_alt", ""), def("replies_open", 1),
-				def("members_told", 0), def("ai_use", nil), c("created_at"), c("updated_at")),
+				def("members_told", 0), def("ai_use", nil), def("pinned_at", nil), c("created_at"), c("updated_at")),
 		},
 		{
 			File: "notice_replies.json",
@@ -754,6 +777,22 @@ func Tables() []Table {
 				FROM notice_replies`,
 			Columns: cols(id("id"), id("notice_id"), id("author_id"), c("body"),
 				c("created_at"), c("updated_at")),
+		},
+		{
+			File: "notice_reactions.json",
+			Name: "notice_reactions",
+			Query: `SELECT id, notice_id, user_id, emoji, created_at
+				FROM notice_reactions`,
+			Columns: cols(id("id"), id("notice_id"), id("user_id"), c("emoji"),
+				c("created_at")),
+		},
+		{
+			File: "notice_reply_reactions.json",
+			Name: "notice_reply_reactions",
+			Query: `SELECT id, reply_id, user_id, emoji, created_at
+				FROM notice_reply_reactions`,
+			Columns: cols(id("id"), id("reply_id"), id("user_id"), c("emoji"),
+				c("created_at")),
 		},
 		{
 			File: "proposal_revisions.json",
@@ -808,6 +847,31 @@ func Tables() []Table {
 				c("channel"), c("enabled"), c("created_at"), c("updated_at")),
 		},
 		{
+			// Who a notice, reply or comment mentions
+			// (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).
+			// The text carries a slot number and this row carries the
+			// person, so the import remaps ids here and leaves prose alone.
+			// After its three parents and after users.
+			File: "mentions.json",
+			Name: "mentions",
+			Query: `SELECT id, notice_id, reply_id, comment_id, slot, user_id, created_at
+				FROM mentions`,
+			Columns: cols(id("id"), id("notice_id"), id("reply_id"), id("comment_id"),
+				c("slot"), id("user_id"), c("created_at")),
+		},
+		{
+			// A person's own level for one patch (issue #557). It travels
+			// with an admin's export for the reason their account-wide
+			// preferences do: a fork that forgot it would start ringing
+			// people from a patch they had asked not to hear.
+			File: "patch_notification_levels.json",
+			Name: "patch_notification_levels",
+			Query: `SELECT id, user_id, node_id, level, created_at, updated_at
+				FROM patch_notification_levels`,
+			Columns: cols(id("id"), id("user_id"), id("node_id"), c("level"),
+				c("created_at"), c("updated_at")),
+		},
+		{
 			File: "patch_notification_config.json",
 			Name: "patch_notification_config",
 			Query: `SELECT id, node_id, category, enabled, created_at, updated_at
@@ -817,49 +881,3 @@ func Tables() []Table {
 		},
 	}
 }
-
-// Export runs every table query and hands the rows to sink, one call per
-// table, in Tables() order.
-func Export(db *database.DB, sink func(t Table, items []map[string]any) error) error {
-	for _, t := range Tables() {
-		items, err := queryTable(db, t)
-		if err != nil {
-			return err
-		}
-		if err := sink(t, items); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func queryTable(db *database.DB, t Table) ([]map[string]any, error) {
-	return scanRows(db, t.Query, t.Columns, nil)
-}
-
-// ReadmeText documents the archive layout for humans opening the export.
-const ReadmeText = `Patchwork Data Export (Seamrip)
-===============================
-
-This archive contains the portable data of a Patchwork instance: patches,
-people, memberships, council seats and their terms, events (with the
-patches they are linked to and the calendar feeds they were pulled from),
-proposals with votes — election candidates and approval ballots included
-— records of what was decided elsewhere, governance documents and
-discussion, claims, and notification preferences.
-
-Deliberately NOT included: credentials, sessions, recovery codes,
-invite/magic/signup links, ActivityPub keys and identifiers, remote
-followers, audit log, content reports, and the Label (the stewardship
-disclosure — docs/adr/023: the fork has different stewards, a different
-server, and a different bill, so it writes its own). A new instance mints
-its own identity on first boot; import prefills the new Label with a
-removable "seamripped from" line pointing back here.
-
-To import into a fresh Patchwork database:
-  go run ./cmd/import -db ./new-patchwork.db -in ./export/
-
-Import rewrites every ID (relationships are preserved) and writes the
-old-to-new mapping to id_map.json. People sign in again on the new instance
-via magic link (same email) or a fresh invite link.
-`

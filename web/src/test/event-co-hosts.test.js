@@ -44,7 +44,10 @@ describe('EventForm chooses co-hosts', () => {
   });
 
   it('hides who-can-see-this from a co-host editor, whom the server refuses', () => {
-    expect(src).toMatch(/let showTierControl = \$derived\(!!hostingPatch && !willReview && !coEditing\);/);
+    // And from somebody posting on the patch's own grant, who stands outside
+    // the room and whose events are public
+    // (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md).
+    expect(src).toMatch(/let showTierControl = \$derived\(!!hostingPatch && !willReview && !coEditing && !onPatchGrant\);/);
     expect(src).toMatch(/coEditing = event\.viewer_co_edits === true;/);
   });
 
@@ -192,7 +195,9 @@ describe('WorkspaceSearch: a picker keeps Enter out of its form', () => {
   // typing did not reopen it, and the next Enter saved the event.
   it('reopens when typed into after a pick', () => {
     const fn = src.match(/function onInput\(\) \{([\s\S]*?)\n  \}/)[1];
-    expect(fn).toMatch(/if \(!open\) \{\n\s*open = true;\n\s*ensureLoaded\(\);/);
+    expect(fn).toMatch(/if \(!open\) openPanel\(\);/);
+    const opens = src.match(/function openPanel\(\) \{([\s\S]*?)\n  \}/)[1];
+    expect(opens).toMatch(/open = true;\n\s*ensureLoaded\(\);/);
   });
 
   it('swallows Enter in a closed picker', () => {

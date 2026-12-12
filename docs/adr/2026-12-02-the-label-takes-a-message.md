@@ -31,6 +31,10 @@ no account who is named in a public event.
 
 **1. The Label carries a form: write to the people who run this quilt.**
 It is on every quilt whose Label is published, with nothing to configure.
+*Amended 2026-12-09
+(docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md): the form is the
+quilt's feedback, at `/feedback`, linked from every page's footer and from
+the Label, and it no longer waits for a Label to be published.*
 
 **2. Anyone can use it, signed in or not.** A signed-in message carries the
 sender's account. A signed-out one may give an address to answer.
@@ -50,7 +54,10 @@ not hold the queue. The form does not claim otherwise.
 the quilt, and it does not become a mailbox between people. The admin
 answers at the address given, or acts and marks it handled. A signed-in
 sender who gave no address is answered through the notification a resolved
-report already sends its reporter.
+report already sends its reporter. *Amended 2026-12-08
+(docs/adr/2026-12-08-a-message-gets-one-answer.md): marking a signed-in
+sender's message handled may carry one reply, which reaches them in place
+of that notification and can reach their mailbox. Still no thread.*
 
 **6. It defends itself with what the binary already has.** The unauthed
 rate limit, a length cap and a field a person never sees. No third-party
@@ -76,7 +83,9 @@ collected, and the other three choices attach nothing.
 **10. A bug goes to this quilt's admins, not to the project.** A fork's
 bugs may be the fork's. The admin who reads one decides whether it belongs
 upstream, and `feedback_url` stays on the Label as the quilt's public
-tracker, if it has one. `support_url` is still where a quilt takes money.
+tracker, if it has one. *Amended 2026-12-09
+(docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md): it is offered on
+the feedback page, under the form, rather than as a button on the Label.* `support_url` is still where a quilt takes money.
 
 ## Consequences
 

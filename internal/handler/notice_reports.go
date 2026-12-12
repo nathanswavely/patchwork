@@ -1,7 +1,9 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 
@@ -103,9 +105,7 @@ func ListPatchReports(db *database.DB) http.HandlerFunc {
 				&rpt.Status, &rpt.ReviewedBy, &rpt.ResolutionNote, &rpt.CreatedAt, &rpt.UpdatedAt); err != nil {
 				continue
 			}
-			if db.QueryRow("SELECT "+displayNameExpr("u")+" FROM users u WHERE u.id = ?", rpt.ReporterID).Scan(&rpt.ReporterName) != nil {
-				rpt.ReporterName = ""
-			}
+			rpt.ReporterName = nameInPatch(db, rpt.ReporterID, nodeID)
 			switch rpt.EntityType {
 			case "notice":
 				rpt.NoticeID = rpt.EntityID
@@ -116,6 +116,7 @@ func ListPatchReports(db *database.DB) http.HandlerFunc {
 				if db.QueryRow("SELECT notice_id, body FROM notice_replies WHERE id = ?", rpt.EntityID).Scan(&rpt.NoticeID, &rpt.Target) != nil {
 					rpt.Gone = true
 				}
+				rpt.Target = quoteWithMentions(db, replyMentions(rpt.EntityID), rpt.Target)
 			case "comment":
 				if c, ok := loadReportedComment(db, rpt.EntityID); ok {
 					rpt.Target, rpt.ProposalID = c.Body, c.ProposalID
@@ -238,15 +239,23 @@ func UpdatePatchReport(db *database.DB) http.HandlerFunc {
 		case "remove":
 			switch rpt.EntityType {
 			case "notice":
-				db.Exec("DELETE FROM notices WHERE id = ? AND node_id = ?", rpt.EntityID, nodeID)
+				if _, err := db.Exec("DELETE FROM notices WHERE id = ? AND node_id = ?", rpt.EntityID, nodeID); err != nil {
+					reopen()
+					http.Error(w, `{"error":"failed to update report"}`, http.StatusInternalServerError)
+					return
+				}
 				auth.LogAuditEventJSON(db, user.ID, "notice.delete", "notice", rpt.EntityID,
 					map[string]any{"node_id": nodeID, "report_id": reportID}, clientIP(r))
 			case "reply":
-				db.Exec("DELETE FROM notice_replies WHERE id = ? AND notice_id IN (SELECT id FROM notices WHERE node_id = ?)", rpt.EntityID, nodeID)
+				if _, err := db.Exec("DELETE FROM notice_replies WHERE id = ? AND notice_id IN (SELECT id FROM notices WHERE node_id = ?)", rpt.EntityID, nodeID); err != nil {
+					reopen()
+					http.Error(w, `{"error":"failed to update report"}`, http.StatusInternalServerError)
+					return
+				}
 				auth.LogAuditEventJSON(db, user.ID, "notice.reply_delete", "notice_reply", rpt.EntityID,
 					map[string]any{"node_id": nodeID, "report_id": reportID}, clientIP(r))
 			case "comment":
-				if removeReportedComment(db, r, user.ID, rpt.EntityID, reportID) {
+				if removeReportedComment(db, r, user, rpt.EntityID, reportID) {
 					reopen()
 					http.Error(w, `{"error":"failed to remove comment"}`, http.StatusInternalServerError)
 					return
@@ -254,12 +263,27 @@ func UpdatePatchReport(db *database.DB) http.HandlerFunc {
 			}
 		case "close_replies":
 			noticeID := rpt.EntityID
+			haveNotice := true
 			if rpt.EntityType == "reply" {
-				db.QueryRow("SELECT notice_id FROM notice_replies WHERE id = ?", rpt.EntityID).Scan(&noticeID)
+				if err := db.QueryRow("SELECT notice_id FROM notice_replies WHERE id = ?", rpt.EntityID).Scan(&noticeID); err != nil {
+					if errors.Is(err, sql.ErrNoRows) {
+						haveNotice = false
+					} else {
+						reopen()
+						http.Error(w, `{"error":"failed to update report"}`, http.StatusInternalServerError)
+						return
+					}
+				}
 			}
-			db.Exec("UPDATE notices SET replies_open = 0 WHERE id = ? AND node_id = ?", noticeID, nodeID)
-			auth.LogAuditEventJSON(db, user.ID, "notice.replies", "notice", noticeID,
-				map[string]any{"replies_open": false, "report_id": reportID}, clientIP(r))
+			if haveNotice {
+				if _, err := db.Exec("UPDATE notices SET replies_open = 0 WHERE id = ? AND node_id = ?", noticeID, nodeID); err != nil {
+					reopen()
+					http.Error(w, `{"error":"failed to update report"}`, http.StatusInternalServerError)
+					return
+				}
+				auth.LogAuditEventJSON(db, user.ID, "notice.replies", "notice", noticeID,
+					map[string]any{"node_id": nodeID, "replies_open": false, "report_id": reportID}, clientIP(r))
+			}
 		case "label":
 			if _, err := db.Exec("UPDATE notices SET ai_use = 'generated', updated_at = ? WHERE id = ? AND node_id = ?", clock.Now(), rpt.EntityID, nodeID); err != nil {
 				reopen()

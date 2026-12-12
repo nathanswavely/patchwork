@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"strconv"
@@ -80,7 +81,7 @@ func canReadPatchDocs(db *database.DB, r *http.Request, nodeID string) bool {
 	if user == nil {
 		return false
 	}
-	if user.Role == "admin" {
+	if user.ActsAsInstanceAdmin() {
 		return true
 	}
 	var role string
@@ -178,17 +179,23 @@ func GovernanceRepoNodeID(db *database.DB) func(*http.Request, string) string {
 // who is not in the patch keeps this function about one question.
 func followerMayJoinProposals(db *database.DB, userID, nodeID string) bool {
 	var role string
-	if err := db.QueryRow(
+	err := db.QueryRow(
 		"SELECT role FROM memberships WHERE user_id = ? AND node_id = ? AND status = 'active'",
 		userID, nodeID,
-	).Scan(&role); err != nil {
+	).Scan(&role)
+	if err == sql.ErrNoRows {
 		return true
+	}
+	if err != nil {
+		return false
 	}
 	if role != "follower" {
 		return true
 	}
 	var fpJSON string
-	db.QueryRow("SELECT COALESCE(follower_permissions,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&fpJSON)
+	if err := db.QueryRow("SELECT COALESCE(follower_permissions,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&fpJSON); err != nil {
+		return false
+	}
 	// Absent means allowed: the shipped default is every box ticked, and a
 	// patch that has never opened the rules editor has not said otherwise.
 	fp := model.FollowerPermissions{Events: true, Proposals: true, Charters: true, Members: true}
@@ -200,24 +207,27 @@ func followerMayJoinProposals(db *database.DB, userID, nodeID string) bool {
 // charters. An amendment proposal carries the full proposed text of the doc it
 // targets, and proposals are a public read — without this, a members-only
 // charter is one amendment away from being world-readable anyway.
-func membersOnlyDocFilenames(db *database.DB, nodeID string) map[string]bool {
+func membersOnlyDocFilenames(db *database.DB, nodeID string) (map[string]bool, error) {
 	rows, err := db.Query("SELECT title FROM governance_docs WHERE node_id = ? AND visibility = 'members'", nodeID)
 	if err != nil {
-		return nil
+		return nil, err
 	}
 	defer rows.Close()
 	hidden := map[string]bool{}
 	for rows.Next() {
 		var title string
-		if rows.Scan(&title) != nil {
-			continue
+		if err := rows.Scan(&title); err != nil {
+			return nil, err
 		}
 		hidden[governanceFilename(title)] = true
 	}
-	if len(hidden) == 0 {
-		return nil
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
-	return hidden
+	if len(hidden) == 0 {
+		return nil, nil
+	}
+	return hidden, nil
 }
 
 // hiddenDocRedactor returns a predicate reporting whether a proposal's
@@ -232,7 +242,13 @@ func hiddenDocRedactor(db *database.DB, r *http.Request, nodeID string) func(tar
 	if canReadPatchDocs(db, r, nodeID) {
 		return func(string) bool { return false }
 	}
-	hidden := membersOnlyDocFilenames(db, nodeID)
+	hidden, err := membersOnlyDocFilenames(db, nodeID)
+	if err != nil {
+		// Fail closed: if we cannot verify which charters are members-only,
+		// redact every targeted charter's proposed body rather than risking
+		// disclosing a members-only charter.
+		return func(targetDoc string) bool { return targetDoc != "" }
+	}
 	if hidden == nil {
 		return func(string) bool { return false }
 	}
@@ -430,7 +446,7 @@ func GetGovernanceDoc(db *database.DB) http.HandlerFunc {
 		docID := r.PathValue("id")
 
 		var doc model.GovernanceDoc
-		err := db.QueryRow(governanceDocColumns+` WHERE id = ?`, docID).Scan(
+		err := db.QueryRow(governanceDocColumns+` WHERE id = ?`+onLivePatch("governance_docs.node_id"), docID).Scan(
 			&doc.ID, &doc.NodeID, &doc.Title, &doc.Body, &doc.Kind, &doc.Visibility, &doc.Version,
 			&doc.CreatedBy, &doc.CreatedAt, &doc.UpdatedAt)
 		if err != nil {
@@ -477,7 +493,7 @@ func UpdateGovernanceDoc(db *database.DB) http.HandlerFunc {
 		// Get the doc to check node ownership.
 		var nodeID, docKind string
 		var currentVersion int
-		err := db.QueryRow("SELECT node_id, kind, version FROM governance_docs WHERE id = ?", docID).Scan(&nodeID, &docKind, &currentVersion)
+		err := db.QueryRow("SELECT node_id, kind, version FROM governance_docs WHERE id = ?"+onLivePatch("governance_docs.node_id"), docID).Scan(&nodeID, &docKind, &currentVersion)
 		if err != nil {
 			http.Error(w, `{"error":"governance doc not found"}`, http.StatusNotFound)
 			return
@@ -649,7 +665,7 @@ func GetGovernanceVersions(db *database.DB) http.HandlerFunc {
 
 		// Get the doc to find the node and derive the filename
 		var nodeID, title, visibility string
-		err := db.QueryRow("SELECT node_id, title, visibility FROM governance_docs WHERE id = ?", docID).Scan(&nodeID, &title, &visibility)
+		err := db.QueryRow("SELECT node_id, title, visibility FROM governance_docs WHERE id = ?"+onLivePatch("governance_docs.node_id"), docID).Scan(&nodeID, &title, &visibility)
 		if err != nil {
 			http.Error(w, `{"error":"governance doc not found"}`, http.StatusNotFound)
 			return
@@ -702,7 +718,7 @@ func GetGovernanceDiff(db *database.DB) http.HandlerFunc {
 		}
 
 		var nodeID, title, visibility string
-		err := db.QueryRow("SELECT node_id, title, visibility FROM governance_docs WHERE id = ?", docID).Scan(&nodeID, &title, &visibility)
+		err := db.QueryRow("SELECT node_id, title, visibility FROM governance_docs WHERE id = ?"+onLivePatch("governance_docs.node_id"), docID).Scan(&nodeID, &title, &visibility)
 		if err != nil {
 			http.Error(w, `{"error":"governance doc not found"}`, http.StatusNotFound)
 			return
@@ -798,78 +814,6 @@ func GetGovernanceRules(db *database.DB) http.HandlerFunc {
 // it here would be a second answer to "which git file is this row's history".
 func governanceFilename(title string) string {
 	return governance.Filename(title)
-}
-
-// syncLiningToDB mirrors a merged amendment's file back into the
-// governance_docs table — the canonical store for linings (docs/adr/011).
-// Git keeps history and diffs; the DB row is what the governance hub,
-// seamrip, and every other read path serve, so a merged amendment that
-// stays only in git is invisible to the community that just voted it in.
-// This is the symmetric inverse of UpdateGovernanceDoc's DB→git mirror: it
-// reads the merged file from git HEAD (the merge is truth, not the
-// proposal's proposed_body). It cannot undo the merge that preceded it, so a
-// failure is returned rather than acted on — the apply paths record it as a
-// divergence between git and the database instead of dropping it.
-//
-// Rules files have their own sync (governance.SyncRulesToDB); only
-// markdown docs come through here.
-func syncLiningToDB(db *database.DB, nodeID, targetDoc, proposedTitle, editorID string) error {
-	if targetDoc == "" || !strings.HasSuffix(targetDoc, ".md") {
-		return nil
-	}
-	dataDir := governance.GetDataDir()
-	if dataDir == "" {
-		return nil
-	}
-	content, err := governance.GetDocument(dataDir, nodeID, targetDoc)
-	if err != nil {
-		log.Printf("governance: DB sync of %s for node %s: read merged file: %v", targetDoc, nodeID, err)
-		return err
-	}
-
-	// Find the row this file mirrors, using the same identity rule as the
-	// DB→git direction: filename = governanceFilename(title).
-	rows, err := db.Query("SELECT id, title, version FROM governance_docs WHERE node_id = ?", nodeID)
-	if err != nil {
-		return err
-	}
-	var docID string
-	var version int
-	for rows.Next() {
-		var id, title string
-		var v int
-		if rows.Scan(&id, &title, &v) != nil {
-			continue
-		}
-		if governanceFilename(title) == targetDoc {
-			docID, version = id, v
-			break
-		}
-	}
-	rows.Close()
-
-	if docID != "" {
-		// Body only — the title stays, because the title IS the filename
-		// identity linking this row to targetDoc; renaming here would orphan
-		// the git file for every future mirror write.
-		_, err := db.Exec(
-			`UPDATE governance_docs SET body = ?, version = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
-			content, version+1, docID,
-		)
-		return err
-	}
-
-	// No row yet — a doc that until now lived only in git (pre-ADR-011
-	// forks, template docs). Create it so the canonical store has it.
-	title := proposedTitle
-	if title == "" {
-		title = titleFromGovernanceFilename(targetDoc)
-	}
-	_, err = db.Exec(
-		`INSERT INTO governance_docs (id, node_id, title, body, created_by) VALUES (?, ?, ?, ?, ?)`,
-		auth.NewUUIDv7(), nodeID, title, content, editorID,
-	)
-	return err
 }
 
 // titleFromGovernanceFilename inverts governanceFilename well enough for a

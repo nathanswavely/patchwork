@@ -68,7 +68,7 @@ func PatchCategories() []CategoryInfo {
 type NotificationType string
 
 const (
-	ProposalNew          NotificationType = "proposal.new"
+	ProposalNew NotificationType = "proposal.new"
 	// ProposalSenseCheck is what a sense check sends in place of ProposalNew
 	// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md): the
 	// same audience, said differently, because "new proposal" would tell
@@ -77,16 +77,16 @@ const (
 	// by default.
 	ProposalSenseCheck       NotificationType = "proposal.sense_check"
 	ProposalSenseCheckClosed NotificationType = "proposal.sense_check_closed"
-	ProposalVoting       NotificationType = "proposal.voting"
-	ProposalVoteReceived NotificationType = "proposal.vote_received"
-	ProposalApproved     NotificationType = "proposal.approved"
-	ProposalRejected     NotificationType = "proposal.rejected"
-	ProposalApplied      NotificationType = "proposal.applied"
-	ProposalComment      NotificationType = "proposal.comment"
+	ProposalVoting           NotificationType = "proposal.voting"
+	ProposalVoteReceived     NotificationType = "proposal.vote_received"
+	ProposalApproved         NotificationType = "proposal.approved"
+	ProposalRejected         NotificationType = "proposal.rejected"
+	ProposalApplied          NotificationType = "proposal.applied"
+	ProposalComment          NotificationType = "proposal.comment"
 	// ProposalRevised tells the people who already voted or commented that the
 	// text they took part in has changed under them. Participants, like a
 	// comment, and Normal: it is news about a vote they hold, not a decision.
-	ProposalRevised  NotificationType = "proposal.revised"
+	ProposalRevised NotificationType = "proposal.revised"
 	// ProposalOutcome tells the people who took part in a proposal what its
 	// author or an admin wrote about what happens next, once it settled.
 	// Participants and Normal, like a comment: news about a vote they held.
@@ -94,7 +94,7 @@ const (
 	// ProposalReviewDue is the one reminder a note's review date earns, to
 	// the writer or, once they have left, to the patch's admins.
 	ProposalReviewDue NotificationType = "proposal.review_due"
-	ProposalDeadline NotificationType = "proposal.deadline"
+	ProposalDeadline  NotificationType = "proposal.deadline"
 	// ProposalOpenToYou reaches one person who may vote on a proposal that
 	// was already open before they could: they joined after it was raised,
 	// or their voting tenure began while it ran (docs/adr/098, where
@@ -189,6 +189,12 @@ const (
 	// Separate from MembershipBanned so the title never tells somebody they
 	// were removed when every door is in fact closed to them, or the reverse.
 	MembershipRemoved NotificationType = "membership.removed"
+	// MembershipNameReset reaches a member whose per-patch name an admin
+	// cleared (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+	MembershipNameReset NotificationType = "membership.name_reset"
+	// MembershipTitleSet reaches a member a patch admin gave a title to
+	// (GitHub issue 551). A title is a label and grants nothing.
+	MembershipTitleSet NotificationType = "membership.title_set"
 	// MembershipInvited reaches the one person an admin invited by username
 	// (docs/adr/098). Consent stays with them: the row is 'invited' until
 	// they accept or decline, and this is how they learn there is anything
@@ -277,6 +283,12 @@ const (
 	TrustRequestDeclined NotificationType = "trust_request.declined"
 	TrustRequestMoot     NotificationType = "trust_request.moot"
 
+	// An active patch's own admins gave somebody the grant
+	// (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md,
+	// decision 5). To that person only. Taking it back sends nothing: their
+	// form says "will be reviewed" again, which is the truth.
+	PatchTrustGranted NotificationType = "trust.granted"
+
 	// Claim lifecycle (docs/adr/039): a verified or approved claim opens a
 	// 14-day, single-use window into patch setup — these are claimant-facing,
 	// unlike AdminClaimRequest above.
@@ -305,10 +317,30 @@ const (
 	AdminReport          NotificationType = "admin.report"
 	AdminReportEscalated NotificationType = "admin.report_escalated"
 
+	// A mention (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).
+	// Two types because a type has one category and a mention belongs to the
+	// surface it was written on: a patch that switched its noticeboard
+	// category off sends no mentions from its noticeboard. Each reaches the
+	// one person named, once per post.
+	NoticeMention   NotificationType = "notice.mention"
+	ProposalMention NotificationType = "proposal.mention"
+
 	// Someone wrote to the people who run the quilt, through the Label's form
 	// (docs/adr/2026-12-02-the-label-takes-a-message.md). Rings the instance
 	// admins, and never carries the text, the sender or the address.
 	AdminLabelMessage NotificationType = "admin.label_message"
+
+	// The people who run the quilt answered a signed-in sender's message
+	// when they marked it handled (docs/adr/2026-12-08-a-message-gets-one-answer.md).
+	// One answer, never a thread: the sender writes again to say more.
+	LabelReply NotificationType = "label.reply"
+
+	// A newer release exists
+	// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+	// Rings the instance admins once per release, and only on a quilt whose
+	// admins turned update checks on. Normal priority for every release,
+	// breaking included, so it is never emailed by default.
+	AdminUpdateAvailable NotificationType = "admin.update_available"
 )
 
 // Priority determines default channel behavior.
@@ -343,18 +375,18 @@ type TypeMeta struct {
 
 // TypeRegistry is the single source of truth for all notification types.
 var TypeRegistry = map[NotificationType]TypeMeta{
-	ProposalNew:          {CategoryProposals, "New proposal in your patch", AudienceAllMembers, PriorityNormal},
+	ProposalNew:              {CategoryProposals, "New proposal in your patch", AudienceAllMembers, PriorityNormal},
 	ProposalSenseCheck:       {CategoryProposals, "A sense check in your patch", AudienceAllMembers, PriorityNormal},
 	ProposalSenseCheckClosed: {CategoryProposals, "A sense check you asked has closed", AudienceSpecificUser, PriorityNormal},
-	ProposalVoting:       {CategoryProposals, "Voting has started", AudienceAllMembers, PriorityNormal},
-	ProposalVoteReceived: {CategoryProposals, "Vote received on your proposal", AudienceSpecificUser, PriorityLow},
-	ProposalApproved:     {CategoryProposals, "Proposal approved", AudienceAllMembers, PriorityHigh},
-	ProposalRejected:     {CategoryProposals, "Proposal rejected", AudienceAllMembers, PriorityHigh},
-	ProposalApplied:      {CategoryProposals, "Amendment applied", AudienceAllMembers, PriorityHigh},
-	ProposalComment:      {CategoryProposals, "Comment on a proposal you're in", AudienceParticipants, PriorityNormal},
-	ProposalRevised:      {CategoryProposals, "A proposal you're in was revised", AudienceParticipants, PriorityNormal},
-	ProposalOutcome:      {CategoryProposals, "What happens next on a proposal you're in", AudienceParticipants, PriorityNormal},
-	ProposalReviewDue:    {CategoryProposals, "A note you wrote is due for review", AudienceSpecificUser, PriorityNormal},
+	ProposalVoting:           {CategoryProposals, "Voting has started", AudienceAllMembers, PriorityNormal},
+	ProposalVoteReceived:     {CategoryProposals, "Vote received on your proposal", AudienceSpecificUser, PriorityLow},
+	ProposalApproved:         {CategoryProposals, "Proposal approved", AudienceAllMembers, PriorityHigh},
+	ProposalRejected:         {CategoryProposals, "Proposal rejected", AudienceAllMembers, PriorityHigh},
+	ProposalApplied:          {CategoryProposals, "Amendment applied", AudienceAllMembers, PriorityHigh},
+	ProposalComment:          {CategoryProposals, "Comment on a proposal you're in", AudienceParticipants, PriorityNormal},
+	ProposalRevised:          {CategoryProposals, "A proposal you're in was revised", AudienceParticipants, PriorityNormal},
+	ProposalOutcome:          {CategoryProposals, "What happens next on a proposal you're in", AudienceParticipants, PriorityNormal},
+	ProposalReviewDue:        {CategoryProposals, "A note you wrote is due for review", AudienceSpecificUser, PriorityNormal},
 	// Addressed, not broadcast. This went to every member including the ones
 	// who had already voted and the person who wrote the proposal, and it is
 	// the one proposal type email is on for by default — so the mailing this
@@ -396,6 +428,8 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	MembershipRoleChanged:  {CategoryMembership, "Your role was changed", AudienceSpecificUser, PriorityHigh},
 	MembershipBanned:       {CategoryMembership, "You were banned", AudienceSpecificUser, PriorityHigh},
 	MembershipRemoved:      {CategoryMembership, "You were removed", AudienceSpecificUser, PriorityHigh},
+	MembershipNameReset:    {CategoryMembership, "Your name in a patch was reset", AudienceSpecificUser, PriorityNormal},
+	MembershipTitleSet:     {CategoryMembership, "You were given a title", AudienceSpecificUser, PriorityNormal},
 	MembershipReinstated:   {CategoryMembership, "You have been reinstated", AudienceSpecificUser, PriorityHigh},
 	MembershipInvited:      {CategoryMembership, "You're invited to join a patch", AudienceSpecificUser, PriorityHigh},
 	MembershipInterimOffer: {CategoryMembership, "You're asked to step in as an interim admin", AudienceSpecificUser, PriorityHigh},
@@ -424,6 +458,11 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	NoticeReply:    {CategoryNoticeboard, "Reply on a notice you're in", AudienceNoticeParticipants, PriorityNormal},
 	NoticeReported: {CategoryNoticeboard, "A notice or reply was reported", AudienceAdminsOnly, PriorityHigh},
 
+	// Normal, for the reason the two above are: whether a mention reaches a
+	// mailbox is the recipient's to choose, not the author's.
+	NoticeMention:   {CategoryNoticeboard, "Someone mentioned you in a notice or a reply", AudienceSpecificUser, PriorityNormal},
+	ProposalMention: {CategoryProposals, "Someone mentioned you under a proposal", AudienceSpecificUser, PriorityNormal},
+
 	// Proposals, not Noticeboard: the comment lives under a proposal, and the
 	// room's admins answer it as the people who run that patch's deliberation.
 	CommentReported: {CategoryProposals, "A comment under a proposal was reported", AudienceAdminsOnly, PriorityHigh},
@@ -431,6 +470,11 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	AdminReport:          {CategoryAdmin, "Something was reported", AudienceSiteAdmins, PriorityHigh},
 	AdminReportEscalated: {CategoryAdmin, "A reported comment has waited a day", AudienceSiteAdmins, PriorityHigh},
 	AdminLabelMessage:    {CategoryAdmin, "Someone wrote to the people who run this quilt", AudienceSiteAdmins, PriorityHigh},
+	AdminUpdateAvailable: {CategoryAdmin, "A newer version of Patchwork is available", AudienceSiteAdmins, PriorityNormal},
+	// High so it can reach a mailbox, like an approval: it answers something
+	// the person did, and a reply left in a bell nobody opens is the silence
+	// it exists to end.
+	LabelReply: {CategoryAdmin, "A reply to your message", AudienceSpecificUser, PriorityHigh},
 
 	AdminClaimRequest:  {CategoryAdmin, "New patch claim request", AudienceSiteAdmins, PriorityHigh},
 	AdminSubmission:    {CategoryAdmin, "New patch submission", AudienceSiteAdmins, PriorityNormal},
@@ -460,6 +504,9 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	TrustRequestApproved: {CategoryEvents, "Your trust request was approved", AudienceSpecificUser, PriorityHigh},
 	TrustRequestDeclined: {CategoryEvents, "Your trust request was declined", AudienceSpecificUser, PriorityNormal},
 	TrustRequestMoot:     {CategoryEvents, "Your trust request no longer applies", AudienceSpecificUser, PriorityNormal},
+	// High for the reason an approved request is: it hands somebody
+	// standing they will act on.
+	PatchTrustGranted: {CategoryEvents, "A patch let you post events without review", AudienceSpecificUser, PriorityHigh},
 
 	ClaimApproved: {CategoryAdmin, "Your claim was approved", AudienceSpecificUser, PriorityHigh},
 
@@ -527,23 +574,24 @@ func TypesForCategory(cat Category) []NotificationType {
 	// Maintain a stable order by iterating a known list.
 	allTypes := []NotificationType{
 		ProposalNew, ProposalSenseCheck, ProposalSenseCheckClosed, ProposalVoting, ProposalOpenToYou, ProposalVoteReceived, ProposalApproved,
-		ProposalRejected, ProposalApplied, ProposalComment, ProposalRevised, ProposalOutcome, ProposalReviewDue, ProposalTurnout, ProposalDeadline,
+		ProposalRejected, ProposalApplied, ProposalComment, ProposalMention, ProposalRevised, ProposalOutcome, ProposalReviewDue, ProposalTurnout, ProposalDeadline,
 		GovernanceDocUpdated, GovernanceRulesChanged, GovernanceRulesChangedMidVote, LiningUpdated,
 		GovernanceFollowerChartersClosed,
 		GovernanceInactivityWarning, GovernanceSeatUnavailable, GovernanceCouncilEmpty,
 		MembershipJoined, MembershipRequest, MembershipApproved, MembershipRoleChanged, MembershipBanned, MembershipReinstated,
-		MembershipRemoved, MembershipInvited, MembershipInterimOffer,
+		MembershipRemoved, MembershipNameReset, MembershipTitleSet, MembershipInvited, MembershipInterimOffer,
 		EventSuggested, EventSubmissionApproved, EventSubmissionRejected,
 		SubmissionApproved, SubmissionRejected, SubmissionClaimed,
 		EventLinkRequested, EventLinkConfirmed, ProgramOffer,
 		AdminClaimRequest, AdminSubmission, AdminEventSubmission, AdminEventLinkRequest,
 		AdminTagSuggestion, TagSuggestionApproved, TagSuggestionRejected,
-		AdminTrustRequest, TrustRequestApproved, TrustRequestDeclined, TrustRequestMoot,
+		AdminTrustRequest, TrustRequestApproved, TrustRequestDeclined, TrustRequestMoot, PatchTrustGranted,
 		GovernanceSuccessionNeeded,
 		ClaimApproved, ClaimSetupExpiring,
 		QuiltBulletin,
-		NoticePosted, NoticeReply, NoticeReported,
-		CommentReported, AdminReport, AdminReportEscalated, AdminLabelMessage,
+		NoticePosted, NoticeReply, NoticeMention, NoticeReported,
+		CommentReported, AdminReport, AdminReportEscalated, AdminLabelMessage, LabelReply,
+		AdminUpdateAvailable,
 	}
 	for _, t := range allTypes {
 		if TypeRegistry[t].Category == cat {

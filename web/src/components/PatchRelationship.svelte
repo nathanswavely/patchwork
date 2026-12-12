@@ -15,8 +15,9 @@
   import { navigate } from '../stores/router.svelte.js';
   import { isLoggedIn } from '../stores/auth.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
-  import { getInvitations } from '../stores/memberships.svelte.js';
+  import { getInvitations, getMemberships } from '../stores/memberships.svelte.js';
   import JoinSheet from './JoinSheet.svelte';
+  import YouInPatchSheet from './YouInPatchSheet.svelte';
   import { ltMenu } from '../lib/lt.js';
   import { CaretDown, Heart, UsersThree, Wrench } from 'phosphor-svelte';
 
@@ -51,12 +52,14 @@
   let standing = $derived(STANDING[membershipRole] || null);
 
   /**
-   * What the standing menu offers above the exit (F-026). An admin's
-   * Settings and Notifications are the patch's own, because that is what
-   * the role runs. A member's or follower's are their own: My Patches holds
-   * the switches they keep on this membership (whether it is listed, what
-   * contact they share here), and notification preferences are per person
-   * rather than per patch, so there is no page narrower than that one.
+   * What the standing menu offers above the exit (F-026). First, for every
+   * standing, the sheet that holds what this person controls about
+   * themselves here (GitHub issue 567): the name they go by, whether they
+   * are listed, what the patch may tell them, what contact it can read.
+   * Those used to be two links out to account settings, which is the wrong
+   * place to decide how you appear in the patch you are looking at. An
+   * admin's Settings and Notifications stay beside it, because those are
+   * the patch's own and the role runs them.
    */
   let standingLinks = $derived(
     membershipRole === 'admin'
@@ -64,11 +67,15 @@
           { label: 'Settings', href: `/patches/${slug}/settings` },
           { label: 'Notifications', href: `/patches/${slug}/settings/notifications` },
         ]
-      : [
-          { label: 'Settings', href: '/settings/patches' },
-          { label: 'Notifications', href: '/settings/notifications' },
-        ]
+      : []
   );
+
+  // The caller's own row of me/nodes for this patch. The sheet edits it in
+  // place, so the store other surfaces read stays current.
+  let ownRow = $derived(
+    getMemberships().find((m) => m.node_slug === slug && m.status === 'active') || null
+  );
+  let youSheetOpen = $state(false);
 
   /**
    * A membership request nobody has answered yet. It is not standing, so it
@@ -155,10 +162,15 @@
     joinSheetOpen = true;
   }
 
-  async function handleJoin(message) {
+  // `listed` is the sheet's listing choice, sent with the join so the
+  // membership is never listed for a moment before it is hidden.
+  async function handleJoin(message, listed = true) {
     joining = true;
     try {
-      const result = await api(`nodes/${slug}/join`, { method: 'POST', body: message ? { message } : undefined });
+      const result = await api(`nodes/${slug}/join`, {
+        method: 'POST',
+        body: message ? { message, visible: listed } : { visible: listed },
+      });
       await onChanged();
       // One wording for one event — the profile and the shell used to
       // disagree here ("Now a member" vs "You are now a member").
@@ -279,6 +291,9 @@
              and seven of eight people who opened it went looking for
              their settings there and found the exit. -->
         <div class="lt-popover lt-menu standing-menu" bind:this={menuEl}>
+          {#if ownRow}
+            <button class="lt-menu-item" onclick={() => { youSheetOpen = true; }}>You in this patch</button>
+          {/if}
           {#each standingLinks as link (link.href)}
             <a class="lt-menu-item" href={link.href} onclick={(e) => { e.preventDefault(); navigate(link.href); }}>{link.label}</a>
           {/each}
@@ -348,6 +363,14 @@
   membershipPolicy={node?.membership_policy || 'open'}
   liningStatus={liningStatus}
   submitting={joining}
+/>
+
+<YouInPatchSheet
+  open={youSheetOpen}
+  onClose={() => { youSheetOpen = false; }}
+  membership={ownRow}
+  onLeave={handleLeave}
+  onChanged={onChanged}
 />
 
 <style>

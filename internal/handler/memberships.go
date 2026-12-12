@@ -41,10 +41,23 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 		var reqBody struct {
 			Role    string `json:"role"`
 			Message string `json:"message"`
+			// Visible is the join sheet's listing choice
+			// (docs/adr/2026-12-07-joining-says-where-you-are-listed.md):
+			// the member's own switch (docs/adr/006), set in the act that
+			// makes the membership instead of found afterwards. Absent
+			// leaves the row as it is, so an older client changes nothing.
+			Visible *bool `json:"visible"`
 		}
 		// Try to parse body for role; default to member.
 		json.NewDecoder(r.Body).Decode(&reqBody)
 		isFollow := reqBody.Role == "follower"
+
+		// The listing choice belongs to becoming a member. A follow is
+		// never listed anywhere, so there is nothing for it to decide.
+		listing := reqBody.Visible
+		if isFollow {
+			listing = nil
+		}
 
 		// The join sheet's optional intro message (docs/adr/040). Trimmed
 		// and length-checked regardless of path; only ever stored when
@@ -55,19 +68,31 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		// Followers can follow any public patch regardless of membership policy.
-		if isFollow {
-			var vis string
-			db.QueryRow("SELECT visibility FROM nodes WHERE id = ?", nodeID).Scan(&vis)
-			if vis != "public" {
-				http.Error(w, `{"error":"can only follow public patches"}`, http.StatusForbidden)
+		// Run membership lookup, policy gates, and mutation inside a single
+		// BEGIN IMMEDIATE transaction so a concurrent ban cannot be overwritten
+		// back to 'active'.
+		tx, err := db.Begin()
+		if err != nil {
+			http.Error(w, `{"error":"failed to join node"}`, http.StatusInternalServerError)
+			return
+		}
+		defer func() { _ = tx.Rollback() }()
+
+		var vis, membershipPolicy, nodeStatus string
+		if err := tx.QueryRow("SELECT visibility, membership_policy, status FROM nodes WHERE id = ?", nodeID).Scan(&vis, &membershipPolicy, &nodeStatus); err != nil {
+			if err == sql.ErrNoRows {
+				http.Error(w, `{"error":"node not found"}`, http.StatusNotFound)
 				return
 			}
+			http.Error(w, `{"error":"failed to join node"}`, http.StatusInternalServerError)
+			return
 		}
 
-		// Look up membership policy and node status.
-		var membershipPolicy, nodeStatus string
-		db.QueryRow("SELECT membership_policy, status FROM nodes WHERE id = ?", nodeID).Scan(&membershipPolicy, &nodeStatus)
+		// Followers can follow any public patch regardless of membership policy.
+		if isFollow && vis != "public" {
+			http.Error(w, `{"error":"can only follow public patches"}`, http.StatusForbidden)
+			return
+		}
 
 		// Unclaimed patches only accept followers, not members. Callers are
 		// expected to render no member rung here at all (docs/adr/042), so
@@ -83,7 +108,11 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 		var existingID, existingStatus, existingRole string
 		var existingRequested sql.NullString
 		var existingInvited bool
-		err := db.QueryRow("SELECT m.id, m.status, m.role, m.requested_at, "+openInvitation("m")+" FROM memberships m WHERE m.user_id = ? AND m.node_id = ?", user.ID, nodeID).Scan(&existingID, &existingStatus, &existingRole, &existingRequested, &existingInvited)
+		err = tx.QueryRow("SELECT m.id, m.status, m.role, m.requested_at, "+openInvitation("m")+" FROM memberships m WHERE m.user_id = ? AND m.node_id = ?", user.ID, nodeID).Scan(&existingID, &existingStatus, &existingRole, &existingRequested, &existingInvited)
+		if err != nil && err != sql.ErrNoRows {
+			http.Error(w, `{"error":"failed to join node"}`, http.StatusInternalServerError)
+			return
+		}
 
 		// An invited person pressing the ordinary button is accepting
 		// (docs/adr/098), from either shape: a follower's invitation sits
@@ -100,11 +129,19 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 			// no longer overwrites anything. invited_at is kept, falling
 			// back to joined_at for a row written before the column, which
 			// was the moment of inviting.
-			_, err = db.Exec(
-				"UPDATE memberships SET role = 'follower', status = 'active', invited_at = COALESCE(invited_at, joined_at), joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
-				existingID,
+			res, uerr := tx.Exec(
+				"UPDATE memberships SET role = 'follower', status = 'active', invited_at = COALESCE(invited_at, joined_at), joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = ?",
+				existingID, existingStatus,
 			)
-			if err != nil {
+			if uerr != nil {
+				http.Error(w, `{"error":"failed to follow"}`, http.StatusInternalServerError)
+				return
+			}
+			if n, _ := res.RowsAffected(); n != 1 {
+				http.Error(w, `{"error":"failed to follow"}`, http.StatusConflict)
+				return
+			}
+			if cerr := tx.Commit(); cerr != nil {
 				http.Error(w, `{"error":"failed to follow"}`, http.StatusInternalServerError)
 				return
 			}
@@ -113,10 +150,24 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 			return
 		}
 		if err == nil && existingInvited && !isFollow {
-			if err := acceptInvitedRow(db, r, user, existingID, nodeID); err != nil {
+			visChanged, verr := setJoinVisibilityTx(tx, existingID, listing)
+			if verr != nil {
 				http.Error(w, `{"error":"failed to accept invitation"}`, http.StatusInternalServerError)
 				return
 			}
+			wasFollower, aerr := acceptInvitedRowTx(tx, existingID, existingStatus)
+			if aerr != nil {
+				http.Error(w, `{"error":"failed to accept invitation"}`, http.StatusInternalServerError)
+				return
+			}
+			if cerr := tx.Commit(); cerr != nil {
+				http.Error(w, `{"error":"failed to accept invitation"}`, http.StatusInternalServerError)
+				return
+			}
+			if visChanged {
+				auth.LogAuditEvent(db, user.ID, "membership.visibility", "membership", existingID, `{"at":"join"}`, clientIP(r))
+			}
+			recordAcceptedInviteSideEffects(db, r, user, existingID, nodeID, wasFollower)
 			writeJSONStatus(w, http.StatusCreated, map[string]interface{}{"status": "active", "membership_id": existingID})
 			return
 		}
@@ -133,7 +184,7 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 				// two acts now and only a ban closes this door
 				// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
 				var until string
-				_ = db.QueryRow("SELECT COALESCE(banned_until,'') FROM memberships WHERE id = ?", existingID).Scan(&until)
+				_ = tx.QueryRow("SELECT COALESCE(banned_until,'') FROM memberships WHERE id = ?", existingID).Scan(&until)
 				writeJSONError(w, http.StatusForbidden, "You're banned from this patch"+banEndPhrase(until)+".")
 				return
 			}
@@ -164,13 +215,29 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 					if joinMessage != "" {
 						storedMessage = joinMessage
 					}
-					_, err = db.Exec(
-						"UPDATE memberships SET requested_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), join_message = ? WHERE id = ?",
-						storedMessage, existingID,
-					)
-					if err != nil {
+					visChanged, verr := setJoinVisibilityTx(tx, existingID, listing)
+					if verr != nil {
 						http.Error(w, `{"error":"failed to request membership"}`, http.StatusInternalServerError)
 						return
+					}
+					res, uerr := tx.Exec(
+						"UPDATE memberships SET requested_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), join_message = ? WHERE id = ? AND status = ?",
+						storedMessage, existingID, existingStatus,
+					)
+					if uerr != nil {
+						http.Error(w, `{"error":"failed to request membership"}`, http.StatusInternalServerError)
+						return
+					}
+					if n, _ := res.RowsAffected(); n != 1 {
+						http.Error(w, `{"error":"failed to request membership"}`, http.StatusConflict)
+						return
+					}
+					if cerr := tx.Commit(); cerr != nil {
+						http.Error(w, `{"error":"failed to request membership"}`, http.StatusInternalServerError)
+						return
+					}
+					if visChanged {
+						auth.LogAuditEvent(db, user.ID, "membership.visibility", "membership", existingID, `{"at":"join"}`, clientIP(r))
 					}
 					auth.LogAuditEvent(db, user.ID, "membership.request", "membership", existingID, `{"from":"follower"}`, clientIP(r))
 
@@ -188,15 +255,32 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 					// members as they come — this is the "Become Member" flow.
 					// An approval_required patch never reaches here: a
 					// follower's request is handled above, beside the follow.
-					_, err = db.Exec(
-						"UPDATE memberships SET role = 'member', status = 'active', join_message = NULL, requested_at = NULL, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
-						existingID,
-					)
-					if err != nil {
+					visChanged, verr := setJoinVisibilityTx(tx, existingID, listing)
+					if verr != nil {
 						http.Error(w, `{"error":"failed to upgrade membership"}`, http.StatusInternalServerError)
 						return
 					}
+					res, uerr := tx.Exec(
+						"UPDATE memberships SET role = 'member', status = 'active', join_message = NULL, requested_at = NULL, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = ?",
+						existingID, existingStatus,
+					)
+					if uerr != nil {
+						http.Error(w, `{"error":"failed to upgrade membership"}`, http.StatusInternalServerError)
+						return
+					}
+					if n, _ := res.RowsAffected(); n != 1 {
+						http.Error(w, `{"error":"failed to upgrade membership"}`, http.StatusConflict)
+						return
+					}
+					if cerr := tx.Commit(); cerr != nil {
+						http.Error(w, `{"error":"failed to upgrade membership"}`, http.StatusInternalServerError)
+						return
+					}
+					if visChanged {
+						auth.LogAuditEvent(db, user.ID, "membership.visibility", "membership", existingID, `{"at":"join"}`, clientIP(r))
+					}
 					auth.LogAuditEvent(db, user.ID, "membership.join", "membership", existingID, `{"from":"follower"}`, clientIP(r))
+					dropPatchTrust(db, user.ID, nodeID)
 
 					var nodeSlugN, nodeNameN string
 					db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
@@ -226,11 +310,19 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 				// it (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
 				// requested_at is kept, falling back to joined_at for a row
 				// written before the column, which was the moment of asking.
-				_, err = db.Exec(
-					"UPDATE memberships SET role = 'follower', status = 'active', requested_at = COALESCE(requested_at, joined_at), joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
-					existingID,
+				res, uerr := tx.Exec(
+					"UPDATE memberships SET role = 'follower', status = 'active', requested_at = COALESCE(requested_at, joined_at), joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = ?",
+					existingID, existingStatus,
 				)
-				if err != nil {
+				if uerr != nil {
+					http.Error(w, `{"error":"failed to follow"}`, http.StatusInternalServerError)
+					return
+				}
+				if n, _ := res.RowsAffected(); n != 1 {
+					http.Error(w, `{"error":"failed to follow"}`, http.StatusConflict)
+					return
+				}
+				if cerr := tx.Commit(); cerr != nil {
 					http.Error(w, `{"error":"failed to follow"}`, http.StatusInternalServerError)
 					return
 				}
@@ -240,6 +332,10 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 			}
 			if existingStatus == "pending" {
 				http.Error(w, `{"error":"membership request already pending"}`, http.StatusConflict)
+				return
+			}
+			if existingStatus != "left" {
+				http.Error(w, `{"error":"failed to rejoin node"}`, http.StatusConflict)
 				return
 			}
 			// Status is "left" — reactivate with the requested role.
@@ -258,17 +354,36 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 			if newStatus == "pending" && joinMessage != "" {
 				storedMessage = joinMessage
 			}
-			// requested_at marks the request, and only a request
-			// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
-			_, err = db.Exec(
-				"UPDATE memberships SET status = ?, role = ?, join_message = ?, requested_at = CASE WHEN ? = 'pending' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') END, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
-				newStatus, newRole, storedMessage, newStatus, existingID,
-			)
-			if err != nil {
+			visChanged, verr := setJoinVisibilityTx(tx, existingID, listing)
+			if verr != nil {
 				http.Error(w, `{"error":"failed to rejoin node"}`, http.StatusInternalServerError)
 				return
 			}
+			// requested_at marks the request, and only a request
+			// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
+			res, uerr := tx.Exec(
+				"UPDATE memberships SET status = ?, role = ?, join_message = ?, requested_at = CASE WHEN ? = 'pending' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') END, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = ?",
+				newStatus, newRole, storedMessage, newStatus, existingID, existingStatus,
+			)
+			if uerr != nil {
+				http.Error(w, `{"error":"failed to rejoin node"}`, http.StatusInternalServerError)
+				return
+			}
+			if n, _ := res.RowsAffected(); n != 1 {
+				http.Error(w, `{"error":"failed to rejoin node"}`, http.StatusConflict)
+				return
+			}
+			if cerr := tx.Commit(); cerr != nil {
+				http.Error(w, `{"error":"failed to rejoin node"}`, http.StatusInternalServerError)
+				return
+			}
+			if visChanged {
+				auth.LogAuditEvent(db, user.ID, "membership.visibility", "membership", existingID, `{"at":"join"}`, clientIP(r))
+			}
 			auth.LogAuditEvent(db, user.ID, auditAction, "membership", existingID, "{}", clientIP(r))
+			if newStatus == "active" && !isFollow {
+				dropPatchTrust(db, user.ID, nodeID)
+			}
 
 			// Notify admins about the join/request (not for follows).
 			if !isFollow {
@@ -318,17 +433,27 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 		// requested_at marks the request, and only a request
 		// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
 		id := auth.NewUUIDv7()
-		_, err = db.Exec(
-			`INSERT INTO memberships (id, user_id, node_id, role, status, join_message, requested_at)
-			 VALUES (?, ?, ?, ?, ?, ?, CASE WHEN ? = 'pending' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') END)`,
-			id, user.ID, nodeID, role, newStatus, storedMessage, newStatus,
+		_, err = tx.Exec(
+			`INSERT INTO memberships (id, user_id, node_id, role, status, join_message, requested_at, visible)
+			 VALUES (?, ?, ?, ?, ?, ?, CASE WHEN ? = 'pending' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') END, ?)`,
+			id, user.ID, nodeID, role, newStatus, storedMessage, newStatus, listing == nil || *listing,
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to join node"}`, http.StatusInternalServerError)
 			return
 		}
+		if cerr := tx.Commit(); cerr != nil {
+			http.Error(w, `{"error":"failed to join node"}`, http.StatusInternalServerError)
+			return
+		}
+		if listing != nil && !*listing {
+			auth.LogAuditEvent(db, user.ID, "membership.visibility", "membership", id, `{"at":"join"}`, clientIP(r))
+		}
 
 		auth.LogAuditEvent(db, user.ID, auditAction, "membership", id, "{}", clientIP(r))
+		if newStatus == "active" && !isFollow {
+			dropPatchTrust(db, user.ID, nodeID)
+		}
 
 		// Notify admins about member join/request (not for follows).
 		if !isFollow {
@@ -354,6 +479,38 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 		w.WriteHeader(http.StatusCreated)
 		json.NewEncoder(w).Encode(map[string]string{"status": newStatus, "membership_id": id})
 	}
+}
+
+// setJoinVisibility writes the join sheet's listing choice onto a row that
+// already exists, and is called before the write that makes the membership:
+// hidden first, then joined, so a failure between the two leaves a hidden
+// row that is not a membership rather than a membership the person asked not
+// to have listed. nil leaves the row alone. Audited like the switch in
+// Settings, and only when the value moves.
+func setJoinVisibilityTx(tx *sql.Tx, memID string, visible *bool) (bool, error) {
+	if visible == nil {
+		return false, nil
+	}
+	res, err := tx.Exec("UPDATE memberships SET visible = ? WHERE id = ? AND visible != ?", *visible, memID, *visible)
+	if err != nil {
+		return false, err
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
+}
+
+func setJoinVisibility(db *database.DB, r *http.Request, user *model.User, memID string, visible *bool) error {
+	if visible == nil {
+		return nil
+	}
+	res, err := db.Exec("UPDATE memberships SET visible = ? WHERE id = ? AND visible != ?", *visible, memID, *visible)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n > 0 {
+		auth.LogAuditEvent(db, user.ID, "membership.visibility", "membership", memID, `{"at":"join"}`, clientIP(r))
+	}
+	return nil
 }
 
 // openRequest is the one test for an unanswered membership request, given
@@ -454,17 +611,24 @@ func LeaveNode(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		// Active rows only. Leaving exits a relationship, and a requester
-		// holds none — retracting an unanswered request is
-		// WithdrawMembershipRequest, a different verb on a different object
-		// (docs/adr/088). The split is not tidiness: it is what makes a
-		// stale page safe. If a request is approved between page load and
-		// click, a Withdraw that reached this handler would resign a
-		// membership the person did not yet know they had.
-		var memberRole string
-		err := db.QueryRow("SELECT role FROM memberships WHERE user_id = ? AND node_id = ? AND status = 'active'", user.ID, nodeID).Scan(&memberRole)
+		// Active rows only, checked and updated atomically inside one BEGIN
+		// IMMEDIATE transaction so a concurrent ban cannot be overwritten to
+		// 'left' and two co-admins racing to leave cannot empty the council.
+		tx, err := db.Begin()
 		if err != nil {
+			http.Error(w, `{"error":"failed to leave node"}`, http.StatusInternalServerError)
+			return
+		}
+		defer func() { _ = tx.Rollback() }()
+
+		var memberRole string
+		err = tx.QueryRow("SELECT role FROM memberships WHERE user_id = ? AND node_id = ? AND status = 'active'", user.ID, nodeID).Scan(&memberRole)
+		if err == sql.ErrNoRows {
 			http.Error(w, `{"error":"not a member"}`, http.StatusBadRequest)
+			return
+		}
+		if err != nil {
+			http.Error(w, `{"error":"failed to leave node"}`, http.StatusInternalServerError)
 			return
 		}
 
@@ -475,12 +639,20 @@ func LeaveNode(db *database.DB) http.HandlerFunc {
 		// person nobody can replace; designation is how they earn the exit.
 		// With no successor named the floor holds, because the alternative is
 		// a patch nobody can administer.
+		var succeededSuccessorID string
 		if memberRole == "admin" {
 			var adminCount int
-			db.QueryRow("SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'admin' AND status = 'active'", nodeID).Scan(&adminCount)
-			if adminCount <= 1 && !succeedOnDeparture(db, r, nodeID, slug, user.ID) {
-				http.Error(w, `{"error":"cannot leave as the only admin"}`, http.StatusConflict)
+			if err := tx.QueryRow("SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'admin' AND status = 'active'", nodeID).Scan(&adminCount); err != nil {
+				http.Error(w, `{"error":"failed to leave node"}`, http.StatusInternalServerError)
 				return
+			}
+			if adminCount <= 1 {
+				succID, ok := succeedOnDepartureTx(tx, nodeID, user.ID)
+				if !ok {
+					http.Error(w, `{"error":"cannot leave as the only admin"}`, http.StatusConflict)
+					return
+				}
+				succeededSuccessorID = succID
 			}
 		}
 
@@ -497,15 +669,27 @@ func LeaveNode(db *database.DB) http.HandlerFunc {
 		// somebody with no standing has. A row never holds both, because
 		// inviting somebody who asked is refused and asking when invited
 		// accepts.
-		_, err = db.Exec(`UPDATE memberships SET
+		res, err := tx.Exec(`UPDATE memberships SET
 			status = CASE WHEN role = 'follower' AND requested_at IS NOT NULL THEN 'pending'
 				WHEN role = 'follower' AND invited_at IS NOT NULL THEN 'invited'
 				ELSE 'left' END,
 			role = CASE WHEN role = 'follower' AND (requested_at IS NOT NULL OR invited_at IS NOT NULL) THEN 'member' ELSE role END
-			WHERE user_id = ? AND node_id = ?`, user.ID, nodeID)
+			WHERE user_id = ? AND node_id = ? AND status = 'active'`, user.ID, nodeID)
 		if err != nil {
 			http.Error(w, `{"error":"failed to leave node"}`, http.StatusInternalServerError)
 			return
+		}
+		if n, _ := res.RowsAffected(); n != 1 {
+			http.Error(w, `{"error":"not a member"}`, http.StatusBadRequest)
+			return
+		}
+		if err := tx.Commit(); err != nil {
+			http.Error(w, `{"error":"failed to leave node"}`, http.StatusInternalServerError)
+			return
+		}
+
+		if succeededSuccessorID != "" {
+			recordSuccessionSideEffects(db, r, nodeID, slug, user.ID, succeededSuccessorID)
 		}
 
 		// Leaving drops what this patch could reach you by (docs/adr/083).
@@ -560,7 +744,7 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 		// role they would have.
 		switch statusFilter {
 		case "pending", "banned":
-			if user == nil || (user.Role != "admin" && !patchAdmin) {
+			if user == nil || (!user.ActsAsInstanceAdmin() && !patchAdmin) {
 				// Non-admins just see active members.
 				statusFilter = "active"
 			}
@@ -597,7 +781,7 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 		// relationships are never public (docs/adr/006).
 		insider := false
 		if user != nil {
-			if user.Role == "admin" {
+			if user.ActsAsInstanceAdmin() {
 				insider = true
 			} else {
 				var role string
@@ -614,8 +798,15 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 		// returned an empty array would leave the client unable to tell "no
 		// members yet" from "this patch does not publish its list", and
 		// those two want opposite copy.
-		publicList := "everyone"
-		db.QueryRow("SELECT public_member_list FROM nodes WHERE id = ?", nodeID).Scan(&publicList)
+		publicList := "nobody"
+		if err := db.QueryRow("SELECT public_member_list FROM nodes WHERE id = ?", nodeID).Scan(&publicList); err != nil {
+			if err == sql.ErrNoRows {
+				http.Error(w, `{"error":"node not found"}`, http.StatusNotFound)
+				return
+			}
+			http.Error(w, `{"error":"failed to list members"}`, http.StatusInternalServerError)
+			return
+		}
 
 		// The roster gate, as a SQL clause, applied to outsiders only. The
 		// states are a ladder (nodes.go, publicMemberListStates), so each is
@@ -685,7 +876,12 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 				                   WHERE b.blocker_id = ci.user_id AND b.blocked_id = ?))`, nodeID, user.ID).Scan(&anyContact)
 		}
 
-		cols := "m.id, m.user_id, m.node_id, m.role, m.status, m.joined_at, u.username, u.display_name, u.avatar_url"
+		// display_name is the name the person goes by here (patchNameExpr);
+		// patch_name says whether that is a name they set for this patch, so
+		// a client can tell the two apart without a second read
+		// (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+		cols := "m.id, m.user_id, m.node_id, m.role, m.status, m.joined_at, u.username, " +
+			patchNameExpr("u", "m.node_id") + ", u.avatar_url, COALESCE(m.patch_name,''), COALESCE(m.title_label,''), m.declines_title"
 		if includeMessage {
 			cols += ", m.join_message"
 		}
@@ -726,9 +922,12 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 		// not discoverable by typing their name (docs/adr/006). The counts
 		// below stay the patch's size and ignore it.
 		if search := searchParam(r); search != "" {
-			query += " AND (u.username LIKE ?" + likeEscape + " OR u.display_name LIKE ?" + likeEscape + ")"
+			// The name a reader sees and the one a member may know them by:
+			// the patch name, the account's name and the username.
+			query += " AND (u.username LIKE ?" + likeEscape + " OR u.display_name LIKE ?" + likeEscape +
+				" OR m.patch_name LIKE ?" + likeEscape + ")"
 			p := containsPattern(search)
-			args = append(args, p, p)
+			args = append(args, p, p, p)
 		}
 
 		if after != "" {
@@ -755,6 +954,19 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			Username    string `json:"username"`
 			DisplayName string `json:"display_name"`
 			AvatarURL   string `json:"avatar_url"`
+			// PatchName is the name this member set for this patch, empty
+			// when they go by their account's. DisplayName already carries
+			// whichever applies.
+			PatchName string `json:"patch_name"`
+			// Title is a label this patch's admins gave the member
+			// ("Treasurer"). Display only: it grants nothing and nothing
+			// reads it to decide anything (titles.go).
+			Title string `json:"title"`
+			// TitleDeclined says the member removed a title and has not
+			// allowed another, so giving one would be refused. Sent to the
+			// patch's own admins only: it is why their control is off, and
+			// nobody else's to know.
+			TitleDeclined bool `json:"title_declined,omitempty"`
 			// JoinMessage is the join sheet's intro note. Present only on the
 			// admin-only pending listing (docs/adr/040).
 			JoinMessage string `json:"join_message,omitempty"`
@@ -768,10 +980,11 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			// Attached after the page loads, in one batched query.
 			Contact []model.ContactItem `json:"contact,omitempty"`
 		}
+		viewerRunsPatch := user != nil && userHasNodeRole(db, user.ID, nodeID, "admin")
 		var members []memberResponse
 		for rows.Next() {
 			var m memberResponse
-			dest := []interface{}{&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.JoinedAt, &m.Username, &m.DisplayName, &m.AvatarURL}
+			dest := []interface{}{&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.JoinedAt, &m.Username, &m.DisplayName, &m.AvatarURL, &m.PatchName, &m.Title, &m.TitleDeclined}
 			var jm sql.NullString
 			if includeMessage {
 				dest = append(dest, &jm)
@@ -787,6 +1000,9 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			}
 			if listingBans {
 				m.InterimProposalID = openInterimBan(db, nodeID, m.UserID)
+			}
+			if !viewerRunsPatch {
+				m.TitleDeclined = false
 			}
 			members = append(members, m)
 		}
@@ -907,7 +1123,7 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 		// patch can read (docs/adr/083). It answers the question this page
 		// exists for — what does each patch know about me — without a request
 		// per row.
-		query := `SELECT m.id, m.user_id, m.node_id, m.role, m.status, m.visible, m.share_contact, m.joined_at,
+		query := `SELECT m.id, m.user_id, m.node_id, m.role, m.status, m.visible, m.share_contact, m.joined_at, COALESCE(m.patch_name,''), COALESCE(m.title_label,''), m.declines_title,
 			` + openRequest("m") + `, m.requested_at,
 			n.name, n.slug, n.description, n.visibility, n.membership_policy, n.status,
 			(SELECT COUNT(*) FROM contact_item_shares s
@@ -1004,10 +1220,19 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 			// RequestedAt is when they asked, set only while Requested.
 			// joined_at cannot say it for a follower: theirs is the day
 			// they followed.
-			RequestedAt      string `json:"requested_at,omitempty"`
-			Visible          bool   `json:"visible"`
-			ShareContact     bool   `json:"share_contact"`
-			JoinedAt         string `json:"joined_at"`
+			RequestedAt  string `json:"requested_at,omitempty"`
+			Visible      bool   `json:"visible"`
+			ShareContact bool   `json:"share_contact"`
+			JoinedAt     string `json:"joined_at"`
+			// PatchName is the name the caller goes by in this patch, empty
+			// when it is their account's.
+			PatchName string `json:"patch_name"`
+			// Title is the label this patch's admins gave the caller, which
+			// the caller may remove (titles.go).
+			Title string `json:"title"`
+			// TitleDeclined: the caller removed a title here and has not
+			// allowed another (allow_title on their membership turns it off).
+			TitleDeclined    bool   `json:"title_declined"`
 			NodeName         string `json:"node_name"`
 			NodeSlug         string `json:"node_slug"`
 			NodeDescription  string `json:"node_description"`
@@ -1026,7 +1251,7 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 		for rows.Next() {
 			var m membershipResponse
 			var requestedAt sql.NullString
-			if err := rows.Scan(&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.Visible, &m.ShareContact, &m.JoinedAt,
+			if err := rows.Scan(&m.ID, &m.UserID, &m.NodeID, &m.Role, &m.Status, &m.Visible, &m.ShareContact, &m.JoinedAt, &m.PatchName, &m.Title, &m.TitleDeclined,
 				&m.Requested, &requestedAt, &m.NodeName, &m.NodeSlug, &m.NodeDescription, &m.NodeVisibility, &m.MembershipPolicy,
 				&m.NodeStatus, &m.ContactItemsShared); err != nil {
 				continue
@@ -1060,409 +1285,6 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 		json.NewEncoder(w).Encode(map[string]interface{}{
 			"items":       memberships,
 			"next_cursor": nextCursor,
-		})
-	}
-}
-
-// UpdateMember handles PATCH /api/v1/nodes/{slug}/members/{userId}.
-func UpdateMember(db *database.DB) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		user := middleware.UserFromContext(r.Context())
-		slug := r.PathValue("slug")
-		targetUserID := r.PathValue("userId")
-
-		nodeID := NodeIDFromSlug(db, slug)
-		if nodeID == "" {
-			http.Error(w, `{"error":"node not found"}`, http.StatusNotFound)
-			return
-		}
-
-		// Check that the caller has admin role on the node, or is a site admin.
-		if user.Role != "admin" && !userHasNodeRole(db, user.ID, nodeID, "admin") {
-			http.Error(w, `{"error":"insufficient permissions"}`, http.StatusForbidden)
-			return
-		}
-		// Asked now, before anything below can make the caller an admin of
-		// this patch: restoring an empty council may seat the instance admin
-		// themselves, and the record should say who let them in.
-		without := actingWithoutRole(db, user, nodeID)
-
-		// Look up the target membership.
-		var memID, currentRole, currentStatus string
-		var hasRequest bool
-		err := db.QueryRow(
-			"SELECT m.id, m.role, m.status, "+openRequest("m")+" FROM memberships m WHERE m.user_id = ? AND m.node_id = ?",
-			targetUserID, nodeID,
-		).Scan(&memID, &currentRole, &currentStatus, &hasRequest)
-		if err != nil {
-			http.Error(w, `{"error":"membership not found"}`, http.StatusNotFound)
-			return
-		}
-
-		var req struct {
-			Role   *string `json:"role"`
-			Status *string `json:"status"`
-			// When a ban ends: a date, or empty for a ban with no end
-			// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
-			BannedUntil string `json:"banned_until"`
-		}
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
-			return
-		}
-
-		// Handle status changes (approve/reject/ban/reinstate).
-		if req.Status != nil {
-			switch *req.Status {
-			case "active":
-				// Approve a request, from either shape
-				// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
-				// A follower approved becomes a member on the same row; their
-				// joined_at moves to today, as it does when a follower joins
-				// an open patch, because it is the day they became a member.
-				// A pending row keeps the joined_at it was written with, the
-				// moment it asked, as it always has.
-				if !hasRequest {
-					http.Error(w, `{"error":"can only approve pending members"}`, http.StatusBadRequest)
-					return
-				}
-				_, err = db.Exec(`UPDATE memberships SET
-					joined_at = CASE WHEN status = 'active' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE joined_at END,
-					role = 'member', status = 'active', requested_at = NULL, join_message = NULL
-					WHERE id = ?`, memID)
-				if err != nil {
-					http.Error(w, `{"error":"failed to approve member"}`, http.StatusInternalServerError)
-					return
-				}
-				auth.LogAuditEventJSON(db, user.ID, "membership.approve", "membership", memID,
-					reachDetail(map[string]any{"target_user_id": targetUserID}, without), clientIP(r))
-				// Answered, so no admin's bell should go on asking (F-045).
-				notifications.ClearMembershipRequest(db, memID)
-
-				// Notify the approved user.
-				var nodeSlugN, nodeNameN string
-				db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
-				notify(notifications.Event{
-					Type:     notifications.MembershipApproved,
-					NodeID:   nodeID,
-					NodeSlug: nodeSlugN,
-					NodeName: nodeNameN,
-					ActorID:  user.ID,
-					TargetID: targetUserID,
-					Title:    "Your membership in " + nodeNameN + " was approved",
-					Link:     weblink.Patch(nodeSlugN),
-				})
-
-			case "banned", "removed":
-				// Removing and banning are two acts
-				// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
-				// A removal ends a membership and leaves the door as open as
-				// it is for anyone; a ban closes every door, following
-				// included, until it ends. Both are an admin's direct act only
-				// where the patch has no vote to hold them in: an admin-decides
-				// patch, a patch that decides elsewhere, or a follower, whom
-				// only a ban can reach.
-				banning := *req.Status == "banned"
-				if !userHasNodeRole(db, user.ID, nodeID, "admin") {
-					// No instance-admin bypass here. An instance admin with
-					// no role in this patch acts on a person quilt-wide
-					// (account suspension) and on a patch through the
-					// report queue, never inside the patch's own membership.
-					http.Error(w, `{"error":"only an admin of this patch can remove or ban its members"}`, http.StatusForbidden)
-					return
-				}
-				if currentStatus != "active" {
-					http.Error(w, `{"error":"can only remove or ban somebody active in this patch"}`, http.StatusBadRequest)
-					return
-				}
-				if targetUserID == user.ID {
-					http.Error(w, `{"error":"you can't remove yourself; leave the patch instead"}`, http.StatusBadRequest)
-					return
-				}
-				if !banning && currentRole == "follower" {
-					http.Error(w, `{"error":"a follower can follow again at once, so a follower can only be banned"}`, http.StatusBadRequest)
-					return
-				}
-				if currentRole != "follower" && removalByVote(db, nodeID) {
-					http.Error(w, `{"error":"`+removalByVoteDenial+`"}`, http.StatusConflict)
-					return
-				}
-				// Cannot remove the last admin.
-				if currentRole == "admin" && activeAdminCount(db, nodeID) <= 1 {
-					http.Error(w, `{"error":"cannot remove the last admin"}`, http.StatusConflict)
-					return
-				}
-				var until interface{}
-				if banning {
-					u, msg := parseBanUntil(req.BannedUntil)
-					if msg != "" {
-						writeJSONError(w, http.StatusBadRequest, msg)
-						return
-					}
-					if u != "" {
-						until = u
-					}
-				} else if req.BannedUntil != "" {
-					http.Error(w, `{"error":"banned_until belongs to a ban"}`, http.StatusBadRequest)
-					return
-				}
-				wasAdmin := currentRole == "admin"
-				if banning {
-					err = banMembership(db, user.ID, nodeID, targetUserID, wasAdmin, until)
-				} else {
-					err = removeMembership(db, user.ID, nodeID, targetUserID, wasAdmin)
-				}
-				if err != nil {
-					http.Error(w, `{"error":"failed to remove member"}`, http.StatusInternalServerError)
-					return
-				}
-				if hasRequest {
-					notifications.ClearMembershipRequest(db, memID)
-				}
-				if banning {
-					auth.LogAuditEventJSON(db, user.ID, "membership.ban", "membership", memID,
-						map[string]any{"target_user_id": targetUserID, "banned_until": until}, clientIP(r))
-					notifyBanned(db, nodeID, user.ID, targetUserID, "A patch admin banned you.", until)
-				} else {
-					auth.LogAuditEventJSON(db, user.ID, "membership.remove", "membership", memID,
-						map[string]any{"target_user_id": targetUserID}, clientIP(r))
-					notifyRemoved(db, nodeID, user.ID, targetUserID, "A patch admin removed you.")
-				}
-
-			case "left":
-				// Reject a request OR reinstate a banned member. A follower
-				// whose request is turned down stays a follower: the answer
-				// was about the request, not the follow
-				// (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
-				if hasRequest {
-					_, err = db.Exec(endRequestSQL, memID)
-					if err != nil {
-						http.Error(w, `{"error":"failed to reject member"}`, http.StatusInternalServerError)
-						return
-					}
-					auth.LogAuditEventJSON(db, user.ID, "membership.reject", "membership", memID,
-						reachDetail(map[string]any{"target_user_id": targetUserID}, without), clientIP(r))
-					notifications.ClearMembershipRequest(db, memID)
-				} else if currentStatus == "banned" {
-					// Lifting a ban is the safe direction, so it stays an
-					// admin's act on every template. A ban an admin placed
-					// while a removal vote runs lifts back to the standing it
-					// interrupted, as the vote failing would; any other ban
-					// lifts to 'left', and the person comes back through the
-					// ordinary door.
-					liftTo := "left"
-					if openInterimBan(db, nodeID, targetUserID) != "" {
-						liftTo = "active"
-					}
-					_, err = db.Exec("UPDATE memberships SET status = ?, banned_until = NULL WHERE id = ?", liftTo, memID)
-					if err != nil {
-						http.Error(w, `{"error":"failed to reinstate member"}`, http.StatusInternalServerError)
-						return
-					}
-					auth.LogAuditEventJSON(db, user.ID, "membership.reinstate", "membership", memID,
-						reachDetail(map[string]any{"target_user_id": targetUserID}, without), clientIP(r))
-
-					var reinstateSlug, reinstateName string
-					db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&reinstateSlug, &reinstateName)
-					notify(notifications.Event{
-						Type:     notifications.MembershipReinstated,
-						NodeID:   nodeID,
-						NodeSlug: reinstateSlug,
-						NodeName: reinstateName,
-						ActorID:  user.ID,
-						TargetID: targetUserID,
-						Title:    "You have been reinstated in " + reinstateName,
-						Body:     "You can now rejoin this community.",
-						Link:     weblink.Patch(reinstateSlug),
-					})
-				} else {
-					http.Error(w, `{"error":"can only reject pending or reinstate banned members"}`, http.StatusBadRequest)
-					return
-				}
-
-			default:
-				http.Error(w, `{"error":"invalid status value"}`, http.StatusBadRequest)
-				return
-			}
-		}
-
-		// Handle role changes.
-		if req.Role != nil {
-			newRole := *req.Role
-			if newRole != "member" && newRole != "follower" && newRole != "admin" {
-				http.Error(w, `{"error":"invalid role value"}`, http.StatusBadRequest)
-				return
-			}
-
-			// An invited row has no role to change (docs/adr/098): the
-			// person has not said yes, and a role set here would be what
-			// they became the moment they did — admin, without anyone
-			// having asked them into that.
-			if currentStatus == "invited" {
-				http.Error(w, `{"error":"they have not accepted the invitation yet"}`, http.StatusBadRequest)
-				return
-			}
-
-			// A follower is not promoted; a follower joins (docs/adr/117).
-			// The sentence above is the whole argument, one relationship
-			// over: somebody who chose to observe has not asked to be in
-			// this patch, and a role set here is what they would become
-			// without anyone having asked them. The two paths that make a
-			// member both put the question to the person — "Become a
-			// member" is their own act, and an invitation (docs/adr/098) is
-			// an admin asking and the person answering. This control is the
-			// only one that skipped them.
-			//
-			// It also skipped the ladder. attestations.go refuses a follower
-			// a seat ("admin is a rung on the member ladder, not a role
-			// handed sideways to an observer") and validateNomination
-			// refuses one a nomination ("a nominee must be an active member
-			// of this patch"). Both check the person; this checked only that
-			// the word was one of three, so the dropdown outranked two rules
-			// stated elsewhere — docs/adr/100's failure exactly.
-			//
-			// Demotion is untouched, and deliberately: ending a relationship
-			// needs nobody's consent the way starting one does, which is the
-			// same asymmetry the last-admin floor and meritocratic demotion
-			// already run on. An admin may still drop somebody to follower.
-			if currentRole == "follower" && newRole != "follower" {
-				http.Error(w, `{"error":"they follow this patch: invite them to join, or let them become a member themselves"}`, http.StatusConflict)
-				return
-			}
-
-			// Cannot demote the last admin.
-			if currentRole == "admin" && newRole != "admin" {
-				var adminCount int
-				db.QueryRow("SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'admin' AND status = 'active'", nodeID).Scan(&adminCount)
-				if adminCount <= 1 {
-					http.Error(w, `{"error":"cannot demote the last admin"}`, http.StatusConflict)
-					return
-				}
-			}
-
-			// A patch with no admins at all has no mechanism left to outrank,
-			// and the three refusals below are all of the form "use this
-			// patch's own mechanism instead of the dropdown". Every one of
-			// those mechanisms is started by an admin: an attestation is
-			// recorded by one, a nomination is raised by one, a seat is added
-			// by one. So on an empty council the refusals stop protecting a
-			// mechanism and start sealing the door.
-			//
-			// Only an instance admin can be standing at that door — the other
-			// key is the one that is missing — so the condition needs no role
-			// check of its own: `userHasNodeRole(admin)` is false for
-			// everybody here by construction. Inactivity is what empties a
-			// council without anyone choosing to (docs/adr/051), and this is
-			// the route back that does not depend on the patch's own
-			// machinery still being startable.
-			//
-			// It is audited with its reason, so the record says this was a
-			// repair and not a promotion the patch's rules allowed.
-			var nodeAdmins int
-			db.QueryRow("SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'admin' AND status = 'active'", nodeID).Scan(&nodeAdmins)
-			restoringEmptyCouncil := nodeAdmins == 0 && newRole == "admin"
-
-			// Where admins are chosen elsewhere, Patchwork does not make them
-			// (docs/adr/052). The record of that decision is what promotes,
-			// so a hand-made admin here would be a change with no decision
-			// behind it — and the next attestation would undo it anyway.
-			if !restoringEmptyCouncil && newRole == "admin" && currentRole != "admin" && leadershipDecidedElsewhere(db, nodeID) {
-				http.Error(w, `{"error":"this patch chooses its admins elsewhere: record that decision instead"}`, http.StatusConflict)
-				return
-			}
-
-			// On a meritocratic patch the community ratifies admins, so an
-			// admin cannot simply make one (docs/adr/051). Without this the
-			// ratification vote is optional, and an optional vote is theatre —
-			// the same "rules on screen are not the rules in force" failure
-			// docs/adr/041 named. Demotion is untouched: nothing about
-			// earning a role says the community must vote to end it, and the
-			// last-admin floor above still applies.
-			if !restoringEmptyCouncil && newRole == "admin" && currentRole != "admin" && leadershipModel(db, nodeID) == "meritocratic" {
-				http.Error(w, `{"error":"this patch ratifies admins by proposal: nominate them instead"}`, http.StatusConflict)
-				return
-			}
-
-			// On an elected patch the dropdown does not make an admin either
-			// (docs/adr/100). Two founders used it, believing they were doing
-			// the ordinary thing, and got three admins, zero new seats, no
-			// election, and a contest for one seat while three people held
-			// power. A control that silently outranks the mechanism the
-			// governance page advertises is worse than no control, so this
-			// says which mechanism runs and where it is: nominate into a
-			// vacant seat, or wait for the contest that fills the full one.
-			// Demotion is untouched, as it is for meritocratic, and the
-			// last-admin floor above still applies.
-			if !restoringEmptyCouncil && newRole == "admin" && currentRole != "admin" && leadershipModel(db, nodeID) == "elected" {
-				http.Error(w, `{"error":"`+electedPromotionDenial(db, nodeID)+`"}`, http.StatusConflict)
-				return
-			}
-
-			// No cap on promotion. docs/adr/049 enforced max_admins here and
-			// docs/adr/051 retracts it: how many admins a patch has is a
-			// function of how it governs, not a number it configures, and
-			// max_admins was unreachable anyway — RulesProposalEditor is the
-			// only writer of governance-rules.json and the structured editor
-			// preserves the field without offering a control. Migration 041
-			// had backfilled "max_admins": 3 into nearly every patch, so
-			// enforcing it capped live patches with no way out.
-
-			// A follower has no room to share into, so a demotion drops
-			// this patch's shares (docs/adr/083). Promotion never adds any:
-			// there is no standing rule for it to satisfy.
-			if newRole == "follower" && currentRole != "follower" {
-				DropContactSharesFor(db, targetUserID, nodeID)
-			}
-			// An admin who stops being one stops holding a seat. A chair
-			// held by a member is one no nomination can fill and no
-			// election contests as vacant.
-			if currentRole == "admin" && newRole != "admin" {
-				vacateSeatsOf(db, user.ID, nodeID, targetUserID, "demoted")
-			}
-
-			_, err = db.Exec("UPDATE memberships SET role = ?, "+roleSinceNow+" WHERE id = ?", newRole, memID)
-			if err != nil {
-				http.Error(w, `{"error":"failed to update role"}`, http.StatusInternalServerError)
-				return
-			}
-			// On an elected patch every admin sits in a chair the record can
-			// name (docs/adr/100), so a restoration puts them in one where a
-			// chair is free. The chair keeps its own term end — the clock
-			// belongs to the seat (docs/adr/051), and a repair is the last
-			// act that should hand out a fresh mandate.
-			if restoringEmptyCouncil {
-				if seatID := vacantSeat(db, nodeID); seatID != "" {
-					db.Exec("UPDATE seats SET holder_id = ? WHERE id = ?", targetUserID, seatID)
-					auth.LogAuditEventJSON(db, user.ID, "seat.filled", "seat", seatID,
-						reachDetail(map[string]any{"node_id": nodeID, "holder_id": targetUserID, "reason": "council_empty"}, without), clientIP(r))
-				}
-			}
-
-			roleChangePayload := map[string]any{
-				"target_user_id": targetUserID,
-				"old_role":       currentRole,
-				"new_role":       newRole,
-			}
-			if restoringEmptyCouncil {
-				roleChangePayload["reason"] = "council_empty"
-			}
-			auth.LogAuditEventJSON(db, user.ID, "membership.role_change", "membership", memID,
-				reachDetail(roleChangePayload, without), clientIP(r))
-			notifyRoleChanged(db, nodeID, slug, user, targetUserID, currentRole, newRole, restoringEmptyCouncil)
-		}
-
-		// Return the updated membership.
-		var updatedRole, updatedStatus, joinedAt string
-		db.QueryRow("SELECT role, status, joined_at FROM memberships WHERE id = ?", memID).Scan(&updatedRole, &updatedStatus, &joinedAt)
-
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{
-			"id":        memID,
-			"user_id":   targetUserID,
-			"node_id":   nodeID,
-			"role":      updatedRole,
-			"status":    updatedStatus,
-			"joined_at": joinedAt,
 		})
 	}
 }
@@ -1514,7 +1336,7 @@ func notifyRoleChanged(db *database.DB, nodeID, slug string, actor *model.User, 
 	if err := db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&name); err != nil {
 		return
 	}
-	who := personName(actor)
+	who := personNameIn(db, actor, nodeID)
 	var title, body string
 	switch {
 	case newRole == "admin" && restoringEmptyCouncil:

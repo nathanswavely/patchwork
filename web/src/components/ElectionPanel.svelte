@@ -1,4 +1,5 @@
 <script>
+  import PersonName from './PersonName.svelte';
   import { api } from '../lib/api.js';
   import { getUser } from '../stores/auth.svelte.js';
   import { formatDay } from '../lib/datetime.js';
@@ -284,7 +285,7 @@
                 <input type="checkbox" checked={approved.has(c.id)} onchange={() => toggle(c.id)} disabled={busy} />
               </label>
             {/if}
-            <a class="who" href={`/users/${c.username}`}>{c.display_name || c.username}</a>
+            <span class="who"><PersonName name={c.display_name} username={c.username} patchName={c.patch_name} /></span>
             {#if phase !== 'nominating'}
               <span class="count">{c.approvals} approval{c.approvals === 1 ? '' : 's'}</span>
             {/if}

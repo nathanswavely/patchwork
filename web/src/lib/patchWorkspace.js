@@ -99,6 +99,7 @@ export function workspaceUpLink(routeName, slug) {
       return { href: `${base}/governance/proposals`, label: 'Proposals' };
     case 'patchNotice':
     case 'patchNoticeNew':
+    case 'patchModerationLog':
       return { href: `${base}/noticeboard`, label: 'Noticeboard' };
     default:
       return null;
@@ -121,12 +122,14 @@ export function workspaceUpLink(routeName, slug) {
  * (docs/adr/117); before that it was true for followers too, which is why
  * every caller passes the role.
  *
- * `viewerTrusted` reads the node payload's `viewer_trusted`
- * (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar):
- * true when this viewer's trusted-contributor grant — quilt-wide or scoped
- * to this one patch — reaches this unclaimed patch. It is about one patch,
- * unlike the signed-in user's own flag, which only ever meant "quilt-wide"
- * and is kept for the one place that is about no patch (the suggest form).
+ * `viewerTrusted` reads the node payload's `viewer_trusted`: true when the
+ * trusted-contributor grant that applies to this patch reaches this viewer.
+ * Trust is given by whoever would otherwise review
+ * (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md), so
+ * on an unclaimed patch that is the instance admin's grant, quilt-wide or
+ * scoped to this one patch, and on an active patch it is the grant that
+ * patch's own admins gave. It is about one patch, unlike the signed-in
+ * user's own flag, which only ever meant "quilt-wide".
  *
  * @returns {'direct'|'suggest'|'none'}
  */
@@ -149,14 +152,17 @@ export function eventPostingRight({
   // the old home stays a record and a record can be corrected. This sits
   // after the instance-admin line for the same reason the rest of the
   // function does: it names the outcome, and that one is still 'direct'.
-  if (hasMoved && !isMemberOrAdmin) return 'none';
+  //
+  // Nor does it turn away a trusted contributor: the grant is something the
+  // patch gave, so it sits on the members' side of this line.
+  if (hasMoved && !isMemberOrAdmin && !viewerTrusted) return 'none';
 
   if (isUnclaimed) {
     if (viewerTrusted) return 'direct';
     return submissionsEnabled ? 'suggest' : 'none';
   }
 
-  if (isMemberOrAdmin) return 'direct';
+  if (isMemberOrAdmin || viewerTrusted) return 'direct';
   if (!submissionsEnabled) return 'none';
   return acceptSuggestions ? 'suggest' : 'none';
 }

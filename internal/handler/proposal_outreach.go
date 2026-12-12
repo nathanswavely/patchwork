@@ -104,10 +104,16 @@ func SweepVoteNotices(db *database.DB) {
 		// something about a running vote (docs/adr/047), so the turnout line
 		// quotes the quorum the resolver will apply rather than whatever the
 		// rules say today.
-		gc := votingTerms(db, b.id, b.nodeID)
-		recused := recusedSubject(db, b.nodeID, gc, b.subject)
-		electorate := electorateUserIDs(db, b.nodeID, gc, recused)
-		if len(electorate) == 0 {
+		gc, err := votingTerms(db, b.id, b.nodeID)
+		if err != nil {
+			continue
+		}
+		recused, err := recusedSubject(db, b.nodeID, gc, b.subject)
+		if err != nil {
+			continue
+		}
+		electorate, err := electorateUserIDs(db, b.nodeID, gc, recused)
+		if err != nil || len(electorate) == 0 {
 			continue
 		}
 
@@ -247,10 +253,22 @@ func SeedVoteAudience(db *database.DB, proposalID string, electorate []string) {
 // the two callers cannot disagree about who the vote is about.
 func seedVoteAudienceNow(db *database.DB, proposalID, nodeID string) {
 	var targetUserID string
-	db.QueryRow("SELECT COALESCE(target_user_id,'') FROM proposals WHERE id = ?", proposalID).Scan(&targetUserID)
-	gc := votingTerms(db, proposalID, nodeID)
-	recused := recusedSubject(db, nodeID, gc, targetUserID)
-	SeedVoteAudience(db, proposalID, electorateUserIDs(db, nodeID, gc, recused))
+	if err := db.QueryRow("SELECT COALESCE(target_user_id,'') FROM proposals WHERE id = ?", proposalID).Scan(&targetUserID); err != nil {
+		return
+	}
+	gc, err := votingTerms(db, proposalID, nodeID)
+	if err != nil {
+		return
+	}
+	recused, err := recusedSubject(db, nodeID, gc, targetUserID)
+	if err != nil {
+		return
+	}
+	electorate, err := electorateUserIDs(db, nodeID, gc, recused)
+	if err != nil {
+		return
+	}
+	SeedVoteAudience(db, proposalID, electorate)
 }
 
 // notVotedYet narrows an electorate to the people with no ballot on this

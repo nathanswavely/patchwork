@@ -16,28 +16,32 @@ import (
 
 // allowedEmoji is the set of valid reaction emoji.
 var allowedEmoji = map[string]bool{
-	"👍": true,
-	"👎": true,
+	"👍":  true,
+	"👎":  true,
 	"❤️": true,
-	"🤔": true,
-	"🎉": true,
-	"👀": true,
+	"🤔":  true,
+	"🎉":  true,
+	"👀":  true,
 }
 
 // commentItem is the JSON shape returned by ListComments.
 type commentItem struct {
-	ID         string         `json:"id"`
-	Body       string         `json:"body"`
-	AuthorName string         `json:"author_name"`
+	ID         string `json:"id"`
+	Body       string `json:"body"`
+	AuthorName string `json:"author_name"`
 	// AuthorUsername is blank for a deleted account (usernameExpr), so a
 	// client has nowhere to link; it stays present on a hidden comment.
 	AuthorUsername string `json:"author_username"`
-	AuthorID   string         `json:"author_id"`
-	CreatedAt  string         `json:"created_at"`
-	UpdatedAt  string         `json:"updated_at"`
-	ParentID   *string        `json:"parent_id"`
-	Replies    []commentItem  `json:"replies"`
-	Reactions  []reactionItem `json:"reactions"`
+	// AuthorPatchName is the name the author set for this patch, blank when
+	// they go by their account's. It says whether to show the handle beside
+	// the name (ownPatchNameExpr).
+	AuthorPatchName string         `json:"author_patch_name"`
+	AuthorID        string         `json:"author_id"`
+	CreatedAt       string         `json:"created_at"`
+	UpdatedAt       string         `json:"updated_at"`
+	ParentID        *string        `json:"parent_id"`
+	Replies         []commentItem  `json:"replies"`
+	Reactions       []reactionItem `json:"reactions"`
 	// HiddenByBlock is true when the signed-in viewer has blocked the author:
 	// the body is withheld, and the id, author, parent and replies stay so the
 	// thread keeps its shape (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md).
@@ -46,6 +50,14 @@ type commentItem struct {
 	// reason (docs/adr/2026-12-06-a-reject-under-consensus-says-why.md). Derived by join: a
 	// voter who changes their mind clears the link and the comment stays.
 	VoteReason bool `json:"vote_reason"`
+	// Mentions are the people the body links, named as they are now
+	// (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).
+	// Always an array. The body beside it has "@username" where the stored
+	// text has a token.
+	Mentions []mentionItem `json:"mentions"`
+	// UnnamedMentions are the places in the body where a mention names
+	// nobody to this reader (mentionSpan). Always an array.
+	UnnamedMentions []mentionSpan `json:"unnamed_mentions"`
 }
 
 type reactionItem struct {
@@ -72,7 +84,9 @@ func ListComments(db *database.DB) http.HandlerFunc {
 		// empty 200 here would only ever be read by somebody who guessed.
 		var commentNodeID string
 		if err := db.QueryRow(
-			"SELECT node_id FROM proposals WHERE id = ?", proposalID,
+			`SELECT p.node_id FROM proposals p
+			 JOIN nodes n ON n.id = p.node_id
+			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, proposalID,
 		).Scan(&commentNodeID); err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
@@ -86,14 +100,14 @@ func ListComments(db *database.DB) http.HandlerFunc {
 		var currentUserID string
 		cookie, _ := r.Cookie(auth.CookieName)
 		if cookie != nil {
-			if u, _ := auth.ValidateSession(db, cookie.Value); u != nil {
+			if u, _ := auth.ValidateSession(db, cookie.Value); u != nil && u.SuspendedAt == nil {
 				currentUserID = u.ID
 			}
 		}
 
 		// Fetch all comments for this proposal.
 		rows, err := db.Query(
-			`SELECT c.id, c.body, `+displayNameExpr("u")+` as author_name, `+usernameExpr("u")+` as author_username, c.author_id, c.created_at, c.updated_at, c.parent_id,
+			`SELECT c.id, c.body, `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+` as author_name, `+usernameExpr("u")+` as author_username, `+ownPatchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+`, c.author_id, c.created_at, c.updated_at, c.parent_id,
 			 `+voteReasonExpr+` as vote_reason
 			 FROM proposal_comments c
 			 LEFT JOIN users u ON u.id = c.author_id
@@ -115,9 +129,10 @@ func ListComments(db *database.DB) http.HandlerFunc {
 		byID := make(map[string]int) // id -> index in all
 
 		blocked := blockedSetFor(db, currentUserID)
+		reader := commentReader(db, commentNodeID, proposalID, viewerIsInPatchRoom(db, r, commentNodeID))
 		for rows.Next() {
 			var c flatComment
-			if err := rows.Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.parentID, &c.VoteReason); err != nil {
+			if err := rows.Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorPatchName, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.parentID, &c.VoteReason); err != nil {
 				continue
 			}
 			// Each comment is judged on its own author, and before any reply
@@ -127,6 +142,9 @@ func ListComments(db *database.DB) http.HandlerFunc {
 				c.Body = ""
 				c.HiddenByBlock = true
 			}
+			// Outside the room, a published thread names everybody but a
+			// member who hid themselves (commentReader).
+			c.Body, c.Mentions, c.UnnamedMentions = renderMentions(db, commentMentions(c.ID), commentNodeID, reader, c.Body)
 			c.ParentID = c.parentID
 			c.Replies = []commentItem{}
 			c.Reactions = []reactionItem{}
@@ -230,8 +248,10 @@ func insertProposalComment(q sqlExecer, id, proposalID string, parentID *string,
 }
 
 // announceProposalComment is everything that follows a committed comment: the
-// audit line and the bell. Shared for the same reason as the insert.
-func announceProposalComment(db *database.DB, r *http.Request, user *model.User, nodeID, proposalID, id, body string) {
+// audit line, the mentions and the bell. Shared for the same reason as the
+// insert. plan is what planMentions made of the typed body before the insert,
+// so the stored body and the rows it rings are one decision.
+func announceProposalComment(db *database.DB, r *http.Request, user *model.User, nodeID, proposalID, id string, plan mentionPlan) {
 	// Speech, and kept (docs/adr/115), but still the instance role
 	// speaking where this caller's standing in the patch would not: no
 	// role at all, or a follower where followers may not join in.
@@ -244,7 +264,7 @@ func announceProposalComment(db *database.DB, r *http.Request, user *model.User,
 	var nodeSlugN, nodeNameN, proposalTitle string
 	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
 	db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&proposalTitle)
-	notify(notifications.Event{
+	commented := notifications.Event{
 		Type:     notifications.ProposalComment,
 		NodeID:   nodeID,
 		NodeSlug: nodeSlugN,
@@ -252,9 +272,22 @@ func announceProposalComment(db *database.DB, r *http.Request, user *model.User,
 		ActorID:  user.ID,
 		EntityID: proposalID,
 		Title:    "New comment on: " + proposalTitle,
-		Body:     excerpt(body, 200),
 		Link:     weblink.Proposal(nodeSlugN, proposalID),
-	})
+	}
+	rung := plan.save(db, user.ID)
+	// The participants of a public proposal include followers and
+	// people who have since left, so the line they are sent is the
+	// comment as somebody outside the room reads it on the page: the
+	// names a published thread shows, and on a closed record only the
+	// members list's (commentReader).
+	commented.Body = mentionExcerpt(db, commentMentions(id), nodeID, commentReader(db, nodeID, proposalID, false), plan.Body, 200)
+	// Somebody a mention reached does not also hear proposal.comment
+	// for the same comment. They are in the room, or there would be no
+	// mention, so theirs is the comment as the room reads it.
+	mentioned := commented
+	mentioned.Title = "You were mentioned under: " + proposalTitle
+	mentioned.Body = mentionExcerpt(db, commentMentions(id), nodeID, readerInRoom, plan.Body, 200)
+	notifyWithMentions(mentionEvents(notifications.ProposalMention, rung, mentioned), &commented)
 }
 
 // CreateComment handles POST /api/v1/proposals/{id}/comments.
@@ -263,9 +296,13 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 		user := middleware.UserFromContext(r.Context())
 		proposalID := r.PathValue("id")
 
-		// Get proposal's node.
+		// Get proposal's node (live patches only).
 		var nodeID string
-		err := db.QueryRow("SELECT node_id FROM proposals WHERE id = ?", proposalID).Scan(&nodeID)
+		err := db.QueryRow(
+			`SELECT p.node_id FROM proposals p
+			 JOIN nodes n ON n.id = p.node_id
+			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, proposalID,
+		).Scan(&nodeID)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
@@ -298,8 +335,9 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"this patch does not include followers in its proposals"}`, http.StatusForbidden)
 			return
 		}
-		// A removal's thread is the room's (canReadProposal).
-		if removalClosedTo(db, r, nodeID, proposalID) {
+		// A closed governance record or removal thread is the room's alone:
+		// a follower who cannot read the proposal cannot comment on it.
+		if !canReadGovernanceRecord(db, r, nodeID) || removalClosedTo(db, r, nodeID, proposalID) {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
 		}
@@ -328,21 +366,27 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 		}
 
 		id := auth.NewUUIDv7()
-		if err := insertProposalComment(db, id, proposalID, req.ParentID, user.ID, req.Body); err != nil {
+		plan := planMentions(db, commentMentions(id), nodeID, viewerIsInPatchRoom(db, r, nodeID), req.Body)
+		if err := insertProposalComment(db, id, proposalID, req.ParentID, user.ID, plan.Body); err != nil {
 			http.Error(w, `{"error":"failed to create comment"}`, http.StatusInternalServerError)
 			return
 		}
-		announceProposalComment(db, r, user, nodeID, proposalID, id, req.Body)
+		announceProposalComment(db, r, user, nodeID, proposalID, id, plan)
 
 		// Return the created comment.
 		var c commentItem
-		db.QueryRow(
-			`SELECT c.id, c.body, `+displayNameExpr("u")+`, `+usernameExpr("u")+`, c.author_id, c.created_at, c.updated_at, c.parent_id
+		err = db.QueryRow(
+			`SELECT c.id, c.body, `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+`, `+usernameExpr("u")+`, `+ownPatchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+`, c.author_id, c.created_at, c.updated_at, c.parent_id
 			 FROM proposal_comments c LEFT JOIN users u ON u.id = c.author_id
 			 WHERE c.id = ?`, id,
-		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID)
+		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorPatchName, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID)
+		if err != nil {
+			http.Error(w, `{"error":"failed to read the comment"}`, http.StatusInternalServerError)
+			return
+		}
 		c.Replies = []commentItem{}
 		c.Reactions = []reactionItem{}
+		c.Body, c.Mentions, c.UnnamedMentions = renderMentions(db, commentMentions(c.ID), nodeID, commentReader(db, nodeID, proposalID, viewerIsInPatchRoom(db, r, nodeID)), c.Body)
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
@@ -356,8 +400,13 @@ func UpdateComment(db *database.DB) http.HandlerFunc {
 		user := middleware.UserFromContext(r.Context())
 		commentID := r.PathValue("id")
 
-		var authorID, editedProposalID string
-		err := db.QueryRow("SELECT author_id, proposal_id FROM proposal_comments WHERE id = ?", commentID).Scan(&authorID, &editedProposalID)
+		var authorID, proposalID, nodeID string
+		err := db.QueryRow(
+			`SELECT c.author_id, c.proposal_id, p.node_id FROM proposal_comments c
+			 JOIN proposals p ON p.id = c.proposal_id
+			 JOIN nodes n ON n.id = p.node_id
+			 WHERE c.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, commentID,
+		).Scan(&authorID, &proposalID, &nodeID)
 		if err != nil {
 			http.Error(w, `{"error":"comment not found"}`, http.StatusNotFound)
 			return
@@ -381,28 +430,45 @@ func UpdateComment(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		plan := planMentions(db, commentMentions(commentID), nodeID, viewerIsInPatchRoom(db, r, nodeID), req.Body)
 		_, err = db.Exec(
 			`UPDATE proposal_comments SET body = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
-			req.Body, commentID,
+			plan.Body, commentID,
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to update comment"}`, http.StatusInternalServerError)
 			return
 		}
+		// An edit rings only somebody it newly names.
+		if rung := plan.save(db, user.ID); len(rung) > 0 {
+			var slug, nodeName, title string
+			// Best effort: a missing name only makes the notification plainer.
+			_ = db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName)
+			_ = db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&title)
+			notifyWithMentions(mentionEvents(notifications.ProposalMention, rung, notifications.Event{
+				NodeID: nodeID, NodeSlug: slug, NodeName: nodeName, ActorID: user.ID, EntityID: proposalID,
+				Title: "You were mentioned under: " + title,
+				Body:  mentionExcerpt(db, commentMentions(commentID), nodeID, readerInRoom, plan.Body, 200),
+				Link:  weblink.Proposal(slug, proposalID),
+			}), nil)
+		}
 
 		auth.LogAuditEvent(db, user.ID, "comment.update", "comment", commentID, "{}", clientIP(r))
 
-		var editedNodeID string
-		_ = db.QueryRow("SELECT node_id FROM proposals WHERE id = ?", editedProposalID).Scan(&editedNodeID)
 		var c commentItem
-		_ = db.QueryRow(
-			`SELECT c.id, c.body, `+displayNameExpr("u")+`, `+usernameExpr("u")+`, c.author_id, c.created_at, c.updated_at, c.parent_id,
+		err = db.QueryRow(
+			`SELECT c.id, c.body, `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+`, `+usernameExpr("u")+`, `+ownPatchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+`, c.author_id, c.created_at, c.updated_at, c.parent_id,
 			 `+voteReasonExpr+`
 			 FROM proposal_comments c LEFT JOIN users u ON u.id = c.author_id
-			 WHERE c.id = ?`, boolInt(viewerIsInPatchRoom(db, r, editedNodeID)), commentID,
-		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID, &c.VoteReason)
+			 WHERE c.id = ?`, boolInt(viewerIsInPatchRoom(db, r, nodeID)), commentID,
+		).Scan(&c.ID, &c.Body, &c.AuthorName, &c.AuthorUsername, &c.AuthorPatchName, &c.AuthorID, &c.CreatedAt, &c.UpdatedAt, &c.ParentID, &c.VoteReason)
+		if err != nil {
+			http.Error(w, `{"error":"failed to read the comment"}`, http.StatusInternalServerError)
+			return
+		}
 		c.Replies = []commentItem{}
 		c.Reactions = []reactionItem{}
+		c.Body, c.Mentions, c.UnnamedMentions = renderMentions(db, commentMentions(c.ID), nodeID, commentReader(db, nodeID, proposalID, viewerIsInPatchRoom(db, r, nodeID)), c.Body)
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(c)
@@ -415,16 +481,17 @@ func DeleteComment(db *database.DB) http.HandlerFunc {
 		user := middleware.UserFromContext(r.Context())
 		commentID := r.PathValue("id")
 
-		var authorID, proposalID string
-		err := db.QueryRow("SELECT author_id, proposal_id FROM proposal_comments WHERE id = ?", commentID).Scan(&authorID, &proposalID)
+		var authorID, proposalID, nodeID string
+		err := db.QueryRow(
+			`SELECT c.author_id, c.proposal_id, p.node_id FROM proposal_comments c
+			 JOIN proposals p ON p.id = c.proposal_id
+			 JOIN nodes n ON n.id = p.node_id
+			 WHERE c.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, commentID,
+		).Scan(&authorID, &proposalID, &nodeID)
 		if err != nil {
 			http.Error(w, `{"error":"comment not found"}`, http.StatusNotFound)
 			return
 		}
-
-		// Get the node for admin check.
-		var nodeID string
-		db.QueryRow("SELECT node_id FROM proposals WHERE id = ?", proposalID).Scan(&nodeID)
 
 		isAuthor := user.ID == authorID
 		isAdmin := user.Role == "admin" || userHasNodeRole(db, user.ID, nodeID, "admin")
@@ -447,7 +514,7 @@ func DeleteComment(db *database.DB) http.HandlerFunc {
 		}
 
 		auth.LogAuditEventJSON(db, user.ID, "comment.delete", "comment", commentID,
-			reachDetail(map[string]any{"proposal_id": proposalID}, !isAuthor && actingWithoutRole(db, user, nodeID)), clientIP(r))
+			reachDetail(map[string]any{"proposal_id": proposalID, "author_id": authorID}, !isAuthor && actingWithoutRole(db, user, nodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "deleted"})
@@ -461,7 +528,8 @@ func commentNodeID(db *database.DB, commentID string) (nodeID string, ok bool) {
 	err := db.QueryRow(
 		`SELECT p.node_id FROM proposal_comments c
 		 JOIN proposals p ON p.id = c.proposal_id
-		 WHERE c.id = ?`, commentID,
+		 JOIN nodes n ON n.id = p.node_id
+		 WHERE c.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, commentID,
 	).Scan(&nodeID)
 	return nodeID, err == nil
 }
@@ -492,7 +560,7 @@ func AddReaction(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"this patch does not include followers in its proposals"}`, http.StatusForbidden)
 			return
 		}
-		if removalClosedTo(db, r, nodeID, commentProposal(db, commentID)) {
+		if !canReadGovernanceRecord(db, r, nodeID) || removalClosedTo(db, r, nodeID, commentProposal(db, commentID)) {
 			http.Error(w, `{"error":"comment not found"}`, http.StatusNotFound)
 			return
 		}
@@ -550,7 +618,7 @@ func RemoveReaction(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"this patch does not include followers in its proposals"}`, http.StatusForbidden)
 			return
 		}
-		if removalClosedTo(db, r, nodeID, commentProposal(db, commentID)) {
+		if !canReadGovernanceRecord(db, r, nodeID) || removalClosedTo(db, r, nodeID, commentProposal(db, commentID)) {
 			http.Error(w, `{"error":"comment not found"}`, http.StatusNotFound)
 			return
 		}

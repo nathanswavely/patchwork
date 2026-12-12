@@ -1,5 +1,5 @@
 <script>
-  import { CalendarBlank, CalendarPlus, MapPin, ArrowsClockwise, PencilSimple, ArrowSquareOut } from 'phosphor-svelte';
+  import { CalendarBlank, CalendarPlus, Check, MapPin, ArrowsClockwise, PencilSimple, ArrowSquareOut, Ticket } from 'phosphor-svelte';
   import { api } from '../lib/api.js';
   import { navigate } from '../stores/router.svelte.js';
   import { isAdmin, getUser } from '../stores/auth.svelte.js';
@@ -12,6 +12,7 @@
   import ReportButton from '../components/ReportButton.svelte';
   import { formatEventDateLong as formatDate, formatEventTime as formatTime } from '../lib/datetime.js';
   import { describeRepeat } from '../lib/repeat.js';
+  import { admissionLabel } from '../lib/admission.js';
 
   let { eventId = '' } = $props();
 
@@ -22,6 +23,8 @@
   // The event's own page out on the web (docs/adr/079), labelled by its
   // host so the row says where it goes before anyone clicks. A link the
   // browser can't parse is a link we don't render.
+  let admission = $derived(admissionLabel(event?.admission));
+
   const eventLinkHost = $derived.by(() => {
     if (!event?.event_url) return '';
     try {
@@ -50,6 +53,37 @@
       error = e.message || 'Event not found';
     } finally {
       loading = false;
+    }
+  }
+
+  // Going (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
+  // A private mark: the payload tells this viewer their own state and
+  // nothing about anyone else's. The host side is sent `going`, a band,
+  // and a number only from three up; nobody is ever sent names, so there
+  // is nothing here that could draw a list. Offered to a signed-in reader
+  // of a published event that has not ended, which is what the server
+  // accepts.
+  let goingBusy = $state(false);
+  let eventOver = $derived(
+    !!event && new Date(event.ends_at || event.starts_at).getTime() < Date.now()
+  );
+  let canMarkGoing = $derived(
+    !!event && !!getUser() && event.status === 'active' && (!eventOver || event.viewer_going === true)
+  );
+
+  async function toggleGoing() {
+    if (goingBusy) return;
+    goingBusy = true;
+    const next = !event.viewer_going;
+    try {
+      await api(`events/${event.id}/going`, { method: next ? 'PUT' : 'DELETE' });
+      // Reload rather than patch the flag: a host who marks themselves
+      // moves their own count, and the server is the one that says how.
+      await loadEvent(event.id);
+    } catch (e) {
+      showToast(e.message || 'Could not save that', 'error');
+    } finally {
+      goingBusy = false;
     }
   }
 
@@ -83,6 +117,10 @@
           creatorRole === 'member'
           || event.status === 'pending_review'
           || event.node_status === 'unclaimed'
+          // A trusted contributor the patch's own admins named edits what
+          // they posted, while it is public
+          // (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md).
+          || (event.viewer_trusted === true && event.visibility === 'public')
         )
       )
     )
@@ -104,8 +142,18 @@
     const mine = event.created_by === getUser().id;
     if (event.node_status === 'unclaimed') return isAdmin() || (mine && event.viewer_trusted);
     const role = getMembershipRoles().get(event.node_slug);
-    return role === 'admin' || (mine && role === 'member');
+    return role === 'admin' || (mine && (role === 'member' || (event.viewer_trusted === true && event.visibility === 'public')));
   });
+
+  // The suggester who lands here from "Your event was approved" has just
+  // paid the review cost, which is the moment to say there is a way out of
+  // it (decision 11 of the same record). Shown to the person who made the
+  // event while they are still somebody whose events are reviewed.
+  let showSkipReview = $derived(
+    !!event && !!getUser() && event.created_by === getUser().id && !imported
+      && !isAdmin() && event.viewer_trusted !== true
+      && creatorRole !== 'member' && creatorRole !== 'admin'
+  );
 
   async function endSeries() {
     try {
@@ -198,6 +246,12 @@
           and the reviewers can see it for now.
         </span>
       </div>
+    {/if}
+    {#if showSkipReview}
+      <p class="skip-review lt-muted">
+        Add events here often?
+        <a href="/patches/{event.node_slug}/contribute" onclick={(e) => { e.preventDefault(); navigate(`/patches/${event.node_slug}/contribute`); }}>Skip the review.</a>
+      </p>
     {/if}
 
     <div class="lt-item detail-header">
@@ -296,15 +350,26 @@
           <span>{RECURRENCE_LABELS[event.recurrence]}{' — only this date is on the calendar'}</span>
         </div>
       {/if}
-      {#if eventLinkHost}
+      <!-- "Paid" sits beside the event's own page, which is
+           usually where the tickets are. Said only when a person answered
+           (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md). -->
+      {#if eventLinkHost || admission}
         <div class="meta-row">
-          <ArrowSquareOut size={16} weight="duotone" />
-          <a
-            class="event-link"
-            href={event.event_url}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-          >Tickets &amp; details on {eventLinkHost}</a>
+          {#if admission}
+            <Ticket size={16} weight="duotone" />
+            <span class="admission">{admission}</span>
+          {:else}
+            <ArrowSquareOut size={16} weight="duotone" />
+          {/if}
+          {#if admission && eventLinkHost}<span aria-hidden="true">{'·'}</span>{/if}
+          {#if eventLinkHost}
+            <a
+              class="event-link"
+              href={event.event_url}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+            >Tickets &amp; details on {eventLinkHost}</a>
+          {/if}
         </div>
       {/if}
     </div>
@@ -335,11 +400,46 @@
          review queue, where the endpoint 404s and nothing exists to add. -->
     {#if event.status !== 'pending_review'}
       <div class="calendar-actions">
+        {#if canMarkGoing}
+          <button
+            class="lt-btn lt-btn-sm {event.viewer_going ? 'lt-btn-primary' : 'lt-btn-secondary'}"
+            aria-pressed={event.viewer_going === true}
+            disabled={goingBusy}
+            onclick={toggleGoing}
+          >
+            {#if event.viewer_going}<Check size={14} weight="bold" />{/if}
+            {event.viewer_going ? 'Going' : "I'm going"}
+          </button>
+        {/if}
         <a class="lt-btn lt-btn-sm lt-btn-secondary" href="/api/v1/events/{event.id}/event.ics">
           <CalendarPlus size={14} weight="duotone" />
           Add to calendar
         </a>
       </div>
+      {#if canMarkGoing}
+        <p class="going-note lt-muted">
+          {#if event.viewer_going}
+            On your My Quilt events and calendar feed. Hosts see a count, never your name.
+          {:else}
+            Adds this to your My Quilt events and calendar feed. Hosts see a count, never your name.
+          {/if}
+        </p>
+      {/if}
+      <!-- The host side's count: the exact number, zero included. The
+           field is absent from the payload for everyone else, which is
+           why the test is for its presence and not its truthiness. -->
+      {#if typeof event.going_count === 'number'}
+        <p class="going-count">
+          {#if event.going_count === 0}
+            Nobody has said they are going yet.
+          {:else if event.going_count === 1}
+            1 person says they are going.
+          {:else}
+            {event.going_count} people say they are going.
+          {/if}
+          <span class="lt-muted">Only hosts see this number. Nobody sees names.</span>
+        </p>
+      {/if}
     {/if}
 
     <div class="report-row">
@@ -349,6 +449,11 @@
 </div>
 
 <style>
+  .skip-review {
+    margin: 0 0 0.75rem;
+    font-size: 0.88rem;
+  }
+
   .event-detail {
     max-width: var(--pw-measure);
     margin: 0 auto;
@@ -401,10 +506,27 @@
     margin-top: 1rem;
   }
 
+  .calendar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
   .calendar-actions .lt-btn {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+  }
+
+  .going-note,
+  .going-count {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    max-width: 40rem;
+  }
+
+  .going-count span {
+    display: block;
   }
 
   .edit-btn {
