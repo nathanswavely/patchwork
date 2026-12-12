@@ -6639,6 +6639,13 @@
           "quote": null
         },
         {
+          "file": "internal/handler/memberships.go",
+          "line": 57,
+          "kind": "go-error-body",
+          "raw": "invalid request body",
+          "quote": null
+        },
+        {
           "file": "internal/handler/nodes.go",
           "line": 721,
           "kind": "go-error-body",
@@ -7358,42 +7365,42 @@
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 26,
+          "line": 28,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 84,
+          "line": 91,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 563,
+          "line": 586,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 610,
+          "line": 635,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 717,
+          "line": 760,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 804,
+          "line": 847,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -15068,21 +15075,21 @@
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 155,
+          "line": 162,
           "kind": "go-error-body",
           "raw": "failed to accept invitation",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 160,
+          "line": 167,
           "kind": "go-error-body",
           "raw": "failed to accept invitation",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 164,
+          "line": 171,
           "kind": "go-error-body",
           "raw": "failed to accept invitation",
           "quote": null
@@ -17716,14 +17723,14 @@
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 627,
+          "line": 652,
           "kind": "go-error-body",
           "raw": "not a member",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 683,
+          "line": 708,
           "kind": "go-error-body",
           "raw": "not a member",
           "quote": null
@@ -17795,7 +17802,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 67,
+          "line": 74,
           "kind": "go-error-body",
           "raw": "message must be 500 characters or fewer",
           "quote": null
@@ -17820,35 +17827,35 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 76,
+          "line": 83,
           "kind": "go-error-body",
           "raw": "failed to join node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 87,
+          "line": 94,
           "kind": "go-error-body",
           "raw": "failed to join node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 113,
+          "line": 120,
           "kind": "go-error-body",
           "raw": "failed to join node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 442,
+          "line": 459,
           "kind": "go-error-body",
           "raw": "failed to join node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 446,
+          "line": 463,
           "kind": "go-error-body",
           "raw": "failed to join node",
           "quote": null
@@ -17866,7 +17873,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 93,
+          "line": 100,
           "kind": "go-error-body",
           "raw": "can only follow public patches",
           "quote": null
@@ -17884,7 +17891,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 103,
+          "line": 110,
           "kind": "go-error-body",
           "raw": "Patch must be claimed to accept members",
           "quote": null
@@ -17906,42 +17913,42 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 137,
+          "line": 144,
           "kind": "go-error-body",
           "raw": "failed to follow",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 141,
+          "line": 148,
           "kind": "go-error-body",
           "raw": "failed to follow",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 145,
+          "line": 152,
           "kind": "go-error-body",
           "raw": "failed to follow",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 318,
+          "line": 329,
           "kind": "go-error-body",
           "raw": "failed to follow",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 322,
+          "line": 333,
           "kind": "go-error-body",
           "raw": "failed to follow",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 326,
+          "line": 337,
           "kind": "go-error-body",
           "raw": "failed to follow",
           "quote": null
@@ -17959,7 +17966,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 176,
+          "line": 183,
           "kind": "go-error-body",
           "raw": "this node is invite only",
           "quote": null
@@ -17977,7 +17984,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 193,
+          "line": 200,
           "kind": "go-error-body",
           "raw": "already following",
           "quote": null
@@ -17995,14 +18002,14 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 198,
+          "line": 205,
           "kind": "go-error-body",
           "raw": "already a member",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 302,
+          "line": 313,
           "kind": "go-error-body",
           "raw": "already a member",
           "quote": null
@@ -18020,14 +18027,14 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 203,
+          "line": 210,
           "kind": "go-error-body",
           "raw": "membership request already pending",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 334,
+          "line": 345,
           "kind": "go-error-body",
           "raw": "membership request already pending",
           "quote": null
@@ -18045,28 +18052,28 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 220,
+          "line": 227,
           "kind": "go-error-body",
           "raw": "failed to request membership",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 228,
+          "line": 235,
           "kind": "go-error-body",
           "raw": "failed to request membership",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 232,
+          "line": 239,
           "kind": "go-error-body",
           "raw": "failed to request membership",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 236,
+          "line": 243,
           "kind": "go-error-body",
           "raw": "failed to request membership",
           "quote": null
@@ -18084,28 +18091,28 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 260,
+          "line": 267,
           "kind": "go-error-body",
           "raw": "failed to upgrade membership",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 268,
+          "line": 275,
           "kind": "go-error-body",
           "raw": "failed to upgrade membership",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 272,
+          "line": 279,
           "kind": "go-error-body",
           "raw": "failed to upgrade membership",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 276,
+          "line": 283,
           "kind": "go-error-body",
           "raw": "failed to upgrade membership",
           "quote": null
@@ -18123,35 +18130,35 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 338,
+          "line": 349,
           "kind": "go-error-body",
           "raw": "failed to rejoin node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 359,
+          "line": 370,
           "kind": "go-error-body",
           "raw": "failed to rejoin node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 369,
+          "line": 380,
           "kind": "go-error-body",
           "raw": "failed to rejoin node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 373,
+          "line": 384,
           "kind": "go-error-body",
           "raw": "failed to rejoin node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 377,
+          "line": 388,
           "kind": "go-error-body",
           "raw": "failed to rejoin node",
           "quote": null
@@ -18169,7 +18176,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 579,
+          "line": 602,
           "kind": "go-error-body",
           "raw": "no membership request to withdraw",
           "quote": null
@@ -18187,7 +18194,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 585,
+          "line": 608,
           "kind": "go-error-body",
           "raw": "failed to withdraw request",
           "quote": null
@@ -18205,35 +18212,35 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 619,
+          "line": 644,
           "kind": "go-error-body",
           "raw": "failed to leave node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 631,
+          "line": 656,
           "kind": "go-error-body",
           "raw": "failed to leave node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 646,
+          "line": 671,
           "kind": "go-error-body",
           "raw": "failed to leave node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 679,
+          "line": 704,
           "kind": "go-error-body",
           "raw": "failed to leave node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 687,
+          "line": 712,
           "kind": "go-error-body",
           "raw": "failed to leave node",
           "quote": null
@@ -18251,7 +18258,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 652,
+          "line": 677,
           "kind": "go-error-body",
           "raw": "cannot leave as the only admin",
           "quote": null
@@ -18269,28 +18276,56 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 807,
+          "line": 832,
           "kind": "go-error-body",
           "raw": "failed to list members",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 942,
+          "line": 850,
           "kind": "go-error-body",
           "raw": "failed to list members",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 1079,
+          "line": 887,
           "kind": "go-error-body",
           "raw": "failed to list members",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 1083,
+          "line": 913,
+          "kind": "go-error-body",
+          "raw": "failed to list members",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 923,
+          "kind": "go-error-body",
+          "raw": "failed to list members",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 991,
+          "kind": "go-error-body",
+          "raw": "failed to list members",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 1128,
+          "kind": "go-error-body",
+          "raw": "failed to list members",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/memberships.go",
+          "line": 1132,
           "kind": "go-error-body",
           "raw": "failed to list members",
           "quote": null
@@ -18315,7 +18350,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1173,
+          "line": 1224,
           "kind": "go-error-body",
           "raw": "role must be admin, member or follower",
           "quote": null
@@ -18333,7 +18368,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 1193,
+          "line": 1244,
           "kind": "go-error-body",
           "raw": "failed to list memberships",
           "quote": null

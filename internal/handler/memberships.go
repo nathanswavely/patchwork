@@ -3,6 +3,8 @@ package handler
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
+	"io"
 	"log"
 	"net/http"
 	"strings"
@@ -48,8 +50,13 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 			// leaves the row as it is, so an older client changes nothing.
 			Visible *bool `json:"visible"`
 		}
-		// Try to parse body for role; default to member.
-		json.NewDecoder(r.Body).Decode(&reqBody)
+		// The body is optional: with none this is a member join. A body
+		// that is there and does not parse is refused. Read as "no body" it
+		// turned a follow whose JSON was cut short into a membership.
+		if err := json.NewDecoder(r.Body).Decode(&reqBody); err != nil && !errors.Is(err, io.EOF) {
+			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
+			return
+		}
 		isFollow := reqBody.Role == "follower"
 
 		// The listing choice belongs to becoming a member. A follow is
@@ -283,7 +290,11 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 					dropPatchTrust(db, user.ID, nodeID)
 
 					var nodeSlugN, nodeNameN string
-					db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
+					if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN); err != nil {
+						// The membership is already written, so the join stands and
+						// the admins' line goes out without the patch's name.
+						log.Printf("join: reading patch %s for the notification: %v", nodeID, err)
+					}
 					notify(notifications.Event{
 						Type:     notifications.MembershipJoined,
 						NodeID:   nodeID,
@@ -388,7 +399,11 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 			// Notify admins about the join/request (not for follows).
 			if !isFollow {
 				var nodeSlugN, nodeNameN string
-				db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
+				if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN); err != nil {
+					// The membership is already written, so the join stands and
+					// the admins' line goes out without the patch's name.
+					log.Printf("join: reading patch %s for the notification: %v", nodeID, err)
+				}
 				if newStatus == "active" {
 					notify(notifications.Event{
 						Type:     notifications.MembershipJoined,
@@ -407,7 +422,9 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]string{"status": newStatus, "membership_id": existingID})
+			if err := json.NewEncoder(w).Encode(map[string]string{"status": newStatus, "membership_id": existingID}); err != nil {
+				log.Printf("join: writing the answer for membership %s: %v", existingID, err)
+			}
 			return
 		}
 
@@ -458,7 +475,11 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 		// Notify admins about member join/request (not for follows).
 		if !isFollow {
 			var nodeSlugN, nodeNameN string
-			db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
+			if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN); err != nil {
+				// The membership is already written, so the join stands and
+				// the admins' line goes out without the patch's name.
+				log.Printf("join: reading patch %s for the notification: %v", nodeID, err)
+			}
 			if newStatus == "active" {
 				notify(notifications.Event{
 					Type:     notifications.MembershipJoined,
@@ -477,7 +498,9 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(map[string]string{"status": newStatus, "membership_id": id})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": newStatus, "membership_id": id}); err != nil {
+			log.Printf("join: writing the answer for membership %s: %v", id, err)
+		}
 	}
 }
 
@@ -595,7 +618,9 @@ func WithdrawMembershipRequest(db *database.DB) http.HandlerFunc {
 		// got round to it has nothing to act on and nothing to be told.
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "withdrawn"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "withdrawn"}); err != nil {
+			log.Printf("withdraw: writing the answer for membership %s: %v", memID, err)
+		}
 	}
 }
 
@@ -704,8 +729,26 @@ func LeaveNode(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEvent(db, user.ID, "membership.leave", "membership", nodeID, "{}", clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok"}); err != nil {
+			log.Printf("leave: writing the answer for patch %s: %v", nodeID, err)
+		}
 	}
+}
+
+// activeRoomRole is the caller's role in the patch's room, "admin" or
+// "member", and "" for anyone outside it: a follower, a pending or banned
+// row, no row at all. A read that fails is an error and not "outside", so a
+// member is never handed the public view of their own patch by a fault.
+func activeRoomRole(db *database.DB, userID, nodeID string) (string, error) {
+	var role string
+	err := db.QueryRow(
+		"SELECT role FROM memberships WHERE user_id = ? AND node_id = ? AND status = 'active' AND role IN ('member','admin')",
+		userID, nodeID,
+	).Scan(&role)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return role, err
 }
 
 // ListMembers handles GET /api/v1/nodes/{slug}/members.
@@ -784,11 +827,11 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			if user.ActsAsInstanceAdmin() {
 				insider = true
 			} else {
-				var role string
-				db.QueryRow(
-					"SELECT role FROM memberships WHERE user_id = ? AND node_id = ? AND status = 'active' AND role IN ('member','admin')",
-					user.ID, nodeID,
-				).Scan(&role)
+				role, err := activeRoomRole(db, user.ID, nodeID)
+				if err != nil {
+					http.Error(w, `{"error":"failed to list members"}`, http.StatusInternalServerError)
+					return
+				}
 				insider = role != ""
 			}
 		}
@@ -839,11 +882,11 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 		// active listing.
 		inRoom := false
 		if user != nil && statusFilter == "active" {
-			var role string
-			db.QueryRow(
-				"SELECT role FROM memberships WHERE user_id = ? AND node_id = ? AND status = 'active' AND role IN ('member','admin')",
-				user.ID, nodeID,
-			).Scan(&role)
+			role, err := activeRoomRole(db, user.ID, nodeID)
+			if err != nil {
+				http.Error(w, `{"error":"failed to list members"}`, http.StatusInternalServerError)
+				return
+			}
 			inRoom = role != ""
 		}
 
@@ -864,16 +907,22 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 		viewerShares := false
 		anyContact := false
 		if inRoom {
-			db.QueryRow(`SELECT EXISTS(SELECT 1 FROM contact_item_shares s
+			if err := db.QueryRow(`SELECT EXISTS(SELECT 1 FROM contact_item_shares s
 				JOIN contact_items ci ON ci.id = s.item_id
-				WHERE s.node_id = ? AND ci.user_id = ?)`, nodeID, user.ID).Scan(&viewerShares)
-			db.QueryRow(`SELECT EXISTS(SELECT 1 FROM contact_item_shares s
+				WHERE s.node_id = ? AND ci.user_id = ?)`, nodeID, user.ID).Scan(&viewerShares); err != nil {
+				http.Error(w, `{"error":"failed to list members"}`, http.StatusInternalServerError)
+				return
+			}
+			if err := db.QueryRow(`SELECT EXISTS(SELECT 1 FROM contact_item_shares s
 				JOIN contact_items ci ON ci.id = s.item_id
 				JOIN memberships om ON om.user_id = ci.user_id AND om.node_id = s.node_id
 					AND om.status = 'active' AND om.role IN ('member','admin')
 				WHERE s.node_id = ?
 				  AND NOT EXISTS (SELECT 1 FROM blocked_people b
-				                   WHERE b.blocker_id = ci.user_id AND b.blocked_id = ?))`, nodeID, user.ID).Scan(&anyContact)
+				                   WHERE b.blocker_id = ci.user_id AND b.blocked_id = ?))`, nodeID, user.ID).Scan(&anyContact); err != nil {
+				http.Error(w, `{"error":"failed to list members"}`, http.StatusInternalServerError)
+				return
+			}
 		}
 
 		// display_name is the name the person goes by here (patchNameExpr);
@@ -1109,7 +1158,9 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 			payload["invited"] = invitedPeople(db, nodeID)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(payload)
+		if err := json.NewEncoder(w).Encode(payload); err != nil {
+			log.Printf("members: writing the list for patch %s: %v", nodeID, err)
+		}
 	}
 }
 
@@ -1282,10 +1333,12 @@ func ListMyMemberships(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"items":       memberships,
 			"next_cursor": nextCursor,
-		})
+		}); err != nil {
+			log.Printf("my patches: writing the list for user %s: %v", user.ID, err)
+		}
 	}
 }
 
