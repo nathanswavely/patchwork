@@ -75,8 +75,6 @@ internal/database/database.go:	startup.Close()
 internal/database/wipe.go:	conn.ExecContext(ctx, "PRAGMA wal_checkpoint(TRUNCATE)") //nolint:errcheck
 internal/database/wipe.go:	defer conn.Close()
 internal/eventsource/fetch.go:	defer resp.Body.Close()
-internal/eventsource/sync.go:	ap.BroadcastToFollowers(db, "node", nodeID, activity)
-internal/eventsource/sync.go:	db.Exec(`UPDATE aggregator_programs
 internal/gazetteer/build.go:	b.db.Close()
 internal/gazetteer/build.go:	db.Close()
 internal/gazetteer/build.go:	db.Close()
@@ -93,13 +91,6 @@ internal/governance/http.go:	io.WriteString(w, "0008NAK/n")
 internal/governance/http.go:	refs.ForEach(func(ref *plumbing.Reference) error {
 internal/governance/http.go:	w.Write(packBuf.Bytes())
 internal/governance/repair.go:	json.Unmarshal([]byte(n.followerPerms), &rules.FollowerPermissions)
-internal/governance/repo.go:	logIter.ForEach(func(c *object.Commit) error {
-internal/governance/repo.go:	os.RemoveAll(path)
-internal/governance/repo.go:	repo.Storer.RemoveReference(branchRefName)
-internal/governance/repo.go:	tree.Encode(treeObj)
-internal/governance/repo.go:	tree.Files().ForEach(func(f *object.File) error {
-internal/governance/repo.go:	w.Close()
-internal/governance/repo.go:	w.Write([]byte(content))
 internal/handler/account_deletion.go:	json.NewEncoder(w).Encode(body)
 internal/handler/account_deletion.go:	json.NewEncoder(w).Encode(map[string]string{"status": "deleted"})
 internal/handler/activity.go:	json.NewEncoder(w).Encode(map[string]interface{}{
@@ -152,36 +143,6 @@ internal/handler/attestations.go:	json.NewEncoder(w).Encode(map[string]interface
 internal/handler/attestations.go:	json.NewEncoder(w).Encode(map[string]interface{}{"items": items})
 internal/handler/attestations.go:	json.NewEncoder(w).Encode(map[string]string{"id": id})
 internal/handler/attestations.go:	json.NewEncoder(w).Encode(map[string]string{"user_id": req.UserID})
-internal/handler/auth.go:	auth.DestroySession(db, cookie.Value)
-internal/handler/auth.go:	db.QueryRow("SELECT COALESCE(links,'[]') FROM users WHERE id = ?", user.ID).Scan(&linksJSON)
-internal/handler/auth.go:	db.QueryRow("SELECT COALESCE(moved_to,'') FROM users WHERE id = ?", user.ID).Scan(&user.MovedTo)
-internal/handler/auth.go:	json.NewEncoder(w).Encode(cred)
-internal/handler/auth.go:	json.NewEncoder(w).Encode(creds)
-internal/handler/auth.go:	json.NewEncoder(w).Encode(map[string]bool{"valid": true})
-internal/handler/auth.go:	json.NewEncoder(w).Encode(map[string]interface{}{
-internal/handler/auth.go:	json.NewEncoder(w).Encode(map[string]interface{}{
-internal/handler/auth.go:	json.NewEncoder(w).Encode(map[string]interface{}{
-internal/handler/auth.go:	json.NewEncoder(w).Encode(map[string]string{
-internal/handler/auth.go:	json.NewEncoder(w).Encode(map[string]string{
-internal/handler/auth.go:	json.NewEncoder(w).Encode(map[string]string{"error": err.Error(), "code": code})
-internal/handler/auth.go:	json.NewEncoder(w).Encode(map[string]string{"id": credID, "name": name})
-internal/handler/auth.go:	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
-internal/handler/auth.go:	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
-internal/handler/auth.go:	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
-internal/handler/auth.go:	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
-internal/handler/auth.go:	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
-internal/handler/auth.go:	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
-internal/handler/auth.go:	json.NewEncoder(w).Encode(resp)
-internal/handler/auth.go:	json.NewEncoder(w).Encode(user)
-internal/handler/auth.go:	json.NewEncoder(w).Encode(user)
-internal/handler/auth.go:	json.NewEncoder(w).Encode(user)
-internal/handler/auth.go:	json.NewEncoder(w).Encode(user)
-internal/handler/auth.go:	json.NewEncoder(w).Encode(user)
-internal/handler/auth.go:	json.Unmarshal([]byte(linksJSON), &user.Links)
-internal/handler/auth.go:	json.Unmarshal(body, &named)
-internal/handler/auth.go:	w.Write(optJSON)
-internal/handler/auth.go:	w.Write(optJSON)
-internal/handler/auth.go:	w.Write(optJSON)
 internal/handler/blocked_people.go:	json.NewEncoder(w).Encode(map[string]interface{}{"items": items})
 internal/handler/blocked_people.go:	json.NewEncoder(w).Encode(map[string]string{"status": "blocked"})
 internal/handler/blocked_people.go:	json.NewEncoder(w).Encode(map[string]string{"status": "unblocked"})
@@ -267,17 +228,6 @@ internal/handler/event_submissions.go:	json.NewEncoder(w).Encode(map[string]inte
 internal/handler/event_tiers.go:	json.Unmarshal([]byte(fpJSON), &fp)
 internal/handler/event_upload.go:	json.NewEncoder(w).Encode(map[string]any{"errors": rowErrors})
 internal/handler/event_upload.go:	json.NewEncoder(w).Encode(map[string]int{"created": created, "skipped": skipped})
-internal/handler/events.go:	ap.BroadcastToFollowers(db, "node", nodeID, activity)
-internal/handler/events.go:	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
-internal/handler/events.go:	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", req.NodeID).Scan(&nodeSlugN, &nodeNameN)
-internal/handler/events.go:	db.QueryRow("SELECT status FROM nodes WHERE id = ?", nodeID).Scan(&nodeStatus)
-internal/handler/events.go:	json.NewEncoder(w).Encode(e)
-internal/handler/events.go:	json.NewEncoder(w).Encode(e)
-internal/handler/events.go:	json.NewEncoder(w).Encode(e)
-internal/handler/events.go:	json.NewEncoder(w).Encode(map[string]interface{}{
-internal/handler/events.go:	json.NewEncoder(w).Encode(map[string]interface{}{
-internal/handler/events.go:	json.NewEncoder(w).Encode(map[string]interface{}{
-internal/handler/events.go:	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 internal/handler/export.go:	defer zw.Close()
 internal/handler/export.go:	enc.Encode(data)
 internal/handler/export.go:	fmt.Fprint(readme, seamrip.ReadmeText)
@@ -292,26 +242,6 @@ internal/handler/feeds.go:	w.Write([]byte(xml.Header))
 internal/handler/feeds.go:	xml.NewEncoder(w).Encode(doc)
 internal/handler/follower_charters_default.go:	json.Unmarshal([]byte(rowFP), &fp)
 internal/handler/gazetteer.go:	json.NewEncoder(w).Encode(resp)
-internal/handler/governance.go:	ap.BroadcastToFollowers(db, "node", doc.NodeID, activity)
-internal/handler/governance.go:	db.QueryRow("SELECT COALESCE(follower_permissions,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&fpJSON)
-internal/handler/governance.go:	db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&nodeNameN)
-internal/handler/governance.go:	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
-internal/handler/governance.go:	db.QueryRow(`SELECT title, body, visibility FROM governance_docs WHERE id = ?`, docID).Scan(&curTitle, &curBody, &curVisibility)
-internal/handler/governance.go:	db.QueryRow(governanceDocColumns+` WHERE id = ?`, docID).Scan(
-internal/handler/governance.go:	db.QueryRow(governanceDocColumns+` WHERE id = ?`, id).Scan(
-internal/handler/governance.go:	json.NewEncoder(w).Encode(diff)
-internal/handler/governance.go:	json.NewEncoder(w).Encode(doc)
-internal/handler/governance.go:	json.NewEncoder(w).Encode(doc)
-internal/handler/governance.go:	json.NewEncoder(w).Encode(map[string]interface{}{
-internal/handler/governance.go:	json.NewEncoder(w).Encode(map[string]interface{}{
-internal/handler/governance.go:	json.NewEncoder(w).Encode(map[string]interface{}{
-internal/handler/governance.go:	json.NewEncoder(w).Encode(map[string]interface{}{"items": []interface{}{}})
-internal/handler/governance.go:	json.NewEncoder(w).Encode(map[string]interface{}{"items": []interface{}{}})
-internal/handler/governance.go:	json.NewEncoder(w).Encode(rules)
-internal/handler/governance.go:	json.Unmarshal([]byte(fpJSON), &fp)
-internal/handler/governance.go:	json.Unmarshal([]byte(fpJSON), &fp)
-internal/handler/governance.go:	json.Unmarshal([]byte(fpJSON), &fp)
-internal/handler/governance.go:	json.Unmarshal([]byte(gcJSON), &gc)
 internal/handler/governance_backfill.go:	json.Unmarshal([]byte(n.fpJSON), &rules.FollowerPermissions)
 internal/handler/governance_electorate.go:	json.NewEncoder(w).Encode(facts)
 internal/handler/governance_record.go:	json.NewEncoder(w).Encode(map[string]interface{}{
