@@ -17,7 +17,7 @@
   import { setContext } from 'svelte';
   import { api } from '../lib/api.js';
   import { patchLoadError, archivedPatchName } from '../lib/patchError.js';
-  import { navigate } from '../stores/router.svelte.js';
+  import { navigate, followPatchSlug } from '../stores/router.svelte.js';
   import { setPatchName } from '../stores/patchName.svelte.js';
   import { workspaceFinderProvider, workspaceFinderSearch, WORKSPACE_TYPE_ORDER } from '../lib/finderProviders.js';
   import { workspaceTabs } from '../lib/patchWorkspace.js';
@@ -152,6 +152,7 @@
       contactEmail = data.contact_email || '';
       contactUrl = data.contact_url || '';
       setPatchName(node?.name || slug);
+      followPatchSlug(slug, node?.slug);
     } catch (e) {
       error = patchLoadError(e);
       archivedName = archivedPatchName(e) || (e?.data?.archived ? slug : '');

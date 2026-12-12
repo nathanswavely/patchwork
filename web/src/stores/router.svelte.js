@@ -147,6 +147,25 @@ export function replaceRoute(path) {
   updateParams();
 }
 
+/**
+ * Move the address bar to a patch's current address when the page was
+ * opened on one it gave up
+ * (docs/adr/2026-12-07-a-patch-can-change-its-address.md). The server
+ * answers an old slug for the patch that held it, so a page reached by an
+ * in-app link to an old address loads either way; this makes the address
+ * it shows the one worth copying. A page load on an old address never gets
+ * here: the server redirects it first.
+ */
+export function followPatchSlug(requested, actual) {
+  if (!requested || !actual || requested === actual) return;
+  const prefix = `/patches/${requested}`;
+  if (currentPath !== prefix && !currentPath.startsWith(`${prefix}/`)) return;
+  const query = currentQuery.toString();
+  replaceRoute(
+    `/patches/${actual}${currentPath.slice(prefix.length)}${query ? `?${query}` : ''}${window.location.hash}`,
+  );
+}
+
 function updateParams() {
   const matched = matchRoute();
   currentParams = matched?.params || {};

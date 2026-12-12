@@ -25,7 +25,7 @@
    */
   import { api } from '../lib/api.js';
   import { patchLoadError, archivedPatchName } from '../lib/patchError.js';
-  import { navigate } from '../stores/router.svelte.js';
+  import { navigate, followPatchSlug } from '../stores/router.svelte.js';
   import { isLoggedIn, isAdmin as isInstanceAdmin } from '../stores/auth.svelte.js';
   import PatchCover from './PatchCover.svelte';
   import PatchDesign from './PatchDesign.svelte';
@@ -162,6 +162,7 @@
       // fetch is the point: they take them as props rather than asking
       // again (docs/adr/094 decision 9).
       onLoaded(loaded);
+      followPatchSlug(slug, loaded.node?.slug);
     } catch (e) {
       error = patchLoadError(e);
       archivedName = archivedPatchName(e);
