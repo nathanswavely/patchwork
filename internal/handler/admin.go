@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -197,7 +198,10 @@ func UpdateUser(db *database.DB) http.HandlerFunc {
 			// just lost trust in is the wrong tradeoff.
 			if *req.Role == "admin" && !middleware.SudoSatisfied(db, r) {
 				var currentRole string
-				db.QueryRow("SELECT role FROM users WHERE id = ?", targetID).Scan(&currentRole)
+				if err := db.QueryRow("SELECT role FROM users WHERE id = ?", targetID).Scan(&currentRole); err != nil && err != sql.ErrNoRows {
+					http.Error(w, `{"error":"failed to update user"}`, http.StatusInternalServerError)
+					return
+				}
 				if currentRole != "admin" {
 					middleware.WriteSudoRequired(db, w, r)
 					return
@@ -230,7 +234,49 @@ func UpdateUser(db *database.DB) http.HandlerFunc {
 		setClauses = append(setClauses, "updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')")
 		args = append(args, targetID)
 
-		result, err := db.Exec(
+		tx, err := db.Begin()
+		if err != nil {
+			http.Error(w, `{"error":"failed to update user"}`, http.StatusInternalServerError)
+			return
+		}
+		defer func() { _ = tx.Rollback() }()
+
+		var currentRole string
+		var currentSuspended, currentDeleted sql.NullString
+		if err := tx.QueryRow("SELECT role, suspended_at, deleted_at FROM users WHERE id = ?", targetID).Scan(&currentRole, &currentSuspended, &currentDeleted); err != nil {
+			if err == sql.ErrNoRows {
+				http.Error(w, `{"error":"user not found"}`, http.StatusNotFound)
+				return
+			}
+			http.Error(w, `{"error":"failed to update user"}`, http.StatusInternalServerError)
+			return
+		}
+
+		// Protect against zero-admin lockout: refuse to demote or suspend the
+		// last active (non-suspended, non-deleted) instance admin.
+		isActiveAdmin := currentRole == "admin" && !currentSuspended.Valid && !currentDeleted.Valid
+		demoting := req.Role != nil && *req.Role != "admin"
+		suspending := req.SuspendedAt != nil && *req.SuspendedAt != ""
+		if isActiveAdmin && (demoting || suspending) {
+			var otherAdmins int
+			if err := tx.QueryRow(
+				"SELECT COUNT(*) FROM users WHERE role = 'admin' AND id != ? AND suspended_at IS NULL AND deleted_at IS NULL",
+				targetID,
+			).Scan(&otherAdmins); err != nil {
+				http.Error(w, `{"error":"failed to update user"}`, http.StatusInternalServerError)
+				return
+			}
+			if otherAdmins == 0 {
+				if demoting {
+					http.Error(w, `{"error":"cannot demote the last admin"}`, http.StatusConflict)
+				} else {
+					http.Error(w, `{"error":"cannot remove the last admin"}`, http.StatusConflict)
+				}
+				return
+			}
+		}
+
+		result, err := tx.Exec(
 			fmt.Sprintf("UPDATE users SET %s WHERE id = ?", strings.Join(setClauses, ", ")),
 			args...,
 		)
@@ -241,6 +287,10 @@ func UpdateUser(db *database.DB) http.HandlerFunc {
 		rows, _ := result.RowsAffected()
 		if rows == 0 {
 			http.Error(w, `{"error":"user not found"}`, http.StatusNotFound)
+			return
+		}
+		if err := tx.Commit(); err != nil {
+			http.Error(w, `{"error":"failed to update user"}`, http.StatusInternalServerError)
 			return
 		}
 

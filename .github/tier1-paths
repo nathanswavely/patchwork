@@ -1,0 +1,53 @@
+# Tier 1: the paths where a person reads the diff before it merges.
+# docs/adr/2026-12-11-a-person-reads-what-decides-who-may-do-what.md
+#
+# A pull request that changes any file matched here cannot merge until the
+# maintainer approves the `sign-off` check (.github/workflows/sign-off.yaml).
+# Everything else rides on the tests and on agent review.
+#
+# The list is short on purpose. A check that asks on most pull requests is
+# approved without being read, so a path is here only if a change to it can
+# move who may sign in, who may read or decide, what crosses to another
+# machine, or what the schema is. Such a pull request also carries a
+# reviewer guide in its description (scripts/reviewer-guide-check.sh).
+#
+# One pattern a line. A line ending in / matches everything under that
+# directory; any other line is a shell glob matched against the whole path
+# (so * also crosses /). The workflow reads this file from main, never from
+# the pull request, so a change here takes effect only once it has merged,
+# and this file is on its own list.
+
+# Who is signed in, and what a request is allowed to reach.
+internal/auth/
+internal/middleware/
+internal/attest/
+
+# The allowlists that exempt a route from a guard test, and the fixtures
+# those tests walk. These are where a failing guard is made to pass.
+cmd/patchwork/routes_auth_test.go
+cmd/patchwork/instance_admin_reach_test.go
+
+# Who decides, and who may read: the gate helpers the handlers ask.
+internal/handler/election*.go
+internal/handler/proposal_decide*.go
+internal/handler/member_removal*.go
+internal/handler/seats*.go
+internal/handler/trust*.go
+internal/handler/event_tiers*.go
+internal/handler/governance_record_visibility*.go
+internal/handler/invitations*.go
+
+# Federation: what leaves this machine, and what it accepts from another.
+internal/ap/
+internal/safehttp/
+
+# The schema. A merged migration is never edited and never renamed.
+migrations/
+internal/database/
+
+# The gate itself, and the workflows, because a pull request runs its own
+# copy of every other check and could switch one off.
+.github/tier1-paths
+.github/workflows/
+scripts/tier1-match.sh
+scripts/reviewer-guide-check.sh

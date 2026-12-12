@@ -120,174 +120,6 @@ func legalAnchor(grid, x, y int) bool {
 	return true
 }
 
-// normalizeDraftBlock validates a decoded drafted-block object and returns
-// its canonical form.
-func normalizeDraftBlock(m map[string]interface{}) (*draftBlock, error) {
-	for k := range m {
-		switch k {
-		case "grid", "seams", "colors":
-		default:
-			return nil, fmt.Errorf("unknown appearance.block field %q", k)
-		}
-	}
-	gf, ok := m["grid"].(float64)
-	g := int(gf)
-	if !ok || float64(g) != gf || g < 1 || g > draftMaxGrid {
-		return nil, fmt.Errorf("appearance.block.grid must be an integer 1-%d", draftMaxGrid)
-	}
-	d := &draftBlock{Grid: g}
-
-	if sv, present := m["seams"]; present {
-		arr, ok := sv.([]interface{})
-		if !ok {
-			return nil, fmt.Errorf("appearance.block.seams must be an array")
-		}
-		if len(arr) > draftSeamBudget {
-			return nil, fmt.Errorf("appearance.block.seams exceeds the seam budget of %d", draftSeamBudget)
-		}
-		for _, e := range arr {
-			quad, ok := e.([]interface{})
-			if !ok || len(quad) != 4 {
-				return nil, fmt.Errorf("each seam must be [x1, y1, x2, y2]")
-			}
-			var pts [4]int
-			for i, cv := range quad {
-				f, ok := cv.(float64)
-				n := int(f)
-				if !ok || float64(n) != f {
-					return nil, fmt.Errorf("seam coordinates must be integers in quarter-cell units")
-				}
-				pts[i] = n
-			}
-			if !legalAnchor(g, pts[0], pts[1]) || !legalAnchor(g, pts[2], pts[3]) {
-				return nil, fmt.Errorf("seam endpoints must be anchors on cell walls (quarter points up to 5x5, midpoints above)")
-			}
-			if pts[0] == pts[2] && pts[1] == pts[3] {
-				return nil, fmt.Errorf("a seam must connect two distinct anchors")
-			}
-			d.Seams = append(d.Seams, pts)
-		}
-	}
-
-	if cv, present := m["colors"]; present {
-		cm, ok := cv.(map[string]interface{})
-		if !ok {
-			return nil, fmt.Errorf(`appearance.block.colors must be an object keyed by "row,col"`)
-		}
-		d.Colors = make(map[string][]int, len(cm))
-		for key, sv := range cm {
-			mm := draftCellKeyRe.FindStringSubmatch(key)
-			if mm == nil {
-				return nil, fmt.Errorf(`appearance.block.colors keys must be "row,col"`)
-			}
-			r, _ := strconv.Atoi(mm[1])
-			c, _ := strconv.Atoi(mm[2])
-			if r >= g || c >= g {
-				return nil, fmt.Errorf("appearance.block.colors cell %q is outside the %dx%d grid", key, g, g)
-			}
-			slots, ok := sv.([]interface{})
-			if !ok {
-				return nil, fmt.Errorf("appearance.block.colors values must be arrays of bundle slots")
-			}
-			out := make([]int, 0, len(slots))
-			for _, e := range slots {
-				f, ok := e.(float64)
-				n := int(f)
-				if !ok || float64(n) != f || n < 0 || n >= draftBundleSlots {
-					return nil, fmt.Errorf("bundle slots must be integers 0-%d", draftBundleSlots-1)
-				}
-				out = append(out, n)
-			}
-			d.Colors[key] = out
-		}
-	}
-	return d, nil
-}
-
-// normalizeAppearance validates a decoded appearance request value and
-// returns the canonical JSON string to store, or nil for SQL NULL (unset).
-// Slug values (palette, icon, curated block) are validated for shape only —
-// membership is the frontend registry's concern, and unknown keys fall back
-// to hash assignment there (docs/adr/004). A drafted block object is
-// validated structurally per docs/adr/029.
-func normalizeAppearance(v interface{}) (*string, error) {
-	if v == nil {
-		return nil, nil
-	}
-	m, ok := v.(map[string]interface{})
-	if !ok {
-		return nil, fmt.Errorf("appearance must be an object or null")
-	}
-	a := model.Appearance{}
-	for k, val := range m {
-		switch k {
-		case "palette", "icon":
-			s, ok := val.(string)
-			if !ok || !appearanceSlugRe.MatchString(s) {
-				return nil, fmt.Errorf("appearance.%s must be a slug of 1-32 chars [a-zA-Z0-9_-]", k)
-			}
-			if k == "palette" {
-				a.Palette = s
-			} else {
-				a.Icon = s
-			}
-		case "block":
-			switch bv := val.(type) {
-			case string:
-				if !appearanceSlugRe.MatchString(bv) {
-					return nil, fmt.Errorf("appearance.block must be a slug of 1-32 chars [a-zA-Z0-9_-]")
-				}
-				a.Block, _ = json.Marshal(bv)
-			case map[string]interface{}:
-				d, err := normalizeDraftBlock(bv)
-				if err != nil {
-					return nil, err
-				}
-				b, err := json.Marshal(d)
-				if err != nil {
-					return nil, err
-				}
-				a.Block = b
-			default:
-				return nil, fmt.Errorf("appearance.block must be a slug or a drafted block object")
-			}
-		case "bundle":
-			arr, ok := val.([]interface{})
-			if !ok || len(arr) == 0 || len(arr) > draftBundleSlots {
-				return nil, fmt.Errorf("appearance.bundle must be an array of 1-%d hex colors", draftBundleSlots)
-			}
-			for _, e := range arr {
-				s, ok := e.(string)
-				if !ok || !hexColorRE.MatchString(s) {
-					return nil, fmt.Errorf("appearance.bundle entries must be hex colors like #RRGGBB")
-				}
-				a.Bundle = append(a.Bundle, s)
-			}
-		case "rotation":
-			f, ok := val.(float64)
-			r := int(f)
-			if !ok || float64(r) != f || (r != 0 && r != 90 && r != 180 && r != 270) {
-				return nil, fmt.Errorf("appearance.rotation must be one of 0, 90, 180, 270")
-			}
-			a.Rotation = &r
-		default:
-			return nil, fmt.Errorf("unknown appearance field %q", k)
-		}
-	}
-	if a.Palette == "" && len(a.Block) == 0 && a.Rotation == nil && len(a.Bundle) == 0 && a.Icon == "" {
-		return nil, nil
-	}
-	b, err := json.Marshal(a)
-	if err != nil {
-		return nil, err
-	}
-	if len(b) > appearanceMaxBytes {
-		return nil, fmt.Errorf("appearance exceeds %d bytes", appearanceMaxBytes)
-	}
-	s := string(b)
-	return &s, nil
-}
-
 // scanGovernanceConfig scans a JSON string into GovernanceConfig and assigns to node.
 func scanGovernanceConfig(gcJSON string, n *model.Node) {
 	gc := &model.GovernanceConfig{
@@ -705,8 +537,8 @@ func GetNode(db *database.DB) http.HandlerFunc {
 		).Scan(&n.UpcomingEventCount)
 
 		isUnclaimed := n.Status == "unclaimed"
+		owner, ownerVisible := patchOwnerFor(db, r, &n, isUnclaimed)
 
-		// Include owner info (hide for unclaimed patches — owner is system user).
 		resp := map[string]interface{}{
 			"node":         n,
 			"is_unclaimed": isUnclaimed,
@@ -749,7 +581,7 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			// trusted contributor who may enter it, see it; nobody else does.
 			// Bound as `u` so the docs/adr/115 guard counts it beside the
 			// is_admin check below rather than letting it ride in unseen.
-			if u := viewer; u != nil && (u.Role == "admin" || userTrustedOn(db, u, n.ID)) {
+			if u := viewer; u != nil && (u.ActsAsInstanceAdmin() || userTrustedOn(db, u, n.ID)) {
 				var ce, cu string
 				if err := db.QueryRow("SELECT contact_email, contact_url FROM nodes WHERE id = ?", n.ID).Scan(&ce, &cu); err == nil {
 					resp["contact_email"] = ce
@@ -757,11 +589,7 @@ func GetNode(db *database.DB) http.HandlerFunc {
 				}
 			}
 		}
-		if !isUnclaimed {
-			var owner model.User
-			db.QueryRow(
-				`SELECT id, username, display_name, avatar_url FROM users WHERE id = ?`, n.OwnerID,
-			).Scan(&owner.ID, &owner.Username, &owner.DisplayName, &owner.AvatarURL)
+		if ownerVisible {
 			resp["owner"] = owner
 		}
 		if user := viewer; user != nil {
@@ -794,7 +622,7 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			// Global admins can manage any patch (matches the write-side
 			// authz: every admin-gated node endpoint accepts user.Role ==
 			// "admin"). Surface that so the UI shows the management surface.
-			if user.Role == "admin" {
+			if user.ActsAsInstanceAdmin() {
 				resp["is_admin"] = true
 				// How many claims on this listing are waiting on a
 				// reviewer. The patch page offers an instance admin
@@ -1013,24 +841,49 @@ func CreateNode(db *database.DB) http.HandlerFunc {
 		// when it joined the quilt (docs/adr/076). Submitted listings take a
 		// different path and stay NULL until a claim completes.
 		activatedAt := clock.Now()
-		_, err := db.Exec(
+		tx, err := db.Begin()
+		if err != nil {
+			http.Error(w, `{"error":"failed to create node"}`, http.StatusInternalServerError)
+			return
+		}
+		if _, err := tx.Exec(
 			`INSERT INTO nodes (id, owner_id, name, slug, description, latitude, longitude, address, timezone, website, links, follower_permissions, visibility, membership_policy, appearance, ap_id, activated_at, public_member_list, public_governance_record, nonprofit, ai_use, ai_work)
 			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			id, user.ID, req.Name, slug, req.Description, req.Latitude, req.Longitude, req.Address, timezone, req.Website, linksStr, fpStr, req.Visibility, req.MembershipPolicy, appearanceStr, apID, activatedAt, publicMemberList, publicGovernanceRecord, req.Nonprofit, aiAnswerValue(req.AIUse), req.AIWork,
-		)
-		if err != nil {
+		); err != nil {
+			_ = tx.Rollback()
+			http.Error(w, `{"error":"failed to create node"}`, http.StatusInternalServerError)
+			return
+		}
+
+		// Array order is the stored order — the admin's priority order
+		// (first motif-bearing tag derives the motif; docs/adr/021).
+		if len(tagIDs) > 0 {
+			if err := setNodeTagsQ(tx, id, tagIDs); err != nil {
+				_ = tx.Rollback()
+				http.Error(w, `{"error":"failed to create node"}`, http.StatusInternalServerError)
+				return
+			}
+		}
+
+		// Auto-create admin membership for the creator inside the same
+		// transaction so a patch is never created without its founding admin.
+		memID := auth.NewUUIDv7()
+		if _, err := tx.Exec(
+			`INSERT INTO memberships (id, user_id, node_id, role, status) VALUES (?, ?, ?, 'admin', 'active')`,
+			memID, user.ID, id,
+		); err != nil {
+			_ = tx.Rollback()
+			http.Error(w, `{"error":"failed to create node"}`, http.StatusInternalServerError)
+			return
+		}
+		if err := tx.Commit(); err != nil {
 			http.Error(w, `{"error":"failed to create node"}`, http.StatusInternalServerError)
 			return
 		}
 
 		// Generate keypair for ActivityPub federation.
 		ap.EnsureNodeKeypair(db, id)
-
-		// Array order is the stored order — the admin's priority order
-		// (first motif-bearing tag derives the motif; docs/adr/021).
-		if len(tagIDs) > 0 {
-			setNodeTags(db, id, tagIDs)
-		}
 
 		// Suggested tags are attached after the picked ones, so a word still
 		// awaiting review never wins motif derivation (docs/adr/114). The
@@ -1043,13 +896,6 @@ func CreateNode(db *database.DB) http.HandlerFunc {
 				notifyAdminsOfTagSuggestion(strings.Join(req.SuggestTags, ", "), user.ID)
 			}
 		}
-
-		// Auto-create admin membership for the creator.
-		memID := auth.NewUUIDv7()
-		db.Exec(
-			`INSERT INTO memberships (id, user_id, node_id, role, status) VALUES (?, ?, ?, 'admin', 'active')`,
-			memID, user.ID, id,
-		)
 
 		// Fork governance repo for the new patch, absorb the creation form's
 		// membership choices into the template's rules file, and sync the
@@ -1736,7 +1582,7 @@ func writeNodeNotFound(db *database.DB, w http.ResponseWriter, viewer *model.Use
 		err := db.QueryRow(
 			`SELECT id, name FROM nodes WHERE slug = ? AND status = 'archived' AND removed_at IS NULL`, slug,
 		).Scan(&id, &name)
-		if err == nil && (viewer.Role == "admin" || userHasNodeRole(db, viewer.ID, id, "admin")) {
+		if err == nil && (viewer.ActsAsInstanceAdmin() || userHasNodeRole(db, viewer.ID, id, "admin")) {
 			json.NewEncoder(w).Encode(map[string]interface{}{
 				"error":    "patch archived",
 				"archived": true,

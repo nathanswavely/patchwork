@@ -560,6 +560,10 @@ func LinkAttestationName(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"only an admin of this patch can link a name"}`, http.StatusForbidden)
 			return
 		}
+		if !leadershipDecidedElsewhere(db, nodeID) {
+			http.Error(w, `{"error":"this patch chooses its admins in Patchwork; its recorded decisions no longer move anybody"}`, http.StatusConflict)
+			return
+		}
 
 		var attestationID, ownerNode, existing string
 		err := db.QueryRow(
