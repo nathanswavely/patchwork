@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -208,6 +209,124 @@ func TestSenderBlock(t *testing.T) {
 	} {
 		if got := senderBlock(in); got != want {
 			t.Errorf("senderBlock(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// TestRateLimiterStoreConcurrentAllowAndCleanupNoRace verifies Finding #24:
+// concurrent Allow() calls and cleanupBefore() sweeps must be race-free.
+func TestRateLimiterStoreConcurrentAllowAndCleanupNoRace(t *testing.T) {
+	s := &RateLimiterStore{
+		r:       rate.Every(time.Millisecond),
+		burst:   1000,
+		maxSize: 500,
+	}
+
+	var wg sync.WaitGroup
+	for g := 0; g < 8; g++ {
+		wg.Add(1)
+		go func(id int) {
+			defer wg.Done()
+			for i := 0; i < 200; i++ {
+				s.Allow("shared:global")
+				s.Allow(fmt.Sprintf("worker:%d:%d", id, i%50))
+			}
+		}(g)
+	}
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 50; i++ {
+			s.cleanupBefore(time.Now().Add(-time.Nanosecond).UnixNano())
+		}
+	}()
+	wg.Wait()
+}
+
+// TestRateLimiterStoreCapsSize verifies Finding #24: a flood of distinct keys
+// cannot grow a RateLimiterStore past its configured cap.
+func TestRateLimiterStoreCapsSize(t *testing.T) {
+	s := &RateLimiterStore{
+		r:       rate.Every(time.Hour),
+		burst:   5,
+		maxSize: 50,
+	}
+
+	for i := 0; i < 500; i++ {
+		s.Allow(fmt.Sprintf("flood:%d", i))
+	}
+
+	var actual int
+	s.limiters.Range(func(_, _ any) bool {
+		actual++
+		return true
+	})
+	if actual > s.maxSize {
+		t.Errorf("store retained %d entries, cap is %d", actual, s.maxSize)
+	}
+	if got := s.count.Load(); got != int64(actual) {
+		t.Errorf("count = %d, actual map size = %d", got, actual)
+	}
+}
+
+// TestCheckMagicLinkRateChecksIPFirst verifies Finding #24: once one IP
+// exhausts its budget, further attempts from that IP must not drain a victim
+// email's bucket.
+func TestCheckMagicLinkRateChecksIPFirst(t *testing.T) {
+	origEmail, origIP := magicLinkEmailLimiter, magicLinkIPLimiter
+	t.Cleanup(func() { magicLinkEmailLimiter, magicLinkIPLimiter = origEmail, origIP })
+	magicLinkEmailLimiter = NewRateLimiterStore(rate.Every(time.Hour), 3)
+	magicLinkIPLimiter = NewRateLimiterStore(rate.Every(time.Hour), 3)
+
+	attackerIP := "198.51.100.99"
+	victimIP := "203.0.113.10"
+	victimEmail := "victim@example.com"
+
+	// Drain the attacker IP's burst using unrelated emails.
+	for i := 0; i < 3; i++ {
+		if err := CheckMagicLinkRate(fmt.Sprintf("decoy%d@example.com", i), attackerIP); err != nil {
+			t.Fatalf("decoy %d unexpectedly limited: %v", i, err)
+		}
+	}
+	// Attacker now hammers the victim's email from the exhausted IP.
+	for i := 0; i < 10; i++ {
+		if err := CheckMagicLinkRate(victimEmail, attackerIP); err == nil {
+			t.Fatalf("exhausted attacker IP was allowed on attempt %d", i)
+		}
+	}
+	// The victim's own per-email bucket must still have its full burst of 3.
+	for i := 0; i < 3; i++ {
+		if err := CheckMagicLinkRate(victimEmail, victimIP); err != nil {
+			t.Fatalf("victim attempt %d was locked out by attacker IP: %v", i+1, err)
+		}
+	}
+}
+
+// TestCheckRecoveryRedeemRateChecksIPFirst verifies Finding #24: once one IP
+// exhausts its recovery budget, further attempts from that IP must not drain
+// a victim account's bucket.
+func TestCheckRecoveryRedeemRateChecksIPFirst(t *testing.T) {
+	orig := recoveryRedeemLimiter
+	t.Cleanup(func() { recoveryRedeemLimiter = orig })
+	recoveryRedeemLimiter = NewRateLimiterStore(rate.Every(time.Hour), 2)
+
+	attackerIP := "198.51.100.88"
+	victimIP := "203.0.113.20"
+	victimUser := "alice"
+
+	for i := 0; i < 2; i++ {
+		if err := CheckRecoveryRedeemRate(fmt.Sprintf("decoy%d", i), attackerIP); err != nil {
+			t.Fatalf("decoy %d unexpectedly limited: %v", i, err)
+		}
+	}
+	for i := 0; i < 10; i++ {
+		if err := CheckRecoveryRedeemRate(victimUser, attackerIP); err == nil {
+			t.Fatalf("exhausted attacker IP was allowed on attempt %d", i)
+		}
+	}
+	for i := 0; i < 2; i++ {
+		if err := CheckRecoveryRedeemRate(victimUser, victimIP); err != nil {
+			t.Fatalf("victim attempt %d was locked out by attacker IP: %v", i+1, err)
 		}
 	}
 }

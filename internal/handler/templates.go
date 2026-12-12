@@ -220,7 +220,7 @@ func GovernanceOverview(db *database.DB) http.HandlerFunc {
 		// The member's switch subtracts on top, the one direction no patch
 		// setting may overrule.
 		adminInsider := viewerIsInPatchRoom(db, r, nodeID)
-		adminQuery := `SELECT u.id, u.username, ` + patchNameExpr("u", "m.node_id") + `, u.avatar_url, m.joined_at
+		adminQuery := `SELECT u.id, ` + usernameExpr("u") + `, ` + patchNameExpr("u", "m.node_id") + `, CASE WHEN u.deleted_at IS NOT NULL THEN '' ELSE COALESCE(u.avatar_url, '') END, m.joined_at
 			 FROM memberships m JOIN users u ON m.user_id = u.id
 			 WHERE m.node_id = ? AND m.role = 'admin' AND m.status = 'active'`
 		if !adminInsider {
@@ -311,12 +311,16 @@ func GovernanceOverview(db *database.DB) http.HandlerFunc {
 		// Read through designatedSuccessor so a person who has since left the
 		// patch reads as nobody — the same answer the leave path gives, rather
 		// than a name the overview shows and succession would refuse.
+		// Gated by the patch's roster setting and member visibility switch,
+		// matching admins and seats above.
 		successor := map[string]string{}
 		if gcLeadership := leadershipModel(db, nodeID); gcLeadership == "maintainer" {
 			if sid := designatedSuccessor(db, nodeID); sid != "" {
-				var username, displayName string
-				if err := db.QueryRow("SELECT u.username, "+patchNameExpr("u", "?")+" FROM users u WHERE u.id = ?", nodeID, sid).Scan(&username, &displayName); err == nil {
-					successor = map[string]string{"user_id": sid, "username": username, "display_name": displayName}
+				if adminInsider || memberIdentityPublic(db, nodeID, sid, rosterSetting) {
+					var username, displayName string
+					if err := db.QueryRow("SELECT "+usernameExpr("u")+", "+patchNameExpr("u", "?")+" FROM users u WHERE u.id = ?", nodeID, sid).Scan(&username, &displayName); err == nil {
+						successor = map[string]string{"user_id": sid, "username": username, "display_name": displayName}
+					}
 				}
 			}
 		}

@@ -52,6 +52,7 @@ func SweepProposals(db *database.DB) {
 		resolveProposal(db, id)
 	}
 
+	recoverStuckApplies(db)
 	sweepUnanimousTurnout(db)
 }
 

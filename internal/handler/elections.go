@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"sort"
@@ -271,11 +272,22 @@ func openElectionFor(db *database.DB, nodeID string, gc model.GovernanceConfig, 
 	// when voting opens, not from when the nomination period did
 	// (docs/adr/051's amendment to 048). voting_terms likewise — the terms must
 	// be fixed when the vote starts.
-	_, err := db.Exec(
+	// The contest and the chairs it claims are one write. A contest whose
+	// chairs were not marked resolves against chairs picked by date instead
+	// (contestedSeats), which on a staggered council are the wrong ones, so
+	// a contest is never left standing without its marks.
+	author := systemAuthorFor(db, nodeID)
+	tx, err := db.Begin()
+	if err != nil {
+		log.Printf("election: start for %s: %v", slug, err)
+		return ""
+	}
+	defer tx.Rollback()
+	_, err = tx.Exec(
 		`INSERT INTO proposals (id, node_id, author_id, title, body, status, state, proposal_type,
 		 duration_hours, created_at, updated_at, seats_contested, nominations_close_at)
 		 VALUES (?, ?, ?, ?, ?, 'open', 'voting', 'membership', ?, ?, ?, ?, ?)`,
-		id, nodeID, systemAuthorFor(db, nodeID),
+		id, nodeID, author,
 		"Council election",
 		// Phase-neutral on purpose. A body is written once and read forever,
 		// so anything phase-specific here becomes a lie the moment the phase
@@ -297,7 +309,14 @@ func openElectionFor(db *database.DB, nodeID string, gc model.GovernanceConfig, 
 
 	// The chairs this contest is for. Nothing else may be emptied by it.
 	for _, seatID := range chairs {
-		db.Exec(`UPDATE seats SET contested_in = ? WHERE id = ? AND node_id = ?`, id, seatID, nodeID)
+		if _, err := tx.Exec(`UPDATE seats SET contested_in = ? WHERE id = ? AND node_id = ?`, id, seatID, nodeID); err != nil {
+			log.Printf("election: start for %s: claim a chair: %v", slug, err)
+			return ""
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		log.Printf("election: start for %s: %v", slug, err)
+		return ""
 	}
 
 	notify(notifications.Event{
@@ -363,8 +382,9 @@ func AddCandidate(db *database.DB) http.HandlerFunc {
 		var nodeID, status, nominationsClose string
 		var seats int
 		err := db.QueryRow(
-			`SELECT node_id, status, COALESCE(nominations_close_at,''), seats_contested
-			 FROM proposals WHERE id = ?`, proposalID,
+			`SELECT p.node_id, p.status, COALESCE(p.nominations_close_at,''), p.seats_contested
+			 FROM proposals p JOIN nodes n ON n.id = p.node_id
+			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, proposalID,
 		).Scan(&nodeID, &status, &nominationsClose, &seats)
 		if err != nil || seats == 0 {
 			http.Error(w, `{"error":"election not found"}`, http.StatusNotFound)
@@ -451,8 +471,9 @@ func WithdrawCandidacy(db *database.DB) http.HandlerFunc {
 		var nodeID, status, nominationsClose string
 		var seats int
 		err := db.QueryRow(
-			`SELECT node_id, status, COALESCE(nominations_close_at,''), seats_contested
-			 FROM proposals WHERE id = ?`, proposalID,
+			`SELECT p.node_id, p.status, COALESCE(p.nominations_close_at,''), p.seats_contested
+			 FROM proposals p JOIN nodes n ON n.id = p.node_id
+			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, proposalID,
 		).Scan(&nodeID, &status, &nominationsClose, &seats)
 		if err != nil || seats == 0 {
 			http.Error(w, `{"error":"election not found"}`, http.StatusNotFound)
@@ -511,23 +532,39 @@ func OpenElectionVoting(db *database.DB, proposalID string) bool {
 	}
 
 	var slug, nodeName string
-	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName)
+	if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName); err != nil {
+		log.Printf("election %s: read node %s: %v", proposalID, nodeID, err)
+		return false
+	}
 
 	// An empty slate settles here rather than in a fortnight. The outcome is
 	// identical — holdover, nobody seated, the chairs released — and it is
 	// reached without inviting anybody to a ballot that cannot have a result.
+	// A read that fails is not an empty slate: closing a live election as
+	// unsettled on a transient error would end it for good.
 	var standing int
-	db.QueryRow(`SELECT COUNT(*) FROM election_candidates WHERE proposal_id = ?`, proposalID).Scan(&standing)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM election_candidates WHERE proposal_id = ?`, proposalID).Scan(&standing); err != nil {
+		log.Printf("election %s: count candidates: %v", proposalID, err)
+		return false
+	}
 	if standing == 0 {
 		closeElectionUnsettled(db, proposalID, nodeID, slug, nodeName, "Nobody stood.")
 		return false
 	}
 
 	var gcJSON string
-	db.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&gcJSON)
+	if err := db.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&gcJSON); err != nil {
+		log.Printf("election %s: read governance_config for %s: %v", proposalID, nodeID, err)
+		return false
+	}
 	ends := clock.Format(time.Now().Add(time.Duration(duration) * time.Hour))
-	db.Exec(`UPDATE proposals SET voting_ends_at = ?, voting_terms = ?,
-	         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`, ends, gcJSON, proposalID)
+	if _, err := db.Exec(`UPDATE proposals SET voting_ends_at = ?, voting_terms = ?,
+	         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`, ends, gcJSON, proposalID); err != nil {
+		// Nobody is told voting is open while the row still says it is not.
+		// The next sweep finds the contest exactly as it was and tries again.
+		log.Printf("election: open voting in %s: %v", slug, err)
+		return false
+	}
 
 	notify(notifications.Event{
 		Type: notifications.ProposalVoting, NodeID: nodeID, NodeSlug: slug, NodeName: nodeName,
@@ -552,8 +589,9 @@ func CastElectionBallot(db *database.DB) http.HandlerFunc {
 		var nodeID, status, nominationsClose, votingEnds string
 		var seats int
 		err := db.QueryRow(
-			`SELECT node_id, status, COALESCE(nominations_close_at,''), COALESCE(voting_ends_at,''), seats_contested
-			 FROM proposals WHERE id = ?`, proposalID,
+			`SELECT p.node_id, p.status, COALESCE(p.nominations_close_at,''), COALESCE(p.voting_ends_at,''), p.seats_contested
+			 FROM proposals p JOIN nodes n ON n.id = p.node_id
+			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, proposalID,
 		).Scan(&nodeID, &status, &nominationsClose, &votingEnds, &seats)
 		if err != nil || seats == 0 {
 			http.Error(w, `{"error":"election not found"}`, http.StatusNotFound)
@@ -565,6 +603,11 @@ func CastElectionBallot(db *database.DB) http.HandlerFunc {
 		}
 		if electionNominating(nominationsClose) || votingEnds == "" {
 			http.Error(w, `{"error":"nominations are still open; voting has not started"}`, http.StatusConflict)
+			return
+		}
+		// The window has ended even if the hourly sweep has not settled it yet.
+		if ends, err := clock.Parse(votingEnds); err != nil || !time.Now().UTC().Before(ends) {
+			http.Error(w, `{"error":"this election has closed"}`, http.StatusConflict)
 			return
 		}
 
@@ -598,27 +641,16 @@ func CastElectionBallot(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		// The two states are exclusive, so each write clears the other.
-		db.Exec(`DELETE FROM election_ballots WHERE proposal_id = ? AND voter_id = ?`, proposalID, user.ID)
-		db.Exec(`DELETE FROM election_abstentions WHERE proposal_id = ? AND voter_id = ?`, proposalID, user.ID)
-
-		if req.Abstain {
-			if _, err := db.Exec(
-				`INSERT OR IGNORE INTO election_abstentions (id, proposal_id, voter_id) VALUES (?, ?, ?)`,
-				auth.NewUUIDv7(), proposalID, user.ID,
-			); err != nil {
-				writeJSONError(w, http.StatusInternalServerError, "failed to record your ballot")
-				return
-			}
-		}
-		for _, cid := range req.CandidateIDs {
-			var belongs int
-			db.QueryRow(`SELECT COUNT(*) FROM election_candidates WHERE id = ? AND proposal_id = ?`, cid, proposalID).Scan(&belongs)
-			if belongs == 0 {
-				continue
-			}
-			db.Exec(`INSERT OR IGNORE INTO election_ballots (id, proposal_id, voter_id, candidate_id)
-			         VALUES (?, ?, ?, ?)`, auth.NewUUIDv7(), proposalID, user.ID, cid)
+		// A ballot replaces wholesale, and the replacement is one write
+		// (docs/adr/2026-12-11-an-election-is-settled-in-one-write.md). It
+		// used to be a delete and then an insert per candidate, each with
+		// its error discarded: if an insert failed, the voter's earlier
+		// ballot was already gone, nothing took its place, and the answer
+		// was still 200 with the count they had asked for.
+		if err := replaceBallot(db, proposalID, user.ID, req.CandidateIDs, req.Abstain); err != nil {
+			log.Printf("election: ballot on %s: %v", proposalID, err)
+			writeJSONError(w, http.StatusInternalServerError, "failed to record your ballot")
+			return
 		}
 		auth.LogAuditEvent(db, user.ID, "election.ballot", "proposal", proposalID, "{}", clientIP(r))
 
@@ -630,6 +662,53 @@ func CastElectionBallot(db *database.DB) http.HandlerFunc {
 	}
 }
 
+// replaceBallot puts one voter's ballot in place of whatever they had: the
+// candidates they approve, or an abstention, or (with neither) nothing,
+// which is how a ballot is taken back. All of it lands or none of it does,
+// so a failure leaves the ballot they cast before.
+//
+// A candidate id that is not on this contest's slate is skipped, as it
+// always was: the page only offers the slate, and a stale id from a
+// candidate who withdrew a moment ago should not cost the voter the rest.
+func replaceBallot(db *database.DB, proposalID, voterID string, candidateIDs []string, abstain bool) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	// The two states are exclusive, so each write clears the other.
+	if _, err := tx.Exec(`DELETE FROM election_ballots WHERE proposal_id = ? AND voter_id = ?`, proposalID, voterID); err != nil {
+		return fmt.Errorf("clear the earlier ballot: %w", err)
+	}
+	if _, err := tx.Exec(`DELETE FROM election_abstentions WHERE proposal_id = ? AND voter_id = ?`, proposalID, voterID); err != nil {
+		return fmt.Errorf("clear the earlier abstention: %w", err)
+	}
+
+	if abstain {
+		if _, err := tx.Exec(
+			`INSERT OR IGNORE INTO election_abstentions (id, proposal_id, voter_id) VALUES (?, ?, ?)`,
+			auth.NewUUIDv7(), proposalID, voterID,
+		); err != nil {
+			return fmt.Errorf("record the abstention: %w", err)
+		}
+	}
+	for _, cid := range candidateIDs {
+		var belongs int
+		if err := tx.QueryRow(`SELECT COUNT(*) FROM election_candidates WHERE id = ? AND proposal_id = ?`, cid, proposalID).Scan(&belongs); err != nil {
+			return fmt.Errorf("check a candidate is on the slate: %w", err)
+		}
+		if belongs == 0 {
+			continue
+		}
+		if _, err := tx.Exec(`INSERT OR IGNORE INTO election_ballots (id, proposal_id, voter_id, candidate_id)
+		                      VALUES (?, ?, ?, ?)`, auth.NewUUIDv7(), proposalID, voterID, cid); err != nil {
+			return fmt.Errorf("record an approval: %w", err)
+		}
+	}
+	return tx.Commit()
+}
+
 type electionTallyRow struct {
 	CandidateID string
 	UserID      string
@@ -639,7 +718,7 @@ type electionTallyRow struct {
 // tallyElection counts approvals per candidate, highest first. Ballots from
 // people the electorate no longer counts are dropped, the same rule the
 // ordinary tally uses (countedBallot) so the two can never disagree.
-func tallyElection(db *database.DB, proposalID string) []electionTallyRow {
+func tallyElection(db *database.DB, proposalID string) ([]electionTallyRow, error) {
 	rows, err := db.Query(`
 		SELECT c.id, c.user_id, COUNT(b.id)
 		FROM election_candidates c
@@ -649,15 +728,19 @@ func tallyElection(db *database.DB, proposalID string) []electionTallyRow {
 		WHERE c.proposal_id = ? AND (b.id IS NULL OR `+countedBallot+`)
 		GROUP BY c.id, c.user_id`, proposalID)
 	if err != nil {
-		return nil
+		return nil, err
 	}
 	defer rows.Close()
 	var out []electionTallyRow
 	for rows.Next() {
 		var t electionTallyRow
-		if rows.Scan(&t.CandidateID, &t.UserID, &t.Approvals) == nil {
-			out = append(out, t)
+		if err := rows.Scan(&t.CandidateID, &t.UserID, &t.Approvals); err != nil {
+			return nil, err
 		}
+		out = append(out, t)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 	// Highest approvals first; ties break on candidate id, which is UUIDv7 and
 	// therefore the order they stood in. Deterministic beats arbitrary, and a
@@ -669,5 +752,5 @@ func tallyElection(db *database.DB, proposalID string) []electionTallyRow {
 		}
 		return out[i].CandidateID < out[j].CandidateID
 	})
-	return out
+	return out, nil
 }

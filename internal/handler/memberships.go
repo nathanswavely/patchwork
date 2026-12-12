@@ -744,7 +744,7 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 		// role they would have.
 		switch statusFilter {
 		case "pending", "banned":
-			if user == nil || (user.Role != "admin" && !patchAdmin) {
+			if user == nil || (!user.ActsAsInstanceAdmin() && !patchAdmin) {
 				// Non-admins just see active members.
 				statusFilter = "active"
 			}
@@ -781,7 +781,7 @@ func ListMembers(db *database.DB) http.HandlerFunc {
 		// relationships are never public (docs/adr/006).
 		insider := false
 		if user != nil {
-			if user.Role == "admin" {
+			if user.ActsAsInstanceAdmin() {
 				insider = true
 			} else {
 				var role string

@@ -81,7 +81,7 @@ func canReadPatchDocs(db *database.DB, r *http.Request, nodeID string) bool {
 	if user == nil {
 		return false
 	}
-	if user.Role == "admin" {
+	if user.ActsAsInstanceAdmin() {
 		return true
 	}
 	var role string
@@ -446,7 +446,7 @@ func GetGovernanceDoc(db *database.DB) http.HandlerFunc {
 		docID := r.PathValue("id")
 
 		var doc model.GovernanceDoc
-		err := db.QueryRow(governanceDocColumns+` WHERE id = ?`, docID).Scan(
+		err := db.QueryRow(governanceDocColumns+` WHERE id = ?`+onLivePatch("governance_docs.node_id"), docID).Scan(
 			&doc.ID, &doc.NodeID, &doc.Title, &doc.Body, &doc.Kind, &doc.Visibility, &doc.Version,
 			&doc.CreatedBy, &doc.CreatedAt, &doc.UpdatedAt)
 		if err != nil {
@@ -493,7 +493,7 @@ func UpdateGovernanceDoc(db *database.DB) http.HandlerFunc {
 		// Get the doc to check node ownership.
 		var nodeID, docKind string
 		var currentVersion int
-		err := db.QueryRow("SELECT node_id, kind, version FROM governance_docs WHERE id = ?", docID).Scan(&nodeID, &docKind, &currentVersion)
+		err := db.QueryRow("SELECT node_id, kind, version FROM governance_docs WHERE id = ?"+onLivePatch("governance_docs.node_id"), docID).Scan(&nodeID, &docKind, &currentVersion)
 		if err != nil {
 			http.Error(w, `{"error":"governance doc not found"}`, http.StatusNotFound)
 			return
@@ -665,7 +665,7 @@ func GetGovernanceVersions(db *database.DB) http.HandlerFunc {
 
 		// Get the doc to find the node and derive the filename
 		var nodeID, title, visibility string
-		err := db.QueryRow("SELECT node_id, title, visibility FROM governance_docs WHERE id = ?", docID).Scan(&nodeID, &title, &visibility)
+		err := db.QueryRow("SELECT node_id, title, visibility FROM governance_docs WHERE id = ?"+onLivePatch("governance_docs.node_id"), docID).Scan(&nodeID, &title, &visibility)
 		if err != nil {
 			http.Error(w, `{"error":"governance doc not found"}`, http.StatusNotFound)
 			return
@@ -718,7 +718,7 @@ func GetGovernanceDiff(db *database.DB) http.HandlerFunc {
 		}
 
 		var nodeID, title, visibility string
-		err := db.QueryRow("SELECT node_id, title, visibility FROM governance_docs WHERE id = ?", docID).Scan(&nodeID, &title, &visibility)
+		err := db.QueryRow("SELECT node_id, title, visibility FROM governance_docs WHERE id = ?"+onLivePatch("governance_docs.node_id"), docID).Scan(&nodeID, &title, &visibility)
 		if err != nil {
 			http.Error(w, `{"error":"governance doc not found"}`, http.StatusNotFound)
 			return

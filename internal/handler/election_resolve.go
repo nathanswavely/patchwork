@@ -1,6 +1,9 @@
 package handler
 
 import (
+	"database/sql"
+	"errors"
+	"fmt"
 	"log"
 	"sort"
 	"strconv"
@@ -48,13 +51,25 @@ func resolveElection(db *database.DB, proposalID string) bool {
 	}
 
 	var slug, nodeName string
-	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName)
+	if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName); err != nil {
+		log.Printf("election %s: read node %s: %v", proposalID, nodeID, err)
+		return false
+	}
 
 	// The chairs this contest is for (docs/adr/103). Everything below touches
 	// these and nothing else.
-	chairs := contestedSeats(db, nodeID, proposalID, seats)
+	chairs, err := contestedSeats(db, nodeID, proposalID, seats)
+	if err != nil {
+		log.Printf("election: %s: could not read which chairs the contest is for, it stays open and will be retried: %v", slug, err)
+		return false
+	}
 
-	tally := tallyElection(db, proposalID)
+	// A tally that fails to read is not an empty slate.
+	tally, err := tallyElection(db, proposalID)
+	if err != nil {
+		log.Printf("election %s: tally: %v", proposalID, err)
+		return false
+	}
 	if len(tally) == 0 {
 		closeElectionUnsettled(db, proposalID, nodeID, slug, nodeName, "No candidates stood.")
 		return true
@@ -105,16 +120,87 @@ func resolveElection(db *database.DB, proposalID string) bool {
 		return true
 	}
 
-	seatWinners(db, nodeID, slug, nodeName, proposalID, winners, chairs, electionTermEnd(gc))
+	// The seating and the contest's own close are one write (docs/adr/
+	// 2026-12-11-an-election-is-settled-in-one-write.md). Every statement
+	// here used to stand alone with its error discarded, so a write that
+	// failed halfway left a council part seated under a contest marked
+	// settled, and nothing said so. Now either all of it lands or none of it
+	// does, and on none the contest is still open and the next hourly sweep
+	// resolves it again from an untouched council.
+	change, err := settleElection(db, nodeID, proposalID, winners, chairs, electionTermEnd(gc))
+	if err != nil {
+		log.Printf("election: %s could not be settled, nothing was changed and it will be retried: %v", slug, err)
+		return false
+	}
+
+	// Told only once it is true: nobody hears they were elected from a
+	// transaction that then rolled back.
+	for _, uid := range change.elected {
+		notify(notifications.Event{
+			Type: notifications.MembershipRoleChanged, NodeID: nodeID, NodeSlug: slug, NodeName: nodeName,
+			TargetID: uid, EntityID: proposalID,
+			Title: "You were elected to the council of " + nodeName,
+			Body:  "The election has closed and you hold a seat.",
+			Link:  weblink.PatchGovernance(slug),
+		})
+	}
+	for _, uid := range change.steppedDown {
+		notify(notifications.Event{
+			Type: notifications.MembershipRoleChanged, NodeID: nodeID, NodeSlug: slug, NodeName: nodeName,
+			TargetID: uid, EntityID: proposalID,
+			Title: "Your seat on the council of " + nodeName + " has ended",
+			Body:  "The election returned a different council. You are still a member.",
+			Link:  weblink.PatchGovernance(slug),
+		})
+	}
 	announceResult(db, nodeID, slug, nodeName, proposalID, winners, len(chairs))
 
-	now := clock.Now()
-	db.Exec(`UPDATE proposals SET status = 'approved', state = 'in_effect', applied_at = ?, updated_at = ?
-	         WHERE id = ?`, now, now, proposalID)
 	auth.LogAuditEvent(db, "", "election.resolved", "proposal", proposalID,
 		`{"node_id":"`+nodeID+`"}`, "")
 	log.Printf("election: %s seated %d of %d seat(s)", slug, len(winners), seats)
 	return true
+}
+
+// electionStore is what the election's writes are made through: the pool, or
+// one transaction on it. The functions that change a council take this and
+// not *database.DB so that, inside a transaction, a read sees the rows the
+// same transaction just wrote. A helper that reached for the pool instead
+// would count the council as it was before the election.
+type electionStore interface {
+	Exec(query string, args ...any) (sql.Result, error)
+	Query(query string, args ...any) (*sql.Rows, error)
+	QueryRow(query string, args ...any) *sql.Row
+}
+
+// councilChange is who a settled election moved, for the notifications that
+// follow the commit.
+type councilChange struct {
+	elected     []string // became an admin by winning; a returned admin is not told
+	steppedDown []string
+}
+
+// settleElection seats the winners and closes the contest in one
+// transaction. On any error nothing is written.
+func settleElection(db *database.DB, nodeID, proposalID string, winners []electionTallyRow, chairs []string, termEnds string) (councilChange, error) {
+	tx, err := db.Begin()
+	if err != nil {
+		return councilChange{}, err
+	}
+	defer tx.Rollback()
+
+	change, err := seatWinners(tx, nodeID, winners, chairs, termEnds)
+	if err != nil {
+		return councilChange{}, err
+	}
+	now := clock.Now()
+	if _, err := tx.Exec(`UPDATE proposals SET status = 'approved', state = 'in_effect', applied_at = ?, updated_at = ?
+	                      WHERE id = ?`, now, now, proposalID); err != nil {
+		return councilChange{}, fmt.Errorf("close the contest: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return councilChange{}, err
+	}
+	return change, nil
 }
 
 // announceResult tells the patch that its election settled something
@@ -158,25 +244,15 @@ func wasWere(n int) string {
 // `why` is the half of the sentence about the contest; holdoverLine is the
 // half about the council, and it is the half that can be false (docs/adr/106).
 func closeElectionUnsettled(db *database.DB, proposalID, nodeID, slug, nodeName, why string) {
+	// One write, like a settled contest: the contest closes, its chairs are
+	// released and the empty ones rejoin the calendar together or not at
+	// all. A failure leaves the contest open for the next sweep, and tells
+	// nobody it settled nothing while it is in fact still running.
 	why = why + " " + holdoverLine(db, nodeID)
-	now := clock.Now()
-	// `status` stays inside the schema's CHECK (open/approved/rejected/
-	// withdrawn) and `state` carries the truth — the same split docs/adr/097
-	// made for a lapse, for the same reason: a fifth status would be a
-	// migration for a word. Without a state of its own this wrote 'rejected'
-	// and the banner read "This proposal did not pass. 0 approved, 0
-	// rejected." over a contest nobody voted in, while the notice and the
-	// record beside it correctly said it settled nothing. A simulated
-	// candidate read that as the community turning him down.
-	db.Exec(`UPDATE proposals SET status = 'rejected', state = 'unsettled', updated_at = ? WHERE id = ?`, now, proposalID)
-	// The chairs go back to being ordinary chairs. Holdover means nothing
-	// happened to them, and a chair still marked as being decided would show
-	// a contest on the governance page that has already closed.
-	claimed := seatsMarked(db, proposalID)
-	db.Exec(`UPDATE seats SET contested_in = NULL WHERE contested_in = ?`, proposalID)
-	// And the empty ones rejoin the council's calendar rather than staying
-	// permanently overdue (docs/adr/108).
-	restVacantChairs(db, nodeID, claimed)
+	if err := releaseUnsettledElection(db, proposalID, nodeID); err != nil {
+		log.Printf("election: %s could not be closed unsettled, nothing was changed and it will be retried: %v", slug, err)
+		return
+	}
 	auth.LogAuditEvent(db, "", "election.unsettled", "proposal", proposalID,
 		`{"node_id":"`+nodeID+`"}`, "")
 	notify(notifications.Event{
@@ -187,6 +263,43 @@ func closeElectionUnsettled(db *database.DB, proposalID, nodeID, slug, nodeName,
 		Link:     weblink.Proposal(slug, proposalID),
 	})
 	log.Printf("election: %s unsettled", slug)
+}
+
+func releaseUnsettledElection(db *database.DB, proposalID, nodeID string) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	now := clock.Now()
+	// `status` stays inside the schema's CHECK (open/approved/rejected/
+	// withdrawn) and `state` carries the truth — the same split docs/adr/097
+	// made for a lapse, for the same reason: a fifth status would be a
+	// migration for a word. Without a state of its own this wrote 'rejected'
+	// and the banner read "This proposal did not pass. 0 approved, 0
+	// rejected." over a contest nobody voted in, while the notice and the
+	// record beside it correctly said it settled nothing. A simulated
+	// candidate read that as the community turning him down.
+	if _, err := tx.Exec(`UPDATE proposals SET status = 'rejected', state = 'unsettled', updated_at = ? WHERE id = ?`, now, proposalID); err != nil {
+		return fmt.Errorf("close the contest: %w", err)
+	}
+	// The chairs go back to being ordinary chairs. Holdover means nothing
+	// happened to them, and a chair still marked as being decided would show
+	// a contest on the governance page that has already closed.
+	claimed, err := seatsMarked(tx, proposalID)
+	if err != nil {
+		return fmt.Errorf("read the contested chairs: %w", err)
+	}
+	if _, err := tx.Exec(`UPDATE seats SET contested_in = NULL WHERE contested_in = ?`, proposalID); err != nil {
+		return fmt.Errorf("release the chairs: %w", err)
+	}
+	// And the empty ones rejoin the council's calendar rather than staying
+	// permanently overdue (docs/adr/108).
+	if err := restVacantChairs(tx, nodeID, claimed); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 // holdoverLine says what an unsettled contest leaves behind, and it is the
@@ -272,17 +385,22 @@ func electionTermEnd(gc model.GovernanceConfig) string {
 // the contest is the patch's only way back, so those chairs stay overdue and
 // the calendar keeps trying. That is the state docs/adr/102 leaves behind and
 // the one it relies on being retried.
-func restVacantChairs(db *database.DB, nodeID string, chairs []string) {
+func restVacantChairs(db electionStore, nodeID string, chairs []string) error {
 	var termEnd string
-	db.QueryRow(`SELECT COALESCE(MIN(term_ends_at),'') FROM seats
+	if err := db.QueryRow(`SELECT COALESCE(MIN(term_ends_at),'') FROM seats
 	             WHERE node_id = ? AND holder_id IS NOT NULL
-	               AND term_ends_at IS NOT NULL AND term_ends_at != ''`, nodeID).Scan(&termEnd)
+	               AND term_ends_at IS NOT NULL AND term_ends_at != ''`, nodeID).Scan(&termEnd); err != nil {
+		return fmt.Errorf("read the council's next term end: %w", err)
+	}
 	if termEnd == "" {
-		return
+		return nil
 	}
 	for _, seatID := range chairs {
-		db.Exec(`UPDATE seats SET term_ends_at = ? WHERE id = ? AND holder_id IS NULL`, termEnd, seatID)
+		if _, err := db.Exec(`UPDATE seats SET term_ends_at = ? WHERE id = ? AND holder_id IS NULL`, termEnd, seatID); err != nil {
+			return fmt.Errorf("put a vacant chair on the calendar: %w", err)
+		}
 	}
+	return nil
 }
 
 // contestedSeats is which chairs this contest decides, oldest chair first —
@@ -295,45 +413,54 @@ func restVacantChairs(db *database.DB, nodeID string, chairs []string) {
 // guess about intent — `scheduleFor` chose exactly that set, in exactly that
 // order, and a contest in flight when a server upgrades has to resolve
 // somehow.
-func contestedSeats(db *database.DB, nodeID, proposalID string, seats int) []string {
-	chairs := seatsMarked(db, proposalID)
+//
+// A failed read is an error and not "no chairs". An empty answer means the
+// contest seats nobody, so reporting a read that failed as empty would close
+// a real election as though no candidate had been approved.
+func contestedSeats(db *database.DB, nodeID, proposalID string, seats int) ([]string, error) {
+	chairs, err := seatsMarked(db, proposalID)
+	if err != nil {
+		return nil, err
+	}
 	if len(chairs) > 0 {
-		return chairs
+		return chairs, nil
 	}
 	if seats <= 0 {
-		return nil
+		return nil, nil
 	}
 	rows, err := db.Query(`SELECT id FROM seats WHERE node_id = ?
 	                       ORDER BY COALESCE(term_ends_at,'9999-12-31') ASC, created_at ASC
 	                       LIMIT ?`, nodeID, seats)
 	if err != nil {
-		return nil
+		return nil, err
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var id string
-		if rows.Scan(&id) == nil {
-			chairs = append(chairs, id)
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
 		}
+		chairs = append(chairs, id)
 	}
-	return chairs
+	return chairs, rows.Err()
 }
 
 // seatsMarked lists the chairs a contest claimed when it opened.
-func seatsMarked(db *database.DB, proposalID string) []string {
+func seatsMarked(db electionStore, proposalID string) ([]string, error) {
 	rows, err := db.Query(`SELECT id FROM seats WHERE contested_in = ? ORDER BY created_at ASC`, proposalID)
 	if err != nil {
-		return nil
+		return nil, err
 	}
 	defer rows.Close()
 	var out []string
 	for rows.Next() {
 		var id string
-		if rows.Scan(&id) == nil {
-			out = append(out, id)
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
 		}
+		out = append(out, id)
 	}
-	return out
+	return out, rows.Err()
 }
 
 // seatWinners fills the chairs the contest was for. Winners take those chairs
@@ -352,14 +479,21 @@ func seatsMarked(db *database.DB, proposalID string) []string {
 //
 // The last-admin floor still holds. Every winner becomes an admin before
 // anyone steps down, so a resolved election cannot empty a patch.
-func seatWinners(db *database.DB, nodeID, slug, nodeName, proposalID string, winners []electionTallyRow, chairs []string, termEnds string) {
+//
+// It writes through the store it is handed and tells nobody: the caller
+// commits, and only then are the people in the returned change notified.
+func seatWinners(db electionStore, nodeID string, winners []electionTallyRow, chairs []string, termEnds string) (councilChange, error) {
+	var change councilChange
+
 	// Who sat in a contested chair going in. Read before anything is written:
 	// these are the people the contest is deciding about, and they are the
 	// only people it may unseat.
 	incumbent := map[string]bool{}
 	for _, seatID := range chairs {
 		var holder string
-		db.QueryRow(`SELECT COALESCE(holder_id,'') FROM seats WHERE id = ?`, seatID).Scan(&holder)
+		if err := db.QueryRow(`SELECT COALESCE(holder_id,'') FROM seats WHERE id = ?`, seatID).Scan(&holder); err != nil {
+			return change, fmt.Errorf("read who holds a contested chair: %w", err)
+		}
 		if holder != "" {
 			incumbent[holder] = true
 		}
@@ -374,32 +508,35 @@ func seatWinners(db *database.DB, nodeID, slug, nodeName, proposalID string, win
 			break // more winners than chairs is not something a tally can produce
 		}
 		seated[wnr.UserID] = true
-		db.Exec(`UPDATE seats SET holder_id = ?, term_ends_at = ?, contested_in = NULL WHERE id = ?`,
-			wnr.UserID, nullIfEmpty(termEnds), chairs[i])
+		if _, err := db.Exec(`UPDATE seats SET holder_id = ?, term_ends_at = ?, contested_in = NULL WHERE id = ?`,
+			wnr.UserID, nullIfEmpty(termEnds), chairs[i]); err != nil {
+			return change, fmt.Errorf("seat a winner: %w", err)
+		}
 		// And on the contest, so the record can name who it seated without
 		// re-deriving it from a tally that moves when somebody leaves the
 		// patch. This is the only moment the answer is known for certain:
 		// the line above clears `contested_in`, after which nothing joins
 		// this contest to the chairs it filled.
-		db.Exec(`UPDATE election_candidates SET seated = 1 WHERE id = ?`, wnr.CandidateID)
+		if _, err := db.Exec(`UPDATE election_candidates SET seated = 1 WHERE id = ?`, wnr.CandidateID); err != nil {
+			return change, fmt.Errorf("record who the contest seated: %w", err)
+		}
 
+		// No active row reads as "not an admin", as it always has: the
+		// update below then changes nothing, and the winner holds a chair
+		// without the role, which is what a winner who left mid-contest is.
 		var role string
-		db.QueryRow(`SELECT role FROM memberships WHERE user_id = ? AND node_id = ? AND status = 'active'`,
-			wnr.UserID, nodeID).Scan(&role)
+		if err := db.QueryRow(`SELECT role FROM memberships WHERE user_id = ? AND node_id = ? AND status = 'active'`,
+			wnr.UserID, nodeID).Scan(&role); err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return change, fmt.Errorf("read a winner's role: %w", err)
+		}
 		if role == "admin" {
 			continue
 		}
 		if _, err := db.Exec(`UPDATE memberships SET role = 'admin', `+roleSinceNow+`
 		                      WHERE user_id = ? AND node_id = ? AND status = 'active'`, wnr.UserID, nodeID); err != nil {
-			continue
+			return change, fmt.Errorf("make a winner an admin: %w", err)
 		}
-		notify(notifications.Event{
-			Type: notifications.MembershipRoleChanged, NodeID: nodeID, NodeSlug: slug, NodeName: nodeName,
-			TargetID: wnr.UserID, EntityID: proposalID,
-			Title: "You were elected to the council of " + nodeName,
-			Body:  "The election has closed and you hold a seat.",
-			Link:  weblink.PatchGovernance(slug),
-		})
+		change.elected = append(change.elected, wnr.UserID)
 	}
 
 	// A contested chair beyond the ones just filled is vacant: it was put to
@@ -409,12 +546,16 @@ func seatWinners(db *database.DB, nodeID, slug, nodeName, proposalID string, win
 	// under a twelve-month term.
 	var unfilled []string
 	for i := len(winners); i < len(chairs); i++ {
-		db.Exec(`UPDATE seats SET holder_id = NULL, contested_in = NULL WHERE id = ?`, chairs[i])
+		if _, err := db.Exec(`UPDATE seats SET holder_id = NULL, contested_in = NULL WHERE id = ?`, chairs[i]); err != nil {
+			return change, fmt.Errorf("empty a chair nobody won: %w", err)
+		}
 		unfilled = append(unfilled, chairs[i])
 	}
 	// The winners' chairs already carry their new term ends from the loop
 	// above, so this borrows a date the electorate just set.
-	restVacantChairs(db, nodeID, unfilled)
+	if err := restVacantChairs(db, nodeID, unfilled); err != nil {
+		return change, err
+	}
 
 	// Step down the incumbents the electorate did not return — and only them.
 	// An admin holding an uncontested chair was not on this ballot and keeps
@@ -427,7 +568,9 @@ func seatWinners(db *database.DB, nodeID, slug, nodeName, proposalID string, win
 		// Somebody who also holds a chair this contest was not for stays: the
 		// role follows the chairs, and they still have one.
 		var stillSeated int
-		db.QueryRow(`SELECT COUNT(*) FROM seats WHERE node_id = ? AND holder_id = ?`, nodeID, uid).Scan(&stillSeated)
+		if err := db.QueryRow(`SELECT COUNT(*) FROM seats WHERE node_id = ? AND holder_id = ?`, nodeID, uid).Scan(&stillSeated); err != nil {
+			return change, fmt.Errorf("count an incumbent's other chairs: %w", err)
+		}
 		if stillSeated == 0 {
 			toStepDown = append(toStepDown, uid)
 		}
@@ -436,22 +579,19 @@ func seatWinners(db *database.DB, nodeID, slug, nodeName, proposalID string, win
 
 	for _, uid := range toStepDown {
 		var admins int
-		db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'admin' AND status = 'active'`, nodeID).Scan(&admins)
+		if err := db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'admin' AND status = 'active'`, nodeID).Scan(&admins); err != nil {
+			return change, fmt.Errorf("count the admins: %w", err)
+		}
 		if admins <= 1 {
 			break
 		}
 		if _, err := db.Exec(`UPDATE memberships SET role = 'member', `+roleSinceNow+`
 		                      WHERE user_id = ? AND node_id = ? AND status = 'active'`, uid, nodeID); err != nil {
-			continue
+			return change, fmt.Errorf("step an incumbent down: %w", err)
 		}
-		notify(notifications.Event{
-			Type: notifications.MembershipRoleChanged, NodeID: nodeID, NodeSlug: slug, NodeName: nodeName,
-			TargetID: uid, EntityID: proposalID,
-			Title: "Your seat on the council of " + nodeName + " has ended",
-			Body:  "The election returned a different council. You are still a member.",
-			Link:  weblink.PatchGovernance(slug),
-		})
+		change.steppedDown = append(change.steppedDown, uid)
 	}
+	return change, nil
 }
 
 // SweepElections moves every election that is due: nominations that have
