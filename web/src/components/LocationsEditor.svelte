@@ -37,6 +37,11 @@
   let canAdd = $derived(whole ? list.length < MAX_LOCATIONS : list.length === 0);
   let draftReady = $derived(!!draft.address.trim() || isPlaced(draft));
 
+  // A location that is only a marker has no words of its own.
+  function nameOf(location) {
+    return locationName(location) || 'Map location';
+  }
+
   function open(i) {
     const from = list[i];
     draft = from
@@ -175,7 +180,7 @@
         <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={openPicker} disabled={saving}>
           {isPlaced(draft) ? 'Adjust map location' : 'Set map location'}
         </button>
-        {#if isPlaced(draft) && editing < list.length}
+        {#if isPlaced(draft) && editing < list.length && draft.address.trim()}
           <ConfirmAction
             label="Remove from map"
             confirmLabel="Remove"
@@ -236,12 +241,12 @@
               type={editable && !reordering ? 'button' : undefined}
               class="loc-row"
               class:loc-row-still={!editable || reordering}
-              aria-label={editable && !reordering ? `Edit ${locationName(location)}` : undefined}
+              aria-label={editable && !reordering ? `Edit ${nameOf(location)}` : undefined}
               disabled={editable && !reordering ? saving : undefined}
               onclick={editable && !reordering ? () => open(i) : undefined}
             >
               <span class="loc-text">
-                <span class="loc-name">{locationName(location)}</span>
+                <span class="loc-name">{nameOf(location)}</span>
                 <span class="loc-detail lt-muted">
                   {#if location.label && location.address}{location.address}{' · '}{/if}{isPlaced(location) ? 'On the map' : 'Not on the map'}
                 </span>
@@ -254,14 +259,14 @@
               <button
                 type="button"
                 class="lt-btn lt-btn-secondary loc-move"
-                aria-label="Move {locationName(location)} up"
+                aria-label="Move {nameOf(location)} up"
                 disabled={saving || i === 0}
                 onclick={() => move(i, -1)}
               ><ArrowUp size={16} /></button>
               <button
                 type="button"
                 class="lt-btn lt-btn-secondary loc-move"
-                aria-label="Move {locationName(location)} down"
+                aria-label="Move {nameOf(location)} down"
                 disabled={saving || i === list.length - 1}
                 onclick={() => move(i, 1)}
               ><ArrowDown size={16} /></button>

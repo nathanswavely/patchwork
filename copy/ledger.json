@@ -28555,7 +28555,7 @@
         },
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 82,
+          "line": 87,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -29259,7 +29259,7 @@
         },
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 90,
+          "line": 95,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
@@ -30356,7 +30356,7 @@
         },
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 78,
+          "line": 83,
           "kind": "js-string",
           "raw": "PUT",
           "quote": "'",
@@ -33606,7 +33606,7 @@
         },
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 194,
+          "line": 199,
           "kind": "markup",
           "raw": "Cancel",
           "quote": null
@@ -38129,6 +38129,31 @@
       ]
     },
     {
+      "id": "e023432b1848",
+      "text": "Map location",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/LocationsEditor.svelte",
+          "line": 42,
+          "kind": "js-string",
+          "raw": "Map location",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/components/LocationsEditor.svelte",
+          "line": 160,
+          "kind": "markup",
+          "raw": "Map location",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "07ec8f8679be",
       "text": "Location saved",
       "words": 2,
@@ -38139,7 +38164,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 106,
+          "line": 111,
           "kind": "js-string",
           "raw": "Location saved",
           "quote": "'"
@@ -38157,7 +38182,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 112,
+          "line": 117,
           "kind": "js-string",
           "raw": "Map location saved",
           "quote": "'"
@@ -38175,7 +38200,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 116,
+          "line": 121,
           "kind": "js-string",
           "raw": "Removed from map",
           "quote": "'"
@@ -38193,7 +38218,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 120,
+          "line": 125,
           "kind": "js-string",
           "raw": "Location removed",
           "quote": "'"
@@ -38211,7 +38236,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 128,
+          "line": 133,
           "kind": "js-string",
           "raw": "Order saved",
           "quote": "'"
@@ -38229,7 +38254,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 135,
+          "line": 140,
           "kind": "markup",
           "raw": "Name",
           "quote": null
@@ -38275,7 +38300,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 141,
+          "line": 146,
           "kind": "attr:placeholder",
           "raw": "e.g. Studio",
           "quote": "\""
@@ -38293,7 +38318,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 145,
+          "line": 150,
           "kind": "markup",
           "raw": "Address",
           "quote": null
@@ -38346,28 +38371,10 @@
       "occurrences": [
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 151,
+          "line": 156,
           "kind": "attr:placeholder",
           "raw": "e.g. Lancaster, PA",
           "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "e023432b1848",
-      "text": "Map location",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/LocationsEditor.svelte",
-          "line": 155,
-          "kind": "markup",
-          "raw": "Map location",
-          "quote": null
         }
       ]
     },
@@ -38382,7 +38389,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 157,
+          "line": 162,
           "kind": "markup",
           "raw": "Looking for this address...",
           "quote": null
@@ -38407,7 +38414,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 171,
+          "line": 176,
           "kind": "markup",
           "raw": "{isPlaced(draft) ? 'On the map.' : 'Not on the map.'}\n        The marker can be approximate, and is separate from the address.",
           "quote": null
@@ -38425,7 +38432,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 180,
+          "line": 185,
           "kind": "attr:label",
           "raw": "Remove from map",
           "quote": "\""
@@ -38443,7 +38450,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 199,
+          "line": 204,
           "kind": "attr:label",
           "raw": "Remove location",
           "quote": "\""
@@ -38461,7 +38468,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LocationsEditor.svelte",
-          "line": 279,
+          "line": 284,
           "kind": "markup",
           "raw": "Add location",
           "quote": null
