@@ -77,7 +77,9 @@ func ListComments(db *database.DB) http.HandlerFunc {
 		// empty 200 here would only ever be read by somebody who guessed.
 		var commentNodeID string
 		if err := db.QueryRow(
-			"SELECT node_id FROM proposals WHERE id = ?", proposalID,
+			`SELECT p.node_id FROM proposals p
+			 JOIN nodes n ON n.id = p.node_id
+			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, proposalID,
 		).Scan(&commentNodeID); err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
@@ -91,7 +93,7 @@ func ListComments(db *database.DB) http.HandlerFunc {
 		var currentUserID string
 		cookie, _ := r.Cookie(auth.CookieName)
 		if cookie != nil {
-			if u, _ := auth.ValidateSession(db, cookie.Value); u != nil {
+			if u, _ := auth.ValidateSession(db, cookie.Value); u != nil && u.SuspendedAt == nil {
 				currentUserID = u.ID
 			}
 		}
@@ -217,9 +219,13 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 		user := middleware.UserFromContext(r.Context())
 		proposalID := r.PathValue("id")
 
-		// Get proposal's node.
+		// Get proposal's node (live patches only).
 		var nodeID string
-		err := db.QueryRow("SELECT node_id FROM proposals WHERE id = ?", proposalID).Scan(&nodeID)
+		err := db.QueryRow(
+			`SELECT p.node_id FROM proposals p
+			 JOIN nodes n ON n.id = p.node_id
+			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, proposalID,
+		).Scan(&nodeID)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
@@ -252,8 +258,9 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"this patch does not include followers in its proposals"}`, http.StatusForbidden)
 			return
 		}
-		// A removal's thread is the room's (canReadProposal).
-		if removalClosedTo(db, r, nodeID, proposalID) {
+		// A closed governance record or removal thread is the room's alone:
+		// a follower who cannot read the proposal cannot comment on it.
+		if !canReadGovernanceRecord(db, r, nodeID) || removalClosedTo(db, r, nodeID, proposalID) {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
 		}
@@ -359,7 +366,9 @@ func UpdateComment(db *database.DB) http.HandlerFunc {
 		var authorID, proposalID, nodeID string
 		err := db.QueryRow(
 			`SELECT c.author_id, c.proposal_id, p.node_id FROM proposal_comments c
-			   JOIN proposals p ON p.id = c.proposal_id WHERE c.id = ?`, commentID,
+			 JOIN proposals p ON p.id = c.proposal_id
+			 JOIN nodes n ON n.id = p.node_id
+			 WHERE c.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, commentID,
 		).Scan(&authorID, &proposalID, &nodeID)
 		if err != nil {
 			http.Error(w, `{"error":"comment not found"}`, http.StatusNotFound)
@@ -433,16 +442,17 @@ func DeleteComment(db *database.DB) http.HandlerFunc {
 		user := middleware.UserFromContext(r.Context())
 		commentID := r.PathValue("id")
 
-		var authorID, proposalID string
-		err := db.QueryRow("SELECT author_id, proposal_id FROM proposal_comments WHERE id = ?", commentID).Scan(&authorID, &proposalID)
+		var authorID, proposalID, nodeID string
+		err := db.QueryRow(
+			`SELECT c.author_id, c.proposal_id, p.node_id FROM proposal_comments c
+			 JOIN proposals p ON p.id = c.proposal_id
+			 JOIN nodes n ON n.id = p.node_id
+			 WHERE c.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, commentID,
+		).Scan(&authorID, &proposalID, &nodeID)
 		if err != nil {
 			http.Error(w, `{"error":"comment not found"}`, http.StatusNotFound)
 			return
 		}
-
-		// Get the node for admin check.
-		var nodeID string
-		db.QueryRow("SELECT node_id FROM proposals WHERE id = ?", proposalID).Scan(&nodeID)
 
 		isAuthor := user.ID == authorID
 		isAdmin := user.Role == "admin" || userHasNodeRole(db, user.ID, nodeID, "admin")
@@ -479,7 +489,8 @@ func commentNodeID(db *database.DB, commentID string) (nodeID string, ok bool) {
 	err := db.QueryRow(
 		`SELECT p.node_id FROM proposal_comments c
 		 JOIN proposals p ON p.id = c.proposal_id
-		 WHERE c.id = ?`, commentID,
+		 JOIN nodes n ON n.id = p.node_id
+		 WHERE c.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, commentID,
 	).Scan(&nodeID)
 	return nodeID, err == nil
 }
@@ -510,7 +521,7 @@ func AddReaction(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"this patch does not include followers in its proposals"}`, http.StatusForbidden)
 			return
 		}
-		if removalClosedTo(db, r, nodeID, commentProposal(db, commentID)) {
+		if !canReadGovernanceRecord(db, r, nodeID) || removalClosedTo(db, r, nodeID, commentProposal(db, commentID)) {
 			http.Error(w, `{"error":"comment not found"}`, http.StatusNotFound)
 			return
 		}
@@ -568,7 +579,7 @@ func RemoveReaction(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"this patch does not include followers in its proposals"}`, http.StatusForbidden)
 			return
 		}
-		if removalClosedTo(db, r, nodeID, commentProposal(db, commentID)) {
+		if !canReadGovernanceRecord(db, r, nodeID) || removalClosedTo(db, r, nodeID, commentProposal(db, commentID)) {
 			http.Error(w, `{"error":"comment not found"}`, http.StatusNotFound)
 			return
 		}

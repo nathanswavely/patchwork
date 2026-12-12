@@ -171,7 +171,7 @@ var instanceAdminReach = map[string]struct {
 		"The pending/banned filter and the `insider` flag. The second exposes hidden memberships and " +
 			"followers, and ADR 006 makes that switch the member's own."},
 
-	"memberships.go:UpdateMember": {reachCustodyVacated, 1, false,
+	"member_update.go:UpdateMember": {reachCustodyVacated, 1, false,
 		"Putting an admin back. This is the recovery path inactivity.go:624 already names for a patch " +
 			"whose seats were vacated (docs/adr/102), which is why it narrows to zero-active-admins " +
 			"rather than disappearing."},

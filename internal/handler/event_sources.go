@@ -245,8 +245,7 @@ func DeleteEventSource(db *database.DB) http.HandlerFunc {
 		sourceID := r.PathValue("id")
 
 		var exists int
-		db.QueryRow(`SELECT COUNT(*) FROM event_sources WHERE id = ? AND node_id = ?`, sourceID, nodeID).Scan(&exists)
-		if exists == 0 {
+		if err := db.QueryRow(`SELECT COUNT(*) FROM event_sources WHERE id = ? AND node_id = ? AND aggregator_id IS NULL`, sourceID, nodeID).Scan(&exists); err != nil || exists == 0 {
 			http.Error(w, `{"error":"event source not found"}`, http.StatusNotFound)
 			return
 		}
@@ -283,7 +282,7 @@ func SyncEventSource(db *database.DB) http.HandlerFunc {
 		sourceID := r.PathValue("id")
 
 		var lastFetch *string
-		err := db.QueryRow(`SELECT last_fetch_at FROM event_sources WHERE id = ? AND node_id = ?`, sourceID, nodeID).Scan(&lastFetch)
+		err := db.QueryRow(`SELECT last_fetch_at FROM event_sources WHERE id = ? AND node_id = ? AND aggregator_id IS NULL`, sourceID, nodeID).Scan(&lastFetch)
 		if err != nil {
 			http.Error(w, `{"error":"event source not found"}`, http.StatusNotFound)
 			return
@@ -449,8 +448,7 @@ func UpdateEventSource(db *database.DB) http.HandlerFunc {
 		sourceID := r.PathValue("id")
 
 		var exists int
-		db.QueryRow(`SELECT COUNT(*) FROM event_sources WHERE id = ? AND node_id = ?`, sourceID, nodeID).Scan(&exists)
-		if exists == 0 {
+		if err := db.QueryRow(`SELECT COUNT(*) FROM event_sources WHERE id = ? AND node_id = ? AND aggregator_id IS NULL`, sourceID, nodeID).Scan(&exists); err != nil || exists == 0 {
 			http.Error(w, `{"error":"event source not found"}`, http.StatusNotFound)
 			return
 		}
@@ -483,8 +481,8 @@ func UpdateEventSource(db *database.DB) http.HandlerFunc {
 				`UPDATE event_sources
 				    SET local_time_stamped_utc = ?, etag = NULL, last_modified = NULL,
 				        updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-				  WHERE id = ?`,
-				boolToInt(*req.LocalTimeStampedUTC), sourceID,
+				  WHERE id = ? AND node_id = ? AND aggregator_id IS NULL`,
+				boolToInt(*req.LocalTimeStampedUTC), sourceID, nodeID,
 			); err != nil {
 				http.Error(w, `{"error":"failed to update event source"}`, http.StatusInternalServerError)
 				return
@@ -495,8 +493,8 @@ func UpdateEventSource(db *database.DB) http.HandlerFunc {
 			if _, err := db.Exec(
 				`UPDATE event_sources
 				    SET visibility = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-				  WHERE id = ?`,
-				*req.Visibility, sourceID,
+				  WHERE id = ? AND node_id = ? AND aggregator_id IS NULL`,
+				*req.Visibility, sourceID, nodeID,
 			); err != nil {
 				http.Error(w, `{"error":"failed to update event source"}`, http.StatusInternalServerError)
 				return

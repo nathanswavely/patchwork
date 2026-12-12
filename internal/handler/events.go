@@ -825,11 +825,11 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 		user := middleware.UserFromContext(r.Context())
 		eventID := r.PathValue("id")
 
-		// Get event to check permissions.
+		// Get event to check permissions (live event on a live patch only).
 		var nodeID, createdBy, eventStatus, storedVisibility string
 		var sourceID, seriesID *string
 		var seriesOccurrence string
-		err := db.QueryRow("SELECT node_id, created_by, status, source_id, visibility, series_id, series_occurrence FROM events WHERE id = ?", eventID).Scan(&nodeID, &createdBy, &eventStatus, &sourceID, &storedVisibility, &seriesID, &seriesOccurrence)
+		err := db.QueryRow("SELECT node_id, created_by, status, source_id, visibility, series_id, series_occurrence FROM events WHERE id = ? AND removed_at IS NULL"+onLivePatch("events.node_id"), eventID).Scan(&nodeID, &createdBy, &eventStatus, &sourceID, &storedVisibility, &seriesID, &seriesOccurrence)
 		if err != nil {
 			http.Error(w, `{"error":"event not found"}`, http.StatusNotFound)
 			return
@@ -1151,7 +1151,7 @@ func DeleteEvent(db *database.DB) http.HandlerFunc {
 		var nodeID, createdBy string
 		var sourceID, sourceUID, seriesID *string
 		var sourceOccurrence, seriesOccurrence string
-		err := db.QueryRow("SELECT node_id, created_by, source_id, source_uid, source_occurrence, series_id, series_occurrence FROM events WHERE id = ?", eventID).
+		err := db.QueryRow("SELECT node_id, created_by, source_id, source_uid, source_occurrence, series_id, series_occurrence FROM events WHERE id = ? AND removed_at IS NULL"+onLivePatch("events.node_id"), eventID).
 			Scan(&nodeID, &createdBy, &sourceID, &sourceUID, &sourceOccurrence, &seriesID, &seriesOccurrence)
 		if err != nil {
 			http.Error(w, `{"error":"event not found"}`, http.StatusNotFound)

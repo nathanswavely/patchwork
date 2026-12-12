@@ -16,11 +16,11 @@ import './vendor/liquid-textile/patterns.css';
 import './vendor/liquid-textile/textures.css';
 import './app.css';
 import './stores/theme.svelte.js'; // Initialize theme before render.
-import App from './App.svelte';
+import Root from './Root.svelte';
 import { mount } from 'svelte';
 
 
-const app = mount(App, {
+const app = mount(Root, {
   target: document.getElementById('app'),
 });
 

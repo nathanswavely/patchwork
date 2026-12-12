@@ -206,9 +206,9 @@ func TestResetAppearanceViaReport(t *testing.T) {
 	}
 }
 
-// A suspended ordinary member keeps read access — they can still browse the
-// patches they belong to. Only mutation is cut off. See TestSuspendedAdmin
-// LosesAdminReads for why admin routes are deliberately stricter.
+// A suspended account is confined to its one page
+// (docs/adr/2026-12-12-a-suspended-account-signs-in-to-one-page.md): writes
+// and reads off that page are both refused. It used to keep every read.
 func TestSuspendedUserCannotMutate(t *testing.T) {
 	db := setupTestDB(t)
 	_, userToken := createTestUser(t, db, "suspend-test1", "member")
@@ -230,15 +230,15 @@ func TestSuspendedUserCannotMutate(t *testing.T) {
 		t.Fatalf("expected 403 for suspended user POST, got %d: %s", w.Code, w.Body.String())
 	}
 
-	// GET should be allowed.
+	// A read off the page is refused too.
 	r = authedRequest("GET", "/api/v1/nodes", nil, userToken)
 	mux2 := http.NewServeMux()
 	mux2.HandleFunc("GET /api/v1/nodes", middleware.AuthRequired(db, handler.ListNodes(db)))
 	w = httptest.NewRecorder()
 	mux2.ServeHTTP(w, r)
 
-	if w.Code != http.StatusOK {
-		t.Fatalf("expected 200 for suspended user GET, got %d: %s", w.Code, w.Body.String())
+	if w.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for suspended user GET, got %d: %s", w.Code, w.Body.String())
 	}
 }
 

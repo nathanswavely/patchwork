@@ -338,25 +338,155 @@ func TestPersonalExport_CarriesNoCredentialMaterial(t *testing.T) {
 // query being read carefully.
 func TestPersonalExport_SectionsBindOnlyTheCaller(t *testing.T) {
 	db := setupTestDB(t)
-	weaver, token := createTestUser(t, db, "weaver", "member")
+	weaver, weaverToken := createTestUser(t, db, "weaver", "member")
+	bystander, bystanderToken := createTestUser(t, db, "bystander", "member")
+	third, _ := createTestUser(t, db, "third", "member")
 
-	w := requestExport(t, db, token)
-	if w.Code != http.StatusOK {
-		t.Fatalf("export: got %d: %s", w.Code, w.Body.String())
+	exec := func(query string, args ...any) {
+		t.Helper()
+		if _, err := db.Exec(query, args...); err != nil {
+			t.Fatalf("seed %s: %v", query, err)
+		}
 	}
-	doc := decodeJSON(t, w)
 
-	// Sanity: the document is not silently empty of sections.
+	const stamp = "2026-12-11T12:00:00.000Z"
+
+	// Seed a row belonging to bystander in every exported section table (plus
+	// contact_items) so dropping WHERE <user_col> = ? from any section query
+	// causes weaver's export to carry non-empty data and fail this test.
+	nodeID := createTestNode(t, db, bystander.ID, "Bystander Patch", "bystander-patch", "open")
+	exec(`UPDATE nodes SET submitted_by = ?, designated_successor_id = ? WHERE id = ?`, bystander.ID, bystander.ID, nodeID)
+	createTestMembership(t, db, bystander.ID, nodeID, "admin", "active")
+
+	otherNodeID := createTestNode(t, db, third.ID, "Third Patch", "third-patch", "open")
+
+	// contact_items + contact_item_shares
+	ciID := auth.NewUUIDv7()
+	exec(`INSERT INTO contact_items (id, user_id, kind, value, position) VALUES (?, ?, 'phone', '+1 717 555 0111', 0)`, ciID, bystander.ID)
+	exec(`INSERT INTO contact_item_shares (item_id, node_id) VALUES (?, ?)`, ciID, nodeID)
+
+	// seats_held
+	exec(`INSERT INTO seats (id, node_id, holder_id, term_ends_at) VALUES (?, ?, ?, ?)`, auth.NewUUIDv7(), nodeID, bystander.ID, stamp)
+
+	// proposals_authored + proposals_applied
+	proposalID := auth.NewUUIDv7()
+	exec(`INSERT INTO proposals (id, node_id, author_id, title, body, status, state, applied_by, applied_at)
+		VALUES (?, ?, ?, 'Bystander Proposal', 'Body', 'approved', 'in_effect', ?, ?)`,
+		proposalID, nodeID, bystander.ID, bystander.ID, stamp)
+
+	// votes
+	exec(`INSERT INTO votes (id, proposal_id, user_id, value) VALUES (?, ?, ?, 'approve')`, auth.NewUUIDv7(), proposalID, bystander.ID)
+
+	// election_candidacies + election_ballots
+	candID := auth.NewUUIDv7()
+	exec(`INSERT INTO election_candidates (id, proposal_id, user_id) VALUES (?, ?, ?)`, candID, proposalID, bystander.ID)
+	exec(`INSERT INTO election_ballots (id, proposal_id, voter_id, candidate_id) VALUES (?, ?, ?, ?)`, auth.NewUUIDv7(), proposalID, bystander.ID, candID)
+
+	// proposal_comments + comment_reactions + proposal_revisions
+	commentID := auth.NewUUIDv7()
+	exec(`INSERT INTO proposal_comments (id, proposal_id, author_id, body) VALUES (?, ?, ?, 'Bystander comment')`, commentID, proposalID, bystander.ID)
+	exec(`INSERT INTO comment_reactions (id, comment_id, user_id, emoji) VALUES (?, ?, ?, '👍')`, auth.NewUUIDv7(), commentID, bystander.ID)
+	exec(`INSERT INTO proposal_revisions (id, proposal_id, title, body, revision_number, author_id) VALUES (?, ?, 'Rev', 'Body', 1, ?)`, auth.NewUUIDv7(), proposalID, bystander.ID)
+
+	// notices + notice_replies + notice_reactions + notice_reply_reactions
+	noticeID := auth.NewUUIDv7()
+	exec(`INSERT INTO notices (id, node_id, author_id, title, body) VALUES (?, ?, ?, 'Bystander Notice', 'Body')`, noticeID, nodeID, bystander.ID)
+	replyID := auth.NewUUIDv7()
+	exec(`INSERT INTO notice_replies (id, notice_id, author_id, body) VALUES (?, ?, ?, 'Bystander Reply')`, replyID, noticeID, bystander.ID)
+	exec(`INSERT INTO notice_reactions (id, notice_id, user_id, emoji) VALUES (?, ?, ?, '👍')`, auth.NewUUIDv7(), noticeID, bystander.ID)
+	exec(`INSERT INTO notice_reply_reactions (id, reply_id, user_id, emoji) VALUES (?, ?, ?, '👍')`, auth.NewUUIDv7(), replyID, bystander.ID)
+
+	// events_created + event_series_created + event_links_requested + events_going
+	eventID := auth.NewUUIDv7()
+	exec(`INSERT INTO events (id, node_id, created_by, title, starts_at) VALUES (?, ?, ?, 'Bystander Event', ?)`, eventID, nodeID, bystander.ID, stamp)
+	exec(`INSERT INTO event_series (id, node_id, created_by, rule, starts_at, title) VALUES (?, ?, ?, '{"freq":"weekly","interval":1,"weekdays":["mo"]}', ?, 'Bystander Series')`,
+		auth.NewUUIDv7(), nodeID, bystander.ID, stamp)
+	exec(`INSERT INTO event_links (id, event_id, node_id, status, initiated_by, requested_by) VALUES (?, ?, ?, 'pending', 'owner', ?)`,
+		auth.NewUUIDv7(), eventID, otherNodeID, bystander.ID)
+	exec(`INSERT INTO event_going (event_id, user_id) VALUES (?, ?)`, eventID, bystander.ID)
+
+	// attestations_recorded + attestations_struck + attestation_names + amendment_attestations_recorded
+	attID := auth.NewUUIDv7()
+	exec(`INSERT INTO attestations (id, node_id, kind, decided_at, recorded_by, struck_by, struck_at) VALUES (?, ?, 'leadership', ?, ?, ?, ?)`,
+		attID, nodeID, stamp, bystander.ID, bystander.ID, stamp)
+	exec(`INSERT INTO attestation_names (id, attestation_id, user_id, display_name) VALUES (?, ?, ?, 'Bystander')`, auth.NewUUIDv7(), attID, bystander.ID)
+	exec(`INSERT INTO amendment_attestations (id, node_id, target_doc, doc_title, decided_at, adopted_body, recorded_by) VALUES (?, ?, 'charter.md', 'Charter', ?, 'Body', ?)`,
+		auth.NewUUIDv7(), nodeID, stamp, bystander.ID)
+
+	// claims_filed
+	exec(`INSERT INTO claim_requests (id, node_id, user_id, method) VALUES (?, ?, ?, 'dns')`, auth.NewUUIDv7(), otherNodeID, bystander.ID)
+
+	// event_sources_added + aggregators_added + aggregator_names_ignored + aggregator_programs_credited + aggregator_offers_dismissed
+	aggID := auth.NewUUIDv7()
+	exec(`INSERT INTO aggregators (id, name, url, added_by) VALUES (?, 'Bystander Agg', 'https://agg.example/feed.ics', ?)`, aggID, bystander.ID)
+	exec(`INSERT INTO event_sources (id, node_id, url, added_by) VALUES (?, ?, 'https://src.example/feed.ics', ?)`, auth.NewUUIDv7(), nodeID, bystander.ID)
+	exec(`INSERT INTO aggregator_ignored_names (aggregator_id, name_key, ignored_by) VALUES (?, 'ignored', ?)`, aggID, bystander.ID)
+	progID := auth.NewUUIDv7()
+	exec(`INSERT INTO aggregator_programs (id, aggregator_id, name_key, title_key, display_title, node_id, credited_by) VALUES (?, ?, 'nk', 'tk', 'Prog', ?, ?)`,
+		progID, aggID, nodeID, bystander.ID)
+	exec(`INSERT INTO aggregator_offer_dismissals (program_id, event_id, dismissed_by) VALUES (?, ?, ?)`, progID, eventID, bystander.ID)
+
+	// notification_preferences + patch_notification_levels + notifications
+	exec(`INSERT INTO notification_preferences (id, user_id, notification_type, channel, enabled) VALUES (?, ?, 'proposal.created', 'in_app', 1)`, auth.NewUUIDv7(), bystander.ID)
+	exec(`INSERT INTO patch_notification_levels (id, user_id, node_id, level) VALUES (?, ?, ?, 'important')`, auth.NewUUIDv7(), bystander.ID, nodeID)
+	exec(`INSERT INTO notifications (id, user_id, type, title) VALUES (?, ?, 'proposal.created', 'Bystander Notif')`, auth.NewUUIDv7(), bystander.ID)
+
+	// connected_quilts + remote_follows
+	exec(`INSERT INTO user_quilts (id, user_id, url, name) VALUES (?, ?, 'https://other.example', 'Other Quilt')`, auth.NewUUIDv7(), bystander.ID)
+	exec(`INSERT INTO remote_follows (id, user_id, quilt_url, node_ap_id, node_slug, node_name) VALUES (?, ?, 'https://other.example', 'https://other.example/ap/nodes/1', 'remote', 'Remote')`,
+		auth.NewUUIDv7(), bystander.ID)
+
+	// mentions_of_you + blocked_people + reports_filed + label_messages_sent + steward_listing + activity_log
+	exec(`INSERT INTO mentions (id, notice_id, slot, user_id) VALUES (?, ?, 0, ?)`, auth.NewUUIDv7(), noticeID, bystander.ID)
+	exec(`INSERT INTO blocked_people (blocker_id, blocked_id) VALUES (?, ?)`, bystander.ID, third.ID)
+	exec(`INSERT INTO content_reports (id, reporter_id, entity_type, entity_id, reason, node_id) VALUES (?, ?, 'notice', ?, 'spam', ?)`, auth.NewUUIDv7(), bystander.ID, noticeID, nodeID)
+	exec(`INSERT INTO label_messages (id, sender_id, topic, body) VALUES (?, ?, 'other', 'Bystander msg')`, auth.NewUUIDv7(), bystander.ID)
+	exec(`INSERT INTO label_stewards (id, user_id, blurb) VALUES (?, ?, 'Bystander steward')`, auth.NewUUIDv7(), bystander.ID)
+	exec(`INSERT INTO audit_log (id, user_id, action, entity_type, entity_id) VALUES (?, ?, 'test.action', 'user', ?)`, auth.NewUUIDv7(), bystander.ID, bystander.ID)
+
+	// First request weaver's export (before any weaver audit rows exist): every
+	// exported section array must be empty, even though bystander owns rows in
+	// every section table.
+	w := requestExport(t, db, weaverToken)
+	if w.Code != http.StatusOK {
+		t.Fatalf("weaver export: got %d: %s", w.Code, w.Body.String())
+	}
+	weaverDoc := decodeJSON(t, w)
+
+	// Sanity: the document is not silently empty of sections, and EVERY section
+	// array in weaver's export has length 0.
 	arrays := 0
-	for _, v := range doc {
-		if _, ok := v.([]interface{}); ok {
+	for k, v := range weaverDoc {
+		if items, ok := v.([]interface{}); ok {
 			arrays++
+			if len(items) != 0 {
+				t.Errorf("weaver export section %q leaked %d row(s): %v", k, len(items), items)
+			}
 		}
 	}
 	if arrays < 20 {
 		t.Errorf("export has %d sections, expected the full survey", arrays)
 	}
-	if doc["user"].(map[string]interface{})["id"] != weaver.ID {
+	weaverProfile := weaverDoc["user"].(map[string]interface{})
+	if weaverProfile["id"] != weaver.ID {
 		t.Error("export describes somebody other than the caller")
+	}
+	if items, _ := weaverProfile["contact_items"].([]interface{}); len(items) != 0 {
+		t.Errorf("weaver export leaked %d contact_items: %v", len(items), items)
+	}
+
+	// Control: bystander's own export sees at least 1 row in every section array,
+	// proving our fixture populated every section rather than failing a JOIN.
+	bw := requestExport(t, db, bystanderToken)
+	if bw.Code != http.StatusOK {
+		t.Fatalf("bystander export: got %d: %s", bw.Code, bw.Body.String())
+	}
+	bystanderDoc := decodeJSON(t, bw)
+	for k, v := range bystanderDoc {
+		if items, ok := v.([]interface{}); ok {
+			if len(items) == 0 {
+				t.Errorf("bystander export section %q was empty — fixture did not populate this section", k)
+			}
+		}
 	}
 }

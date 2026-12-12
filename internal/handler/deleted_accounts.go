@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/patchwork-toolkit/patchwork/internal/database"
+	"github.com/patchwork-toolkit/patchwork/internal/model"
 )
 
 // Rendering a deleted person (docs/adr/086).
@@ -172,4 +173,56 @@ func membershipHidden(db *database.DB, nodeID, userID string) bool {
 		return false
 	}
 	return visible == 0
+}
+
+// memberIdentityPublic reports whether a member's identity on a patch may be
+// shown to an outsider under the patch's public_member_list setting and the
+// member's own visibility switch (docs/adr/006, docs/adr/095).
+func memberIdentityPublic(db *database.DB, nodeID, userID, publicList string) bool {
+	if publicList != "everyone" && publicList != "admins" {
+		return false
+	}
+	var role string
+	var visible int
+	err := db.QueryRow(
+		"SELECT role, COALESCE(visible, 1) FROM memberships WHERE user_id = ? AND node_id = ?",
+		userID, nodeID,
+	).Scan(&role, &visible)
+	if err == sql.ErrNoRows {
+		return publicList == "everyone"
+	}
+	if err != nil {
+		return false
+	}
+	if visible == 0 {
+		return false
+	}
+	if publicList == "admins" && role != "admin" {
+		return false
+	}
+	return true
+}
+
+// patchOwnerFor is the owner GetNode names, and whether it names one at all.
+// An unclaimed patch's owner is the system user, so it is never named; an
+// active patch's owner is named to anyone inside the room, and to anybody
+// else only where the roster and the owner's own switch would list them
+// (docs/adr/006, docs/adr/095). When it is withheld, n.OwnerID is blanked too,
+// because the node itself is in the same response.
+func patchOwnerFor(db *database.DB, r *http.Request, n *model.Node, isUnclaimed bool) (model.User, bool) {
+	var owner model.User
+	if isUnclaimed {
+		return owner, false
+	}
+	ownerID := n.OwnerID
+	if !viewerIsInPatchRoom(db, r, n.ID) && !memberIdentityPublic(db, n.ID, ownerID, n.PublicMemberList) {
+		n.OwnerID = ""
+		return owner, false
+	}
+	err := db.QueryRow(
+		`SELECT u.id, `+usernameExpr("u")+`, `+displayNameExpr("u")+`,
+		 CASE WHEN u.deleted_at IS NOT NULL THEN '' ELSE COALESCE(u.avatar_url, '') END
+		 FROM users u WHERE u.id = ?`, ownerID,
+	).Scan(&owner.ID, &owner.Username, &owner.DisplayName, &owner.AvatarURL)
+	return owner, err == nil
 }
