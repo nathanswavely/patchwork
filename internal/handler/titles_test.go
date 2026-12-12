@@ -203,7 +203,8 @@ func TestNoHandlerBranchesOnATitle(t *testing.T) {
 	// Every file allowed to name the column at all, and why.
 	allowed := map[string]string{
 		"internal/handler/titles.go":          "the two writes",
-		"internal/handler/memberships.go":     "the member list and My Patches read it into the payload",
+		"internal/handler/members_list.go":    "the member list reads it into the payload",
+		"internal/handler/my_memberships.go":  "My Patches reads it into the payload",
 		"internal/handler/users.go":           "the profile reads it; the holder clears their own",
 		"internal/handler/seats.go":           "the council reads it into the payload",
 		"internal/handler/personal_export.go": "the person's own export",

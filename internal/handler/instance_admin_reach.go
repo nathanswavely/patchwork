@@ -167,7 +167,7 @@ var instanceAdminReach = map[string]struct {
 	"governance.go:UpdateGovernanceDoc": {reachNone, 1, false,
 		"Rewriting a charter a patch adopted."},
 
-	"memberships.go:ListMembers": {reachNone, 2, false,
+	"members_list.go:ListMembers": {reachNone, 2, false,
 		"The pending/banned filter and the `insider` flag. The second exposes hidden memberships and " +
 			"followers, and ADR 006 makes that switch the member's own."},
 

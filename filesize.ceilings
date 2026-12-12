@@ -13,7 +13,6 @@
 1527	internal/handler/claims.go
 1213	internal/handler/events.go
 886	internal/handler/governance.go
-1658	internal/handler/memberships.go
 1749	internal/handler/nodes.go
 2377	internal/handler/proposals.go
 812	internal/handler/unclaimed.go

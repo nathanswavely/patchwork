@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
  * A pending join request is not standing.
  *
  * `GET /api/v1/me/nodes` serves status='active' and status='pending' rows
- * alike (internal/handler/memberships.go, ListMyMemberships), and a pending
+ * alike (internal/handler/my_memberships.go, ListMyMemberships), and a pending
  * row carries role='member' — that is what the row will become, not what it
  * is. The store used to build its slug → role map from `role` alone, so a
  * person whose request nobody had answered read as a member on every

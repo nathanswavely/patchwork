@@ -7364,6 +7364,34 @@
           "quote": null
         },
         {
+          "file": "internal/handler/members_list.go",
+          "line": 36,
+          "kind": "go-error-body",
+          "raw": "node not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/members_list.go",
+          "line": 123,
+          "kind": "go-error-body",
+          "raw": "node not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/membership_leave.go",
+          "line": 41,
+          "kind": "go-error-body",
+          "raw": "node not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/membership_leave.go",
+          "line": 90,
+          "kind": "go-error-body",
+          "raw": "node not found",
+          "quote": null
+        },
+        {
           "file": "internal/handler/memberships.go",
           "line": 28,
           "kind": "go-error-body",
@@ -7373,34 +7401,6 @@
         {
           "file": "internal/handler/memberships.go",
           "line": 91,
-          "kind": "go-error-body",
-          "raw": "node not found",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 586,
-          "kind": "go-error-body",
-          "raw": "node not found",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 635,
-          "kind": "go-error-body",
-          "raw": "node not found",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 760,
-          "kind": "go-error-body",
-          "raw": "node not found",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 847,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -17722,15 +17722,15 @@
           "quote": null
         },
         {
-          "file": "internal/handler/memberships.go",
-          "line": 652,
+          "file": "internal/handler/membership_leave.go",
+          "line": 107,
           "kind": "go-error-body",
           "raw": "not a member",
           "quote": null
         },
         {
-          "file": "internal/handler/memberships.go",
-          "line": 708,
+          "file": "internal/handler/membership_leave.go",
+          "line": 163,
           "kind": "go-error-body",
           "raw": "not a member",
           "quote": null
@@ -17787,6 +17787,180 @@
           "line": 396,
           "kind": "go-error-body",
           "raw": "this patch ratifies admins by proposal: nominate them instead",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "0ff027ca90f3",
+      "text": "failed to list members",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/members_list.go",
+          "line": 108,
+          "kind": "go-error-body",
+          "raw": "failed to list members",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/members_list.go",
+          "line": 126,
+          "kind": "go-error-body",
+          "raw": "failed to list members",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/members_list.go",
+          "line": 163,
+          "kind": "go-error-body",
+          "raw": "failed to list members",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/members_list.go",
+          "line": 189,
+          "kind": "go-error-body",
+          "raw": "failed to list members",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/members_list.go",
+          "line": 199,
+          "kind": "go-error-body",
+          "raw": "failed to list members",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/members_list.go",
+          "line": 267,
+          "kind": "go-error-body",
+          "raw": "failed to list members",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/members_list.go",
+          "line": 404,
+          "kind": "go-error-body",
+          "raw": "failed to list members",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/members_list.go",
+          "line": 408,
+          "kind": "go-error-body",
+          "raw": "failed to list members",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/templates.go",
+          "line": 194,
+          "kind": "go-error-body",
+          "raw": "failed to list members",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "9ecc2aa17ec6",
+      "text": "no membership request to withdraw",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/membership_leave.go",
+          "line": 57,
+          "kind": "go-error-body",
+          "raw": "no membership request to withdraw",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "2b62b8fd3985",
+      "text": "failed to withdraw request",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/membership_leave.go",
+          "line": 63,
+          "kind": "go-error-body",
+          "raw": "failed to withdraw request",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "6f2558884100",
+      "text": "failed to leave node",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/membership_leave.go",
+          "line": 99,
+          "kind": "go-error-body",
+          "raw": "failed to leave node",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/membership_leave.go",
+          "line": 111,
+          "kind": "go-error-body",
+          "raw": "failed to leave node",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/membership_leave.go",
+          "line": 126,
+          "kind": "go-error-body",
+          "raw": "failed to leave node",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/membership_leave.go",
+          "line": 159,
+          "kind": "go-error-body",
+          "raw": "failed to leave node",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/membership_leave.go",
+          "line": 167,
+          "kind": "go-error-body",
+          "raw": "failed to leave node",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4bb0b59a3de8",
+      "text": "cannot leave as the only admin",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/membership_leave.go",
+          "line": 132,
+          "kind": "go-error-body",
+          "raw": "cannot leave as the only admin",
           "quote": null
         }
       ]
@@ -18166,216 +18340,6 @@
       ]
     },
     {
-      "id": "9ecc2aa17ec6",
-      "text": "no membership request to withdraw",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 602,
-          "kind": "go-error-body",
-          "raw": "no membership request to withdraw",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "2b62b8fd3985",
-      "text": "failed to withdraw request",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 608,
-          "kind": "go-error-body",
-          "raw": "failed to withdraw request",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "6f2558884100",
-      "text": "failed to leave node",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 644,
-          "kind": "go-error-body",
-          "raw": "failed to leave node",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 656,
-          "kind": "go-error-body",
-          "raw": "failed to leave node",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 671,
-          "kind": "go-error-body",
-          "raw": "failed to leave node",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 704,
-          "kind": "go-error-body",
-          "raw": "failed to leave node",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 712,
-          "kind": "go-error-body",
-          "raw": "failed to leave node",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "4bb0b59a3de8",
-      "text": "cannot leave as the only admin",
-      "words": 6,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 677,
-          "kind": "go-error-body",
-          "raw": "cannot leave as the only admin",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "0ff027ca90f3",
-      "text": "failed to list members",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 832,
-          "kind": "go-error-body",
-          "raw": "failed to list members",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 850,
-          "kind": "go-error-body",
-          "raw": "failed to list members",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 887,
-          "kind": "go-error-body",
-          "raw": "failed to list members",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 913,
-          "kind": "go-error-body",
-          "raw": "failed to list members",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 923,
-          "kind": "go-error-body",
-          "raw": "failed to list members",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 991,
-          "kind": "go-error-body",
-          "raw": "failed to list members",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 1128,
-          "kind": "go-error-body",
-          "raw": "failed to list members",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 1132,
-          "kind": "go-error-body",
-          "raw": "failed to list members",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/templates.go",
-          "line": 194,
-          "kind": "go-error-body",
-          "raw": "failed to list members",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "b4e2a209c89c",
-      "text": "role must be admin, member or follower",
-      "words": 7,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Written by Claude with the me/nodes role filter (viewer_standing PR); reviewed as an API error and a query value, not prose.",
-      "occurrences": [
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 1224,
-          "kind": "go-error-body",
-          "raw": "role must be admin, member or follower",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "bfa02eedaea8",
-      "text": "failed to list memberships",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/memberships.go",
-          "line": 1244,
-          "kind": "go-error-body",
-          "raw": "failed to list memberships",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "a987429c0e68",
       "text": "failed to read the moderation log",
       "words": 6,
@@ -18421,6 +18385,42 @@
           "line": 73,
           "kind": "go-error-body",
           "raw": "this patch has moved. Take part at its new home instead.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b4e2a209c89c",
+      "text": "role must be admin, member or follower",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude with the me/nodes role filter (viewer_standing PR); reviewed as an API error and a query value, not prose.",
+      "occurrences": [
+        {
+          "file": "internal/handler/my_memberships.go",
+          "line": 71,
+          "kind": "go-error-body",
+          "raw": "role must be admin, member or follower",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "bfa02eedaea8",
+      "text": "failed to list memberships",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/my_memberships.go",
+          "line": 91,
+          "kind": "go-error-body",
+          "raw": "failed to list memberships",
           "quote": null
         }
       ]
