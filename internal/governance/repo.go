@@ -11,6 +11,7 @@ package governance
 
 import (
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"sort"
@@ -194,7 +195,9 @@ func initBareRepoWithFilesAs(path string, files map[string]string, message strin
 	}
 
 	fail := func(err error) error {
-		os.RemoveAll(path)
+		if rmErr := os.RemoveAll(path); rmErr != nil {
+			log.Printf("governance: remove half-built repo %s: %v", path, rmErr)
+		}
 		return err
 	}
 
@@ -323,7 +326,7 @@ func ListDocuments(dataDir, nodeID string) ([]DocInfo, error) {
 	}
 
 	var docs []DocInfo
-	tree.Files().ForEach(func(f *object.File) error {
+	err = tree.Files().ForEach(func(f *object.File) error {
 		// List .md files (governance documents) and governance-rules.json
 		if strings.HasSuffix(f.Name, ".md") || f.Name == "governance-rules.json" {
 			title := titleFromFilename(f.Name)
@@ -335,6 +338,9 @@ func ListDocuments(dataDir, nodeID string) ([]DocInfo, error) {
 		}
 		return nil
 	})
+	if err != nil {
+		return nil, fmt.Errorf("list files: %w", err)
+	}
 
 	sort.Slice(docs, func(i, j int) bool {
 		return docs[i].Filename < docs[j].Filename
@@ -462,7 +468,7 @@ func GetHistory(dataDir, nodeID, filename string) ([]CommitInfo, error) {
 	defer logIter.Close()
 
 	var history []CommitInfo
-	logIter.ForEach(func(c *object.Commit) error {
+	err = logIter.ForEach(func(c *object.Commit) error {
 		message, aiUse := splitAIUseTrailer(strings.TrimSpace(c.Message))
 		history = append(history, CommitInfo{
 			SHA:         c.Hash.String(),
@@ -475,6 +481,9 @@ func GetHistory(dataDir, nodeID, filename string) ([]CommitInfo, error) {
 		})
 		return nil
 	})
+	if err != nil {
+		return nil, fmt.Errorf("walk log: %w", err)
+	}
 
 	// Number versions (oldest = 1)
 	for i := range history {
@@ -664,7 +673,9 @@ func MergeBranch(dataDir, nodeID, branchName, authorName, authorEmail string) (s
 	}
 
 	// Delete the merged branch
-	repo.Storer.RemoveReference(branchRefName)
+	if err := repo.Storer.RemoveReference(branchRefName); err != nil {
+		log.Printf("governance: remove merged branch %s: %v", branchRefName, err)
+	}
 
 	return resultHash.String(), nil
 }
@@ -705,8 +716,12 @@ func storeBlob(repo *git.Repository, content string) (plumbing.Hash, error) {
 	if err != nil {
 		return plumbing.ZeroHash, fmt.Errorf("blob writer: %w", err)
 	}
-	w.Write([]byte(content))
-	w.Close()
+	if _, err := w.Write([]byte(content)); err != nil {
+		return plumbing.ZeroHash, fmt.Errorf("write blob: %w", err)
+	}
+	if err := w.Close(); err != nil {
+		return plumbing.ZeroHash, fmt.Errorf("close blob: %w", err)
+	}
 	hash, err := repo.Storer.SetEncodedObject(obj)
 	if err != nil {
 		return plumbing.ZeroHash, fmt.Errorf("store blob: %w", err)
@@ -799,7 +814,9 @@ func createFirstCommit(repo *git.Repository, filename, content, authorName, auth
 	treeObj := repo.Storer.NewEncodedObject()
 	treeObj.SetType(plumbing.TreeObject)
 	tree := &object.Tree{Entries: entries}
-	tree.Encode(treeObj)
+	if err := tree.Encode(treeObj); err != nil {
+		return "", fmt.Errorf("encode tree: %w", err)
+	}
 	treeHash, err := repo.Storer.SetEncodedObject(treeObj)
 	if err != nil {
 		return "", fmt.Errorf("store tree: %w", err)
