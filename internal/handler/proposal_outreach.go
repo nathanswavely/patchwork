@@ -72,6 +72,7 @@ func SweepVoteNotices(db *database.DB) {
 	                       WHERE p.status = 'open'
 	                         AND COALESCE(p.state, 'voting') = 'voting'
 	                         AND COALESCE(p.seats_contested, 0) = 0
+	                         AND p.sense_check = 0
 	                         AND p.voting_ends_at IS NOT NULL AND p.voting_ends_at > ?
 	                         AND n.status IN ('active', 'unclaimed') AND n.removed_at IS NULL`, nowStr)
 	if err != nil {

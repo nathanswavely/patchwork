@@ -30,10 +30,6 @@
 // column added here reaches both bundles or neither.
 package seamrip
 
-import (
-	"github.com/patchwork-toolkit/patchwork/internal/database"
-)
-
 // Column describes one exported field. Remap marks ID columns whose values
 // must be rewritten through the old→new ID map on import. Nullable remap
 // columns (parent_id, reviewed_by, ...) import as NULL when absent.
@@ -44,6 +40,11 @@ type Column struct {
 	Name    string
 	Remap   bool
 	Default any
+	// Soft marks a nullable reference that is not worth losing the row over:
+	// if the row only fails to insert because of it, the importer retries
+	// with the column NULL. A reject's reason comment is one: the vote
+	// counts, and dropping it could flip a consensus outcome on the fork.
+	Soft bool
 }
 
 // Table binds an export file to the query that fills it and the insert that
@@ -547,7 +548,7 @@ func Tables() []Table {
 				proposal_type, duration_hours, voting_ends_at, voting_terms,
 				target_doc, target_user_id, seats_contested, nominations_close_at,
 				proposed_title, proposed_body, applied_at, applied_by, declined_by,
-				ai_use, removal, ban_days, interim_ban, created_at, updated_at FROM proposals`,
+				ai_use, removal, ban_days, interim_ban, sense_check, created_at, updated_at FROM proposals`,
 			Columns: cols(id("id"), id("node_id"), id("author_id"), c("title"),
 				c("body"), c("status"), c("state"), c("proposal_type"),
 				c("duration_hours"), c("voting_ends_at"),
@@ -582,6 +583,12 @@ func Tables() []Table {
 				// as a nomination of the same person, and carrying it would
 				// promote them.
 				def("removal", nil), def("ban_days", nil), def("interim_ban", 0),
+				// A question that decides nothing, and which every guard that
+				// reads an open proposal as an open vote must be told about
+				// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+				// Left behind, an open one would arrive as a vote nobody can
+				// cast. Archives before it have no key.
+				def("sense_check", 0),
 				c("created_at"), c("updated_at")),
 		},
 		{
@@ -663,13 +670,6 @@ func Tables() []Table {
 				c("display_name"), c("position"), def("effect", "seated")),
 		},
 		{
-			File:  "votes.json",
-			Name:  "votes",
-			Query: `SELECT id, proposal_id, user_id, value, created_at FROM votes`,
-			Columns: cols(id("id"), id("proposal_id"), id("user_id"), c("value"),
-				c("created_at")),
-		},
-		{
 			// Who is standing in an election (docs/adr/051). Before
 			// `election_ballots` below, because a ballot names a candidate and
 			// the FK is enforced at insert.
@@ -723,6 +723,28 @@ func Tables() []Table {
 				updated_at FROM proposal_comments`,
 			Columns: cols(id("id"), id("proposal_id"), id("parent_id"),
 				id("author_id"), c("body"), c("created_at"), c("updated_at")),
+		},
+		{
+			// After proposal_comments, because a reject's reason is a comment
+			// and the FK is enforced at insert (docs/adr/2026-12-06-a-reject-under-consensus-says-why.md).
+			// comment_id is nullable and remapped; an archive that predates
+			// the column imports it as NULL.
+			File:  "votes.json",
+			Name:  "votes",
+			Query: `SELECT id, proposal_id, user_id, value, created_at, comment_id FROM votes`,
+			Columns: cols(id("id"), id("proposal_id"), id("user_id"), c("value"),
+				c("created_at"), Column{Name: "comment_id", Remap: true, Soft: true}),
+		},
+		{
+			// What a sense check was told (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+			// Travels with the question: a fork that kept the sense check and
+			// dropped its answers would show a count of zero for a question
+			// the community answered. After proposals, because of the FK.
+			File:  "sense_answers.json",
+			Name:  "sense_answers",
+			Query: `SELECT id, proposal_id, user_id, answer, created_at FROM sense_answers`,
+			Columns: cols(id("id"), id("proposal_id"), id("user_id"), c("answer"),
+				c("created_at")),
 		},
 		{
 			File: "comment_reactions.json",
@@ -781,6 +803,21 @@ func Tables() []Table {
 			Columns: cols(id("id"), id("proposal_id"), c("title"), c("body"),
 				c("proposed_body"), c("revision_number"), id("author_id"),
 				c("change_note"), c("created_at")),
+		},
+		{
+			// What happens next, written after a proposal settled
+			// (docs/adr/2026-12-06-a-decision-says-what-happens-next.md). It
+			// travels with the proposal it answers: a fork that kept the
+			// decision and dropped the plan would have a record that says a
+			// thing carried and nothing about what followed. A struck note
+			// travels struck (blank body, who and when), because the strike is
+			// part of the record.
+			File: "proposal_outcomes.json",
+			Name: "proposal_outcomes",
+			Query: `SELECT id, proposal_id, author_id, body, review_on, created_at,
+				struck_at, struck_by FROM proposal_outcomes`,
+			Columns: cols(id("id"), id("proposal_id"), id("author_id"), c("body"),
+				c("review_on"), c("created_at"), c("struck_at"), id("struck_by")),
 		},
 		{
 			File: "governance.json",
@@ -844,49 +881,3 @@ func Tables() []Table {
 		},
 	}
 }
-
-// Export runs every table query and hands the rows to sink, one call per
-// table, in Tables() order.
-func Export(db *database.DB, sink func(t Table, items []map[string]any) error) error {
-	for _, t := range Tables() {
-		items, err := queryTable(db, t)
-		if err != nil {
-			return err
-		}
-		if err := sink(t, items); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func queryTable(db *database.DB, t Table) ([]map[string]any, error) {
-	return scanRows(db, t.Query, t.Columns, nil)
-}
-
-// ReadmeText documents the archive layout for humans opening the export.
-const ReadmeText = `Patchwork Data Export (Seamrip)
-===============================
-
-This archive contains the portable data of a Patchwork instance: patches,
-people, memberships, council seats and their terms, events (with the
-patches they are linked to and the calendar feeds they were pulled from),
-proposals with votes — election candidates and approval ballots included
-— records of what was decided elsewhere, governance documents and
-discussion, claims, and notification preferences.
-
-Deliberately NOT included: credentials, sessions, recovery codes,
-invite/magic/signup links, ActivityPub keys and identifiers, remote
-followers, audit log, content reports, and the Label (the stewardship
-disclosure — docs/adr/023: the fork has different stewards, a different
-server, and a different bill, so it writes its own). A new instance mints
-its own identity on first boot; import prefills the new Label with a
-removable "seamripped from" line pointing back here.
-
-To import into a fresh Patchwork database:
-  go run ./cmd/import -db ./new-patchwork.db -in ./export/
-
-Import rewrites every ID (relationships are preserved) and writes the
-old-to-new mapping to id_map.json. People sign in again on the new instance
-via magic link (same email) or a fresh invite link.
-`

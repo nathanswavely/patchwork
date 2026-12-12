@@ -35,6 +35,11 @@ type recordEntry struct {
 	At      string `json:"at"`
 	Title   string `json:"title"`
 	Summary string `json:"summary,omitempty"`
+	// Note is the latest outcome note still standing on a vote or a direct
+	// change, as plain text. A field of its own and never the Summary: the
+	// Record states what was decided, and a note is somebody's account of
+	// what follows, which the page labels as such (docs/adr/055).
+	Note string `json:"note,omitempty"`
 	// Link is the entry's own page, so the record is a way in rather than a
 	// dead end. Empty where the thing has no page of its own.
 	Link    string `json:"link,omitempty"`
@@ -126,7 +131,10 @@ func settledProposals(db *database.DB, nodeID, slug string, inRoom bool) []recor
 		       COALESCE(`+patchNameExpr("ap", "p.node_id")+`, '') AS applier_name,
 		       COALESCE(`+patchNameExpr("dc", "p.node_id")+`, '') AS decliner_name,
 		       COALESCE(p.voting_terms,'') AS terms,
-		       (SELECT COUNT(*) FROM votes v WHERE v.proposal_id = p.id) AS any_votes
+		       (SELECT COUNT(*) FROM votes v WHERE v.proposal_id = p.id) AS any_votes,
+		       COALESCE((SELECT o.body FROM proposal_outcomes o
+		                 WHERE o.proposal_id = p.id AND o.struck_at IS NULL
+		                 ORDER BY o.created_at DESC, o.id DESC LIMIT 1), '') AS latest_outcome
 		FROM proposals p
 		LEFT JOIN users u ON u.id = p.author_id
 		LEFT JOIN users ap ON ap.id = p.applied_by
@@ -140,9 +148,9 @@ func settledProposals(db *database.DB, nodeID, slug string, inRoom bool) []recor
 	defer rows.Close()
 
 	for rows.Next() {
-		var id, title, status, state, decidedAt, author, applier, decliner, termsJSON string
+		var id, title, status, state, decidedAt, author, applier, decliner, termsJSON, latestOutcome string
 		var seats, anyVotes int
-		if rows.Scan(&id, &title, &status, &state, &seats, &decidedAt, &author, &applier, &decliner, &termsJSON, &anyVotes) != nil {
+		if rows.Scan(&id, &title, &status, &state, &seats, &decidedAt, &author, &applier, &decliner, &termsJSON, &anyVotes, &latestOutcome) != nil {
 			continue
 		}
 		var terms model.GovernanceConfig
@@ -208,6 +216,12 @@ func settledProposals(db *database.DB, nodeID, slug string, inRoom bool) []recor
 			default:
 				e.Outcome = "failed"
 			}
+		}
+		// What happens next, from the latest note still standing. Read here at
+		// the moment of assembly, never stored (docs/adr/055); an election
+		// cannot carry one.
+		if e.Kind != "election" && latestOutcome != "" {
+			e.Note = excerpt(plainText(latestOutcome), 200)
 		}
 		out = append(out, e)
 	}

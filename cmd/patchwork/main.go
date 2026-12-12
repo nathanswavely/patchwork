@@ -256,19 +256,7 @@ func main() {
 		ticker := time.NewTicker(1 * time.Hour)
 		defer ticker.Stop()
 		sweep := func() {
-			handler.SweepElections(db)
-			handler.SweepProposals(db)
-			handler.SweepReports(db)
-			// A ban with an end lifts when it ends
-			// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
-			handler.LiftEndedBans(db)
-			// A mark that somebody is going is not kept past the reach of
-			// their own calendar feed
-			// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
-			handler.SweepGoing(db)
-			// After the windows that closed have closed: the people a still-
-			// open vote is waiting on, told once each (docs/adr/093).
-			handler.SweepVoteNotices(db)
+			handler.RunHourlySweeps(db)
 			// A newer release, looked for once a day and only where an
 			// admin turned the check on
 			// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).

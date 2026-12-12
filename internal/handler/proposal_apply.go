@@ -1,14 +1,18 @@
 package handler
 
 import (
+	"encoding/json"
 	"errors"
 	"log"
 	"time"
 
+	"github.com/patchwork-toolkit/patchwork/internal/auth"
 	"github.com/patchwork-toolkit/patchwork/internal/clock"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/governance"
 	"github.com/patchwork-toolkit/patchwork/internal/model"
+	"github.com/patchwork-toolkit/patchwork/internal/notifications"
+	"github.com/patchwork-toolkit/patchwork/internal/weblink"
 )
 
 // Applying a proposal: the one path that makes a decided proposal official
@@ -170,4 +174,82 @@ func recoverStuckApplies(db *database.DB) {
 	if n, _ := res.RowsAffected(); n > 0 {
 		log.Printf("proposal sweep: handed back %d apply claim(s) left by an interrupted request", n)
 	}
+}
+
+// applyIncomplete records a write that failed after the change it was meant
+// to describe already landed — a merge that is in git, a member already
+// promoted. SQLite cannot roll git back and this does not try to. What it
+// must not do is go quiet: the divergence that follows is invisible from both
+// sides, with `proposals` still saying approved or open while the charter
+// reads amended, and an admin's next apply merging a branch that is already
+// in.
+//
+// So it is loud in the log and leaves an audit entry an operator can search
+// for, carrying the proposal and the commit the row does not.
+func applyIncomplete(db *database.DB, proposalID, sha, step string, cause error) {
+	merge := ""
+	if sha != "" {
+		merge = " (merge " + sha + ")"
+	}
+	log.Printf("proposal %s: %s failed after the change landed%s; the governance record and the proposal row now disagree: %v",
+		proposalID, step, merge, cause)
+	detail, err := json.Marshal(map[string]string{"step": step, "git_sha": sha, "error": cause.Error()})
+	if err != nil {
+		detail = []byte("{}")
+	}
+	auth.LogAuditEvent(db, "", "proposal.apply_incomplete", "proposal", proposalID, string(detail), "")
+}
+
+// ensureAmendmentBranch makes sure the branch an amendment merges from is
+// there before anything tries to merge it.
+//
+// A rebuilt repo has `main` and nothing else (docs/adr/084): `Repair` writes
+// what the `governance_docs` rows attest to, and a pending amendment's
+// proposed text has no row — it lives in `proposals.proposed_body`, which is
+// canonical all the same (docs/adr/011). So a patch restored from its
+// database alone held decisions its members had taken and could never enact,
+// and the button that was supposed to enact them answered with a git error
+// about a ref. The text was never lost; only the mirror of it was, and the
+// mirror is the derived half.
+//
+// A branch that is still there is used as it is. This creates an absence and
+// overwrites nothing.
+func ensureAmendmentBranch(dataDir, nodeID, branch, targetDoc, proposedBody string) error {
+	if branch == "" || targetDoc == "" {
+		return nil
+	}
+	created, err := governance.EnsureBranch(dataDir, nodeID, branch, targetDoc, proposedBody)
+	if err != nil {
+		return err
+	}
+	if created {
+		log.Printf("governance: reconstructed branch %s for node %s from the proposal's canonical text", branch, nodeID)
+	}
+	return nil
+}
+
+// applyFailureMessage is what a person sees when making a decision official
+// does not work. The Go error goes to the log, where somebody can act on it;
+// what reaches the admin says what state their patch is in and what to do
+// next, because "branch amendment-01a0a26e not found: reference not found"
+// is the app talking to itself in front of them.
+const applyFailureMessage = "This change could not be written to the patch's governance record, so nothing has changed yet. The decision still stands and you can try again. If it keeps failing, your instance admin can run the governance repair (patchwork -repair-governance) with the server stopped."
+
+// notifyProposalApplied tells the patch a proposal is now in effect.
+func notifyProposalApplied(db *database.DB, nodeID, proposalID, actorID string) {
+	var nodeSlug, nodeName, proposalTitle string
+	// Best effort: a missing name only makes the notification plainer.
+	_ = db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName)
+	_ = db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&proposalTitle)
+	notify(notifications.Event{
+		Type:     notifications.ProposalApplied,
+		NodeID:   nodeID,
+		NodeSlug: nodeSlug,
+		NodeName: nodeName,
+		ActorID:  actorID,
+		EntityID: proposalID,
+		Title:    "Change applied: " + proposalTitle,
+		Body:     "This proposal is now in effect.",
+		Link:     weblink.Proposal(nodeSlug, proposalID),
+	})
 }

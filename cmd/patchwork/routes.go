@@ -217,6 +217,8 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// subscribable; the personal feed's URL secret is its credential.
 	t.handleFunc("GET /api/v1/nodes/{slug}/events.ics", handler.NodeICSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/nodes/{slug}/events.rss", handler.NodeRSSFeed(d.db, d.cfg))
+	// A patch's proposals, only where it is public and publishes its record.
+	t.handleFunc("GET /api/v1/nodes/{slug}/proposals.rss", handler.ProposalsRSSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/feeds/{secret}/events.ics", rl(handler.PersonalICSFeed(d.db, d.cfg)))
 	// The whole quilt's and one tag's, as a signed-out reader lists them
 	// (docs/adr/2026-12-04-a-tag-and-the-quilt-keep-a-calendar.md).
@@ -421,8 +423,14 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("PATCH /api/v1/proposals/{id}", middleware.AuthRequired(d.db, handler.UpdateProposal(d.db)))
 	t.handleFunc("DELETE /api/v1/proposals/{id}", middleware.AuthRequired(d.db, handler.WithdrawProposal(d.db)))
 	t.handleFunc("POST /api/v1/proposals/{id}/vote", middleware.AuthRequired(d.db, handler.VoteOnProposal(d.db)))
+	// A sense check is answered, never voted on: its own table, its own door
+	// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+	t.handleFunc("PUT /api/v1/proposals/{id}/sense-answer", middleware.AuthRequired(d.db, handler.AnswerSenseCheck(d.db)))
+	t.handleFunc("DELETE /api/v1/proposals/{id}/sense-answer", middleware.AuthRequired(d.db, handler.TakeBackSenseAnswer(d.db)))
 	t.handleFunc("POST /api/v1/proposals/{id}/apply", middleware.AuthRequired(d.db, handler.ApplyProposal(d.db)))
 	// The maintainer's verbs on an admin-decides patch (docs/adr/092).
+	t.handleFunc("POST /api/v1/proposals/{id}/outcomes", middleware.AuthRequired(d.db, handler.AddOutcome(d.db)))
+	t.handleFunc("POST /api/v1/proposals/{id}/outcomes/{outcomeId}/strike", middleware.AuthRequired(d.db, handler.StrikeOutcome(d.db)))
 	t.handleFunc("POST /api/v1/proposals/{id}/decide", middleware.AuthRequired(d.db, handler.DecideProposal(d.db)))
 	t.handleFunc("POST /api/v1/proposals/{id}/open-vote", middleware.AuthRequired(d.db, handler.OpenAdvisoryVote(d.db)))
 

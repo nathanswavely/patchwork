@@ -48,7 +48,7 @@
     try {
       await api(`nodes/${slug}`, { method: 'PATCH', body: { public_governance_record: v } });
       showToast({
-        everyone: 'Anyone can read the proposals and decisions here',
+        everyone: 'Anyone can read the proposals and decisions here, and follow them in a feed',
         nobody: 'Proposals and decisions are no longer public',
       }[v], 'success');
       patch.value.reload();
@@ -503,7 +503,7 @@
              sits under Members rather than Documents and the word
              "proposals" is doing that work already. -->
         <span class="setting-desc lt-muted">
-          Who can read the proposals here, the discussion under them, and decisions recorded from meetings. Admins and members always can.
+          Who can read the proposals here, the discussion under them, and decisions recorded from meetings. Admins and members always can. Everyone else can also follow the proposals in a feed; copies others have already fetched stay with them if you close it later.
         </span>
       </div>
       <SegmentedControl

@@ -114,7 +114,8 @@ func countProposalsAwaitingVote(db *database.DB, nodeID, userID, nodeGCJSON stri
 	// docs/adr/044's rule is that the nudge names the same set the gate does.
 	rows, err := db.Query(
 		`SELECT COALESCE(p.voting_terms,''), COALESCE(p.target_user_id,'') FROM proposals p
-		 WHERE p.node_id = ? AND p.status = 'open'
+		 -- a sense check is never a vote owed (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md)
+		 WHERE p.node_id = ? AND p.status = 'open' AND p.sense_check = 0
 		 AND COALESCE(p.state,'') NOT IN ('elsewhere', 'awaiting_admin')
 		 AND (p.seats_contested = 0 OR (
 		       p.voting_ends_at IS NOT NULL
@@ -272,13 +273,17 @@ func GovernanceOverview(db *database.DB) http.HandlerFunc {
 		// admins_withheld below exists to avoid; the client reads the flag
 		// before the counts.
 		recordReadable := canReadGovernanceRecord(db, r, nodeID)
-		var openProposals, passedProposals, rejectedProposals int
+		var openProposals, openSenseChecks, passedProposals, rejectedProposals int
 		if recordReadable {
 			// Removals count only for the room, which is the only place
 			// they are listed (canReadProposal).
 			roomOnly := " AND (removal IS NULL OR ?)"
 			inRoom := viewerIsInPatchRoom(db, r, nodeID)
-			_ = db.QueryRow("SELECT COUNT(*) FROM proposals WHERE node_id = ? AND status = 'open'"+roomOnly, nodeID, inRoom).Scan(&openProposals)
+			// A sense check is open but is not an open proposal, so it is counted
+			// on its own beside this one and the two sum to the list's Open
+			// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+			_ = db.QueryRow("SELECT COUNT(*) FROM proposals WHERE node_id = ? AND status = 'open' AND sense_check = 0"+roomOnly, nodeID, inRoom).Scan(&openProposals)
+			_ = db.QueryRow("SELECT COUNT(*) FROM proposals WHERE node_id = ? AND status = 'open' AND sense_check = 1"+roomOnly, nodeID, inRoom).Scan(&openSenseChecks)
 			_ = db.QueryRow("SELECT COUNT(*) FROM proposals WHERE node_id = ? AND status = 'approved'"+roomOnly, nodeID, inRoom).Scan(&passedProposals)
 			_ = db.QueryRow("SELECT COUNT(*) FROM proposals WHERE node_id = ? AND status = 'rejected'"+roomOnly, nodeID, inRoom).Scan(&rejectedProposals)
 		}
@@ -369,6 +374,7 @@ func GovernanceOverview(db *database.DB) http.HandlerFunc {
 			"member_count":       memberCount,
 			"document_count":     docCount,
 			"open_proposals":     openProposals,
+			"open_sense_checks":  openSenseChecks,
 			"passed_proposals":   passedProposals,
 			"rejected_proposals": rejectedProposals,
 			"needs_vote":         needsVote,

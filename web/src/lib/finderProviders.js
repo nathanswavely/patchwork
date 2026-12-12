@@ -14,6 +14,7 @@
  * { type, label, sublabel, href }.
  */
 import { api } from './api.js';
+import { senseRowWord } from './proposalRow.js';
 import { formatDay, upcomingFrom } from './datetime.js';
 
 // Matches asked for per kind of thing. The finder shows twelve rows, so
@@ -79,7 +80,9 @@ export function workspaceFinderSearch(slug) {
       items.push({
         type: 'Proposals',
         label: p.title,
-        sublabel: p.status,
+        // A sense check says so, and open, closed or withdrawn from its
+        // state: the column reads "withdrawn" for one that closed by the clock.
+        sublabel: p.sense_check ? `Sense check, ${senseRowWord(p)}` : p.status,
         href: `${base}/governance/${p.id}`,
       });
     }

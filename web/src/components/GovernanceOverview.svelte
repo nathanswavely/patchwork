@@ -5,6 +5,7 @@
   import { api } from '../lib/api.js';
   import { allMembers } from '../lib/patchMembers.js';
   import { formatDay } from '../lib/datetime.js';
+  import { leadershipLabel, monthYear as formatDate } from '../lib/governanceWords.js';
   import { navigate } from '../stores/router.svelte.js';
   import { isLoggedIn, getUser } from '../stores/auth.svelte.js';
   import { markGovernanceDecided } from '../lib/onboarding.js';
@@ -467,16 +468,6 @@
     return desc;
   }
 
-  function leadershipLabel(model) {
-    const labels = { maintainer: 'Maintainer', meritocratic: 'Meritocratic', elected: 'Elected Council' };
-    return labels[model] || model || 'Not set';
-  }
-
-  function formatDate(iso) {
-    if (!iso) return '';
-    return new Date(iso).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-  }
-
   let rules = $derived(overview?.rules ? (typeof overview.rules === 'string' ? JSON.parse(overview.rules) : overview.rules) : null);
 
   // Whether this patch runs the inactivity sweep at all. A patch with the
@@ -897,6 +888,12 @@
         <a class="stat-link" href="/patches/{slug}/governance/proposals" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/proposals`); }}>
           {overview.open_proposals} open proposal{overview.open_proposals !== 1 ? 's' : ''}
         </a>
+        {#if overview.open_sense_checks > 0}
+          <span class="stat-sep">&middot;</span>
+          <a class="stat-link" href="/patches/{slug}/governance/proposals" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/proposals`); }}>
+            {overview.open_sense_checks} sense check{overview.open_sense_checks !== 1 ? 's' : ''}
+          </a>
+        {/if}
       {/if}
       <span class="stat-sep">&middot;</span>
       <span class="lt-muted">{overview.member_count} member{overview.member_count !== 1 ? 's' : ''}</span>
