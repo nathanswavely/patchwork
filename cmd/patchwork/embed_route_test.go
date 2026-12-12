@@ -61,3 +61,28 @@ func TestEmbedNeverReachesTheVisitorCounter(t *testing.T) {
 		t.Errorf("loading the embed wrote %d visitor-count rows", rows)
 	}
 }
+
+// A patch can change its address and every old one keeps leading to it
+// (docs/adr/2026-12-07-a-patch-can-change-its-address.md). That is done once,
+// by middleware.RetiredSlugs, for the path prefixes it knows, so a {slug}
+// route registered anywhere else would 404 a renamed patch while every other
+// page worked. The embed route was the first to land outside them.
+func TestEverySlugRouteFollowsARename(t *testing.T) {
+	f := newRouteFixture(t)
+	prefixes := middleware.SlugPathPrefixes()
+	for _, rt := range f.routes {
+		if !strings.Contains(rt.Pattern, "{slug}") {
+			continue
+		}
+		covered := false
+		for _, p := range prefixes {
+			if strings.HasPrefix(rt.Pattern, p+"{slug}") {
+				covered = true
+				break
+			}
+		}
+		if !covered {
+			t.Errorf("%s %s takes {slug} outside every prefix middleware.RetiredSlugs rewrites, so a renamed patch's old address 404s there; add its prefix to slugPathPrefixes", rt.Method, rt.Pattern)
+		}
+	}
+}

@@ -8,6 +8,7 @@ import (
 
 	"github.com/patchwork-toolkit/patchwork/internal/ap"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
+	"github.com/patchwork-toolkit/patchwork/internal/middleware"
 )
 
 // WebFinger handles GET /.well-known/webfinger.
@@ -56,9 +57,17 @@ func WebFinger(db *database.DB) http.HandlerFunc {
 		if err == nil {
 			actorURL = fmt.Sprintf("https://%s/ap/users/%s", domain, userID)
 		} else {
+			// A handle a patch gave up when it changed its address still
+			// finds it (docs/adr/2026-12-07-a-patch-can-change-its-address.md):
+			// somebody may have written the old one down. The actor it
+			// answers names the current one.
+			slug := username
+			if current := middleware.CurrentSlugFor(db, slug); current != "" {
+				slug = current
+			}
 			var nodeID string
 			err = db.QueryRow(
-				"SELECT id FROM nodes WHERE slug = ? AND status IN ('active','unclaimed') AND removed_at IS NULL AND visibility = 'public'", username,
+				"SELECT id FROM nodes WHERE slug = ? AND status IN ('active','unclaimed') AND removed_at IS NULL AND visibility = 'public'", slug,
 			).Scan(&nodeID)
 			if err != nil {
 				http.Error(w, `{"error":"actor not found"}`, http.StatusNotFound)

@@ -3,7 +3,6 @@ package handler
 import (
 	"encoding/json"
 	"fmt"
-	"math/rand"
 	"net/http"
 	"regexp"
 	"sort"
@@ -216,18 +215,6 @@ func generateSlug(name string) string {
 		s = "node"
 	}
 	return s
-}
-
-func uniqueSlug(db *database.DB, base string) string {
-	slug := base
-	for {
-		var count int
-		db.QueryRow("SELECT COUNT(*) FROM nodes WHERE slug = ?", slug).Scan(&count)
-		if count == 0 {
-			return slug
-		}
-		slug = fmt.Sprintf("%s-%04x", base, rand.Intn(0xFFFF))
-	}
 }
 
 func parsePaginationParams(r *http.Request) (string, int) {
@@ -1037,6 +1024,14 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 			"added_by_hidden": true,
 		}
 
+		// The address, asked first so a refused one refuses the whole edit
+		// (docs/adr/2026-12-07-a-patch-can-change-its-address.md).
+		newSlug, slugStatus, slugMsg := slugChangeFor(db, nodeID, slug, req)
+		if slugStatus != 0 {
+			writeJSONError(w, slugStatus, slugMsg)
+			return
+		}
+
 		// When the group started (docs/adr/098). A date, never in the
 		// future: it caps the voting tenure a patch may require, so a date
 		// ahead of today would ask nothing of anyone until it arrived. ""
@@ -1402,7 +1397,7 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 			args = append(args, val)
 		}
 
-		if len(setClauses) == 0 && !tagsUpdated {
+		if len(setClauses) == 0 && !tagsUpdated && newSlug == "" {
 			http.Error(w, `{"error":"no valid fields to update"}`, http.StatusBadRequest)
 			return
 		}
@@ -1416,6 +1411,10 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to update node"}`, http.StatusInternalServerError)
+			return
+		}
+
+		if newSlug != "" && !changeNodeSlug(w, r, db, user, nodeID, slug, newSlug) {
 			return
 		}
 

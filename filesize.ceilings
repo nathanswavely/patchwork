@@ -14,7 +14,7 @@
 1213	internal/handler/events.go
 830	internal/handler/governance.go
 1363	internal/handler/memberships.go
-1595	internal/handler/nodes.go
+1594	internal/handler/nodes.go
 2172	internal/handler/proposals.go
 812	internal/handler/unclaimed.go
 860	internal/model/model.go

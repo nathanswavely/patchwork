@@ -152,6 +152,9 @@ describe('the link editor', () => {
     expect(settings).toContain('maxlength={MAX_LINK_LABEL}');
   });
   it('offers the link to the patch beside its links', () => {
-    expect(settings).toContain("<ShareLink {slug} patchName={node?.name || ''} />");
+    // Through ShareLinkSettings, which also holds the address it ends in.
+    expect(settings).toContain('<ShareLinkSettings {slug} {node} />');
+    expect(shipped('components/ShareLinkSettings.svelte'))
+      .toContain("<ShareLink {slug} patchName={node?.name || ''} />");
   });
 });
