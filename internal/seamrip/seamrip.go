@@ -30,42 +30,6 @@
 // column added here reaches both bundles or neither.
 package seamrip
 
-// Column describes one exported field. Remap marks ID columns whose values
-// must be rewritten through the old→new ID map on import. Nullable remap
-// columns (parent_id, reviewed_by, ...) import as NULL when absent.
-// Default fills the value when an archive row lacks the key entirely —
-// how columns added after an archive was written stay importable (the
-// INSERT names every column, so the table's own DEFAULT never applies).
-type Column struct {
-	Name    string
-	Remap   bool
-	Default any
-	// Soft marks a nullable reference that is not worth losing the row over:
-	// if the row only fails to insert because of it, the importer retries
-	// with the column NULL. A reject's reason comment is one: the vote
-	// counts, and dropping it could flip a consensus outcome on the fork.
-	Soft bool
-}
-
-// Table binds an export file to the query that fills it and the insert that
-// restores it. Import inserts happen in Tables() order, so parents precede
-// children.
-type Table struct {
-	File    string
-	Name    string // SQL table name for import
-	Query   string
-	Columns []Column
-}
-
-func cols(spec ...Column) []Column { return spec }
-func c(name string) Column         { return Column{Name: name} }
-func id(name string) Column        { return Column{Name: name, Remap: true} }
-
-// def is c() with a fallback for rows from archives older than the column.
-func def(name string, fallback any) Column {
-	return Column{Name: name, Default: fallback}
-}
-
 // Tables returns the full export/import specification in dependency order.
 func Tables() []Table {
 	return []Table{
@@ -230,6 +194,20 @@ func Tables() []Table {
 				// hidden", which is what every patch in them said.
 				def("added_by_hidden", 0),
 				c("created_at"), c("updated_at")),
+		},
+		{
+			// The other places a patch is
+			// (docs/adr/2026-12-12-a-patch-may-be-in-more-than-one-place.md).
+			// They travel for the reason nodes.address and the coordinates
+			// do: a fork that kept one venue of three would be describing a
+			// different community. Absent from older archives, which import
+			// as patches with one location.
+			File: "node_locations.json",
+			Name: "node_locations",
+			Query: `SELECT id, node_id, label, address, latitude, longitude, position, created_at, updated_at
+				FROM node_locations WHERE node_id IN (SELECT id FROM nodes WHERE removed_at IS NULL)`,
+			Columns: cols(id("id"), id("node_id"), c("label"), c("address"),
+				c("latitude"), c("longitude"), c("position"), c("created_at"), c("updated_at")),
 		},
 		{
 			File:    "node_tags.json",

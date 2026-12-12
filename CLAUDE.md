@@ -307,6 +307,19 @@ creation and reach settings only for a patch that is not yet placed: proposing
 over a marker a human chose is the inversion the confirm step exists to
 prevent.
 
+A patch may be in **more than one place**
+(docs/adr/2026-12-12-a-patch-may-be-in-more-than-one-place.md). The first
+location stays in those fields on `nodes`; each other one is a
+`node_locations` row with a label, an address and an optional marker, and
+the same rule per row. `PUT /api/v1/nodes/{slug}/locations` takes the whole
+list in order (an entry with an `id` keeps its row, a row left out is
+removed; at most ten), from the patch's own admins only, so never on an
+unclaimed patch and never from an instance admin with no role there.
+`other_locations` is read on `GET /api/v1/nodes/{slug}` and on every
+`/nodes/tree` row, always an array, and not on the paged `/nodes`. The table
+travels in both seamrips. The settings editor, patch page and map do not
+draw them yet.
+
 ### Suggested tags (docs/adr/114)
 
 A patch admin may propose a word the vocabulary does not have, from patch
