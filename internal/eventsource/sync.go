@@ -722,9 +722,11 @@ func offerAnnouncements(db *database.DB, notifier *notifications.Notifier, src *
 			continue
 		}
 		if !p.backfilled {
-			db.Exec(`UPDATE aggregator_programs
+			if _, err := db.Exec(`UPDATE aggregator_programs
 			         SET backfilled_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-			         WHERE id = ?`, p.id)
+			         WHERE id = ?`, p.id); err != nil {
+				log.Printf("eventsource: mark program %s backfilled: %v", p.id, err)
+			}
 			continue
 		}
 		title := "A listing matched " + p.displayTitle
@@ -831,6 +833,8 @@ func broadcastCreate(db *database.DB, e model.Event, nodeID string) {
 			"actor":    ap.NodeAPID(ap.GetDomain(), nodeID),
 			"object":   obj,
 		}
-		ap.BroadcastToFollowers(db, "node", nodeID, activity)
+		if err := ap.BroadcastToFollowers(db, "node", nodeID, activity); err != nil {
+			log.Printf("eventsource: broadcast event %s: %v", e.ID, err)
+		}
 	}()
 }
