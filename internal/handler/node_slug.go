@@ -4,11 +4,14 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"math/rand"
 	"net/http"
 	"regexp"
 	"strings"
 
+	"github.com/patchwork-toolkit/patchwork/internal/auth"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
+	"github.com/patchwork-toolkit/patchwork/internal/model"
 )
 
 // A patch can change its address (docs/adr/2026-12-07-a-patch-can-change-its-address.md).
@@ -63,7 +66,8 @@ func slugTaken(q interface {
 // "" with status 0 means nothing changes: the field was absent, or it names
 // the address the patch already has (the settings form may send the slug
 // it loaded back with every save). A non-zero status is a refusal.
-func slugChangeFor(db *database.DB, nodeID, current string, raw any, present bool) (string, int, string) {
+func slugChangeFor(db *database.DB, nodeID, current string, req map[string]any) (string, int, string) {
+	raw, present := req["slug"]
 	if !present {
 		return "", 0, ""
 	}
@@ -151,4 +155,43 @@ func uniqueAsTaken(err error) error {
 		return errSlugTaken
 	}
 	return err
+}
+
+// changeNodeSlug renames the patch once the rest of its edit is written and
+// records it as node.slug_changed, answering the request itself when it
+// cannot. current is the slug the patch has now even when the request came
+// in on an old address, because middleware.RetiredSlugs rewrote the path.
+func changeNodeSlug(w http.ResponseWriter, r *http.Request, db *database.DB, user *model.User, nodeID, current, to string) bool {
+	err := renameNodeSlug(db, nodeID, current, to)
+	switch {
+	case err == nil:
+		auth.LogAuditEventJSON(db, user.ID, "node.slug_changed", "node", nodeID,
+			reachDetail(map[string]any{"from": current, "to": to}, actingWithoutRole(db, user, nodeID)), clientIP(r))
+		return true
+	case errors.Is(err, errSlugTaken):
+		writeJSONError(w, http.StatusConflict, "That address is taken")
+	default:
+		http.Error(w, `{"error":"failed to change the address"}`, http.StatusInternalServerError)
+	}
+	return false
+}
+
+// uniqueSlug finds a free address for a new patch. A retired address is not
+// free: it still leads to the patch that gave it up
+// (docs/adr/2026-12-07-a-patch-can-change-its-address.md).
+func uniqueSlug(db *database.DB, base string) string {
+	slug := base
+	for {
+		var count int
+		// A failed lookup offers the slug anyway, as it always did: the
+		// UNIQUE on nodes.slug refuses the INSERT if it was taken after all.
+		if err := db.QueryRow(
+			`SELECT (SELECT COUNT(*) FROM nodes WHERE slug = ?) +
+			        (SELECT COUNT(*) FROM node_slug_history WHERE slug = ?)`,
+			slug, slug,
+		).Scan(&count); err != nil || count == 0 {
+			return slug
+		}
+		slug = fmt.Sprintf("%s-%04x", base, rand.Intn(0xFFFF))
+	}
 }

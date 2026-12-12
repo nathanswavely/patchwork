@@ -87,7 +87,7 @@ A few conveniences are kept in your browser's own storage rather than on the ser
 
 ## Email
 
-Sign-in links and any notifications you turn on go out through the email server this site's stewards configured. Email always passes through the providers involved on both ends, yours and this site's.
+Sign-in links and any notifications you turn on go out through the email server this site's stewards configured. So does a patch invitation sent by email. The address is deleted when the invitation is used, taken back or expires. Email always passes through the providers involved on both ends, yours and this site's.
 
 ## The seamrip: data portability
 

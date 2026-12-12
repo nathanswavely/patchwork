@@ -466,7 +466,11 @@ workspace: that patch's members, proposals, documents, events; admin
 panel: users, reports, submissions. Never instance-wide people: people
 appear only where a context legitimizes the result (a workspace's
 members, the admin panel's users) — people are discovered through
-patches. Code artifacts keep the older "finder" naming (WorkspaceSearch,
+patches. In discovery, search starts where the person stands: opened
+from My Quilt it searches My Quilt (follows on other quilts included, from
+their snapshots) and says so on a chip, "Searching in My Quilt", whose X
+widens that one search to the whole quilt without moving the page; opened
+anywhere else it searches the whole quilt and shows no control. On a phone search is a screen of its own, results a full-width list, left by its back arrow. Code artifacts keep the older "finder" naming (WorkspaceSearch,
 finderProviders); prose does not. Shares its implementation with the patch
 picker, and is not one: search goes somewhere, a picker fills in a field.
 _Avoid_: finder, scoped finder (renamed), search index, command palette,
@@ -1073,6 +1077,21 @@ approval-required patches it carries the one optional intro message to the
 admins — a field, never a questionnaire. Follows never see it: following
 has no ceremony.
 _Avoid_: join agreement, application form, consent modal, membership form
+
+**Home patch**:
+The one patch a quilt's stewards name for newcomers to start in
+(docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md): an
+instance setting, empty by default, chosen at Admin → Quilt settings. A
+new account follows it from signup, so a person's quilt holds one real
+patch from the first minute, and Welcome says so. A follow and never a
+membership: becoming a member is the ordinary join on the patch's page.
+It is an ordinary patch and the word is an admin's and a developer's: no
+page a visitor reads says "home patch", and the patch wears nothing that
+marks it. Copy says it is for talking about the quilt and never that it
+runs it, and says "become a member", never "join", because the reader
+has an account on a quilt the patch is likely named after.
+_Avoid_: official patch, main patch, default patch, meta patch, quilt
+government, auto-join, auto-member
 
 **Unlock panel**:
 The dismissible panel a new member meets on their first workspace visit

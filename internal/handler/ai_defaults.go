@@ -95,7 +95,7 @@ var aiPageOutbound = []struct {
 	},
 	{
 		[]string{"internal/mail/mail.go"},
-		"The mail server the stewards set up, to send sign-in links and the notifications you turn on.",
+		"The mail server the stewards set up, to send sign-in links, the notifications you turn on, and invitations a patch's admins send.",
 	},
 }
 

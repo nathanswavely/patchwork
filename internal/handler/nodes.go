@@ -2,9 +2,7 @@ package handler
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
-	"math/rand"
 	"net/http"
 	"regexp"
 	"sort"
@@ -387,26 +385,6 @@ func generateSlug(name string) string {
 	return s
 }
 
-// uniqueSlug finds a free address for a new patch. A retired address is not
-// free: it still leads to the patch that gave it up
-// (docs/adr/2026-12-07-a-patch-can-change-its-address.md).
-func uniqueSlug(db *database.DB, base string) string {
-	slug := base
-	for {
-		var count int
-		// A failed lookup offers the slug anyway, as it always did: the
-		// UNIQUE on nodes.slug refuses the INSERT if it was taken after all.
-		if err := db.QueryRow(
-			`SELECT (SELECT COUNT(*) FROM nodes WHERE slug = ?) +
-			        (SELECT COUNT(*) FROM node_slug_history WHERE slug = ?)`,
-			slug, slug,
-		).Scan(&count); err != nil || count == 0 {
-			return slug
-		}
-		slug = fmt.Sprintf("%s-%04x", base, rand.Intn(0xFFFF))
-	}
-}
-
 func parsePaginationParams(r *http.Request) (string, int) {
 	after := r.URL.Query().Get("after")
 	limit := 20
@@ -758,7 +736,7 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			// trusted contributor who may enter it, see it; nobody else does.
 			// Bound as `u` so the docs/adr/115 guard counts it beside the
 			// is_admin check below rather than letting it ride in unseen.
-			if u := viewer; u != nil && (u.Role == "admin" || userTrustedOn(db, u, n.ID)) {
+			if u := viewer; u != nil && (u.ActsAsInstanceAdmin() || userTrustedOn(db, u, n.ID)) {
 				var ce, cu string
 				if err := db.QueryRow("SELECT contact_email, contact_url FROM nodes WHERE id = ?", n.ID).Scan(&ce, &cu); err == nil {
 					resp["contact_email"] = ce
@@ -803,7 +781,7 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			// Global admins can manage any patch (matches the write-side
 			// authz: every admin-gated node endpoint accepts user.Role ==
 			// "admin"). Surface that so the UI shows the management surface.
-			if user.Role == "admin" {
+			if user.ActsAsInstanceAdmin() {
 				resp["is_admin"] = true
 				// How many claims on this listing are waiting on a
 				// reviewer. The patch page offers an instance admin
@@ -1200,14 +1178,9 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 			"added_by_hidden": true,
 		}
 
-		// The patch's address (docs/adr/2026-12-07-a-patch-can-change-its-address.md).
-		// Asked first, so a refused name refuses the whole edit before
-		// anything else in it is written. The rename itself happens after
-		// the row's own update, below. slug is the current one even when the
-		// request came in on an old address: middleware.RetiredSlugs
-		// rewrote the path.
-		rawSlug, slugPresent := req["slug"]
-		newSlug, slugStatus, slugMsg := slugChangeFor(db, nodeID, slug, rawSlug, slugPresent)
+		// The address, asked first so a refused one refuses the whole edit
+		// (docs/adr/2026-12-07-a-patch-can-change-its-address.md).
+		newSlug, slugStatus, slugMsg := slugChangeFor(db, nodeID, slug, req)
 		if slugStatus != 0 {
 			writeJSONError(w, slugStatus, slugMsg)
 			return
@@ -1595,15 +1568,8 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		if newSlug != "" {
-			if err := renameNodeSlug(db, nodeID, slug, newSlug); err != nil {
-				if errors.Is(err, errSlugTaken) {
-					writeJSONError(w, http.StatusConflict, "That address is taken")
-					return
-				}
-				http.Error(w, `{"error":"failed to change the address"}`, http.StatusInternalServerError)
-				return
-			}
+		if newSlug != "" && !changeNodeSlug(w, r, db, user, nodeID, slug, newSlug) {
+			return
 		}
 
 		// The events move only once the patch's own row says where it
@@ -1642,10 +1608,6 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 		if addedByHiddenChanged {
 			auth.LogAuditEventJSON(db, user.ID, "node.added_by_hidden_set", "node", nodeID,
 				reachDetail(map[string]any{"from": addedByHiddenBefore, "to": req["added_by_hidden"]}, without), clientIP(r))
-		}
-		if newSlug != "" {
-			auth.LogAuditEventJSON(db, user.ID, "node.slug_changed", "node", nodeID,
-				reachDetail(map[string]any{"from": slug, "to": newSlug}, without), clientIP(r))
 		}
 		if zonePlan != nil {
 			// Its own entry, because "node.update" with an empty detail
@@ -1773,7 +1735,7 @@ func writeNodeNotFound(db *database.DB, w http.ResponseWriter, viewer *model.Use
 		err := db.QueryRow(
 			`SELECT id, name FROM nodes WHERE slug = ? AND status = 'archived' AND removed_at IS NULL`, slug,
 		).Scan(&id, &name)
-		if err == nil && (viewer.Role == "admin" || userHasNodeRole(db, viewer.ID, id, "admin")) {
+		if err == nil && (viewer.ActsAsInstanceAdmin() || userHasNodeRole(db, viewer.ID, id, "admin")) {
 			json.NewEncoder(w).Encode(map[string]interface{}{
 				"error":    "patch archived",
 				"archived": true,

@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
@@ -90,10 +91,11 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 		// Get proposal details.
 		var authorID, nodeID, status, currentTitle, currentBody string
 		var currentProposedBody, targetDoc, proposedBranch string
+		var seatsContested int
 		err := db.QueryRow(
-			`SELECT author_id, node_id, status, title, body, COALESCE(proposed_body,''), COALESCE(target_doc,''), COALESCE(proposed_branch,'')
+			`SELECT author_id, node_id, status, title, body, COALESCE(proposed_body,''), COALESCE(target_doc,''), COALESCE(proposed_branch,''), seats_contested
 			 FROM proposals WHERE id = ?`, proposalID,
-		).Scan(&authorID, &nodeID, &status, &currentTitle, &currentBody, &currentProposedBody, &targetDoc, &proposedBranch)
+		).Scan(&authorID, &nodeID, &status, &currentTitle, &currentBody, &currentProposedBody, &targetDoc, &proposedBranch, &seatsContested)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
@@ -109,6 +111,14 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		// An election's author is a stand-in for the calendar that opened it
+		// (docs/adr/051), so it carries no author's power to reword the
+		// contest, for the reason it carries none to withdraw it.
+		if seatsContested > 0 {
+			http.Error(w, `{"error":"an election cannot be revised: the calendar opens it (docs/adr/051)"}`, http.StatusConflict)
+			return
+		}
+
 		var req struct {
 			Title        *string `json:"title"`
 			Body         *string `json:"body"`
@@ -119,9 +129,20 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
 			return
 		}
+		req.ChangeNote = strings.TrimSpace(req.ChangeNote)
 		if req.ChangeNote == "" {
 			http.Error(w, `{"error":"change_note is required"}`, http.StatusBadRequest)
 			return
+		}
+		// This is the only way a proposal's text is written after creation, so
+		// it holds the one rule creation holds about a title.
+		if req.Title != nil {
+			trimmed := strings.TrimSpace(*req.Title)
+			if trimmed == "" {
+				http.Error(w, `{"error":"title is required"}`, http.StatusBadRequest)
+				return
+			}
+			req.Title = &trimmed
 		}
 		// The same check a rules proposal meets when it is created: a
 		// revision is the other way its text is written.
