@@ -1,8 +1,11 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -148,10 +151,12 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 			// mine" with "here is everyone's" is worse than answering with
 			// nothing, so it matches ListNodes: an empty page.
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]interface{}{
+			if err := json.NewEncoder(w).Encode(map[string]interface{}{
 				"items":       []model.Event{},
 				"next_cursor": "",
-			})
+			}); err != nil {
+				log.Printf("events: writing empty list for scope=my: %v", err)
+			}
 			return
 		}
 
@@ -180,10 +185,12 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 			if nodeID == "" {
 				// Slug didn't match any node — return empty results.
 				w.Header().Set("Content-Type", "application/json")
-				json.NewEncoder(w).Encode(map[string]interface{}{
+				if err := json.NewEncoder(w).Encode(map[string]interface{}{
 					"items":       []model.Event{},
 					"next_cursor": "",
-				})
+				}); err != nil {
+					log.Printf("events: writing empty list for node_slug %s: %v", nodeSlug, err)
+				}
 				return
 			}
 		}
@@ -399,10 +406,12 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"items":       events,
 			"next_cursor": nextCursor,
-		})
+		}); err != nil {
+			log.Printf("events: writing event list: %v", err)
+		}
 	}
 }
 
@@ -512,7 +521,9 @@ func GetEvent(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(e)
+		if err := json.NewEncoder(w).Encode(e); err != nil {
+			log.Printf("events: writing event %s: %v", e.ID, err)
+		}
 	}
 }
 
@@ -534,7 +545,9 @@ func broadcastEventCreate(db *database.DB, e model.Event, nodeID string) {
 			"actor":    ap.NodeAPID(ap.GetDomain(), nodeID),
 			"object":   obj,
 		}
-		ap.BroadcastToFollowers(db, "node", nodeID, activity)
+		if err := ap.BroadcastToFollowers(db, "node", nodeID, activity); err != nil {
+			log.Printf("events: federating new event %s for node %s: %v", e.ID, nodeID, err)
+		}
 	}()
 }
 
@@ -777,7 +790,9 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		}
 
 		var nodeSlugN, nodeNameN string
-		db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", req.NodeID).Scan(&nodeSlugN, &nodeNameN)
+		if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", req.NodeID).Scan(&nodeSlugN, &nodeNameN); err != nil {
+			log.Printf("events: looking up patch %s for the notification about event %s: %v", req.NodeID, id, err)
+		}
 
 		if status == "pending_review" {
 			// Route the submission to whoever owns the calendar.
@@ -815,7 +830,9 @@ func CreateEvent(db *database.DB, cfg *config.Config) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(e)
+		if err := json.NewEncoder(w).Encode(e); err != nil {
+			log.Printf("events: writing created event %s: %v", id, err)
+		}
 	}
 }
 
@@ -843,7 +860,10 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 			return
 		}
 		var nodeStatus string
-		db.QueryRow("SELECT status FROM nodes WHERE id = ?", nodeID).Scan(&nodeStatus)
+		if err := db.QueryRow("SELECT status FROM nodes WHERE id = ?", nodeID).Scan(&nodeStatus); err != nil && !errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, `{"error":"failed to update event"}`, http.StatusInternalServerError)
+			return
+		}
 
 		isCreator := user.ID == createdBy
 		// onRole and onGrant are the standing half of eventDirectEditor's
@@ -1084,7 +1104,9 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 		}
 
 		var nodeSlugN, nodeNameN string
-		db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
+		if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN); err != nil {
+			log.Printf("events: looking up patch %s for the notification about event %s: %v", nodeID, eventID, err)
+		}
 
 		if reReview {
 			// The edit pulled the event back into the queue.
@@ -1104,7 +1126,9 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 		// changed detail is not an obligation anyone took on.
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(e)
+		if err := json.NewEncoder(w).Encode(e); err != nil {
+			log.Printf("events: writing updated event %s: %v", eventID, err)
+		}
 	}
 }
 
@@ -1208,6 +1232,8 @@ func DeleteEvent(db *database.DB) http.HandlerFunc {
 		// record is right when somebody looks, and the row is gone.
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok"}); err != nil {
+			log.Printf("events: writing delete result for event %s: %v", eventID, err)
+		}
 	}
 }
