@@ -12,6 +12,7 @@ func TestOtherLocationsTravelWithTheirPatch(t *testing.T) {
 	mustExec(t, src, `INSERT INTO node_locations (id, node_id, label, address, latitude, longitude, position, created_at, updated_at)
 		SELECT ?, id, 'Studio', '433 Ice Avenue', 40.05, -76.31, 0, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z'
 		FROM nodes WHERE slug = 'patch-1'`, nextID())
+	mustExec(t, src, `UPDATE nodes SET location_label = 'Gallery', address = 'Prince St' WHERE slug = 'patch-1'`)
 
 	files := map[string][]map[string]any{}
 	if err := Export(src, func(tab Table, items []map[string]any) error {
@@ -33,7 +34,7 @@ func TestOtherLocationsTravelWithTheirPatch(t *testing.T) {
 			}
 		}
 		return count(t, dst, `SELECT COUNT(*) FROM node_locations l JOIN nodes n ON n.id = l.node_id
-			WHERE n.slug = 'patch-1' AND l.label = 'Studio' AND l.latitude = 40.05`)
+			WHERE n.slug = 'patch-1' AND l.label = 'Studio' AND l.latitude = 40.05 AND n.location_label = 'Gallery'`)
 	}
 	if got := importInto(files); got != 1 {
 		t.Errorf("round trip: %d Studio rows on patch-1, want 1", got)

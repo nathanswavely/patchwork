@@ -19,7 +19,7 @@ func putLocations(t *testing.T, db *database.DB, slug, token string, locations i
 	return serveMux(t, db, "PUT", "/api/v1/nodes/{slug}/locations", handler.SetNodeLocations(db), r)
 }
 
-type otherLocation struct {
+type patchLocation struct {
 	ID        string   `json:"id"`
 	Label     string   `json:"label"`
 	Address   string   `json:"address"`
@@ -27,7 +27,7 @@ type otherLocation struct {
 	Longitude *float64 `json:"longitude"`
 }
 
-func readOtherLocations(t *testing.T, db *database.DB, slug string) []otherLocation {
+func readLocations(t *testing.T, db *database.DB, slug string) []patchLocation {
 	t.Helper()
 	r := httptest.NewRequest("GET", "/api/v1/nodes/"+slug, nil)
 	w := serveOptionalMux(t, db, "GET", "/api/v1/nodes/{slug}", handler.GetNode(db), r)
@@ -35,87 +35,115 @@ func readOtherLocations(t *testing.T, db *database.DB, slug string) []otherLocat
 		t.Fatalf("get node: %d %s", w.Code, w.Body.String())
 	}
 	var resp struct {
-		OtherLocations *[]otherLocation `json:"other_locations"`
+		Locations *[]patchLocation `json:"locations"`
 	}
 	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
 		t.Fatalf("decode node: %v", err)
 	}
-	if resp.OtherLocations == nil {
-		t.Fatalf("other_locations must always be an array, got none: %s", w.Body.String())
+	if resp.Locations == nil {
+		t.Fatalf("locations must always be an array, got none: %s", w.Body.String())
 	}
-	return *resp.OtherLocations
+	return *resp.Locations
 }
 
-// The list is kept in the order sent, a row sent back with its id keeps it,
-// and a row left out is removed. The patch's own address and marker are a
-// different field and are never touched.
-func TestOtherLocationsAreSetReadAndReordered(t *testing.T) {
+// The list is the whole list. The first entry is written onto the patch
+// itself, where older readers look, and reads back first; a row sent back
+// with its id keeps it; moving a row to the top swaps what the patch
+// carries; and an empty list leaves the patch with no location at all.
+func TestLocationsAreOneOrderedList(t *testing.T) {
 	db := setupTestDB(t)
 	admin, token := createTestUser(t, db, "places-admin", "member")
 	nodeID := createTestNode(t, db, admin.ID, "Print Co-op", "print-co-op", "open")
 	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
+
+	if got := readLocations(t, db, "print-co-op"); len(got) != 0 {
+		t.Fatalf("a patch with no address starts with no locations, got %v", got)
+	}
+	// A location set the old way, through the patch's own fields, is the
+	// first in the list.
 	if _, err := db.Exec("UPDATE nodes SET address = 'Prince St', latitude = 40.04, longitude = -76.3 WHERE id = ?", nodeID); err != nil {
 		t.Fatalf("place the patch: %v", err)
 	}
-
-	if got := readOtherLocations(t, db, "print-co-op"); len(got) != 0 {
-		t.Fatalf("a patch starts with no other locations, got %v", got)
+	if got := readLocations(t, db, "print-co-op"); len(got) != 1 || got[0].Address != "Prince St" || got[0].ID != "" {
+		t.Fatalf("the patch's own address should read as its one location, got %+v", got)
 	}
 
 	w := putLocations(t, db, "print-co-op", token, []map[string]interface{}{
+		{"label": "Gallery", "address": "Prince St", "latitude": 40.04, "longitude": -76.3},
 		{"label": "  Studio ", "address": "433 Ice Avenue", "latitude": 40.05, "longitude": -76.31},
 		{"label": "Print shop", "address": "Above the record shop on Queen St"},
 	})
 	if w.Code != http.StatusOK {
 		t.Fatalf("set locations: %d %s", w.Code, w.Body.String())
 	}
-	got := readOtherLocations(t, db, "print-co-op")
-	if len(got) != 2 || got[0].Label != "Studio" || got[1].Label != "Print shop" {
-		t.Fatalf("expected Studio then Print shop, got %+v", got)
+	got := readLocations(t, db, "print-co-op")
+	if len(got) != 3 || got[0].Label != "Gallery" || got[1].Label != "Studio" || got[2].Label != "Print shop" {
+		t.Fatalf("expected Gallery, Studio, Print shop, got %+v", got)
 	}
-	if got[0].Latitude == nil || *got[0].Latitude != 40.05 || got[1].Latitude != nil || got[1].Longitude != nil {
+	if got[1].Latitude == nil || *got[1].Latitude != 40.05 || got[2].Latitude != nil || got[2].Longitude != nil {
 		t.Fatalf("markers: Studio placed and Print shop not, got %+v", got)
 	}
-	studioID, shopID := got[0].ID, got[1].ID
+	studioID, shopID := got[1].ID, got[2].ID
+	if studioID == "" || shopID == "" {
+		t.Fatalf("a later location is a row and has an id: %+v", got)
+	}
+	var label, address string
+	if err := db.QueryRow("SELECT location_label, address FROM nodes WHERE id = ?", nodeID).Scan(&label, &address); err != nil {
+		t.Fatalf("read patch: %v", err)
+	}
+	if label != "Gallery" || address != "Prince St" {
+		t.Fatalf("the first location should be on the patch, got %q %q", label, address)
+	}
 
-	// Reorder, rename one, add one, and leave nothing out.
+	// Print shop moves to the top: the patch now carries it, the Gallery
+	// becomes a row, and the Studio keeps its id.
 	w = putLocations(t, db, "print-co-op", token, []map[string]interface{}{
-		{"id": shopID, "label": "Shop", "address": "Above the record shop on Queen St"},
+		{"id": shopID, "label": "Print shop", "address": "Above the record shop on Queen St"},
+		{"label": "Gallery", "address": "Prince St", "latitude": 40.04, "longitude": -76.3},
 		{"id": studioID, "label": "Studio", "address": "433 Ice Avenue", "latitude": 40.05, "longitude": -76.31},
-		{"address": "Binns Park"},
 	})
 	if w.Code != http.StatusOK {
 		t.Fatalf("reorder: %d %s", w.Code, w.Body.String())
 	}
-	got = readOtherLocations(t, db, "print-co-op")
-	if len(got) != 3 || got[0].ID != shopID || got[0].Label != "Shop" || got[1].ID != studioID || got[2].Address != "Binns Park" {
-		t.Fatalf("reorder kept neither ids nor order: %+v", got)
+	got = readLocations(t, db, "print-co-op")
+	if len(got) != 3 || got[0].Label != "Print shop" || got[0].ID != "" || got[1].Label != "Gallery" || got[2].ID != studioID {
+		t.Fatalf("reorder: %+v", got)
+	}
+	var lat *float64
+	if err := db.QueryRow("SELECT address, latitude FROM nodes WHERE id = ?", nodeID).Scan(&address, &lat); err != nil {
+		t.Fatalf("read patch: %v", err)
+	}
+	if address != "Above the record shop on Queen St" || lat != nil {
+		t.Fatalf("the patch should carry the new first location, got %q %v", address, lat)
+	}
+	var rows int
+	if err := db.QueryRow("SELECT COUNT(*) FROM node_locations WHERE node_id = ?", nodeID).Scan(&rows); err != nil || rows != 2 {
+		t.Fatalf("expected two rows behind the first, got %d (%v)", rows, err)
 	}
 
-	// The tree carries them for the map, as an array on every patch row.
+	// The tree carries the whole list for the map, as an array on every row.
 	tr := httptest.NewRequest("GET", "/api/v1/nodes/tree", nil)
 	tw := servePublicMux(t, "GET", "/api/v1/nodes/tree", handler.NodeTree(db), tr)
 	var treeResp struct {
 		Tree struct {
 			Children []struct {
-				Slug           string           `json:"slug"`
-				OtherLocations *[]otherLocation `json:"other_locations"`
+				Slug      string           `json:"slug"`
+				Locations *[]patchLocation `json:"locations"`
 			} `json:"children"`
 		} `json:"tree"`
 	}
-	tree := &treeResp.Tree
 	if err := json.Unmarshal(tw.Body.Bytes(), &treeResp); err != nil {
 		t.Fatalf("decode tree: %v", err)
 	}
 	found := false
-	for _, c := range tree.Children {
-		if c.OtherLocations == nil {
-			t.Fatalf("tree row %s has no other_locations array", c.Slug)
+	for _, c := range treeResp.Tree.Children {
+		if c.Locations == nil {
+			t.Fatalf("tree row %s has no locations array", c.Slug)
 		}
 		if c.Slug == "print-co-op" {
 			found = true
-			if len(*c.OtherLocations) != 3 || (*c.OtherLocations)[0].ID != shopID {
-				t.Fatalf("tree row carries %+v", *c.OtherLocations)
+			if len(*c.Locations) != 3 || (*c.Locations)[0].Label != "Print shop" || (*c.Locations)[2].ID != studioID {
+				t.Fatalf("tree row carries %+v", *c.Locations)
 			}
 		}
 	}
@@ -123,28 +151,22 @@ func TestOtherLocationsAreSetReadAndReordered(t *testing.T) {
 		t.Fatalf("print-co-op is not in the tree: %s", tw.Body.String())
 	}
 
-	// An empty list removes them all.
+	// An empty list removes them all, the one on the patch included.
 	if w = putLocations(t, db, "print-co-op", token, []map[string]interface{}{}); w.Code != http.StatusOK {
 		t.Fatalf("clear: %d %s", w.Code, w.Body.String())
 	}
-	if got = readOtherLocations(t, db, "print-co-op"); len(got) != 0 {
+	if got = readLocations(t, db, "print-co-op"); len(got) != 0 {
 		t.Fatalf("expected none after clearing, got %+v", got)
 	}
-
-	var address string
-	var lat float64
-	if err := db.QueryRow("SELECT address, latitude FROM nodes WHERE id = ?", nodeID).Scan(&address, &lat); err != nil {
-		t.Fatalf("read patch: %v", err)
-	}
-	if address != "Prince St" || lat != 40.04 {
-		t.Fatalf("the patch's own location moved: %q %v", address, lat)
+	if err := db.QueryRow("SELECT location_label || address FROM nodes WHERE id = ?", nodeID).Scan(&address); err != nil || address != "" {
+		t.Fatalf("clearing should empty the patch's own location, got %q (%v)", address, err)
 	}
 }
 
 // Only the patch's own admins keep the list. An instance admin holding no
 // role there is refused like anyone else (docs/adr/115), and an unclaimed
 // patch has no admin, so it keeps its one location until it is claimed.
-func TestOtherLocationsAreThePatchAdminsToSet(t *testing.T) {
+func TestLocationsAreThePatchAdminsToSet(t *testing.T) {
 	db := setupTestDB(t)
 	admin, adminToken := createTestUser(t, db, "venue-admin", "member")
 	member, memberToken := createTestUser(t, db, "venue-member", "member")
@@ -181,7 +203,7 @@ func TestOtherLocationsAreThePatchAdminsToSet(t *testing.T) {
 }
 
 // A refused list changes nothing, including the rows already there.
-func TestOtherLocationsRefuseWhatCannotBeDrawn(t *testing.T) {
+func TestLocationsRefuseWhatCannotBeDrawn(t *testing.T) {
 	db := setupTestDB(t)
 	admin, token := createTestUser(t, db, "shape-admin", "member")
 	nodeID := createTestNode(t, db, admin.ID, "Shapes", "shapes", "open")
@@ -189,14 +211,14 @@ func TestOtherLocationsRefuseWhatCannotBeDrawn(t *testing.T) {
 	other := createTestNode(t, db, admin.ID, "Elsewhere", "elsewhere", "open")
 	createTestMembership(t, db, admin.ID, other, "admin", "active")
 
-	if w := putLocations(t, db, "shapes", token, []map[string]interface{}{{"address": "Kept"}}); w.Code != http.StatusOK {
+	if w := putLocations(t, db, "shapes", token, []map[string]interface{}{{"address": "First"}, {"address": "Kept"}}); w.Code != http.StatusOK {
 		t.Fatalf("seed: %d %s", w.Code, w.Body.String())
 	}
-	if w := putLocations(t, db, "elsewhere", token, []map[string]interface{}{{"address": "Theirs"}}); w.Code != http.StatusOK {
+	if w := putLocations(t, db, "elsewhere", token, []map[string]interface{}{{"address": "Their first"}, {"address": "Theirs"}}); w.Code != http.StatusOK {
 		t.Fatalf("seed other: %d %s", w.Code, w.Body.String())
 	}
-	foreign := readOtherLocations(t, db, "elsewhere")[0].ID
-	kept := readOtherLocations(t, db, "shapes")[0].ID
+	foreign := readLocations(t, db, "elsewhere")[1].ID
+	kept := readLocations(t, db, "shapes")[1].ID
 
 	long := make([]byte, 201)
 	for i := range long {
@@ -222,11 +244,11 @@ func TestOtherLocationsRefuseWhatCannotBeDrawn(t *testing.T) {
 			t.Errorf("%s: expected 400, got %d %s", name, w.Code, w.Body.String())
 		}
 	}
-	got := readOtherLocations(t, db, "shapes")
-	if len(got) != 1 || got[0].ID != kept || got[0].Address != "Kept" {
+	got := readLocations(t, db, "shapes")
+	if len(got) != 2 || got[0].Address != "First" || got[1].ID != kept || got[1].Address != "Kept" {
 		t.Fatalf("a refused write changed the list: %+v", got)
 	}
-	if theirs := readOtherLocations(t, db, "elsewhere"); len(theirs) != 1 || theirs[0].Address != "Theirs" {
+	if theirs := readLocations(t, db, "elsewhere"); len(theirs) != 2 || theirs[1].Address != "Theirs" {
 		t.Fatalf("another patch's location moved: %+v", theirs)
 	}
 }

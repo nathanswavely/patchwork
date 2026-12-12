@@ -96,6 +96,12 @@ function overlaps(a, b, pad) {
  * gap, nothing else. Returns a Map of id → the position its name took, which
  * the caller renders from and hands back next time.
  */
+// A patch in more than one place has a marker, and so a name, at each
+// (lib/patchLocations.js mapPinsOf).
+export function labelKey(node) {
+  return node.pin_key ?? node.id;
+}
+
 export function placeLabels(groups, project, font, incumbents = new Set(), visible = null) {
   const obstacles = [];
   const candidates = [];
@@ -122,7 +128,7 @@ export function placeLabels(groups, project, font, incumbents = new Set(), visib
 
   for (const { node, pt } of candidates) {
     const w = textWidth(node.name, font);
-    const gap = incumbents.has(node.id) ? LABEL_KEEP_GAP : LABEL_GAP;
+    const gap = incumbents.has(labelKey(node)) ? LABEL_KEEP_GAP : LABEL_GAP;
 
     for (const pos of LABEL_POSITIONS) {
       const left = pos.align === 'left' ? pt.x + pos.dx
@@ -143,7 +149,7 @@ export function placeLabels(groups, project, font, incumbents = new Set(), visib
       if (placed.some((other) => overlaps(box, other, gap))) continue;
 
       placed.push(box);
-      chosen.set(node.id, pos);
+      chosen.set(labelKey(node), pos);
       break;
     }
   }

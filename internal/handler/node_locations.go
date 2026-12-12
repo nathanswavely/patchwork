@@ -15,14 +15,18 @@ import (
 )
 
 // A patch may be in more than one place
-// (docs/adr/2026-12-12-a-patch-may-be-in-more-than-one-place.md). Its first
-// location is still the address and map location on the patch itself
-// (docs/adr/082); a row in node_locations is one more. Each keeps ADR 082's
-// rule: the address is prose, the marker is a placed point, and naming one
-// never sets the other.
+// (docs/adr/2026-12-12-a-patch-may-be-in-more-than-one-place.md), and no
+// location is the main one
+// (docs/adr/2026-12-12-no-location-is-the-main-one.md): they are one list
+// of equals in the order the patch's admins keep. Where they are stored is
+// not part of that. The first in the order lives on the patch itself
+// (nodes.location_label, address, latitude, longitude), which is where
+// every reader older than the list looks, and each later one is a row in
+// node_locations. Each keeps ADR 082's rule: the address is prose, the
+// marker is a placed point, and naming one never sets the other.
 const (
 	// A handful of venues, not a directory of them.
-	maxOtherLocations = 10
+	maxLocations = 10
 	// A label is what the place is called beside the address.
 	maxLocationLabel   = 60
 	maxLocationAddress = 200
@@ -56,23 +60,42 @@ func validateCoordinate(field string, val interface{}) (interface{}, error) {
 	return f, nil
 }
 
-// otherLocationsOf returns a patch's other locations in the order its
-// admins keep them. Always a slice, so the payload says "none" with an
+// locationsOf returns a patch's locations in the order its admins keep
+// them: the one stored on the patch first, when it has an address or a
+// marker, then its node_locations rows. The first carries no id, because
+// it is not a row. Always a slice, so the payload says "none" with an
 // empty array and never with an absent key.
-func otherLocationsOf(db *database.DB, nodeID string) []model.NodeLocation {
+func locationsOf(db *database.DB, nodeID string) []model.NodeLocation {
+	out := []model.NodeLocation{}
+	var first model.NodeLocation
+	if err := db.QueryRow(
+		`SELECT location_label, address, latitude, longitude FROM nodes WHERE id = ?`, nodeID,
+	).Scan(&first.Label, &first.Address, &first.Latitude, &first.Longitude); err != nil {
+		log.Printf("locations of %s: %v", nodeID, err)
+		return out
+	}
+	if first.Address != "" || first.Latitude != nil {
+		out = append(out, first)
+	}
+	return append(out, locationRowsOf(db, nodeID)...)
+}
+
+// locationRowsOf returns a patch's node_locations rows in order: every
+// location but the first.
+func locationRowsOf(db *database.DB, nodeID string) []model.NodeLocation {
 	out := []model.NodeLocation{}
 	rows, err := db.Query(
 		`SELECT id, label, address, latitude, longitude FROM node_locations
 		 WHERE node_id = ? ORDER BY position, id`, nodeID)
 	if err != nil {
-		log.Printf("other locations of %s: %v", nodeID, err)
+		log.Printf("locations of %s: %v", nodeID, err)
 		return out
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var l model.NodeLocation
 		if err := rows.Scan(&l.ID, &l.Label, &l.Address, &l.Latitude, &l.Longitude); err != nil {
-			log.Printf("other locations of %s: %v", nodeID, err)
+			log.Printf("locations of %s: %v", nodeID, err)
 			continue
 		}
 		out = append(out, l)
@@ -80,25 +103,29 @@ func otherLocationsOf(db *database.DB, nodeID string) []model.NodeLocation {
 	return out
 }
 
-// allOtherLocations returns every patch's other locations, keyed by patch
-// id, for a read that lists many patches at once. The caller attaches them
-// only to the rows its own query already decided to hand over, so this
-// widens nobody's view of a private patch.
-func allOtherLocations(db *database.DB) map[string][]model.NodeLocation {
+// allLocations returns every patch's locations, keyed by patch id, for a
+// read that lists many patches at once. The caller attaches them only to
+// the rows its own query already decided to hand over, so this widens
+// nobody's view of a private patch.
+func allLocations(db *database.DB) map[string][]model.NodeLocation {
 	out := map[string][]model.NodeLocation{}
 	rows, err := db.Query(
-		`SELECT node_id, id, label, address, latitude, longitude FROM node_locations
+		`SELECT id AS node_id, '' AS id, location_label AS label, address, latitude, longitude, -1 AS position
+		   FROM nodes WHERE address != '' OR latitude IS NOT NULL
+		 UNION ALL
+		 SELECT node_id, id, label, address, latitude, longitude, position FROM node_locations
 		 ORDER BY node_id, position, id`)
 	if err != nil {
-		log.Printf("all other locations: %v", err)
+		log.Printf("all locations: %v", err)
 		return out
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var nodeID string
+		var position int
 		var l model.NodeLocation
-		if err := rows.Scan(&nodeID, &l.ID, &l.Label, &l.Address, &l.Latitude, &l.Longitude); err != nil {
-			log.Printf("all other locations: %v", err)
+		if err := rows.Scan(&nodeID, &l.ID, &l.Label, &l.Address, &l.Latitude, &l.Longitude, &position); err != nil {
+			log.Printf("all locations: %v", err)
 			continue
 		}
 		out[nodeID] = append(out[nodeID], l)
@@ -106,8 +133,8 @@ func allOtherLocations(db *database.DB) map[string][]model.NodeLocation {
 	return out
 }
 
-// locationInput is one entry of the PUT. An id names a location the patch
-// already has; an entry without one is new.
+// locationInput is one entry of the PUT. An id names a row the patch
+// already has; an entry without one is new, or was the first.
 type locationInput struct {
 	ID        string      `json:"id"`
 	Label     string      `json:"label"`
@@ -156,13 +183,19 @@ func cleanLocation(in locationInput) (model.NodeLocation, string) {
 }
 
 // SetNodeLocations handles PUT /api/v1/nodes/{slug}/locations: the whole
-// list of a patch's other locations, in the order sent. An entry carrying
-// an id keeps its row, one without is added, and a row left out is removed.
+// list of a patch's locations, in the order sent. The first entry is
+// written onto the patch itself and the rest are rows: one carrying an id
+// keeps its row, one without is added, and a row left out is removed. An
+// empty list leaves the patch with no address and off the map.
+//
+// Moving a location to the top therefore ends its row, and its id with it:
+// an id names a row, not a place. Nothing points at one yet.
 //
 // The patch's own admins only. An unclaimed patch has none, so it keeps the
-// one location its listing was given until somebody claims it, and an
-// instance admin holding no role in the patch is refused like anyone else
-// (docs/adr/115). A 403 rather than a 404: where a patch is, is public.
+// one location its listing was given, edited through the patch's PATCH,
+// until somebody claims it, and an instance admin holding no role in the
+// patch is refused like anyone else (docs/adr/115). A 403 rather than a
+// 404: where a patch is, is public.
 func SetNodeLocations(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
@@ -182,18 +215,18 @@ func SetNodeLocations(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
 			return
 		}
-		if len(req.Locations) > maxOtherLocations {
+		if len(req.Locations) > maxLocations {
 			writeJSONError(w, http.StatusBadRequest,
-				fmt.Sprintf("a patch can list at most %d other locations", maxOtherLocations))
+				fmt.Sprintf("a patch can list at most %d locations", maxLocations))
 			return
 		}
 
 		existing := map[string]bool{}
-		for _, l := range otherLocationsOf(db, nodeID) {
+		for _, l := range locationRowsOf(db, nodeID) {
 			existing[l.ID] = true
 		}
 		cleaned := make([]model.NodeLocation, 0, len(req.Locations))
-		seen := map[string]bool{}
+		named := map[string]bool{}
 		for _, in := range req.Locations {
 			l, msg := cleanLocation(in)
 			if msg != "" {
@@ -203,13 +236,26 @@ func SetNodeLocations(db *database.DB) http.HandlerFunc {
 			if l.ID != "" {
 				// An id from another patch is not found here rather than
 				// moved here.
-				if !existing[l.ID] || seen[l.ID] {
+				if !existing[l.ID] || named[l.ID] {
 					writeJSONError(w, http.StatusBadRequest, "that location is not one of this patch's")
 					return
 				}
-				seen[l.ID] = true
+				named[l.ID] = true
 			}
 			cleaned = append(cleaned, l)
+		}
+		// The first entry lives on the patch, so the row it came from, if
+		// it had one, is not kept.
+		var first model.NodeLocation
+		rest := cleaned
+		if len(cleaned) > 0 {
+			first, rest = cleaned[0], cleaned[1:]
+		}
+		kept := map[string]bool{}
+		for _, l := range rest {
+			if l.ID != "" {
+				kept[l.ID] = true
+			}
 		}
 
 		now := time.Now().UTC().Format(time.RFC3339)
@@ -223,8 +269,14 @@ func SetNodeLocations(db *database.DB) http.HandlerFunc {
 			log.Printf("set locations for %s: %v", nodeID, err)
 			http.Error(w, `{"error":"failed to save"}`, http.StatusInternalServerError)
 		}
+		if _, err := tx.Exec(
+			`UPDATE nodes SET location_label = ?, address = ?, latitude = ?, longitude = ?, updated_at = ? WHERE id = ?`,
+			first.Label, first.Address, first.Latitude, first.Longitude, now, nodeID); err != nil {
+			fail(err)
+			return
+		}
 		for id := range existing {
-			if seen[id] {
+			if kept[id] {
 				continue
 			}
 			if _, err := tx.Exec("DELETE FROM node_locations WHERE id = ? AND node_id = ?", id, nodeID); err != nil {
@@ -232,7 +284,7 @@ func SetNodeLocations(db *database.DB) http.HandlerFunc {
 				return
 			}
 		}
-		for i, l := range cleaned {
+		for i, l := range rest {
 			if l.ID != "" {
 				_, err = tx.Exec(
 					`UPDATE node_locations SET label = ?, address = ?, latitude = ?, longitude = ?,
@@ -258,7 +310,7 @@ func SetNodeLocations(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		if err := json.NewEncoder(w).Encode(map[string]interface{}{
-			"other_locations": otherLocationsOf(db, nodeID),
+			"locations": locationsOf(db, nodeID),
 		}); err != nil {
 			log.Printf("set locations for %s: encode: %v", nodeID, err)
 		}

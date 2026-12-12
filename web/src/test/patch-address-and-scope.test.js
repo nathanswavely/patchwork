@@ -71,10 +71,11 @@ describe('#46: patch address uses the address key', () => {
     expect(src).not.toMatch(/location:\s*location\.trim\(\)/);
   });
 
-  it('PatchSettingsInfo reads and saves address', () => {
-    const src = source('pages/PatchSettingsInfo.svelte');
-    expect(src).toContain("saveField('address'");
-    expect(src).toContain('node?.address');
+  it('Patch Settings reads and saves address', () => {
+    // The address is one of a location's fields now, kept by the editor.
+    const src = source('pages/PatchSettingsInfo.svelte') + source('components/LocationsEditor.svelte');
+    expect(src).toMatch(/address:\s*only\.address/);
+    expect(src).toContain('bind:value={draft.address}');
     expect(src).not.toContain("saveField('location'");
     expect(src).not.toContain('node?.location');
   });

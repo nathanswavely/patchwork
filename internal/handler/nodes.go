@@ -503,8 +503,8 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			"is_unclaimed": isUnclaimed,
 			// Always stated, so a client never has to read an absent key as
 			// "no". Set for real below when there is a viewer to ask about.
-			"viewer_trusted":  false,
-			"other_locations": otherLocationsOf(db, n.ID),
+			"viewer_trusted": false,
+			"locations":      locationsOf(db, n.ID),
 		}
 		// Who added this patch, when they asked to be named for it
 		// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md).

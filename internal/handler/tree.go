@@ -21,10 +21,11 @@ type TreeNode struct {
 	Appearance  json.RawMessage `json:"appearance,omitempty"`
 	Latitude    *float64        `json:"latitude,omitempty"`
 	Longitude   *float64        `json:"longitude,omitempty"`
-	// OtherLocations are the places a patch is beside the one above
-	// (docs/adr/2026-12-12-a-patch-may-be-in-more-than-one-place.md), so
-	// the map can draw each. Always an array on a patch row.
-	OtherLocations []model.NodeLocation `json:"other_locations"`
+	// Locations are every place a patch is, in its admins' order
+	// (docs/adr/2026-12-12-no-location-is-the-main-one.md), so the map can
+	// draw each. The first is the latitude and longitude above. Always an
+	// array.
+	Locations []model.NodeLocation `json:"locations"`
 	// MemberCount is admins + members only — followers are counted
 	// separately. A follower is an interested observer, not a member
 	// (CLAUDE.md roles); public counts must not conflate the two,
@@ -457,7 +458,7 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 
 		// Build tree nodes (keep API order — frontend handles placement).
 		children := make([]TreeNode, 0, len(flat))
-		otherLocations := allOtherLocations(db)
+		locations := allLocations(db)
 		for _, fn := range flat {
 			tags := tagMap[fn.ID]
 			if tags == nil {
@@ -478,7 +479,7 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 				Appearance:         appearance,
 				Latitude:           fn.Latitude,
 				Longitude:          fn.Longitude,
-				OtherLocations:     append([]model.NodeLocation{}, otherLocations[fn.ID]...),
+				Locations:          append([]model.NodeLocation{}, locations[fn.ID]...),
 				MemberCount:        fn.MemberCount,
 				FollowerCount:      fn.FollowerCount,
 				EventCount:         fn.EventCount,
@@ -497,11 +498,11 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 		}
 
 		root := TreeNode{
-			ID:             "root",
-			Name:           "Root",
-			Tags:           []string{},
-			OtherLocations: []model.NodeLocation{},
-			Children:       children,
+			ID:        "root",
+			Name:      "Root",
+			Tags:      []string{},
+			Locations: []model.NodeLocation{},
+			Children:  children,
 		}
 
 		w.Header().Set("Content-Type", "application/json")
