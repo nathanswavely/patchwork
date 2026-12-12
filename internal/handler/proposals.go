@@ -2033,18 +2033,37 @@ func WithdrawProposal(db *database.DB) http.HandlerFunc {
 	}
 }
 
-// UpdateProposal handles PATCH /api/v1/proposals/{id} — kept for backward compat.
+// UpdateProposal handles PATCH /api/v1/proposals/{id}.
+//
+// It sets one thing: the answer to whether AI made the proposal. It used to
+// set three more, and each was a way around something built on purpose.
+//
+// `status` let any admin of the patch write `approved` or `rejected` onto an
+// open proposal, on every template, elections and removals included, with no
+// tally, no frozen terms (docs/adr/047) and no `state` written beside it. On a
+// voting patch the tally is the decision and an admin waits like everyone
+// else; this was the door that rule did not know about. Withdrawing is DELETE,
+// a maintainer's decision is /decide, and nothing else ends a vote.
+//
+// `title` and `body` rewrote the text with no status check and no snapshot,
+// so the question could change under the votes already cast on it, or after
+// it was settled, and nothing recorded that it had. A change of text is a
+// revision (POST .../revisions): open proposals only, the author only, a
+// change note required, the earlier text kept.
+//
+// All three are decoded only to be refused by name, the way `state` is, so a
+// caller built against the old shape is told where the act lives now.
 func UpdateProposal(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
 		proposalID := r.PathValue("id")
 
-		var authorID, nodeID, currentStatus string
+		var authorID, nodeID string
 		err := db.QueryRow(
-			`SELECT p.author_id, p.node_id, p.status
+			`SELECT p.author_id, p.node_id
 			 FROM proposals p JOIN nodes n ON n.id = p.node_id
 			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, proposalID,
-		).Scan(&authorID, &nodeID, &currentStatus)
+		).Scan(&authorID, &nodeID)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
@@ -2062,12 +2081,8 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 			Title  *string `json:"title"`
 			Body   *string `json:"body"`
 			Status *string `json:"status"`
-			// Decoded only to refuse it. A proposal opens for voting when it
-			// is created (docs/adr/048) — there is no pre-voting state to
-			// leave, so nothing promotes one. Dropping the field silently
-			// answered 400 "no valid fields to update", which reads like a
-			// bug in the caller; the SPA carried a "Submit for voting" button
-			// against this endpoint for exactly that reason. Say why instead.
+			// A proposal opens for voting when it is created (docs/adr/048):
+			// there is no pre-voting state to leave, so nothing promotes one.
 			State *string `json:"state"`
 			// Absent keeps the stored answer; "" withdraws it, except where
 			// the quilt requires one.
@@ -2078,60 +2093,33 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		// Every refusal comes before any write, so a request carrying a
+		// refused field beside an allowed one is not half applied.
 		if req.State != nil {
 			http.Error(w, `{"error":"state is not settable: proposals open for voting when they are created (docs/adr/048)"}`, http.StatusBadRequest)
 			return
 		}
-
-		// Validate status transitions.
 		if req.Status != nil {
-			newStatus := *req.Status
-			switch {
-			case currentStatus == "open" && newStatus == "withdrawn" && (isAuthor || isAdmin):
-				// OK
-			case currentStatus == "open" && (newStatus == "approved" || newStatus == "rejected") && isAdmin:
-				// OK
-			default:
-				http.Error(w, `{"error":"invalid status transition"}`, http.StatusBadRequest)
-				return
-			}
+			http.Error(w, `{"error":"status is not settable: a proposal is settled by its vote or by the maintainer's decision, and withdrawn with DELETE"}`, http.StatusBadRequest)
+			return
 		}
-
-		// Build update.
-		var setClauses []string
-		var args []interface{}
-		if req.Title != nil {
-			setClauses = append(setClauses, "title = ?")
-			args = append(args, *req.Title)
-		}
-		if req.Body != nil {
-			setClauses = append(setClauses, "body = ?")
-			args = append(args, *req.Body)
-		}
-		if req.Status != nil {
-			setClauses = append(setClauses, "status = ?")
-			args = append(args, *req.Status)
-		}
-		if req.AIUse != nil {
-			if msg := checkAIAnswer(db, "ai_use", req.AIUse); msg != "" {
-				writeJSONError(w, http.StatusBadRequest, msg)
-				return
-			}
-			setClauses = append(setClauses, "ai_use = ?")
-			args = append(args, aiAnswerValue(req.AIUse))
-		}
-
-		if len(setClauses) == 0 {
-			http.Error(w, `{"error":"no valid fields to update"}`, http.StatusBadRequest)
+		if req.Title != nil || req.Body != nil {
+			http.Error(w, `{"error":"title and body are not settable here: revise an open proposal with POST /api/v1/proposals/{id}/revisions"}`, http.StatusBadRequest)
 			return
 		}
 
-		setClauses = append(setClauses, "updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')")
-		args = append(args, proposalID)
+		if req.AIUse == nil {
+			http.Error(w, `{"error":"no valid fields to update"}`, http.StatusBadRequest)
+			return
+		}
+		if msg := checkAIAnswer(db, "ai_use", req.AIUse); msg != "" {
+			writeJSONError(w, http.StatusBadRequest, msg)
+			return
+		}
 
 		_, err = db.Exec(
-			"UPDATE proposals SET "+join(setClauses, ", ")+" WHERE id = ?",
-			args...,
+			"UPDATE proposals SET ai_use = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
+			aiAnswerValue(req.AIUse), proposalID,
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to update proposal"}`, http.StatusInternalServerError)

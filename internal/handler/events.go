@@ -476,7 +476,7 @@ func GetEvent(db *database.DB) http.HandlerFunc {
 		// submission must not vanish from the queue that has to answer it.
 		user := middleware.UserFromContext(r.Context())
 		if e.Status == "pending_review" {
-			if user == nil || (user.ID != e.CreatedBy && user.Role != "admin" && !userHasNodeRole(db, user.ID, e.NodeID, "admin")) {
+			if user == nil || (user.ID != e.CreatedBy && !user.ActsAsInstanceAdmin() && !userHasNodeRole(db, user.ID, e.NodeID, "admin")) {
 				http.Error(w, `{"error":"event not found"}`, http.StatusNotFound)
 				return
 			}
@@ -1129,7 +1129,7 @@ func eventDirectEditor(db *database.DB, user *model.User, nodeID, nodeStatus, cr
 		return false
 	}
 	isCreator := user.ID == createdBy
-	return user.Role == "admin" ||
+	return user.ActsAsInstanceAdmin() ||
 		(nodeStatus == "active" && userHasNodeRole(db, user.ID, nodeID, "admin")) ||
 		(nodeStatus == "active" && isCreator && userHasNodeRole(db, user.ID, nodeID, "member")) ||
 		(isCreator && viewerTrustedOn(db, user, nodeID, nodeStatus))
