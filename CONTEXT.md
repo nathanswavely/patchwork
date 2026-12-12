@@ -2059,6 +2059,17 @@ _Avoid_: pin (retired — docs/adr/027), coordinates (as the UI label),
 address (that is the prose field, not the marker), geocoded location (a
 lookup proposes, a person places)
 
+**Other location**:
+One more place a patch is, beside its address and map location: a name
+("Studio"), an address in prose and an optional marker, kept in the order
+the patch's admins choose
+(docs/adr/2026-12-12-a-patch-may-be-in-more-than-one-place.md). The
+patch's own address and map location are its first location and are not
+in this list. Backend table: `node_locations`; on the wire,
+`other_locations`.
+_Avoid_: branch, venue (events have those), location on its own (that is
+the event field)
+
 **Suggested placement**:
 A marker the **gazetteer** proposes from a patch's **address**, shown
 provisionally and saved only when a person confirms it. It is not a map

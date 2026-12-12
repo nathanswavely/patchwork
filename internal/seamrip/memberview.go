@@ -366,6 +366,11 @@ func memberViews() map[string]MemberView {
 			Rule:  "never, with the items they disclose.",
 			Never: true,
 		},
+		"node_locations": {
+			// Where a patch is, is on its page for anyone who can open it.
+			Rule:  "the other locations of a patch that travelled.",
+			Where: "node_id IN (" + sqlVisibleNodes + ")",
+		},
 		"seats": {
 			// A council's structure is public (docs/adr/051), while holder
 			// identities follow the roster gate and member visibility switch
