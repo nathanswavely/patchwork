@@ -289,8 +289,11 @@
     // A name is a tooltip either way; the placement pass decides only whether
     // it stands open, and on which side it sits when it does. The rest reveal
     // on hover — and on touch, where Leaflet opens a tooltip on tap, which is
-    // the same promise.
-    marker.bindTooltip(node.name, {
+    // the same promise. Pass a DOM node built with textContent rather than a
+    // raw string, because Leaflet assigns string tooltip content via innerHTML.
+    const tooltipEl = document.createElement('span');
+    tooltipEl.textContent = node.name;
+    marker.bindTooltip(tooltipEl, {
       permanent: !!position,
       direction: position ? position.dir : 'right',
       offset: position ? position.offset : [3, -22],

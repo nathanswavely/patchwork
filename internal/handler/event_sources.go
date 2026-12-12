@@ -53,7 +53,7 @@ func sourceNodeAccess(db *database.DB, user *model.User, slug string) (nodeID st
 	if err != nil {
 		return "", false
 	}
-	if user.Role == "admin" {
+	if user.ActsAsInstanceAdmin() {
 		return nodeID, true
 	}
 	if status == "active" && userHasNodeRole(db, user.ID, nodeID, "admin") {
