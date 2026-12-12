@@ -51,7 +51,10 @@ func resolveElection(db *database.DB, proposalID string) bool {
 	}
 
 	var slug, nodeName string
-	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName)
+	if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName); err != nil {
+		log.Printf("election %s: read node %s: %v", proposalID, nodeID, err)
+		return false
+	}
 
 	// The chairs this contest is for (docs/adr/103). Everything below touches
 	// these and nothing else.
@@ -61,7 +64,12 @@ func resolveElection(db *database.DB, proposalID string) bool {
 		return false
 	}
 
-	tally := tallyElection(db, proposalID)
+	// A tally that fails to read is not an empty slate.
+	tally, err := tallyElection(db, proposalID)
+	if err != nil {
+		log.Printf("election %s: tally: %v", proposalID, err)
+		return false
+	}
 	if len(tally) == 0 {
 		closeElectionUnsettled(db, proposalID, nodeID, slug, nodeName, "No candidates stood.")
 		return true

@@ -27,6 +27,7 @@ func TestFollowerProposalParticipation(t *testing.T) {
 		nodeID := createTestNode(t, db, admin.ID, "Open Talk", "open-talk", "open")
 		createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
 		createTestMembership(t, db, follower.ID, nodeID, "follower", "active")
+		openGovernanceRecord(t, db, nodeID)
 		proposalID := openProposal(t, db, nodeID, admin.ID, "Something to discuss")
 
 		if code := comment(t, db, proposalID, followerToken); code != http.StatusCreated {

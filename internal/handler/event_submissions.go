@@ -66,7 +66,7 @@ var eventSubmissionSelect = `SELECT e.id, e.node_id, e.created_by, e.title, e.de
 	FROM events e
 	JOIN nodes n ON n.id = e.node_id
 	LEFT JOIN users u ON u.id = e.created_by
-	WHERE e.status = 'pending_review' AND e.removed_at IS NULL`
+	WHERE e.status = 'pending_review' AND e.removed_at IS NULL AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`
 
 func scanEventSubmissions(db *database.DB, query string, args ...interface{}) ([]eventSubmission, error) {
 	rows, err := db.Query(query, args...)
@@ -137,7 +137,7 @@ func ListNodeEventSubmissions(db *database.DB) http.HandlerFunc {
 		slug := r.PathValue("slug")
 
 		var nodeID string
-		err := db.QueryRow("SELECT id FROM nodes WHERE slug = ? AND removed_at IS NULL", slug).Scan(&nodeID)
+		err := db.QueryRow("SELECT id FROM nodes WHERE slug = ? AND status IN ('active','unclaimed') AND removed_at IS NULL", slug).Scan(&nodeID)
 		if err != nil {
 			http.Error(w, `{"error":"node not found"}`, http.StatusNotFound)
 			return
@@ -197,7 +197,7 @@ func ReviewEventSubmission(db *database.DB) http.HandlerFunc {
 		err := db.QueryRow(
 			`SELECT e.id, e.node_id, e.created_by, e.title, e.visibility, e.status, n.status, n.slug, n.name
 			 FROM events e JOIN nodes n ON n.id = e.node_id
-			 WHERE e.id = ? AND e.removed_at IS NULL`, eventID,
+			 WHERE e.id = ? AND e.removed_at IS NULL AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, eventID,
 		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Visibility, &e.Status, &nodeStatus, &nodeSlug, &nodeName)
 		if err != nil {
 			http.Error(w, `{"error":"event not found"}`, http.StatusNotFound)

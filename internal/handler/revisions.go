@@ -1,7 +1,9 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 
@@ -17,16 +19,29 @@ func ListRevisions(db *database.DB) http.HandlerFunc {
 		proposalID := r.PathValue("id")
 
 		// Revisions snapshot the proposed charter text, so they inherit the
-		// target charter's visibility (docs/adr/036).
+		// target charter's visibility (docs/adr/036), and live-node gating.
 		var revNodeID, revTargetDoc string
-		db.QueryRow("SELECT node_id, COALESCE(target_doc,'') FROM proposals WHERE id = ?", proposalID).Scan(&revNodeID, &revTargetDoc)
+		err := db.QueryRow(
+			`SELECT p.node_id, COALESCE(p.target_doc,'')
+			 FROM proposals p JOIN nodes n ON n.id = p.node_id
+			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`,
+			proposalID,
+		).Scan(&revNodeID, &revTargetDoc)
+		if err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
+				return
+			}
+			http.Error(w, `{"error":"failed to list revisions"}`, http.StatusInternalServerError)
+			return
+		}
 		// A proposal's earlier drafts are the proposal, so they answer to its
 		// read gate: the record's setting, and the room for a removal.
-		if revNodeID == "" || !canReadProposal(db, r, revNodeID, proposalID) {
+		if !canReadProposal(db, r, revNodeID, proposalID) {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
 			return
 		}
-		docTextHidden := revNodeID != "" && hiddenDocRedactor(db, r, revNodeID)(revTargetDoc)
+		docTextHidden := hiddenDocRedactor(db, r, revNodeID)(revTargetDoc)
 
 		rows, err := db.Query(
 			`SELECT r.id, r.proposal_id, r.title, r.body, COALESCE(r.proposed_body,''), r.revision_number, r.author_id, r.change_note, r.created_at,
@@ -56,8 +71,8 @@ func ListRevisions(db *database.DB) http.HandlerFunc {
 			// names an author the way the comments do.
 			AuthorUsername  string `json:"author_username"`
 			AuthorPatchName string `json:"author_patch_name"`
-			ChangeNote     string `json:"change_note"`
-			CreatedAt      string `json:"created_at"`
+			ChangeNote      string `json:"change_note"`
+			CreatedAt       string `json:"created_at"`
 		}
 
 		var revisions []revisionItem
@@ -93,8 +108,9 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 		var currentProposedBody, targetDoc, proposedBranch string
 		var seatsContested int
 		err := db.QueryRow(
-			`SELECT author_id, node_id, status, title, body, COALESCE(proposed_body,''), COALESCE(target_doc,''), COALESCE(proposed_branch,''), seats_contested
-			 FROM proposals WHERE id = ?`, proposalID,
+			`SELECT p.author_id, p.node_id, p.status, p.title, p.body, COALESCE(p.proposed_body,''), COALESCE(p.target_doc,''), COALESCE(p.proposed_branch,''), p.seats_contested
+			 FROM proposals p JOIN nodes n ON n.id = p.node_id
+			 WHERE p.id = ? AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, proposalID,
 		).Scan(&authorID, &nodeID, &status, &currentTitle, &currentBody, &currentProposedBody, &targetDoc, &proposedBranch, &seatsContested)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
