@@ -641,7 +641,7 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 				"@context": ap.GovernanceContext(),
 				"type":     "Create",
 				"actor":    ap.NodeAPID(ap.GetDomain(), nodeID),
-				"object":   ap.ProposalToObject(p, ap.GetDomain(), !membershipHidden(db, nodeID, p.AuthorID)),
+				"object":   ap.ProposalToObject(proposalForBroadcast(db, nodeID, p), ap.GetDomain(), !membershipHidden(db, nodeID, p.AuthorID)),
 			})
 		}
 

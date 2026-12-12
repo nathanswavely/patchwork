@@ -116,6 +116,9 @@ func VerifySignature(req *http.Request, publicKeyPEM string) error {
 		if !covered[want] {
 			return fmt.Errorf("signature does not cover %s", want)
 		}
+		if want != "(request-target)" && signatureHeaderValue(req, want) == "" {
+			return fmt.Errorf("missing required signed header %s", want)
+		}
 	}
 
 	// Rebuild signing string
