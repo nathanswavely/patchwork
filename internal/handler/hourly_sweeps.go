@@ -20,6 +20,9 @@ func RunHourlySweeps(db *database.DB) {
 	// A mark that somebody is going is not kept past the reach of their own
 	// calendar feed (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
 	SweepGoing(db)
+	// An audit entry keeps the address it came from for 30 days, long
+	// enough to troubleshoot and no longer.
+	PruneAuditIPs(db)
 	// After the windows that closed have closed: the people a still-open vote
 	// is waiting on, told once each (docs/adr/093).
 	SweepVoteNotices(db)

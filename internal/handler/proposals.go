@@ -1708,7 +1708,7 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 		// page withholds (docs/adr/2026-12-07-a-removal-vote-shows-names-after-it-closes.md).
 		_, voteIsRemoval := loadRemoval(db, proposalID)
 		if !voteIsRemoval {
-			auth.LogAuditEvent(db, user.ID, "proposal.vote", "proposal", proposalID, `{"value":"`+req.Value+`"}`, clientIP(r))
+			auth.LogAuditEvent(db, user.ID, "proposal.vote", "proposal", proposalID, "", clientIP(r)) // that a vote was cast, never how
 		}
 
 		// Unanimous turnout closes the vote

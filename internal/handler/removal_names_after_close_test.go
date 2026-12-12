@@ -458,8 +458,13 @@ func TestRemovalNames_ABallotOnARemovalWritesNoAuditLine(t *testing.T) {
 	}
 	oid := p["id"].(string)
 	mustVote(t, rig.db, oid, rig.member2Tok, "reject")
-	if d := voteAuditDetail(t, rig.db, oid); !strings.Contains(d, `"value":"reject"`) {
-		t.Errorf("an ordinary ballot's audit line should be unchanged: %s", d)
+	// An ordinary ballot still writes its line, which says a vote was cast
+	// and never how (#611).
+	if n := voteAuditRows(t, rig.db, oid); n != 1 {
+		t.Errorf("an ordinary ballot wrote %d audit rows, want 1", n)
+	}
+	if d := voteAuditDetail(t, rig.db, oid); strings.Contains(d, "reject") {
+		t.Errorf("an ordinary ballot's audit line names its value: %s", d)
 	}
 }
 

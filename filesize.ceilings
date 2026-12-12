@@ -10,7 +10,7 @@
 836	internal/eventsource/sync.go
 829	internal/governance/repo.go
 1233	internal/handler/auth.go
-1431	internal/handler/claims.go
+1427	internal/handler/claims.go
 1213	internal/handler/events.go
 830	internal/handler/governance.go
 1363	internal/handler/memberships.go
