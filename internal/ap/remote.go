@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
+	"strings"
 	"sync"
 	"time"
 
@@ -30,6 +32,10 @@ var actorFetcher = httpFetchActor
 // rarely, so a day is a reasonable balance between freshness and load.
 var actorCacheTTL = 24 * time.Hour
 
+// actorCacheMaxEntries bounds the in-memory actor cache so an attacker sending
+// requests with distinct keyIds cannot exhaust memory. Package var for tests.
+var actorCacheMaxEntries = 2000
+
 type actorCacheEntry struct {
 	actor   *RemoteActor
 	expires time.Time
@@ -45,10 +51,14 @@ var (
 // actorCacheTTL, keyed by actor ID, so repeated inbound POSTs from the same
 // actor don't refetch the document each time.
 func FetchActor(ctx context.Context, actorID string) (*RemoteActor, error) {
+	now := timeNow()
 	actorCacheMu.Lock()
-	if e, ok := actorCache[actorID]; ok && timeNow().Before(e.expires) {
-		actorCacheMu.Unlock()
-		return e.actor, nil
+	if e, ok := actorCache[actorID]; ok {
+		if now.Before(e.expires) {
+			actorCacheMu.Unlock()
+			return e.actor, nil
+		}
+		delete(actorCache, actorID)
 	}
 	actorCacheMu.Unlock()
 
@@ -57,8 +67,32 @@ func FetchActor(ctx context.Context, actorID string) (*RemoteActor, error) {
 		return nil, err
 	}
 
+	now = timeNow()
 	actorCacheMu.Lock()
-	actorCache[actorID] = actorCacheEntry{actor: actor, expires: timeNow().Add(actorCacheTTL)}
+	if _, exists := actorCache[actorID]; !exists && len(actorCache) >= actorCacheMaxEntries {
+		// Evict expired entries first.
+		for k, e := range actorCache {
+			if !now.Before(e.expires) {
+				delete(actorCache, k)
+			}
+		}
+		// If still at capacity, evict the entry expiring soonest (oldest).
+		for len(actorCache) >= actorCacheMaxEntries {
+			var oldestKey string
+			var oldestExp time.Time
+			for k, e := range actorCache {
+				if oldestKey == "" || e.expires.Before(oldestExp) {
+					oldestKey = k
+					oldestExp = e.expires
+				}
+			}
+			if oldestKey == "" {
+				break
+			}
+			delete(actorCache, oldestKey)
+		}
+	}
+	actorCache[actorID] = actorCacheEntry{actor: actor, expires: now.Add(actorCacheTTL)}
 	actorCacheMu.Unlock()
 	return actor, nil
 }
@@ -126,27 +160,87 @@ func httpFetchActor(ctx context.Context, actorID string) (*RemoteActor, error) {
 		return nil, fmt.Errorf("read actor body: %w", err)
 	}
 
-	return parseActor(body)
+	return parseActor(actorID, body)
 }
 
-// parseActor extracts the fields we need from an actor document's JSON.
-func parseActor(body []byte) (*RemoteActor, error) {
+// parseActor extracts and validates the fields we need from an actor document's
+// JSON against the requested actorID. Enforcing ID, key ownership, and
+// same-host inbox prevents key-confusion and cross-origin inbox reflection.
+func parseActor(expectedID string, body []byte) (*RemoteActor, error) {
 	var doc struct {
 		ID        string `json:"id"`
 		Inbox     string `json:"inbox"`
 		PublicKey struct {
+			ID           string `json:"id"`
+			Owner        string `json:"owner"`
 			PublicKeyPem string `json:"publicKeyPem"`
 		} `json:"publicKey"`
 	}
 	if err := json.Unmarshal(body, &doc); err != nil {
 		return nil, fmt.Errorf("parse actor: %w", err)
 	}
+	if doc.ID != expectedID {
+		return nil, fmt.Errorf("actor id %q does not match requested %q", doc.ID, expectedID)
+	}
 	if doc.PublicKey.PublicKeyPem == "" {
 		return nil, fmt.Errorf("actor has no public key")
+	}
+	if doc.PublicKey.Owner != "" && doc.PublicKey.Owner != expectedID {
+		return nil, fmt.Errorf("actor publicKey owner %q does not match %q", doc.PublicKey.Owner, expectedID)
+	}
+	if doc.PublicKey.ID != "" &&
+		doc.PublicKey.ID != expectedID &&
+		!strings.HasPrefix(doc.PublicKey.ID, expectedID+"#") &&
+		!strings.HasPrefix(doc.PublicKey.ID, expectedID+"/") {
+		return nil, fmt.Errorf("actor publicKey id %q does not match %q", doc.PublicKey.ID, expectedID)
+	}
+	if doc.Inbox != "" {
+		if err := validateSameOriginInbox(expectedID, doc.Inbox); err != nil {
+			return nil, err
+		}
 	}
 	return &RemoteActor{
 		ID:        doc.ID,
 		Inbox:     doc.Inbox,
 		PublicKey: doc.PublicKey.PublicKeyPem,
 	}, nil
+}
+
+func validateSameOriginInbox(actorID, inbox string) error {
+	actorURL, err := url.Parse(actorID)
+	if err != nil || actorURL.Host == "" {
+		return fmt.Errorf("invalid actor url %q", actorID)
+	}
+	inboxURL, err := url.Parse(inbox)
+	if err != nil || inboxURL.Host == "" || inboxURL.User != nil {
+		return fmt.Errorf("invalid actor inbox %q", inbox)
+	}
+	switch strings.ToLower(inboxURL.Scheme) {
+	case "https":
+		// always permitted
+	case "http":
+		if !safehttp.AllowPrivateAddresses() {
+			return fmt.Errorf("actor inbox must use https: %q", inbox)
+		}
+	default:
+		return fmt.Errorf("actor inbox has unsupported scheme %q", inboxURL.Scheme)
+	}
+	if canonicalHostPort(actorURL) != canonicalHostPort(inboxURL) {
+		return fmt.Errorf("actor inbox host %q does not match actor host %q", inboxURL.Host, actorURL.Host)
+	}
+	return nil
+}
+
+func canonicalHostPort(u *url.URL) string {
+	host := strings.ToLower(u.Hostname())
+	port := u.Port()
+	if port == "" {
+		switch strings.ToLower(u.Scheme) {
+		case "https":
+			port = "443"
+		case "http":
+			port = "80"
+		}
+	}
+	return net.JoinHostPort(host, port)
 }

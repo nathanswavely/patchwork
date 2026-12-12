@@ -138,7 +138,7 @@ func viewerIsInPatchRoom(db *database.DB, r *http.Request, nodeID string) bool {
 	if user == nil {
 		return false
 	}
-	if user.Role == "admin" {
+	if user.ActsAsInstanceAdmin() {
 		return true
 	}
 	var role string

@@ -58,7 +58,7 @@ func APUser(db *database.DB) http.HandlerFunc {
 			domain := ap.GetDomain()
 			// Redirect to web UI.
 			var username string
-			err := db.QueryRow("SELECT username FROM users WHERE id = ?", userID).Scan(&username)
+			err := db.QueryRow("SELECT username FROM users WHERE id = ? AND suspended_at IS NULL", userID).Scan(&username)
 			if err != nil {
 				http.Error(w, `{"error":"user not found"}`, http.StatusNotFound)
 				return
@@ -238,8 +238,12 @@ func APProposal(db *database.DB) http.HandlerFunc {
 		var p model.Proposal
 		var apID sql.NullString
 		err := db.QueryRow(
-			`SELECT id, node_id, author_id, title, body, status, proposal_type, duration_hours, voting_ends_at, created_at, updated_at, ap_id, ai_use
-			 FROM proposals WHERE id = ?`, proposalID,
+			`SELECT p.id, p.node_id, p.author_id, p.title, p.body, p.status, p.proposal_type, p.duration_hours, p.voting_ends_at, p.created_at, p.updated_at, p.ap_id, p.ai_use
+			 FROM proposals p
+			 JOIN nodes n ON n.id = p.node_id
+			 WHERE p.id = ?
+			   AND n.visibility = 'public' AND n.status IN ('active','unclaimed')
+			   AND n.removed_at IS NULL AND n.public_governance_record = 'everyone'`, proposalID,
 		).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &apID, &p.AIUse)
 		if err != nil {
 			http.Error(w, `{"error":"proposal not found"}`, http.StatusNotFound)
@@ -313,8 +317,12 @@ func APGovernanceDoc(db *database.DB) http.HandlerFunc {
 		// (docs/adr/036).
 		var doc model.GovernanceDoc
 		err := db.QueryRow(
-			`SELECT id, node_id, title, body, version, created_by, created_at, updated_at
-			 FROM governance_docs WHERE id = ? AND visibility = 'public'`, docID,
+			`SELECT g.id, g.node_id, g.title, g.body, g.version, g.created_by, g.created_at, g.updated_at
+			 FROM governance_docs g
+			 JOIN nodes n ON n.id = g.node_id
+			 WHERE g.id = ? AND g.visibility = 'public'
+			   AND n.visibility = 'public' AND n.status IN ('active','unclaimed')
+			   AND n.removed_at IS NULL`, docID,
 		).Scan(&doc.ID, &doc.NodeID, &doc.Title, &doc.Body, &doc.Version, &doc.CreatedBy, &doc.CreatedAt, &doc.UpdatedAt)
 		if err != nil {
 			http.Error(w, `{"error":"governance doc not found"}`, http.StatusNotFound)
@@ -434,15 +442,25 @@ func APNodeFollowers(db *database.DB) http.HandlerFunc {
 		baseURL := fmt.Sprintf("https://%s", domain)
 		followersID := fmt.Sprintf("%s/ap/nodes/%s/followers", baseURL, nodeID)
 
-		// Count local followers (members with role = 'follower').
+		// Count active, non-suspended, non-deleted local followers. Local
+		// follower identities are strictly private and never enumerated in
+		// Items — only the aggregate count contributes to TotalItems.
 		var localCount int
-		db.QueryRow("SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'follower' AND status = 'active'", nodeID).Scan(&localCount)
+		if err := db.QueryRow(
+			`SELECT COUNT(*) FROM memberships m
+			 JOIN users u ON u.id = m.user_id
+			 WHERE m.node_id = ? AND m.role = 'follower' AND m.status = 'active'
+			   AND u.suspended_at IS NULL AND u.deleted_at IS NULL`, nodeID,
+		).Scan(&localCount); err != nil {
+			http.Error(w, `{"error":"node not found"}`, http.StatusNotFound)
+			return
+		}
 
 		// Count remote AP followers.
 		var remoteCount int
 		db.QueryRow("SELECT COUNT(*) FROM ap_followers WHERE local_actor_type = 'node' AND local_actor_id = ? AND accepted = 1", nodeID).Scan(&remoteCount)
 
-		// Collect remote follower actor IDs.
+		// Collect public remote follower actor IDs only.
 		var items []interface{}
 		rows, err := db.Query("SELECT remote_actor_id FROM ap_followers WHERE local_actor_type = 'node' AND local_actor_id = ? AND accepted = 1", nodeID)
 		if err == nil {
@@ -451,21 +469,6 @@ func APNodeFollowers(db *database.DB) http.HandlerFunc {
 				var actorID string
 				if rows.Scan(&actorID) == nil {
 					items = append(items, actorID)
-				}
-			}
-		}
-
-		// Also include local follower AP IDs.
-		localRows, err := db.Query(
-			`SELECT u.ap_id FROM memberships m JOIN users u ON m.user_id = u.id
-			 WHERE m.node_id = ? AND m.role = 'follower' AND m.status = 'active' AND u.ap_id IS NOT NULL AND u.ap_id != ''`, nodeID,
-		)
-		if err == nil {
-			defer localRows.Close()
-			for localRows.Next() {
-				var apID string
-				if localRows.Scan(&apID) == nil {
-					items = append(items, apID)
 				}
 			}
 		}
@@ -560,4 +563,15 @@ func APUserFollowers(db *database.DB) http.HandlerFunc {
 
 		writeAP(w, collection)
 	}
+}
+
+// proposalForBroadcast is the proposal as it may leave the instance. An
+// amendment to a members-only charter carries that charter's proposed text,
+// which the public record withholds from anyone outside the room
+// (docs/adr/036), so the federated copy drops it the same way.
+func proposalForBroadcast(db *database.DB, nodeID string, p model.Proposal) model.Proposal {
+	if p.TargetDoc != "" && membersOnlyDocFilenames(db, nodeID)[p.TargetDoc] {
+		p.ProposedBody = ""
+	}
+	return p
 }

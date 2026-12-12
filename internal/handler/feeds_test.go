@@ -379,3 +379,74 @@ func TestEventICS_PendingSubmissionHasNoFile(t *testing.T) {
 		t.Errorf("pending event: code=%d, want 404", w.Code)
 	}
 }
+
+func TestICSFeeds_CacheControlAndVaryHeaders(t *testing.T) {
+	db := setupTestDB(t)
+	cfg := feedTestConfig()
+	admin, _ := createTestUser(t, db, "cachefeedadmin", "member")
+	member, memberToken := createTestUser(t, db, "cachefeedmember", "member")
+	nodeID := createTestNode(t, db, admin.ID, "Cache Venue", "cache-venue", "open")
+	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
+	createTestMembership(t, db, member.ID, nodeID, "member", "active")
+
+	future := time.Now().Add(48 * time.Hour).UTC().Format(time.RFC3339)
+	pubEventID := seedEvent(t, db, nodeID, admin.ID, "Public Cache Event", future)
+	memEventID := seedEvent(t, db, nodeID, admin.ID, "Members Cache Event", future)
+	if _, err := db.Exec(`UPDATE events SET visibility = 'members' WHERE id = ?`, memEventID); err != nil {
+		t.Fatal(err)
+	}
+
+	// 1. Public patch ICS feed -> Cache-Control: public, max-age=300.
+	r := authedRequest("GET", "/api/v1/nodes/cache-venue/events.ics", nil, "")
+	w := servePublicMux(t, "GET", "/api/v1/nodes/{slug}/events.ics", handler.NodeICSFeed(db, cfg), r)
+	if w.Code != http.StatusOK {
+		t.Fatalf("node feed: %d", w.Code)
+	}
+	if cc := w.Header().Get("Cache-Control"); cc != "public, max-age=300" {
+		t.Errorf("public node feed Cache-Control = %q, want %q", cc, "public, max-age=300")
+	}
+
+	// 2. Public EventICS -> Cache-Control: public, max-age=300 and Vary: Cookie.
+	r = authedRequest("GET", "/api/v1/events/"+pubEventID+"/event.ics", nil, "")
+	w = serveOptionalAuthMux(t, db, "GET", "/api/v1/events/{id}/event.ics", handler.EventICS(db, cfg), r)
+	if w.Code != http.StatusOK {
+		t.Fatalf("public event ics: %d", w.Code)
+	}
+	if cc := w.Header().Get("Cache-Control"); cc != "public, max-age=300" {
+		t.Errorf("public EventICS Cache-Control = %q, want %q", cc, "public, max-age=300")
+	}
+	if vary := w.Header().Get("Vary"); !strings.Contains(vary, "Cookie") {
+		t.Errorf("public EventICS Vary = %q, want Cookie", vary)
+	}
+
+	// 3. Members-only EventICS -> Cache-Control: private, no-store and Vary: Cookie.
+	r = authedRequest("GET", "/api/v1/events/"+memEventID+"/event.ics", nil, memberToken)
+	w = serveOptionalAuthMux(t, db, "GET", "/api/v1/events/{id}/event.ics", handler.EventICS(db, cfg), r)
+	if w.Code != http.StatusOK {
+		t.Fatalf("members event ics: %d", w.Code)
+	}
+	if cc := w.Header().Get("Cache-Control"); cc != "private, no-store" {
+		t.Errorf("members EventICS Cache-Control = %q, want %q", cc, "private, no-store")
+	}
+	if vary := w.Header().Get("Vary"); !strings.Contains(vary, "Cookie") {
+		t.Errorf("members EventICS Vary = %q, want Cookie", vary)
+	}
+
+	// 4. PersonalICSFeed -> Cache-Control: private, no-store.
+	r = authedRequest("POST", "/api/v1/users/me/feed-secret", nil, memberToken)
+	w = serveMux(t, db, "POST", "/api/v1/users/me/feed-secret", handler.GenerateFeedSecret(db, cfg), r)
+	if w.Code != http.StatusOK {
+		t.Fatalf("generate feed secret: %d", w.Code)
+	}
+	feedURL, _ := decodeJSON(t, w)["url"].(string)
+	secret := strings.TrimSuffix(strings.TrimPrefix(feedURL, "https://quilt.test/api/v1/feeds/"), "/events.ics")
+
+	r = authedRequest("GET", "/api/v1/feeds/"+secret+"/events.ics", nil, "")
+	w = servePublicMux(t, "GET", "/api/v1/feeds/{secret}/events.ics", handler.PersonalICSFeed(db, cfg), r)
+	if w.Code != http.StatusOK {
+		t.Fatalf("personal feed: %d", w.Code)
+	}
+	if cc := w.Header().Get("Cache-Control"); cc != "private, no-store" {
+		t.Errorf("PersonalICSFeed Cache-Control = %q, want %q", cc, "private, no-store")
+	}
+}
