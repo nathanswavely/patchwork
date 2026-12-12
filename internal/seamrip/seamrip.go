@@ -231,6 +231,20 @@ func Tables() []Table {
 				c("created_at"), c("updated_at")),
 		},
 		{
+			// The other places a patch is
+			// (docs/adr/2026-12-12-a-patch-may-be-in-more-than-one-place.md).
+			// They travel for the reason nodes.address and the coordinates
+			// do: a fork that kept one venue of three would be describing a
+			// different community. Absent from older archives, which import
+			// as patches with one location.
+			File: "node_locations.json",
+			Name: "node_locations",
+			Query: `SELECT id, node_id, label, address, latitude, longitude, position, created_at, updated_at
+				FROM node_locations WHERE node_id IN (SELECT id FROM nodes WHERE removed_at IS NULL)`,
+			Columns: cols(id("id"), id("node_id"), c("label"), c("address"),
+				c("latitude"), c("longitude"), c("position"), c("created_at"), c("updated_at")),
+		},
+		{
 			File:    "node_tags.json",
 			Name:    "node_tags",
 			Query:   `SELECT node_id, tag_id, position FROM node_tags`,
@@ -863,30 +877,3 @@ func Export(db *database.DB, sink func(t Table, items []map[string]any) error) e
 func queryTable(db *database.DB, t Table) ([]map[string]any, error) {
 	return scanRows(db, t.Query, t.Columns, nil)
 }
-
-// ReadmeText documents the archive layout for humans opening the export.
-const ReadmeText = `Patchwork Data Export (Seamrip)
-===============================
-
-This archive contains the portable data of a Patchwork instance: patches,
-people, memberships, council seats and their terms, events (with the
-patches they are linked to and the calendar feeds they were pulled from),
-proposals with votes — election candidates and approval ballots included
-— records of what was decided elsewhere, governance documents and
-discussion, claims, and notification preferences.
-
-Deliberately NOT included: credentials, sessions, recovery codes,
-invite/magic/signup links, ActivityPub keys and identifiers, remote
-followers, audit log, content reports, and the Label (the stewardship
-disclosure — docs/adr/023: the fork has different stewards, a different
-server, and a different bill, so it writes its own). A new instance mints
-its own identity on first boot; import prefills the new Label with a
-removable "seamripped from" line pointing back here.
-
-To import into a fresh Patchwork database:
-  go run ./cmd/import -db ./new-patchwork.db -in ./export/
-
-Import rewrites every ID (relationships are preserved) and writes the
-old-to-new mapping to id_map.json. People sign in again on the new instance
-via magic link (same email) or a fresh invite link.
-`

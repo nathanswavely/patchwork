@@ -177,34 +177,6 @@ func oneOf(v string, allowed []string) bool {
 	return false
 }
 
-// validateCoordinate checks a latitude or longitude value taken from a JSON
-// request. A nil value is an explicit null — clearing the position — and is
-// always allowed; a present value must be a number within its geographic
-// range (lat −90..90, lng −180..180). Placement is map-drag only, so the
-// numbers a client can send are already bounded, but a stored out-of-range
-// coordinate would put a marker nowhere or throw off the map's fit, so it is
-// rejected rather than clamped.
-func validateCoordinate(field string, val interface{}) (interface{}, error) {
-	if val == nil {
-		return nil, nil
-	}
-	f, ok := val.(float64)
-	if !ok {
-		return nil, fmt.Errorf("%s must be a number or null", field)
-	}
-	switch field {
-	case "latitude":
-		if f < -90 || f > 90 {
-			return nil, fmt.Errorf("latitude must be between -90 and 90")
-		}
-	case "longitude":
-		if f < -180 || f > 180 {
-			return nil, fmt.Errorf("longitude must be between -180 and 180")
-		}
-	}
-	return f, nil
-}
-
 func generateSlug(name string) string {
 	s := strings.ToLower(strings.TrimSpace(name))
 	s = slugRe.ReplaceAllString(s, "-")
@@ -544,7 +516,8 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			"is_unclaimed": isUnclaimed,
 			// Always stated, so a client never has to read an absent key as
 			// "no". Set for real below when there is a viewer to ask about.
-			"viewer_trusted": false,
+			"viewer_trusted":  false,
+			"other_locations": otherLocationsOf(db, n.ID),
 		}
 		// Who added this patch, when they asked to be named for it
 		// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md).
