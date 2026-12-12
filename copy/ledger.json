@@ -54699,7 +54699,7 @@
         },
         {
           "file": "web/src/pages/Suspended.svelte",
-          "line": 61,
+          "line": 60,
           "kind": "js-string",
           "raw": "Download failed",
           "quote": "'"
@@ -55913,13 +55913,6 @@
           "kind": "markup",
           "raw": "Delete your account",
           "quote": null
-        },
-        {
-          "file": "web/src/pages/Suspended.svelte",
-          "line": 166,
-          "kind": "markup",
-          "raw": "Delete your account",
-          "quote": null
         }
       ]
     },
@@ -56097,13 +56090,6 @@
         {
           "file": "web/src/pages/AccountSettings.svelte",
           "line": 912,
-          "kind": "markup",
-          "raw": "Type your username to confirm:",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/Suspended.svelte",
-          "line": 187,
           "kind": "markup",
           "raw": "Type your username to confirm:",
           "quote": null
@@ -69212,13 +69198,6 @@
         {
           "file": "web/src/pages/Feedback.svelte",
           "line": 137,
-          "kind": "markup",
-          "raw": "Your message",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/Suspended.svelte",
-          "line": 156,
           "kind": "markup",
           "raw": "Your message",
           "quote": null
@@ -83942,14 +83921,7 @@
         },
         {
           "file": "web/src/pages/Suspended.svelte",
-          "line": 197,
-          "kind": "markup",
-          "raw": "Sign out",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/Suspended.svelte",
-          "line": 198,
+          "line": 148,
           "kind": "markup",
           "raw": "Sign out",
           "quote": null
@@ -85285,7 +85257,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Suspended.svelte",
-          "line": 37,
+          "line": 36,
           "kind": "js-string",
           "raw": "Could not send it. Try again.",
           "quote": "'"
@@ -85293,8 +85265,8 @@
       ]
     },
     {
-      "id": "afdfcc1aa4ad",
-      "text": "This account is suspended",
+      "id": "355a68d4614f",
+      "text": "Your account is suspended",
       "words": 4,
       "tier": "label",
       "status": "ai-fine",
@@ -85305,15 +85277,33 @@
           "file": "web/src/pages/Suspended.svelte",
           "line": 119,
           "kind": "markup",
-          "raw": "This account is suspended",
+          "raw": "Your account is suspended",
           "quote": null
         }
       ]
     },
     {
-      "id": "c0d22cb298a4",
-      "text": "The people who run this quilt suspended it",
-      "words": 8,
+      "id": "b51f21f1f0ad",
+      "text": "Since {formatDay(suspension.suspended_at)}.{' '}",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 121,
+          "kind": "markup",
+          "raw": "Since {formatDay(suspension.suspended_at)}.{' '}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3dc3b633e292",
+      "text": "You can't post or see members-only pages until it's lifted.",
+      "words": 10,
       "tier": "helper",
       "status": "ai-fine",
       "replacement": null,
@@ -85323,33 +85313,15 @@
           "file": "web/src/pages/Suspended.svelte",
           "line": 121,
           "kind": "markup",
-          "raw": "The people who run this quilt suspended it",
+          "raw": "You can't post or see\n    members-only pages until it's lifted.",
           "quote": null
         }
       ]
     },
     {
-      "id": "e1a3afe34ef1",
-      "text": ". While it is suspended you can't post, join, vote or read anything that isn't public. Public pages are still there for anyone signed out.",
-      "words": 25,
-      "tier": "prose",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Suspended.svelte",
-          "line": 121,
-          "kind": "markup",
-          "raw": ".\n    While it is suspended you can't post, join, vote or read anything that isn't public.\n    Public pages are still there for anyone signed out.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "7e2b8ccb4fb3",
-      "text": "You can still do these four things.",
-      "words": 7,
+      "id": "e3a0e1ea5574",
+      "text": "Your appeal is with the stewards. You'll see their reply here.",
+      "words": 11,
       "tier": "helper",
       "status": "ai-fine",
       "replacement": null,
@@ -85357,16 +85329,16 @@
       "occurrences": [
         {
           "file": "web/src/pages/Suspended.svelte",
-          "line": 125,
+          "line": 126,
           "kind": "markup",
-          "raw": "You can still do these four things.",
+          "raw": "Your appeal is with the stewards. You'll see their reply here.",
           "quote": null
         }
       ]
     },
     {
-      "id": "fdbb4b35c4c4",
-      "text": "Download your data",
+      "id": "bccc61095bb7",
+      "text": "The stewards replied",
       "words": 3,
       "tier": "label",
       "status": "ai-fine",
@@ -85375,124 +85347,16 @@
       "occurrences": [
         {
           "file": "web/src/pages/Suspended.svelte",
-          "line": 128,
+          "line": 130,
           "kind": "markup",
-          "raw": "Download your data",
+          "raw": "The stewards replied",
           "quote": null
         }
       ]
     },
     {
-      "id": "a69c05719544",
-      "text": "Everything this quilt holds about you, in one file.",
-      "words": 9,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Suspended.svelte",
-          "line": 129,
-          "kind": "markup",
-          "raw": "Everything this quilt holds about you, in one file.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "eab12b4d8b56",
-      "text": "Ask them to look again",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Suspended.svelte",
-          "line": 136,
-          "kind": "markup",
-          "raw": "Ask them to look again",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "d592f0d99b53",
-      "text": "You wrote on {formatDay(appeal.created_at)}:",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Suspended.svelte",
-          "line": 139,
-          "kind": "markup",
-          "raw": "You wrote on {formatDay(appeal.created_at)}:",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "e50e44dcadcf",
-      "text": "It is waiting for an answer. You can write again once it has one.",
-      "words": 14,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Suspended.svelte",
-          "line": 142,
-          "kind": "markup",
-          "raw": "It is waiting for an answer. You can write again once it has one.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "41ab0246c2c2",
-      "text": "Their answer:",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Suspended.svelte",
-          "line": 144,
-          "kind": "markup",
-          "raw": "Their answer:",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "9278d915b695",
-      "text": "They read it and marked it handled.",
-      "words": 7,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Suspended.svelte",
-          "line": 147,
-          "kind": "markup",
-          "raw": "They read it and marked it handled.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "8024c2f7d549",
-      "text": "They closed it without an answer.",
+      "id": "70ca7b7c7504",
+      "text": "Deleting needs a passkey to confirm.",
       "words": 6,
       "tier": "helper",
       "status": "ai-fine",
@@ -85501,53 +85365,17 @@
       "occurrences": [
         {
           "file": "web/src/pages/Suspended.svelte",
-          "line": 149,
+          "line": 155,
           "kind": "markup",
-          "raw": "They closed it without an answer.",
+          "raw": "Deleting needs a passkey to confirm.",
           "quote": null
         }
       ]
     },
     {
-      "id": "bdcd9e8fe154",
-      "text": "Say what you think they should know. It goes to the people who run this quilt and nobody else.",
-      "words": 19,
-      "tier": "prose",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Suspended.svelte",
-          "line": 154,
-          "kind": "markup",
-          "raw": "Say what you think they should know. It goes to the people who run this quilt and nobody else.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "967fceba8852",
-      "text": "This happens immediately and cannot be undone. Your details are erased and what you took part in stays, read as “Deleted account”.",
-      "words": 22,
-      "tier": "prose",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Suspended.svelte",
-          "line": 168,
-          "kind": "markup",
-          "raw": "This happens immediately and cannot be undone. Your details are erased and what you\n      took part in stays, read as &ldquo;Deleted account&rdquo;.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "1427b45b650b",
-      "text": "Deleting asks you to confirm with a passkey, and this account has none yet.",
-      "words": 14,
+      "id": "11e7c0930319",
+      "text": "You're the only admin of {blockingPatches.map((p) => p.name).join(', ')}. Ask the stewards to hand it on first.",
+      "words": 13,
       "tier": "helper",
       "status": "ai-fine",
       "replacement": null,
@@ -85555,35 +85383,17 @@
       "occurrences": [
         {
           "file": "web/src/pages/Suspended.svelte",
-          "line": 173,
+          "line": 162,
           "kind": "markup",
-          "raw": "Deleting asks you to confirm with a passkey, and this account has none yet.",
+          "raw": "You're the only admin of {blockingPatches.map((p) => p.name).join(', ')}. Ask the stewards to hand it on first.",
           "quote": null
         }
       ]
     },
     {
-      "id": "fcc71bdede52",
-      "text": "You are the only admin of {blockingPatches.map((p) => p.name).join(', ')}. A patch can't be left without an admin, so ask in your message above for it to be handed on.",
-      "words": 26,
-      "tier": "prose",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Suspended.svelte",
-          "line": 181,
-          "kind": "markup",
-          "raw": "You are the only admin of {blockingPatches.map((p) => p.name).join(', ')}.\n        A patch can't be left without an admin, so ask in your message above for it to be handed on.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "ede548996483",
-      "text": "Terms",
-      "words": 1,
+      "id": "e535364d1ef4",
+      "text": "This can't be undone. Type",
+      "words": 5,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
@@ -85591,17 +85401,17 @@
       "occurrences": [
         {
           "file": "web/src/pages/Suspended.svelte",
-          "line": 202,
+          "line": 164,
           "kind": "markup",
-          "raw": "Terms",
+          "raw": "This can't be undone. Type",
           "quote": null
         }
       ]
     },
     {
-      "id": "54a57c3147c4",
-      "text": "Privacy",
-      "words": 1,
+      "id": "a44014d57331",
+      "text": "to confirm.",
+      "words": 2,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
@@ -85609,9 +85419,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/Suspended.svelte",
-          "line": 202,
+          "line": 164,
           "kind": "markup",
-          "raw": "Privacy",
+          "raw": "to confirm.",
           "quote": null
         }
       ]
@@ -96214,6 +96024,330 @@
           "line": 2074,
           "kind": "go-error-body",
           "raw": "invalid status transition",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "afdfcc1aa4ad",
+      "text": "This account is suspended",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 119,
+          "kind": "markup",
+          "raw": "This account is suspended",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "c0d22cb298a4",
+      "text": "The people who run this quilt suspended it",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 121,
+          "kind": "markup",
+          "raw": "The people who run this quilt suspended it",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e1a3afe34ef1",
+      "text": ". While it is suspended you can't post, join, vote or read anything that isn't public. Public pages are still there for anyone signed out.",
+      "words": 25,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 121,
+          "kind": "markup",
+          "raw": ".\n    While it is suspended you can't post, join, vote or read anything that isn't public.\n    Public pages are still there for anyone signed out.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "7e2b8ccb4fb3",
+      "text": "You can still do these four things.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 125,
+          "kind": "markup",
+          "raw": "You can still do these four things.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "fdbb4b35c4c4",
+      "text": "Download your data",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 128,
+          "kind": "markup",
+          "raw": "Download your data",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a69c05719544",
+      "text": "Everything this quilt holds about you, in one file.",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 129,
+          "kind": "markup",
+          "raw": "Everything this quilt holds about you, in one file.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "eab12b4d8b56",
+      "text": "Ask them to look again",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 136,
+          "kind": "markup",
+          "raw": "Ask them to look again",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d592f0d99b53",
+      "text": "You wrote on {formatDay(appeal.created_at)}:",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 139,
+          "kind": "markup",
+          "raw": "You wrote on {formatDay(appeal.created_at)}:",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e50e44dcadcf",
+      "text": "It is waiting for an answer. You can write again once it has one.",
+      "words": 14,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 142,
+          "kind": "markup",
+          "raw": "It is waiting for an answer. You can write again once it has one.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "41ab0246c2c2",
+      "text": "Their answer:",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 144,
+          "kind": "markup",
+          "raw": "Their answer:",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "9278d915b695",
+      "text": "They read it and marked it handled.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 147,
+          "kind": "markup",
+          "raw": "They read it and marked it handled.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8024c2f7d549",
+      "text": "They closed it without an answer.",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 149,
+          "kind": "markup",
+          "raw": "They closed it without an answer.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "bdcd9e8fe154",
+      "text": "Say what you think they should know. It goes to the people who run this quilt and nobody else.",
+      "words": 19,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 154,
+          "kind": "markup",
+          "raw": "Say what you think they should know. It goes to the people who run this quilt and nobody else.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "967fceba8852",
+      "text": "This happens immediately and cannot be undone. Your details are erased and what you took part in stays, read as “Deleted account”.",
+      "words": 22,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 168,
+          "kind": "markup",
+          "raw": "This happens immediately and cannot be undone. Your details are erased and what you\n      took part in stays, read as &ldquo;Deleted account&rdquo;.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1427b45b650b",
+      "text": "Deleting asks you to confirm with a passkey, and this account has none yet.",
+      "words": 14,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 173,
+          "kind": "markup",
+          "raw": "Deleting asks you to confirm with a passkey, and this account has none yet.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "fcc71bdede52",
+      "text": "You are the only admin of {blockingPatches.map((p) => p.name).join(', ')}. A patch can't be left without an admin, so ask in your message above for it to be handed on.",
+      "words": 26,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 181,
+          "kind": "markup",
+          "raw": "You are the only admin of {blockingPatches.map((p) => p.name).join(', ')}.\n        A patch can't be left without an admin, so ask in your message above for it to be handed on.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "ede548996483",
+      "text": "Terms",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 202,
+          "kind": "markup",
+          "raw": "Terms",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "54a57c3147c4",
+      "text": "Privacy",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Suspended.svelte",
+          "line": 202,
+          "kind": "markup",
+          "raw": "Privacy",
           "quote": null
         }
       ]

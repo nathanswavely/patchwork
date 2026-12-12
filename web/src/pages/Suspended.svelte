@@ -32,7 +32,6 @@
       const sent = await api('users/me/suspension/appeal', { method: 'POST', body: { body: appealText } });
       suspension = { ...suspension, appeal: sent };
       appealText = '';
-      showToast('Sent', 'success');
     } catch (e) {
       showToast(e.message || 'Could not send it. Try again.', 'error');
     }
@@ -70,6 +69,7 @@
   let confirmUsername = $state('');
   let deleting = $state(false);
   let blockingPatches = $state([]);
+  let deleteOpen = $state(false);
 
   $effect(() => {
     stepUpStatus().then((s) => {
@@ -115,110 +115,128 @@
   }
 </script>
 
-<div class="suspended lt-fade-in">
-  <h1>This account is suspended</h1>
-  <p>
-    The people who run this quilt suspended it{#if suspension?.suspended_at}{' '}on {formatDay(suspension.suspended_at)}{/if}.
-    While it is suspended you can't post, join, vote or read anything that isn't public.
-    Public pages are still there for anyone signed out.
+<div class="lt-fade-in suspended-page">
+  <h1>Your account is suspended</h1>
+  <p class="subtitle">
+    {#if suspension?.suspended_at}Since {formatDay(suspension.suspended_at)}.{' '}{/if}You can't post or see
+    members-only pages until it's lifted.
   </p>
-  <p>You can still do these four things.</p>
 
-  <section class="lt-section">
-    <h2>Download your data</h2>
-    <p>Everything this quilt holds about you, in one file.</p>
-    <button class="lt-btn lt-btn-secondary" onclick={downloadMyData} disabled={downloading}>
-      {downloading ? 'Preparing...' : 'Download my data'}
-    </button>
-  </section>
-
-  <section class="lt-section">
-    <h2>Ask them to look again</h2>
+  {#if waiting}
+    <p class="status">Your appeal is with the stewards. You'll see their reply here.</p>
+  {:else}
     {#if appeal}
-      <div class="lt-card appeal">
-        <p class="lt-muted">You wrote on {formatDay(appeal.created_at)}:</p>
-        <p class="appeal-body">{appeal.body}</p>
-        {#if waiting}
-          <p class="lt-muted">It is waiting for an answer. You can write again once it has one.</p>
-        {:else if appeal.reply}
-          <p class="lt-muted">Their answer:</p>
-          <p class="appeal-body">{appeal.reply}</p>
-        {:else if appeal.status === 'handled'}
-          <p class="lt-muted">They read it and marked it handled.</p>
-        {:else}
-          <p class="lt-muted">They closed it without an answer.</p>
-        {/if}
+      <div class="reply">
+        <span class="label">The stewards replied</span>
+        <p>{appeal.reply || 'They read your appeal and closed it.'}</p>
       </div>
     {/if}
-    {#if !waiting}
-      <p>Say what you think they should know. It goes to the people who run this quilt and nobody else.</p>
-      <label class="lt-label">
-        <span>Your message</span>
-        <textarea class="lt-field" rows="5" maxlength="4000" bind:value={appealText}></textarea>
-      </label>
-      <button class="lt-btn lt-btn-primary" onclick={sendAppeal} disabled={sending || !appealText.trim()}>
+    <form onsubmit={(e) => { e.preventDefault(); sendAppeal(); }}>
+      <label for="appeal">{appeal ? 'Write again' : 'Ask the stewards to reconsider'}</label>
+      <textarea class="lt-field" id="appeal" rows="4" maxlength="4000" bind:value={appealText}></textarea>
+      <button type="submit" class="lt-btn lt-btn-primary" disabled={sending || !appealText.trim()}>
         {sending ? 'Sending...' : 'Send'}
       </button>
-    {/if}
-  </section>
+    </form>
+  {/if}
 
-  <section class="lt-section">
-    <h2>Delete your account</h2>
-    <p>
-      This happens immediately and cannot be undone. Your details are erased and what you
-      took part in stays, read as &ldquo;Deleted account&rdquo;.
-    </p>
-    {#if !canConfirm}
-      <p class="lt-banner lt-tone-warning">
-        Deleting asks you to confirm with a passkey, and this account has none yet.
-        <button class="lt-btn lt-btn-sm lt-btn-secondary" onclick={addPasskey} disabled={addingPasskey}>
-          {addingPasskey ? 'Adding...' : 'Add a passkey'}
-        </button>
-      </p>
-    {/if}
-    {#if blockingPatches.length > 0}
-      <p role="status">
-        You are the only admin of {blockingPatches.map((p) => p.name).join(', ')}.
-        A patch can't be left without an admin, so ask in your message above for it to be handed on.
-      </p>
-    {/if}
-    {#if user}
-      <label class="lt-label">
-        <span>Type your username to confirm: <strong>{user.username}</strong></span>
-        <input class="lt-field" type="text" bind:value={confirmUsername} autocomplete="off" spellcheck="false" />
-      </label>
+  <div class="actions">
+    <button class="lt-btn-link" onclick={downloadMyData} disabled={downloading}>
+      {downloading ? 'Preparing...' : 'Download my data'}
+    </button>
+    <button class="lt-btn-link" onclick={() => (deleteOpen = !deleteOpen)}>Delete account</button>
+    <button class="lt-btn-link" onclick={signOut}>Sign out</button>
+  </div>
+
+  {#if deleteOpen && user}
+    <div class="delete">
+      {#if !canConfirm}
+        <p>
+          Deleting needs a passkey to confirm.
+          <button class="lt-btn-link" onclick={addPasskey} disabled={addingPasskey}>
+            {addingPasskey ? 'Adding...' : 'Add one'}
+          </button>
+        </p>
+      {/if}
+      {#if blockingPatches.length > 0}
+        <p role="status">You're the only admin of {blockingPatches.map((p) => p.name).join(', ')}. Ask the stewards to hand it on first.</p>
+      {/if}
+      <label for="confirm-username">This can't be undone. Type <strong>{user.username}</strong> to confirm.</label>
+      <input class="lt-field" id="confirm-username" type="text" bind:value={confirmUsername} autocomplete="off" spellcheck="false" />
       <button class="lt-btn lt-btn-danger" onclick={deleteAccount} disabled={deleting || confirmUsername !== user.username}>
         {deleting ? 'Deleting...' : 'Delete my account'}
       </button>
-    {/if}
-  </section>
-
-  <section class="lt-section">
-    <h2>Sign out</h2>
-    <button class="lt-btn lt-btn-secondary" onclick={signOut}>Sign out</button>
-  </section>
-
-  <p class="lt-muted legal">
-    <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
-  </p>
+    </div>
+  {/if}
 </div>
 
 <style>
-  .suspended {
-    max-width: 40rem;
-    margin: 0 auto;
-    padding: 2rem 1rem;
+  .suspended-page {
+    max-width: 440px;
+    padding-top: 4rem;
+    padding-bottom: 3rem;
   }
 
-  .appeal {
-    margin-bottom: 1rem;
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
   }
 
-  .appeal-body {
+  .subtitle,
+  .status {
+    font-size: 0.92rem;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+  }
+
+  .subtitle {
+    margin-bottom: 2rem;
+  }
+
+  form,
+  .delete {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  label,
+  .label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  .reply {
+    margin-bottom: 1.5rem;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--color-border);
+  }
+
+  .reply p {
+    margin-top: 0.25rem;
+    font-size: 0.92rem;
+    line-height: 1.5;
     white-space: pre-wrap;
   }
 
-  .legal {
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
     margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.88rem;
+  }
+
+  .delete {
+    margin-top: 1.25rem;
+    font-size: 0.88rem;
+  }
+
+  .delete p {
+    line-height: 1.5;
   }
 </style>

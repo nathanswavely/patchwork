@@ -30,7 +30,7 @@ describe('the suspension page', () => {
   });
 
   it('offers the four things', () => {
-    for (const s of ['Download my data', 'Ask them to look again', 'Delete my account', 'Sign out']) {
+    for (const s of ['Download my data', 'Ask the stewards to reconsider', 'Delete my account', 'Sign out']) {
       expect(page).toContain(s);
     }
   });
