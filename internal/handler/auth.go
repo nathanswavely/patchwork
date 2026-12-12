@@ -71,10 +71,12 @@ func GenerateInviteLink(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		url := "https://" + cfg.Instance.Domain + "/invite/" + rawToken
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{
+		if err := json.NewEncoder(w).Encode(map[string]string{
 			"token": rawToken,
 			"url":   url,
-		})
+		}); err != nil {
+			log.Printf("auth: writing invite link: %v", err)
+		}
 	}
 }
 
@@ -96,7 +98,9 @@ func ValidateInviteLink(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]bool{"valid": true})
+		if err := json.NewEncoder(w).Encode(map[string]bool{"valid": true}); err != nil {
+			log.Printf("auth: writing invite validity: %v", err)
+		}
 	}
 }
 
@@ -166,7 +170,9 @@ func RedeemInviteLink(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		auth.LogAuditEvent(db, user.ID, "user.create", "user", user.ID, "{}", ip)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(user)
+		if err := json.NewEncoder(w).Encode(user); err != nil {
+			log.Printf("auth: writing user: %v", err)
+		}
 	}
 }
 
@@ -230,7 +236,9 @@ func RequestMagicLink(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			// Always return 200 to not leak info.
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+			if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok"}); err != nil {
+				log.Printf("auth: writing status: %v", err)
+			}
 			return
 		}
 
@@ -240,7 +248,9 @@ func RequestMagicLink(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		// error, and these two want different answers.
 		if strings.TrimSpace(req.Email) == "" {
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+			if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok"}); err != nil {
+				log.Printf("auth: writing status: %v", err)
+			}
 			return
 		}
 
@@ -277,7 +287,9 @@ func RequestMagicLink(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		if err := middleware.CheckMagicLinkRate(email, ip); err != nil {
 			log.Printf("magic link: request for %s throttled (%v); nothing was issued", email, err)
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+			if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok"}); err != nil {
+				log.Printf("auth: writing status: %v", err)
+			}
 			return
 		}
 
@@ -306,7 +318,9 @@ func RequestMagicLink(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok"}); err != nil {
+			log.Printf("auth: writing status: %v", err)
+		}
 	}
 }
 
@@ -507,11 +521,13 @@ func ValidateSignupToken(db *database.DB) http.HandlerFunc {
 		// knows to ask for the bootstrap token (docs/adr/070). Told here
 		// rather than on /instance because it is only ever the next question
 		// for someone already holding a valid signup token.
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"valid":                 true,
 			"email":                 email,
 			"needs_bootstrap_token": auth.NoUsersExist(db),
-		})
+		}); err != nil {
+			log.Printf("auth: writing signup token check: %v", err)
+		}
 	}
 }
 
@@ -568,7 +584,9 @@ func CompleteSignup(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEvent(db, user.ID, "user.login", "user", user.ID, `{"method":"magic_link"}`, ip)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(user)
+		if err := json.NewEncoder(w).Encode(user); err != nil {
+			log.Printf("auth: writing user: %v", err)
+		}
 	}
 }
 
@@ -590,7 +608,9 @@ func WebAuthnRegisterBegin(db *database.DB, wa *auth.WebAuthnService) http.Handl
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		w.Write(optJSON)
+		if _, err := w.Write(optJSON); err != nil {
+			log.Printf("auth: writing ceremony options: %v", err)
+		}
 	}
 }
 
@@ -611,7 +631,10 @@ func WebAuthnRegisterFinish(db *database.DB, wa *auth.WebAuthnService) http.Hand
 		var named struct {
 			Name string `json:"name"`
 		}
-		json.Unmarshal(body, &named)
+		if err := json.Unmarshal(body, &named); err != nil {
+			http.Error(w, `{"error":"invalid credential response"}`, http.StatusBadRequest)
+			return
+		}
 
 		parsedResponse, err := protocol.ParseCredentialCreationResponseBody(bytes.NewReader(body))
 		if err != nil {
@@ -629,7 +652,9 @@ func WebAuthnRegisterFinish(db *database.DB, wa *auth.WebAuthnService) http.Hand
 		auth.LogAuditEvent(db, user.ID, "credential.enroll", "credential", cred.ID, "{}", ip)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(cred)
+		if err := json.NewEncoder(w).Encode(cred); err != nil {
+			log.Printf("auth: writing credential: %v", err)
+		}
 	}
 }
 
@@ -660,7 +685,9 @@ func StepUpStatus(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(resp)
+		if err := json.NewEncoder(w).Encode(resp); err != nil {
+			log.Printf("auth: writing step-up status: %v", err)
+		}
 	}
 }
 
@@ -674,10 +701,12 @@ func StepUpBegin(db *database.DB, wa *auth.WebAuthnService) http.HandlerFunc {
 		if errors.Is(err, auth.ErrNoCredentials) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusBadRequest)
-			json.NewEncoder(w).Encode(map[string]string{
+			if err := json.NewEncoder(w).Encode(map[string]string{
 				"error": "This action needs a passkey. Enroll one in Security settings first.",
 				"code":  "passkey_required",
-			})
+			}); err != nil {
+				log.Printf("auth: writing step-up refusal: %v", err)
+			}
 			return
 		}
 		if err != nil {
@@ -686,7 +715,9 @@ func StepUpBegin(db *database.DB, wa *auth.WebAuthnService) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		w.Write(optJSON)
+		if _, err := w.Write(optJSON); err != nil {
+			log.Printf("auth: writing ceremony options: %v", err)
+		}
 	}
 }
 
@@ -723,10 +754,12 @@ func StepUpFinish(db *database.DB, wa *auth.WebAuthnService) http.HandlerFunc {
 		auth.LogAuditEvent(db, user.ID, "auth.step_up", "user", user.ID, "{}", clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"active":     true,
 			"expires_at": until.Format(time.RFC3339),
-		})
+		}); err != nil {
+			log.Printf("auth: writing step-up window: %v", err)
+		}
 	}
 }
 
@@ -784,7 +817,9 @@ func StepUpRecovery(db *database.DB) http.HandlerFunc {
 			}
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusBadRequest)
-			json.NewEncoder(w).Encode(map[string]string{"error": err.Error(), "code": code})
+			if encErr := json.NewEncoder(w).Encode(map[string]string{"error": err.Error(), "code": code}); encErr != nil {
+				log.Printf("auth: writing step-up refusal: %v", encErr)
+			}
 			return
 		}
 
@@ -798,12 +833,14 @@ func StepUpRecovery(db *database.DB) http.HandlerFunc {
 			map[string]any{"method": "recovery_code", "codes_remaining": remaining}, ip)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"active":             true,
 			"expires_at":         until.Format(time.RFC3339),
 			"codes_remaining":    remaining,
 			"used_recovery_code": true,
-		})
+		}); err != nil {
+			log.Printf("auth: writing step-up window: %v", err)
+		}
 	}
 }
 
@@ -817,7 +854,9 @@ func WebAuthnLoginBegin(wa *auth.WebAuthnService) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		w.Write(optJSON)
+		if _, err := w.Write(optJSON); err != nil {
+			log.Printf("auth: writing ceremony options: %v", err)
+		}
 	}
 }
 
@@ -848,16 +887,24 @@ func WebAuthnLoginFinish(db *database.DB, wa *auth.WebAuthnService) http.Handler
 		auth.LogAuditEvent(db, user.ID, "user.login", "user", user.ID, `{"method":"webauthn"}`, ip)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(user)
+		if err := json.NewEncoder(w).Encode(user); err != nil {
+			log.Printf("auth: writing user: %v", err)
+		}
 	}
 }
 
 // loadUserLinks populates user.Links from the users.links JSON column.
 func loadUserLinks(db *database.DB, user *model.User) {
 	var linksJSON string
-	db.QueryRow("SELECT COALESCE(links,'[]') FROM users WHERE id = ?", user.ID).Scan(&linksJSON)
+	if err := db.QueryRow("SELECT COALESCE(links,'[]') FROM users WHERE id = ?", user.ID).Scan(&linksJSON); err != nil {
+		log.Printf("auth: read links for %s: %v", user.ID, err)
+		linksJSON = "[]"
+	}
 	user.Links = []model.NodeLink{}
-	json.Unmarshal([]byte(linksJSON), &user.Links)
+	if err := json.Unmarshal([]byte(linksJSON), &user.Links); err != nil {
+		log.Printf("auth: parse links for %s: %v", user.ID, err)
+		user.Links = []model.NodeLink{}
+	}
 	user.Links = readableNodeLinks(user.Links)
 }
 
@@ -885,7 +932,9 @@ const (
 // (docs/adr/090). Session validation does not carry it, so every handler
 // that answers with the person's own record reads it here.
 func loadMovedTo(db *database.DB, user *model.User) {
-	db.QueryRow("SELECT COALESCE(moved_to,'') FROM users WHERE id = ?", user.ID).Scan(&user.MovedTo)
+	if err := db.QueryRow("SELECT COALESCE(moved_to,'') FROM users WHERE id = ?", user.ID).Scan(&user.MovedTo); err != nil {
+		log.Printf("auth: read moved_to for %s: %v", user.ID, err)
+	}
 }
 
 // loadTrustedPatches fills the per-patch scope of the trusted-contributor
@@ -943,7 +992,9 @@ func Me(db *database.DB) http.HandlerFunc {
 		user.HideAIWork = hideAI == 1
 		user.CreditAddedPatches = credit == 1
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(user)
+		if err := json.NewEncoder(w).Encode(user); err != nil {
+			log.Printf("auth: writing user: %v", err)
+		}
 	}
 }
 
@@ -1086,7 +1137,9 @@ func UpdateMe(db *database.DB) http.HandlerFunc {
 		user.CreditAddedPatches = credit == 1
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(user)
+		if err := json.NewEncoder(w).Encode(user); err != nil {
+			log.Printf("auth: writing user: %v", err)
+		}
 	}
 }
 
@@ -1096,7 +1149,9 @@ func Logout(db *database.DB) http.HandlerFunc {
 		cookie, err := r.Cookie(auth.CookieName)
 		if err == nil {
 			user := middleware.UserFromContext(r.Context())
-			auth.DestroySession(db, cookie.Value)
+			if err := auth.DestroySession(db, cookie.Value); err != nil {
+				log.Printf("auth: destroy session: %v", err)
+			}
 			if user != nil {
 				auth.LogAuditEvent(db, user.ID, "user.logout", "user", user.ID, "{}", clientIP(r))
 			}
@@ -1105,7 +1160,9 @@ func Logout(db *database.DB) http.HandlerFunc {
 		auth.ClearSessionCookie(w)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok"}); err != nil {
+			log.Printf("auth: writing status: %v", err)
+		}
 	}
 }
 
@@ -1143,7 +1200,9 @@ func ListCredentials(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(creds)
+		if err := json.NewEncoder(w).Encode(creds); err != nil {
+			log.Printf("auth: writing credential list: %v", err)
+		}
 	}
 }
 
@@ -1186,7 +1245,9 @@ func RenameCredential(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEvent(db, user.ID, "credential.rename", "credential", credID, "{}", clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"id": credID, "name": name})
+		if err := json.NewEncoder(w).Encode(map[string]string{"id": credID, "name": name}); err != nil {
+			log.Printf("auth: writing credential rename: %v", err)
+		}
 	}
 }
 
@@ -1228,6 +1289,8 @@ func DeleteCredential(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEvent(db, user.ID, "credential.revoke", "credential", credID, "{}", clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok"}); err != nil {
+			log.Printf("auth: writing status: %v", err)
+		}
 	}
 }
