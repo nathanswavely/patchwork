@@ -2,9 +2,11 @@ package handler
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"net/url"
 	"strings"
@@ -70,7 +72,11 @@ func attachSuggestedFeed(db *database.DB, r *http.Request, nodeID, feedURL, adde
 	auth.LogAuditEvent(db, addedBy, "event_source.create", "event_source", sourceID,
 		`{"url":`+jsonString(feedURL)+`}`, clientIP(r))
 	// Not the request context: the sync must outlive this response.
-	go eventsource.Sync(context.Background(), db, pkgNotifier, sourceID)
+	go func() {
+		if err := eventsource.Sync(context.Background(), db, pkgNotifier, sourceID); err != nil {
+			log.Printf("suggested feed: first sync of source %s: %v", sourceID, err)
+		}
+	}()
 	return true
 }
 
@@ -165,7 +171,11 @@ func SubmitPatch(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		slug := uniqueSlug(db, generateSlug(req.Name))
 		baseSlug := generateSlug(req.Name)
 		var existingSlug string
-		db.QueryRow("SELECT slug FROM nodes WHERE slug = ? AND status IN ('active','unclaimed','pending_review')", baseSlug).Scan(&existingSlug)
+		if err := db.QueryRow("SELECT slug FROM nodes WHERE slug = ? AND status IN ('active','unclaimed','pending_review')", baseSlug).Scan(&existingSlug); err != nil && !errors.Is(err, sql.ErrNoRows) {
+			log.Printf("submit patch: checking for a similar name: %v", err)
+			http.Error(w, `{"error":"failed to create submission"}`, http.StatusInternalServerError)
+			return
+		}
 		if existingSlug != "" {
 			writeJSONStatus(w, http.StatusConflict, map[string]interface{}{
 				"error":         "a patch with a similar name already exists",
@@ -279,7 +289,9 @@ func SubmitPatch(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		// Array order is the stored (priority) order — same as every other
 		// tag-writing path (docs/adr/021).
 		if len(tagIDs) > 0 {
-			setNodeTags(db, id, tagIDs)
+			if err := setNodeTags(db, id, tagIDs); err != nil {
+				log.Printf("submit patch: setting tags on %s: %v", id, err)
+			}
 		}
 
 		// The details argument is the metadata one and the last is the IP —
@@ -322,7 +334,9 @@ func SubmitPatch(db *database.DB, cfg *config.Config) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(resp)
+		if err := json.NewEncoder(w).Encode(resp); err != nil {
+			log.Printf("submit patch: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -440,14 +454,18 @@ func CreateUnclaimedPatch(db *database.DB) http.HandlerFunc {
 			if err != nil {
 				continue
 			}
-			db.Exec("INSERT OR IGNORE INTO node_tags (node_id, tag_id) VALUES (?, ?)", id, tagID)
+			if _, err := db.Exec("INSERT OR IGNORE INTO node_tags (node_id, tag_id) VALUES (?, ?)", id, tagID); err != nil {
+				log.Printf("create unclaimed: tagging %s with %s: %v", id, tagName, err)
+			}
 		}
 
 		auth.LogAuditEvent(db, user.ID, "node.create_unclaimed", "node", id, "", r.RemoteAddr)
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(map[string]string{"id": id, "slug": slug, "name": req.Name, "status": "unclaimed"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"id": id, "slug": slug, "name": req.Name, "status": "unclaimed"}); err != nil {
+			log.Printf("create unclaimed: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -518,7 +536,9 @@ func BulkCreateUnclaimed(db *database.DB) http.HandlerFunc {
 			for _, tagName := range n.Tags {
 				var tagID string
 				if db.QueryRow("SELECT id FROM tags WHERE name = ?", tagName).Scan(&tagID) == nil {
-					db.Exec("INSERT OR IGNORE INTO node_tags (node_id, tag_id) VALUES (?, ?)", id, tagID)
+					if _, err := db.Exec("INSERT OR IGNORE INTO node_tags (node_id, tag_id) VALUES (?, ?)", id, tagID); err != nil {
+						log.Printf("bulk create unclaimed: tagging %s with %s: %v", id, tagName, err)
+					}
 				}
 			}
 			created++
@@ -527,10 +547,12 @@ func BulkCreateUnclaimed(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEventJSON(db, user.ID, "node.bulk_create_unclaimed", "", "", map[string]any{"created": created}, r.RemoteAddr)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"created": created,
 			"errors":  errors,
-		})
+		}); err != nil {
+			log.Printf("bulk create unclaimed: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -645,7 +667,9 @@ func ListSubmissions(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(resp)
+		if err := json.NewEncoder(w).Encode(resp); err != nil {
+			log.Printf("list submissions: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -732,13 +756,18 @@ func ReviewSubmission(db *database.DB) http.HandlerFunc {
 			// way: attached below, or dropped here. Leaving it on the row
 			// would make an approved listing look like it still had a
 			// pending decision on it.
-			db.Exec(
+			if _, err := db.Exec(
 				`UPDATE nodes SET status = 'unclaimed', verification_domain = ?, updated_at = ?,
 				 suggested_feed_url = '', suggested_feed_count = 0, missing_tags = '' WHERE id = ?`,
 				verificationDomain, now, nodeID,
-			)
+			); err != nil {
+				http.Error(w, `{"error":"failed to update node"}`, http.StatusInternalServerError)
+				return
+			}
 			if req.Tags != nil {
-				setNodeTags(db, nodeID, tagIDs)
+				if err := setNodeTags(db, nodeID, tagIDs); err != nil {
+					log.Printf("approve submission: setting tags on %s: %v", nodeID, err)
+				}
 			}
 			auth.LogAuditEvent(db, user.ID, "node.submission_approved", "node", nodeID, "", clientIP(r))
 
@@ -749,7 +778,12 @@ func ReviewSubmission(db *database.DB) http.HandlerFunc {
 			grantTrust := req.GrantTrust == nil || *req.GrantTrust
 			granted, quiltWide := false, false
 			if submittedBy != nil {
-				db.QueryRow(`SELECT trusted_contributor FROM users WHERE id = ?`, *submittedBy).Scan(&quiltWide)
+				// The approval is already made, so a failed read cannot fail
+				// the request; it fails closed instead and grants nothing.
+				if err := db.QueryRow(`SELECT trusted_contributor FROM users WHERE id = ?`, *submittedBy).Scan(&quiltWide); err != nil && !errors.Is(err, sql.ErrNoRows) {
+					log.Printf("approve submission: reading the quilt-wide grant: %v", err)
+					quiltWide, grantTrust = false, false
+				}
 			}
 			if grantTrust && submittedBy != nil && !quiltWide {
 				if _, gerr := db.Exec(
@@ -807,6 +841,8 @@ func ReviewSubmission(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok"}); err != nil {
+			log.Printf("review submission: writing the answer: %v", err)
+		}
 	}
 }
