@@ -650,7 +650,7 @@
                    it keeps the plain word "events": the two are never
                    labelled with each other's word (CONTEXT.md
                    "Upcoming events"). -->
-              <p class="card-stats">{patch.is_unclaimed ? `${patch.follower_count || 0} Following` : `${patch.member_count || 0} member${patch.member_count === 1 ? '' : 's'}`}{' · '}{#if patch.upcoming_event_count !== undefined}{patch.upcoming_event_count} upcoming{:else}{patch.event_count || 0} event{patch.event_count === 1 ? '' : 's'}{/if}</p>
+              <p class="card-stats">{patch.is_unclaimed ? `${patch.follower_count || 0} follower${patch.follower_count === 1 ? '' : 's'}` : `${patch.member_count || 0} member${patch.member_count === 1 ? '' : 's'}`}{' · '}{#if patch.upcoming_event_count !== undefined}{patch.upcoming_event_count} upcoming event{patch.upcoming_event_count === 1 ? '' : 's'}{:else}{patch.event_count || 0} event{patch.event_count === 1 ? '' : 's'}{/if}</p>
               <!-- The patch's tags in its admins' order (docs/adr/021), as
                    many whole ones as fit on one line: the row wraps and is
                    one line tall, so a tag that would not fit drops out with

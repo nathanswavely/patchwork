@@ -1574,7 +1574,7 @@
       ${desc ? `<div class="tip-desc">${desc}${(data.description?.length || 0) > 140 ? '\u2026' : ''}</div>` : ''}
       <div class="tip-meta">
         ${tags ? `<span class="tip-tags">${tags}</span>` : ''}
-        <span>${data.is_unclaimed ? `${data.follower_count || 0} following` : `${data.member_count || 0} members`} &middot; ${data.event_count || 0} events</span>
+        <span>${data.is_unclaimed ? `${data.follower_count || 0} follower${data.follower_count === 1 ? '' : 's'}` : `${data.member_count || 0} members`} &middot; ${data.event_count || 0} events</span>
       </div>`;
   }
 

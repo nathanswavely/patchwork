@@ -106,7 +106,7 @@
           <span class="glimpse-desc lt-muted">{node.description}</span>
         {/if}
         <span class="glimpse-facts lt-muted">
-          {eventCount} upcoming event{eventCount === 1 ? '' : 's'}{' · '}{followerCount} following
+          {eventCount} upcoming event{eventCount === 1 ? '' : 's'}{' · '}{followerCount} follower{followerCount === 1 ? '' : 's'}
         </span>
       </a>
 

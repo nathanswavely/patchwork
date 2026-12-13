@@ -127,7 +127,7 @@
     </div>
   {:else}
     <div class="members-header">
-      <span class="lt-muted">{memberCount === 1 ? '1 member' : `${memberCount} members`}{#if followerCount > 0}{' · '}{followerCount === 1 ? '1 following' : `${followerCount} following`}{/if}</span>
+      <span class="lt-muted">{memberCount === 1 ? '1 member' : `${memberCount} members`}{#if followerCount > 0}{' · '}{followerCount === 1 ? '1 follower' : `${followerCount} followers`}{/if}</span>
       {#if adminsOnly}
         <!-- Said once, above the list, because a list of three under a
              count of forty otherwise reads as a bug. -->
