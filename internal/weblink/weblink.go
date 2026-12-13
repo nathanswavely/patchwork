@@ -1,7 +1,7 @@
 // Package weblink builds the in-app paths that notifications, notification
 // emails, and public feeds point people at.
 //
-// The SPA's route table (web/src/App.svelte) is the only authority on what
+// The SPA's route table (web/src/lib/appRoutes.js) is the only authority on what
 // these look like, and nothing in Go can see it. Ten call sites each
 // concatenated their own version of an event's path, all ten agreed, and all
 // ten were wrong: `/patches/{slug}/events/{id}` was never a registered

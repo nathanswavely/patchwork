@@ -320,7 +320,7 @@ type appleLinkComponent struct {
 // iOS client renders natively, and a web route the client does not handle is
 // left to the browser. When a client learns a route, or the web grows one
 // under a claimed prefix, this list changes with it. Matching against the
-// SPA's own routes is in web/src/App.svelte.
+// SPA's own routes is in web/src/lib/appRoutes.js.
 //
 // Order matters. First come the paths that stay the browser's whatever
 // follows (writes, settings, sign-in, the admin panel, the API). Then the

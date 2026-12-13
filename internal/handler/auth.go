@@ -57,7 +57,7 @@ func GenerateInviteLink(db *database.DB, cfg *config.Config) http.HandlerFunc {
 
 		auth.LogAuditEvent(db, user.ID, "invite.generate", "invite_link", "", "{}", clientIP(r))
 
-		// Must match the SPA route (/invite/:token in App.svelte).
+		// Must match the SPA route (/invite/:token in web/src/lib/appRoutes.js).
 		url := "https://" + cfg.Instance.Domain + "/invite/" + rawToken
 
 		w.Header().Set("Content-Type", "application/json")
