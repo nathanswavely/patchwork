@@ -394,6 +394,10 @@
   }
   .link-stop:hover { text-decoration: underline; }
   .offer-empty { font-size: 0.82rem; padding: 0.15rem 0 0.6rem 1rem; line-height: 1.5; }
+
+  .empty {
+    padding: 1rem 0;
+  }
   .offer-row {
     display: flex;
     justify-content: space-between;
