@@ -485,7 +485,8 @@
     justify-content: center;
     width: 44px;
     height: 40px;
-    margin-left: 4px;
+    /* Top right, over the avatar that opened it: one spot opens and closes. */
+    margin: 0 8px 0 auto;
     border: none;
     background: none;
     color: var(--color-text);
