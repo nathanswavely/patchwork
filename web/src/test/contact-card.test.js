@@ -13,7 +13,7 @@ function source(relPath) {
 }
 
 describe('Account settings: the card is items, and this page cannot grant', () => {
-  const src = source('pages/AccountSettings.svelte');
+  const src = source('components/ContactCard.svelte');
 
   it('edits items through the item endpoints, not a whole-card object', () => {
     expect(src).toContain("api('users/me/contact-items'");

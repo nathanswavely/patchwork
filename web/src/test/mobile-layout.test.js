@@ -270,7 +270,7 @@ describe('copy pass A and C (2026-09-28)', () => {
   });
 
   it('folds rare sections and long explanations on a phone only', () => {
-    const account = source('pages/AccountSettings.svelte');
+    const account = source('pages/AccountSettings.svelte') + source('components/DeleteAccountSection.svelte');
     // Liquid Textile's fold(): held open from 641px, folded below it.
     expect(account.split('<details class="lt-fold" use:ltFold>').length - 1).toBe(4);
     expect(source('pages/PatchSettingsSources.svelte')).toContain('<details class="lt-fold intro-fold" use:ltFold>');
