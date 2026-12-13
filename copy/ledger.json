@@ -28562,7 +28562,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 580,
+          "line": 583,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -29721,7 +29721,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 551,
+          "line": 554,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -29729,7 +29729,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 567,
+          "line": 570,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -31707,7 +31707,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 357,
+          "line": 360,
           "kind": "js-string",
           "raw": "Unclaimed patches",
           "quote": "'"
@@ -36619,14 +36619,14 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 572,
+          "line": 575,
           "kind": "js-string",
           "raw": "Submitted for review",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 583,
+          "line": 586,
           "kind": "js-string",
           "raw": "Submitted for review",
           "quote": "'"
@@ -42281,7 +42281,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 643,
+          "line": 646,
           "kind": "markup",
           "raw": "Description",
           "quote": null
@@ -46696,7 +46696,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 638,
+          "line": 641,
           "kind": "markup",
           "raw": "Title",
           "quote": null
@@ -59915,7 +59915,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 593,
+          "line": 596,
           "kind": "js-string",
           "raw": "Something went wrong. Please try again.",
           "quote": "'"
@@ -71155,7 +71155,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 264,
+          "line": 267,
           "kind": "js-string",
           "raw": "Failed to load event",
           "quote": "'"
@@ -71173,7 +71173,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 288,
+          "line": 291,
           "kind": "js-string",
           "raw": "Failed to load patch",
           "quote": "'"
@@ -71191,7 +71191,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 303,
+          "line": 306,
           "kind": "js-string",
           "raw": "admin,member",
           "quote": "'",
@@ -71210,7 +71210,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 564,
+          "line": 567,
           "kind": "js-string",
           "raw": "This date and later ones updated",
           "quote": "'"
@@ -71228,7 +71228,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 564,
+          "line": 567,
           "kind": "js-string",
           "raw": "Every upcoming date updated",
           "quote": "'"
@@ -71246,7 +71246,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 575,
+          "line": 578,
           "kind": "js-string",
           "raw": "Event updated",
           "quote": "'"
@@ -71264,7 +71264,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 586,
+          "line": 589,
           "kind": "js-string",
           "raw": "Repeating event created",
           "quote": "'"
@@ -71282,7 +71282,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 586,
+          "line": 589,
           "kind": "js-string",
           "raw": "Event created",
           "quote": "'"
@@ -71300,7 +71300,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 592,
+          "line": 595,
           "kind": "js-string",
           "raw": "Failed to update event",
           "quote": "'"
@@ -71318,7 +71318,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 592,
+          "line": 595,
           "kind": "js-string",
           "raw": "Failed to create event",
           "quote": "'"
@@ -71336,7 +71336,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 670,
+          "line": 673,
           "kind": "markup",
           "raw": "Starts At",
           "quote": null
@@ -71354,7 +71354,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 674,
+          "line": 677,
           "kind": "markup",
           "raw": "Ends At",
           "quote": null
@@ -71372,7 +71372,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 686,
+          "line": 689,
           "kind": "markup",
           "raw": "Only trusted contributors can make an event repeat here.",
           "quote": null
@@ -71390,7 +71390,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 697,
+          "line": 700,
           "kind": "markup",
           "raw": "This changes which days the event falls on. Upcoming dates on\n            the old days will be removed and new ones added, so links to\n            the old dates will stop working.",
           "quote": null

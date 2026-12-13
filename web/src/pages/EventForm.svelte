@@ -9,6 +9,9 @@
   import TrustAsk from '../components/TrustAsk.svelte';
   import JoinToPost from '../components/JoinToPost.svelte';
   import EventAudienceFields from '../components/EventAudienceFields.svelte';
+  import EventPlaceAndPageFields from '../components/EventPlaceAndPageFields.svelte';
+  import EventImageFields from '../components/EventImageFields.svelte';
+  import EventReviewSubmitted from '../components/EventReviewSubmitted.svelte';
   import AIUseQuestion from '../components/AIUseQuestion.svelte';
   import { reachablePatchPickerProvider } from '../lib/finderProviders.js';
   import { isAdmin, isTrustedContributor, getTrustedPatches, getPatchTrustedOn } from '../stores/auth.svelte.js';
