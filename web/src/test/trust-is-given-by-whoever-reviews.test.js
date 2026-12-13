@@ -24,7 +24,8 @@ const form = source('pages/EventForm.svelte');
 const app = source('App.svelte');
 const contribute = source('pages/PatchContribute.svelte');
 const join = source('components/JoinToPost.svelte');
-const eventsTab = source('pages/PatchEvents.svelte');
+// The review queue moved to SuggestedEvents.svelte; the assertions read both files.
+const eventsTab = source('pages/PatchEvents.svelte') + source('components/SuggestedEvents.svelte');
 const membersSettings = source('pages/PatchSettingsMembers.svelte');
 const head = source('components/PatchProfileHead.svelte');
 const eventPage = source('pages/EventDetail.svelte');
