@@ -81,7 +81,21 @@ sign-in page and by `/start`. The creator's destination and its helpers
 are `lib/creatorFlow.js`, and the name field is `CreatorPatchName`, used
 by both account pages.
 
+**9. The two names are kept apart on the screen that asks for both.** A
+person once typed their group's name as their own username and then made
+the patch, and a username cannot be changed. So for a creator the page is
+headed "Your patch, and you" and is in two parts: "Your patch" first, with
+its name, and then "You", with a sentence saying the account is the
+person's own and separate from the patch. A username or display name that
+matches the patch's name (letters and digits compared, so punctuation and
+spacing do not hide it) gets a note under that field. The note refuses
+nothing: a solo act may share a name with its patch.
+
 ## Not done
+
+- **The same confusion on the ordinary signup page.** Somebody who signs up
+  without a destination and makes a patch later sees the old screen, which
+  has no patch name to compare against.
 
 - **A place in the app that offers the link.** The page offers it to a
   signed-in reader; nothing else points at it yet.

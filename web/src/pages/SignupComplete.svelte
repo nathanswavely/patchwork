@@ -9,7 +9,7 @@
     passkeyErrorMessage,
   } from '../lib/webauthn.js';
   import { welcomePath } from '../lib/onboarding.js';
-  import { isCreatorDestination, creatorFormPath } from '../lib/creatorFlow.js';
+  import { isCreatorDestination, creatorFormPath, namedAfterPatch } from '../lib/creatorFlow.js';
   import CreatorPatchName from '../components/CreatorPatchName.svelte';
 
   let query = $derived(getQuery());
@@ -189,12 +189,22 @@
       </div>
     {:else}
       <div class="state-block">
-        <h1>Choose your username</h1>
-        <p class="lt-muted" style="margin-bottom: 1.5rem;">
-          You're signing up as <strong>{email}</strong>. Pick a username for your profile. Choose wisely, it can't be changed.
-        </p>
+        {#if creator}
+          <h1>Your patch, and you</h1>
+          <p class="lt-muted" style="margin-bottom: 1.5rem;">
+            You're signing up as <strong>{email}</strong>. This asks for two names: your patch's, and your own.
+          </p>
+        {:else}
+          <h1>Choose your username</h1>
+          <p class="lt-muted" style="margin-bottom: 1.5rem;">
+            You're signing up as <strong>{email}</strong>. Pick a username for your profile. Choose wisely, it can't be changed.
+          </p>
+        {/if}
 
         <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+          {#if creator}
+            <CreatorPatchName bind:value={patchName} disabled={submitting} />
+          {/if}
           <label for="username">Username <span class="required">*</span></label>
           <input
             class="lt-field"
@@ -214,7 +224,11 @@
           {#if usernameHint}
             <p class="hint">{usernameHint}</p>
           {:else}
-            <p class="hint lt-muted">3-30 characters: lowercase letters, numbers, hyphens.</p>
+            <p class="hint lt-muted">3-30 characters: lowercase letters, numbers, hyphens.{#if creator}{' '}It can't be changed later.{/if}</p>
+          {/if}
+
+          {#if creator && namedAfterPatch(patchName, username, '')}
+            <p class="hint same-name" role="status">That's your patch's name. A username is yours, the person, and it can't be changed later.</p>
           {/if}
 
           <label for="display-name">Display Name</label>
@@ -227,9 +241,8 @@
             disabled={submitting}
           />
           <PublicProfileNote />
-
-          {#if creator}
-            <CreatorPatchName bind:value={patchName} disabled={submitting} />
+          {#if creator && namedAfterPatch(patchName, '', displayName)}
+            <p class="hint same-name" role="status">That's your patch's name. This one is how you, the person, are shown.</p>
           {/if}
 
           {#if needsBootstrapToken}
@@ -302,6 +315,16 @@
     font-size: 0.85rem;
     font-weight: 500;
     color: var(--color-text-muted);
+  }
+
+  .same-name {
+    color: var(--color-text);
+    margin-top: 0;
+    padding: 0.5rem 0.75rem;
+    border-left: 3px solid var(--color-primary);
+    background: var(--color-surface, transparent);
+    font-size: 0.85rem;
+    line-height: 1.45;
   }
 
   .required {

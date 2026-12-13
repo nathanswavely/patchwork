@@ -36,3 +36,20 @@ export function creatorInviteUrl(url) {
   if (!url) return '';
   return `${url}${url.includes('?') ? '&' : '?'}next=${encodeURIComponent(CREATOR_DESTINATION)}`;
 }
+
+// Letters and digits only, so "The Loom & Shuttle", "the-loom-shuttle" and
+// "TheLoomShuttle" are one name.
+function bare(text) {
+  return (text || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+}
+
+/**
+ * True when the person has typed their patch's name as their own username
+ * or display name. The signup pages say so and refuse nothing: a solo act
+ * may well share a name with its patch.
+ */
+export function namedAfterPatch(patchName, username, displayName) {
+  const patch = bare(patchName);
+  if (patch.length < 3) return false;
+  return bare(username) === patch || bare(displayName) === patch;
+}

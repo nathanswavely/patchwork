@@ -4,7 +4,7 @@
   import { login } from '../stores/auth.svelte.js';
   import { getParams, getQuery, navigate } from '../stores/router.svelte.js';
   import { welcomePath } from '../lib/onboarding.js';
-  import { inviteNext, isCreatorDestination, creatorFormPath } from '../lib/creatorFlow.js';
+  import { inviteNext, isCreatorDestination, creatorFormPath, namedAfterPatch } from '../lib/creatorFlow.js';
   import CreatorPatchName from '../components/CreatorPatchName.svelte';
   import { getEmailEnabled } from '../stores/quilt.svelte.js';
   import {
@@ -257,11 +257,20 @@
     {:else}
       <div class="state-block">
         <h1>You're invited</h1>
-        <p class="lt-muted" style="margin-bottom: 1.5rem;">
-          A patchwork user sent you this link. Pick a username to join.
-        </p>
+        {#if creator}
+          <p class="lt-muted" style="margin-bottom: 1.5rem;">
+            A patchwork user sent you this link to add your group. This asks for two names: your patch's, and your own.
+          </p>
+        {:else}
+          <p class="lt-muted" style="margin-bottom: 1.5rem;">
+            A patchwork user sent you this link. Pick a username to join.
+          </p>
+        {/if}
 
         <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+          {#if creator}
+            <CreatorPatchName bind:value={patchName} disabled={submitting} />
+          {/if}
           <label for="username">Username <span class="required">*</span></label>
           <input
             class="lt-field"
@@ -284,6 +293,10 @@
             <p class="hint lt-muted">3-30 characters: lowercase letters, numbers, hyphens. This becomes your profile address and can't be changed later.</p>
           {/if}
 
+          {#if creator && namedAfterPatch(patchName, username, '')}
+            <p class="hint same-name" role="status">That's your patch's name. A username is yours, the person, and it can't be changed later.</p>
+          {/if}
+
           <label for="display-name">Display Name</label>
           <input
             class="lt-field"
@@ -294,9 +307,8 @@
             disabled={submitting}
           />
           <PublicProfileNote />
-
-          {#if creator}
-            <CreatorPatchName bind:value={patchName} disabled={submitting} />
+          {#if creator && namedAfterPatch(patchName, '', displayName)}
+            <p class="hint same-name" role="status">That's your patch's name. This one is how you, the person, are shown.</p>
           {/if}
 
           {#if emailIsFloor}
@@ -395,6 +407,16 @@
     font-size: 0.85rem;
     font-weight: 500;
     color: var(--color-text-muted);
+  }
+
+  .same-name {
+    color: var(--color-text);
+    margin-top: 0;
+    padding: 0.5rem 0.75rem;
+    border-left: 3px solid var(--color-primary);
+    background: var(--color-surface, transparent);
+    font-size: 0.85rem;
+    line-height: 1.45;
   }
 
   .required {

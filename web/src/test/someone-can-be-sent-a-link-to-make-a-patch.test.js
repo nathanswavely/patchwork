@@ -97,6 +97,20 @@ describe('the way in for somebody who came to make a patch', () => {
       it('asks for the patch name only of a creator, with the shared field', () => {
         expect(src).toMatch(/\{#if creator\}\s*<CreatorPatchName bind:value=\{patchName\} disabled=\{submitting\} \/>\s*\{\/if\}/);
       });
+      it('asks for the patch first, so the fields after it are plainly the person', () => {
+        expect(src.indexOf('<CreatorPatchName')).toBeLessThan(src.indexOf('id="username"'));
+        expect(src).toContain("This asks for two names: your patch's, and your own.");
+      });
+      it('says so, and refuses nothing, when the person types the patch name as their own', () => {
+        // Each note sits under the field it is about.
+        const u = src.indexOf("{#if creator && namedAfterPatch(patchName, username, '')}");
+        const d = src.indexOf("{#if creator && namedAfterPatch(patchName, '', displayName)}");
+        expect(u).toBeGreaterThan(src.indexOf('id="username"'));
+        expect(u).toBeLessThan(src.indexOf('id="display-name"'));
+        expect(d).toBeGreaterThan(src.indexOf('id="display-name"'));
+        const submit = src.slice(src.indexOf('async function handleSubmit()'), src.indexOf('async function enrollPasskey()'));
+        expect(submit).not.toContain('namedAfterPatch');
+      });
       it('goes on to the form after the passkey choice, never before it', () => {
         expect(src).toMatch(/function goToDashboard\(\) \{\s*navigate\(creator \? creatorFormPath\(patchName\) : welcomePath\(/);
         // The form is reached from the buttons of the "You're in" screen only.
@@ -104,6 +118,24 @@ describe('the way in for somebody who came to make a patch', () => {
       });
     });
   }
+
+  it('draws the two parts under their own headings, in the shared field', () => {
+    const field = shipped('components/CreatorPatchName.svelte');
+    expect(field.indexOf('>Your patch</h2>')).toBeGreaterThan(-1);
+    expect(field.indexOf('>You</h2>')).toBeGreaterThan(field.indexOf('id="creator-patch-name"'));
+    expect(field).toContain("Use your own name below, not the group's.");
+  });
+
+  it('knows a patch name however it was typed', async () => {
+    const { namedAfterPatch } = await import('../lib/creatorFlow.js');
+    expect(namedAfterPatch('The Loom & Shuttle', 'the-loom-shuttle', '')).toBe(true);
+    expect(namedAfterPatch('The Loom & Shuttle', 'maria-lopez', 'The Loom and Shuttle')).toBe(false);
+    expect(namedAfterPatch('Gallery Row', 'maria', 'gallery row')).toBe(true);
+    expect(namedAfterPatch('Gallery Row', 'maria-lopez', 'Maria Lopez')).toBe(false);
+    // Nothing typed yet, or too little to mean anything.
+    expect(namedAfterPatch('', '', '')).toBe(false);
+    expect(namedAfterPatch('Al', 'al', 'Al')).toBe(false);
+  });
 
   it('holds the jump to the destination until the passkey choice was shown', () => {
     const src = shipped('pages/SignupComplete.svelte');

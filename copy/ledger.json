@@ -32778,7 +32778,7 @@
         },
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 303,
+          "line": 315,
           "kind": "markup",
           "raw": "Email",
           "quote": null
@@ -33415,6 +33415,24 @@
       ]
     },
     {
+      "id": "ef4d75711714",
+      "text": "Your patch",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/CreatorPatchName.svelte",
+          "line": 19,
+          "kind": "markup",
+          "raw": "Your patch",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "b74605b43387",
       "text": "Your patch's name",
       "words": 3,
@@ -33425,7 +33443,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CreatorPatchName.svelte",
-          "line": 12,
+          "line": 20,
           "kind": "markup",
           "raw": "Your patch's name",
           "quote": null
@@ -33443,7 +33461,7 @@
       "occurrences": [
         {
           "file": "web/src/components/CreatorPatchName.svelte",
-          "line": 18,
+          "line": 26,
           "kind": "attr:placeholder",
           "raw": "e.g. Gallery Row, Lancaster Beats Lab",
           "quote": "\""
@@ -33468,9 +33486,45 @@
       "occurrences": [
         {
           "file": "web/src/components/CreatorPatchName.svelte",
-          "line": 22,
+          "line": 30,
           "kind": "markup",
           "raw": "The band, venue or group you're adding. You can change it on the next screen.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "08b041935798",
+      "text": "You",
+      "words": 1,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/CreatorPatchName.svelte",
+          "line": 32,
+          "kind": "markup",
+          "raw": "You",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "edb46e7ba722",
+      "text": "Your own account, separate from the patch. Use your own name below, not the group's.",
+      "words": 15,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/CreatorPatchName.svelte",
+          "line": 33,
+          "kind": "markup",
+          "raw": "Your own account, separate from the patch. Use your own name below, not the group's.",
           "quote": null
         }
       ]
@@ -40031,14 +40085,14 @@
         },
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 265,
+          "line": 274,
           "kind": "markup",
           "raw": "Username",
           "quote": null
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 198,
+          "line": 208,
           "kind": "markup",
           "raw": "Username",
           "quote": null
@@ -60662,14 +60716,14 @@
         },
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 287,
+          "line": 300,
           "kind": "markup",
           "raw": "Display Name",
           "quote": null
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 220,
+          "line": 234,
           "kind": "markup",
           "raw": "Display Name",
           "quote": null
@@ -74986,6 +75040,24 @@
       ]
     },
     {
+      "id": "a8aadee6e638",
+      "text": "A patchwork user sent you this link to add your group. This asks for two names: your patch's, and your own.",
+      "words": 21,
+      "tier": "prose",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/InviteLanding.svelte",
+          "line": 262,
+          "kind": "markup",
+          "raw": "A patchwork user sent you this link to add your group. This asks for two names: your patch's, and your own.",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "f9f37071d1a8",
       "text": "A patchwork user sent you this link. Pick a username to join.",
       "words": 12,
@@ -74996,7 +75068,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 261,
+          "line": 266,
           "kind": "markup",
           "raw": "A patchwork user sent you this link. Pick a username to join.",
           "quote": null
@@ -75018,7 +75090,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 271,
+          "line": 280,
           "kind": "attr:placeholder",
           "raw": "Choose a username",
           "quote": "\""
@@ -75036,9 +75108,34 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 284,
+          "line": 293,
           "kind": "markup",
           "raw": "3-30 characters: lowercase letters, numbers, hyphens. This becomes your profile address and can't be changed later.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d0a4d9ff0bee",
+      "text": "That's your patch's name. A username is yours, the person, and it can't be changed later.",
+      "words": 16,
+      "tier": "prose",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/InviteLanding.svelte",
+          "line": 297,
+          "kind": "markup",
+          "raw": "That's your patch's name. A username is yours, the person, and it can't be changed later.",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/SignupComplete.svelte",
+          "line": 231,
+          "kind": "markup",
+          "raw": "That's your patch's name. A username is yours, the person, and it can't be changed later.",
           "quote": null
         }
       ]
@@ -75054,17 +75151,42 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 293,
+          "line": 306,
           "kind": "attr:placeholder",
           "raw": "How you'd like to be known (optional)",
           "quote": "\""
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 226,
+          "line": 240,
           "kind": "attr:placeholder",
           "raw": "How you'd like to be known (optional)",
           "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "9c866188b874",
+      "text": "That's your patch's name. This one is how you, the person, are shown.",
+      "words": 13,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/InviteLanding.svelte",
+          "line": 311,
+          "kind": "markup",
+          "raw": "That's your patch's name. This one is how you, the person, are shown.",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/SignupComplete.svelte",
+          "line": 245,
+          "kind": "markup",
+          "raw": "That's your patch's name. This one is how you, the person, are shown.",
+          "quote": null
         }
       ]
     },
@@ -75079,7 +75201,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 309,
+          "line": 321,
           "kind": "attr:placeholder",
           "raw": "you@example.com",
           "quote": "\""
@@ -75118,7 +75240,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 317,
+          "line": 329,
           "kind": "markup",
           "raw": "How you sign in if you ever lose your passkey. We send sign-in\n              links to it and nothing else.",
           "quote": null
@@ -75136,14 +75258,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 331,
+          "line": 343,
           "kind": "markup",
           "raw": "By creating an account you agree to the",
           "quote": null
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 266,
+          "line": 279,
           "kind": "markup",
           "raw": "By creating an account you agree to the",
           "quote": null
@@ -75161,7 +75283,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 332,
+          "line": 344,
           "kind": "markup",
           "raw": "User Agreement",
           "quote": null
@@ -75175,7 +75297,7 @@
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 267,
+          "line": 280,
           "kind": "markup",
           "raw": "User Agreement",
           "quote": null
@@ -75193,14 +75315,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 333,
+          "line": 345,
           "kind": "markup",
           "raw": "and",
           "quote": null
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 268,
+          "line": 281,
           "kind": "markup",
           "raw": "and",
           "quote": null
@@ -75218,7 +75340,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/InviteLanding.svelte",
-          "line": 333,
+          "line": 345,
           "kind": "markup",
           "raw": "Privacy Policy",
           "quote": null
@@ -75232,7 +75354,7 @@
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 268,
+          "line": 281,
           "kind": "markup",
           "raw": "Privacy Policy",
           "quote": null
@@ -86558,19 +86680,19 @@
       ]
     },
     {
-      "id": "f1597938fd2b",
-      "text": "Choose your username",
-      "words": 3,
+      "id": "83983cd9e7a1",
+      "text": "Your patch, and you",
+      "words": 4,
       "tier": "label",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 192,
+          "line": 193,
           "kind": "markup",
-          "raw": "Choose your username",
+          "raw": "Your patch, and you",
           "quote": null
         }
       ]
@@ -86586,9 +86708,52 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 194,
+          "line": 195,
           "kind": "markup",
           "raw": "You're signing up as",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/SignupComplete.svelte",
+          "line": 200,
+          "kind": "markup",
+          "raw": "You're signing up as",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "657afe63ade0",
+      "text": ". This asks for two names: your patch's, and your own.",
+      "words": 11,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/SignupComplete.svelte",
+          "line": 195,
+          "kind": "markup",
+          "raw": ". This asks for two names: your patch's, and your own.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f1597938fd2b",
+      "text": "Choose your username",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/SignupComplete.svelte",
+          "line": 198,
+          "kind": "markup",
+          "raw": "Choose your username",
           "quote": null
         }
       ]
@@ -86604,7 +86769,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 194,
+          "line": 200,
           "kind": "markup",
           "raw": ". Pick a username for your profile. Choose wisely, it can't be changed.",
           "quote": null
@@ -86622,7 +86787,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 204,
+          "line": 214,
           "kind": "attr:placeholder",
           "raw": "e.g. gallery-row-gal",
           "quote": "\""
@@ -86640,9 +86805,27 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 217,
+          "line": 227,
           "kind": "markup",
           "raw": "3-30 characters: lowercase letters, numbers, hyphens.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4f047b9ed2d1",
+      "text": "{' '}It can't be changed later.",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/SignupComplete.svelte",
+          "line": 227,
+          "kind": "markup",
+          "raw": "{' '}It can't be changed later.",
           "quote": null
         }
       ]
@@ -86658,7 +86841,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 239,
+          "line": 252,
           "kind": "markup",
           "raw": "Bootstrap token",
           "quote": null
@@ -86676,7 +86859,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SignupComplete.svelte",
-          "line": 252,
+          "line": 265,
           "kind": "markup",
           "raw": "This account will run the quilt. The token is in the server's\n              first-run log, unless it was set in configuration.",
           "quote": null
