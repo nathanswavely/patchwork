@@ -54,10 +54,13 @@ var DefaultLiningBody = governance.DefaultLiningBody
 // write that never reached git, a live-verified bug.
 func CreateDefaultLining(db *database.DB, nodeID, userID string) {
 	id := auth.NewUUIDv7()
-	db.Exec(
+	if _, err := db.Exec(
 		`INSERT INTO governance_docs (id, node_id, title, body, kind, visibility, created_by) VALUES (?, ?, ?, ?, 'lining', 'public', ?)`,
 		id, nodeID, DefaultLiningTitle, DefaultLiningBody, userID,
-	)
+	); err != nil {
+		log.Printf("lining: create for node %s: %v", nodeID, err)
+		return
+	}
 
 	if dataDir := governance.GetDataDir(); dataDir != "" {
 		var slug string
@@ -95,7 +98,7 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 		// ListMembers states public_member_list back.
 		if !canReadGovernanceRecord(db, r, nodeID) {
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]interface{}{
+			if err := json.NewEncoder(w).Encode(map[string]interface{}{
 				"items":       []interface{}{},
 				"next_cursor": "",
 				// Nobody outside the room owes a ballot here, and the field
@@ -104,7 +107,9 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 				"awaiting_your_vote":       0,
 				"total":                    0,
 				"public_governance_record": "nobody",
-			})
+			}); err != nil {
+				log.Printf("list proposals: writing the answer: %v", err)
+			}
 			return
 		}
 
@@ -184,7 +189,11 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 		// list on the same page.
 		var total int
 		countArgs := append([]interface{}{nodeID}, filterArgs...)
-		db.QueryRow(`SELECT COUNT(*) FROM proposals p WHERE p.node_id = ?`+filter, countArgs...).Scan(&total)
+		if err := db.QueryRow(`SELECT COUNT(*) FROM proposals p WHERE p.node_id = ?`+filter, countArgs...).Scan(&total); err != nil {
+			log.Printf("list proposals: count: %v", err)
+			http.Error(w, `{"error":"failed to list proposals"}`, http.StatusInternalServerError)
+			return
+		}
 
 		if after != "" {
 			query += " AND p.id < ?"
@@ -280,18 +289,23 @@ func ListProposals(db *database.DB) http.HandlerFunc {
 		awaiting := 0
 		if user := middleware.UserFromContext(r.Context()); user != nil {
 			var gcJSON string
-			db.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&gcJSON)
-			awaiting = countProposalsAwaitingVote(db, nodeID, user.ID, gcJSON)
+			if err := db.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&gcJSON); err != nil {
+				log.Printf("list proposals: governance config for the awaiting count: %v", err)
+			} else {
+				awaiting = countProposalsAwaitingVote(db, nodeID, user.ID, gcJSON)
+			}
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"items":                    proposals,
 			"next_cursor":              nextCursor,
 			"total":                    total,
 			"awaiting_your_vote":       awaiting,
 			"public_governance_record": "everyone",
-		})
+		}); err != nil {
+			log.Printf("list proposals: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -624,7 +638,9 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 					applied = false
 				} else {
 					mergedSHA = sha
-					governance.DeleteBranch(dataDir, nodeID, branchName)
+					if err := governance.DeleteBranch(dataDir, nodeID, branchName); err != nil {
+						log.Printf("proposal %s: delete merged branch %s: %v", id, branchName, err)
+					}
 					// Same post-merge DB syncs as the other apply paths (docs/adr/011).
 					if req.TargetDoc == "governance-rules.json" || req.TargetDoc == "Governance Rules" {
 						if err := syncRulesAndNotify(db, dataDir, nodeID, user.ID, id); err != nil {
@@ -672,9 +688,11 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 		}
 
 		var p model.Proposal
-		db.QueryRow(
+		if err := db.QueryRow(
 			`SELECT id, node_id, author_id, title, body, status, proposal_type, duration_hours, voting_ends_at, created_at, updated_at, COALESCE(target_doc,''), COALESCE(proposed_branch,''), COALESCE(proposed_body,''), COALESCE(proposed_title,''), COALESCE(git_sha,''), COALESCE(state,'voting'), ai_use FROM proposals WHERE id = ?`, id,
-		).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.TargetDoc, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.GitSHA, &p.State, &p.AIUse)
+		).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.TargetDoc, &p.ProposedBranch, &p.ProposedBody, &p.ProposedTitle, &p.GitSHA, &p.State, &p.AIUse); err != nil {
+			log.Printf("proposal %s: read back after create: %v", id, err)
+		}
 
 		// Broadcast to node followers, behind two gates that answer different
 		// questions. Whether this patch publishes its deliberation at all
@@ -690,12 +708,14 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 		// assertion leaves a test unable to tell "withheld" from "hasn't run
 		// yet".
 		if !isRemoval && governanceRecordIsPublic(db, nodeID) {
-			ap.BroadcastToFollowers(db, "node", nodeID, map[string]interface{}{
+			if err := ap.BroadcastToFollowers(db, "node", nodeID, map[string]interface{}{
 				"@context": ap.GovernanceContext(),
 				"type":     "Create",
 				"actor":    ap.NodeAPID(ap.GetDomain(), nodeID),
 				"object":   ap.ProposalToObject(proposalForBroadcast(db, nodeID, p), ap.GetDomain(), !membershipHidden(db, nodeID, p.AuthorID)),
-			})
+			}); err != nil {
+				log.Printf("proposal %s: federate create: %v", id, err)
+			}
 		}
 
 		// Write down who this announcement reaches with standing to vote, so
@@ -708,7 +728,9 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 
 		// Notify members about the new proposal.
 		var nodeName string
-		db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&nodeName)
+		if err := db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&nodeName); err != nil {
+			log.Printf("proposal %s: node name for the announcement: %v", id, err)
+		}
 		notify(notifications.Event{
 			Type:     notifications.ProposalNew,
 			NodeID:   nodeID,
@@ -723,7 +745,9 @@ func CreateProposal(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(p)
+		if err := json.NewEncoder(w).Encode(p); err != nil {
+			log.Printf("proposal create: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -783,8 +807,10 @@ func resolveProposal(db *database.DB, proposalID string) string {
 	// only things that end it are an admin's approve or decline. Idempotent:
 	// a second sweep finds the state already moved.
 	if gc.DecisionMethod == "admin" {
-		db.Exec(`UPDATE proposals SET state = 'awaiting_admin', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-		         WHERE id = ? AND state = 'voting'`, proposalID)
+		if _, err := db.Exec(`UPDATE proposals SET state = 'awaiting_admin', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		         WHERE id = ? AND state = 'voting'`, proposalID); err != nil {
+			log.Printf("proposal %s: hand back to the admin: %v", proposalID, err)
+		}
 		return ""
 	}
 
@@ -996,7 +1022,9 @@ func broadcastResolution(db *database.DB, nodeID, proposalID, result string, app
 // be on the page, so the notice reaches everyone including the last voter.
 func notifyProposalResolved(db *database.DB, p model.Proposal, outcome string) {
 	var slug, name string
-	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", p.NodeID).Scan(&slug, &name)
+	if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", p.NodeID).Scan(&slug, &name); err != nil {
+		log.Printf("proposal %s: node for the resolution notice: %v", p.ID, err)
+	}
 
 	event := notifications.Event{
 		NodeID:   p.NodeID,
@@ -1019,7 +1047,9 @@ func notifyProposalResolved(db *database.DB, p model.Proposal, outcome string) {
 	// nomination and an auto-applied amendment both land in_effect, and
 	// everything else is waiting on somebody.
 	var state string
-	db.QueryRow("SELECT COALESCE(state,'') FROM proposals WHERE id = ?", p.ID).Scan(&state)
+	if err := db.QueryRow("SELECT COALESCE(state,'') FROM proposals WHERE id = ?", p.ID).Scan(&state); err != nil {
+		log.Printf("proposal %s: state for the resolution notice: %v", p.ID, err)
+	}
 	if state == "in_effect" {
 		event.Type = notifications.ProposalApplied
 		event.Title = "Carried and in effect: " + p.Title
@@ -1107,9 +1137,11 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 				// stamps applied_at. Unconditionally, because an advisory
 				// window closing moves state without returning a status
 				// (docs/adr/092).
-				db.QueryRow(
+				if err := db.QueryRow(
 					`SELECT status, COALESCE(state,''), COALESCE(applied_at,'') FROM proposals WHERE id = ?`, proposalID,
-				).Scan(&p.Status, &p.State, &appliedAt)
+				).Scan(&p.Status, &p.State, &appliedAt); err != nil {
+					log.Printf("proposal %s: re-read after resolution: %v", proposalID, err)
+				}
 			}
 		}
 
@@ -1327,8 +1359,10 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 			(p.State == "voting" || p.State == "awaiting_admin") && viewerID != "" &&
 			userHasNodeRole(db, viewerID, p.NodeID, "admin")
 		var declinedBy string
-		db.QueryRow(`SELECT COALESCE(`+patchNameExpr("u", "p.node_id")+`,'') FROM proposals p
-		             JOIN users u ON u.id = p.declined_by WHERE p.id = ?`, proposalID).Scan(&declinedBy)
+		if err := db.QueryRow(`SELECT COALESCE(`+patchNameExpr("u", "p.node_id")+`,'') FROM proposals p
+		             JOIN users u ON u.id = p.declined_by WHERE p.id = ?`, proposalID).Scan(&declinedBy); err != nil && !errors.Is(err, sql.ErrNoRows) {
+			log.Printf("proposal %s: name of who declined: %v", proposalID, err)
+		}
 
 		electionCands := electionCandidates(db, proposalID, viewerID)
 		result := map[string]interface{}{
@@ -1540,7 +1574,9 @@ func GetProposal(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(result)
+		if err := json.NewEncoder(w).Encode(result); err != nil {
+			log.Printf("proposal get: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -1749,14 +1785,18 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 		// deleted without a test noticing.
 		if proposalFederates(db, nodeID, proposalID) && !membershipHidden(db, nodeID, user.ID) {
 			var pAPID string
-			db.QueryRow("SELECT COALESCE(ap_id,'') FROM proposals WHERE id = ?", proposalID).Scan(&pAPID)
+			if err := db.QueryRow("SELECT COALESCE(ap_id,'') FROM proposals WHERE id = ?", proposalID).Scan(&pAPID); err != nil {
+				log.Printf("proposal %s: federation id for the vote: %v", proposalID, err)
+			}
 			if pAPID != "" {
 				voteActivity := ap.VoteToActivity(
 					model.Vote{Value: req.Value, CreatedAt: clock.Now()},
 					pAPID,
 					ap.UserAPID(ap.GetDomain(), user.ID),
 				)
-				ap.BroadcastToFollowers(db, "node", nodeID, voteActivity)
+				if err := ap.BroadcastToFollowers(db, "node", nodeID, voteActivity); err != nil {
+					log.Printf("proposal %s: federate vote: %v", proposalID, err)
+				}
 			}
 		}
 
@@ -1766,8 +1806,12 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 		if !voteIsRemoval {
 			// Notify proposal author about the vote.
 			var authorID, proposalTitle, nodeSlug, nodeName string
-			db.QueryRow("SELECT author_id, title FROM proposals WHERE id = ?", proposalID).Scan(&authorID, &proposalTitle)
-			db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName)
+			if err := db.QueryRow("SELECT author_id, title FROM proposals WHERE id = ?", proposalID).Scan(&authorID, &proposalTitle); err != nil {
+				log.Printf("proposal %s: author and title for the vote notice: %v", proposalID, err)
+			}
+			if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName); err != nil {
+				log.Printf("proposal %s: node for the vote notice: %v", proposalID, err)
+			}
 			notify(notifications.Event{
 				Type:     notifications.ProposalVoteReceived,
 				NodeID:   nodeID,
@@ -1783,7 +1827,9 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok", "vote_id": existingID})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok", "vote_id": existingID}); err != nil {
+			log.Printf("vote: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -1896,8 +1942,12 @@ func WithdrawProposal(db *database.DB) http.HandlerFunc {
 			}
 		} else {
 			var nodeSlug, nodeName, proposalTitle string
-			db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName)
-			db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&proposalTitle)
+			if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName); err != nil {
+				log.Printf("proposal %s: node for the withdrawal notice: %v", proposalID, err)
+			}
+			if err := db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&proposalTitle); err != nil {
+				log.Printf("proposal %s: title for the withdrawal notice: %v", proposalID, err)
+			}
 			notify(notifications.Event{
 				Type:     notifications.ProposalRejected,
 				NodeID:   nodeID,
@@ -1912,7 +1962,9 @@ func WithdrawProposal(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "withdrawn"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "withdrawn"}); err != nil {
+			log.Printf("proposal withdraw: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -2017,12 +2069,16 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 			reachDetail(nil, !isAuthor && actingWithoutRole(db, user, nodeID)), clientIP(r))
 
 		var p model.Proposal
-		db.QueryRow(
+		if err := db.QueryRow(
 			`SELECT id, node_id, author_id, title, body, status, proposal_type, duration_hours, voting_ends_at, created_at, updated_at, ai_use FROM proposals WHERE id = ?`, proposalID,
-		).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.AIUse)
+		).Scan(&p.ID, &p.NodeID, &p.AuthorID, &p.Title, &p.Body, &p.Status, &p.ProposalType, &p.DurationHours, &p.VotingEndsAt, &p.CreatedAt, &p.UpdatedAt, &p.AIUse); err != nil {
+			log.Printf("proposal %s: read back after update: %v", proposalID, err)
+		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(p)
+		if err := json.NewEncoder(w).Encode(p); err != nil {
+			log.Printf("proposal update: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -2120,6 +2176,8 @@ func ApplyProposal(db *database.DB) http.HandlerFunc {
 		notifyProposalApplied(db, p.NodeID, proposalID, user.ID)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok", "state": "in_effect"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok", "state": "in_effect"}); err != nil {
+			log.Printf("proposal apply: writing the answer: %v", err)
+		}
 	}
 }
