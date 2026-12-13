@@ -245,7 +245,7 @@ describe('the seed paints the first frame and never guesses', () => {
   it('withholds the upcoming count until the payload carries it', () => {
     // The tree carries the all-time `event_count`, and the two are never
     // labelled with each other's word (CONTEXT.md "Upcoming events").
-    const src = head();
+    const src = source('components/PatchProfileStats.svelte');
     expect(src).toMatch(/node\.upcoming_event_count !== undefined/);
     expect(src).not.toMatch(/event_count \|\| 0\} Upcoming/);
   });

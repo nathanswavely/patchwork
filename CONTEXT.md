@@ -211,6 +211,15 @@ list is shorter than the count it sits under, the page says why if it can
 _Avoid_: community size (ambiguous), total members (when it includes
 followers), counting the loaded page of rows
 
+**Follower count**:
+How many people follow a patch, labelled "followers". Public at every
+setting, like the member count, and never added to it. It is a number
+only: there is no public list of who follows a patch, so the count leads
+nowhere.
+_Avoid_: following (as a count — that word is the **standing control**, a
+person's own relationship, and "120 Following" above a "Following" button
+reads as being about the viewer)
+
 **Upcoming events**:
 A patch's events that have not yet started — the number the patch profile
 and the cards list state (the tree carries it as `upcoming_event_count`,
@@ -221,7 +230,8 @@ patch's card therefore still says "events". The two are never labelled
 with each other's word. A capped page of rows is never the count: reading five rows and
 printing "5" is how a venue with forty shows came to advertise five.
 _Avoid_: events (when the number is upcoming-only), event count (that is
-the all-time number)
+the all-time number), "upcoming" alone as a label (it does not say what is
+upcoming), future events (a second name for the same number)
 
 **Tag**:
 A label a patch wears, chosen by that patch's admins — many per patch —
