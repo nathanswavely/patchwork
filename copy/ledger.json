@@ -33419,7 +33419,7 @@
       "text": "Your patch",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -33437,7 +33437,7 @@
       "text": "Your patch's name",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -33455,7 +33455,7 @@
       "text": "e.g. Riverside Arts Collective",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -33483,11 +33483,11 @@
       ]
     },
     {
-      "id": "ea6944ac1e9c",
-      "text": "The band, venue or group you're adding. You can change it on the next screen.",
-      "words": 15,
+      "id": "b27be448fbe1",
+      "text": "You can change it on the next screen.",
+      "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -33495,7 +33495,7 @@
           "file": "web/src/components/CreatorPatchName.svelte",
           "line": 30,
           "kind": "markup",
-          "raw": "The band, venue or group you're adding. You can change it on the next screen.",
+          "raw": "You can change it on the next screen.",
           "quote": null
         }
       ]
@@ -33505,7 +33505,7 @@
       "text": "You",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -33519,11 +33519,11 @@
       ]
     },
     {
-      "id": "edb46e7ba722",
-      "text": "Your own account, separate from the patch. Use your own name below, not the group's.",
-      "words": 15,
+      "id": "0f39ae5fb04a",
+      "text": "Your own account, separate from your patch.",
+      "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -33531,7 +33531,7 @@
           "file": "web/src/components/CreatorPatchName.svelte",
           "line": 33,
           "kind": "markup",
-          "raw": "Your own account, separate from the patch. Use your own name below, not the group's.",
+          "raw": "Your own account, separate from your patch.",
           "quote": null
         }
       ]
@@ -35040,7 +35040,7 @@
       "text": "Use a different email",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -42347,7 +42347,7 @@
       "text": "e.g. your town or neighborhood",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -45438,11 +45438,11 @@
       ]
     },
     {
-      "id": "9892ea0a79cb",
-      "text": "This account is you, the person, not your band, venue or group. A group gets its own page when you add it as a patch.",
-      "words": 25,
-      "tier": "prose",
-      "status": "unreviewed",
+      "id": "f8abf7d959d0",
+      "text": "This account is you, not your patch.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -45450,7 +45450,7 @@
           "file": "web/src/components/PersonNotPatchNote.svelte",
           "line": 12,
           "kind": "markup",
-          "raw": "This account is you, the person, not your band, venue or group. A group gets its own page when you add it as a patch.",
+          "raw": "This account is you, not your patch.",
           "quote": null
         }
       ]
@@ -61963,7 +61963,7 @@
       "text": "Visit Your City",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -68848,7 +68848,7 @@
       "text": "They're coming to start a patch",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -74782,7 +74782,7 @@
       "text": "Continue to your patch",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -75065,11 +75065,11 @@
       ]
     },
     {
-      "id": "a8aadee6e638",
-      "text": "A patchwork user sent you this link to add your group. This asks for two names: your patch's, and your own.",
-      "words": 21,
-      "tier": "prose",
-      "status": "unreviewed",
+      "id": "105d8a2da5d6",
+      "text": "You've been invited to add a patch. Two names here: your patch's, then yours.",
+      "words": 14,
+      "tier": "helper",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -75077,7 +75077,7 @@
           "file": "web/src/pages/InviteLanding.svelte",
           "line": 263,
           "kind": "markup",
-          "raw": "A patchwork user sent you this link to add your group. This asks for two names: your patch's, and your own.",
+          "raw": "You've been invited to add a patch. Two names here: your patch's, then yours.",
           "quote": null
         }
       ]
@@ -75141,11 +75141,11 @@
       ]
     },
     {
-      "id": "d0a4d9ff0bee",
-      "text": "That's your patch's name. A username is yours, the person, and it can't be changed later.",
-      "words": 16,
-      "tier": "prose",
-      "status": "unreviewed",
+      "id": "22362764f20f",
+      "text": "That's your patch's name. Your username is you, and it can't be changed.",
+      "words": 13,
+      "tier": "helper",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -75153,14 +75153,14 @@
           "file": "web/src/pages/InviteLanding.svelte",
           "line": 300,
           "kind": "markup",
-          "raw": "That's your patch's name. A username is yours, the person, and it can't be changed later.",
+          "raw": "That's your patch's name. Your username is you, and it can't be changed.",
           "quote": null
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
           "line": 234,
           "kind": "markup",
-          "raw": "That's your patch's name. A username is yours, the person, and it can't be changed later.",
+          "raw": "That's your patch's name. Your username is you, and it can't be changed.",
           "quote": null
         }
       ]
@@ -75191,11 +75191,11 @@
       ]
     },
     {
-      "id": "9c866188b874",
-      "text": "That's your patch's name. This one is how you, the person, are shown.",
-      "words": 13,
+      "id": "4fb66999ab3d",
+      "text": "That's your patch's name. This one is yours.",
+      "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -75203,14 +75203,14 @@
           "file": "web/src/pages/InviteLanding.svelte",
           "line": 314,
           "kind": "markup",
-          "raw": "That's your patch's name. This one is how you, the person, are shown.",
+          "raw": "That's your patch's name. This one is yours.",
           "quote": null
         },
         {
           "file": "web/src/pages/SignupComplete.svelte",
           "line": 248,
           "kind": "markup",
-          "raw": "That's your patch's name. This one is how you, the person, are shown.",
+          "raw": "That's your patch's name. This one is yours.",
           "quote": null
         }
       ]
@@ -80557,7 +80557,7 @@
       "text": "https://their-quilt.example.com/patches/riverside-arts-collective",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -86709,7 +86709,7 @@
       "text": "Your patch, and you",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -86748,11 +86748,11 @@
       ]
     },
     {
-      "id": "657afe63ade0",
-      "text": ". This asks for two names: your patch's, and your own.",
-      "words": 11,
+      "id": "d9254ccf434f",
+      "text": ". Two names here: your patch's, then yours.",
+      "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -86760,7 +86760,7 @@
           "file": "web/src/pages/SignupComplete.svelte",
           "line": 196,
           "kind": "markup",
-          "raw": ". This asks for two names: your patch's, and your own.",
+          "raw": ". Two names here: your patch's, then yours.",
           "quote": null
         }
       ]
@@ -86806,7 +86806,7 @@
       "text": "e.g. maria-lopez",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -86842,7 +86842,7 @@
       "text": "{' '}It can't be changed later.",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -87299,7 +87299,7 @@
       "text": "Couldn't copy. Copy the address from your browser.",
       "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -87313,11 +87313,11 @@
       ]
     },
     {
-      "id": "24c7d2b3c97f",
-      "text": "Add your group | {instanceName}",
+      "id": "8e9b1e91045e",
+      "text": "Add your patch | {instanceName}",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -87325,17 +87325,17 @@
           "file": "web/src/pages/StartAPatch.svelte",
           "line": 62,
           "kind": "markup",
-          "raw": "Add your group | {instanceName}",
+          "raw": "Add your patch | {instanceName}",
           "quote": null
         }
       ]
     },
     {
-      "id": "8f51e563c6d8",
-      "text": "Add your group to {instanceName}",
+      "id": "fa2bc43db850",
+      "text": "Add your patch to {instanceName}",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -87343,17 +87343,17 @@
           "file": "web/src/pages/StartAPatch.svelte",
           "line": 74,
           "kind": "markup",
-          "raw": "Add your group to {instanceName}",
+          "raw": "Add your patch to {instanceName}",
           "quote": null
         }
       ]
     },
     {
-      "id": "a86a69315880",
-      "text": "Each patch here is a group: a band, a venue, a club, a collective. Make one for yours and you run it.",
-      "words": 22,
+      "id": "bb4987f8a761",
+      "text": "A patch is your place on the quilt: a music venue, a food bank, a union chapter, an artist, a band. Create one and it's yours to run.",
+      "words": 28,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -87361,7 +87361,7 @@
           "file": "web/src/pages/StartAPatch.svelte",
           "line": 75,
           "kind": "markup",
-          "raw": "Each patch here is a group: a band, a venue, a club, a collective. Make one for yours and you run it.",
+          "raw": "A patch is your place on the quilt: a music venue, a food bank, a union chapter, an artist, a band. Create one and it's yours to run.",
           "quote": null
         }
       ]
@@ -87371,7 +87371,7 @@
       "text": "{patchCount} patch{patchCount === 1 ? '' : 'es'} so far.{' '}",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -87389,7 +87389,7 @@
       "text": "See the quilt",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -87407,7 +87407,7 @@
       "text": "Create your patch",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -87425,7 +87425,7 @@
       "text": "We'll send you a sign-in link. No password needed.",
       "words": 9,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -87468,7 +87468,7 @@
       "text": ", the shared baseline.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -87482,11 +87482,11 @@
       ]
     },
     {
-      "id": "96ff70082522",
-      "text": "Know someone who runs a group? Send them this page.",
-      "words": 10,
+      "id": "eaba2a80b934",
+      "text": "Know someone who should have a patch? Send them this page.",
+      "words": 11,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -87494,7 +87494,7 @@
           "file": "web/src/pages/StartAPatch.svelte",
           "line": 127,
           "kind": "markup",
-          "raw": "Know someone who runs a group? Send them this page.",
+          "raw": "Know someone who should have a patch? Send them this page.",
           "quote": null
         }
       ]
@@ -87504,7 +87504,7 @@
       "text": "Copy link",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -87670,7 +87670,7 @@
       "text": "123 Main St, Your Town",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -89098,7 +89098,7 @@
       "text": "Here to create a patch?",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [

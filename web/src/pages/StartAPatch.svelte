@@ -59,7 +59,7 @@
 </script>
 
 <svelte:head>
-  <title>Add your group | {instanceName}</title>
+  <title>Add your patch | {instanceName}</title>
 </svelte:head>
 
 <div class="start-page">
@@ -71,8 +71,8 @@
     </div>
   {:else}
     <div class="start-block">
-      <h1>Add your group to {instanceName}</h1>
-      <p>Each patch here is a group: a band, a venue, a club, a collective. Make one for yours and you run it.</p>
+      <h1>Add your patch to {instanceName}</h1>
+      <p>A patch is your place on the quilt: a music venue, a food bank, a union chapter, an artist, a band. Create one and it's yours to run.</p>
 
       <a class="quilt-glimpse" href="/" onclick={go('/')}>
         <span class="glimpse-name">{instanceName}</span>
@@ -124,7 +124,7 @@
 
       {#if isLoggedIn()}
         <p class="start-aside lt-muted">
-          Know someone who runs a group? Send them this page.
+          Know someone who should have a patch? Send them this page.
           <button class="lt-btn-link" onclick={copyLink}>Copy link</button>
         </p>
       {/if}

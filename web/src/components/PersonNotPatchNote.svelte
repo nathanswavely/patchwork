@@ -9,7 +9,7 @@
    */
 </script>
 
-<p class="person-note">This account is you, the person, not your band, venue or group. A group gets its own page when you add it as a patch.</p>
+<p class="person-note">This account is you, not your patch.</p>
 
 <style>
   .person-note {

@@ -94,9 +94,15 @@ nothing: a solo act may share a name with its patch.
 The person this happened to came through the ordinary signup, where there
 is no patch name to compare against. So both account pages say it to
 everybody else in one sentence above the username (`PersonNotPatchNote`):
-the account is the person, and a group gets its own page as a patch. The
+the account is the person, not their patch. The
 username's example on the emailed-link page was "gallery-row-gal", which
 reads like a place, and is now a person's name.
+
+**10. A patch is called a patch.** CONTEXT.md lists "group" among the
+words to avoid for one, and the first drafts of this copy used it
+throughout. The page at `/start` says once what a patch is, with the kinds
+of thing the About page names, and every other string here says "patch"
+and tells it apart from the person. Nothing else is explained.
 
 ## Not done
 

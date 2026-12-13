@@ -27,10 +27,10 @@
   maxlength="120"
   {disabled}
 />
-<p class="hint lt-muted">The band, venue or group you're adding. You can change it on the next screen.</p>
+<p class="hint lt-muted">You can change it on the next screen.</p>
 
 <h2 class="part part-you">You</h2>
-<p class="part-note lt-muted">Your own account, separate from the patch. Use your own name below, not the group's.</p>
+<p class="part-note lt-muted">Your own account, separate from your patch.</p>
 
 <style>
   .part {

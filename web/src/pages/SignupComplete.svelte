@@ -193,7 +193,7 @@
         {#if creator}
           <h1>Your patch, and you</h1>
           <p class="lt-muted" style="margin-bottom: 1.5rem;">
-            You're signing up as <strong>{email}</strong>. This asks for two names: your patch's, and your own.
+            You're signing up as <strong>{email}</strong>. Two names here: your patch's, then yours.
           </p>
         {:else}
           <h1>Choose your username</h1>
@@ -231,7 +231,7 @@
           {/if}
 
           {#if creator && namedAfterPatch(patchName, username, '')}
-            <p class="hint same-name" role="status">That's your patch's name. A username is yours, the person, and it can't be changed later.</p>
+            <p class="hint same-name" role="status">That's your patch's name. Your username is you, and it can't be changed.</p>
           {/if}
 
           <label for="display-name">Display Name</label>
@@ -245,7 +245,7 @@
           />
           <PublicProfileNote />
           {#if creator && namedAfterPatch(patchName, '', displayName)}
-            <p class="hint same-name" role="status">That's your patch's name. This one is how you, the person, are shown.</p>
+            <p class="hint same-name" role="status">That's your patch's name. This one is yours.</p>
           {/if}
 
           {#if needsBootstrapToken}

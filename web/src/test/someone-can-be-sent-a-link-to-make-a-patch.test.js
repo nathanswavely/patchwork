@@ -103,7 +103,7 @@ describe('the way in for somebody who came to make a patch', () => {
       });
       it('asks for the patch first, so the fields after it are plainly the person', () => {
         expect(src.indexOf('<CreatorPatchName')).toBeLessThan(src.indexOf('id="username"'));
-        expect(src).toContain("This asks for two names: your patch's, and your own.");
+        expect(src).toContain("Two names here: your patch's, then yours.");
       });
       it('says so, and refuses nothing, when the person types the patch name as their own', () => {
         // Each note sits under the field it is about.
@@ -127,12 +127,12 @@ describe('the way in for somebody who came to make a patch', () => {
     const field = shipped('components/CreatorPatchName.svelte');
     expect(field.indexOf('>Your patch</h2>')).toBeGreaterThan(-1);
     expect(field.indexOf('>You</h2>')).toBeGreaterThan(field.indexOf('id="creator-patch-name"'));
-    expect(field).toContain("Use your own name below, not the group's.");
+    expect(field).toContain("Your own account, separate from your patch.");
   });
 
   it('says a group is a patch, in one shared note', () => {
     const note = shipped('components/PersonNotPatchNote.svelte');
-    expect(note).toContain('This account is you, the person, not your band, venue or group.');
+    expect(note).toContain('This account is you, not your patch.');
     // A username that reads like a place is the mistake this is against.
     expect(shipped('pages/SignupComplete.svelte')).not.toContain('gallery-row-gal');
   });
