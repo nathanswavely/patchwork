@@ -4,7 +4,7 @@
    * (docs/adr/2026-12-13-someone-can-be-sent-a-link-to-make-a-patch.md).
    * Written to a person who runs a group and has probably never seen this
    * quilt: it says what they are being asked to do, shows the quilt they
-   * would be joining, and hands them to the ordinary creation form.
+   * would be joining, and starts them toward the ordinary creation form.
    *
    * A doorway, not an explanation. docs/adr/068 keeps the explaining to the
    * About page and /governance, so this page carries one sentence of
@@ -12,29 +12,32 @@
    * no features and must not start to.
    *
    * The link is the same for everybody and carries nothing: no token, no
-   * inviter, no count. So it grants nothing either. On a quilt that takes
-   * new accounts by invitation it says so and offers sign-in only.
+   * inviter, no count. So it grants nothing either. The account is made by
+   * the emailed link, as on the sign-in page (the address is asked for here
+   * to save the hop, through the same lib/emailLink). A quilt that takes
+   * new accounts by invitation, or cannot send mail, makes none from this
+   * page: it says so and offers sign-in.
    */
   import { navigate } from '../stores/router.svelte.js';
   import { isLoggedIn, isAuthChecked } from '../stores/auth.svelte.js';
   import {
-    getInstanceName, getInstanceStats, isInstanceLoaded, getInviteOnly,
+    getInstanceName, getInstanceStats, isInstanceLoaded, getInviteOnly, getEmailEnabled,
   } from '../stores/quilt.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
+  import { createEmailLink } from '../lib/emailLink.svelte.js';
+  import { CREATOR_DESTINATION } from '../lib/creatorFlow.js';
+  import EmailLinkSent from '../components/EmailLinkSent.svelte';
   import Skeleton from '../components/Skeleton.svelte';
 
-  const formPath = '/patches/new';
-
   let instanceName = $derived(getInstanceName());
-  let inviteOnly = $derived(getInviteOnly());
+  // An emailed link is the only account this page can start. Where the
+  // quilt is closed to new accounts or has no mail, that is an invite's job.
+  let byInvitation = $derived(getInviteOnly() || !getEmailEnabled());
   let patchCount = $derived(getInstanceStats().node_count || 0);
 
-  // A signed-out person arrives at the account step already told why they
-  // are there (Login's create context), and lands on the form after.
-  let createHref = $derived(
-    isLoggedIn() ? formPath : `/login?context=create&redirect=${encodeURIComponent(formPath)}`
-  );
-  let signInHref = `/login?mode=signin&redirect=${encodeURIComponent(formPath)}`;
+  const flow = createEmailLink(() => CREATOR_DESTINATION);
+
+  let signInHref = `/login?mode=signin&redirect=${encodeURIComponent(CREATOR_DESTINATION)}`;
   let accountHref = `/feedback?topic=account&from=${encodeURIComponent('/start')}`;
 
   function go(href) {
@@ -62,6 +65,10 @@
 <div class="start-page">
   {#if !isAuthChecked() || !isInstanceLoaded()}
     <Skeleton lines={6} />
+  {:else if flow.past}
+    <div class="start-block">
+      <EmailLinkSent {flow} />
+    </div>
   {:else}
     <div class="start-block">
       <h1>Add your group to {instanceName}</h1>
@@ -78,15 +85,33 @@
       </a>
 
       {#if isLoggedIn()}
-        <a class="lt-btn lt-btn-primary" href={createHref} onclick={go(createHref)}>Create your patch</a>
-      {:else if inviteOnly}
+        <a class="lt-btn lt-btn-primary" href={CREATOR_DESTINATION} onclick={go(CREATOR_DESTINATION)}>Create your patch</a>
+      {:else if byInvitation}
         <p class="lt-muted">
           New accounts here are by invitation.
           <a href={accountHref} onclick={go(accountHref)}>Ask for one</a>.
         </p>
         <a class="lt-btn lt-btn-secondary" href={signInHref} onclick={go(signInHref)}>I have an account</a>
       {:else}
-        <a class="lt-btn lt-btn-primary" href={createHref} onclick={go(createHref)}>Create your patch</a>
+        <form class="start-form" onsubmit={(e) => { e.preventDefault(); flow.request(); }}>
+          <label class="lt-label" for="start-email">Email address</label>
+          <input
+            class="lt-field"
+            id="start-email"
+            type="email"
+            bind:value={flow.email}
+            placeholder="you@example.com"
+            required
+            disabled={flow.loading}
+          />
+          <button type="submit" class="lt-btn lt-btn-primary" disabled={flow.loading || !flow.email.trim()}>
+            {flow.loading ? 'Sending...' : 'Create your patch'}
+          </button>
+          <p class="start-hint lt-muted">We'll send you a sign-in link. No password needed.</p>
+        </form>
+        {#if flow.error}
+          <p class="lt-error-text">{flow.error}</p>
+        {/if}
         <p class="start-signin lt-muted">
           <a href={signInHref} onclick={go(signInHref)}>I have an account</a>
         </p>
@@ -151,6 +176,23 @@
   }
 
   .glimpse-facts {
+    font-size: 0.85rem;
+  }
+
+  .start-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    max-width: 22rem;
+  }
+
+  .start-form .lt-field {
+    width: 100%;
+  }
+
+  .start-hint {
+    margin: 0.25rem 0 0;
     font-size: 0.85rem;
   }
 

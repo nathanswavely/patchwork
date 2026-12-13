@@ -31,15 +31,16 @@ page keeps the two buttons they had.
 **2. A page at `/start` is the link to send.** Public and standalone, like
 the page for an unclaimed patch's owner. It is written to a person who
 runs a group: one sentence on what a patch is, the quilt they would be
-joining with its patch count, and one button to the ordinary form, through
-signup when signed out. A signed-in reader is also offered the link to
-copy.
+joining with its patch count, and an email field whose button reads
+"Create your patch". A signed-in reader gets the button alone, and the
+link to copy.
 
 **3. The link carries nothing, so it grants nothing.** No token, no
-inviter, no count of who opened it. On a quilt that takes new accounts by
-invitation the page says so and offers sign-in and the way to ask for an
-account, exactly as the owner page does. Making accounts on such a quilt
-stays with its instance invites.
+inviter, no count of who opened it. The account is made by the emailed
+link, exactly as on the sign-in page. Where the quilt takes new accounts
+by invitation, or cannot send mail (`email_enabled` on the public instance
+read), the page makes none: it says accounts are by invitation and offers
+sign-in and the way to ask for one.
 
 **4. The page is a doorway and does not explain.** docs/adr/068 admits two
 explaining surfaces and wrote its test to fail a page called "Getting
@@ -47,17 +48,47 @@ started". So this one lists no features and makes no claim about what a
 patch does beyond Welcome's own sentence. It links to About and to the
 lining for the rest.
 
-**5. The way in says where it leads.** Sign-in reached from the page reads
-"Create your account" with the reason (`context=create`, beside the owner
-context), and Welcome's button reads "Create your patch" when the form is
-where the person was headed.
+**5. There is no second signup.** An account is still made by the emailed
+link or by an instance invite, through the same two requests, and no
+route changed. What marks a creator is the destination they carry: the
+creation form. Both account pages then ask one more thing, the patch's
+name, beside the username, and go on to the form in place of Welcome. The
+form opens on its first step with the name filled in and without "Is this
+your patch to run?", which coming here already answered. The patch is
+still made by the form's one request
+(docs/adr/2026-12-04-a-patch-is-made-in-four-steps.md).
+
+**6. The passkey choice comes before the form, on every door.** The
+ordinary pattern: the account is anchored on a verified address or an
+invitation, and a passkey is offered the moment it exists, with a way to
+decline. A carried destination used to leave the completion page as soon
+as the session existed, so the "You're in" screen and its passkey offer
+were never shown; for a creator the page now holds the destination until
+that screen is answered. On the invite page the floor of docs/adr/071 is
+untouched: where the quilt cannot send mail, a creator leaves with a
+passkey or saved recovery codes like anyone else.
+
+**7. An invite can lead to the form.** An instance invite link may carry
+`?next=`, a same-origin path, and the invite dialog offers "They're
+coming to start a patch", which adds the form as that destination. It is
+the same link on the server; only where the page leads afterwards
+differs. This is the creator's door on a quilt that takes accounts by
+invitation or has no mail.
+
+**8. The pieces are shared, not copied.** The email round trip is
+`lib/emailLink.svelte.js` with the `EmailLinkSent` component, used by the
+sign-in page and by `/start`. The creator's destination and its helpers
+are `lib/creatorFlow.js`, and the name field is `CreatorPatchName`, used
+by both account pages.
 
 ## Not done
 
-- **An instance invite that carries the form as its destination**, which
-  is what an invitation-only quilt would need. It touches the invite
-  routes and is its own change.
 - **A place in the app that offers the link.** The page offers it to a
   signed-in reader; nothing else points at it yet.
 - **A visitor-count pattern.** `/start` is counted under "(other)" until
   `usageKnownRoots` learns it.
+- **The same passkey gap on other carried destinations.** Somebody who
+  signs up on the way to a claim still leaves the completion page before
+  the passkey offer. Only the creator's path was changed here.
+- **Welcome for a creator.** They go from the passkey choice to the form
+  and meet Welcome only if they leave the form without making a patch.

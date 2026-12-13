@@ -9,10 +9,16 @@
     passkeyErrorMessage,
   } from '../lib/webauthn.js';
   import { welcomePath } from '../lib/onboarding.js';
+  import { isCreatorDestination, creatorFormPath } from '../lib/creatorFlow.js';
+  import CreatorPatchName from '../components/CreatorPatchName.svelte';
 
   let query = $derived(getQuery());
   let token = $derived(query.get('token') || '');
   let redirectTo = $derived(query.get('redirect') || '');
+  // Somebody on the way to make a patch (lib/creatorFlow.js) is asked its
+  // name here and goes on to the form after the passkey choice.
+  let creator = $derived(isCreatorDestination(redirectTo));
+  let patchName = $state('');
 
   let validating = $state(true);
   let valid = $state(false);
@@ -80,8 +86,13 @@
           bootstrap_token: needsBootstrapToken ? bootstrapToken.trim() : undefined,
         },
       });
-      // Persist redirect so the post-login effect can apply it.
-      if (redirectTo && redirectTo.startsWith('/')) {
+      // Persist redirect so the post-login effect can apply it. Not for a
+      // creator: that effect leaves this page the moment the session
+      // exists, which is before the passkey choice below was ever shown.
+      // This page takes them to the form itself, after it.
+      if (creator) {
+        localStorage.removeItem('patchwork_auth_redirect');
+      } else if (redirectTo && redirectTo.startsWith('/')) {
         localStorage.setItem('patchwork_auth_redirect', redirectTo);
       }
       await login();
@@ -121,7 +132,7 @@
 
   // The page sign-up was asked from rides through welcome (F-053).
   function goToDashboard() {
-    navigate(welcomePath(redirectTo));
+    navigate(creator ? creatorFormPath(patchName) : welcomePath(redirectTo));
   }
 </script>
 
@@ -153,7 +164,7 @@
             This device can sign you in from now on.
           </p>
           <button class="lt-btn lt-btn-primary" style="margin-top: 1.5rem;" onclick={goToDashboard}>
-            Take a look around
+            {creator ? 'Continue to your patch' : 'Take a look around'}
           </button>
         {:else}
           <p>Create a passkey and this device signs you in with one tap.</p>
@@ -216,6 +227,10 @@
             disabled={submitting}
           />
           <PublicProfileNote />
+
+          {#if creator}
+            <CreatorPatchName bind:value={patchName} disabled={submitting} />
+          {/if}
 
           {#if needsBootstrapToken}
             <!-- Nobody has claimed this quilt yet, so this account becomes

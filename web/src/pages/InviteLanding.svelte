@@ -2,7 +2,10 @@
   import { api } from '../lib/api.js';
   import PublicProfileNote from '../components/PublicProfileNote.svelte';
   import { login } from '../stores/auth.svelte.js';
-  import { getParams, navigate } from '../stores/router.svelte.js';
+  import { getParams, getQuery, navigate } from '../stores/router.svelte.js';
+  import { welcomePath } from '../lib/onboarding.js';
+  import { inviteNext, isCreatorDestination, creatorFormPath } from '../lib/creatorFlow.js';
+  import CreatorPatchName from '../components/CreatorPatchName.svelte';
   import { getEmailEnabled } from '../stores/quilt.svelte.js';
   import {
     prepareCreationOptions,
@@ -12,6 +15,14 @@
   } from '../lib/webauthn.js';
 
   let token = $derived(getParams().token || '');
+  // An invite may carry where its holder is headed (`?next=`, a same-origin
+  // path or nothing). It is the admin's own link with a destination on the
+  // end, so it changes where the page leads and never what the invite does.
+  // When it is the creation form, the patch's name is asked here and the
+  // form follows the way-back-in step (lib/creatorFlow.js).
+  let next = $derived(inviteNext(getQuery()));
+  let creator = $derived(isCreatorDestination(next));
+  let patchName = $state('');
   let validating = $state(true);
   let valid = $state(false);
   let validationError = $state('');
@@ -139,7 +150,7 @@
   }
 
   function goToDashboard() {
-    navigate('/welcome');
+    navigate(creator ? creatorFormPath(patchName) : welcomePath(next));
   }
 </script>
 
@@ -167,7 +178,7 @@
             This device can sign you in from now on.
           </p>
           <button class="lt-btn lt-btn-primary" style="margin-top: 1.5rem;" onclick={goToDashboard}>
-            Take a look around
+            {creator ? 'Continue to your patch' : 'Take a look around'}
           </button>
         {:else if recoveryCodes}
           <p>Write these down before you go.</p>
@@ -193,7 +204,7 @@
             onclick={goToDashboard}
             disabled={!recoverySaved}
           >
-            Take a look around
+            {creator ? 'Continue to your patch' : 'Take a look around'}
           </button>
         {:else}
           {#if canUsePasskeys}
@@ -283,6 +294,10 @@
             disabled={submitting}
           />
           <PublicProfileNote />
+
+          {#if creator}
+            <CreatorPatchName bind:value={patchName} disabled={submitting} />
+          {/if}
 
           {#if emailIsFloor}
             <label for="invite-email">Email <span class="required">*</span></label>

@@ -71,10 +71,6 @@
     navigate('/patches/new');
   }
 
-  // Somebody sent here to make a patch (the page at /start, or the form's
-  // own address) is told so on the button that takes them there.
-  let nextCreates = $derived(next.split('?')[0] === '/patches/new');
-
   // Skip must genuinely exit, for the same reason — without the persisted
   // dismissal the redirect softlocks on an instance with nothing to follow.
   function handleSkip() {
@@ -126,7 +122,7 @@
 
       {#if next}
         <button class="lt-btn lt-btn-primary cta-btn" onclick={handleContinue}>
-          {nextCreates ? 'Create your patch' : 'Continue'} &rarr;
+          Continue &rarr;
         </button>
         <button class="skip-link" onclick={handleDiscover}>
           Build your quilt instead

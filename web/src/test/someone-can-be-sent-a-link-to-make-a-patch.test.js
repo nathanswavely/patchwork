@@ -39,26 +39,23 @@ describe("Welcome's door", () => {
     expect(carried).not.toContain('handleCreate');
     expect(welcome).toContain('Here to create a patch?');
   });
-  it('names the form on the button when the form is where they were headed', () => {
-    expect(welcome).toContain("let nextCreates = $derived(next.split('?')[0] === '/patches/new');");
-    expect(welcome).toContain("{nextCreates ? 'Create your patch' : 'Continue'}");
-  });
 });
 
 describe('the page the link opens', () => {
   const page = shipped('pages/StartAPatch.svelte');
-  it('carries no proof and asks the server nothing', () => {
-    expect(page).not.toMatch(/api\(|getQuery|token/);
+  it('carries no proof and reads nothing off its address', () => {
+    expect(page).not.toMatch(/getQuery|token/);
   });
-  it('leads to the ordinary form, through a create-context signup when signed out', () => {
-    expect(page).toContain("const formPath = '/patches/new';");
-    expect(page).toContain('`/login?context=create&redirect=${encodeURIComponent(formPath)}`');
-    expect(shipped('pages/Login.svelte')).toContain("query.get('context') === 'create'");
+  it('asks for the address itself, through the one shared email round trip', () => {
+    expect(page).toContain('const flow = createEmailLink(() => CREATOR_DESTINATION);');
+    expect(page).toContain('<EmailLinkSent {flow} />');
+    expect(page).not.toMatch(/api\(/);
   });
-  it('does not offer signup on an invite-only quilt', () => {
-    const closed = page.slice(page.indexOf('{:else if inviteOnly}'), page.indexOf('{:else}', page.indexOf('{:else if inviteOnly}')));
+  it('makes no account where the quilt is closed or cannot send mail', () => {
+    expect(page).toContain('let byInvitation = $derived(getInviteOnly() || !getEmailEnabled());');
+    const closed = page.slice(page.indexOf('{:else if byInvitation}'), page.indexOf('{:else}', page.indexOf('{:else if byInvitation}')));
     expect(closed).toContain('New accounts here are by invitation.');
-    expect(closed).not.toContain('createHref');
+    expect(closed).not.toContain('flow.request');
   });
   it('hands the explaining to About and the lining (docs/adr/068)', () => {
     expect(page).toContain('href="/about"');
@@ -71,5 +68,63 @@ describe('the page the link opens', () => {
     expect(offer).toContain('Send them this page.');
     expect(offer).toContain('onclick={copyLink}');
     expect(page).toContain('`${window.location.origin}/start`');
+  });
+});
+
+describe('the way in for somebody who came to make a patch', () => {
+  it('is the form with its first question already answered', async () => {
+    const { CREATOR_DESTINATION, isCreatorDestination, creatorFormPath, inviteNext, creatorInviteUrl } =
+      await import('../lib/creatorFlow.js');
+    expect(CREATOR_DESTINATION).toBe('/patches/new?step=1');
+    expect(isCreatorDestination('/patches/new?step=1')).toBe(true);
+    expect(isCreatorDestination('/patches/new')).toBe(true);
+    expect(isCreatorDestination('/patches/new-venue')).toBe(false);
+    expect(isCreatorDestination('/patches/the-selvage/claim')).toBe(false);
+    expect(isCreatorDestination(null)).toBe(false);
+    expect(creatorFormPath('  Gallery Row & Co ')).toBe('/patches/new?step=1&name=Gallery%20Row%20%26%20Co');
+    expect(creatorFormPath('')).toBe('/patches/new?step=1');
+    // An invite's destination is a same-origin path or nothing.
+    expect(inviteNext(new URLSearchParams('next=%2Fpatches%2Fnew%3Fstep%3D1'))).toBe('/patches/new?step=1');
+    expect(inviteNext(new URLSearchParams('next=https%3A%2F%2Fevil.example'))).toBe('');
+    expect(inviteNext(new URLSearchParams('next=%2F%2Fevil.example'))).toBe('');
+    expect(inviteNext(new URLSearchParams(''))).toBe('');
+    expect(creatorInviteUrl('https://q.example/invite/abc')).toBe('https://q.example/invite/abc?next=%2Fpatches%2Fnew%3Fstep%3D1');
+  });
+
+  for (const rel of ['pages/SignupComplete.svelte', 'pages/InviteLanding.svelte']) {
+    describe(rel, () => {
+      const src = shipped(rel);
+      it('asks for the patch name only of a creator, with the shared field', () => {
+        expect(src).toMatch(/\{#if creator\}\s*<CreatorPatchName bind:value=\{patchName\} disabled=\{submitting\} \/>\s*\{\/if\}/);
+      });
+      it('goes on to the form after the passkey choice, never before it', () => {
+        expect(src).toMatch(/function goToDashboard\(\) \{\s*navigate\(creator \? creatorFormPath\(patchName\) : welcomePath\(/);
+        // The form is reached from the buttons of the "You're in" screen only.
+        expect(src.match(/creatorFormPath\(/g)).toHaveLength(1);
+      });
+    });
+  }
+
+  it('holds the jump to the destination until the passkey choice was shown', () => {
+    const src = shipped('pages/SignupComplete.svelte');
+    const submit = src.slice(src.indexOf('async function handleSubmit()'), src.indexOf('async function enrollPasskey()'));
+    expect(submit).toMatch(/if \(creator\) \{\s*localStorage\.removeItem\('patchwork_auth_redirect'\);/);
+    expect(submit.indexOf("removeItem('patchwork_auth_redirect')")).toBeLessThan(submit.indexOf('await login()'));
+  });
+
+  it('keeps the way-back-in floor on the invite page for a creator too', () => {
+    const src = shipped('pages/InviteLanding.svelte');
+    expect(src).toContain('{#if hasWayBackIn}');
+    expect(src).toContain('disabled={!recoverySaved}');
+  });
+
+  it('opens the form on the name typed at signup', () => {
+    expect(shipped('pages/PatchForm.svelte')).toContain("(mode === 'create' ? getQuery().get('name') || '' : '')");
+  });
+
+  it('lets an admin make the invite lead there, changing nothing on the server', () => {
+    const src = shipped('pages/AdminUsers.svelte');
+    expect(src).toContain('let shownInviteUrl = $derived(inviteForCreator ? creatorInviteUrl(inviteUrl) : inviteUrl);');
+    expect(src).toContain("They're coming to start a patch");
   });
 });

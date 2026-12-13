@@ -17,6 +17,7 @@
   import { formatDay as formatDate } from '../lib/datetime.js';
   import { isNarrow } from '../stores/viewport.svelte.js';
   import { CaretRight, LinkSimple } from 'phosphor-svelte';
+  import { creatorInviteUrl } from '../lib/creatorFlow.js';
 
   // This page is a directory. Everything that can be changed about a person
   // is on their profile, in the Administration card
@@ -150,12 +151,18 @@
   let inviteMaxUses = $state(1);
   let inviteExpiresHrs = $state(72);
   let inviteUrl = $state('');
+  // The same invite with the creation form as its destination, for
+  // somebody invited to start a patch (lib/creatorFlow.js). The link is
+  // unchanged on the server; only where it leads after signup differs.
+  let inviteForCreator = $state(false);
+  let shownInviteUrl = $derived(inviteForCreator ? creatorInviteUrl(inviteUrl) : inviteUrl);
   let generatingInvite = $state(false);
 
   function closeInvite() {
     inviteOpen = false;
     // The link is shown once. Closing the dialog is the end of that once.
     inviteUrl = '';
+    inviteForCreator = false;
   }
 
   async function generateInvite() {
@@ -179,7 +186,7 @@
 
   async function copyInviteUrl() {
     try {
-      await navigator.clipboard.writeText(inviteUrl);
+      await navigator.clipboard.writeText(shownInviteUrl);
       showToast('Invite link copied', 'success');
     } catch {
       showToast('Could not copy. Select the link and copy it manually.', 'error');
@@ -378,9 +385,13 @@
   </form>
   {#if inviteUrl}
     <div class="invite-result">
-      <input class="lt-field" type="text" readonly value={inviteUrl} onfocus={(e) => e.target.select()} />
+      <input class="lt-field" type="text" readonly value={shownInviteUrl} onfocus={(e) => e.target.select()} />
       <button class="lt-btn lt-btn-secondary" onclick={copyInviteUrl}>Copy</button>
     </div>
+    <label class="invite-creator">
+      <input type="checkbox" bind:checked={inviteForCreator} />
+      They're coming to start a patch
+    </label>
     <p class="lt-muted invite-note">
       This link is shown once, so copy it now. Anyone with it can create an account.
     </p>
@@ -498,6 +509,14 @@
     min-width: 0;
     font-family: monospace;
     font-size: 0.85rem;
+  }
+
+  .invite-creator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
   }
 
   .invite-note {
