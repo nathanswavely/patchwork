@@ -32,6 +32,7 @@
   import PatchDesign from './PatchDesign.svelte';
   import PatchRelationship from './PatchRelationship.svelte';
   import PatchOverflow from './PatchOverflow.svelte';
+  import PatchProfileStats from './PatchProfileStats.svelte';
   import MovedNotice from './MovedNotice.svelte';
   import { getPendingMembershipSlugs, getInvitedMembershipSlugs, getMembershipRoles, loadMemberships } from '../stores/memberships.svelte.js';
   import { GearSix } from 'phosphor-svelte';
@@ -237,21 +238,9 @@
       {/if}
       <div class="cover-text">
         <h1 class="profile-name">{node.name}</h1>
-        <p class="profile-stats">
-          <!-- Both halves are server totals. The events half used to be
-               recentEvents.length — a capped page of rows reported as a
-               count, so a venue with forty shows advertised five
-               (CONTEXT.md "Upcoming events").
-
-               The people half is on the quilt row, so a seeded head
-               states it on the first frame. The upcoming half is not,
-               and the all-time `event_count` sitting beside it on that
-               row must not stand in for it — the two are never labelled
-               with each other's word — so it joins the line when the
-               payload lands rather than arriving wrong and correcting
-               itself. -->
-          {isUnclaimed ? `${node.follower_count || 0} Following` : `${node.member_count || 0} Member${node.member_count === 1 ? '' : 's'}`}{#if node.upcoming_event_count !== undefined}{` · ${node.upcoming_event_count} Upcoming Event${node.upcoming_event_count === 1 ? '' : 's'}`}{/if}
-        </p>
+        <!-- The stat row (PatchProfileStats): followers, members, upcoming
+             events, each a server total. -->
+        <PatchProfileStats {node} {loaded} {slug} {isUnclaimed} docked={layout !== 'page'} />
       </div>
       <div class="cover-actions">
         <!-- The room that has no glimpse. Every other workspace surface is
@@ -574,14 +563,6 @@
        bundle leaves the top of a wrapped title with little else. */
     text-shadow: 0 0 4px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.5);
     overflow-wrap: anywhere;
-  }
-
-  .profile-stats {
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: var(--color-on-fabric-muted);
-    text-shadow: 0 0 4px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.5);
-    margin-bottom: 0;
   }
 
   @media (max-width: 640px) {
