@@ -95,7 +95,11 @@ describe('the way in for somebody who came to make a patch', () => {
     describe(rel, () => {
       const src = shipped(rel);
       it('asks for the patch name only of a creator, with the shared field', () => {
-        expect(src).toMatch(/\{#if creator\}\s*<CreatorPatchName bind:value=\{patchName\} disabled=\{submitting\} \/>\s*\{\/if\}/);
+        expect(src).toMatch(/\{#if creator\}\s*<CreatorPatchName bind:value=\{patchName\} disabled=\{submitting\} \/>\s*\{:else\}/);
+      });
+      it('tells everybody else that the account is a person, above the username', () => {
+        expect(src).toMatch(/\{#if creator\}\s*<CreatorPatchName[^>]*\/>\s*\{:else\}\s*<PersonNotPatchNote \/>\s*\{\/if\}/);
+        expect(src.indexOf('<PersonNotPatchNote />')).toBeLessThan(src.indexOf('id="username"'));
       });
       it('asks for the patch first, so the fields after it are plainly the person', () => {
         expect(src.indexOf('<CreatorPatchName')).toBeLessThan(src.indexOf('id="username"'));
@@ -124,6 +128,13 @@ describe('the way in for somebody who came to make a patch', () => {
     expect(field.indexOf('>Your patch</h2>')).toBeGreaterThan(-1);
     expect(field.indexOf('>You</h2>')).toBeGreaterThan(field.indexOf('id="creator-patch-name"'));
     expect(field).toContain("Use your own name below, not the group's.");
+  });
+
+  it('says a group is a patch, in one shared note', () => {
+    const note = shipped('components/PersonNotPatchNote.svelte');
+    expect(note).toContain('This account is you, the person, not your band, venue or group.');
+    // A username that reads like a place is the mistake this is against.
+    expect(shipped('pages/SignupComplete.svelte')).not.toContain('gallery-row-gal');
   });
 
   it('knows a patch name however it was typed', async () => {

@@ -11,6 +11,7 @@
   import { welcomePath } from '../lib/onboarding.js';
   import { isCreatorDestination, creatorFormPath, namedAfterPatch } from '../lib/creatorFlow.js';
   import CreatorPatchName from '../components/CreatorPatchName.svelte';
+  import PersonNotPatchNote from '../components/PersonNotPatchNote.svelte';
 
   let query = $derived(getQuery());
   let token = $derived(query.get('token') || '');
@@ -204,6 +205,8 @@
         <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
           {#if creator}
             <CreatorPatchName bind:value={patchName} disabled={submitting} />
+          {:else}
+            <PersonNotPatchNote />
           {/if}
           <label for="username">Username <span class="required">*</span></label>
           <input
@@ -211,7 +214,7 @@
             id="username"
             type="text"
             bind:value={username}
-            placeholder="e.g. gallery-row-gal"
+            placeholder="e.g. maria-lopez"
             pattern={USERNAME_PATTERN}
             minlength="3"
             maxlength="30"

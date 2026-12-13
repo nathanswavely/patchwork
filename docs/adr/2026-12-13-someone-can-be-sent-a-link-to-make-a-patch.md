@@ -91,11 +91,15 @@ matches the patch's name (letters and digits compared, so punctuation and
 spacing do not hide it) gets a note under that field. The note refuses
 nothing: a solo act may share a name with its patch.
 
+The person this happened to came through the ordinary signup, where there
+is no patch name to compare against. So both account pages say it to
+everybody else in one sentence above the username (`PersonNotPatchNote`):
+the account is the person, and a group gets its own page as a patch. The
+username's example on the emailed-link page was "gallery-row-gal", which
+reads like a place, and is now a person's name.
+
 ## Not done
 
-- **The same confusion on the ordinary signup page.** Somebody who signs up
-  without a destination and makes a patch later sees the old screen, which
-  has no patch name to compare against.
 
 - **A place in the app that offers the link.** The page offers it to a
   signed-in reader; nothing else points at it yet.

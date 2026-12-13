@@ -6,6 +6,7 @@
   import { welcomePath } from '../lib/onboarding.js';
   import { inviteNext, isCreatorDestination, creatorFormPath, namedAfterPatch } from '../lib/creatorFlow.js';
   import CreatorPatchName from '../components/CreatorPatchName.svelte';
+  import PersonNotPatchNote from '../components/PersonNotPatchNote.svelte';
   import { getEmailEnabled } from '../stores/quilt.svelte.js';
   import {
     prepareCreationOptions,
@@ -270,6 +271,8 @@
         <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
           {#if creator}
             <CreatorPatchName bind:value={patchName} disabled={submitting} />
+          {:else}
+            <PersonNotPatchNote />
           {/if}
           <label for="username">Username <span class="required">*</span></label>
           <input
