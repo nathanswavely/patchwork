@@ -189,6 +189,22 @@ test.describe('Discovery — Mobile search takeover', () => {
     await expect(page.locator('.mobile-search-bar')).toBeHidden();
     expect(new URL(page.url()).pathname).toBe('/events');
   });
+
+  // The user menu is a screen of its own on a phone too, closed the same way.
+  test('the user menu fills the screen and its close button leaves the page where it was', async ({ page }) => {
+    await loginAsAdmin(page);
+    await page.goto('/events');
+    await page.locator('.bar-avatar-btn').click();
+    const screen = page.locator('.user-dropdown.user-screen');
+    await expect(screen).toBeVisible();
+    const box = await screen.boundingBox();
+    expect(box.width).toBe(390);
+    expect(box.height).toBe(780);
+    await expect(screen.locator('.user-screen-who')).toContainText('View profile');
+    await screen.locator('.user-screen-close').click();
+    await expect(screen).toBeHidden();
+    expect(new URL(page.url()).pathname).toBe('/events');
+  });
 });
 
 test.describe('Discovery — Workspace Switcher', () => {
