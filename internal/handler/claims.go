@@ -163,7 +163,9 @@ func BackfillVerificationDomains(db *database.DB) {
 	rows.Close()
 
 	for _, r := range pending {
-		db.Exec("UPDATE nodes SET verification_domain = ? WHERE id = ?", deriveVerificationDomain(r.website), r.id)
+		if _, err := db.Exec("UPDATE nodes SET verification_domain = ? WHERE id = ?", deriveVerificationDomain(r.website), r.id); err != nil {
+			log.Printf("claims: verification domain backfill for node %s: %v", r.id, err)
+		}
 	}
 	if len(pending) > 0 {
 		log.Printf("claims: backfilled verification domains for %d unclaimed patches", len(pending))
@@ -281,12 +283,14 @@ const claimNodeStillUnclaimed = `EXISTS (SELECT 1 FROM nodes n2 WHERE n2.id = cl
 // would file a completed claim as a failed one.
 func expirePastDueApprovedClaims(db *database.DB, nodeID string) {
 	now := clock.Now()
-	db.Exec(
+	if _, err := db.Exec(
 		`UPDATE claim_requests SET status = 'expired', updated_at = ?
 		 WHERE node_id = ? AND status = 'approved' AND setup_expires_at IS NOT NULL AND setup_expires_at < ?
 		   AND `+claimNodeStillUnclaimed,
 		now, nodeID, now,
-	)
+	); err != nil {
+		log.Printf("claims: expire past-due approved claims for node %s: %v", nodeID, err)
+	}
 }
 
 // expireAllPastDueApprovedClaims is the same lazy sweep across every node,
@@ -296,12 +300,14 @@ func expirePastDueApprovedClaims(db *database.DB, nodeID string) {
 // row whose window has closed must not be listed as still awaiting anybody.
 func expireAllPastDueApprovedClaims(db *database.DB) {
 	now := clock.Now()
-	db.Exec(
+	if _, err := db.Exec(
 		`UPDATE claim_requests SET status = 'expired', updated_at = ?
 		 WHERE status = 'approved' AND setup_expires_at IS NOT NULL AND setup_expires_at < ?
 		   AND `+claimNodeStillUnclaimed,
 		now, now,
-	)
+	); err != nil {
+		log.Printf("claims: expire past-due approved claims: %v", err)
+	}
 }
 
 // RequestClaim handles POST /api/v1/nodes/{slug}/claim.
@@ -328,7 +334,10 @@ func RequestClaim(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		// blocks a fresh one (docs/adr/039).
 		expirePastDueApprovedClaims(db, nodeID)
 		var approvedOpen int
-		db.QueryRow("SELECT COUNT(*) FROM claim_requests WHERE node_id = ? AND status = 'approved'", nodeID).Scan(&approvedOpen)
+		if err := db.QueryRow("SELECT COUNT(*) FROM claim_requests WHERE node_id = ? AND status = 'approved'", nodeID).Scan(&approvedOpen); err != nil {
+			http.Error(w, `{"error":"database error"}`, http.StatusInternalServerError)
+			return
+		}
 		if approvedOpen > 0 {
 			http.Error(w, `{"error":"this patch has an approved claim awaiting setup"}`, http.StatusConflict)
 			return
@@ -337,7 +346,10 @@ func RequestClaim(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		// One open claim per user per patch — other people's claims never
 		// block yours (docs/adr/030).
 		var mine int
-		db.QueryRow("SELECT COUNT(*) FROM claim_requests WHERE node_id = ? AND user_id = ? AND status = 'pending'", nodeID, user.ID).Scan(&mine)
+		if err := db.QueryRow("SELECT COUNT(*) FROM claim_requests WHERE node_id = ? AND user_id = ? AND status = 'pending'", nodeID, user.ID).Scan(&mine); err != nil {
+			http.Error(w, `{"error":"database error"}`, http.StatusInternalServerError)
+			return
+		}
 		if mine > 0 {
 			http.Error(w, `{"error":"you already have an open claim for this patch"}`, http.StatusConflict)
 			return
@@ -489,7 +501,9 @@ func RequestClaim(db *database.DB, cfg *config.Config) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(resp)
+		if err := json.NewEncoder(w).Encode(resp); err != nil {
+			log.Printf("request claim: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -548,7 +562,9 @@ func MyClaim(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(resp)
+		if err := json.NewEncoder(w).Encode(resp); err != nil {
+			log.Printf("my claim: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -608,7 +624,9 @@ func MyClaims(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"items": items})
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{"items": items}); err != nil {
+			log.Printf("my claims: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -650,7 +668,9 @@ func WithdrawClaim(db *database.DB) http.HandlerFunc {
 		auditClaim(db, claimID, user.ID, "node.claim_withdrawn", nil, r.RemoteAddr)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "withdrawn"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "withdrawn"}); err != nil {
+			log.Printf("withdraw claim: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -729,7 +749,9 @@ func ResendClaimEmail(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		sendClaimEmail(cfg, claim.email, claim.nodeName, claim.token)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "sent"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "sent"}); err != nil {
+			log.Printf("resend claim email: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -762,11 +784,13 @@ func EmailClaimInfo(db *database.DB) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"node_name": nodeName,
 			"slug":      slug,
 			"expired":   emailClaimExpired(expiresAt),
-		})
+		}); err != nil {
+			log.Printf("email claim info: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -802,11 +826,13 @@ func CompleteEmailClaim(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"status":         "approved",
 			"slug":           slug,
 			"setup_required": true,
-		})
+		}); err != nil {
+			log.Printf("complete email claim: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -928,19 +954,23 @@ func VerifyClaim(db *database.DB) http.HandlerFunc {
 				}
 			}
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]interface{}{
+			if err := json.NewEncoder(w).Encode(map[string]interface{}{
 				"status":         "approved",
 				"verified":       true,
 				"slug":           nodeSlug,
 				"setup_required": true,
-			})
+			}); err != nil {
+				log.Printf("verify claim: writing the answer: %v", err)
+			}
 		} else {
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]interface{}{
+			if err := json.NewEncoder(w).Encode(map[string]interface{}{
 				"status":   "pending",
 				"verified": false,
 				"error":    verifyError,
-			})
+			}); err != nil {
+				log.Printf("verify claim: writing the answer: %v", err)
+			}
 		}
 	}
 }
@@ -1044,7 +1074,9 @@ func ListClaims(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(resp)
+		if err := json.NewEncoder(w).Encode(resp); err != nil {
+			log.Printf("list claims: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -1110,7 +1142,9 @@ func ReviewClaim(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(resp)
+		if err := json.NewEncoder(w).Encode(resp); err != nil {
+			log.Printf("review claim: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -1159,7 +1193,9 @@ func AdminSetVerificationDomain(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEventJSON(db, admin.ID, "node.verification_domain_set", "node", nodeID, map[string]any{"domain": domain}, r.RemoteAddr)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok", "verification_domain": domain})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok", "verification_domain": domain}); err != nil {
+			log.Printf("admin set verification domain: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -1194,7 +1230,10 @@ func AdminAssignOwner(db *database.DB) http.HandlerFunc {
 
 		// Verify target user exists.
 		var userExists int
-		db.QueryRow("SELECT COUNT(*) FROM users WHERE id = ?", req.UserID).Scan(&userExists)
+		if err := db.QueryRow("SELECT COUNT(*) FROM users WHERE id = ?", req.UserID).Scan(&userExists); err != nil {
+			http.Error(w, `{"error":"database error"}`, http.StatusInternalServerError)
+			return
+		}
 		if userExists == 0 {
 			http.Error(w, `{"error":"user not found"}`, http.StatusNotFound)
 			return
@@ -1242,7 +1281,9 @@ func AdminAssignOwner(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"status": "ok", "slug": slug, "setup_required": true})
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{"status": "ok", "slug": slug, "setup_required": true}); err != nil {
+			log.Printf("admin assign owner: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -1310,7 +1351,9 @@ func SetupClaim(db *database.DB) http.HandlerFunc {
 		nowStr := clock.Format(now)
 		if setupExpiresAt.Valid && setupExpiresAt.String != "" {
 			if exp, perr := clock.Parse(setupExpiresAt.String); perr == nil && now.After(exp) {
-				db.Exec("UPDATE claim_requests SET status = 'expired', updated_at = ? WHERE id = ?", nowStr, claimID)
+				if _, err := db.Exec("UPDATE claim_requests SET status = 'expired', updated_at = ? WHERE id = ?", nowStr, claimID); err != nil {
+					log.Printf("claim setup: expiring claim %s: %v", claimID, err)
+				}
 				http.Error(w, `{"error":"this claim's setup window has expired. The patch is claimable again"}`, http.StatusGone)
 				return
 			}
@@ -1384,14 +1427,18 @@ func SetupClaim(db *database.DB) http.HandlerFunc {
 			// travels into the rules file is the claimant's answer.
 			dataDir := governance.GetDataDir()
 			var membershipPolicy, fpJSON string
-			db.QueryRow(`SELECT membership_policy, COALESCE(follower_permissions,'') FROM nodes WHERE id = ?`, nodeID).
-				Scan(&membershipPolicy, &fpJSON)
+			if err := db.QueryRow(`SELECT membership_policy, COALESCE(follower_permissions,'') FROM nodes WHERE id = ?`, nodeID).
+				Scan(&membershipPolicy, &fpJSON); err != nil {
+				log.Printf("claims: read setup settings for node %s: %v", nodeID, err)
+			}
 			if rules, err := governance.ReadRules(dataDir, nodeID); err == nil {
 				if membershipPolicy != "" {
 					rules.MembershipPolicy = membershipPolicy
 				}
 				if fpJSON != "" && fpJSON != "{}" {
-					json.Unmarshal([]byte(fpJSON), &rules.FollowerPermissions)
+					if err := json.Unmarshal([]byte(fpJSON), &rules.FollowerPermissions); err != nil {
+						log.Printf("claims: follower permissions of node %s: %v", nodeID, err)
+					}
 				}
 				if _, err := governance.WriteRules(dataDir, nodeID, rules, "Membership settings from claim setup"); err != nil {
 					log.Printf("claims: absorb setup settings for node %s: %v", nodeID, err)
@@ -1422,6 +1469,8 @@ func SetupClaim(db *database.DB) http.HandlerFunc {
 		notifySubmissionClaimed(db, nodeID, user.ID)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"status": "ok", "slug": nodeSlug})
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{"status": "ok", "slug": nodeSlug}); err != nil {
+			log.Printf("setup claim: writing the answer: %v", err)
+		}
 	}
 }
