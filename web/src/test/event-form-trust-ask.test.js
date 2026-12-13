@@ -16,12 +16,13 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { eventFormSource } from './event-form-source.js';
 
 function source(relPath) {
   return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
 }
 
-const form = source('pages/EventForm.svelte');
+const form = eventFormSource();
 const ask = source('components/TrustAsk.svelte');
 // Everything from the inline presentation's opening to the end of the markup.
 const inline = ask.slice(ask.indexOf('<div class="trust-ask" bind:this={rootEl}>'), ask.indexOf('<style>'));

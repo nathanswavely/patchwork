@@ -10,6 +10,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { timeLeft, timeLeftPhrase, timeLeftShort } from '../lib/datetime.js';
+import { eventFormSource } from './event-form-source.js';
 
 function source(relPath) {
   return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
@@ -183,7 +184,7 @@ describe('F-022 — the rules editor knows every succession policy a template sh
 });
 
 describe('F-023 — the event form heading follows who is posting', () => {
-  const src = source('pages/EventForm.svelte');
+  const src = eventFormSource();
 
   it('says "Suggest" and "reviewed" only when the pick will be held for review', () => {
     expect(src).toMatch(/\{:else if lockSlug && willReview\}\s*\n\s*<h1>Suggest an <VocabLabel term="event" \/><\/h1>/);

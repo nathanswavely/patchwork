@@ -15,6 +15,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { isPlaceZone } from '../lib/datetime.js';
+import { eventFormSource } from './event-form-source.js';
 
 function source(relPath) {
   return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
@@ -80,7 +81,7 @@ describe('PatchSettingsInfo — changing the zone asks before it changes reading
 });
 
 describe('EventForm — no control offers a word the product cannot keep', () => {
-  const src = source('pages/EventForm.svelte');
+  const src = eventFormSource();
 
   it('has no recurrence control, state, or submitted field', () => {
     expect(src).not.toMatch(/recurrence/);

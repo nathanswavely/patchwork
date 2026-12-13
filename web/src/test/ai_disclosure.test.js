@@ -20,6 +20,7 @@ import {
   reportReasonLabel,
   UNLABELLED_AI,
 } from '../lib/aiUse.js';
+import { eventFormSource } from './event-form-source.js';
 
 function source(relPath) {
   return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
@@ -106,7 +107,7 @@ describe('MadeWithAI: only generated is shown', () => {
 });
 
 describe('EventForm: the description and the image', () => {
-  const src = source('pages/EventForm.svelte');
+  const src = eventFormSource();
 
   it('pre-fills both on edit', () => {
     expect(src).toMatch(/aiUse = event\.ai_use \?\? null/);

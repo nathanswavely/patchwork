@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { startParts, repeatChoices, buildRepeat, repeatState, describeRepeat, ordinal } from '../lib/repeat.js';
+import { eventFormSource } from './event-form-source.js';
 
 // Repeating events
 // (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md).
@@ -68,7 +69,7 @@ describe('the event page says the rule that was stored', () => {
 
 describe('the pages wire the repeat control to its two edits', () => {
   const read = (p) => readFileSync(join(__dirname, '..', p), 'utf-8');
-  const form = read('pages/EventForm.svelte');
+  const form = eventFormSource();
   const detail = read('pages/EventDetail.svelte');
 
   it('sends repeat on create and saves the series on the every-date edit', () => {

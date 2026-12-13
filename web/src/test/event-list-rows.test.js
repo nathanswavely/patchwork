@@ -5,6 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { eventFormSource } from './event-form-source.js';
 
 const read = (p) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 /** The markup alone: no script, no style, no comments. */
@@ -106,7 +107,7 @@ describe('an event may say it is a paid one (issue #580)', () => {
     expect(detail).toContain('admissionLabel(event?.admission)');
   });
 
-  const form = read('pages/EventForm.svelte');
+  const form = eventFormSource();
 
   it('is one optional "Paid event" checkbox on the form, and round-trips through an edit', () => {
     const box = markup(form).match(/<label class="lt-check">\s*<input type="checkbox" bind:checked=\{paidEvent\}[^>]*\/>\s*<span>Paid event<\/span>\s*<\/label>/);

@@ -20,6 +20,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { reachablePatchPickerProvider } from '../lib/finderProviders.js';
 import { api } from '../lib/api.js';
+import { eventFormSource } from './event-form-source.js';
 
 vi.mock('../lib/api.js', () => ({ api: vi.fn() }));
 
@@ -27,7 +28,7 @@ function source(relPath) {
   return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
 }
 
-const form = source('pages/EventForm.svelte');
+const form = eventFormSource();
 const picker = source('components/WorkspaceSearch.svelte') + source('lib/finderResults.js');
 
 describe('choosing a patch is the picker, over the whole quilt', () => {

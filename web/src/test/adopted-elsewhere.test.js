@@ -21,6 +21,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { eventFormSource } from './event-form-source.js';
 
 function source(relPath) {
   return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
@@ -344,7 +345,7 @@ describe('Patch settings — the image and its description', () => {
 });
 
 describe('Event form — the flyer', () => {
-  const src = source('pages/EventForm.svelte');
+  const src = eventFormSource();
 
   it('sends the pair on create and edit', () => {
     expect(src).toMatch(/image_url: imageUrl\.trim\(\)/);
