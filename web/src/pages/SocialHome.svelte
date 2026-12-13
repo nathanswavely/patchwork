@@ -39,6 +39,7 @@
   } from '../stores/multiQuilt.svelte.js';
   import QuiltCanvas from '../components/QuiltCanvas.svelte';
   import MapView from '../components/MapView.svelte';
+  import { placedLocationsOf } from '../lib/patchLocations.js';
   import PatchTile from '../components/PatchTile.svelte';
   import DockedProfile from '../components/DockedProfile.svelte';
 
@@ -188,9 +189,7 @@
   let loading = $state(true);
 
   // Placed patches, from the list the cards already loaded.
-  let mapNodes = $derived(allPatches.filter(
-    (p) => p.latitude != null && p.longitude != null,
-  ));
+  let mapNodes = $derived(allPatches.filter((p) => placedLocationsOf(p).length > 0));
 
   // Patch ids the canvas last reported as inside its viewport (docs/adr/074).
   // Null until a canvas has reported: "no layout yet" is not "nothing in

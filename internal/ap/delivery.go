@@ -18,8 +18,15 @@ import (
 
 // deliveryClient is the SSRF-guarded HTTP client for inbox POSTs. Inbox
 // URLs come from remote actor documents, which are attacker-influenced —
-// delivery must never become a probe of the host's own network.
-var deliveryClient = safehttp.NewClient(10 * time.Second)
+// delivery must never become a probe of the host's own network, and signed
+// deliveries must never follow redirects to attacker-chosen targets.
+var deliveryClient = func() *http.Client {
+	c := safehttp.NewClient(10 * time.Second)
+	c.CheckRedirect = func(*http.Request, []*http.Request) error {
+		return http.ErrUseLastResponse
+	}
+	return c
+}()
 
 // StartDeliveryWorker starts a background goroutine that delivers queued activities.
 // It polls the outbox queue and delivers pending activities with exponential backoff.

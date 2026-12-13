@@ -9,11 +9,7 @@
    * layout just leads with whoever is smallest in number.
    */
   import { Coffee, ChatCircleText, Scissors, Clock } from 'phosphor-svelte';
-  import { tick } from 'svelte';
-  import { navigate, getQuery, isSafeRedirectPath } from '../stores/router.svelte.js';
-  import { api } from '../lib/api.js';
-  import { isLoggedIn } from '../stores/auth.svelte.js';
-  import { LABEL_MESSAGE_TOPICS } from '../lib/labelMessage.js';
+  import { navigate, getQuery, replaceRoute } from '../stores/router.svelte.js';
   import { getInstanceName } from '../stores/quilt.svelte.js';
   import { getLabel, loadLabel, formatMoney } from '../stores/label.svelte.js';
   import MarkdownRenderer from '../components/MarkdownRenderer.svelte';
@@ -35,76 +31,22 @@
     return p === 'yearly' ? '/year' : '/month';
   }
 
-  // The form (docs/adr/2026-12-02-the-label-takes-a-message.md). The page
-  // value, the version and the browser are attached only to "broken", and
-  // are listed above Send so the sender sees what goes.
-  let topic = $state('');
-  let body = $state('');
-  let replyTo = $state('');
-  let website = $state('');
-  let pageValue = $state('/label');
-  let sending = $state(false);
-  let sent = $state(false);
-  let sendError = $state('');
-  let formEl = $state();
-  let messageEl = $state();
-
-  const MAX_BODY = 4000;
-  let signedIn = $derived(isLoggedIn());
-  let left = $derived(MAX_BODY - body.length);
-  let canSend = $derived(topic !== '' && body.trim() !== '' && !sending);
-  let userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : '';
-
-  // /label?write=broken&from=%2Fpatches%2Ffoo. `from` is taken only when it
-  // is a path on this site, so the page value cannot be made to say
-  // anything else.
-  let appliedQuery = '';
+  // The form that used to open this page is Feedback now, the quilt's and
+  // not the Label's (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md).
+  // An older link, /label?write=broken&from=..., still lands on it with
+  // what it carried.
   $effect(() => {
     const q = getQuery();
-    const key = q.toString();
-    if (loading || !label?.published || key === appliedQuery) return;
-    appliedQuery = key;
     const write = q.get('write');
-    if (!LABEL_MESSAGE_TOPICS.some((t) => t.value === write)) return;
-    topic = write;
-    const from = q.get('from') || '';
-    pageValue = isSafeRedirectPath(from) ? from.slice(0, 300) : '/label';
-    tick().then(() => {
-      formEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      messageEl?.focus({ preventScroll: true });
-    });
+    if (!write) return;
+    const next = new URLSearchParams({ topic: write });
+    if (q.get('from')) next.set('from', q.get('from'));
+    replaceRoute(`/feedback?${next}`);
   });
 
-  async function send(e) {
+  function goFeedback(e) {
     e.preventDefault();
-    if (!canSend) return;
-    sending = true;
-    sendError = '';
-    const payload = { topic, body: body.trim(), website };
-    if (!signedIn && replyTo.trim()) payload.reply_to = replyTo.trim();
-    if (topic === 'broken') {
-      payload.page = pageValue;
-      payload.client = userAgent;
-    }
-    try {
-      await api('label/message', { method: 'POST', body: payload });
-      sent = true;
-    } catch (err) {
-      sendError = err.status === 429
-        ? 'Too many messages from here just now. Try again in a while.'
-        : (err.message && err.data?.error ? err.message : "That didn't send. Try again.");
-    } finally {
-      sending = false;
-    }
-  }
-
-  function writeAnother() {
-    topic = '';
-    body = '';
-    replyTo = '';
-    website = '';
-    sendError = '';
-    sent = false;
+    navigate('/feedback');
   }
 </script>
 
@@ -154,62 +96,6 @@
           </span>
         </a>
       {/each}
-    </section>
-
-    <!-- Write to the people who run this quilt (docs/adr/2026-12-02-the-label-takes-a-message.md). -->
-    <section class="write" bind:this={formEl} id="write">
-      <h2>Write to the people who run this quilt</h2>
-      {#if sent}
-        <p class="write-sent" role="status">Sent. The people who run this quilt will see it.</p>
-        <button type="button" class="lt-btn lt-btn-secondary" onclick={writeAnother}>Write another</button>
-      {:else}
-        <p class="lt-muted write-sub">
-          {#if signedIn}
-            It goes to this quilt's admins. They can't reply inside Patchwork.
-          {:else}
-            It goes to this quilt's admins. They can't reply here, so leave an address if you want an answer.
-          {/if}
-        </p>
-        <form onsubmit={send}>
-          <label class="write-field">
-            <span>What is it about?</span>
-            <select class="lt-field" bind:value={topic}>
-              <option value="" disabled>Choose one</option>
-              {#each LABEL_MESSAGE_TOPICS as t (t.value)}
-                <option value={t.value}>{t.label}</option>
-              {/each}
-            </select>
-          </label>
-          <label class="write-field">
-            <span>Your message</span>
-            <textarea class="lt-field" rows="6" maxlength="4000" bind:value={body} bind:this={messageEl}></textarea>
-            {#if left < 200}
-              <span class="write-count lt-muted">{left} left</span>
-            {/if}
-          </label>
-          {#if !signedIn}
-            <label class="write-field">
-              <span>An address to answer you at (optional)</span>
-              <input class="lt-field" type="email" autocomplete="email" bind:value={replyTo} />
-            </label>
-          {/if}
-          <div class="write-trap" aria-hidden="true">
-            <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" bind:value={website} /></label>
-          </div>
-          {#if topic === 'broken'}
-            <div class="write-attached">
-              <h3>Sent with your message</h3>
-              <dl>
-                <dt>The page you were on</dt><dd>{pageValue}</dd>
-                <dt>This quilt's version</dt><dd>{label.version}</dd>
-                <dt>Your browser</dt><dd>{userAgent}</dd>
-              </dl>
-            </div>
-          {/if}
-          {#if sendError}<p class="write-error" role="alert">{sendError}</p>{/if}
-          <button type="submit" class="lt-btn lt-btn-primary" disabled={!canSend}>Send</button>
-        </form>
-      {/if}
     </section>
 
     {#if label.prose}
@@ -278,21 +164,20 @@
       </p>
     </section>
 
-    <!-- Support & feedback -->
-    {#if label.support_url || label.feedback_url}
-      <section class="label-links">
-        {#if label.support_url}
-          <a class="lt-btn lt-btn-primary" href={label.support_url} target="_blank" rel="noopener">
-            <Coffee size={16} weight="duotone" /> Support this quilt
-          </a>
-        {/if}
-        {#if label.feedback_url}
-          <a class="lt-btn lt-btn-secondary" href={label.feedback_url} target="_blank" rel="noopener">
-            <ChatCircleText size={16} weight="duotone" /> Send feedback
-          </a>
-        {/if}
-      </section>
-    {/if}
+    <!-- Support, and feedback. Feedback is the quilt's own page
+         (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md); the
+         feedback link a steward may set (a public tracker) is offered
+         there, under the form, rather than here as a second button. -->
+    <section class="label-links">
+      {#if label.support_url}
+        <a class="lt-btn lt-btn-primary" href={label.support_url} target="_blank" rel="noopener">
+          <Coffee size={16} weight="duotone" /> Support this quilt
+        </a>
+      {/if}
+      <a class="lt-btn lt-btn-secondary" href="/feedback" onclick={goFeedback}>
+        <ChatCircleText size={16} weight="duotone" /> Send feedback
+      </a>
+    </section>
 
     <!-- The paired AI page (docs/adr/2026-10-20-the-site-says-where-ai-is.md). -->
     <p class="lt-muted">
@@ -416,76 +301,6 @@
 
   .label-prose {
     margin-bottom: 28px;
-  }
-
-  /* The form */
-  .write {
-    margin-bottom: 28px;
-  }
-  .write h2 {
-    font-size: 1.05rem;
-    margin: 0 0 6px;
-  }
-  .write-sub {
-    font-size: 0.9rem;
-    margin: 0 0 12px;
-  }
-  .write-field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin-bottom: 12px;
-  }
-  .write-field :global(.lt-field) {
-    font-weight: 400;
-    width: 100%;
-  }
-  .write-count {
-    font-size: 0.8rem;
-    font-weight: 400;
-  }
-  /* Off the page, not display:none: a bot that fills every input still
-     finds it, and a person or a screen reader never does. */
-  .write-trap {
-    position: absolute;
-    left: -10000px;
-    top: auto;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-  .write-attached {
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    background: var(--color-surface);
-    padding: 10px 14px;
-    margin-bottom: 12px;
-    font-size: 0.85rem;
-  }
-  .write-attached h3 {
-    font-size: 0.85rem;
-    margin: 0 0 6px;
-  }
-  .write-attached dl {
-    margin: 0;
-  }
-  .write-attached dt {
-    font-weight: 600;
-  }
-  .write-attached dd {
-    margin: 0 0 6px;
-    overflow-wrap: anywhere;
-  }
-  .write-error {
-    color: var(--color-error);
-    font-size: 0.85rem;
-    margin: 0 0 12px;
-  }
-  .write-sent {
-    margin: 0 0 12px;
-    font-weight: 600;
   }
 
   /* Costs */

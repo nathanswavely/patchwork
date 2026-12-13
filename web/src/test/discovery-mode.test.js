@@ -85,7 +85,7 @@ describe('the Welcome split', () => {
   it('keeps /welcome auth-gated and gives /discover its own public route', () => {
     // docs/adr/040 is not amended: its gating was always about orientation.
     const src = source('App.svelte');
-    expect(src).toContain("addRoute('/discover', 'discover')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/discover', 'discover')");
     expect(src).toContain("routeName === 'welcome' && isAuthChecked() && !isLoggedIn()");
   });
 
@@ -144,7 +144,7 @@ describe('discovery mode', () => {
 
   it('has a standing door in the rail', () => {
     // Its absence was why nobody could return to the flow.
-    const src = source('components/SocialShell.svelte');
+    const src = shellSource();
     expect(src).toContain("id: 'discover'");
     expect(src).toContain("href: '/discover'");
   });
@@ -241,7 +241,7 @@ describe('filter chips', () => {
   it('stand as tall as every other control on the canvas', () => {
     // One height for the row and the Quilt/Map switch and zoom at the
     // canvas's foot, rather than five sizes that nearly agree.
-    const shell = readFileSync(resolve(process.cwd(), 'src', 'components/SocialShell.svelte'), 'utf8');
+    const shell = shellSource();
     const app = readFileSync(resolve(process.cwd(), 'src', 'app.css'), 'utf8');
     expect(app).toMatch(/--pw-canvas-control-h: 32px;/);
     expect(chips()).toMatch(/\.lt-chip \{\s*height: var\(--pw-canvas-control-h\);/);
@@ -314,3 +314,15 @@ describe('tag counts', () => {
     expect(src).not.toContain('getTagCounts');
   });
 });
+
+// The shell's markup and rules now live in SocialShell and the children it
+// was split into; assertions about "the shell" read all of them.
+function shellSource() {
+  return [
+    'components/SocialShell.svelte',
+    'components/QuiltScopeSwitcher.svelte',
+    'components/CanvasControls.svelte',
+    'components/ShellRail.svelte',
+    'components/ShellSheets.svelte',
+  ].map((p) => source(p)).join('\n');
+}

@@ -97,9 +97,19 @@ func escapeICSText(s string) string {
 	return r.Replace(s)
 }
 
-func writeICS(w http.ResponseWriter, r *http.Request, cfg *config.Config, calName string, events []feedEvent) {
+func writeICS(w http.ResponseWriter, r *http.Request, cfg *config.Config, calName string, events []feedEvent, isPublic, varyCookie bool) {
+	if varyCookie {
+		w.Header().Add("Vary", "Cookie")
+	}
+	if isPublic {
+		w.Header().Set("Cache-Control", "public, max-age=300")
+	} else {
+		w.Header().Set("Cache-Control", "private, no-store")
+	}
+
 	etag := feedEtag(events)
 	if r.Header.Get("If-None-Match") == etag {
+		w.Header().Set("ETag", etag)
 		w.WriteHeader(http.StatusNotModified)
 		return
 	}
@@ -112,7 +122,6 @@ func writeICS(w http.ResponseWriter, r *http.Request, cfg *config.Config, calNam
 	if len(events) == 0 {
 		w.Header().Set("Content-Type", "text/calendar; charset=utf-8")
 		w.Header().Set("ETag", etag)
-		w.Header().Set("Cache-Control", "public, max-age=300")
 		fmt.Fprintf(w, "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Patchwork//%s//EN\r\nX-WR-CALNAME:%s\r\nEND:VCALENDAR\r\n",
 			escapeICSText(cfg.Instance.Domain), escapeICSText(calName))
 		return
@@ -164,7 +173,6 @@ func writeICS(w http.ResponseWriter, r *http.Request, cfg *config.Config, calNam
 
 	w.Header().Set("Content-Type", "text/calendar; charset=utf-8")
 	w.Header().Set("ETag", etag)
-	w.Header().Set("Cache-Control", "public, max-age=300")
 	if err := ical.NewEncoder(w).Encode(cal); err != nil {
 		// Headers are gone; nothing to do but log-level silence. The
 		// client sees a truncated body and retries on its next poll.
@@ -172,21 +180,33 @@ func writeICS(w http.ResponseWriter, r *http.Request, cfg *config.Config, calNam
 	}
 }
 
-// publicNodeFeedEvents loads the feed rows for one public patch.
-func publicNodeFeedEvents(db *database.DB, slug string) (nodeName string, events []feedEvent, ok bool) {
-	var nodeID string
+// feedNode is a patch that keeps a public calendar.
+type feedNode struct {
+	ID     string
+	Name   string
+	Status string
+}
+
+// publicFeedNode finds the patch a public calendar may be served for: public,
+// alive, and active or unclaimed. Every anonymous per-patch surface (the ICS
+// and RSS feeds, the embed) asks here, so the rule is written once.
+func publicFeedNode(db *database.DB, slug string) (feedNode, bool) {
+	n := feedNode{}
 	err := db.QueryRow(
-		`SELECT id, name FROM nodes WHERE slug = ? AND visibility = 'public'
+		`SELECT id, name, status FROM nodes WHERE slug = ? AND visibility = 'public'
 		 AND status IN ('active','unclaimed') AND removed_at IS NULL`, slug,
-	).Scan(&nodeID, &nodeName)
-	if err != nil {
-		return "", nil, false
-	}
-	since := clock.Format(time.Now().Add(-feedWindowBack))
+	).Scan(&n.ID, &n.Name, &n.Status)
+	return n, err == nil
+}
+
+// publicNodeEventsSince is what a signed-out reader sees on one public
+// patch's calendar from an instant on. It is the one copy of that rule: the
+// feeds and the embed differ only in the window they ask for.
+func publicNodeEventsSince(db *database.DB, nodeID, since string, limit int) ([]feedEvent, error) {
 	// Own events plus confirmed event links (docs/adr/032) — a linked
 	// gig belongs on the patch's public calendar. The owner patch must
 	// itself be public and alive for its events to blend here.
-	events, err = scanFeedEvents(db,
+	return scanFeedEvents(db,
 		`SELECT e.id, e.title, e.description, e.location, e.latitude, e.longitude,
 		 e.starts_at, e.ends_at, COALESCE(e.event_url,''), n.slug, n.name, e.created_at, e.updated_at
 		 FROM events e JOIN nodes n ON e.node_id = n.id
@@ -197,11 +217,21 @@ func publicNodeFeedEvents(db *database.DB, slug string) (nodeName string, events
 		 AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL
 		 AND e.status = 'active' AND e.visibility = 'public'
 		 AND e.removed_at IS NULL AND e.starts_at >= ?
-		 ORDER BY e.starts_at LIMIT ?`, nodeID, nodeID, nodeID, since, feedMaxEvents)
+		 ORDER BY e.starts_at LIMIT ?`, nodeID, nodeID, nodeID, since, limit)
+}
+
+// publicNodeFeedEvents loads the feed rows for one public patch.
+func publicNodeFeedEvents(db *database.DB, slug string) (nodeName string, events []feedEvent, ok bool) {
+	node, found := publicFeedNode(db, slug)
+	if !found {
+		return "", nil, false
+	}
+	events, err := publicNodeEventsSince(db, node.ID,
+		clock.Format(time.Now().Add(-feedWindowBack)), feedMaxEvents)
 	if err != nil {
 		return "", nil, false
 	}
-	return nodeName, events, true
+	return node.Name, events, true
 }
 
 // NodeICSFeed handles GET /api/v1/nodes/{slug}/events.ics — the
@@ -214,7 +244,7 @@ func NodeICSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			http.Error(w, "not found", http.StatusNotFound)
 			return
 		}
-		writeICS(w, r, cfg, nodeName+" — "+cfg.Instance.Name, events)
+		writeICS(w, r, cfg, nodeName+" — "+cfg.Instance.Name, events, true, false)
 	}
 }
 
@@ -270,7 +300,7 @@ func EventICS(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		// Named for the event, so a downloads folder holding six of these
 		// says which is which.
 		w.Header().Set("Content-Disposition", `attachment; filename="`+generateSlug(fe.Title)+`.ics"`)
-		writeICS(w, r, cfg, fe.Title, []feedEvent{fe})
+		writeICS(w, r, cfg, fe.Title, []feedEvent{fe}, visibility == "public", true)
 	}
 }
 
@@ -317,12 +347,10 @@ func NodeRSSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 // is, whichever feed carried it.
 func writeRSS(w http.ResponseWriter, r *http.Request, cfg *config.Config, channel rssChannel, events []feedEvent) {
 	etag := feedEtag(events)
-	if r.Header.Get("If-None-Match") == etag {
-		w.WriteHeader(http.StatusNotModified)
+	if rssNotModified(w, r, etag) {
 		return
 	}
 
-	doc := rssDoc{Version: "2.0", Channel: channel}
 	for _, e := range events {
 		desc := feedDescription(e)
 		if when, err := clock.Parse(e.StartsAt); err == nil {
@@ -342,13 +370,28 @@ func writeRSS(w http.ResponseWriter, r *http.Request, cfg *config.Config, channe
 		if created, err := clock.Parse(e.CreatedAt); err == nil {
 			item.PubDate = created.UTC().Format(time.RFC1123Z)
 		}
-		doc.Channel.Items = append(doc.Channel.Items, item)
+		channel.Items = append(channel.Items, item)
 	}
+	writeRSSBody(w, etag, channel)
+}
 
+// rssNotModified answers a conditional request for an unchanged feed.
+func rssNotModified(w http.ResponseWriter, r *http.Request, etag string) bool {
+	if r.Header.Get("If-None-Match") == etag {
+		w.WriteHeader(http.StatusNotModified)
+		return true
+	}
+	return false
+}
+
+// writeRSSBody is the part of an RSS response every feed shares, event or
+// proposal: the same headers and the same document shape.
+func writeRSSBody(w http.ResponseWriter, etag string, channel rssChannel) {
 	w.Header().Set("Content-Type", "application/rss+xml; charset=utf-8")
 	w.Header().Set("ETag", etag)
 	w.Header().Set("Cache-Control", "public, max-age=300")
 	w.Write([]byte(xml.Header))
+	doc := rssDoc{Version: "2.0", Channel: channel}
 	xml.NewEncoder(w).Encode(doc)
 }
 
@@ -447,7 +490,7 @@ func QuiltICSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			http.Error(w, "feed unavailable", http.StatusInternalServerError)
 			return
 		}
-		writeICS(w, r, cfg, cfg.Instance.Name, events)
+		writeICS(w, r, cfg, cfg.Instance.Name, events, true, false)
 	}
 }
 
@@ -482,7 +525,7 @@ func TagICSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			http.Error(w, "feed unavailable", http.StatusInternalServerError)
 			return
 		}
-		writeICS(w, r, cfg, cfg.Instance.Name+": "+tagName, events)
+		writeICS(w, r, cfg, cfg.Instance.Name+": "+tagName, events, true, false)
 	}
 }
 
@@ -564,7 +607,7 @@ func PersonalICSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			http.Error(w, "feed unavailable", http.StatusInternalServerError)
 			return
 		}
-		writeICS(w, r, cfg, "My Quilt — "+cfg.Instance.Name, events)
+		writeICS(w, r, cfg, "My Quilt — "+cfg.Instance.Name, events, false, false)
 	}
 }
 

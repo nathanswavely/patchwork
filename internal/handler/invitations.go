@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"strings"
@@ -261,18 +262,27 @@ func InviteMember(db *database.DB) http.HandlerFunc {
 // invitation, in either shape. A follower accepting gets today as joined_at,
 // the day they became a member, as a follower approved or joining an open
 // patch does.
-func acceptInvitedRow(db *database.DB, r *http.Request, user *model.User, memID, nodeID string) error {
+func acceptInvitedRowTx(tx *sql.Tx, memID, expectedStatus string) (bool, error) {
 	var wasFollower bool
-	if err := db.QueryRow("SELECT status = 'active' FROM memberships WHERE id = ?", memID).Scan(&wasFollower); err != nil {
-		return err
+	if err := tx.QueryRow("SELECT status = 'active' FROM memberships WHERE id = ? AND status = ?", memID, expectedStatus).Scan(&wasFollower); err != nil {
+		return false, err
 	}
-	_, err := db.Exec(
-		"UPDATE memberships SET status = 'active', role = 'member', join_message = NULL, requested_at = NULL, invited_by = NULL, invited_at = NULL, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND "+openInvitation("memberships"),
-		memID,
+	res, err := tx.Exec(
+		"UPDATE memberships SET status = 'active', role = 'member', join_message = NULL, requested_at = NULL, invited_by = NULL, invited_at = NULL, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = ? AND "+openInvitation("memberships"),
+		memID, expectedStatus,
 	)
 	if err != nil {
-		return err
+		return false, err
 	}
+	if n, err := res.RowsAffected(); err != nil {
+		return false, err
+	} else if n != 1 {
+		return false, sql.ErrNoRows
+	}
+	return wasFollower, nil
+}
+
+func recordAcceptedInviteSideEffects(db *database.DB, r *http.Request, user *model.User, memID, nodeID string, wasFollower bool) {
 	detail := "{}"
 	if wasFollower {
 		detail = `{"from":"follower"}`
@@ -294,6 +304,27 @@ func acceptInvitedRow(db *database.DB, r *http.Request, user *model.User, memID,
 		Body:     personName(user) + " joined, accepting an invitation.",
 		Link:     weblink.PatchMembers(nodeSlug),
 	})
+}
+
+func acceptInvitedRow(db *database.DB, r *http.Request, user *model.User, memID, nodeID string) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var currentStatus string
+	if err := tx.QueryRow("SELECT status FROM memberships WHERE id = ? AND "+openInvitation("memberships"), memID).Scan(&currentStatus); err != nil {
+		return err
+	}
+	wasFollower, err := acceptInvitedRowTx(tx, memID, currentStatus)
+	if err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	recordAcceptedInviteSideEffects(db, r, user, memID, nodeID, wasFollower)
 	return nil
 }
 

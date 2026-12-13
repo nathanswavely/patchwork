@@ -82,6 +82,12 @@ const (
 	// or anything else means open, which is what the software ships.
 	KeyInviteOnly = "invite_only"
 
+	// The home patch
+	// (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md): the
+	// id of one ordinary patch that first-run surfaces offer a newcomer to
+	// join. No key means no offer anywhere, which is what the software
+	// ships. An id and not a slug, so it never comes to mean another patch.
+	KeyHomePatch = "home_patch"
 	// Checking for a newer release
 	// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
 	// "true" lets the server fetch the release source's release.json once a

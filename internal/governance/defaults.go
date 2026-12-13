@@ -30,7 +30,7 @@ type TemplateInfo struct {
 const elsewhereLine = "Decisions can be made at a meeting instead, and recorded here."
 
 // TemplateList returns metadata for all available templates. The create
-// form carries the same words (web/src/pages/PatchForm.svelte), and
+// form carries the same words (web/src/components/PatchFormGovernance.svelte), and
 // TestTemplateCardsMatchTheServer fails when the two drift apart.
 func TemplateList() []TemplateInfo {
 	list := []TemplateInfo{
@@ -537,7 +537,7 @@ point before it closes. The vote closes early once every member who can
 vote has voted, unless some approved and some rejected.
 
 ### 4.3 Approval
-An amendment passes only if nobody votes to reject it, at least one member approves it, and at least half of the members who can vote take part.
+An amendment passes only if nobody votes to reject it, at least one member approves it, and at least half of the members who can vote take part. A member who rejects says why, and the reason is posted in the discussion.
 
 ### 4.4 Implementation
 Approved amendments are not applied automatically. A council member reviews the change and applies it, to ensure consistency with other governance documents.

@@ -199,15 +199,19 @@ func TestDeleteAccountErasesTheContactCard(t *testing.T) {
 		t.Fatalf("delete returned %d, want 200: %s", dw.Code, dw.Body.String())
 	}
 
-	for _, q := range []string{
-		`SELECT COUNT(*) FROM contact_items WHERE user_id = ?`,
-		`SELECT COUNT(*) FROM contact_item_shares WHERE item_id IN (SELECT id FROM contact_items WHERE user_id = ?)`,
-	} {
-		var n int
-		db.QueryRow(q, user.ID).Scan(&n)
-		if n != 0 {
-			t.Errorf("%s returned %d, want 0 — the card outlived the person", q, n)
-		}
+	var itemCount int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM contact_items WHERE user_id = ?`, user.ID).Scan(&itemCount); err != nil {
+		t.Fatalf("count contact_items: %v", err)
+	}
+	if itemCount != 0 {
+		t.Errorf("contact_items returned %d, want 0 — the card outlived the person", itemCount)
+	}
+	var shareCount int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM contact_item_shares WHERE item_id = ?`, itemID).Scan(&shareCount); err != nil {
+		t.Fatalf("count contact_item_shares: %v", err)
+	}
+	if shareCount != 0 {
+		t.Errorf("contact_item_shares for item %s returned %d, want 0 — orphaned shares outlived the person", itemID, shareCount)
 	}
 	// The tombstone itself must still be there; this test must not pass by
 	// having deleted the row the whole design keeps.

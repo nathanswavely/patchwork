@@ -168,7 +168,7 @@ describe('the event row stacks instead of clipping', () => {
 
 describe('a count is a count, never the length of a capped page', () => {
   it('the profile reads the server total', () => {
-    const src = source('components/PatchProfileHead.svelte');
+    const src = source('components/PatchProfileStats.svelte');
     expect(src).toMatch(/stat\(node\.upcoming_event_count, 'upcoming event', 'upcoming events'/);
     expect(src).not.toMatch(/recentEvents\.length[^)]*'upcoming event/);
   });

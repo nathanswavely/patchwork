@@ -1,10 +1,12 @@
 package handler
 
 import (
+	"encoding/json"
 	"fmt"
 
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/governance"
+	"github.com/patchwork-toolkit/patchwork/internal/model"
 	"github.com/patchwork-toolkit/patchwork/internal/notifications"
 	"github.com/patchwork-toolkit/patchwork/internal/weblink"
 )
@@ -110,7 +112,7 @@ func rulesChangeNotice(db *database.DB, nodeID, newConfig, causedBy string) (not
 // diverge from, and it follows the live config like everything else.
 func proposalsUnderOldTerms(db *database.DB, nodeID, newConfig, causedBy string) int {
 	rows, err := db.Query(
-		`SELECT COALESCE(voting_terms,'') FROM proposals WHERE node_id = ? AND status = 'open' AND id != ?`,
+		`SELECT COALESCE(voting_terms,'') FROM proposals WHERE node_id = ? AND status = 'open' AND sense_check = 0 AND id != ?`,
 		nodeID, causedBy,
 	)
 	if err != nil {
@@ -118,13 +120,32 @@ func proposalsUnderOldTerms(db *database.DB, nodeID, newConfig, causedBy string)
 	}
 	defer rows.Close()
 
+	// Compared as rules, not as strings: a proposal's terms are re-marshalled
+	// when it is created (the reject-reason stamp), so they are never
+	// byte-equal to the config they copied. The stamp is computed per
+	// proposal and is not a rule, so it is zeroed on both sides. A removal's
+	// own overrides (subject_recusal) are real differences and still count.
+	var current model.GovernanceConfig
+	_ = json.Unmarshal([]byte(newConfig), &current)
+	current.RejectNeedsReason = false
+
 	count := 0
 	for rows.Next() {
 		var terms string
 		if rows.Scan(&terms) != nil {
 			continue
 		}
-		if terms != "" && terms != newConfig {
+		if terms == "" {
+			continue
+		}
+		var frozen model.GovernanceConfig
+		if json.Unmarshal([]byte(terms), &frozen) != nil {
+			// Unreadable terms cannot be shown to match.
+			count++
+			continue
+		}
+		frozen.RejectNeedsReason = false
+		if frozen != current {
 			count++
 		}
 	}

@@ -58,6 +58,12 @@ type InstanceResponse struct {
 	// The Label's cross-quilt-safe summary: steward count, monthly total,
 	// staleness — never handles (docs/adr/023).
 	Label LabelSummary `json:"label"`
+	// The one patch this quilt offers a newcomer to join, or null
+	// (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md).
+	// Present only while the offer would be true for anybody: the patch
+	// is active, public, not moved, and takes members. It says nothing
+	// about the viewer, whose own standing a client reads from the patch.
+	HomePatch *HomePatchPublic `json:"home_patch"`
 }
 
 // NeighborQuiltPublic is the anonymous-visible shape of a neighbor quilt.
@@ -104,10 +110,20 @@ func Instance(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		).Scan(&stats.EventCount)
 		db.QueryRow("SELECT COUNT(*) FROM users").Scan(&stats.MemberCount)
 
-		// Aggregate unique tags across all nodes. Approved only: a pending
-		// word is one patch admin's request, not the quilt's (docs/adr/114).
+		// Aggregate unique tags across live public nodes. Approved only: a pending
+		// word is one patch admin's request, not the quilt's (docs/adr/114), and a
+		// tag used only on private/archived/removed patches must not leak here.
 		var tags []string
-		tagRows, err := db.Query(`SELECT DISTINCT t.name FROM tags t JOIN node_tags nt ON t.id = nt.tag_id WHERE t.status = 'approved' ORDER BY t.name`)
+		tagRows, err := db.Query(`
+			SELECT DISTINCT t.name
+			FROM tags t
+			JOIN node_tags nt ON t.id = nt.tag_id
+			JOIN nodes n ON n.id = nt.node_id
+			WHERE t.status = 'approved'
+			  AND n.status IN ('active','unclaimed')
+			  AND n.removed_at IS NULL
+			  AND n.visibility = 'public'
+			ORDER BY t.name`)
 		if err == nil {
 			defer tagRows.Close()
 			for tagRows.Next() {
@@ -166,6 +182,7 @@ func Instance(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			AIDisclosure:   settings.AIDisclosure(db),
 			NeighborQuilts: neighbors,
 			Label:          labelSummary(db),
+			HomePatch:      publicHomePatch(db),
 		}
 
 		w.Header().Set("Content-Type", "application/json")

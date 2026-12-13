@@ -21,6 +21,11 @@ type TreeNode struct {
 	Appearance  json.RawMessage `json:"appearance,omitempty"`
 	Latitude    *float64        `json:"latitude,omitempty"`
 	Longitude   *float64        `json:"longitude,omitempty"`
+	// Locations are every place a patch is, in its admins' order
+	// (docs/adr/2026-12-12-no-location-is-the-main-one.md), so the map can
+	// draw each. The first is the latitude and longitude above. Always an
+	// array.
+	Locations []model.NodeLocation `json:"locations"`
 	// MemberCount is admins + members only — followers are counted
 	// separately. A follower is an interested observer, not a member
 	// (CLAUDE.md roles); public counts must not conflate the two,
@@ -284,6 +289,11 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 		// Shared followers (weight 1 per shared follower). Same
 		// memberships.visible rule as shared admins/members above
 		// (docs/adr/2026-09-18-a-hidden-membership-does-not-place.md).
+		//
+		// The home patch's follows are left out: every new account follows
+		// it, so they say nothing about a shared audience
+		// (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md).
+		homeID := homePatchForPlacement(db)
 		followerRows, err := db.Query(`
 			SELECT m1.node_id, m2.node_id, COUNT(*) AS score
 			FROM memberships m1
@@ -292,10 +302,11 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 				AND m1.status = 'active' AND m2.status = 'active'
 				AND m1.visible = 1 AND m2.visible = 1
 				AND m1.role = 'follower' AND m2.role = 'follower'
+				AND m1.node_id != ? AND m2.node_id != ?
 			JOIN nodes n1 ON m1.node_id = n1.id AND n1.status IN ('active','unclaimed') AND n1.removed_at IS NULL AND n1.visibility = 'public'
 			JOIN nodes n2 ON m2.node_id = n2.id AND n2.status IN ('active','unclaimed') AND n2.removed_at IS NULL AND n2.visibility = 'public'
 			GROUP BY m1.node_id, m2.node_id
-		`)
+		`, homeID, homeID)
 		if err == nil {
 			defer followerRows.Close()
 			for followerRows.Next() {
@@ -447,6 +458,7 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 
 		// Build tree nodes (keep API order — frontend handles placement).
 		children := make([]TreeNode, 0, len(flat))
+		locations := allLocations(db)
 		for _, fn := range flat {
 			tags := tagMap[fn.ID]
 			if tags == nil {
@@ -467,6 +479,7 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 				Appearance:         appearance,
 				Latitude:           fn.Latitude,
 				Longitude:          fn.Longitude,
+				Locations:          append([]model.NodeLocation{}, locations[fn.ID]...),
 				MemberCount:        fn.MemberCount,
 				FollowerCount:      fn.FollowerCount,
 				EventCount:         fn.EventCount,
@@ -485,10 +498,11 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 		}
 
 		root := TreeNode{
-			ID:       "root",
-			Name:     "Root",
-			Tags:     []string{},
-			Children: children,
+			ID:        "root",
+			Name:      "Root",
+			Tags:      []string{},
+			Locations: []model.NodeLocation{},
+			Children:  children,
 		}
 
 		w.Header().Set("Content-Type", "application/json")

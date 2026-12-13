@@ -11,8 +11,10 @@
   import LabelMessagesQueue from '../components/LabelMessagesQueue.svelte';
   import { reportReasonLabel } from '../lib/aiUse.js';
 
-  // Reports about things people saw, and messages people wrote to the
-  // quilt through the Label's form. ?tab=messages opens the second.
+  // Reports about things people saw, and feedback people wrote to the
+  // quilt (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md).
+  // ?tab=messages opens the second; the query keeps its old name so links
+  // already sent in notifications still land on it.
   let section = $state(getQuery().get('tab') === 'messages' ? 'messages' : 'reports');
 
   function pickSection(next) {
@@ -141,9 +143,9 @@
     <h1>Reports</h1>
   </div>
 
-  <div class="lt-tabs tabs" role="tablist" aria-label="Reports and messages" use:ltTabs={{ onSelect: (t) => pickSection(t.dataset.value) }}>
+  <div class="lt-tabs tabs" role="tablist" aria-label="Reports and feedback" use:ltTabs={{ onSelect: (t) => pickSection(t.dataset.value) }}>
     <button role="tab" class="lt-tab" data-value="reports" aria-selected={section === 'reports'}>Reports</button>
-    <button role="tab" class="lt-tab" data-value="messages" aria-selected={section === 'messages'}>Messages</button>
+    <button role="tab" class="lt-tab" data-value="messages" aria-selected={section === 'messages'}>Feedback</button>
   </div>
 
   {#if section === 'messages'}

@@ -5,6 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { eventFormSource } from './event-form-source.js';
 
 const read = (p) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 /** The markup alone: no script, no style, no comments. */
@@ -14,7 +15,7 @@ const markup = (src) =>
     .replace(/<style[\s\S]*?<\/style>/g, '')
     .replace(/<!--[\s\S]*?-->/g, '');
 
-const eventsPage = read('pages/EventsPage.svelte');
+const eventsPage = read('pages/EventsPage.svelte') + read('components/EventListRow.svelte');
 
 describe('"Community-submitted" on event rows (issue #575)', () => {
   it('is not on a row of the events list', () => {
@@ -57,7 +58,7 @@ describe('a row says it repeats (issue #578)', () => {
 
   it('is drawn by every surface that lists event rows', () => {
     for (const file of [
-      'pages/EventsPage.svelte',
+      'components/EventListRow.svelte',
       'pages/PatchEvents.svelte',
       'pages/Dashboard.svelte',
       'pages/RemotePatch.svelte',
@@ -89,11 +90,9 @@ describe('an event may say it is a paid one (issue #580)', () => {
 
   const facts = read('components/EventRowFacts.svelte');
 
-  it('is on a list row only when the event said', () => {
-    expect(facts).toContain('admissionLabel(event?.admission)');
-    expect(markup(facts)).toMatch(/\{#if admission\}\s*<span class="lt-pill lt-tone-muted">\{admission\}<\/span>\s*\{\/if\}/);
-    // Nothing derives it from a link, a title or a description.
-    expect(facts.replace(/\/\/.*$/gm, '')).not.toMatch(/event_url|description|title/);
+  it('is never on a list row: the event page is where it is said', () => {
+    expect(facts.replace(/\/\/.*$/gm, '')).not.toMatch(/admission|Paid/);
+    expect(read('components/PatchProfileGlimpses.svelte')).not.toContain('event.admission');
   });
 
   const detail = read('pages/EventDetail.svelte');
@@ -108,7 +107,7 @@ describe('an event may say it is a paid one (issue #580)', () => {
     expect(detail).toContain('admissionLabel(event?.admission)');
   });
 
-  const form = read('pages/EventForm.svelte');
+  const form = eventFormSource();
 
   it('is one optional "Paid event" checkbox on the form, and round-trips through an edit', () => {
     const box = markup(form).match(/<label class="lt-check">\s*<input type="checkbox" bind:checked=\{paidEvent\}[^>]*\/>\s*<span>Paid event<\/span>\s*<\/label>/);

@@ -3,7 +3,7 @@ package weblink
 import "testing"
 
 // Every path this package builds, spelled out. These are assertions about
-// web/src/App.svelte's route table, so a failure here means one of two
+// web/src/lib/appRoutes.js, the route table, so a failure here means one of two
 // things: the SPA route moved and this package needs to follow it, or a
 // helper drifted. The mirror of this list on the frontend side lives in
 // web/src/test/notification-links.test.js, which resolves each shape
@@ -29,8 +29,10 @@ func TestPaths(t *testing.T) {
 		{"noticeboard reports", PatchNoticeboardReports("gallery-row"), "/patches/gallery-row/settings/noticeboard"},
 		{"admin reports", AdminReports(), "/admin/review/reports"},
 		{"admin report messages", AdminReportMessages(), "/admin/review/reports?tab=messages"},
+		{"feedback", Feedback(), "/feedback"},
 		{"remote patch", RemotePatch("other.example", "their-patch"), "/quilts/other.example/patches/their-patch"},
 		{"sign-in link", SignInLink("tok123"), "/login/link/tok123"},
+		{"patch invite", PatchInvite("tok123"), "/join/tok123"},
 		{"absolute", Absolute("arts.example", "/events/ev-1"), "https://arts.example/events/ev-1"},
 	}
 	for _, c := range cases {

@@ -53,7 +53,9 @@ func followerEventsAllowedSQL(alias string) string {
 // the same defaults for the same reasons.
 func followerMayReadEvents(db *database.DB, nodeID string) bool {
 	var fpJSON string
-	db.QueryRow("SELECT COALESCE(follower_permissions,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&fpJSON)
+	if err := db.QueryRow("SELECT COALESCE(follower_permissions,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&fpJSON); err != nil {
+		return false
+	}
 	fp := model.FollowerPermissions{Events: true, Proposals: true, Charters: true, Members: true}
 	// A bad blob leaves the permissive defaults above, deliberately.
 	json.Unmarshal([]byte(fpJSON), &fp)

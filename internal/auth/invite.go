@@ -194,3 +194,10 @@ func RedeemInviteLink(db *database.DB, rawToken, username, displayName, email st
 		UpdatedAt:   now,
 	}, nil
 }
+
+// NewPatchInviteToken mints the secret in a patch's invite link or emailed
+// invitation (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md). The
+// same 256 bits as every other token here; HashToken is its stored form.
+func NewPatchInviteToken() (string, error) {
+	return generateToken()
+}

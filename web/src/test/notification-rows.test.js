@@ -82,7 +82,7 @@ describe('the time line', () => {
 describe('the bell opens a dropdown on a desktop and the page on a phone', () => {
   const bar = source('components/GlobalBar.svelte');
   const dropdown = source('components/NotificationDropdown.svelte');
-  const shell = source('components/SocialShell.svelte');
+  const shell = shellSource();
 
   it('the bar no longer opens a side panel', () => {
     expect(bar).not.toContain('SidePanel');
@@ -131,3 +131,15 @@ describe('the notifications page', () => {
     expect(page).toContain('&after=${nextCursor}');
   });
 });
+
+// The shell's markup and rules now live in SocialShell and the children it
+// was split into; assertions about "the shell" read all of them.
+function shellSource() {
+  return [
+    'components/SocialShell.svelte',
+    'components/QuiltScopeSwitcher.svelte',
+    'components/CanvasControls.svelte',
+    'components/ShellRail.svelte',
+    'components/ShellSheets.svelte',
+  ].map((p) => source(p)).join('\n');
+}

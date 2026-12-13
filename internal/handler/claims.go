@@ -31,9 +31,7 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/mail"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
 	"github.com/patchwork-toolkit/patchwork/internal/model"
-	"github.com/patchwork-toolkit/patchwork/internal/notifications"
 	"github.com/patchwork-toolkit/patchwork/internal/safehttp"
-	"github.com/patchwork-toolkit/patchwork/internal/weblink"
 )
 
 // setupWindow is how long a verified or approved claim remains a valid,
@@ -375,8 +373,8 @@ func RequestClaim(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			now := clock.Now()
 			if _, err := db.Exec(
 				`INSERT INTO claim_requests (id, node_id, user_id, method, evidence, verification_token, email, created_at, updated_at)
-				 VALUES (?, ?, ?, 'email', 'intro link', '', ?, ?, ?)`,
-				id, nodeID, user.ID, claimEmail, now, now,
+				 VALUES (?, ?, ?, 'email', ?, '', ?, ?, ?)`,
+				id, nodeID, user.ID, introClaimEvidence, claimEmail, now, now,
 			); err != nil {
 				if strings.Contains(err.Error(), "UNIQUE") {
 					http.Error(w, `{"error":"you already have an open claim for this patch"}`, http.StatusConflict)
@@ -385,7 +383,7 @@ func RequestClaim(db *database.DB, cfg *config.Config) http.HandlerFunc {
 				http.Error(w, `{"error":"failed to create claim"}`, http.StatusInternalServerError)
 				return
 			}
-			auth.LogAuditEventJSON(db, user.ID, "node.claim_requested", "node", nodeID, map[string]any{"method": "intro"}, r.RemoteAddr)
+			auditClaim(db, id, user.ID, "node.claim_requested", nil, r.RemoteAddr)
 			if err := approveClaim(db, id, user.ID, r.RemoteAddr); err != nil {
 				http.Error(w, `{"error":"failed to approve claim"}`, http.StatusInternalServerError)
 				return
@@ -473,18 +471,10 @@ func RequestClaim(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		// same class of bug node.submit had. LogAuditEventJSON's typed
 		// signature makes that swap impossible to reproduce, so this fixes
 		// it in passing.
-		auth.LogAuditEventJSON(db, user.ID, "node.claim_requested", "node", nodeID, map[string]any{"method": req.Method}, r.RemoteAddr)
-
-		notify(notifications.Event{
-			Type:     notifications.AdminClaimRequest,
-			NodeID:   nodeID,
-			NodeSlug: slug,
-			NodeName: nodeName,
-			ActorID:  user.ID,
-			EntityID: id,
-			Title:    "New claim request for: " + nodeName,
-			Link:     "/admin/review/claims",
-		})
+		if facts, err := loadClaimFacts(db, id); err == nil {
+			logClaimAudit(db, facts, user.ID, "node.claim_requested", nil, r.RemoteAddr)
+			notify(claimStartedNotice(facts))
+		}
 
 		if req.Method == "email" {
 			sendClaimEmail(cfg, claimEmail, nodeName, token)
@@ -648,8 +638,16 @@ func WithdrawClaim(db *database.DB) http.HandlerFunc {
 		}
 
 		now := clock.Now()
-		db.Exec("UPDATE claim_requests SET status = 'withdrawn', updated_at = ? WHERE id = ?", now, claimID)
-		auth.LogAuditEvent(db, user.ID, "node.claim_withdrawn", "node", nodeID, r.RemoteAddr, "")
+		res, err := db.Exec("UPDATE claim_requests SET status = 'withdrawn', updated_at = ? WHERE id = ? AND status = 'pending'", now, claimID)
+		if err != nil {
+			http.Error(w, `{"error":"database error"}`, http.StatusInternalServerError)
+			return
+		}
+		if n, _ := res.RowsAffected(); n != 1 {
+			http.Error(w, `{"error":"claim is not pending"}`, http.StatusConflict)
+			return
+		}
+		auditClaim(db, claimID, user.ID, "node.claim_withdrawn", nil, r.RemoteAddr)
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "withdrawn"})
@@ -689,11 +687,8 @@ func ResendClaimEmail(db *database.DB, cfg *config.Config) http.HandlerFunc {
 
 		now := time.Now().UTC()
 		sendCount := claim.sendCount
-		windowStart := now
 		if claim.windowStart.Valid {
-			if ws, err := clock.Parse(claim.windowStart.String); err == nil && now.Sub(ws) < claimEmailSendWindow {
-				windowStart = ws
-			} else {
+			if ws, err := clock.Parse(claim.windowStart.String); err != nil || now.Sub(ws) >= claimEmailSendWindow {
 				sendCount = 0
 			}
 		} else {
@@ -706,10 +701,30 @@ func ResendClaimEmail(db *database.DB, cfg *config.Config) http.HandlerFunc {
 
 		nowStr := clock.Format(now)
 		expiry := clock.Format(now.Add(claimEmailTokenTTL))
-		db.Exec(
-			`UPDATE claim_requests SET email_token_expires_at = ?, email_send_count = ?, email_window_start = ?, updated_at = ? WHERE id = ?`,
-			expiry, sendCount+1, clock.Format(windowStart), nowStr, claimID,
+		cutoff := clock.Format(now.Add(-claimEmailSendWindow))
+		res, err := db.Exec(
+			`UPDATE claim_requests
+			 SET email_token_expires_at = ?,
+			     email_send_count = CASE WHEN email_window_start IS NULL OR email_window_start <= ? THEN 1 ELSE email_send_count + 1 END,
+			     email_window_start = CASE WHEN email_window_start IS NULL OR email_window_start <= ? THEN ? ELSE email_window_start END,
+			     updated_at = ?
+			 WHERE id = ? AND status = 'pending' AND method = 'email'
+			   AND (email_window_start IS NULL OR email_window_start <= ? OR email_send_count < ?)`,
+			expiry, cutoff, cutoff, nowStr, nowStr, claimID, cutoff, claimEmailSendLimit,
 		)
+		if err != nil {
+			http.Error(w, `{"error":"database error"}`, http.StatusInternalServerError)
+			return
+		}
+		if n, _ := res.RowsAffected(); n != 1 {
+			var curStatus string
+			if db.QueryRow("SELECT status FROM claim_requests WHERE id = ?", claimID).Scan(&curStatus) == nil && curStatus != "pending" {
+				http.Error(w, `{"error":"claim is not pending"}`, http.StatusConflict)
+				return
+			}
+			http.Error(w, `{"error":"resend limit reached"}`, http.StatusTooManyRequests)
+			return
+		}
 
 		sendClaimEmail(cfg, claim.email, claim.nodeName, claim.token)
 
@@ -778,6 +793,10 @@ func CompleteEmailClaim(db *database.DB) http.HandlerFunc {
 		}
 
 		if err := approveClaim(db, claimID, userID, r.RemoteAddr); err != nil {
+			if errors.Is(err, errClaimNotPending) {
+				http.Error(w, `{"error":"invalid or already-used verification link"}`, http.StatusNotFound)
+				return
+			}
 			http.Error(w, `{"error":"failed to approve claim"}`, http.StatusInternalServerError)
 			return
 		}
@@ -851,15 +870,12 @@ func VerifyClaim(db *database.DB) http.HandlerFunc {
 				verifyError = "this patch no longer has a verified domain"
 				break
 			}
-			body, err := fetchClaimPage("https://" + verificationDomain)
-			if err != nil {
-				body, err = fetchClaimPage("http://" + verificationDomain)
-			}
+			body, err := fetchClaimPage(verificationDomain)
 			if err != nil {
 				verifyError = "could not fetch https://" + verificationDomain
 				break
 			}
-			if strings.Contains(body, claim.VerificationToken) {
+			if hasVerificationMetaTag(body, claim.VerificationToken) {
 				verified = true
 			} else {
 				verifyError = "verification tag not found on the site"
@@ -896,6 +912,10 @@ func VerifyClaim(db *database.DB) http.HandlerFunc {
 
 		if verified {
 			if err := approveClaim(db, claimID, user.ID, r.RemoteAddr); err != nil {
+				if errors.Is(err, errClaimNotPending) {
+					http.Error(w, `{"error":"claim is not pending"}`, http.StatusConflict)
+					return
+				}
 				http.Error(w, `{"error":"failed to approve claim"}`, http.StatusInternalServerError)
 				return
 			}
@@ -923,21 +943,6 @@ func VerifyClaim(db *database.DB) http.HandlerFunc {
 			})
 		}
 	}
-}
-
-// fetchClaimPage fetches a page for meta_tag verification, reading at most
-// 256KB of the response.
-func fetchClaimPage(pageURL string) (string, error) {
-	resp, err := ClaimHTTPClient.Get(pageURL)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 256*1024))
-	if err != nil {
-		return "", err
-	}
-	return string(body), nil
 }
 
 // ListClaims handles GET /api/v1/admin/claims. Filtered by ?status, which
@@ -1076,18 +1081,28 @@ func ReviewClaim(db *database.DB) http.HandlerFunc {
 
 		switch req.Action {
 		case "approve":
-			if err := approveClaim(db, claimID, admin.ID, r.RemoteAddr); err != nil {
+			if err := approveClaimWithReview(db, claimID, admin.ID, req.Note, r.RemoteAddr); err != nil {
+				if errors.Is(err, errClaimNotPending) {
+					http.Error(w, `{"error":"claim is not pending"}`, http.StatusConflict)
+					return
+				}
 				http.Error(w, `{"error":"failed to approve claim"}`, http.StatusInternalServerError)
 				return
 			}
-			db.Exec("UPDATE claim_requests SET reviewed_by = ?, review_note = ?, updated_at = ? WHERE id = ?",
-				admin.ID, req.Note, now, claimID)
 			resp["setup_required"] = true
 
 		case "reject":
-			db.Exec("UPDATE claim_requests SET status = 'rejected', reviewed_by = ?, review_note = ?, updated_at = ? WHERE id = ?",
+			res, err := db.Exec("UPDATE claim_requests SET status = 'rejected', reviewed_by = ?, review_note = ?, updated_at = ? WHERE id = ? AND status = 'pending'",
 				admin.ID, req.Note, now, claimID)
-			auth.LogAuditEvent(db, admin.ID, "node.claim_rejected", "node", claim.NodeID, r.RemoteAddr, "")
+			if err != nil {
+				http.Error(w, `{"error":"database error"}`, http.StatusInternalServerError)
+				return
+			}
+			if n, _ := res.RowsAffected(); n != 1 {
+				http.Error(w, `{"error":"claim is not pending"}`, http.StatusConflict)
+				return
+			}
+			auditClaim(db, claimID, admin.ID, "node.claim_rejected", map[string]any{"has_note": req.Note != ""}, r.RemoteAddr)
 
 		default:
 			http.Error(w, `{"error":"action must be 'approve' or 'reject'"}`, http.StatusBadRequest)
@@ -1131,7 +1146,15 @@ func AdminSetVerificationDomain(db *database.DB) http.HandlerFunc {
 		}
 
 		now := clock.Now()
-		db.Exec("UPDATE nodes SET verification_domain = ?, updated_at = ? WHERE id = ?", domain, now, nodeID)
+		res, err := db.Exec("UPDATE nodes SET verification_domain = ?, updated_at = ? WHERE id = ? AND status = 'unclaimed' AND removed_at IS NULL", domain, now, nodeID)
+		if err != nil {
+			http.Error(w, `{"error":"database error"}`, http.StatusInternalServerError)
+			return
+		}
+		if n, _ := res.RowsAffected(); n != 1 {
+			http.Error(w, `{"error":"verification domains only apply to unclaimed patches"}`, http.StatusBadRequest)
+			return
+		}
 		// Metadata/ip were swapped here; see the note on node.claim_requested above.
 		auth.LogAuditEventJSON(db, admin.ID, "node.verification_domain_set", "node", nodeID, map[string]any{"domain": domain}, r.RemoteAddr)
 
@@ -1181,169 +1204,46 @@ func AdminAssignOwner(db *database.DB) http.HandlerFunc {
 		now := time.Now().UTC()
 		nowStr := clock.Format(now)
 		expiresAt := clock.Format(now.Add(setupWindow))
-		_, err = db.Exec(
+		tx, err := db.Begin()
+		if err != nil {
+			http.Error(w, `{"error":"failed to assign owner"}`, http.StatusInternalServerError)
+			return
+		}
+		defer func() { _ = tx.Rollback() }()
+
+		_, err = tx.Exec(
 			// verification_token is unused for the admin method but given an
 			// empty string rather than left NULL: model.ClaimRequest scans it
 			// into a plain string everywhere claims are read back.
 			`INSERT INTO claim_requests (id, node_id, user_id, method, evidence, status, verification_token, setup_expires_at, created_at, updated_at)
-			 VALUES (?, ?, ?, 'admin', 'Assigned by instance admin', 'approved', '', ?, ?, ?)`,
-			claimID, nodeID, req.UserID, expiresAt, nowStr, nowStr,
+			 VALUES (?, ?, ?, 'admin', ?, 'approved', '', ?, ?, ?)`,
+			claimID, nodeID, req.UserID, assignedClaimEvidence, expiresAt, nowStr, nowStr,
 		)
 		if err != nil {
 			http.Error(w, `{"error":"failed to assign owner"}`, http.StatusInternalServerError)
 			return
 		}
-		finalizeClaimApproval(db, claimID, nodeID, slug, nodeName, req.UserID, expiresAt)
+		if err := rejectSiblingPendingClaims(tx, claimID, nodeID, nowStr); err != nil {
+			http.Error(w, `{"error":"failed to assign owner"}`, http.StatusInternalServerError)
+			return
+		}
+		if err := tx.Commit(); err != nil {
+			http.Error(w, `{"error":"failed to assign owner"}`, http.StatusInternalServerError)
+			return
+		}
+		notifyClaimApproved(claimID, nodeID, slug, nodeName, req.UserID, expiresAt)
 
 		// Metadata/ip were swapped here; see the note on node.claim_requested above.
-		auth.LogAuditEventJSON(db, admin.ID, "node.owner_assigned", "node", nodeID, map[string]any{"assigned_to": req.UserID}, r.RemoteAddr)
+		if facts, err := loadClaimFacts(db, claimID); err == nil {
+			logClaimAudit(db, facts, admin.ID, "node.owner_assigned", map[string]any{
+				"assigned_to": req.UserID,
+				"approval":    claimAdminAssigned,
+			}, r.RemoteAddr)
+		}
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]interface{}{"status": "ok", "slug": slug, "setup_required": true})
 	}
-}
-
-// finalizeClaimApproval rejects any other pending claims on the node and
-// notifies the claimant that setup is open (docs/adr/039). Shared by every
-// path that lands a claim in 'approved' status — self-service verification,
-// admin review, and admin assignment — after each has done its own status
-// update however it needed to.
-func finalizeClaimApproval(db *database.DB, claimID, nodeID, nodeSlug, nodeName, claimantID, expiresAt string) {
-	now := clock.Now()
-	db.Exec(
-		"UPDATE claim_requests SET status = 'rejected', review_note = 'Another claim was approved', updated_at = ? WHERE node_id = ? AND status = 'pending' AND id != ?",
-		now, nodeID, claimID,
-	)
-
-	notify(notifications.Event{
-		Type:     notifications.ClaimApproved,
-		NodeID:   nodeID,
-		NodeSlug: nodeSlug,
-		NodeName: nodeName,
-		TargetID: claimantID,
-		EntityID: claimID,
-		Title:    "Your claim on " + nodeName + " was approved",
-		Body:     "Finish setting up the patch to make it yours. This approval expires " + formatClaimDate(expiresAt) + ".",
-		Link:     weblink.PatchSetup(nodeSlug),
-	})
-}
-
-// formatClaimDate renders an ISO timestamp for claimant-facing copy
-// ("expires August 7, 2026"). Falls back to the raw string if parsing ever
-// fails — never worth failing a notification over.
-func formatClaimDate(iso string) string {
-	t, err := clock.Parse(iso)
-	if err != nil {
-		return iso
-	}
-	return t.Format("January 2, 2006")
-}
-
-// markClaimApproved transitions a pending claim to 'approved' and opens its
-// 14-day setup window, then runs the shared finalize step (docs/adr/039). It
-// never touches the nodes row — approval is no longer activation.
-func markClaimApproved(db *database.DB, claimID string) (nodeID string, err error) {
-	var nodeSlug, nodeName, claimantID string
-	err = db.QueryRow(
-		`SELECT cr.node_id, n.slug, n.name, cr.user_id FROM claim_requests cr JOIN nodes n ON cr.node_id = n.id WHERE cr.id = ?`,
-		claimID,
-	).Scan(&nodeID, &nodeSlug, &nodeName, &claimantID)
-	if err != nil {
-		return "", err
-	}
-
-	now := time.Now().UTC()
-	expiresAt := clock.Format(now.Add(setupWindow))
-	if _, err = db.Exec(
-		"UPDATE claim_requests SET status = 'approved', setup_expires_at = ?, updated_at = ? WHERE id = ?",
-		expiresAt, clock.Format(now), claimID,
-	); err != nil {
-		return "", err
-	}
-
-	finalizeClaimApproval(db, claimID, nodeID, nodeSlug, nodeName, claimantID, expiresAt)
-	return nodeID, nil
-}
-
-// approveClaim marks a claim approved (docs/adr/039) and logs the audit
-// event under actorID — the claimant for self-service verification, the
-// admin for a manual review. Used by every path where an existing pending
-// claim is the thing being approved; AdminAssignOwner has no pending claim
-// to approve, so it builds one directly and calls finalizeClaimApproval
-// itself under its own "node.owner_assigned" audit event instead.
-func approveClaim(db *database.DB, claimID, actorID, remoteAddr string) error {
-	nodeID, err := markClaimApproved(db, claimID)
-	if err != nil {
-		return err
-	}
-	auth.LogAuditEvent(db, actorID, "node.claim_approved", "node", nodeID, remoteAddr, "")
-	return nil
-}
-
-// errNodeNotUnclaimed reports that activation lost the race: the node
-// stopped being unclaimed between the handler's check and the update.
-var errNodeNotUnclaimed = fmt.Errorf("node is not unclaimed")
-
-// activateClaimedNode is the activation core of patch setup (docs/adr/039):
-// flips an unclaimed patch to active under its new owner and grants them
-// admin membership. Used only by SetupClaim — approval no longer touches
-// the nodes row, so this is the one place a node actually goes live.
-func activateClaimedNode(db *database.DB, nodeID, newOwnerID, now string) error {
-	// Conditional on still-unclaimed so two racing setups can't both
-	// activate: the status check in SetupClaim is advisory, this is the gate.
-	res, err := db.Exec(
-		// Submitting setup is the moment the patch becomes active and its
-		// community arrives, so it is the moment it joined the quilt
-		// (docs/adr/076). updated_at cannot carry this: every later edit
-		// moves it.
-		"UPDATE nodes SET owner_id = ?, status = 'active', activated_at = ?, updated_at = ? WHERE id = ? AND status = 'unclaimed'",
-		newOwnerID, now, now, nodeID,
-	)
-	if err != nil {
-		return err
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		return errNodeNotUnclaimed
-	}
-
-	// Create admin membership for new owner (if not already a member). A
-	// failure here must fail setup: otherwise the patch goes active with an
-	// owner who holds no admin membership.
-	var existingMem int
-	db.QueryRow("SELECT COUNT(*) FROM memberships WHERE user_id = ? AND node_id = ?", newOwnerID, nodeID).Scan(&existingMem)
-	if existingMem == 0 {
-		memID := auth.NewUUIDv7()
-		_, err = db.Exec(
-			"INSERT INTO memberships (id, user_id, node_id, role, status, joined_at) VALUES (?, ?, ?, 'admin', 'active', ?)",
-			memID, newOwnerID, nodeID, now,
-		)
-	} else {
-		_, err = db.Exec("UPDATE memberships SET role = 'admin', status = 'active', "+roleSinceNow+" WHERE user_id = ? AND node_id = ?", newOwnerID, nodeID)
-	}
-	if err != nil {
-		return fmt.Errorf("grant admin membership: %w", err)
-	}
-
-	// The per-patch trusted-contributor grant ends here
-	// (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-
-	// calendar.md, decision 2). It was standing on a calendar nobody owned;
-	// the calendar now has an owner, and review is owed to whoever owns it
-	// (docs/adr/026). ADR 026 already says trusted contributors "become
-	// ordinary suggesters there" on claim — for the quilt-wide flag that is
-	// what the `status == 'unclaimed'` condition in every gate does, and for
-	// a per-patch row it is this delete, because the row would otherwise
-	// outlive the condition it was granted under.
-	//
-	// The patch also drops off any trust request that named it: an ask to
-	// keep this listing's calendar is answered by the claim, not by an
-	// admin, and a request left with nothing resolves itself as moot.
-	if _, err := db.Exec(`DELETE FROM node_trusted_contributors WHERE node_id = ?`, nodeID); err != nil {
-		return fmt.Errorf("clear per-patch trust: %w", err)
-	}
-	if _, err := db.Exec(`DELETE FROM trust_request_nodes WHERE node_id = ?`, nodeID); err != nil {
-		return fmt.Errorf("clear trust requests for node: %w", err)
-	}
-	return nil
 }
 
 // SetupClaim handles POST /api/v1/claims/{id}/setup — the creation moment
@@ -1514,7 +1414,7 @@ func SetupClaim(db *database.DB) http.HandlerFunc {
 		// The claim row stays 'approved' — a second setup attempt is refused
 		// because the node is no longer unclaimed, not because the claim
 		// changed state (docs/adr/039).
-		auth.LogAuditEvent(db, user.ID, "node.claimed", "node", nodeID, r.RemoteAddr, "")
+		auditClaim(db, claimID, user.ID, "node.claimed", nil, r.RemoteAddr)
 		// The person who added the listing hears that its owner came
 		// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md,
 		// decision 7). After activation, because setup is the moment the

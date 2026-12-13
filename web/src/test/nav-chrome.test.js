@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const source = (rel) => readFileSync(resolve(process.cwd(), 'src', rel), 'utf8');
-const shell = source('components/SocialShell.svelte');
+const shell = shellSource();
 const bar = source('components/GlobalBar.svelte');
 
 describe('the rail carries three places, and two more items on a phone', () => {
@@ -87,6 +87,8 @@ describe('search stays in the bottom bar on a phone', () => {
   it('is a rail item that toggles the takeover, and nothing floats', () => {
     expect(shell).toMatch(/class="rail-item rail-search"[\s\S]*?mobileSearchOpen = !mobileSearchOpen/);
     expect(shell).toContain("!e.target.closest('.rail-search')");
+    // The takeover is a whole screen, so it carries its own way out.
+    expect(shell).toMatch(/class="mobile-search-back"[\s\S]*?mobileSearchOpen = false/);
     expect(shell).not.toContain('search-fab');
   });
 
@@ -94,3 +96,15 @@ describe('search stays in the bottom bar on a phone', () => {
     expect(shell).toMatch(/\.rail-notif,\s*\.rail-search \{\s*display: none;/);
   });
 });
+
+// The shell's markup and rules now live in SocialShell and the children it
+// was split into; assertions about "the shell" read all of them.
+function shellSource() {
+  return [
+    'components/SocialShell.svelte',
+    'components/QuiltScopeSwitcher.svelte',
+    'components/CanvasControls.svelte',
+    'components/ShellRail.svelte',
+    'components/ShellSheets.svelte',
+  ].map((p) => source(p)).join('\n');
+}

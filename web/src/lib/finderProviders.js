@@ -14,6 +14,7 @@
  * { type, label, sublabel, href }.
  */
 import { api } from './api.js';
+import { senseRowWord } from './proposalRow.js';
 import { formatDay, upcomingFrom } from './datetime.js';
 
 // Matches asked for per kind of thing. The finder shows twelve rows, so
@@ -79,7 +80,9 @@ export function workspaceFinderSearch(slug) {
       items.push({
         type: 'Proposals',
         label: p.title,
-        sublabel: p.status,
+        // A sense check says so, and open, closed or withdrawn from its
+        // state: the column reads "withdrawn" for one that closed by the clock.
+        sublabel: p.sense_check ? `Sense check, ${senseRowWord(p)}` : p.status,
         href: `${base}/governance/${p.id}`,
       });
     }
@@ -179,10 +182,18 @@ export const DISCOVERY_TYPE_ORDER = ['Patches', 'Events'];
  * The discovery corpus (docs/adr/033): every public patch, from the tree,
  * which is whole. Deliberately no people (no instance-wide people search;
  * people are discovered through patches).
+ *
+ * `scope` is the search's own scope, 'local' or 'my'. Under 'my' the corpus
+ * is My Quilt as every other surface defines it: the tree under scope=my,
+ * plus `remoteFollows`, the patches the person follows on other quilts.
+ * Those are read from their stored snapshots, so they are found while their
+ * quilt is unreachable, they are named by the quilt they live on, and they
+ * open the remote patch card. Objects blend, places don't (docs/adr/024):
+ * this never asks another quilt for its whole list.
  */
-export function discoveryFinderProvider() {
+export function discoveryFinderProvider(scope = 'local', remoteFollows = () => []) {
   return async () => {
-    const treeResp = await api('nodes/tree').catch(() => null);
+    const treeResp = await api(`nodes/tree${scope === 'my' ? '?scope=my' : ''}`).catch(() => null);
 
     const items = [];
     const tree = treeResp?.tree || treeResp;
@@ -194,20 +205,34 @@ export function discoveryFinderProvider() {
         href: `/patches/${p.slug}`,
       });
     }
+    if (scope === 'my') {
+      for (const f of remoteFollows() || []) {
+        const host = (f.quilt_url || '').replace(/^https?:\/\//, '');
+        if (!host || !f.node_slug) continue;
+        items.push({
+          type: 'Patches',
+          label: f.node_name || f.node_slug,
+          sublabel: host,
+          href: `/quilts/${host}/patches/${f.node_slug}`,
+        });
+      }
+    }
     return items;
   };
 }
 
 /**
- * Upcoming events matching a query, quilt-wide. Deliberately not the deep
- * past: the events page's date controls are the tool for archaeology. This
- * used to read the first hundred upcoming events once and filter them, which
- * on a busy quilt is a few weeks of calendar.
+ * Upcoming events matching a query, quilt-wide or (scope 'my') on the
+ * person's own patches. Deliberately not the deep past: the events page's
+ * date controls are the tool for archaeology. This used to read the first
+ * hundred upcoming events once and filter them, which on a busy quilt is a
+ * few weeks of calendar.
  */
-export function discoveryFinderSearch() {
+export function discoveryFinderSearch(scope = 'local') {
   return async (query) => {
     const today = new Date().toISOString().slice(0, 10);
-    const events = await api(`events?from=${today}&search=${encodeURIComponent(query)}&limit=${PER_TYPE}`).catch(() => null);
+    const mine = scope === 'my' ? '&scope=my' : '';
+    const events = await api(`events?from=${today}${mine}&search=${encodeURIComponent(query)}&limit=${PER_TYPE}`).catch(() => null);
 
     const items = [];
     for (const e of events?.items || []) {

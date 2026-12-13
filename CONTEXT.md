@@ -476,7 +476,11 @@ workspace: that patch's members, proposals, documents, events; admin
 panel: users, reports, submissions. Never instance-wide people: people
 appear only where a context legitimizes the result (a workspace's
 members, the admin panel's users) — people are discovered through
-patches. Code artifacts keep the older "finder" naming (WorkspaceSearch,
+patches. In discovery, search starts where the person stands: opened
+from My Quilt it searches My Quilt (follows on other quilts included, from
+their snapshots) and says so on a chip, "Searching in My Quilt", whose X
+widens that one search to the whole quilt without moving the page; opened
+anywhere else it searches the whole quilt and shows no control. On a phone search is a screen of its own, results a full-width list, left by its back arrow. Code artifacts keep the older "finder" naming (WorkspaceSearch,
 finderProviders); prose does not. Shares its implementation with the patch
 picker, and is not one: search goes somewhere, a picker fills in a field.
 _Avoid_: finder, scoped finder (renamed), search index, command palette,
@@ -1084,6 +1088,21 @@ admins — a field, never a questionnaire. Follows never see it: following
 has no ceremony.
 _Avoid_: join agreement, application form, consent modal, membership form
 
+**Home patch**:
+The one patch a quilt's stewards name for newcomers to start in
+(docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md): an
+instance setting, empty by default, chosen at Admin → Quilt settings. A
+new account follows it from signup, so a person's quilt holds one real
+patch from the first minute, and Welcome says so. A follow and never a
+membership: becoming a member is the ordinary join on the patch's page.
+It is an ordinary patch and the word is an admin's and a developer's: no
+page a visitor reads says "home patch", and the patch wears nothing that
+marks it. Copy says it is for talking about the quilt and never that it
+runs it, and says "become a member", never "join", because the reader
+has an account on a quilt the patch is likely named after.
+_Avoid_: official patch, main patch, default patch, meta patch, quilt
+government, auto-join, auto-member
+
 **Unlock panel**:
 The dismissible panel a new member meets on their first workspace visit
 after joining or being approved: what membership just made visible —
@@ -1262,6 +1281,20 @@ end. The members can be asked once per proposal. Opened by an admin, on
 their own proposal ("Ask the members first") or on a member's.
 _Avoid_: poll (undersells that it is the patch's real ballot), vote
 without the adjective, referendum, binding (it never is)
+
+**Sense check**:
+A question raised like a **proposal** that decides nothing
+(docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md). Members
+answer Looks good, Could be better or Needs a rethink; the page shows how
+many gave each answer and never who, counting people still in the room. It has no quorum, no threshold and no
+result: when its window ends it is closed. It is on every patch whatever its
+rules, including one that decides at meetings, and it never becomes a
+proposal. One that should go to a vote is **raised as a proposal**, a new one
+born voting. Backend: a `proposals` row with `sense_check = 1` in state
+`sounding`, then `sounded`; answers in `sense_answers`, never in `votes`.
+Not an **advisory vote**, which is a real ballot the maintainer may overrule.
+_Avoid_: poll, straw poll, temperature check, vote, ballot (it has none),
+approve and reject (its answers are not a yes and a no), passed, failed
 
 **Waiting on the maintainer**:
 The state a proposal is in on an admin-decides patch while nobody has
@@ -2050,6 +2083,16 @@ _Avoid_: pin (retired — docs/adr/027), coordinates (as the UI label),
 address (that is the prose field, not the marker), geocoded location (a
 lookup proposes, a person places)
 
+**Locations** (of a patch):
+The places a patch is: one list of equals, each a name ("Studio"), an
+address in prose and an optional marker, in the order the patch's admins
+keep (docs/adr/2026-12-12-no-location-is-the-main-one.md). None is the
+main one. The **Address** and **Map location** entries above describe any
+one of them. Backend: the first in the order is stored on `nodes`, the
+rest in `node_locations`; on the wire, `locations`.
+_Avoid_: primary, main or other location (none is), branch, venue (events
+have those), location on its own for a patch's (that is the event field)
+
 **Suggested placement**:
 A marker the **gazetteer** proposes from a patch's **address**, shown
 provisionally and saved only when a person confirms it. It is not a map
@@ -2074,20 +2117,27 @@ A patch as rendered in the quilt: its palette, block, and rotation.
 _Avoid_: square, cell
 
 **Tile seam**:
-The line where two tiles meet. It belongs to the boundary, not to either
-tile — both neighbours read the same wandering lattice, so they meet
-exactly and the seam is stitched *on top* rather than being a gap left
-underneath (docs/adr/066). Drawn in screen pixels, so it reads the same
-however far in the quilt is zoomed; the fabric's own depth either side of
-it — the bevel, the batting puff, the light — is drawn in world units,
-because that is a property of cloth rather than a mark on a map. The
-quilt's outer edge wears a heavier one, the **binding**.
+The line two neighbouring tiles share. It belongs to the boundary, not to
+either tile: both neighbours read the same wandering lattice
+(docs/adr/066). Since
+docs/adr/2026-12-09-tiles-stand-a-small-gap-apart.md the tiles no longer
+meet on it. Each steps back half a **tile gap** from the seam, so the seam
+is the centre line of the gap and is not itself drawn.
+
+**Tile gap**:
+The space between two tiles, 5 screen pixels, with the page showing
+through. Cut from the lattice, so it follows the seam's wobble and two
+tiles can never overlap; held at its width by re-cutting the fabric when
+the zoom crosses a power of two. Each tile's own edge carries the stitch
+ink (screen pixels) and the bevel, puff and light (world units, a
+property of cloth). There is no **binding** any more: a quilt of separate
+tiles has no outer join to bind.
 
 Plain "seam" is the block drafter's (below): a line sewn *within* one
 block. Same word, two scales, as in real quilting — say which when both
 are in play. The quilt canvas draws the drafter's seams too, as the
 hairlines between fabrics inside a tile.
-_Avoid_: border, gap, gutter, raw edge (the retired per-tile outline),
+_Avoid_: border, gutter, raw edge (the retired per-tile outline),
 sashing (that is the framing between remote-quilt regions — see above)
 
 **Name badge**:

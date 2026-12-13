@@ -12,7 +12,7 @@ function source(relPath) {
   return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8').replace(/\r\n/g, '\n');
 }
 
-const shell = () => source('components/SocialShell.svelte');
+const shell = () => shellSource();
 
 function narrowBlock() {
   const css = shell();
@@ -63,3 +63,15 @@ describe('the quilt name on a narrow bar', () => {
     expect(shell()).toMatch(/@media \(min-width: 769px\) and \(max-width: 900px\) \{\s*\.logo-label \{\s*max-width: 11rem;/);
   });
 });
+
+// The shell's markup and rules now live in SocialShell and the children it
+// was split into; assertions about "the shell" read all of them.
+function shellSource() {
+  return [
+    'components/SocialShell.svelte',
+    'components/QuiltScopeSwitcher.svelte',
+    'components/CanvasControls.svelte',
+    'components/ShellRail.svelte',
+    'components/ShellSheets.svelte',
+  ].map((p) => source(p)).join('\n');
+}

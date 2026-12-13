@@ -48,8 +48,8 @@ type soleAdminPatch struct {
 // A suspended or pending membership is not an admin present: the point of the
 // count is "is there somebody who can run this patch tomorrow", and a
 // suspended account cannot sign in.
-func soleAdminBlockers(db *database.DB, userID string) ([]soleAdminPatch, error) {
-	rows, err := db.Query(`
+func soleAdminBlockers(q sqlExecutor, userID string) ([]soleAdminPatch, error) {
+	rows, err := q.Query(`
 		SELECT n.id, n.slug, n.name
 		FROM memberships m
 		JOIN nodes n ON n.id = m.node_id
@@ -72,7 +72,7 @@ func soleAdminBlockers(db *database.DB, userID string) ([]soleAdminPatch, error)
 	for rows.Next() {
 		var c candidate
 		if err := rows.Scan(&c.id, &c.slug, &c.name); err != nil {
-			continue
+			return nil, err
 		}
 		candidates = append(candidates, c)
 	}
@@ -82,8 +82,8 @@ func soleAdminBlockers(db *database.DB, userID string) ([]soleAdminPatch, error)
 
 	blockers := []soleAdminPatch{}
 	for _, c := range candidates {
-		if leadershipModel(db, c.id) == "maintainer" {
-			if s := designatedSuccessor(db, c.id); s != "" && s != userID {
+		if leadershipModelQ(q, c.id) == "maintainer" {
+			if s := designatedSuccessorQ(q, c.id); s != "" && s != userID {
 				continue
 			}
 		}
@@ -94,12 +94,15 @@ func soleAdminBlockers(db *database.DB, userID string) ([]soleAdminPatch, error)
 
 // otherInstanceAdmins counts instance admins other than this one who could
 // still administer the instance tomorrow.
-func otherInstanceAdmins(db *database.DB, userID string) int {
+func otherInstanceAdmins(q sqlExecutor, userID string) (int, error) {
 	var n int
-	db.QueryRow(`SELECT COUNT(*) FROM users
+	err := q.QueryRow(`SELECT COUNT(*) FROM users
 	             WHERE role = 'admin' AND id != ? AND suspended_at IS NULL AND deleted_at IS NULL`,
 		userID).Scan(&n)
-	return n
+	if err != nil {
+		return 0, err
+	}
+	return n, nil
 }
 
 // DeleteMyAccount handles DELETE /api/v1/users/me (docs/adr/086).
@@ -125,7 +128,18 @@ func DeleteMyAccount(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			return
 		}
 
-		blockers, err := soleAdminBlockers(db, user.ID)
+		// Run sole-admin checks, required maintainer succession handovers, and
+		// account erasure atomically inside one BEGIN IMMEDIATE transaction so
+		// two co-admins racing to delete cannot empty a council or instance,
+		// and a failed handover aborts before erasure.
+		tx, err := db.Begin()
+		if err != nil {
+			http.Error(w, `{"error":"failed to delete your account"}`, http.StatusInternalServerError)
+			return
+		}
+		defer func() { _ = tx.Rollback() }()
+
+		blockers, err := soleAdminBlockers(tx, user.ID)
 		if err != nil {
 			http.Error(w, `{"error":"failed to check your patches"}`, http.StatusInternalServerError)
 			return
@@ -139,12 +153,19 @@ func DeleteMyAccount(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			return
 		}
 
-		if user.Role == "admin" && otherInstanceAdmins(db, user.ID) == 0 {
-			writeJSONStatus(w, http.StatusConflict, map[string]interface{}{
-				"error": "you are the only admin of this quilt — make somebody else an admin first",
-				"code":  "last_instance_admin",
-			})
-			return
+		if user.Role == "admin" {
+			others, err := otherInstanceAdmins(tx, user.ID)
+			if err != nil {
+				http.Error(w, `{"error":"failed to check your patches"}`, http.StatusInternalServerError)
+				return
+			}
+			if others == 0 {
+				writeJSONStatus(w, http.StatusConflict, map[string]interface{}{
+					"error": "you are the only admin of this quilt — make somebody else an admin first",
+					"code":  "last_instance_admin",
+				})
+				return
+			}
 		}
 
 		// Read what deletion is about to erase, while it is still there: the
@@ -155,33 +176,60 @@ func DeleteMyAccount(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			apID        sql.NullString
 			displayName string
 		)
-		if err := db.QueryRow(
+		if err := tx.QueryRow(
 			`SELECT email, ap_id, display_name FROM users WHERE id = ?`, user.ID,
 		).Scan(&email, &apID, &displayName); err != nil {
 			http.Error(w, `{"error":"failed to load your account"}`, http.StatusInternalServerError)
 			return
 		}
-		followerInboxes := actorFollowerInboxes(db, user.ID)
-		remoteFollowed := remoteFollowTargets(db, user.ID)
+		followerInboxes := actorFollowerInboxes(tx, user.ID)
+		remoteFollowed := remoteFollowTargets(tx, user.ID)
 
-		// The confirmation goes out before the address is erased. It is the
-		// one piece of this that cannot be done afterwards.
-		sendDeletionConfirmation(db, cfg, displayName, user.Username, email.String)
-
-		// Succession first, and outside the erase: on a maintainer patch with
-		// a named successor, leaving is the handover (docs/adr/051), and it
-		// notifies the person taking over. soleAdminBlockers has already
-		// established that every patch here either has another admin or has
-		// somebody to succeed to.
-		for _, s := range maintainerHandovers(db, user.ID) {
-			succeedOnDeparture(db, r, s.id, s.slug, user.ID)
+		// Succession first, inside the same transaction as eraseAccount: on a
+		// maintainer patch with a named successor, leaving is the handover
+		// (docs/adr/051). If a required handover fails (e.g., successor left
+		// or was banned), abort before erasing the account.
+		handovers, err := maintainerHandovers(tx, user.ID)
+		if err != nil {
+			http.Error(w, `{"error":"failed to check your patches"}`, http.StatusInternalServerError)
+			return
+		}
+		type completedHandover struct{ nodeID, slug, successorID string }
+		var completed []completedHandover
+		for _, s := range handovers {
+			successorID, ok := succeedOnDepartureTx(tx, s.id, user.ID)
+			if ok {
+				completed = append(completed, completedHandover{nodeID: s.id, slug: s.slug, successorID: successorID})
+				continue
+			}
+			if s.soleAdmin && leadershipModelQ(tx, s.id) == "maintainer" {
+				writeJSONStatus(w, http.StatusConflict, map[string]interface{}{
+					"error":   "hand these patches to somebody else first — you are their only admin",
+					"code":    "sole_admin",
+					"patches": []soleAdminPatch{{Slug: s.slug, Name: s.name}},
+				})
+				return
+			}
 		}
 
-		if err := eraseAccount(db, user.ID); err != nil {
+		if err := eraseAccount(tx, user.ID); err != nil {
 			log.Printf("account deletion: erase %s: %v", user.ID, err)
 			http.Error(w, `{"error":"failed to delete your account"}`, http.StatusInternalServerError)
 			return
 		}
+		if err := tx.Commit(); err != nil {
+			log.Printf("account deletion: commit %s: %v", user.ID, err)
+			http.Error(w, `{"error":"failed to delete your account"}`, http.StatusInternalServerError)
+			return
+		}
+
+		for _, h := range completed {
+			recordSuccessionSideEffects(db, r, h.nodeID, h.slug, user.ID, h.successorID)
+		}
+
+		// Send confirmation only after erasure has committed (using the
+		// address captured before erasure).
+		sendDeletionConfirmation(db, cfg, displayName, user.Username, email.String)
 
 		// Audited under the user namespace the person's own actions use
 		// (user.logout, membership.leave), with the acting user recorded:
@@ -233,8 +281,8 @@ func writeJSONError(w http.ResponseWriter, status int, msg string) {
 
 // actorFollowerInboxes returns the remote inboxes that follow this person's
 // own actor, read before the rows are deleted.
-func actorFollowerInboxes(db *database.DB, userID string) []string {
-	rows, err := db.Query(
+func actorFollowerInboxes(q sqlExecutor, userID string) []string {
+	rows, err := q.Query(
 		`SELECT remote_inbox FROM ap_followers
 		 WHERE local_actor_type = 'user' AND local_actor_id = ?
 		   AND remote_inbox IS NOT NULL AND remote_inbox != ''`, userID)
@@ -260,8 +308,8 @@ func actorFollowerInboxes(db *database.DB, userID string) []string {
 // the instance actor's relayed Follow can be withdrawn once their rows are
 // gone. relayUnfollow re-counts before sending, so a patch somebody else here
 // also follows keeps its Follow (docs/adr/024).
-func remoteFollowTargets(db *database.DB, userID string) []string {
-	rows, err := db.Query(`SELECT node_ap_id FROM remote_follows WHERE user_id = ?`, userID)
+func remoteFollowTargets(q sqlExecutor, userID string) []string {
+	rows, err := q.Query(`SELECT node_ap_id FROM remote_follows WHERE user_id = ?`, userID)
 	if err != nil {
 		return nil
 	}
@@ -277,26 +325,41 @@ func remoteFollowTargets(db *database.DB, userID string) []string {
 	return targets
 }
 
+type handoverCandidate struct {
+	id, slug, name string
+	soleAdmin      bool
+}
+
 // maintainerHandovers lists the maintainer patches where this person's
 // departure should promote a named successor.
-func maintainerHandovers(db *database.DB, userID string) []struct{ id, slug string } {
-	rows, err := db.Query(`
-		SELECT n.id, n.slug FROM memberships m JOIN nodes n ON n.id = m.node_id
+func maintainerHandovers(q sqlExecutor, userID string) ([]handoverCandidate, error) {
+	rows, err := q.Query(`
+		SELECT n.id, n.slug, n.name,
+		       (SELECT COUNT(*) FROM memberships om
+		        JOIN users ou ON ou.id = om.user_id
+		        WHERE om.node_id = n.id AND om.role = 'admin' AND om.status = 'active'
+		          AND ou.suspended_at IS NULL AND ou.deleted_at IS NULL) <= 1
+		FROM memberships m JOIN nodes n ON n.id = m.node_id
 		WHERE m.user_id = ? AND m.role = 'admin' AND m.status = 'active'
-		  AND n.removed_at IS NULL AND n.designated_successor_id IS NOT NULL`, userID)
+		  AND n.removed_at IS NULL AND n.status != 'archived'
+		  AND n.designated_successor_id IS NOT NULL`, userID)
 	if err != nil {
-		return nil
+		return nil, err
 	}
 	defer rows.Close()
 
-	var out []struct{ id, slug string }
+	var out []handoverCandidate
 	for rows.Next() {
-		var s struct{ id, slug string }
-		if rows.Scan(&s.id, &s.slug) == nil {
-			out = append(out, s)
+		var s handoverCandidate
+		if err := rows.Scan(&s.id, &s.slug, &s.name, &s.soleAdmin); err != nil {
+			return nil, err
 		}
+		out = append(out, s)
 	}
-	return out
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 // eraseAccount empties the person out of the tombstone and deletes every row
@@ -307,13 +370,7 @@ func maintainerHandovers(db *database.DB, userID string) []struct{ id, slug stri
 // rows that are the person and nothing else. Kept: the acts — votes, ballots,
 // proposals, comments, notices, attestations, event and source authorship —
 // which is why the row survives at all.
-func eraseAccount(db *database.DB, userID string) error {
-	tx, err := db.Begin()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-
+func eraseAccount(tx *sql.Tx, userID string) error {
 	// Rows that are purely the person's own. Nothing here is a community
 	// record: they are credentials, delivery state, preferences, and the
 	// relationships that end when the person does.
@@ -400,7 +457,7 @@ func eraseAccount(db *database.DB, userID string) error {
 		return fmt.Errorf("tombstone: %w", err)
 	}
 
-	return tx.Commit()
+	return nil
 }
 
 // sendDeletionConfirmation writes to the address the account is losing, while

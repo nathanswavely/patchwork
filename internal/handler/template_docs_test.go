@@ -171,7 +171,7 @@ func TestThePreviewListsWhatThePatchGets(t *testing.T) {
 // the price of a form that renders before any request returns; this keeps
 // them one text.
 func TestTemplateCardsMatchTheServer(t *testing.T) {
-	src, err := os.ReadFile("../../web/src/pages/PatchForm.svelte")
+	src, err := os.ReadFile("../../web/src/components/PatchFormGovernance.svelte")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -182,7 +182,7 @@ func TestTemplateCardsMatchTheServer(t *testing.T) {
 			"best_for": info.BestFor, "elsewhere": info.Elsewhere,
 		} {
 			if !strings.Contains(form, "'"+text+"'") {
-				t.Errorf("%s %s: PatchForm.svelte does not carry %q", info.ID, field, text)
+				t.Errorf("%s %s: PatchFormGovernance.svelte does not carry %q", info.ID, field, text)
 			}
 		}
 		// A head count on a card routed real organisations to the wrong

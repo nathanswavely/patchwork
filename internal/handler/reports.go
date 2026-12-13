@@ -1,7 +1,9 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -329,28 +331,38 @@ func ListReports(db *database.DB) http.HandlerFunc {
 // the details, the admin's resolution note — belongs in a message to the
 // person reported: those are written for moderators, and can name the
 // reporter.
-func reportedParty(db *database.DB, rpt model.ContentReport) (userID, what, link string) {
+func reportedParty(db *database.DB, rpt model.ContentReport) (userID, what, link string, err error) {
 	switch rpt.EntityType {
 	case "user":
-		return rpt.EntityID, "your account", "/settings"
+		return rpt.EntityID, "your account", "/settings", nil
 	case "node":
 		var owner, name, slug string
-		db.QueryRow("SELECT owner_id, name, slug FROM nodes WHERE id = ?", rpt.EntityID).
-			Scan(&owner, &name, &slug)
-		if owner == "" {
-			return "", "", ""
+		if qerr := db.QueryRow("SELECT owner_id, name, slug FROM nodes WHERE id = ?", rpt.EntityID).
+			Scan(&owner, &name, &slug); qerr != nil {
+			if errors.Is(qerr, sql.ErrNoRows) {
+				return "", "", "", nil
+			}
+			return "", "", "", qerr
 		}
-		return owner, fmt.Sprintf("your patch %q", name), weblink.Patch(slug)
+		if owner == "" {
+			return "", "", "", nil
+		}
+		return owner, fmt.Sprintf("your patch %q", name), weblink.Patch(slug), nil
 	case "event":
 		var creator, title string
-		db.QueryRow("SELECT created_by, title FROM events WHERE id = ?", rpt.EntityID).
-			Scan(&creator, &title)
-		if creator == "" {
-			return "", "", ""
+		if qerr := db.QueryRow("SELECT created_by, title FROM events WHERE id = ?", rpt.EntityID).
+			Scan(&creator, &title); qerr != nil {
+			if errors.Is(qerr, sql.ErrNoRows) {
+				return "", "", "", nil
+			}
+			return "", "", "", qerr
 		}
-		return creator, fmt.Sprintf("your event %q", title), weblink.Event(rpt.EntityID)
+		if creator == "" {
+			return "", "", "", nil
+		}
+		return creator, fmt.Sprintf("your event %q", title), weblink.Event(rpt.EntityID), nil
 	}
-	return "", "", ""
+	return "", "", "", nil
 }
 
 // The content_reports.status CHECK from migrations/001. A value added there
@@ -384,9 +396,12 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 		}
 
 		// Load the report to get entity info for action execution.
+		// Scoped to the instance queue (node_id IS NULL) plus escalated comment
+		// reports, matching ListReports — patch-scoped noticeboard reports stay
+		// inside their patch's queue (docs/adr/081).
 		var rpt model.ContentReport
 		err := db.QueryRow(
-			`SELECT id, reporter_id, entity_type, entity_id, status FROM content_reports WHERE id = ?`, reportID,
+			`SELECT id, reporter_id, entity_type, entity_id, status FROM content_reports WHERE id = ? AND (node_id IS NULL OR `+escalatedCommentReport+`)`, reportID,
 		).Scan(&rpt.ID, &rpt.ReporterID, &rpt.EntityType, &rpt.EntityID, &rpt.Status)
 		if err != nil {
 			http.Error(w, `{"error":"report not found"}`, http.StatusNotFound)
@@ -468,7 +483,7 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 		// A comment report can be answered from the patch's queue too, so its
 		// write here is a claim only one of the two can win: whoever acts
 		// first settles it, and the other is told it already was.
-		where := "id = ?"
+		where := "id = ? AND (node_id IS NULL OR " + escalatedCommentReport + ")"
 		if rpt.EntityType == "comment" {
 			where += " AND status = 'pending'"
 		}
@@ -485,6 +500,15 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		// Helper to revert the report back to pending if a moderation action
+		// fails after the claim, so failed actions never leave a resolved
+		// report or write false audit logs.
+		reopenReport := func() {
+			if _, rerr := db.Exec(`UPDATE content_reports SET status = 'pending', reviewed_by = NULL WHERE id = ?`, reportID); rerr != nil {
+				log.Printf("report %s: reopen after a failed action: %v", reportID, rerr)
+			}
+		}
+
 		// Execute action if provided.
 		if req.Action != nil {
 			switch *req.Action {
@@ -494,16 +518,12 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 				// status the caller sent alongside records it.
 
 			case "warn":
-				// A warning is the one moderation outcome the reported person
-				// is supposed to hear about — it is the whole of the remedy.
-				// Until now it did nothing at all: it set the status to
-				// resolved, and the only notification went to the reporter, so
-				// "Warn" warned nobody.
-				//
-				// It says what was reported and leaves the content alone. It
-				// does not say who reported it, or repeat anything they or the
-				// reviewing admin wrote.
-				warnedID, what, link := reportedParty(db, rpt)
+				warnedID, what, link, perr := reportedParty(db, rpt)
+				if perr != nil {
+					reopenReport()
+					http.Error(w, `{"error":"failed to update report"}`, http.StatusInternalServerError)
+					return
+				}
 				if warnedID != "" {
 					CreateNotification(db, warnedID, "account.warned",
 						"A moderator reviewed a report about "+what,
@@ -516,12 +536,21 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 			case "suspend_user":
 				// The account behind the reported content: for a user report
 				// the user, otherwise the patch's owner or the event's creator.
-				targetUserID, _, _ := reportedParty(db, rpt)
+				targetUserID, _, _, perr := reportedParty(db, rpt)
+				if perr != nil {
+					reopenReport()
+					http.Error(w, `{"error":"failed to update report"}`, http.StatusInternalServerError)
+					return
+				}
 				if targetUserID != "" {
-					db.Exec(
+					if _, err := db.Exec(
 						`UPDATE users SET suspended_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
 						targetUserID,
-					)
+					); err != nil {
+						reopenReport()
+						http.Error(w, `{"error":"failed to update report"}`, http.StatusInternalServerError)
+						return
+					}
 					// Revoke live sessions so the suspension takes effect now.
 					if err := auth.DestroyUserSessions(db, targetUserID); err != nil {
 						log.Printf("reports: revoke sessions for suspended user %s: %v", targetUserID, err)
@@ -535,24 +564,28 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 				switch rpt.EntityType {
 				case "comment":
 					if removeReportedComment(db, r, user, rpt.EntityID, reportID) {
-						// Handed back, as the patch's queue does, so the report
-						// is still there to answer.
-						if _, err := db.Exec(`UPDATE content_reports SET status = 'pending', reviewed_by = NULL WHERE id = ?`, reportID); err != nil {
-							log.Printf("report %s: reopen after a failed removal: %v", reportID, err)
-						}
+						reopenReport()
 						http.Error(w, `{"error":"the comment could not be removed"}`, http.StatusInternalServerError)
 						return
 					}
 				case "node":
-					db.Exec(
+					if _, err := db.Exec(
 						`UPDATE nodes SET removed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
 						rpt.EntityID,
-					)
+					); err != nil {
+						reopenReport()
+						http.Error(w, `{"error":"failed to update report"}`, http.StatusInternalServerError)
+						return
+					}
 				case "event":
-					db.Exec(
+					if _, err := db.Exec(
 						`UPDATE events SET removed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
 						rpt.EntityID,
-					)
+					); err != nil {
+						reopenReport()
+						http.Error(w, `{"error":"failed to update report"}`, http.StatusInternalServerError)
+						return
+					}
 				}
 
 			case "reset_appearance":
@@ -560,19 +593,18 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 				// null the appearance so the quilt decides again. Touches only the
 				// patch's face on the shared quilt — never its content.
 				if rpt.EntityType == "node" {
-					db.Exec(
+					if _, err := db.Exec(
 						`UPDATE nodes SET appearance = NULL, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
 						rpt.EntityID,
-					)
+					); err != nil {
+						reopenReport()
+						http.Error(w, `{"error":"failed to update report"}`, http.StatusInternalServerError)
+						return
+					}
 					auth.LogAuditEvent(db, user.ID, "admin.node_update", "node", rpt.EntityID, `{"action":"reset_appearance"}`, clientIP(r))
 				}
 
 			case "label", "label_image":
-				// The first remedy for unlabelled AI content
-				// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md,
-				// decision 7): set the answer to generated. It corrects
-				// rather than punishes, the way reset_appearance does, and
-				// the audit line records who applied it.
 				column := "ai_use"
 				if *req.Action == "label_image" {
 					column = "image_ai"
@@ -587,19 +619,20 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 				}
 
 			case "remove_image":
-				// The instance embeds an image it does not host (docs/adr/007),
-				// so removing the reference is the whole of the remedy
-				// available here — the bytes stay wherever the patch put them.
-				// Proportionate in the same way reset_appearance is: it takes
-				// down one picture rather than the patch or the event behind
-				// it, and the antifascist baseline is unenforceable against
-				// media without it.
 				switch rpt.EntityType {
 				case "node":
-					db.Exec(`UPDATE nodes SET image_url = '', image_alt = '', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`, rpt.EntityID)
+					if _, err := db.Exec(`UPDATE nodes SET image_url = '', image_alt = '', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`, rpt.EntityID); err != nil {
+						reopenReport()
+						http.Error(w, `{"error":"failed to update report"}`, http.StatusInternalServerError)
+						return
+					}
 					auth.LogAuditEvent(db, user.ID, "admin.node_update", "node", rpt.EntityID, `{"action":"remove_image"}`, clientIP(r))
 				case "event":
-					db.Exec(`UPDATE events SET image_url = '', image_alt = '', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`, rpt.EntityID)
+					if _, err := db.Exec(`UPDATE events SET image_url = '', image_alt = '', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`, rpt.EntityID); err != nil {
+						reopenReport()
+						http.Error(w, `{"error":"failed to update report"}`, http.StatusInternalServerError)
+						return
+					}
 					auth.LogAuditEvent(db, user.ID, "admin.event_update", "event", rpt.EntityID, `{"action":"remove_image"}`, clientIP(r))
 				}
 			}

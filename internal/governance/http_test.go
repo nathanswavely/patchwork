@@ -1,6 +1,8 @@
 package governance_test
 
 import (
+	"bytes"
+	"compress/gzip"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -145,5 +147,56 @@ func TestGitHTTPHandler_RefusedCallerGetsNothing(t *testing.T) {
 		if strings.Contains(w.Body.String(), "refs/heads/") {
 			t.Errorf("%s: refused caller was handed refs: %s", probe.name, w.Body.String())
 		}
+	}
+}
+
+// TestGitHTTPHandler_UploadPackRejectsGzipBomb verifies Finding #24:
+// handleUploadPack caps both raw and decompressed request sizes so a tiny
+// gzip bomb cannot exhaust server memory.
+func TestGitHTTPHandler_UploadPackRejectsGzipBomb(t *testing.T) {
+	dir := tempDataDir(t)
+	if err := governance.InitInstanceRepo(dir); err != nil {
+		t.Fatalf("init: %v", err)
+	}
+	nodeID := "test-node-gzip-bomb"
+	if err := governance.ForkForNode(dir, nodeID, "casual"); err != nil {
+		t.Fatalf("fork: %v", err)
+	}
+	governance.SetDataDir(dir)
+	defer governance.SetDataDir("")
+
+	h := governance.GitHTTPHandler(func(_ *http.Request, _ string) string { return nodeID })
+
+	// 10 MiB of zeroes compresses to ~10 KiB — well under the 2 MiB raw cap,
+	// well over the 8 MiB decompressed cap.
+	var gzBuf bytes.Buffer
+	gz := gzip.NewWriter(&gzBuf)
+	chunk := make([]byte, 64*1024)
+	for i := 0; i < 160; i++ {
+		if _, err := gz.Write(chunk); err != nil {
+			t.Fatalf("gzip write: %v", err)
+		}
+	}
+	if err := gz.Close(); err != nil {
+		t.Fatalf("gzip close: %v", err)
+	}
+
+	req := httptest.NewRequest("POST", "/api/v1/nodes/test-patch/governance.git/git-upload-pack", bytes.NewReader(gzBuf.Bytes()))
+	req.Header.Set("Content-Encoding", "gzip")
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+
+	if w.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("gzip bomb status = %d, want 413 (%s)", w.Code, w.Body.String())
+	}
+
+	// Oversized uncompressed body (> 2 MiB) is also refused with 413.
+	rawOversized := bytes.NewReader(make([]byte, 2*1024*1024+16))
+	req2 := httptest.NewRequest("POST", "/api/v1/nodes/test-patch/governance.git/git-upload-pack", rawOversized)
+	w2 := httptest.NewRecorder()
+	h.ServeHTTP(w2, req2)
+
+	if w2.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("oversized raw body status = %d, want 413 (%s)", w2.Code, w2.Body.String())
 	}
 }

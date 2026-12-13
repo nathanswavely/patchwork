@@ -160,6 +160,8 @@ func seedSource(t *testing.T, db *database.DB) {
 	mustExec(t, db,
 		`INSERT INTO proposal_comments (id, proposal_id, parent_id, author_id, body) VALUES (?, ?, ?, ?, 'reply')`,
 		child, prop, parent, u2)
+	// u2's reject says why, in the reply: the vote links to a comment.
+	mustExec(t, db, `UPDATE votes SET comment_id = ? WHERE proposal_id = ? AND user_id = ?`, child, prop, u2)
 	mustExec(t, db,
 		`INSERT INTO comment_reactions (id, comment_id, user_id, emoji) VALUES (?, ?, ?, '+1')`,
 		nextID(), parent, u2)
@@ -210,6 +212,43 @@ func seedSource(t *testing.T, db *database.DB) {
 		`INSERT INTO sessions (id, user_id, token, expires_at) VALUES (?, ?, 'tok', '2027-01-01T00:00:00Z')`,
 		nextID(), u1)
 	mustExec(t, db, `UPDATE users SET private_key = 'SECRET', public_key = 'PUB', ap_id = 'https://old.example/ap/users/x' WHERE id = ?`, u1)
+}
+
+// A reject whose reason comment cannot be imported still imports, unlinked:
+// dropping the vote could flip a consensus outcome on the fork.
+func TestImportKeepsAVoteWhoseReasonCommentIsMissing(t *testing.T) {
+	src := testDB(t)
+	seedSource(t, src)
+	files := map[string][]map[string]any{}
+	if err := Export(src, func(tab Table, items []map[string]any) error {
+		files[tab.File] = items
+		return nil
+	}); err != nil {
+		t.Fatalf("export: %v", err)
+	}
+	// Lose the linked comment ("reply") from the archive.
+	var kept []map[string]any
+	for _, row := range files["proposal_comments.json"] {
+		if row["body"] != "reply" {
+			kept = append(kept, row)
+		}
+	}
+	files["proposal_comments.json"] = kept
+
+	dst := testDB(t)
+	_, results, err := Import(dst,
+		func(file string) ([]map[string]any, error) { return files[file], nil }, nextID)
+	if err != nil {
+		t.Fatalf("import: %v", err)
+	}
+	for _, r := range results {
+		if r.Table == "votes" && r.Skipped > 0 {
+			t.Errorf("votes skipped %d rows", r.Skipped)
+		}
+	}
+	if n := count(t, dst, `SELECT COUNT(*) FROM votes WHERE value = 'reject' AND comment_id IS NULL`); n != 1 {
+		t.Errorf("the reject should import unlinked: got %d, want 1", n)
+	}
 }
 
 func TestRoundTrip(t *testing.T) {
@@ -412,6 +451,15 @@ func TestRoundTrip(t *testing.T) {
 		t.Errorf("threaded comment lost: got %d, want 1", threaded)
 	}
 
+	// A reject's reason link survives, pointing at the imported comment.
+	linkedReasons := count(t, dst, `
+		SELECT COUNT(*) FROM votes v
+		JOIN proposal_comments c ON c.id = v.comment_id
+		WHERE v.value = 'reject' AND c.body = 'reply'`)
+	if linkedReasons != 1 {
+		t.Errorf("a reject's reason link lost in the round trip: got %d, want 1", linkedReasons)
+	}
+
 	// No secrets or instance identity in the destination.
 	if n := count(t, dst, `SELECT COUNT(*) FROM sessions`); n != 0 {
 		t.Errorf("sessions traveled: %d", n)
@@ -564,6 +612,7 @@ func TestEveryTableHasABoundaryDecision(t *testing.T) {
 		"interim_admin_offers":        "one instance's inactivity sweep asking one person about one emptying; a fork runs its own sweep on its own clock and asks again if it needs to (docs/adr/2026-10-19-an-interim-admin-is-asked-first.md)",
 		"intro_sends":                 "one steward's correspondence with a listing's owner, carrying an address given for that one exchange and a claim token minted against this instance's verification domain (docs/adr/2026-10-16-a-page-made-for-someone-tells-them-so.md)",
 		"invite_links":                "single-use URLs pointing at the old domain",
+		"patch_invites":               "links pointing at the old domain, and addresses given for one invitation each; a fork's admins invite again from where they are (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md)",
 		"label":                       "instance-level cost transparency, not a patch's data",
 		"label_cost_items":            "same",
 		"label_stewards":              "same",
@@ -573,6 +622,7 @@ func TestEveryTableHasABoundaryDecision(t *testing.T) {
 		"node_trusted_contributors":   "a per-patch trusted-contributor grant is one instance's judgement about a person, the same reason users.trusted_contributor stays behind (docs/adr/026); the fork's steward grants it again. A row an active patch's own admins gave (source 'patch', docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md) stays behind with the rest: nothing on a calendar depends on it the way dueness depends on seats, the events and series it let somebody post travel as events, and the fork's patch admins give it again from the same review card",
 		"trust_requests":              "an ask of this instance's admin, answered by them or not at all — a fork inherits no queue of other people's asks",
 		"trust_request_nodes":         "the patches one of those asks named",
+		"node_slug_history":           "an old address is kept so links printed for this domain keep working; a fork answers at another domain, where nothing was ever printed (docs/adr/2026-12-07-a-patch-can-change-its-address.md)",
 		"notifications":               "in-app rows are read state, regenerated by what travels",
 		"notification_reminders_sent": "dedup state for reminders already sent from the old instance",
 		"recovery_codes":              "secrets",

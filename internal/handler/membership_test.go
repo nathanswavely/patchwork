@@ -309,18 +309,27 @@ func TestRoleChange(t *testing.T) {
 func TestNonAdminCannotChangeRoles(t *testing.T) {
 	db := setupTestDB(t)
 	admin, _ := createTestUser(t, db, "admin7", "member")
-	_, memberToken := createTestUser(t, db, "member7", "member")
+	member, memberToken := createTestUser(t, db, "member7", "member")
 	target, _ := createTestUser(t, db, "target7", "member")
 	nodeID := createTestNode(t, db, admin.ID, "Perms Node", "perms-node", "open")
 	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
+	createTestMembership(t, db, member.ID, nodeID, "member", "active")
 	createTestMembership(t, db, target.ID, nodeID, "member", "active")
 
-	body := map[string]string{"role": "moderator"}
+	body := map[string]string{"role": "admin"}
 	r := authedRequest("PATCH", "/api/v1/nodes/perms-node/members/"+target.ID, body, memberToken)
 	w := serveMux(t, db, "PATCH", "/api/v1/nodes/{slug}/members/{userId}", handler.UpdateMember(db), r)
 
 	if w.Code != http.StatusForbidden {
 		t.Fatalf("expected 403, got %d: %s", w.Code, w.Body.String())
+	}
+
+	var targetRole string
+	if err := db.QueryRow("SELECT role FROM memberships WHERE user_id = ? AND node_id = ?", target.ID, nodeID).Scan(&targetRole); err != nil {
+		t.Fatalf("read target role: %v", err)
+	}
+	if targetRole != "member" {
+		t.Errorf("expected target role to remain 'member', got %q", targetRole)
 	}
 }
 
@@ -660,9 +669,16 @@ func TestJoinMessageTooLongRejected(t *testing.T) {
 func TestJoinMessageAbsentFromPublicListing(t *testing.T) {
 	db := setupTestDB(t)
 	admin, _ := createTestUser(t, db, "admin21", "member")
+	plainMember, plainMemberToken := createTestUser(t, db, "plain21", "member")
+	bannedUser, _ := createTestUser(t, db, "banned_list21", "member")
 	_, userToken := createTestUser(t, db, "joiner21", "member")
 	nodeID := createTestNode(t, db, admin.ID, "Public Listing Node", "public-listing-node", "approval_required")
+	// Open the public roster so an anonymous read actually returns active members
+	// rather than being vacuously emptied by public_member_list = 'nobody'.
+	openMemberList(t, db, nodeID)
 	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
+	createTestMembership(t, db, plainMember.ID, nodeID, "member", "active")
+	createTestMembership(t, db, bannedUser.ID, nodeID, "member", "banned")
 
 	body := map[string]string{"message": "a private note for the admins"}
 	r := authedRequest("POST", "/api/v1/nodes/public-listing-node/join", body, userToken)
@@ -672,14 +688,66 @@ func TestJoinMessageAbsentFromPublicListing(t *testing.T) {
 	}
 
 	// An anonymous request for the pending queue is silently downgraded to the
-	// active/public listing (existing behavior) — join_message must not leak.
+	// active/public listing — active admin is returned while the pending row and
+	// join_message must not leak.
 	publicReq := authedRequest("GET", "/api/v1/nodes/public-listing-node/members?status=pending", nil, "")
 	publicW := servePublicMux(t, "GET", "/api/v1/nodes/{slug}/members", handler.ListMembers(db), publicReq)
 	if publicW.Code != http.StatusOK {
 		t.Fatalf("expected 200, got %d: %s", publicW.Code, publicW.Body.String())
 	}
-	if strings.Contains(publicW.Body.String(), "join_message") {
-		t.Errorf("join_message must never appear in a public listing, got body: %s", publicW.Body.String())
+	publicRaw := publicW.Body.String()
+	if strings.Contains(publicRaw, "join_message") || strings.Contains(publicRaw, "a private note for the admins") {
+		t.Errorf("join_message must never appear in a public listing, got body: %s", publicRaw)
+	}
+	publicResult := decodeJSON(t, publicW)
+	publicItems, _ := publicResult["items"].([]interface{})
+	sawAdmin := false
+	for _, it := range publicItems {
+		m := it.(map[string]interface{})
+		if m["username"] == "admin21" {
+			sawAdmin = true
+		}
+		if m["username"] == "joiner21" || m["status"] == "pending" {
+			t.Errorf("pending row leaked into public listing: %v", m)
+		}
+	}
+	if !sawAdmin {
+		t.Errorf("expected active admin row in open public listing, got %v", publicItems)
+	}
+
+	// A plain active patch member (role = "member") is an insider for the active
+	// roster but must NOT be able to read ?status=pending (with join_message) or
+	// ?status=banned.
+	for _, statusParam := range []string{"pending", "banned"} {
+		t.Run("plain member status="+statusParam, func(t *testing.T) {
+			req := authedRequest("GET", "/api/v1/nodes/public-listing-node/members?status="+statusParam, nil, plainMemberToken)
+			rec := serveMux(t, db, "GET", "/api/v1/nodes/{slug}/members", handler.ListMembers(db), req)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("expected 200, got %d: %s", rec.Code, rec.Body.String())
+			}
+			raw := rec.Body.String()
+			if strings.Contains(raw, "join_message") || strings.Contains(raw, "a private note for the admins") {
+				t.Errorf("join_message leaked to plain member for status=%s: %s", statusParam, raw)
+			}
+			res := decodeJSON(t, rec)
+			items, _ := res["items"].([]interface{})
+			sawActiveAdmin := false
+			for _, it := range items {
+				m := it.(map[string]interface{})
+				if m["username"] == "admin21" {
+					sawActiveAdmin = true
+				}
+				if m["username"] == "joiner21" || m["status"] == "pending" {
+					t.Errorf("pending row leaked to plain member for status=%s: %v", statusParam, m)
+				}
+				if m["username"] == "banned_list21" || m["status"] == "banned" {
+					t.Errorf("banned row leaked to plain member for status=%s: %v", statusParam, m)
+				}
+			}
+			if !sawActiveAdmin {
+				t.Errorf("expected active admin row in downgraded member listing for status=%s, got %v", statusParam, items)
+			}
+		})
 	}
 }
 

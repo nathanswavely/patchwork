@@ -1,4 +1,5 @@
 <script>
+  import { nodeFromPayload } from '../lib/patchLocations.js';
   /**
    * The workspace: a patch's full-screen management and participation
    * surface (docs/adr/005). Renders the global bar with the patch's
@@ -17,7 +18,7 @@
   import { setContext } from 'svelte';
   import { api } from '../lib/api.js';
   import { patchLoadError, archivedPatchName } from '../lib/patchError.js';
-  import { navigate } from '../stores/router.svelte.js';
+  import { navigate, followPatchSlug } from '../stores/router.svelte.js';
   import { setPatchName } from '../stores/patchName.svelte.js';
   import { workspaceFinderProvider, workspaceFinderSearch, WORKSPACE_TYPE_ORDER } from '../lib/finderProviders.js';
   import { workspaceTabs } from '../lib/patchWorkspace.js';
@@ -137,7 +138,7 @@
     loadFailed = false;
     try {
       const data = await api(`nodes/${slug}`);
-      node = data.node || data;
+      node = nodeFromPayload(data);
       liningStatus = data.lining_status || '';
       isMember = data.is_member || false;
       isAdmin = data.is_admin || false;
@@ -152,6 +153,7 @@
       contactEmail = data.contact_email || '';
       contactUrl = data.contact_url || '';
       setPatchName(node?.name || slug);
+      followPatchSlug(slug, node?.slug);
     } catch (e) {
       error = patchLoadError(e);
       archivedName = archivedPatchName(e) || (e?.data?.archived ? slug : '');

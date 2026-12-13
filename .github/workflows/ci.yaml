@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -105,6 +105,20 @@ jobs:
       - name: errcheck (new discards only)
         run: scripts/errcheck-check.sh
 
+      # The step above and the file size test compare the tree with a list,
+      # so both pass if a change edits the list. This compares each list with
+      # main's copy, which a pull request cannot edit: errcheck.baseline may
+      # not gain a line, filesize.ceilings may not gain an entry or a higher
+      # number. A pull request is checked out as its merge with main, so the
+      # comparison is exact for a branch that is behind.
+      - name: Ratchets only tighten (baselines vs main)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          scripts/ratchet-check.sh "origin/${BASE_REF}"
+
   copy:
     # The copy ratchet, run by SlopChop (https://www.npmjs.com/package/slopchop),
     # which grew out of the tools/copy-ledger that used to live here. Fails
@@ -125,17 +139,30 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
-      # Explains the verdict on the pull request. Never fails the job; that
-      # is the check's.
-      - name: Copy comments
+      # SlopChop comes from the lockfile, not from `npx --yes`, so its
+      # integrity hash is checked here and `npm audit` and the signature job
+      # cover it like any other dependency. --ignore-scripts because this is
+      # the one job holding a token that can write to a pull request: nothing
+      # in the dependency tree gets to run on install, and the only code this
+      # job executes from it is SlopChop itself.
+      - name: Install SlopChop from the lockfile
+        run: cd web && npm ci --ignore-scripts
+
+      # Explains the verdict on the pull request. This step is commentary and
+      # is allowed to fail (a fork's token cannot comment, and a comment that
+      # did not post is not a reason to block a merge). It is not the check:
+      # the next step is, and it fails the job.
+      - name: Copy comments (never the gate; the next step is)
         if: github.event_name == 'pull_request'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx --yes slopchop@0.4.1 comment || true
+        run: web/node_modules/.bin/slopchop comment || true
 
       - name: Copy provenance ledger
         run: make copy-check
@@ -154,7 +181,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -259,7 +286,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm

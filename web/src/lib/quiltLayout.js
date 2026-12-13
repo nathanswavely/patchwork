@@ -279,6 +279,76 @@ export function quiltLayout(patches, affinityLinks, fixedSizes, opts = {}) {
     return { tiles: [], minCol: 0, minRow: 0, maxCol: 0, maxRow: 0 };
   }
 
+  // The patch list and the canvas ask for the same layout on every load
+  // (quiltOrder below, and the canvas's own build), so the last one sewn is
+  // kept and handed to whoever asks the same question next. What comes back
+  // is always a copy carrying the caller's own patch objects: the kept
+  // layout is never the caller's to change, and a patch renamed since still
+  // reads its new name.
+  const key = fixedSizes ? null : sewKey(patches, affinityLinks);
+  let sewn = key !== null && lastSewn?.key === key ? lastSewn : null;
+  if (!sewn) {
+    sewn = { key, ...sew(patches, affinityLinks, fixedSizes) };
+    if (key !== null) lastSewn = sewn;
+  }
+
+  const byId = new Map(patches.map(p => [p.id, p]));
+  const placed = sewn.placed.map(t => ({
+    ...t,
+    data: t.isFiller ? null : byId.get(t.id) ?? t.data,
+    gridPos: t.gridPos && { ...t.gridPos },
+  }));
+
+  if (opts.openSquare) {
+    const grid = new Grid();
+    grid.cells = new Map(sewn.grid.cells);
+    grid.frontier = new Set(sewn.grid.frontier);
+    const open = placeOpenSquare(grid, placed);
+    if (open) placed.push(open);
+  }
+
+  // Compute bounding box.
+  let minCol = Infinity, minRow = Infinity, maxCol = -Infinity, maxRow = -Infinity;
+  for (const t of placed) {
+    if (!t.gridPos) continue;
+    minCol = Math.min(minCol, t.gridPos.col);
+    minRow = Math.min(minRow, t.gridPos.row);
+    maxCol = Math.max(maxCol, t.gridPos.col + t.currentSize);
+    maxRow = Math.max(maxRow, t.gridPos.row + t.currentSize);
+  }
+
+  return { tiles: placed, minCol, minRow, maxCol, maxRow };
+}
+
+let lastSewn = null;
+const linkKeys = new WeakMap();
+
+/**
+ * Everything the placement reads, as one string: each patch's id and the
+ * three counts its tile size comes from, in order, and every link. Two calls
+ * with the same key sew the same quilt. The links' part is remembered per
+ * array, since the same array is asked about again and again.
+ */
+function sewKey(patches, links) {
+  let lk = linkKeys.get(links);
+  if (lk === undefined) {
+    // Sorted, with each pair's ends in a fixed order: the server lists links
+    // in no particular order and the placement does not read it.
+    lk = links
+      .map(l => (l.source < l.target
+        ? `${l.source}>${l.target}:${l.strength}`
+        : `${l.target}>${l.source}:${l.strength}`))
+      .sort()
+      .join('|');
+    linkKeys.set(links, lk);
+  }
+  return patches
+    .map(p => `${p.id}:${p.member_count || 0}:${p.event_count || 0}:${p.follower_count || 0}`)
+    .join('|') + '#' + lk;
+}
+
+/** The placement itself: every patch and filler put down on a fresh grid. */
+function sew(patches, affinityLinks, fixedSizes) {
   const grid = new Grid();
   const affinityLookup = buildAffinityLookup(affinityLinks);
   const tiles = assignTiers(patches);
@@ -301,11 +371,26 @@ export function quiltLayout(patches, affinityLinks, fixedSizes, opts = {}) {
   const queue = [...tiles];
   queue.sort((a, b) => b.idealSize - a.idealSize);
 
+  // Each tile's total affinity to the patches already down, kept as a
+  // running sum: when a patch is placed, its strength is added to each of its
+  // neighbours. Summing over every placed tile for every queued one on every
+  // pass was cubic in the patch count (nine seconds at 1,200 patches). The
+  // additions happen in placement order, so the sums, and the ties between
+  // them, come out exactly as the full recount did.
+  const pull = new Map();
+  const settle = tile => {
+    placed.push(tile);
+    if (tile.isFiller) return;
+    const near = affinityLookup[tile.id];
+    if (!near) return;
+    for (const id in near) pull.set(id, (pull.get(id) || 0) + near[id]);
+  };
+
   // Place the first tile at (0, 0).
   const first = queue.shift();
   grid.place(0, 0, first.currentSize, first.id);
   first.gridPos = { col: 0, row: 0 };
-  placed.push(first);
+  settle(first);
 
   // --- PLACEMENT LOOP ---
   const MAX_FILLER_RETRIES = 3;
@@ -316,11 +401,7 @@ export function quiltLayout(patches, affinityLinks, fixedSizes, opts = {}) {
     let bestAffinity = -1;
 
     for (let i = 0; i < queue.length; i++) {
-      let totalAff = 0;
-      for (const p of placed) {
-        if (p.isFiller) continue;
-        totalAff += affinityLookup[queue[i].id]?.[p.id] || 0;
-      }
+      const totalAff = pull.get(queue[i].id) || 0;
       if (totalAff > bestAffinity) {
         bestAffinity = totalAff;
         bestIdx = i;
@@ -381,7 +462,7 @@ export function quiltLayout(patches, affinityLinks, fixedSizes, opts = {}) {
           tile.currentSize = trySize;
           tile.gridPos = bestAnchor;
           grid.place(bestAnchor.col, bestAnchor.row, trySize, tile.id);
-          placed.push(tile);
+          settle(tile);
           didPlace = true;
           break;
         }
@@ -416,7 +497,7 @@ export function quiltLayout(patches, affinityLinks, fixedSizes, opts = {}) {
             tile.currentSize = 1;
             tile.gridPos = { col: fp.col, row: fp.row };
             grid.place(fp.col, fp.row, 1, tile.id);
-            placed.push(tile);
+            settle(tile);
             break;
           }
         }
@@ -424,22 +505,7 @@ export function quiltLayout(patches, affinityLinks, fixedSizes, opts = {}) {
     }
   }
 
-  if (opts.openSquare) {
-    const open = placeOpenSquare(grid, placed);
-    if (open) placed.push(open);
-  }
-
-  // Compute bounding box.
-  let minCol = Infinity, minRow = Infinity, maxCol = -Infinity, maxRow = -Infinity;
-  for (const t of placed) {
-    if (!t.gridPos) continue;
-    minCol = Math.min(minCol, t.gridPos.col);
-    minRow = Math.min(minRow, t.gridPos.row);
-    maxCol = Math.max(maxCol, t.gridPos.col + t.currentSize);
-    maxRow = Math.max(maxRow, t.gridPos.row + t.currentSize);
-  }
-
-  return { tiles: placed, minCol, minRow, maxCol, maxRow };
+  return { grid, placed };
 }
 
 /**

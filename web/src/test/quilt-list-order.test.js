@@ -101,7 +101,7 @@ describe('discovery control placement', () => {
   });
 
   it('puts the Quilt/Map switch on the canvas instead', () => {
-    const src = source('components/SocialShell.svelte');
+    const src = shellSource();
     expect(src).toContain('canvas-view');
     expect(src).toContain("scopedPath('map', quiltScope)");
   });
@@ -175,3 +175,15 @@ describe('discovery control placement', () => {
     expect(header.slice(0, header.indexOf('}'))).not.toContain('display: none');
   });
 });
+
+// The shell's markup and rules now live in SocialShell and the children it
+// was split into; assertions about "the shell" read all of them.
+function shellSource() {
+  return [
+    'components/SocialShell.svelte',
+    'components/QuiltScopeSwitcher.svelte',
+    'components/CanvasControls.svelte',
+    'components/ShellRail.svelte',
+    'components/ShellSheets.svelte',
+  ].map((p) => source(p)).join('\n');
+}

@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/governance"
@@ -90,7 +91,10 @@ func BackfillGovernanceConfig(db *database.DB) (int, error) {
 	for _, n := range nodes {
 		rules, err := governance.ReadRules(dataDir, n.id)
 		if err != nil {
-			return synced, fmt.Errorf("read rules for node %s: %w", n.id, err)
+			// One unreadable repo must not stop every patch after it from
+			// being synced; this patch keeps the cache it already has.
+			log.Printf("governance backfill: skipping node %s: %v", n.id, err)
+			continue
 		}
 		if n.membershipPolicy != "" {
 			rules.MembershipPolicy = n.membershipPolicy

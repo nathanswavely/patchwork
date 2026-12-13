@@ -77,9 +77,9 @@ describe('App registers the scoped routes and drops the in-memory default', () =
   const src = source('App.svelte');
 
   it('registers the My Quilt suffix on each surface', () => {
-    expect(src).toContain("addRoute('/my', 'homeMy')");
-    expect(src).toContain("addRoute('/map/my', 'mapMy')");
-    expect(src).toContain("addRoute('/events/my', 'eventListMy')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/my', 'homeMy')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/map/my', 'mapMy')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/events/my', 'eventListMy')");
   });
 
   it('derives scope from the route, not from in-memory state', () => {
@@ -96,7 +96,7 @@ describe('App registers the scoped routes and drops the in-memory default', () =
 });
 
 describe('The switcher swaps the scope segment in place', () => {
-  const src = source('components/SocialShell.svelte');
+  const src = shellSource();
 
   it('selectScope navigates to the scoped path, not always home', () => {
     expect(src).toMatch(/navigate\(scopedPath\(surfaceForRoute\(routeName\)\s*\|\|\s*'quilt',\s*scope\)\)/);
@@ -104,3 +104,15 @@ describe('The switcher swaps the scope segment in place', () => {
     expect(src).not.toContain('onScopeChange');
   });
 });
+
+// The shell's markup and rules now live in SocialShell and the children it
+// was split into; assertions about "the shell" read all of them.
+function shellSource() {
+  return [
+    'components/SocialShell.svelte',
+    'components/QuiltScopeSwitcher.svelte',
+    'components/CanvasControls.svelte',
+    'components/ShellRail.svelte',
+    'components/ShellSheets.svelte',
+  ].map((p) => source(p)).join('\n');
+}

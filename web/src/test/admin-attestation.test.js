@@ -75,7 +75,7 @@ describe('Admin panel wiring', () => {
 
   it('routes /admin/settings/attestation to the page', () => {
     const app = source('App.svelte');
-    expect(app).toContain("addRoute('/admin/settings/attestation', 'adminAttestation')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/admin/settings/attestation', 'adminAttestation')");
     expect(app).toContain("routeName === 'adminAttestation'");
     expect(app).toContain('<AdminAttestation />');
   });

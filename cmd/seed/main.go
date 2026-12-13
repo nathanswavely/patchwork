@@ -206,8 +206,8 @@ func wipe(db *database.DB, dataDir string) {
 	tables := []string{
 		"claim_requests",
 		"ap_followers", "ap_outbox_queue",
-		"comment_reactions", "proposal_comments", "proposal_revisions",
-		"notifications", "votes", "content_reports", "audit_log",
+		"comment_reactions", "proposal_comments", "proposal_revisions", "proposal_outcomes",
+		"notifications", "votes", "sense_answers", "content_reports", "audit_log",
 		"governance_docs", "proposals", "events", "memberships",
 		"node_tags", "tags", "nodes",
 		"label_stewards", "label_cost_items", "label",

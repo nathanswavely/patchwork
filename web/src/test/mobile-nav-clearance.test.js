@@ -17,7 +17,7 @@ function source(relPath) {
 // the bar that is on the page.
 describe('mobile bottom nav clearance', () => {
   const css = () => source('app.css');
-  const shell = () => source('components/SocialShell.svelte');
+  const shell = () => shellSource();
 
   it('declares the bar footprint as one token, zero where there is no bar', () => {
     // 0px where nothing sits at the foot is what lets every consumer write
@@ -76,3 +76,15 @@ describe('mobile bottom nav clearance', () => {
     }
   });
 });
+
+// The shell's markup and rules now live in SocialShell and the children it
+// was split into; assertions about "the shell" read all of them.
+function shellSource() {
+  return [
+    'components/SocialShell.svelte',
+    'components/QuiltScopeSwitcher.svelte',
+    'components/CanvasControls.svelte',
+    'components/ShellRail.svelte',
+    'components/ShellSheets.svelte',
+  ].map((p) => source(p)).join('\n');
+}

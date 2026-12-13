@@ -76,7 +76,7 @@ func GetUserProfile(db *database.DB) http.HandlerFunc {
 			 FROM memberships m JOIN nodes n ON m.node_id = n.id
 			 WHERE m.user_id = ? AND m.status = 'active' AND m.visible = 1
 			   AND m.role IN ('member', 'admin')
-			   AND n.visibility = 'public' AND n.status = 'active'
+			   AND n.visibility = 'public' AND n.status = 'active' AND n.removed_at IS NULL
 			 ORDER BY CASE m.role WHEN 'admin' THEN 0 ELSE 1 END, n.name`,
 			u.ID,
 		)

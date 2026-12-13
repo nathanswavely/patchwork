@@ -170,6 +170,7 @@ func TestRevokeCurrentSessionBehavesAsLogout(t *testing.T) {
 func TestRevokeOthersKeepsCurrentSession(t *testing.T) {
 	db := setupTestDB(t)
 	user, currentToken := createTestUser(t, db, "purger", "member")
+	bystander, bystanderToken := createTestUser(t, db, "purger-bystander", "member")
 	tokenB, _ := auth.CreateSession(db, user.ID, "10.0.0.6", "agent-b")
 	tokenC, _ := auth.CreateSession(db, user.ID, "10.0.0.7", "agent-c")
 
@@ -187,6 +188,9 @@ func TestRevokeOthersKeepsCurrentSession(t *testing.T) {
 	}
 	if u, _ := auth.ValidateSession(db, tokenC); u != nil {
 		t.Errorf("session C survived revoke-others")
+	}
+	if u, err := auth.ValidateSession(db, bystanderToken); err != nil || u == nil || u.ID != bystander.ID {
+		t.Errorf("bystander session was cut by another user's revoke-others (u=%v, err=%v)", u, err)
 	}
 
 	// Only the current session remains in the list.

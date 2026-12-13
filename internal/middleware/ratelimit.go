@@ -4,63 +4,133 @@ import (
 	"fmt"
 	"net/http"
 	"net/netip"
+	"sort"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"golang.org/x/time/rate"
 )
 
-// rateLimiterEntry holds a limiter and its last access time for cleanup.
+// maxRateLimiterEntries bounds the number of keys retained in any
+// RateLimiterStore so a flood of distinct IPs or usernames cannot grow memory
+// without limit.
+const maxRateLimiterEntries = 50000
+
+// rateLimiterEntry holds a limiter and its last access time (UnixNano) for
+// cleanup. lastSeen is atomic so concurrent HTTP goroutines and the background
+// cleanup goroutine never race on it.
 type rateLimiterEntry struct {
 	limiter  *rate.Limiter
-	lastSeen time.Time
+	lastSeen atomic.Int64
 }
 
-// RateLimiterStore manages per-key rate limiters with periodic cleanup.
-// limiters is a sync.Map (not a plain map behind mu) because Allow is called
-// on every request across every key: the read/write mix favors sync.Map's
-// lock-free reads over a mutex that every request would contend on.
+// RateLimiterStore manages per-key rate limiters with periodic cleanup and a
+// hard size cap. limiters is a sync.Map (not a plain map behind mu) because
+// Allow is called on every request across every key: the read/write mix favors
+// sync.Map's lock-free reads over a mutex that every request would contend on.
 type RateLimiterStore struct {
 	limiters sync.Map
+	count    atomic.Int64
+	evictMu  sync.Mutex
+	maxSize  int
 	r        rate.Limit
 	burst    int
 }
 
 // NewRateLimiterStore creates a store with the given rate (events/second) and burst.
 func NewRateLimiterStore(r rate.Limit, burst int) *RateLimiterStore {
-	s := &RateLimiterStore{r: r, burst: burst}
+	s := &RateLimiterStore{
+		r:       r,
+		burst:   burst,
+		maxSize: maxRateLimiterEntries,
+	}
 	go s.cleanup()
 	return s
 }
 
 func (s *RateLimiterStore) getLimiter(key string) *rate.Limiter {
-	val, ok := s.limiters.Load(key)
-	if ok {
+	now := time.Now().UnixNano()
+	if val, ok := s.limiters.Load(key); ok {
 		entry := val.(*rateLimiterEntry)
-		entry.lastSeen = time.Now()
+		entry.lastSeen.Store(now)
 		return entry.limiter
 	}
 	entry := &rateLimiterEntry{
-		limiter:  rate.NewLimiter(s.r, s.burst),
-		lastSeen: time.Now(),
+		limiter: rate.NewLimiter(s.r, s.burst),
 	}
-	actual, _ := s.limiters.LoadOrStore(key, entry)
-	return actual.(*rateLimiterEntry).limiter
+	entry.lastSeen.Store(now)
+	actual, loaded := s.limiters.LoadOrStore(key, entry)
+	if loaded {
+		actual.(*rateLimiterEntry).lastSeen.Store(now)
+		return actual.(*rateLimiterEntry).limiter
+	}
+	if s.maxSize > 0 && s.count.Add(1) > int64(s.maxSize) {
+		s.evict(now)
+	}
+	return entry.limiter
+}
+
+func (s *RateLimiterStore) evict(now int64) {
+	s.evictMu.Lock()
+	defer s.evictMu.Unlock()
+	if s.maxSize <= 0 || s.count.Load() <= int64(s.maxSize) {
+		return
+	}
+	// First reclaim entries idle for more than an hour.
+	s.cleanupBefore(now - int64(time.Hour))
+	if s.count.Load() <= int64(s.maxSize) {
+		return
+	}
+	// Still over cap: drop the oldest entries down to 90% of maxSize so a
+	// sustained flood amortizes eviction work.
+	type keyAge struct {
+		key      any
+		lastSeen int64
+	}
+	var entries []keyAge
+	s.limiters.Range(func(key, value any) bool {
+		entries = append(entries, keyAge{
+			key:      key,
+			lastSeen: value.(*rateLimiterEntry).lastSeen.Load(),
+		})
+		return true
+	})
+	sort.Slice(entries, func(i, j int) bool {
+		return entries[i].lastSeen < entries[j].lastSeen
+	})
+	target := s.maxSize - s.maxSize/10
+	if target >= s.maxSize {
+		target = s.maxSize - 1
+	}
+	if target < 0 {
+		target = 0
+	}
+	for i := 0; i < len(entries) && s.count.Load() > int64(target); i++ {
+		if _, loaded := s.limiters.LoadAndDelete(entries[i].key); loaded {
+			s.count.Add(-1)
+		}
+	}
 }
 
 func (s *RateLimiterStore) cleanup() {
 	ticker := time.NewTicker(5 * time.Minute)
 	defer ticker.Stop()
 	for range ticker.C {
-		cutoff := time.Now().Add(-1 * time.Hour)
-		s.limiters.Range(func(key, value any) bool {
-			entry := value.(*rateLimiterEntry)
-			if entry.lastSeen.Before(cutoff) {
-				s.limiters.Delete(key)
-			}
-			return true
-		})
+		s.cleanupBefore(time.Now().Add(-1 * time.Hour).UnixNano())
 	}
+}
+
+func (s *RateLimiterStore) cleanupBefore(cutoff int64) {
+	s.limiters.Range(func(key, value any) bool {
+		entry := value.(*rateLimiterEntry)
+		if entry.lastSeen.Load() < cutoff {
+			if _, loaded := s.limiters.LoadAndDelete(key); loaded {
+				s.count.Add(-1)
+			}
+		}
+		return true
+	})
 }
 
 // Allow returns true if the request for the given key is allowed.
@@ -176,12 +246,14 @@ func CheckAttestationRate(adminID string) error {
 }
 
 // CheckMagicLinkRate checks rate limits for magic link. Returns error message if limited.
+// The caller's IP bucket is checked first so one abusive IP cannot drain every
+// victim's per-email bucket or grow the email map unboundedly.
 func CheckMagicLinkRate(email, ip string) error {
-	if !magicLinkEmailLimiter.Allow("email:" + email) {
-		return fmt.Errorf("rate limit exceeded for email")
-	}
 	if !magicLinkIPLimiter.Allow("ip:" + ip) {
 		return fmt.Errorf("rate limit exceeded for IP")
+	}
+	if !magicLinkEmailLimiter.Allow("email:" + email) {
+		return fmt.Errorf("rate limit exceeded for email")
 	}
 	return nil
 }
@@ -222,14 +294,15 @@ func tooManyRequests(w http.ResponseWriter) {
 	w.Write([]byte(`{"error":"rate limit exceeded"}`))
 }
 
-// CheckRecoveryRedeemRate limits recovery-code redemption per target account
-// and per source IP, so neither one account nor one address can be ground
-// against the code space.
+// CheckRecoveryRedeemRate limits recovery-code redemption per source IP and
+// per target account, so neither one account nor one address can be ground
+// against the code space. The IP bucket is checked first so a single IP cannot
+// lock out arbitrary victim accounts by draining their per-user buckets.
 func CheckRecoveryRedeemRate(username, ip string) error {
-	if !recoveryRedeemLimiter.Allow("user:" + username) {
+	if !recoveryRedeemLimiter.Allow("ip:" + ip) {
 		return fmt.Errorf("rate limit exceeded")
 	}
-	if !recoveryRedeemLimiter.Allow("ip:" + ip) {
+	if !recoveryRedeemLimiter.Allow("user:" + username) {
 		return fmt.Errorf("rate limit exceeded")
 	}
 	return nil
@@ -319,6 +392,25 @@ func TrustRequestRateLimit(r *http.Request) bool {
 		return trustRequestLimiter.Allow("user:" + user.ID)
 	}
 	return trustRequestLimiter.Allow("ip:" + ClientIP(r))
+}
+
+// patchInviteEmailLimiter throttles the invitations a patch admin has the
+// quilt mail out (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md).
+// Each one is a message to somebody who has not asked for any, sent under
+// the quilt's name, so it is rationed per address mailed and not per
+// request: twenty up front, enough to invite a whole band and its friends in
+// one sitting, and one back every ten minutes after that.
+var patchInviteEmailLimiter = NewRateLimiterStore(rate.Every(10*time.Minute), 20)
+
+// PatchInviteEmailRateLimit reports whether this caller may have one more
+// invitation mailed. Keyed on the account, like the report limiter: the
+// route is behind AuthRequired, and an admin of three patches gets one
+// ration, not three.
+func PatchInviteEmailRateLimit(r *http.Request) bool {
+	if user := UserFromContext(r.Context()); user != nil {
+		return patchInviteEmailLimiter.Allow("user:" + user.ID)
+	}
+	return patchInviteEmailLimiter.Allow("ip:" + ClientIP(r))
 }
 
 // memberSeamripLimiter throttles the member seamrip (docs/adr/089). Tighter

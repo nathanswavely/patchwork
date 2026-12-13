@@ -4,9 +4,9 @@
   import { showToast } from '../stores/toast.svelte.js';
   import { selectWhen } from '../lib/selectText.js';
   import { navigate } from '../stores/router.svelte.js';
-  import { withStepUp, stepUpStatus, PasskeyRequiredError } from '../lib/stepUp.js';
   import { ltFold } from '../lib/lt.js';
-  import PasskeyNotice from '../components/PasskeyNotice.svelte';
+  import ContactCard from '../components/ContactCard.svelte';
+  import DeleteAccountSection from '../components/DeleteAccountSection.svelte';
 
 
   let user = $derived(getUser());
@@ -137,29 +137,6 @@
     stewardSaving = false;
   }
 
-  // Contact card (docs/adr/083): the ways you are willing to be reached,
-  // kept once here as typed items. Nothing here is public. This page owns
-  // the items; which patch sees which item is decided per patch, in My
-  // Patches — granting is patch-first because that is where the intent
-  // forms. The only sharing action on this page is taking one back.
-  const CONTACT_KINDS = [
-    { value: 'phone', label: 'Phone' },
-    { value: 'email', label: 'Email' },
-    { value: 'handle', label: 'Handle' },
-    { value: 'note', label: 'Note' },
-  ];
-  const KIND_MAX = { phone: 60, email: 254, handle: 100, note: 200 };
-  const KIND_PLACEHOLDER = {
-    phone: '+1 717 555 0100',
-    email: 'reach@example.com',
-    handle: '@you on Signal',
-    note: 'Text before calling',
-  };
-  const MAX_CONTACT_ITEMS = 12;
-
-  let contactItems = $state([]);
-  let contactBusy = $state(false);
-  let draft = $state(null);
 
   $effect(() => {
     if (user && !hydrated) {
@@ -171,91 +148,6 @@
     }
   });
 
-  $effect(() => {
-    loadContactItems();
-  });
-
-  async function loadContactItems() {
-    try {
-      const data = await api('users/me/contact-items');
-      // `saved` is the copy the server holds, so a row knows when it is dirty
-      // without asking again.
-      contactItems = (data.items || []).map((it) => ({ ...it, saved: { ...it } }));
-    } catch {
-      contactItems = [];
-    }
-  }
-
-  function isDirty(it) {
-    return it.value !== it.saved.value || it.kind !== it.saved.kind || (it.label || '') !== (it.saved.label || '');
-  }
-
-  function startDraft() {
-    draft = { kind: 'phone', value: '', label: '' };
-  }
-
-  async function addContactItem() {
-    if (!draft || !draft.value.trim()) return;
-    contactBusy = true;
-    try {
-      await api('users/me/contact-items', {
-        method: 'POST',
-        body: { kind: draft.kind, value: draft.value.trim(), label: draft.label.trim() },
-      });
-      draft = null;
-      await loadContactItems();
-      showToast('Contact item added', 'success');
-    } catch (e) {
-      showToast(e.message || 'Failed to add', 'error');
-    } finally {
-      contactBusy = false;
-    }
-  }
-
-  async function saveContactItem(it) {
-    contactBusy = true;
-    try {
-      await api(`users/me/contact-items/${it.id}`, {
-        method: 'PATCH',
-        body: { kind: it.kind, value: it.value.trim(), label: (it.label || '').trim() },
-      });
-      await loadContactItems();
-      // Editing a value in place keeps every share it already has: sharing is
-      // a pairing, not a copy, so a new number reaches the same rooms.
-      showToast('Saved. The patches you share it with see the new value', 'success');
-    } catch (e) {
-      showToast(e.message || 'Failed to save', 'error');
-    } finally {
-      contactBusy = false;
-    }
-  }
-
-  async function removeContactItem(it) {
-    contactBusy = true;
-    try {
-      await api(`users/me/contact-items/${it.id}`, { method: 'DELETE' });
-      await loadContactItems();
-      showToast('Contact item removed', 'info');
-    } catch (e) {
-      showToast(e.message || 'Failed to remove', 'error');
-    } finally {
-      contactBusy = false;
-    }
-  }
-
-  async function stopSharingEverywhere(it) {
-    contactBusy = true;
-    try {
-      const res = await api(`users/me/contact-items/${it.id}/shares`, { method: 'DELETE' });
-      await loadContactItems();
-      // Deliberately not "revoked": this stops the surface, not the knowing.
-      showToast(`No longer shown to ${res.unshared_from === 1 ? '1 patch' : `${res.unshared_from} patches`}`, 'info');
-    } catch (e) {
-      showToast(e.message || 'Failed to stop sharing', 'error');
-    } finally {
-      contactBusy = false;
-    }
-  }
 
   // The moved-to pointer (docs/adr/090): where this person went, on their
   // own profile and on their AP actor. Independent of any patch — a person
@@ -432,41 +324,6 @@
       saving = false;
     }
   }
-  // Danger zone: deleting your own account (docs/adr/086).
-  //
-  // Step-up gated like the other irreversible actions, so the status is read
-  // on load — discovering you need a passkey at the moment you are trying to
-  // leave is the failure mode PasskeyNotice exists to avoid.
-  let hasPasskey = $state(true);
-  let confirmUsername = $state('');
-  let deleteArmed = $state(false);
-  let deleting = $state(false);
-  // Patches the server refused over: the person is their only admin.
-  let blockingPatches = $state([]);
-
-  $effect(() => {
-    stepUpStatus().then((s) => { hasPasskey = !!s.has_passkey; });
-  });
-
-  async function deleteAccount() {
-    deleting = true;
-    try {
-      await withStepUp(() => api('users/me', {
-        method: 'DELETE',
-        body: { confirm_username: confirmUsername },
-      }));
-      // The session went with the account. Hard reload rather than a
-      // client-side navigate: every store still holds the deleted person.
-      localStorage.clear();
-      window.location.href = '/';
-    } catch (e) {
-      if (e instanceof PasskeyRequiredError) hasPasskey = false;
-      blockingPatches = e?.data?.patches || [];
-      showToast(e.message || 'Failed to delete account', 'error');
-      deleting = false;
-      deleteArmed = false;
-    }
-  }
 </script>
 
 <div class="lt-fade-in">
@@ -551,109 +408,7 @@
       </details>
     </section>
 
-    <section class="lt-section">
-      <h2>Contact card</h2>
-      <p class="lt-muted profile-hint">
-        The ways you are willing to be reached. Nothing here is public and
-        nothing is shared by adding it. You give each item to one patch at a
-        time, in
-        <a href="/settings/patches" onclick={(e) => { e.preventDefault(); navigate('/settings/patches'); }}>My Patches</a>.
-        A patch's admins and members can then see it; its followers cannot.
-      </p>
-
-      {#if contactItems.length === 0 && !draft}
-        <p class="lt-muted">Nothing on your card yet.</p>
-      {/if}
-
-      <ul class="contact-items">
-        {#each contactItems as item (item.id)}
-          <li class="contact-item-row">
-            <div class="contact-item-fields">
-              <select class="lt-field" bind:value={item.kind} disabled={contactBusy} aria-label="Kind">
-                {#each CONTACT_KINDS as k}
-                  <option value={k.value}>{k.label}</option>
-                {/each}
-              </select>
-              <input
-                class="lt-field"
-                type="text"
-                bind:value={item.value}
-                disabled={contactBusy}
-                maxlength={KIND_MAX[item.kind]}
-                placeholder={KIND_PLACEHOLDER[item.kind]}
-                aria-label="Value"
-              />
-              <input
-                class="lt-field"
-                type="text"
-                bind:value={item.label}
-                disabled={contactBusy}
-                maxlength="40"
-                placeholder="Label (optional)"
-                aria-label="Label"
-              />
-            </div>
-            <div class="contact-item-meta">
-              <span class="lt-muted">
-                {#if item.shared_with === 1}
-                  Shared with 1 patch
-                {:else if item.shared_with > 1}
-                  Shared with {item.shared_with} patches
-                {:else}
-                  Not shared with any patch
-                {/if}
-              </span>
-              <div class="contact-item-actions">
-                {#if isDirty(item)}
-                  <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" disabled={contactBusy} onclick={() => saveContactItem(item)}>Save</button>
-                {/if}
-                {#if item.shared_with > 0}
-                  <button type="button" class="lt-btn lt-btn-sm" disabled={contactBusy} onclick={() => stopSharingEverywhere(item)}>
-                    Stop sharing everywhere
-                  </button>
-                {/if}
-                <button type="button" class="lt-btn lt-btn-sm lt-btn-danger" disabled={contactBusy} onclick={() => removeContactItem(item)}>Remove</button>
-              </div>
-            </div>
-          </li>
-        {/each}
-      </ul>
-
-      {#if draft}
-        <form class="contact-draft" onsubmit={(e) => { e.preventDefault(); addContactItem(); }}>
-          <div class="contact-item-fields">
-            <select class="lt-field" bind:value={draft.kind} disabled={contactBusy} aria-label="Kind">
-              {#each CONTACT_KINDS as k}
-                <option value={k.value}>{k.label}</option>
-              {/each}
-            </select>
-            <input
-              class="lt-field"
-              type="text"
-              bind:value={draft.value}
-              disabled={contactBusy}
-              maxlength={KIND_MAX[draft.kind]}
-              placeholder={KIND_PLACEHOLDER[draft.kind]}
-              aria-label="Value"
-            />
-            <input class="lt-field" type="text" bind:value={draft.label} disabled={contactBusy} maxlength="40" placeholder="Label (optional)" aria-label="Label" />
-          </div>
-          {#if draft.kind === 'email'}
-            <small class="lt-hint">Separate from the address you sign in with. That one is never shared.</small>
-          {/if}
-          <div class="lt-actions field-actions">
-            <button type="submit" class="lt-btn lt-btn-primary" disabled={contactBusy || !draft.value.trim()}>Add item</button>
-            <button type="button" class="lt-btn" disabled={contactBusy} onclick={() => (draft = null)}>Cancel</button>
-          </div>
-        </form>
-      {:else if contactItems.length < MAX_CONTACT_ITEMS}
-        <div class="lt-actions field-actions">
-          <button type="button" class="lt-btn" disabled={contactBusy} onclick={startDraft}>Add contact item</button>
-        </div>
-      {:else}
-        <p class="lt-muted">A contact card holds {MAX_CONTACT_ITEMS} items at most.</p>
-      {/if}
-    </section>
+    <ContactCard />
 
     <section class="lt-section">
       <h2>When you open Patchwork</h2>
@@ -857,140 +612,11 @@
       </section>
     {/if}
 
-    <!-- ===== Danger zone (docs/adr/086) ===== -->
-    <section class="lt-section">
-      <details class="lt-fold" use:ltFold>
-        <summary><h2 class="danger-heading">Danger Zone</h2></summary>
-      <div class="lt-banner lt-tone-error danger-card">
-        <h3>Delete your account</h3>
-        <PasskeyNotice show={!hasPasskey} action="delete your account" />
-        <p class="danger-warning">
-          This happens immediately and cannot be undone.
-        </p>
-        <p class="danger-warning">
-          <strong>Erased:</strong> your email address, display name, bio, links,
-          avatar and contact card. Your passkeys, recovery codes and sessions.
-          Your personal calendar link and notification settings. Every patch
-          membership you hold, the quilts you have connected or followed, and
-          any claim still awaiting review.
-        </p>
-        <p class="danger-warning">
-          <strong>Kept:</strong> what you took part in. Proposals, votes,
-          comments, notices, events and recorded decisions stay so the
-          community's record stays whole. They will read as
-          <strong>&ldquo;Deleted account&rdquo;</strong> with no name and no
-          link. Your profile page stops existing, and your username stays
-          retired so nobody else can take it.
-        </p>
-        <p class="danger-warning">
-          Copies that already federated to other servers, or that went out in an
-          export taken before today, are outside this site's reach.
-        </p>
-
-        {#if blockingPatches.length > 0}
-          <div class="blockers" role="status">
-            <p>
-              You are the only admin of
-              {blockingPatches.length === 1 ? 'this patch' : 'these patches'}.
-              Hand {blockingPatches.length === 1 ? 'it' : 'them'} over first,
-              then come back. You can name a successor, promote another admin, or hold an election.
-            </p>
-            <ul>
-              {#each blockingPatches as p}
-                <li>
-                  <a href="/patches/{p.slug}/settings" onclick={(e) => { e.preventDefault(); navigate(`/patches/${p.slug}/settings`); }}>{p.name}</a>
-                </li>
-              {/each}
-            </ul>
-          </div>
-        {/if}
-
-        <label class="lt-label">
-          <span>Type your username to confirm: <strong>{user.username}</strong></span>
-          <input
-            class="lt-field"
-            type="text"
-            bind:value={confirmUsername}
-            placeholder={user.username}
-            autocomplete="off"
-            spellcheck="false"
-          />
-        </label>
-        {#if !deleteArmed}
-          <button
-            class="lt-btn lt-btn-danger"
-            disabled={confirmUsername !== user.username}
-            onclick={() => { deleteArmed = true; }}
-          >
-            Delete My Account…
-          </button>
-        {:else}
-          <div class="delete-confirm">
-            <span class="danger-warning">Really delete your account? You will be signed out.</span>
-            <button class="lt-btn lt-btn-danger" onclick={deleteAccount} disabled={deleting}>
-              {deleting ? 'Deleting…' : 'Yes, delete my account'}
-            </button>
-            <button class="lt-btn lt-btn-secondary" onclick={() => { deleteArmed = false; }} disabled={deleting}>
-              Cancel
-            </button>
-          </div>
-        {/if}
-      </div>
-      </details>
-    </section>
+    <DeleteAccountSection {user} />
   {/if}
 </div>
 
 <style>
-  .danger-heading {
-    color: var(--color-error);
-  }
-
-  .danger-card {
-    /* A banner's small type is for a notice; this holds a form. */
-    font-size: inherit;
-    padding: 1.25rem;
-    max-width: var(--pw-measure-narrow);
-  }
-
-  .danger-card h3 {
-    font-size: 0.95rem;
-    font-weight: 600;
-    margin-bottom: 0.75rem;
-  }
-
-  .danger-warning {
-    font-size: 0.88rem;
-    color: var(--color-text-muted);
-    line-height: 1.5;
-    margin-bottom: 0.75rem;
-  }
-
-  .blockers {
-    border: 1px solid var(--color-warning, #b8860b);
-    background: var(--color-warning-bg);
-    border-radius: var(--radius);
-    padding: 0.75rem 1rem;
-    margin-bottom: 1rem;
-    font-size: 0.88rem;
-    line-height: 1.5;
-  }
-
-  .blockers ul {
-    margin: 0.5rem 0 0 1.1rem;
-  }
-
-  .blockers a {
-    text-decoration: underline;
-  }
-
-  .delete-confirm {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem;
-  }
-
   h2 {
     font-size: 1.1rem;
     margin-bottom: 0.5rem;
@@ -1077,59 +703,4 @@
     cursor: pointer;
   }
 
-  /* Contact card items (docs/adr/083). A row is one item: what it is, its
-     value, and who can already reach you by it. The sharing count sits on
-     the row rather than in a header, because sharing is per item. */
-  .contact-items {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  .contact-item-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--color-border);
-  }
-  .contact-item-row:last-child {
-    border-bottom: none;
-  }
-  .contact-item-fields {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-  /* min-width fits "Handle": Chromium's styled select is as wide as the
-     choice showing, and the field beside it moved with each kind. */
-  .contact-item-fields select {
-    flex: 0 0 auto;
-    min-width: 6.25em;
-  }
-  .contact-item-fields input {
-    flex: 1 1 12rem;
-    min-width: 0;
-  }
-  .contact-item-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-    font-size: 0.85rem;
-  }
-  .contact-item-actions {
-    display: flex;
-    gap: 0.4rem;
-    flex-wrap: wrap;
-  }
-  .contact-draft {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding-top: 0.25rem;
-  }
 </style>

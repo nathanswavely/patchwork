@@ -1,7 +1,7 @@
 .PHONY: build run dev seed seed-force export import test test-e2e smoke-recreate gazetteer \
         release-notes-check sim sim-personas sim-advance sim-sweep sim-status sim-now sim-reset \
         copy-sync copy-stats copy-review copy-draft copy-pull copy-apply copy-check \
-        copy-report script-test errcheck errcheck-baseline
+        copy-report script-test errcheck errcheck-baseline filesize-ceilings ratchet
 
 # Where `make build` writes the server binary. Override via the environment
 # to build every worktree to one stable path.
@@ -63,11 +63,25 @@ test-e2e:
 errcheck:
 	bash scripts/errcheck-check.sh
 
-# Regenerates errcheck.baseline from the current tree — the only way the
-# backlog it grandfathers ever shrinks. Review the diff before committing:
-# it should only remove lines (fixed discards) or add ones you meant to add.
+# Regenerates errcheck.baseline from the current tree. Run it after fixing
+# discards, so the baseline loses their lines. It must never gain one: the
+# diff should only remove lines, and `make ratchet` (which CI runs on every
+# pull request) fails if it adds any.
 errcheck-baseline:
-	go run github.com/kisielk/errcheck@v1.20.0 ./... 2>&1 | grep -E '^[^:]+:[0-9]+:[0-9]+:' | sed -E 's/^([^:]+):[0-9]+:[0-9]+:/\1:/' | tr '\\' '/' | sort > errcheck.baseline
+	go run github.com/kisielk/errcheck@v1.20.0 -ignoretests -exclude scripts/errcheck-exclude.txt ./... 2>&1 | grep -E '^[^:]+:[0-9]+:[0-9]+:' | sed -E 's/^([^:]+):[0-9]+:[0-9]+:/\1:/' | tr '\\' '/' | sort > errcheck.baseline
+
+# Lowers the ceilings in filesize.ceilings to what the files now are, and
+# drops entries for files that came back under the limit. Run it after a
+# split. Like the errcheck baseline, the list never gains an entry or a
+# higher number; `make ratchet` holds both.
+filesize-ceilings:
+	UPDATE_FILESIZE_CEILINGS=1 go test -run TestNoSourceFileOutgrowsItsCeiling .
+
+# Fails if errcheck.baseline or filesize.ceilings is looser than main's copy.
+# The checks that read those files are satisfied by editing them; this one
+# compares with a copy the change cannot edit. See scripts/ratchet-check.sh.
+ratchet:
+	bash scripts/ratchet-check.sh
 
 # Prove instance data survives `docker compose up --force-recreate`
 # (i.e. an image update). Needs docker + curl. See docs/DEPLOYMENT.md.
@@ -120,9 +134,13 @@ release-notes-check:
 # tools/copy-ledger. Scope and frozen constants live in .slopchop.json.
 # `copy-check` runs in CI; the rest are for writing.
 #
-# Pinned to an exact version, the npm equivalent of pinning an action to a
-# SHA: a published version cannot change underneath us.
-SLOPCHOP ?= npx --yes slopchop@0.4.1
+# Installed from web/package-lock.json like every other frontend tool, so the
+# lockfile's integrity hash, `npm audit` and `npm audit signatures` cover it.
+# It used to be fetched by `npx --yes slopchop@x.y.z`: an exact version, but
+# one no lockfile recorded and none of those checks ever saw. The version
+# lives in web/package.json now, and dependabot proposes its updates.
+# Needs `cd web && npm ci` first.
+SLOPCHOP ?= web/node_modules/.bin/slopchop
 
 copy-sync:
 	$(SLOPCHOP) sync
@@ -157,6 +175,8 @@ copy-check:
 # branch that decides which kind is tested against a stubbed npm.
 script-test:
 	node --test scripts/audit-signatures.test.js
+	bash scripts/tier1-match.test.sh
+	bash scripts/reviewer-guide-check.test.sh
 
 copy-report:
 	$(SLOPCHOP) report

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { patchFormSource } from './patchFormSource.js';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { normalizePatchName, worthChecking, findSameNamed } from '../lib/sameNamedPatch.js';
@@ -50,7 +51,7 @@ describe('sameNamedPatch', () => {
 });
 
 describe('PatchForm wires the notice into creation only', () => {
-  const src = readFileSync(resolve(__dirname, '../pages/PatchForm.svelte'), 'utf8');
+  const src = patchFormSource();
 
   it('asks both listings, so a private patch of the caller\'s own is found too', () => {
     expect(src).toContain('api(`nodes?search=${q}&limit=20`)');

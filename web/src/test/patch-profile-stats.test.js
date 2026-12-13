@@ -10,9 +10,14 @@ function source(relPath) {
   return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
 }
 
-const head = source('components/PatchProfileHead.svelte');
+const head = source('components/PatchProfileStats.svelte');
 
 describe('the stat row on the profile head', () => {
+  it('is mounted by the head', () => {
+    const src = source('components/PatchProfileHead.svelte');
+    expect(src).toMatch(/<PatchProfileStats \{node\} \{loaded\} \{slug\} \{isUnclaimed\}/);
+  });
+
   it('states followers on every patch, not only an unclaimed one', () => {
     // The head used to say "N Members" on an active patch and never its
     // followers, so a band's audience was invisible on its own page.
@@ -67,6 +72,7 @@ describe('a follower count is called followers everywhere', () => {
   // about the viewer (CONTEXT.md "Follower count").
   const surfaces = [
     'components/PatchProfileHead.svelte',
+    'components/PatchProfileStats.svelte',
     'components/QuiltCanvas.svelte',
     'pages/Discover.svelte',
     'pages/SocialHome.svelte',

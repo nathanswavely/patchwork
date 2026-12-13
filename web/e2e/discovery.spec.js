@@ -179,11 +179,13 @@ test.describe('Discovery — Mobile search takeover', () => {
     await expect(page.locator('.mobile-search-bar .finder-results')).toBeVisible();
   });
 
-  test('tapping away closes the takeover', async ({ page }) => {
+  // The takeover is the whole screen now, so there is nothing behind it to
+  // tap: the back arrow is the way out, and it leaves the page where it was.
+  test('the back arrow closes the takeover', async ({ page }) => {
     await page.goto('/events');
     await page.locator('.rail-search').click();
     await expect(page.locator('.mobile-search-bar')).toBeVisible();
-    await page.locator('.date-filter-btn').click();
+    await page.locator('.mobile-search-back').click();
     await expect(page.locator('.mobile-search-bar')).toBeHidden();
     expect(new URL(page.url()).pathname).toBe('/events');
   });

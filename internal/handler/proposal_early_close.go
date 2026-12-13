@@ -89,7 +89,11 @@ func unanimousTurnout(electorate []string, ballots map[string]string) bool {
 // unanimousTurnout. The electorate is the vote's own (docs/adr/044, 047):
 // its frozen terms, less a recused subject.
 func settledByTurnout(db *database.DB, proposalID, nodeID string, gc model.GovernanceConfig, recused string) bool {
-	return unanimousTurnout(electorateUserIDs(db, nodeID, gc, recused), countedBallots(db, proposalID))
+	electorate, err := electorateUserIDs(db, nodeID, gc, recused)
+	if err != nil {
+		return false
+	}
+	return unanimousTurnout(electorate, countedBallots(db, proposalID))
 }
 
 // closingBallots names the ballots that would close this vote if this viewer
@@ -102,7 +106,10 @@ func closingBallots(db *database.DB, proposalID, nodeID, viewerID string, gc mod
 	if viewerID == "" {
 		return out
 	}
-	electorate := electorateUserIDs(db, nodeID, gc, recused)
+	electorate, err := electorateUserIDs(db, nodeID, gc, recused)
+	if err != nil {
+		return out
+	}
 	ballots := countedBallots(db, proposalID)
 	for _, v := range []string{"approve", "reject", "abstain"} {
 		trial := make(map[string]string, len(ballots)+1)

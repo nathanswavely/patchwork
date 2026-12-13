@@ -60,7 +60,7 @@ describe("the What's new page", () => {
 
   it('is routed at /whats-new', () => {
     const app = source('App.svelte');
-    expect(app).toContain("addRoute('/whats-new', 'whatsNew');");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/whats-new', 'whatsNew');");
     expect(app).toMatch(/routeName === 'whatsNew'\}\s*<WhatsNew \/>/);
   });
 

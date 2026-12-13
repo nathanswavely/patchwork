@@ -112,7 +112,7 @@
     {#each messages as m (m.id)}
       <div class="lt-card msg-card">
         <div class="msg-header">
-          <span class="lt-pill">{labelMessageTopic(m.topic)}</span>
+          <span class="lt-pill">{labelMessageTopic(m.topic)}</span>{#if m.appeal}<span class="lt-pill">Appeal of a suspension</span>{/if}
           <span class="msg-date lt-muted">{formatDate(m.created_at)}</span>
         </div>
         <p class="msg-text">{m.body}</p>

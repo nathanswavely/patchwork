@@ -1,4 +1,6 @@
 <script>
+  import { locationsOf } from '../lib/patchLocations.js';
+  import PatchLocationsList from './PatchLocationsList.svelte';
   /**
    * The patch profile's glimpses (CONTEXT.md "Patch profile", docs/adr/042,
    * docs/adr/094): one section per workspace room, each a preview of the
@@ -24,6 +26,7 @@
   import { eventPostingRight } from '../lib/patchWorkspace.js';
   import { handleFromDID } from '../lib/atproto.js';
   import { isDirectRow } from '../lib/proposalRow.js';
+  import { senseRowWord } from '../lib/proposalRow.js';
   import { formatEventDate, formatEventTime, upcomingFrom, formatDay } from '../lib/datetime.js';
   import MadeWithAI from './MadeWithAI.svelte';
   import { listAiValue } from '../lib/aiUse.js';
@@ -179,7 +182,8 @@
     return formatDay(p.created_at);
   }
 
-  let showAbout = $derived(!!node?.website || (node?.links?.length ?? 0) > 0 || !!node?.address || !!node?.image_url || !!atprotoHandle);
+  let writtenLocations = $derived(locationsOf(node).filter((l) => (l.address || '').trim()));
+  let showAbout = $derived(!!node?.website || (node?.links?.length ?? 0) > 0 || writtenLocations.length > 0 || !!node?.image_url || !!atprotoHandle);
 
   // The viewer's standing and the count it moves, as one value so the effect
   // below re-runs when either changes and not on every reload of the node
@@ -278,6 +282,8 @@
     // reading a founder actually took (F-107).
     if (p.state === 'lapsed') return 'not decided';
     if (p.state === 'unsettled') return 'nobody elected';
+    // A sense check is asked and closed, never approved or rejected.
+    if (p.sense_check) return senseRowWord(p);
     // A direct change was applied, not approved: nobody voted on it, and
     // the proposals list and the Record both say so (F-021).
     if (isDirectRow(p)) return 'applied';
@@ -322,9 +328,7 @@
           {/each}
         </ul>
       {/if}
-      {#if node.address}
-        <p class="about-address lt-muted">{node.address}</p>
-      {/if}
+      <PatchLocationsList locations={writtenLocations} />
       <!-- The handle is written past tense on purpose (docs/adr/062):
            the binding was checked once, when the claim was verified, and
            nothing re-checks it afterwards. A checkmark or a present-tense
@@ -376,7 +380,7 @@
                        tail and keeps the venue. -->
                   <span class="event-location lt-muted">{event.location}</span>
                 {/if}
-                {#if event.repeats || event.admission}
+                {#if event.repeats}
                   <span><EventRowFacts {event} /></span>
                 {/if}
                 {#if listAiValue(event)}
@@ -477,7 +481,7 @@
               onclick={go(`/patches/${slug}/governance/${proposal.id}`)}
             >
               <span class="row-title">{proposal.title}</span>
-              <span class="row-meta lt-muted">{proposalWhen(proposal)}</span>
+              <span class="row-meta lt-muted">{proposal.sense_check ? 'Sense check, ' : ''}{proposalWhen(proposal)}</span>
               <!-- Red is for a decision the patch made. Lapsed and unsettled
                    are absences, so they keep the pill's muted default. -->
               <span
@@ -715,11 +719,6 @@
     text-align: center;
     white-space: normal;
     overflow-wrap: anywhere;
-  }
-
-  .about-address {
-    font-size: 0.85rem;
-    margin-top: 0.5rem;
   }
 
   .about-handle {
