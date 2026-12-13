@@ -7,6 +7,7 @@ import {
   eventDateRange,
   dateInputBounds,
 } from '../lib/datetime.js';
+import { eventFormSource } from './event-form-source.js';
 
 // The event edit form prefills a datetime-local input from a stored UTC
 // instant and converts it back on save. Those two steps have to name the same
@@ -260,10 +261,7 @@ describe('week presets start weeks on Monday', () => {
 // There is no Svelte render library in this project (see
 // patch-profile-window.test.js), so the wiring is asserted against source.
 describe('EventForm uses the pairing on both sides', () => {
-  const src = readFileSync(
-    resolve(process.cwd(), 'src/pages/EventForm.svelte'),
-    'utf8',
-  );
+  const src = eventFormSource();
 
   it('prefills and submits through the helpers, naming the same zone', () => {
     // The pairing is the property: both directions have to name one zone

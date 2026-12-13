@@ -41,7 +41,7 @@ describe('the event page lets a person say they are going', () => {
   });
 
   it('never asks for or draws a list of people going', () => {
-    for (const file of ['pages/EventDetail.svelte', 'pages/EventsPage.svelte', 'pages/Dashboard.svelte', 'pages/RemotePatch.svelte']) {
+    for (const file of ['pages/EventDetail.svelte', 'pages/EventsPage.svelte', 'components/EventListRow.svelte', 'pages/Dashboard.svelte', 'pages/RemotePatch.svelte']) {
       const text = source(file);
       expect(text).not.toMatch(/going\/(people|names|list|attendees)/);
       expect(text).not.toMatch(/attendees/i);
@@ -51,7 +51,7 @@ describe('the event page lets a person say they are going', () => {
 
 describe('a marked event says so on the viewer\'s own lists', () => {
   it('on the events page and on Home', () => {
-    expect(source('pages/EventsPage.svelte')).toContain('{#if event.viewer_going}');
+    expect(source('components/EventListRow.svelte')).toContain('{#if event.viewer_going}');
     expect(source('pages/Dashboard.svelte')).toContain('{#if event.viewer_going}');
   });
 });

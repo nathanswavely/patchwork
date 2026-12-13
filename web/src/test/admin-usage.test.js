@@ -55,7 +55,7 @@ describe('Admin usage wiring', () => {
   // that turns counting on lives on the page, which makes it a setting.
   it('is routed, gated, and a Settings section of the admin panel', () => {
     const app = source('App.svelte');
-    expect(app).toContain("addRoute('/admin/settings/usage', 'adminUsage')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/admin/settings/usage', 'adminUsage')");
     expect(app).toContain("import AdminUsage from './pages/AdminUsage.svelte'");
     expect(app).toContain("{:else if routeName === 'adminUsage'}");
 

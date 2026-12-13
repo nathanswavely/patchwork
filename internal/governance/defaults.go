@@ -30,7 +30,7 @@ type TemplateInfo struct {
 const elsewhereLine = "Decisions can be made at a meeting instead, and recorded here."
 
 // TemplateList returns metadata for all available templates. The create
-// form carries the same words (web/src/pages/PatchForm.svelte), and
+// form carries the same words (web/src/components/PatchFormGovernance.svelte), and
 // TestTemplateCardsMatchTheServer fails when the two drift apart.
 func TemplateList() []TemplateInfo {
 	list := []TemplateInfo{

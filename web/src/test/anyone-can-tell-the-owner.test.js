@@ -18,7 +18,7 @@ function shipped(rel) {
 describe('the route', () => {
   const app = shipped('App.svelte');
   it('is registered, public and standalone', () => {
-    expect(app).toContain("addRoute('/patches/:slug/yours', 'patchForOwner');");
+    expect(shipped('lib/appRoutes.js')).toContain("addRoute('/patches/:slug/yours', 'patchForOwner');");
     expect(app).toMatch(/standaloneRoutes = new Set\(\[[^\]]*'patchForOwner'/);
     const gate = app.match(/let authRequired = \$derived\(([\s\S]*?)\);/)[1];
     expect(gate).not.toContain("'patchForOwner'");

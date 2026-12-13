@@ -8,6 +8,7 @@
  * the other half, and neither replaces the other.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { patchFormSource } from './patchFormSource.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { suggestPlace, worthLookingUp } from '../lib/placeSuggestion.js';
@@ -85,7 +86,7 @@ describe('suggestPlace', () => {
 });
 
 describe('the create form asks, and waits to be told', () => {
-  const src = source('pages/PatchForm.svelte');
+  const src = patchFormSource();
 
   // The whole point of ADR 082. An auto-filled marker plus a submit button is
   // acceptance by silence: nobody has to look at the coordinate for it to be

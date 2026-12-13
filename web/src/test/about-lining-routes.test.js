@@ -19,8 +19,8 @@ describe('About and Lining routes', () => {
   const app = source('App.svelte');
 
   it('registers /about and /lining', () => {
-    expect(app).toContain("addRoute('/about', 'about')");
-    expect(app).toContain("addRoute('/lining', 'lining')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/about', 'about')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/lining', 'lining')");
   });
 
   it('renders both inside the social shell, not the standalone/admin/workspace shells', () => {
@@ -41,7 +41,7 @@ describe('About and Lining routes', () => {
 });
 
 describe('The sidebar exposes "What is Patchwork?" to anonymous visitors', () => {
-  const shell = source('components/SocialShell.svelte');
+  const shell = shellSource();
   const bar = source('components/GlobalBar.svelte');
 
   it('links to /about from the sidebar rail', () => {
@@ -75,8 +75,9 @@ describe('The sidebar exposes "What is Patchwork?" to anonymous visitors', () =>
 // the user menu's word so the two agree. The sentence that used to sit
 // above the single link ("Run by real people and open source...") is gone.
 describe('The Label sheet on the mobile quilt links to /about before the Label', () => {
-  const shell = source('components/SocialShell.svelte');
-  const sheet = shell.slice(shell.indexOf('<div class="label-sheet">'), shell.indexOf('<!-- Main content area -->'));
+  const shell = shellSource();
+  const sheets = source('components/ShellSheets.svelte');
+  const sheet = sheets.slice(sheets.indexOf('<div class="label-sheet">'), sheets.indexOf('<style>'));
 
   it('ends with About, then Read the Label, each closing the sheet', () => {
     const about = sheet.indexOf('href="/about"');
@@ -116,10 +117,22 @@ describe('The footer keeps a standing path to /about after sign-in', () => {
 });
 
 describe('SocialShell mounts the intro card', () => {
-  const shell = source('components/SocialShell.svelte');
+  const shell = shellSource();
 
   it('imports and renders IntroCard', () => {
     expect(shell).toContain("import IntroCard from './IntroCard.svelte'");
     expect(shell).toMatch(/<IntroCard\s+\{routeName\}\s*\/>/);
   });
 });
+
+// The shell's markup and rules now live in SocialShell and the children it
+// was split into; assertions about "the shell" read all of them.
+function shellSource() {
+  return [
+    'components/SocialShell.svelte',
+    'components/QuiltScopeSwitcher.svelte',
+    'components/CanvasControls.svelte',
+    'components/ShellRail.svelte',
+    'components/ShellSheets.svelte',
+  ].map((p) => source(p)).join('\n');
+}

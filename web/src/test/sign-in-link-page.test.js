@@ -21,7 +21,7 @@ describe('the sign-in link route', () => {
   const app = source('App.svelte');
 
   it('is registered at the path Go emails (weblink.SignInLink)', () => {
-    expect(app).toContain("addRoute('/login/link/:token', 'signInLink')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/login/link/:token', 'signInLink')");
   });
 
   it('renders in the threshold shell with the other sign-in pages', () => {

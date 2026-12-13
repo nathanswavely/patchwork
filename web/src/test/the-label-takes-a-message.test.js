@@ -44,7 +44,7 @@ describe('the feedback form at /feedback', () => {
   });
   it('is the quilt\'s own route, and does not wait for a Label', () => {
     const app = readFileSync(resolve(__dirname, '../App.svelte'), 'utf8');
-    expect(app).toContain("addRoute('/feedback', 'feedback');");
+    expect(readFileSync(resolve(__dirname, '../lib/appRoutes.js'), 'utf8')).toContain("addRoute('/feedback', 'feedback');");
     expect(app).toMatch(/routeName === 'feedback'\}\s*<Feedback \/>/);
     expect(app).not.toContain('/label/write');
     expect(src).not.toContain('label?.published');

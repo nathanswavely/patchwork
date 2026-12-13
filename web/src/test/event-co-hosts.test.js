@@ -14,16 +14,17 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { eventFormSource } from './event-form-source.js';
 
 function source(relPath) {
   return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
 }
 
 describe('EventForm chooses co-hosts', () => {
-  const src = source('pages/EventForm.svelte');
+  const src = eventFormSource();
 
   it('mounts the picker only for someone who speaks for the hosting patch', () => {
-    expect(src).toMatch(/import CoHostPicker from '\.\.\/components\/CoHostPicker\.svelte'/);
+    expect(src).toMatch(/import CoHostPicker from '\.\/CoHostPicker\.svelte'/);
     expect(src).toMatch(/\{#if coHostsOffered\}[\s\S]*?<CoHostPicker bind:rows=\{coHosts\}/);
     // Public events only, and not a repeating one: a link is made to one
     // event, so a co-host named here would be on the first date alone.
@@ -52,13 +53,13 @@ describe('EventForm chooses co-hosts', () => {
   });
 
   it('turns rows into requests, rights changes and removals only after the save', () => {
-    const fn = src.match(/async function applyCoHosts\(id\) \{([\s\S]*?)\n  \}/)[1];
+    const fn = src.match(/async function applyCoHosts\(id, initialLinks, coHosts\) \{([\s\S]*?)\n\}/)[1];
     expect(fn).toMatch(/method: 'DELETE'/);
     expect(fn).toMatch(/method: 'POST', body: \{ target: r\.slug, can_edit: r\.can_edit \}/);
     expect(fn).toMatch(/method: 'PATCH', body: \{ can_edit: r\.can_edit \}/);
     // Created: only once the event exists and published.
-    expect(src).toMatch(/coHostsOffered && coHosts\.length \? await applyCoHosts\(result\.id\) : \[\]/);
-    expect(src).toMatch(/coHostsOffered \? await applyCoHosts\(eventId\) : \[\]/);
+    expect(src).toMatch(/coHostsOffered && coHosts\.length \? await applyCoHosts\(result\.id, initialLinks, coHosts\) : \[\]/);
+    expect(src).toMatch(/coHostsOffered \? await applyCoHosts\(eventId, initialLinks, coHosts\) : \[\]/);
   });
 
   // Co-hosting is for public events: a link never widens who may read an
@@ -73,9 +74,9 @@ describe('EventForm chooses co-hosts', () => {
     it('drops unsaved picks when the audience stops being public', () => {
       expect(src).toMatch(/bind:value=\{visibility\} onchange=\{onTierChange\}/);
       const fn = src.match(/function onTierChange\(e\) \{([\s\S]*?)\n  \}/)[1];
-      expect(fn).toMatch(/if \(e\.currentTarget\.value !== 'public'\) coHosts = savedCoHosts\(\);/);
+      expect(fn).toMatch(/if \(e\.currentTarget\.value !== 'public'\) coHosts = savedCoHosts\(initialLinks\);/);
       // Saved rows are what the edit started from, so nothing is sent.
-      const saved = src.match(/function savedCoHosts\(\) \{([\s\S]*?)\n  \}/)[1];
+      const saved = src.match(/function savedCoHosts\(initialLinks\) \{([\s\S]*?)\n\}/)[1];
       expect(saved).toMatch(/initialLinks\.map/);
       expect(saved).toMatch(/link: l,/);
     });

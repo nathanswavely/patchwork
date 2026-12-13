@@ -117,7 +117,7 @@ describe('Admin panel wiring', () => {
 
   it('routes /admin/settings/apps to the page', () => {
     const app = source('App.svelte');
-    expect(app).toContain("addRoute('/admin/settings/apps', 'adminApps')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/admin/settings/apps', 'adminApps')");
     expect(app).toContain("routeName === 'adminApps'");
     expect(app).toContain('<AdminApps />');
   });

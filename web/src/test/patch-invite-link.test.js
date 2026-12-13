@@ -101,7 +101,7 @@ describe("the page a link opens", () => {
   const app = source('App.svelte');
 
   it('is public and stays put for somebody with no patches yet', () => {
-    expect(app).toContain("addRoute('/join/:token', 'patchInvite');");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/join/:token', 'patchInvite');");
     // Standalone, and exempt from the onboarding redirect: a new account
     // coming back from signup has zero memberships by definition.
     expect(app).toMatch(/standaloneRoutes = new Set\(\[[^\]]*'patchInvite'/);

@@ -59,10 +59,11 @@ describe('F-028: My Patches says what is shared, not who can reach whom', () => 
 
 describe('F-030: the role mark on a tile carries its name', () => {
   const src = shipped('components/QuiltCanvas.svelte');
+  const marks = shipped('lib/quiltMarks.js');
   it('names admin, member and follow apart', () => {
-    expect(src).toContain(`if (role === 'admin') return "You're an admin here";`);
-    expect(src).toContain(`if (role === 'member') return "You're a member here";`);
-    expect(src).toContain("if (role === 'follower') return 'You follow this patch';");
+    expect(marks).toContain(`if (role === 'admin') return "You're an admin here";`);
+    expect(marks).toContain(`if (role === 'member') return "You're a member here";`);
+    expect(marks).toContain("if (role === 'follower') return 'You follow this patch';");
   });
   it('gives the mark an accessible name and the tile tip the same words', () => {
     expect(src).toContain(".attr('role', 'img').attr('aria-label', name)");

@@ -19,7 +19,7 @@ function source(relPath) {
 const dock = () => source('components/DockedProfile.svelte');
 const app = () => source('App.svelte');
 const home = () => source('pages/SocialHome.svelte');
-const shell = () => source('components/SocialShell.svelte');
+const shell = () => shellSource();
 const head = () => source('components/PatchProfileHead.svelte');
 
 describe('what a surface hands back', () => {
@@ -283,3 +283,15 @@ describe('the canvas chrome steps aside for a sheet', () => {
     expect(home()).toMatch(/if \(dockedSlug && dockForm === 'sheet'\) onDockClose\(\)/);
   });
 });
+
+// The shell's markup and rules now live in SocialShell and the children it
+// was split into; assertions about "the shell" read all of them.
+function shellSource() {
+  return [
+    'components/SocialShell.svelte',
+    'components/QuiltScopeSwitcher.svelte',
+    'components/CanvasControls.svelte',
+    'components/ShellRail.svelte',
+    'components/ShellSheets.svelte',
+  ].map((p) => source(p)).join('\n');
+}

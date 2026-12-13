@@ -10,6 +10,7 @@
  * asserted against source text. lib/aiUse.js is plain JS and is run.
  */
 import { describe, it, expect } from 'vitest';
+import { patchFormSource } from './patchFormSource.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
@@ -20,6 +21,7 @@ import {
   reportReasonLabel,
   UNLABELLED_AI,
 } from '../lib/aiUse.js';
+import { eventFormSource } from './event-form-source.js';
 
 function source(relPath) {
   return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
@@ -106,7 +108,7 @@ describe('MadeWithAI: only generated is shown', () => {
 });
 
 describe('EventForm: the description and the image', () => {
-  const src = source('pages/EventForm.svelte');
+  const src = eventFormSource();
 
   it('pre-fills both on edit', () => {
     expect(src).toMatch(/aiUse = event\.ai_use \?\? null/);
@@ -143,7 +145,7 @@ describe('EventDetail: tags and a report', () => {
 });
 
 describe('event lists: one tag per row', () => {
-  for (const file of ['pages/EventsPage.svelte', 'pages/PatchEvents.svelte', 'components/PatchProfileGlimpses.svelte']) {
+  for (const file of ['components/EventListRow.svelte', 'pages/PatchEvents.svelte', 'components/PatchProfileGlimpses.svelte']) {
     it(`${file} tags a row made with AI`, () => {
       expect(source(file)).toMatch(/<MadeWithAI value=\{listAiValue\(event\)\} \/>/);
     });
@@ -151,7 +153,7 @@ describe('event lists: one tag per row', () => {
 });
 
 describe('PatchForm: description and declaration at creation and setup', () => {
-  const src = source('pages/PatchForm.svelte');
+  const src = patchFormSource();
 
   it('seeds the description answer from the listing, and never the declaration', () => {
     expect(src).toMatch(/let aiUse = \$state\(initial\?\.ai_use \?\? null\)/);
@@ -160,7 +162,8 @@ describe('PatchForm: description and declaration at creation and setup', () => {
 
   it('asks the declaration and sends both on create and on the setup PATCH', () => {
     expect(src).toMatch(/<AIWorkQuestion bind:value=\{aiWork\}/);
-    expect(src.match(/ai_use: aiField\(getAiDisclosure\(\), aiUse\),/g)).toHaveLength(2);
+    expect(src.match(/ai_use: aiField\(aiDisclosure, aiUse\),/g)).toHaveLength(2);
+    expect(src).toContain('aiDisclosure: getAiDisclosure(), aiUse, aiWork,');
     expect(src.match(/ai_work: aiWork,/g)).toHaveLength(2);
   });
 });

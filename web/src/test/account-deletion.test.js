@@ -16,7 +16,7 @@ function source(relPath) {
 }
 
 describe('Account settings: the danger zone', () => {
-  const src = source('pages/AccountSettings.svelte');
+  const src = source('components/DeleteAccountSection.svelte');
 
   // GitHub issue 577: somebody looked for a way to delete their account and
   // did not find one, because the closed fold said "Danger Zone".

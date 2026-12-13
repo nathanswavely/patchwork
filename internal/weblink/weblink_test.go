@@ -3,7 +3,7 @@ package weblink
 import "testing"
 
 // Every path this package builds, spelled out. These are assertions about
-// web/src/App.svelte's route table, so a failure here means one of two
+// web/src/lib/appRoutes.js, the route table, so a failure here means one of two
 // things: the SPA route moved and this package needs to follow it, or a
 // helper drifted. The mirror of this list on the frontend side lives in
 // web/src/test/notification-links.test.js, which resolves each shape

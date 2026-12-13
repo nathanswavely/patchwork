@@ -24,7 +24,8 @@ const form = source('pages/EventForm.svelte');
 const app = source('App.svelte');
 const contribute = source('pages/PatchContribute.svelte');
 const join = source('components/JoinToPost.svelte');
-const eventsTab = source('pages/PatchEvents.svelte');
+// The review queue moved to SuggestedEvents.svelte; the assertions read both files.
+const eventsTab = source('pages/PatchEvents.svelte') + source('components/SuggestedEvents.svelte');
 const membersSettings = source('pages/PatchSettingsMembers.svelte');
 const head = source('components/PatchProfileHead.svelte');
 const eventPage = source('pages/EventDetail.svelte');
@@ -165,7 +166,7 @@ describe('Patch Settings lists trusted contributors and takes the grant back (de
 
 describe('the ask has a page per patch (decision 11)', () => {
   it('is a route inside the patch shell, public, with a tab id of its own', () => {
-    expect(app).toContain("addRoute('/patches/:slug/contribute', 'patchContribute');");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/patches/:slug/contribute', 'patchContribute');");
     expect(app).toMatch(/patchShellRoutes = new Set\(\[\s*'claimPatch', 'patchContribute',/);
     expect(app).toMatch(/if \(name === 'patchContribute'\) return 'contribute';/);
     expect(app).toMatch(/\{:else if routeName === 'patchContribute'\}\s*<PatchContribute \/>/);
