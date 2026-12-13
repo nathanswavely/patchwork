@@ -91,7 +91,7 @@ func Tables() []Table {
 			File: "nodes.json",
 			Name: "nodes",
 			Query: `SELECT id, owner_id, name, slug, description, latitude, longitude, timezone,
-				address, website, image_url, image_alt, links, visibility, membership_policy, status, archived_from, appearance,
+				address, location_label, website, image_url, image_alt, links, visibility, membership_policy, status, archived_from, appearance,
 				follower_permissions, governance_config, governance_setup_complete,
 				designated_successor_id, accept_event_suggestions,
 				submitted_by, submission_source, did, activated_at,
@@ -104,7 +104,7 @@ func Tables() []Table {
 				// would render every one of its events in the wrong zone,
 				// and NULL here would silently mean "the new instance's",
 				// which is a different place.
-				c("timezone"), c("address"),
+				c("timezone"), c("address"), def("location_label", ""),
 				c("website"),
 				// A patch's image is a URL it owns, so it travels like any
 				// other field (docs/adr/007). The bytes were never ours to

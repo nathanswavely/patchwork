@@ -8,7 +8,8 @@
   import { blockPageZoom } from '../lib/pageZoom.js';
   import { addBasemap, BASEMAP_MAX_ZOOM } from '../lib/basemap.js';
   import { clusterNodes, patchActivity } from '../lib/mapClusters.js';
-  import { placeLabels } from '../lib/mapLabels.js';
+  import { placeLabels, labelKey } from '../lib/mapLabels.js';
+  import { mapPinsOf } from '../lib/patchLocations.js';
   import { fitPadding, hasRoomToFit } from '../lib/mapFit.js';
   import { createMotifGroup } from '../lib/patchIcons.js';
   import { getTagVocabulary } from '../stores/quilt.svelte.js';
@@ -44,7 +45,7 @@
   let basemap = $state(null);
   let basemapTheme = null; // the theme the basemap is currently drawn in
   let markersLayer;
-  let markerById = new Map(); // id → marker, for highlighting without rebuilding
+  let markerById = new Map(); // patch id → its markers, for highlighting without rebuilding
   let hasFit = false; // the viewport is the person's once they have it
 
   // A quilt-colored teardrop pin: filled with the patch's identity color
@@ -174,12 +175,13 @@
     const id = hoveredId;
     void markersLayer; // re-apply after a rebuild drops the classes
     if (emphasised && emphasised !== id) {
-      markerById.get(emphasised)?.getElement()?.classList.remove('is-previewing');
+      for (const m of markerById.get(emphasised) || []) m.getElement()?.classList.remove('is-previewing');
       emphasised = null;
     }
-    const el = id ? markerById.get(id)?.getElement() : null;
-    if (el) {
-      el.classList.add('is-previewing');
+    // Every marker of the patch, since no location is the main one.
+    const markers = id ? markerById.get(id) : null;
+    if (markers?.length) {
+      for (const m of markers) m.getElement()?.classList.add('is-previewing');
       emphasised = id;
     }
   });
@@ -253,7 +255,7 @@
   // first painted state is every marker piled into one disc at a zoom that
   // was never intended, which reads as a map failing to load.
   function showAll(animate = true) {
-    const placed = nodes.filter((n) => n.latitude != null && n.longitude != null);
+    const placed = mapPinsOf(nodes);
     if (!placed.length) return;
     map.fitBounds(L.latLngBounds(placed.map((n) => [n.latitude, n.longitude])), {
       ...openingPadding(),
@@ -306,12 +308,12 @@
       marker.on('mouseover', () => onPatchHover(node));
       marker.on('mouseout', () => onPatchHover(null));
     }
-    markerById.set(node.id, marker);
+    markerById.set(node.id, [...(markerById.get(node.id) || []), marker]);
     return marker;
   }
 
   function updateMarkers() {
-    const placed = nodes.filter((n) => n.latitude != null && n.longitude != null);
+    const placed = mapPinsOf(nodes);
 
     // Frame first, then group. Grouping is a function of zoom, so grouping at
     // the default zoom and fitting afterwards paints one 33-marker disc that
@@ -327,7 +329,14 @@
 
     if (markersLayer) map.removeLayer(markersLayer);
     markerById = new Map();
-    const groups = clusterNodes(map, placed, CLUSTER_RADIUS_PX);
+    // A disc counts patches. Two markers of one patch that fall together are
+    // that patch once, so they draw as its one marker until a zoom parts them.
+    const groups = clusterNodes(map, placed, CLUSTER_RADIUS_PX).map((group) => {
+      const patches = new Set(group.members.map((n) => n.id)).size;
+      return patches === 1 && group.members.length > 1
+        ? { lead: group.lead, members: [group.lead], latlng: [group.lead.latitude, group.lead.longitude], patches }
+        : { ...group, patches };
+    });
 
     // Names are placed by separation, never by zoom: zoom is only what moves
     // markers apart, and two patches at one address never separate at all.
@@ -344,10 +353,10 @@
     const layers = [];
     for (const group of groups) {
       if (group.members.length === 1) {
-        layers.push(markerFor(group.lead, labelled.get(group.lead.id)));
+        layers.push(markerFor(group.lead, labelled.get(labelKey(group.lead))));
         continue;
       }
-      const disc = L.marker(group.latlng, { icon: clusterIcon(group.members.length) });
+      const disc = L.marker(group.latlng, { icon: clusterIcon(group.patches) });
       disc.on('click', () => {
         map.fitBounds(
           L.latLngBounds(group.members.map((n) => [n.latitude, n.longitude])),
@@ -389,15 +398,17 @@
     const h = mapContainer?.clientHeight || 0;
     if (!w || !h) return;
     const rightEdge = w - w * insetRight;
-    const ids = [];
-    let placed = 0;
-    for (const node of nodes) {
-      if (node.latitude == null || node.longitude == null) continue;
-      placed += 1;
-      const p = map.latLngToContainerPoint([node.latitude, node.longitude]);
+    // A patch is in view when any of its markers is.
+    const seen = new Set();
+    const all = new Set();
+    for (const pin of mapPinsOf(nodes)) {
+      all.add(pin.id);
+      const p = map.latLngToContainerPoint([pin.latitude, pin.longitude]);
       if (p.x < 0 || p.x > rightEdge || p.y < 0 || p.y > h) continue;
-      ids.push(node.id);
+      seen.add(pin.id);
     }
+    const ids = [...seen];
+    const placed = all.size;
 
     // Announced only when the map has gone completely empty — the one state
     // a person cannot explain to themselves. "Some are off screen" is true

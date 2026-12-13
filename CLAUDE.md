@@ -308,17 +308,25 @@ over a marker a human chose is the inversion the confirm step exists to
 prevent.
 
 A patch may be in **more than one place**
-(docs/adr/2026-12-12-a-patch-may-be-in-more-than-one-place.md). The first
-location stays in those fields on `nodes`; each other one is a
-`node_locations` row with a label, an address and an optional marker, and
-the same rule per row. `PUT /api/v1/nodes/{slug}/locations` takes the whole
-list in order (an entry with an `id` keeps its row, a row left out is
-removed; at most ten), from the patch's own admins only, so never on an
-unclaimed patch and never from an instance admin with no role there.
-`other_locations` is read on `GET /api/v1/nodes/{slug}` and on every
-`/nodes/tree` row, always an array, and not on the paged `/nodes`. The table
-travels in both seamrips. The settings editor, patch page and map do not
-draw them yet.
+(docs/adr/2026-12-12-a-patch-may-be-in-more-than-one-place.md), and **no
+location is the main one**
+(docs/adr/2026-12-12-no-location-is-the-main-one.md). A patch's locations
+are one list of equals, each a name, an address and an optional marker,
+with the same rule per location. Storage is a separate matter: the first in
+the admins' order lives on `nodes` (`location_label`, `address`, `latitude`,
+`longitude`), where every older reader looks, and each later one is a
+`node_locations` row. `locations` on `GET /api/v1/nodes/{slug}` and on every
+`/nodes/tree` row is the whole list in order, always an array, the first
+with an empty `id`; the paged `/nodes` does not carry it. `PUT
+/api/v1/nodes/{slug}/locations` takes the whole list (first entry onto the
+patch, the rest kept by `id`, added without one, removed when left out; at
+most ten; empty clears the patch's address and marker), from the patch's own
+admins only, so never on an unclaimed patch and never from an instance admin
+with no role there. **An id names a row, not a place**: moving a location to
+the top ends its row. The editor is `LocationsEditor` in Patch Settings, the
+patch page lists them in About, and the map draws a marker for each
+(`web/src/lib/patchLocations.js` is the one place the list is read). The
+table travels in both seamrips.
 
 ### Suggested tags (docs/adr/114)
 

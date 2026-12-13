@@ -1,4 +1,6 @@
 <script>
+  import { locationsOf } from '../lib/patchLocations.js';
+  import PatchLocationsList from './PatchLocationsList.svelte';
   /**
    * The patch profile's glimpses (CONTEXT.md "Patch profile", docs/adr/042,
    * docs/adr/094): one section per workspace room, each a preview of the
@@ -180,7 +182,8 @@
     return formatDay(p.created_at);
   }
 
-  let showAbout = $derived(!!node?.website || (node?.links?.length ?? 0) > 0 || !!node?.address || !!node?.image_url || !!atprotoHandle);
+  let writtenLocations = $derived(locationsOf(node).filter((l) => (l.address || '').trim()));
+  let showAbout = $derived(!!node?.website || (node?.links?.length ?? 0) > 0 || writtenLocations.length > 0 || !!node?.image_url || !!atprotoHandle);
 
   // The viewer's standing and the count it moves, as one value so the effect
   // below re-runs when either changes and not on every reload of the node
@@ -325,9 +328,7 @@
           {/each}
         </ul>
       {/if}
-      {#if node.address}
-        <p class="about-address lt-muted">{node.address}</p>
-      {/if}
+      <PatchLocationsList locations={writtenLocations} />
       <!-- The handle is written past tense on purpose (docs/adr/062):
            the binding was checked once, when the claim was verified, and
            nothing re-checks it afterwards. A checkmark or a present-tense
@@ -718,11 +719,6 @@
     text-align: center;
     white-space: normal;
     overflow-wrap: anywhere;
-  }
-
-  .about-address {
-    font-size: 0.85rem;
-    margin-top: 0.5rem;
   }
 
   .about-handle {

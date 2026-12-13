@@ -24,7 +24,7 @@
 882	web/src/pages/EventsPage.svelte
 913	web/src/pages/PatchEvents.svelte
 1195	web/src/pages/PatchForm.svelte
-1475	web/src/pages/PatchSettingsInfo.svelte
+1324	web/src/pages/PatchSettingsInfo.svelte
 1102	web/src/pages/PatchSettingsMembers.svelte
 863	web/src/pages/PatchSettingsSources.svelte
-1695	web/src/pages/SocialHome.svelte
+1694	web/src/pages/SocialHome.svelte
