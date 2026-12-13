@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -44,7 +45,9 @@ func notify(event notifications.Event) {
 // scanNodeLinks scans a JSON string into []NodeLink and assigns to node.
 func scanNodeLinks(linksJSON string, n *model.Node) {
 	if linksJSON != "" && linksJSON != "[]" {
-		json.Unmarshal([]byte(linksJSON), &n.Links)
+		if err := json.Unmarshal([]byte(linksJSON), &n.Links); err != nil {
+			log.Printf("node links: reading the stored list: %v", err)
+		}
 	}
 	n.Links = readableNodeLinks(n.Links)
 	if n.Links == nil {
@@ -60,7 +63,9 @@ func scanFollowerPermissions(fpJSON string, n *model.Node) {
 	// this said yes, and Patch Settings showed a grant the server refused.
 	fp := &model.FollowerPermissions{Events: true, Proposals: true, Charters: false, Members: true}
 	if fpJSON != "" && fpJSON != "{}" {
-		json.Unmarshal([]byte(fpJSON), fp)
+		if err := json.Unmarshal([]byte(fpJSON), fp); err != nil {
+			log.Printf("node follower permissions: reading the stored value: %v", err)
+		}
 	}
 	n.FollowerPermissions = fp
 }
@@ -131,7 +136,9 @@ func scanGovernanceConfig(gcJSON string, n *model.Node) {
 		MinVotingTenureDays: 0,
 	}
 	if gcJSON != "" && gcJSON != "{}" {
-		json.Unmarshal([]byte(gcJSON), gc)
+		if err := json.Unmarshal([]byte(gcJSON), gc); err != nil {
+			log.Printf("node governance config: reading the stored value: %v", err)
+		}
 	}
 	n.GovernanceConfig = gc
 }
@@ -204,7 +211,10 @@ func parsePaginationParams(r *http.Request) (string, int) {
 // NodeIDFromSlug resolves a node slug to its ID. Returns empty string if not found.
 func NodeIDFromSlug(db *database.DB, slug string) string {
 	var id string
-	db.QueryRow("SELECT id FROM nodes WHERE slug = ? AND status IN ('active','unclaimed') AND removed_at IS NULL", slug).Scan(&id)
+	if err := db.QueryRow("SELECT id FROM nodes WHERE slug = ? AND status IN ('active','unclaimed') AND removed_at IS NULL", slug).Scan(&id); err != nil && err != sql.ErrNoRows {
+		log.Printf("node id from slug: %v", err)
+		return ""
+	}
 	return id
 }
 
@@ -228,10 +238,14 @@ func userHasNodeRole(db *database.DB, userID, nodeID string, roles ...string) bo
 		args = append(args, r)
 	}
 	var count int
-	db.QueryRow(
+	if err := db.QueryRow(
 		fmt.Sprintf("SELECT COUNT(*) FROM memberships WHERE user_id = ? AND node_id = ? AND status = 'active' AND role IN (%s)", strings.Join(placeholders, ",")),
 		args...,
-	).Scan(&count)
+	).Scan(&count); err != nil {
+		// A failed read denies: no role is granted on a guess.
+		log.Printf("node role check: %v", err)
+		return false
+	}
 	return count > 0
 }
 
@@ -255,10 +269,12 @@ func ListNodes(db *database.DB) http.HandlerFunc {
 			// mine" with "here is everyone's" is worse than answering with
 			// nothing. Anonymous callers get an empty page, not the instance.
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]interface{}{
+			if err := json.NewEncoder(w).Encode(map[string]interface{}{
 				"items":       []model.Node{},
 				"next_cursor": "",
-			})
+			}); err != nil {
+				log.Printf("list nodes: writing the answer: %v", err)
+			}
 			return
 		}
 
@@ -397,10 +413,12 @@ func ListNodes(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"items":       nodes,
 			"next_cursor": nextCursor,
-		})
+		}); err != nil {
+			log.Printf("list nodes: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -453,12 +471,20 @@ func GetNode(db *database.DB) http.HandlerFunc {
 		// member). No visibility gate on either — a count names nobody, and
 		// the gates decide who is listed rather than how many there are. See
 		// ListMembers for the argument (docs/adr/095 decision 3).
-		db.QueryRow(
+		if err := db.QueryRow(
 			`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND status = 'active' AND role IN ('admin','member')`, n.ID,
-		).Scan(&n.MemberCount)
-		db.QueryRow(
+		).Scan(&n.MemberCount); err != nil {
+			log.Printf("get node: count members: %v", err)
+			http.Error(w, `{"error":"failed to read node"}`, http.StatusInternalServerError)
+			return
+		}
+		if err := db.QueryRow(
 			`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND status = 'active' AND role = 'follower'`, n.ID,
-		).Scan(&n.FollowerCount)
+		).Scan(&n.FollowerCount); err != nil {
+			log.Printf("get node: count followers: %v", err)
+			http.Error(w, `{"error":"failed to read node"}`, http.StatusInternalServerError)
+			return
+		}
 
 		// The profile states an upcoming count, so the server counts it —
 		// the page used to report the length of the capped page of rows it
@@ -483,7 +509,7 @@ func GetNode(db *database.DB) http.HandlerFunc {
 		visCond, visArgs := eventVisibleSQL("e", viewer)
 		countArgs := append([]interface{}{}, visArgs...)
 		countArgs = append(countArgs, clock.Now(), n.ID, n.ID, n.ID)
-		db.QueryRow(
+		if err := db.QueryRow(
 			`SELECT COUNT(*) FROM events e JOIN nodes n ON e.node_id = n.id
 			 WHERE `+visCond+` AND e.removed_at IS NULL
 			   AND e.status = 'active' AND e.starts_at >= ?
@@ -493,7 +519,11 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			   AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL
 			   AND (n.visibility = 'public' OR e.node_id = ?)`,
 			countArgs...,
-		).Scan(&n.UpcomingEventCount)
+		).Scan(&n.UpcomingEventCount); err != nil {
+			log.Printf("get node: count upcoming events: %v", err)
+			http.Error(w, `{"error":"failed to read node"}`, http.StatusInternalServerError)
+			return
+		}
 
 		isUnclaimed := n.Status == "unclaimed"
 		owner, ownerVisible := patchOwnerFor(db, r, &n, isUnclaimed)
@@ -533,7 +563,11 @@ func GetNode(db *database.DB) http.HandlerFunc {
 		// can show and edit it. It is already public via the claim endpoints.
 		if isUnclaimed {
 			var vd string
-			db.QueryRow("SELECT COALESCE(verification_domain,'') FROM nodes WHERE id = ?", n.ID).Scan(&vd)
+			if err := db.QueryRow("SELECT COALESCE(verification_domain,'') FROM nodes WHERE id = ?", n.ID).Scan(&vd); err != nil {
+				log.Printf("get node: read verification domain: %v", err)
+				http.Error(w, `{"error":"failed to read node"}`, http.StatusInternalServerError)
+				return
+			}
 			resp["verification_domain"] = vd
 			// The intro address is workspace-only
 			// (docs/adr/2026-10-16-a-page-made-for-someone-tells-them-so.md,
@@ -620,7 +654,9 @@ func GetNode(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(resp)
+		if err := json.NewEncoder(w).Encode(resp); err != nil {
+			log.Printf("get node: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -843,7 +879,9 @@ func CreateNode(db *database.DB) http.HandlerFunc {
 		}
 
 		// Generate keypair for ActivityPub federation.
-		ap.EnsureNodeKeypair(db, id)
+		if _, _, err := ap.EnsureNodeKeypair(db, id); err != nil {
+			log.Printf("create node: federation keypair for %s: %v", id, err)
+		}
 
 		// Suggested tags are attached after the picked ones, so a word still
 		// awaiting review never wins motif derivation (docs/adr/114). The
@@ -916,10 +954,14 @@ func CreateNode(db *database.DB) http.HandlerFunc {
 
 		var n model.Node
 		var linksJSON, fpJSON, gcJSON, apJSON string
-		db.QueryRow(
+		if err := db.QueryRow(
 			`SELECT id, owner_id, name, slug, description, latitude, longitude, address, COALESCE(timezone,'') AS timezone, website, COALESCE(image_url,''), COALESCE(image_alt,''), COALESCE(links,'[]'), COALESCE(follower_permissions,'{}'), COALESCE(governance_config,'{}'), visibility, membership_policy, COALESCE(appearance,''), founded_at, nonprofit, ai_use, image_ai, ai_work, created_at, updated_at
 			 FROM nodes WHERE id = ?`, id,
-		).Scan(&n.ID, &n.OwnerID, &n.Name, &n.Slug, &n.Description, &n.Latitude, &n.Longitude, &n.Address, &n.Timezone, &n.Website, &n.ImageURL, &n.ImageAlt, &linksJSON, &fpJSON, &gcJSON, &n.Visibility, &n.MembershipPolicy, &apJSON, &n.FoundedAt, &n.Nonprofit, &n.AIUse, &n.ImageAI, &n.AIWork, &n.CreatedAt, &n.UpdatedAt)
+		).Scan(&n.ID, &n.OwnerID, &n.Name, &n.Slug, &n.Description, &n.Latitude, &n.Longitude, &n.Address, &n.Timezone, &n.Website, &n.ImageURL, &n.ImageAlt, &linksJSON, &fpJSON, &gcJSON, &n.Visibility, &n.MembershipPolicy, &apJSON, &n.FoundedAt, &n.Nonprofit, &n.AIUse, &n.ImageAI, &n.AIWork, &n.CreatedAt, &n.UpdatedAt); err != nil {
+			log.Printf("create node: read the node back: %v", err)
+			http.Error(w, `{"error":"failed to read node"}`, http.StatusInternalServerError)
+			return
+		}
 		scanNodeLinks(linksJSON, &n)
 		scanFollowerPermissions(fpJSON, &n)
 		scanGovernanceConfig(gcJSON, &n)
@@ -934,13 +976,19 @@ func CreateNode(db *database.DB) http.HandlerFunc {
 		if suggestWarning != "" {
 			var payload map[string]interface{}
 			if b, err := json.Marshal(n); err == nil {
-				json.Unmarshal(b, &payload)
+				if err := json.Unmarshal(b, &payload); err != nil {
+					log.Printf("create node: reading the node back for the warning: %v", err)
+				}
 				payload["tag_warning"] = suggestWarning
-				json.NewEncoder(w).Encode(payload)
+				if err := json.NewEncoder(w).Encode(payload); err != nil {
+					log.Printf("create node: writing the answer: %v", err)
+				}
 				return
 			}
 		}
-		json.NewEncoder(w).Encode(n)
+		if err := json.NewEncoder(w).Encode(n); err != nil {
+			log.Printf("create node: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -1083,7 +1131,11 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 			}
 
 			var storedZone string
-			db.QueryRow(`SELECT COALESCE(timezone,'') FROM nodes WHERE id = ?`, nodeID).Scan(&storedZone)
+			if err := db.QueryRow(`SELECT COALESCE(timezone,'') FROM nodes WHERE id = ?`, nodeID).Scan(&storedZone); err != nil && err != sql.ErrNoRows {
+				log.Printf("update node: read stored timezone for %s: %v", nodeID, err)
+				http.Error(w, `{"error":"failed to update node"}`, http.StatusInternalServerError)
+				return
+			}
 			if strings.TrimSpace(storedZone) != tz {
 				plan, err := planZoneChange(db, nodeID, storedZone, tz)
 				if err != nil {
@@ -1104,7 +1156,7 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 						if plan.EventsAffected == 1 {
 							subject = "event follows"
 						}
-						json.NewEncoder(w).Encode(map[string]interface{}{
+						if err := json.NewEncoder(w).Encode(map[string]interface{}{
 							"error": fmt.Sprintf(
 								"%d %s this patch's timezone and would read as a different time. Say whether to keep their clock times or leave them where they are.",
 								plan.EventsAffected, subject),
@@ -1113,7 +1165,9 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 							"to":              plan.To,
 							"events_affected": plan.EventsAffected,
 							"choices":         []string{zoneKeepClock, zoneKeepInstant},
-						})
+						}); err != nil {
+							log.Printf("update node: writing the answer: %v", err)
+						}
 						return
 					}
 					plan.Mode = mode
@@ -1440,10 +1494,14 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 
 		var n model.Node
 		var linksJSON, fpJSON, gcJSON, apJSON string
-		db.QueryRow(
+		if err := db.QueryRow(
 			`SELECT id, owner_id, name, slug, description, latitude, longitude, address, COALESCE(timezone,'') AS timezone, website, COALESCE(image_url,''), COALESCE(image_alt,''), COALESCE(links,'[]'), COALESCE(follower_permissions,'{}'), COALESCE(governance_config,'{}'), visibility, membership_policy, COALESCE(appearance,''), notice_posting, notice_replies_default, COALESCE(moved_to,''), founded_at, nonprofit, ai_use, image_ai, ai_work, created_at, updated_at
 			 FROM nodes WHERE id = ?`, nodeID,
-		).Scan(&n.ID, &n.OwnerID, &n.Name, &n.Slug, &n.Description, &n.Latitude, &n.Longitude, &n.Address, &n.Timezone, &n.Website, &n.ImageURL, &n.ImageAlt, &linksJSON, &fpJSON, &gcJSON, &n.Visibility, &n.MembershipPolicy, &apJSON, &n.NoticePosting, &n.NoticeRepliesDefault, &n.MovedTo, &n.FoundedAt, &n.Nonprofit, &n.AIUse, &n.ImageAI, &n.AIWork, &n.CreatedAt, &n.UpdatedAt)
+		).Scan(&n.ID, &n.OwnerID, &n.Name, &n.Slug, &n.Description, &n.Latitude, &n.Longitude, &n.Address, &n.Timezone, &n.Website, &n.ImageURL, &n.ImageAlt, &linksJSON, &fpJSON, &gcJSON, &n.Visibility, &n.MembershipPolicy, &apJSON, &n.NoticePosting, &n.NoticeRepliesDefault, &n.MovedTo, &n.FoundedAt, &n.Nonprofit, &n.AIUse, &n.ImageAI, &n.AIWork, &n.CreatedAt, &n.UpdatedAt); err != nil {
+			log.Printf("update node: read the node back: %v", err)
+			http.Error(w, `{"error":"failed to read node"}`, http.StatusInternalServerError)
+			return
+		}
 		scanNodeLinks(linksJSON, &n)
 		scanFollowerPermissions(fpJSON, &n)
 		scanGovernanceConfig(gcJSON, &n)
@@ -1453,7 +1511,9 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		if zonePlan == nil {
-			json.NewEncoder(w).Encode(n)
+			if err := json.NewEncoder(w).Encode(n); err != nil {
+				log.Printf("update node: writing the answer: %v", err)
+			}
 			return
 		}
 		// The node stays at the top level — every existing caller decodes
@@ -1461,18 +1521,24 @@ func UpdateNode(db *database.DB) http.HandlerFunc {
 		// the page that asked the question can say what the answer did.
 		body, err := json.Marshal(n)
 		if err != nil {
-			json.NewEncoder(w).Encode(n)
+			if err := json.NewEncoder(w).Encode(n); err != nil {
+				log.Printf("update node: writing the answer: %v", err)
+			}
 			return
 		}
 		var merged map[string]json.RawMessage
 		if err := json.Unmarshal(body, &merged); err != nil {
-			json.NewEncoder(w).Encode(n)
+			if err := json.NewEncoder(w).Encode(n); err != nil {
+				log.Printf("update node: writing the answer: %v", err)
+			}
 			return
 		}
 		if raw, err := json.Marshal(zonePlan); err == nil {
 			merged["timezone_change"] = raw
 		}
-		json.NewEncoder(w).Encode(merged)
+		if err := json.NewEncoder(w).Encode(merged); err != nil {
+			log.Printf("update node: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -1506,7 +1572,9 @@ func DeleteNode(db *database.DB) http.HandlerFunc {
 			reachDetail(nil, actingWithoutRole(db, user, nodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok"}); err != nil {
+			log.Printf("delete node: writing the answer: %v", err)
+		}
 	}
 }
 
@@ -1555,13 +1623,17 @@ func writeNodeNotFound(db *database.DB, w http.ResponseWriter, viewer *model.Use
 			`SELECT id, name FROM nodes WHERE slug = ? AND status = 'archived' AND removed_at IS NULL`, slug,
 		).Scan(&id, &name)
 		if err == nil && (viewer.ActsAsInstanceAdmin() || userHasNodeRole(db, viewer.ID, id, "admin")) {
-			json.NewEncoder(w).Encode(map[string]interface{}{
+			if err := json.NewEncoder(w).Encode(map[string]interface{}{
 				"error":    "patch archived",
 				"archived": true,
 				"name":     name,
-			})
+			}); err != nil {
+				log.Printf("node not found: writing the answer: %v", err)
+			}
 			return
 		}
 	}
-	json.NewEncoder(w).Encode(map[string]string{"error": "node not found"})
+	if err := json.NewEncoder(w).Encode(map[string]string{"error": "node not found"}); err != nil {
+		log.Printf("node not found: writing the answer: %v", err)
+	}
 }
