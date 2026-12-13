@@ -28,7 +28,7 @@ function source(relPath) {
 }
 
 const form = source('pages/EventForm.svelte');
-const picker = source('components/WorkspaceSearch.svelte');
+const picker = source('components/WorkspaceSearch.svelte') + source('lib/finderResults.js');
 
 describe('choosing a patch is the picker, over the whole quilt', () => {
   it('uses the reachable corpus rather than the me/nodes list', () => {

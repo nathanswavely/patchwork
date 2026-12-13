@@ -55,7 +55,7 @@ describe('the shell scopes search to where the person stands', () => {
 });
 
 describe('WorkspaceSearch: the scope line', () => {
-  const src = source('components/WorkspaceSearch.svelte');
+  const src = source('components/WorkspaceSearch.svelte') + source('lib/finderResults.js');
 
   it('draws nothing without a scope label', () => {
     expect(src).toMatch(/let scoped = \$derived\(!!scopeLabel\);/);
