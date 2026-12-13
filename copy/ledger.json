@@ -74699,6 +74699,70 @@
       ]
     },
     {
+      "id": "cfeca4323f5b",
+      "text": "Continue to your patch",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/InviteLanding.svelte",
+          "line": 181,
+          "kind": "markup",
+          "raw": "Continue to your patch",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/InviteLanding.svelte",
+          "line": 207,
+          "kind": "markup",
+          "raw": "Continue to your patch",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/SignupComplete.svelte",
+          "line": 167,
+          "kind": "markup",
+          "raw": "Continue to your patch",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "76fffa6693a7",
+      "text": "Take a look around",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/InviteLanding.svelte",
+          "line": 181,
+          "kind": "markup",
+          "raw": "Take a look around",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/InviteLanding.svelte",
+          "line": 207,
+          "kind": "markup",
+          "raw": "Take a look around",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/SignupComplete.svelte",
+          "line": 167,
+          "kind": "markup",
+          "raw": "Take a look around",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "0d00526a7931",
       "text": "Write these down before you go.",
       "words": 6,
@@ -99197,38 +99261,6 @@
           "line": 652,
           "kind": "markup",
           "raw": "{patch.upcoming_event_count} upcoming",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "76fffa6693a7",
-      "text": "Take a look around",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/InviteLanding.svelte",
-          "line": 170,
-          "kind": "markup",
-          "raw": "Take a look around",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/InviteLanding.svelte",
-          "line": 196,
-          "kind": "markup",
-          "raw": "Take a look around",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/SignupComplete.svelte",
-          "line": 156,
-          "kind": "markup",
-          "raw": "Take a look around",
           "quote": null
         }
       ]

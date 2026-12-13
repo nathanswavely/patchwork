@@ -178,7 +178,7 @@
             This device can sign you in from now on.
           </p>
           <button class="lt-btn lt-btn-primary" style="margin-top: 1.5rem;" onclick={goToDashboard}>
-            {creator ? 'Continue to your patch' : 'Take a look around'}
+            {#if creator}Continue to your patch{:else}Take a look around{/if}
           </button>
         {:else if recoveryCodes}
           <p>Write these down before you go.</p>
@@ -204,7 +204,7 @@
             onclick={goToDashboard}
             disabled={!recoverySaved}
           >
-            {creator ? 'Continue to your patch' : 'Take a look around'}
+            {#if creator}Continue to your patch{:else}Take a look around{/if}
           </button>
         {:else}
           {#if canUsePasskeys}

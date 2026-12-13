@@ -164,7 +164,7 @@
             This device can sign you in from now on.
           </p>
           <button class="lt-btn lt-btn-primary" style="margin-top: 1.5rem;" onclick={goToDashboard}>
-            {creator ? 'Continue to your patch' : 'Take a look around'}
+            {#if creator}Continue to your patch{:else}Take a look around{/if}
           </button>
         {:else}
           <p>Create a passkey and this device signs you in with one tap.</p>
