@@ -10,6 +10,7 @@
  * asserted against source text. lib/aiUse.js is plain JS and is run.
  */
 import { describe, it, expect } from 'vitest';
+import { patchFormSource } from './patchFormSource.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
@@ -152,7 +153,7 @@ describe('event lists: one tag per row', () => {
 });
 
 describe('PatchForm: description and declaration at creation and setup', () => {
-  const src = source('pages/PatchForm.svelte');
+  const src = patchFormSource();
 
   it('seeds the description answer from the listing, and never the declaration', () => {
     expect(src).toMatch(/let aiUse = \$state\(initial\?\.ai_use \?\? null\)/);
@@ -161,7 +162,8 @@ describe('PatchForm: description and declaration at creation and setup', () => {
 
   it('asks the declaration and sends both on create and on the setup PATCH', () => {
     expect(src).toMatch(/<AIWorkQuestion bind:value=\{aiWork\}/);
-    expect(src.match(/ai_use: aiField\(getAiDisclosure\(\), aiUse\),/g)).toHaveLength(2);
+    expect(src.match(/ai_use: aiField\(aiDisclosure, aiUse\),/g)).toHaveLength(2);
+    expect(src).toContain('aiDisclosure: getAiDisclosure(), aiUse, aiWork,');
     expect(src.match(/ai_work: aiWork,/g)).toHaveLength(2);
   });
 });

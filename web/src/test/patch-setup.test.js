@@ -8,6 +8,7 @@
  * the pure/router pieces that can run standalone.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { patchFormSource } from './patchFormSource.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -128,7 +129,7 @@ describe('PatchProfile treats unclaimed governance/lining as absent, not empty',
 });
 
 describe('PatchForm opens ordinary creation on a fork (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar)', () => {
-  const src = source('pages/PatchForm.svelte');
+  const src = patchFormSource();
 
   it('starts unanswered in create mode and pre-answered in setup mode', () => {
     // Answered by entering the steps, so going back from the first step
@@ -175,7 +176,7 @@ describe('PatchForm opens ordinary creation on a fork (docs/adr/2026-09-18-trust
 });
 
 describe('PatchForm reuses one component for creation and setup (docs/adr/039)', () => {
-  const src = source('pages/PatchForm.svelte');
+  const src = patchFormSource();
 
   it('accepts setup-mode props and parameterizes the copy', () => {
     expect(src).toMatch(/mode = 'create'/);

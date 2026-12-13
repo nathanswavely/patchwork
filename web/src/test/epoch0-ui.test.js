@@ -7,6 +7,7 @@
  * browser against the simulation instance.
  */
 import { describe, it, expect } from 'vitest';
+import { patchFormSource } from './patchFormSource.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { timeLeft, timeLeftPhrase, timeLeftShort } from '../lib/datetime.js';
@@ -17,7 +18,7 @@ function source(relPath) {
 }
 
 describe('F-008 — the create form asks who can join', () => {
-  const src = source('pages/PatchForm.svelte');
+  const src = patchFormSource();
 
   // F-008's answer was to start unset, so that nobody got a policy they had
   // not chosen. That fixed the right bug the wrong way round: unset weights
@@ -89,7 +90,7 @@ describe('F-008 — the create form asks who can join', () => {
 });
 
 describe('F-011 — a press on Create Patch is not swallowed by the suggested placement', () => {
-  const src = source('pages/PatchForm.svelte');
+  const src = patchFormSource();
 
   it('waits for the pointer to come up before revealing the picker', () => {
     expect(src).toMatch(/window\.addEventListener\('pointerdown', down, true\)/);
@@ -107,7 +108,7 @@ describe('F-011 — a press on Create Patch is not swallowed by the suggested pl
 });
 
 describe('F-016 — creating a patch lands on the patch, not on /welcome', () => {
-  const src = source('pages/PatchForm.svelte');
+  const src = patchFormSource();
 
   it('refreshes the memberships store after the POST and before navigating', () => {
     expect(src).toMatch(/import \{ loadMemberships \} from '\.\.\/stores\/memberships\.svelte\.js'/);

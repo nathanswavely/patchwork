@@ -95,7 +95,7 @@ describe('the block drafter is exempt, and stays exempt', () => {
 
   const drafterFiles = [
     'src/pages/PatchSettingsAppearance.svelte',
-    'src/pages/PatchForm.svelte',
+    'src/lib/patchFormSeed.js',
   ];
 
   // A fabric picker that shows muted fabric lies to the admin using it: they

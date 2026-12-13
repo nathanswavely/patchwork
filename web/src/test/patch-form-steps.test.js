@@ -16,9 +16,16 @@ function source(relPath) {
 }
 
 const form = source('pages/PatchForm.svelte');
+// Steps one and four are components of their own (PatchFormAbout,
+// PatchFormGovernance): their branch in the form is the component tag.
+const stepParts = {
+  1: source('components/PatchFormAbout.svelte'),
+  4: source('components/PatchFormGovernance.svelte'),
+};
 
 /** The markup of one step's branch, from its {#if}/{:else if} to the next. */
 function stepBranch(n) {
+  if (stepParts[n]) return stepParts[n];
   const opens = {
     1: '{#if step === 1}',
     2: '{:else if step === 2}',
@@ -117,7 +124,7 @@ describe('one request at the end', () => {
   it('creates the patch with one POST carrying the chosen appearance', () => {
     expect(form.match(/api\('nodes', \{ method: 'POST'/g)?.length).toBe(1);
     expect(form).toContain('const appearance = appearanceFor(tile);');
-    expect(form).toMatch(/template,\s*timezone: chosenZone \|\| undefined,\s*appearance,/);
+    expect(source('lib/patchFormSeed.js')).toMatch(/template,\s*timezone: chosenZone \|\| undefined,\s*appearance,/);
   });
 });
 
@@ -145,8 +152,9 @@ describe('the Appearance step', () => {
   });
 
   it('starts creation on a random preset and setup on what the listing wears', () => {
-    expect(form).toMatch(/mode: 'preset',\s*palette: PALETTE_KEYS\[Math\.floor\(Math\.random\(\)/);
-    expect(form).toMatch(/mode: drafted \? 'draft' : 'preset'/);
+    const seed = source('lib/patchFormSeed.js');
+    expect(seed).toMatch(/mode: 'preset',\s*palette: PALETTE_KEYS\[Math\.floor\(Math\.random\(\)/);
+    expect(seed).toMatch(/mode: drafted \? 'draft' : 'preset'/);
   });
 });
 

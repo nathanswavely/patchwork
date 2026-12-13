@@ -5,26 +5,22 @@
   import { isNarrow } from '../stores/viewport.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
   import { loadMemberships } from '../stores/memberships.svelte.js';
-  import { isAdmin as isInstanceAdmin } from '../stores/auth.svelte.js';
   import { getSubmissionsEnabled, getAiDisclosure, getInstanceTimezone } from '../stores/quilt.svelte.js';
   import { isPlaceZone } from '../lib/datetime.js';
-  import AIUseQuestion from '../components/AIUseQuestion.svelte';
-  import AIWorkQuestion from '../components/AIWorkQuestion.svelte';
   import { aiField, aiAnswerMissing } from '../lib/aiUse.js';
   import TemplatePreviewDrawer from '../components/TemplatePreviewDrawer.svelte';
   import MarkdownRenderer from '../components/MarkdownRenderer.svelte';
-  import TagPicker from '../components/TagPicker.svelte';
   import MapLocationPicker from '../components/MapLocationPicker.svelte';
   import { suggestPlace, worthLookingUp } from '../lib/placeSuggestion.js';
   import { hasMapLocation } from '../lib/mapLocation.js';
-  import { MOTIFS } from '../lib/patchIcons.js';
-  import { PALETTE_KEYS, paletteForPatch } from '../lib/quiltTheme.js';
-  import { BLOCKS, getBlockIndex, getRotation } from '../lib/quiltBlocks.js';
   import { appearanceFor, tileBlock, tilePalette } from '../lib/tileChoice.js';
   import TileChooser from '../components/TileChooser.svelte';
   import TilePreview from '../components/TilePreview.svelte';
   import { templateMembershipPolicy } from '../lib/governanceTemplates.js';
   import { findSameNamed, worthChecking } from '../lib/sameNamedPatch.js';
+  import { seedTile, detectDeviceZone, zoneName, setupPatchBody, createPatchBody, pointerReleased } from '../lib/patchFormSeed.js';
+  import PatchFormAbout from '../components/PatchFormAbout.svelte';
+  import PatchFormGovernance from '../components/PatchFormGovernance.svelte';
 
   // Patch setup (docs/adr/039) reuses this exact form: a claim is creation
   // with prepopulated fields, not a handoff. mode='setup' prepopulates
@@ -195,18 +191,6 @@
     };
   });
 
-  function pointerReleased() {
-    return new Promise((resolve) => {
-      const done = () => {
-        window.removeEventListener('pointerup', done);
-        window.removeEventListener('pointercancel', done);
-        setTimeout(resolve, 0);
-      };
-      window.addEventListener('pointerup', done);
-      window.addEventListener('pointercancel', done);
-    });
-  }
-
   async function addressSettled() {
     const q = address.trim();
     if (!worthLookingUp(q)) return;
@@ -245,14 +229,7 @@
   // any other place one choice away. Creation only: setup leaves the
   // listing's zone to Patch Settings, which asks what should happen to the
   // events a listing may already carry.
-  const deviceZone = (() => {
-    try {
-      const z = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-      return isPlaceZone(z) ? z : '';
-    } catch {
-      return '';
-    }
-  })();
+  const deviceZone = detectDeviceZone();
   let quiltZone = $derived(getInstanceTimezone());
   let zoneChoice = $state('');
   let otherZone = $state('');
@@ -278,9 +255,6 @@
   // settings page's refusal used to land a screen below where it was typed.
   let otherZoneLeft = $state(false);
   let otherZoneBad = $derived(otherZoneLeft && !!chosenZone && !isPlaceZone(chosenZone));
-  function zoneName(tz) {
-    return tz.replace(/_/g, ' ');
-  }
   let visibility = $state(initial?.visibility || 'public');
   // The membership policy, preselected to the closed option.
   //
@@ -304,11 +278,6 @@
   // template rather than fixed here, because a claimant picking a template is
   // already saying what kind of patch this is. See policySeeded below.
   let membershipPolicy = $state('invite_only');
-  const membershipPolicies = [
-    { id: 'invite_only', name: 'Invite only', desc: 'Only people an admin invites can join.' },
-    { id: 'approval_required', name: 'Approval required', desc: 'Anyone can ask to join; an admin approves each request.' },
-    { id: 'open', name: 'Open', desc: 'Anyone can join without approval.' },
-  ];
   // Minimal is the default (docs/adr/041): the typical new patch is one
   // person running a listing; ceremony is opted into, not inherited.
   let template = $state('minimal');
@@ -352,66 +321,12 @@
   // Motif stays '' (auto-derived from tags) unless the listing has an
   // explicit pick. A drafted block is inline data on `appearance`
   // (docs/adr/029), so it is created by the same one request.
-  const seededTile = (() => {
-    const blank = { grid: 3, seams: [], colors: {} };
-    if (mode !== 'setup' || !initial) {
-      return {
-        mode: 'preset',
-        palette: PALETTE_KEYS[Math.floor(Math.random() * PALETTE_KEYS.length)],
-        block: BLOCKS[Math.floor(Math.random() * BLOCKS.length)].key,
-        draftBlock: blank,
-        bundle: [],
-        rotation: [0, 90, 180, 270][Math.floor(Math.random() * 4)],
-        icon: '',
-      };
-    }
-    const ap = initial.appearance || null;
-    // raw: see PatchSettingsAppearance — a fabric picker shows real fabric,
-    // whatever register the viewer reads the quilt in (docs/adr/112).
-    const pal = paletteForPatch(initial.id, ap, { raw: true });
-    const drafted = !!ap?.block && typeof ap.block === 'object';
-    return {
-      mode: drafted ? 'draft' : 'preset',
-      palette: pal.paletteKey || PALETTE_KEYS[0],
-      block: drafted ? BLOCKS[0].key : BLOCKS[getBlockIndex(initial.id, ap)].key,
-      draftBlock: drafted ? JSON.parse(JSON.stringify({ ...blank, ...ap.block })) : blank,
-      bundle: drafted ? (Array.isArray(ap.bundle) && ap.bundle.length ? [...ap.bundle] : [...pal.slots]) : [],
-      rotation: getRotation(initial.id, ap),
-      icon: ap?.icon && MOTIFS[ap.icon] ? ap.icon : '',
-    };
-  })();
+  const seededTile = seedTile(mode, initial);
   let tile = $state(seededTile);
 
   let submitting = $state(false);
-  // The lining (docs/adr/037): shown at creation because adoption should
-  // never be a surprise. Text fetched lazily when the drawer opens.
-  let liningOpen = $state(false);
-  let lining = $state(null);
-
-  function toggleLining() {
-    liningOpen = !liningOpen;
-    if (liningOpen && !lining) {
-      api('instance/lining').then((l) => { lining = l; }).catch(() => {});
-    }
-  }
   let error = $state('');
   let previewTemplate = $state('');
-
-  // Each card says who decides and how, then who it tends to suit, with no
-  // head count: a size routed a forty-member venue board away from the one
-  // template that elects a council, and nearly put a four-person press off
-  // the one that fit (F-032). Every card also says a patch can decide at a
-  // meeting, because where decisions happen is a setting each of the four
-  // has. The words are the server's TemplateInfo, verbatim
-  // (internal/governance/defaults.go); TestTemplateCardsMatchTheServer
-  // holds the two together. docs/adr/2026-11-11-a-template-card-says-who-decides.md
-  const elsewhereLine = 'Decisions can be made at a meeting instead, and recorded here.';
-  const templates = [
-    { id: 'minimal', name: 'Minimal', desc: 'You decide. Members can propose, and you approve or decline, or ask them to vote first.', leadership: 'Maintainer', bestFor: 'Bands, solo artists, pop-up projects' },
-    { id: 'casual', name: 'Casual', desc: 'Members vote for three days, and a proposal passes with more approvals than rejections. The admins run things day to day.', leadership: 'Maintainer', bestFor: 'Small collectives, meetups, studios' },
-    { id: 'collaborative', name: 'Collaborative', desc: 'Members vote for a week, and a quarter of them must take part. Admins nominate new admins, and members confirm them.', leadership: 'Meritocratic', bestFor: 'Venues, co-ops, makerspaces, community radio' },
-    { id: 'formal', name: 'Formal', desc: 'Members elect a council for one-year terms. A proposal needs half the members to vote, and fails if anyone rejects it.', leadership: 'Elected council', bestFor: 'Boards, coalitions, arts districts, mutual aid networks' },
-  ];
 
   // Each step checks its own fields on Next. Create checks them all again,
   // in order, because the back gesture can leave a step after its field
@@ -449,6 +364,11 @@
     submitting = true;
 
     const appearance = appearanceFor(tile);
+    const fields = {
+      name, description, address, website, latitude, longitude, placed, visibility,
+      membershipPolicy, template, chosenZone, tags, suggestTags, nonprofit,
+      aiDisclosure: getAiDisclosure(), aiUse, aiWork,
+    };
 
     if (mode === 'setup') {
       // Setup submit is the creation moment (docs/adr/039): the claim's
@@ -484,21 +404,7 @@
       try {
         await api(`nodes/${setupSlug}`, {
           method: 'PATCH',
-          body: {
-            name: name.trim(),
-            description: description.trim() || undefined,
-            address: address.trim() || undefined,
-            website: website.trim() || undefined,
-            latitude: placed ? latitude : undefined,
-            longitude: placed ? longitude : undefined,
-            visibility,
-            appearance,
-            tags: tags.length > 0 ? tags : undefined,
-            suggest_tags: suggestTags.length > 0 ? suggestTags : undefined,
-            nonprofit,
-            ai_use: aiField(getAiDisclosure(), aiUse),
-            ai_work: aiWork,
-          },
+          body: setupPatchBody(fields, appearance),
         });
         showToast('This patch is yours', 'success');
       } catch (e) {
@@ -514,24 +420,7 @@
     }
 
     try {
-      const body = {
-        name: name.trim(),
-        description: description.trim() || undefined,
-        address: address.trim() || undefined,
-        website: website.trim() || undefined,
-        latitude: placed ? latitude : undefined,
-        longitude: placed ? longitude : undefined,
-        visibility,
-        membership_policy: membershipPolicy,
-        template,
-        timezone: chosenZone || undefined,
-        appearance,
-        tags: tags.length > 0 ? tags : undefined,
-        suggest_tags: suggestTags.length > 0 ? suggestTags : undefined,
-        nonprofit: nonprofit || undefined,
-        ai_use: aiField(getAiDisclosure(), aiUse),
-        ai_work: aiWork,
-      };
+      const body = createPatchBody(fields, appearance);
       const result = await api('nodes', { method: 'POST', body });
       // A word an admin already declined does not fail the creation; the
       // patch exists and the person is told why the chip is missing.
@@ -606,71 +495,7 @@
         <h2 class="step-title" tabindex="-1" bind:this={stepHeading}>{STEPS[step - 1]}</h2>
 
         {#if step === 1}
-          {#if mode === 'setup'}
-            <div class="field">
-              <label class="lt-label" for="setup-slug">Address</label>
-              <input class="lt-field" id="setup-slug" type="text" value={setupSlug} disabled readonly />
-              <span class="lt-hint field-hint">This is the patch's existing address.</span>
-            </div>
-          {/if}
-
-          <div class="field">
-            <label class="lt-label" for="name"><span>Name <span class="lt-required">*</span></span></label>
-            <input class="lt-field" id="name" type="text" bind:value={name} disabled={submitting} required placeholder="e.g. Gallery Row, Lancaster Beats Lab" />
-            {#if mode === 'create' && sameNamed}
-              <!-- Opens in a new tab so the half-filled form survives the look. -->
-              <!-- One sentence whether or not the match is the founder's own:
-                   scope=my includes a patch they only follow, so "you already
-                   have this" would overclaim. Theirs is still the one linked. -->
-              <p class="lt-hint field-hint same-named" role="status">
-                {#if sameNamed.status === 'unclaimed'}
-                  {sameNamed.name} is already listed on this quilt and not yet claimed. If it's yours, claim it rather than adding another.
-                {:else}
-                  There's already a patch called {sameNamed.name} on this quilt.
-                {/if}
-                <a href="/patches/{sameNamed.slug}" target="_blank" rel="noopener">Open it</a>
-              </p>
-            {/if}
-          </div>
-
-          <div class="field">
-            <label class="lt-label" for="description">Description</label>
-            <textarea class="lt-field" id="description" bind:value={description} rows="4" disabled={submitting} placeholder="What is this patch about?"></textarea>
-          </div>
-
-          {#if getAiDisclosure() !== 'off'}
-            <div class="field">
-              <AIUseQuestion bind:value={aiUse} disabled={submitting} />
-            </div>
-          {/if}
-
-          <div class="field">
-            <label class="lt-label" for="website">Website</label>
-            <input class="lt-field" id="website" type="url" bind:value={website} disabled={submitting} placeholder="https://..." />
-          </div>
-
-          <div class="field">
-            <label class="lt-label">Tags</label>
-            <p class="lt-hint field-hint">
-              What kind of patch is this? Tags help people find you, and new
-              patches are placed near others with the same tags on the quilt.
-              The first tag decides your default motif.
-              {#if !isInstanceAdmin()}
-                Missing a word? Suggest it, and an admin decides whether it
-                joins the quilt's tags.
-              {/if}
-            </p>
-            <TagPicker bind:selected={tags} bind:suggested={suggestTags} deferSuggestions disabled={submitting} />
-          </div>
-
-          <label class="lt-check">
-            <input type="checkbox" bind:checked={nonprofit} disabled={submitting} />
-            <span>This is a nonprofit organisation</span>
-          </label>
-
-          <div class="field">
-            <AIWorkQuestion bind:value={aiWork} disabled={submitting} />
-          </div>
+          <PatchFormAbout {mode} {setupSlug} {submitting} {sameNamed} bind:name bind:description bind:website bind:tags bind:suggestTags bind:nonprofit bind:aiUse bind:aiWork />
 
         {:else if step === 2}
           <div class="field">
@@ -748,92 +573,7 @@
           </p>
           <TileChooser bind:tile disabled={submitting} />
         {:else}
-          <div class="field">
-            <label class="lt-label">Governance Template</label>
-            <p class="lt-hint field-hint">How should this patch be organized? You can change this later.</p>
-            <div class="template-grid">
-              {#each templates as t}
-                <label class="template-card" class:selected={template === t.id}>
-                  <input type="radio" name="template" value={t.id} bind:group={template} disabled={submitting} />
-                  <div class="template-info">
-                    <div class="template-top">
-                      <strong>{t.name}</strong>
-                      <button type="button" class="preview-link" onclick={(e) => { e.preventDefault(); e.stopPropagation(); previewTemplate = t.id; }}>Preview</button>
-                    </div>
-                    <span class="template-desc">{t.desc}</span>
-                    <span class="template-meta">{t.leadership} · {t.bestFor}</span>
-                    <span class="template-meta">{elsewhereLine}</span>
-                  </div>
-                </label>
-              {/each}
-            </div>
-          </div>
-
-          <fieldset class="field policy-field">
-            <legend class="lt-label"><span>Membership Policy <span class="lt-required">*</span></span></legend>
-            <!-- The distinction the form otherwise never mentions. Joining and
-                 following are different relationships, and only one of them is
-                 what this setting governs — so somebody can pick Open reasoning
-                 that people need it to see the patch at all, which is the one
-                 thing it has nothing to do with. -->
-            <p class="lt-hint field-hint">
-              Members vote on proposals and appear in the patch's member list.
-              Following is separate and always open: anyone can follow a public
-              patch and see its events.
-            </p>
-            {#if policySeeded}
-              <!-- What the control cannot show: that this answer came from the
-                   template below and will keep following it until it is
-                   answered here. Without the line, picking a template silently
-                   moves an answer further up the page. -->
-              <p class="lt-hint field-hint">Set by the {templates.find((t) => t.id === template)?.name || template} template. Change it if that is not this patch.</p>
-            {/if}
-            <div class="policy-grid">
-              {#each membershipPolicies as p (p.id)}
-                <label class="policy-card" class:selected={membershipPolicy === p.id}>
-                  <input type="radio" name="membership_policy" value={p.id} bind:group={membershipPolicy} onchange={() => policyAnswered = true} disabled={submitting} required />
-                  <span class="policy-info">
-                    <strong>{p.name}</strong>
-                    <span class="policy-desc">{p.desc}</span>
-                  </span>
-                </label>
-              {/each}
-            </div>
-          </fieldset>
-
-          <!-- One sentence, not a section
-               (docs/adr/2026-09-18-the-default-should-match-the-assumption.md
-               decision 10). docs/adr/037 earned the lining its own block above
-               because adopting it is a standing commitment a patch cannot undo;
-               a default that Patch Settings can flip does not deserve equal
-               weight, and this form is already long. It is here at all because
-               admins formed the opposite belief in silence, and a default
-               nobody is told about is how that happened the first time. -->
-          <div class="field">
-            <label class="lt-label">Members and governance</label>
-            <p class="lt-hint field-hint">
-              Your member list and your proposals start out visible to members only. Events, your description and your tile are public. You can publish either one later in Patch Settings.
-            </p>
-          </div>
-
-          <div class="field">
-            <label class="lt-label">The lining</label>
-            <p class="lt-hint field-hint">
-              Every patch starts with a shared community standards called the lining. It is always public, and if your patch amends it, the changes are public and the patch is marked as having amended the lining.
-            </p>
-            <button type="button" class="lining-toggle" onclick={toggleLining}>
-              {liningOpen ? 'Hide the lining' : 'Read the lining'}
-            </button>
-            {#if liningOpen}
-              <div class="lining-text">
-                {#if lining}
-                  <MarkdownRenderer content={lining.body} />
-                {:else}
-                  <span class="lt-muted">Loading...</span>
-                {/if}
-              </div>
-            {/if}
-          </div>
+          <PatchFormGovernance bind:template bind:membershipPolicy bind:policyAnswered {policySeeded} {submitting} onPreview={(id) => previewTemplate = id} />
 
         {/if}
 
@@ -962,158 +702,33 @@
     text-decoration: underline;
   }
 
-  /* The policy and template cards sit inside a field and took its label's
-     type through .field label; they keep it. */
-  .policy-card,
-  .template-card {
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--color-text-muted);
-  }
 
-  textarea {
-    min-height: 80px;
-  }
 
   .field-hint {
     margin-bottom: 0.5rem;
   }
 
-  .policy-field {
-    border: none;
-    padding: 0;
-    margin: 0;
-    min-width: 0;
-  }
 
-  .policy-field legend {
-    padding: 0;
-    margin-bottom: 0.25rem;
-  }
 
-  .policy-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
 
-  .policy-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 0.6rem 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: border-color 150ms ease, background 150ms ease;
-  }
 
-  .policy-card:hover {
-    border-color: var(--color-primary);
-  }
 
-  .policy-card.selected {
-    border-color: var(--color-primary);
-    background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
-  }
 
-  .policy-card input[type="radio"] {
-    margin-top: 0.15rem;
-    flex-shrink: 0;
-  }
 
-  .policy-info {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    min-width: 0;
-  }
 
-  .policy-info strong {
-    font-size: 0.9rem;
-  }
 
-  .policy-desc {
-    font-size: 0.82rem;
-    color: var(--color-text-muted);
-  }
 
-  .template-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
 
-  .template-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: border-color 150ms ease, background 150ms ease;
-  }
 
-  .template-card:hover {
-    border-color: var(--color-primary);
-  }
 
-  .template-card.selected {
-    border-color: var(--color-primary);
-    background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
-  }
 
-  .template-card input[type="radio"] {
-    margin-top: 0.15rem;
-    flex-shrink: 0;
-  }
 
-  .template-info {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    /* Fill the card so .template-top's space-between actually reaches the
-       right edge — without this the column shrink-wraps and Preview hugs
-       the title. */
-    flex: 1;
-    min-width: 0;
-  }
 
-  .template-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
 
-  .template-info strong {
-    font-size: 0.9rem;
-  }
 
-  .preview-link {
-    border: none;
-    background: none;
-    color: var(--color-primary);
-    font-size: 0.78rem;
-    cursor: pointer;
-    padding: 0;
-    text-decoration: none;
-  }
 
-  .preview-link:hover {
-    text-decoration: underline;
-  }
 
-  .template-desc {
-    font-size: 0.82rem;
-    color: var(--color-text-muted);
-  }
 
-  .template-meta {
-    font-size: 0.72rem;
-    color: var(--color-text-muted);
-    margin-top: 0.15rem;
-  }
 
   .other-zone {
     margin-top: 0.5rem;
@@ -1129,28 +744,7 @@
     text-decoration: underline;
   }
 
-  .lining-toggle {
-    align-self: flex-start;
-    border: none;
-    background: none;
-    padding: 0;
-    font-size: 0.85rem;
-    color: var(--color-primary);
-    text-decoration: underline;
-    cursor: pointer;
-  }
 
-  .lining-text {
-    margin-top: 0.6rem;
-    padding: 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-bg);
-    font-size: 0.88rem;
-    line-height: 1.7;
-    max-height: 320px;
-    overflow-y: auto;
-  }
 
 
   .step-nav {

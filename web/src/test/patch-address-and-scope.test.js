@@ -12,6 +12,7 @@
  * regression: both bugs were a wrong key/missing param in the source.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { patchFormSource } from './patchFormSource.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { api } from '../lib/api.js';
@@ -65,7 +66,7 @@ describe('#46: patch address uses the address key', () => {
   });
 
   it('PatchForm binds and submits address', () => {
-    const src = source('pages/PatchForm.svelte');
+    const src = patchFormSource();
     expect(src).toMatch(/address:\s*address\.trim\(\)/);
     // "location" must not appear as a submitted key on a patch.
     expect(src).not.toMatch(/location:\s*location\.trim\(\)/);
