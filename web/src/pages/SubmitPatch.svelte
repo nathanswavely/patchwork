@@ -120,7 +120,7 @@
   <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
     <div class="field">
       <label class="lt-label" for="name"><span>Name <span class="lt-required">*</span></span></label>
-      <input class="lt-field" id="name" type="text" bind:value={name} placeholder="e.g. Gallery Row" disabled={submitting} />
+      <input class="lt-field" id="name" type="text" bind:value={name} placeholder="e.g. Riverside Arts Collective" disabled={submitting} />
     </div>
 
     <div class="field">
@@ -161,7 +161,7 @@
 
     <div class="field">
       <label class="lt-label" for="address"><span>Address <span class="lt-optional">(optional)</span></span></label>
-      <input class="lt-field" id="address" type="text" bind:value={address} placeholder="123 Main St, Lancaster, PA" disabled={submitting} />
+      <input class="lt-field" id="address" type="text" bind:value={address} placeholder="123 Main St, Your Town" disabled={submitting} />
     </div>
 
     <div class="field">

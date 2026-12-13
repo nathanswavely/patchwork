@@ -33451,11 +33451,11 @@
       ]
     },
     {
-      "id": "af019fbc6af0",
-      "text": "e.g. Gallery Row, Lancaster Beats Lab",
-      "words": 6,
-      "tier": "helper",
-      "status": "ai-fine",
+      "id": "ee969fb4da18",
+      "text": "e.g. Riverside Arts Collective",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -33463,14 +33463,21 @@
           "file": "web/src/components/CreatorPatchName.svelte",
           "line": 26,
           "kind": "attr:placeholder",
-          "raw": "e.g. Gallery Row, Lancaster Beats Lab",
+          "raw": "e.g. Riverside Arts Collective",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchFormAbout.svelte",
           "line": 36,
           "kind": "attr:placeholder",
-          "raw": "e.g. Gallery Row, Lancaster Beats Lab",
+          "raw": "e.g. Riverside Arts Collective",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/SubmitPatch.svelte",
+          "line": 123,
+          "kind": "attr:placeholder",
+          "raw": "e.g. Riverside Arts Collective",
           "quote": "\""
         }
       ]
@@ -42336,19 +42343,19 @@
       ]
     },
     {
-      "id": "64897e9f19a8",
-      "text": "e.g. Lancaster, PA",
-      "words": 3,
+      "id": "7acf86550c55",
+      "text": "e.g. your town or neighborhood",
+      "words": 5,
       "tier": "label",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/components/LocationsEditor.svelte",
           "line": 156,
           "kind": "attr:placeholder",
-          "raw": "e.g. Lancaster, PA",
+          "raw": "e.g. your town or neighborhood",
           "quote": "\""
         }
       ]
@@ -61952,11 +61959,11 @@
       ]
     },
     {
-      "id": "ef7a7be9f715",
-      "text": "Visit Lancaster City",
+      "id": "49a4ba09eefa",
+      "text": "Visit Your City",
       "words": 3,
       "tier": "label",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -61964,7 +61971,7 @@
           "file": "web/src/pages/AdminAggregators.svelte",
           "line": 383,
           "kind": "attr:placeholder",
-          "raw": "Visit Lancaster City",
+          "raw": "Visit Your City",
           "quote": "\""
         }
       ]
@@ -80546,26 +80553,26 @@
       ]
     },
     {
-      "id": "5f89652439b0",
-      "text": "https://their-quilt.example.com/patches/gallery-row",
+      "id": "f2de7797dc40",
+      "text": "https://their-quilt.example.com/patches/riverside-arts-collective",
       "words": 1,
       "tier": "label",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
           "line": 998,
           "kind": "attr:placeholder",
-          "raw": "https://their-quilt.example.com/patches/gallery-row",
+          "raw": "https://their-quilt.example.com/patches/riverside-arts-collective",
           "quote": "\""
         },
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
           "line": 105,
           "kind": "attr:placeholder",
-          "raw": "https://their-quilt.example.com/patches/gallery-row",
+          "raw": "https://their-quilt.example.com/patches/riverside-arts-collective",
           "quote": "\""
         }
       ]
@@ -87587,24 +87594,6 @@
       }
     },
     {
-      "id": "8a08dbb8e597",
-      "text": "e.g. Gallery Row",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 123,
-          "kind": "attr:placeholder",
-          "raw": "e.g. Gallery Row",
-          "quote": "\""
-        }
-      ]
-    },
-    {
       "id": "9caccd2e7000",
       "text": "What is this place/group about?",
       "words": 5,
@@ -87677,11 +87666,11 @@
       ]
     },
     {
-      "id": "341bc58529d0",
-      "text": "123 Main St, Lancaster, PA",
+      "id": "5b61cb33bba8",
+      "text": "123 Main St, Your Town",
       "words": 5,
       "tier": "label",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -87689,7 +87678,7 @@
           "file": "web/src/pages/SubmitPatch.svelte",
           "line": 164,
           "kind": "attr:placeholder",
-          "raw": "123 Main St, Lancaster, PA",
+          "raw": "123 Main St, Your Town",
           "quote": "\""
         }
       ]
@@ -99480,6 +99469,128 @@
           "line": 214,
           "kind": "attr:placeholder",
           "raw": "e.g. gallery-row-gal",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "af019fbc6af0",
+      "text": "e.g. Gallery Row, Lancaster Beats Lab",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/CreatorPatchName.svelte",
+          "line": 26,
+          "kind": "attr:placeholder",
+          "raw": "e.g. Gallery Row, Lancaster Beats Lab",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/PatchFormAbout.svelte",
+          "line": 36,
+          "kind": "attr:placeholder",
+          "raw": "e.g. Gallery Row, Lancaster Beats Lab",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "64897e9f19a8",
+      "text": "e.g. Lancaster, PA",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/LocationsEditor.svelte",
+          "line": 156,
+          "kind": "attr:placeholder",
+          "raw": "e.g. Lancaster, PA",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "ef7a7be9f715",
+      "text": "Visit Lancaster City",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminAggregators.svelte",
+          "line": 383,
+          "kind": "attr:placeholder",
+          "raw": "Visit Lancaster City",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "5f89652439b0",
+      "text": "https://their-quilt.example.com/patches/gallery-row",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchSettingsInfo.svelte",
+          "line": 998,
+          "kind": "attr:placeholder",
+          "raw": "https://their-quilt.example.com/patches/gallery-row",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/QuiltsSettings.svelte",
+          "line": 105,
+          "kind": "attr:placeholder",
+          "raw": "https://their-quilt.example.com/patches/gallery-row",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "8a08dbb8e597",
+      "text": "e.g. Gallery Row",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/SubmitPatch.svelte",
+          "line": 123,
+          "kind": "attr:placeholder",
+          "raw": "e.g. Gallery Row",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "341bc58529d0",
+      "text": "123 Main St, Lancaster, PA",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/SubmitPatch.svelte",
+          "line": 164,
+          "kind": "attr:placeholder",
+          "raw": "123 Main St, Lancaster, PA",
           "quote": "\""
         }
       ]

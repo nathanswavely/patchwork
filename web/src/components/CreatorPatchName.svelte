@@ -23,7 +23,7 @@
   id="creator-patch-name"
   type="text"
   bind:value
-  placeholder="e.g. Gallery Row, Lancaster Beats Lab"
+  placeholder="e.g. Riverside Arts Collective"
   maxlength="120"
   {disabled}
 />
