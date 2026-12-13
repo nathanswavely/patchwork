@@ -4,7 +4,7 @@
   import { api } from '../lib/api.js';
   import { docLabel } from '../lib/docLabel.js';
   import { allMembers } from '../lib/patchMembers.js';
-  import { getParams } from '../stores/router.svelte.js';
+  import { getParams, navigate } from '../stores/router.svelte.js';
   import { isLoggedIn, getUser } from '../stores/auth.svelte.js';
   import Skeleton from '../components/Skeleton.svelte';
   import ErrorState from '../components/ErrorState.svelte';
@@ -16,6 +16,8 @@
   import StructuredRulesDiff from '../components/StructuredRulesDiff.svelte';
   import ProposalStatusBanner from '../components/ProposalStatusBanner.svelte';
   import VoteSection from '../components/VoteSection.svelte';
+  import SenseCheck from '../components/SenseCheck.svelte';
+  import ProposalOutcomes from '../components/ProposalOutcomes.svelte';
   import ElectionPanel from '../components/ElectionPanel.svelte';
   import StickyVoteBar from '../components/StickyVoteBar.svelte';
   import MadeWithAI from '../components/MadeWithAI.svelte';
@@ -65,6 +67,11 @@
   let effectiveState = $derived(
     proposal?.state || (proposal?.status === 'open' ? 'voting' : proposal?.status === 'passed' ? 'in_effect' : proposal?.status)
   );
+  // A sense check asks and decides nothing (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+  // The server sends `sense_check` on it and on nothing else, and every
+  // ballot field on it is inert, so the page shows no vote, no sticky bar and
+  // no election for it.
+  let isSense = $derived(proposal?.sense_check != null);
   let isVoting = $derived(effectiveState === 'voting' || (effectiveState === 'open' && proposal?.status === 'open'));
 
   let isRulesChange = $derived(
@@ -109,12 +116,23 @@
   // ballot is approval over a slate, not approve/reject on a question, so the
   // ordinary vote section is replaced rather than sitting alongside it.
   let isElection = $derived(!!proposal?.election_phase);
+  // What happens next is kept on a settled proposal, and never on an election
+  // or a removal. Shown when there is a note to read or the viewer may write one.
+  let showsOutcomes = $derived(
+    !!proposal && (proposal.status === 'approved' || proposal.status === 'rejected' || (isSense && effectiveState === 'sounded')) &&
+    !isElection && !proposal.removal &&
+    ((proposal.outcomes?.length ?? 0) > 0 || proposal.can_add_outcome === true)
+  );
   // Nominating is a member act, like raising a proposal — the same gate, and
   // never a follower's. Not `is_member`, which the node payload sets for
   // followers too.
   let canNominate = $derived(
     patch.value.membershipRole === 'member' || patch.value.membershipRole === 'admin'
   );
+  // "Raise as a proposal" is the same member act as the New Proposal button.
+  // A sense check is never promoted: this opens a new form, and the proposal
+  // it makes is born voting on today's terms (docs/adr/048).
+  let canRaise = $derived(canNominate && isSense && (effectiveState === 'sounding' || effectiveState === 'sounded'));
   let hasAmendment = $derived(
     proposal?.target_doc && proposal?.current_doc_content != null && proposal?.proposed_body != null
   );
@@ -144,6 +162,8 @@
   // The server's count until the thread has loaded, then the thread's own,
   // so posting a comment moves the badge without reloading the proposal.
   let threadCount = $state(null);
+  // The comment the discussion scrolls to when it opens from a "Reason" link.
+  let focusCommentId = $state(null);
 
   let tabs = $derived.by(() => {
     const t = [{ id: 'overview', label: 'Overview' }];
@@ -239,6 +259,9 @@
   async function refreshAfterVote() {
     try {
       proposal = await api(`proposals/${proposalId}`);
+      // The server's comment count again: a reject's reason is a new comment
+      // the thread has not loaded.
+      threadCount = null;
     } catch {
       /* keep what we have */
     }
@@ -293,6 +316,7 @@
         title={proposal.title}
         body={proposal.body || ''}
         {hasBallots}
+        clearsAnswers={isSense && (proposal.sense_check?.answered || 0) > 0}
         onSaved={handleRevised}
         onCancel={() => (revising = false)}
       />
@@ -302,6 +326,8 @@
       <div class="proposal-meta">
         {#if proposal.removal}
           <span class="type-badge">{proposal.removal.kind === 'ban' ? 'ban' : 'removal'}</span>
+        {:else if isSense}
+          <span class="type-badge">Sense check</span>
         {:else if proposal.proposal_type && proposal.proposal_type !== 'other'}
           <span class="type-badge">{proposal.proposal_type === 'amendment' ? 'Amendment' : proposal.proposal_type}</span>
         {/if}
@@ -316,6 +342,8 @@
              before the calendar started signing them read right too. -->
         {#if proposal.election_phase}
           <span class="lt-muted">Opened by this patch&rsquo;s election calendar</span>
+        {:else if isSense}
+          <span class="lt-muted">Asked by {proposal.author_name || 'unknown'}</span>
         {:else}
           <span class="lt-muted">{isDirectChange ? 'Applied by' : 'Proposed by'} <PersonName name={proposal.author_name} username={proposal.author_username} patchName={proposal.author_patch_name} fallback="unknown" /></span>
         {/if}
@@ -376,7 +404,7 @@
         <!-- Body / rationale -->
         {#if proposal.body}
           <section class="proposal-section">
-            <h2>Why this change</h2>
+            <h2>{isSense ? 'The question' : 'Why this change'}</h2>
             <div class="proposal-body">
               <MarkdownRenderer content={proposal.body} />
             </div>
@@ -433,7 +461,21 @@
 
         <!-- Vote section — a direct change was never voted on, and an election
              counts approvals over a slate rather than yes/no on a question -->
-        {#if !isElection && !isDirectChange && showsTally}
+        <!-- A sense check has counts and no ballot, so it replaces the vote
+             section rather than sitting beside it. -->
+        {#if isSense}
+          <section class="proposal-section">
+            <h2>Sense check</h2>
+            <SenseCheck proposalId={proposal.id} sense={proposal.sense_check} onChanged={refreshAfterVote} />
+            {#if canRaise}
+              <p class="raise-line">
+                <button class="lt-btn lt-btn-secondary" onclick={() => navigate(`/patches/${patch.value.slug}/governance/new?from_proposal=${encodeURIComponent(proposal.id)}`)}>Raise as a proposal</button>
+              </p>
+            {/if}
+          </section>
+        {/if}
+
+        {#if !isSense && !isElection && !isDirectChange && showsTally}
           <section class="proposal-section" bind:this={voteSectionEl}>
             <h2>{advisory ? 'Advisory vote' : 'Vote'}</h2>
             <VoteSection
@@ -450,14 +492,30 @@
               couldHaveVoted={proposal.could_have_voted === true}
               closesOnTurnout={proposal.closes_on_turnout === true}
               closingBallots={proposal.closing_ballots || []}
+              rejectNeedsReason={proposal.reject_needs_reason === true}
+              myReasonCommentId={proposal.my_reason_comment_id || null}
+              onShowReason={(id) => { focusCommentId = id; activeTab = 'discussion'; }}
               votingEndsAt={proposal.voting_ends_at}
               showTimeLeft={false}
               state={effectiveState}
               voters={proposal.voters || []}
+              voterNames={proposal.voter_names || 'shown'}
               {canVote}
               {advisory}
               proposalType={proposal.proposal_type || ''}
               onVote={handleVote}
+            />
+          </section>
+        {/if}
+
+        {#if showsOutcomes}
+          <section class="proposal-section">
+            <h2>What happens next</h2>
+            <ProposalOutcomes
+              proposalId={proposal.id}
+              outcomes={proposal.outcomes || []}
+              canAdd={proposal.can_add_outcome === true}
+              onChanged={refreshAfterVote}
             />
           </section>
         {/if}
@@ -487,12 +545,18 @@
 
       {:else if activeTab === 'discussion'}
         <section class="proposal-section">
-          <CommentThread proposalId={proposal.id} slug={patch.value.slug} isMember={hasStanding} isAdmin={!!patchIsAdmin} publicThread={patch.value.node?.public_governance_record === 'everyone' && !proposal.removal} oncount={(n) => (threadCount = n)} />
+          <CommentThread proposalId={proposal.id} slug={patch.value.slug} isMember={hasStanding} isAdmin={!!patchIsAdmin} publicThread={patch.value.node?.public_governance_record === 'everyone' && !proposal.removal} focusId={focusCommentId} oncount={(n) => (threadCount = n)} />
         </section>
 
       {:else if activeTab === 'history'}
         <section class="proposal-section">
-          <RevisionHistory proposalId={proposal.id} />
+          <RevisionHistory
+            proposalId={proposal.id}
+            title={proposal.title}
+            body={proposal.body}
+            proposedBody={proposal.proposed_body || ''}
+            updatedAt={proposal.updated_at}
+          />
         </section>
       {/if}
     </div>
@@ -506,8 +570,10 @@
      an election never counts (docs/adr/051).
      Nor where this viewer's ballot would close the vote: the bar shows only
      once the panel has scrolled away, and the panel is where the warning is
-     (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md). -->
-{#if proposal && !isElection && isVoting && canVote && activeTab === 'overview' && !(proposal.closing_ballots?.length > 0)}
+     (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md).
+     Nor where a reject must say why: the bar posts a bare value, and the
+     reason is a form only the panel has (docs/adr/2026-12-06-a-reject-under-consensus-says-why.md). -->
+{#if proposal && !isSense && !isElection && isVoting && canVote && activeTab === 'overview' && !(proposal.closing_ballots?.length > 0) && !proposal.reject_needs_reason}
   <StickyVoteBar
     proposalId={proposal.id}
     approveCount={proposal.approve_count || 0}
@@ -611,6 +677,10 @@
 
   .proposal-section {
     padding: 0.75rem 0;
+  }
+
+  .raise-line {
+    margin: 0.75rem 0 0;
   }
 
   .nominee-line {

@@ -1,4 +1,5 @@
 <script>
+  import { tick } from 'svelte';
   import PersonName from './PersonName.svelte';
   import { api } from '../lib/api.js';
   import { timeLeft as timeLeftFor, timeLeftPhrase } from '../lib/datetime.js';
@@ -28,6 +29,10 @@
     showTimeLeft = true,
     state: propState = 'voting',
     voters = [],
+    // Whether this viewer is sent names with the ballots: 'shown', or
+    // 'after_close' / 'withdrawn' / 'room_only' / 'never' on a removal
+    // (docs/adr/2026-12-07-a-removal-vote-shows-names-after-it-closes.md).
+    voterNames = 'shown',
     canVote = false,
     // Whether this tally is advice to a maintainer rather than the decision
     // (docs/adr/092), and what kind of proposal it is, which decides which
@@ -50,6 +55,14 @@
     // (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md).
     closesOnTurnout = false,
     closingBallots = [],
+    // On a consensus proposal one reject defeats it, so a reject says why
+    // (docs/adr/2026-12-06-a-reject-under-consensus-says-why.md). Both are the server's
+    // answers: the first from the frozen terms, the second the viewer's own
+    // live reason, which a re-cast does not need replaced.
+    rejectNeedsReason = false,
+    myReasonCommentId = null,
+    // Opens the discussion where the reason was posted.
+    onShowReason = () => {},
     onVote = () => {},
   } = $props();
 
@@ -177,13 +190,57 @@
   const MY_VOTE_WORDS = { approve: 'You approved.', reject: 'You rejected.', abstain: 'You abstained.' };
   let myVoteWord = $derived(MY_VOTE_WORDS[userVote] || '');
 
-  async function castVote(value) {
+  // A reject with no live reason asks for one first; everything else posts.
+  let askingReason = $state(false);
+  let reasonField = $state(null);
+  let reason = $state('');
+  let reasonError = $state('');
+
+  function chooseVote(value) {
+    if (value === 'reject' && rejectNeedsReason && !myReasonCommentId) {
+      openReasonForm();
+      return;
+    }
+    askingReason = false;
+    castVote(value);
+  }
+
+  async function openReasonForm() {
+    askingReason = true;
+    await tick();
+    reasonField?.focus();
+  }
+
+  async function submitReason(e) {
+    e.preventDefault();
+    if (!reason.trim()) {
+      reasonError = 'Write your reason.';
+      return;
+    }
+    reasonError = '';
+    if (await castVote('reject', reason.trim())) {
+      askingReason = false;
+      reason = '';
+    }
+  }
+
+  async function castVote(value, why) {
     voting = true;
     try {
-      await api(`proposals/${proposalId}/vote`, { method: 'POST', body: { value } });
+      const body = { value };
+      if (why) body.reason = why;
+      await api(`proposals/${proposalId}/vote`, { method: 'POST', body });
       onVote(value);
+      return true;
     } catch (e) {
+      // The reason this reject leaned on was deleted since the page loaded:
+      // ask for a new one rather than only saying no.
+      if (value === 'reject' && !why && /needs a reason/.test(e.message || '')) {
+        openReasonForm();
+        return false;
+      }
       showToast(e.message || 'Failed to vote', 'error');
+      return false;
     } finally {
       voting = false;
     }
@@ -250,7 +307,7 @@
       <button
         class="vote-btn approve"
         class:active={userVote === 'approve'}
-        onclick={() => castVote('approve')}
+        onclick={() => chooseVote('approve')}
         disabled={voting}
       >
         {#if voting}<span class="lt-spinner"></span>{:else}{userVote === 'approve' ? 'Approved' : 'Approve'}{/if}
@@ -258,7 +315,7 @@
       <button
         class="vote-btn reject"
         class:active={userVote === 'reject'}
-        onclick={() => castVote('reject')}
+        onclick={() => chooseVote('reject')}
         disabled={voting}
       >
         {#if voting}<span class="lt-spinner"></span>{:else}{userVote === 'reject' ? 'Rejected' : 'Reject'}{/if}
@@ -266,12 +323,24 @@
       <button
         class="vote-btn abstain"
         class:active={userVote === 'abstain'}
-        onclick={() => castVote('abstain')}
+        onclick={() => chooseVote('abstain')}
         disabled={voting}
       >
         {#if voting}<span class="lt-spinner"></span>{:else}{userVote === 'abstain' ? 'Abstained' : 'Abstain'}{/if}
       </button>
     </div>
+    {#if askingReason}
+      <form class="reason-form" onsubmit={submitReason}>
+        <label for="reject-reason">Why you are rejecting</label>
+        <textarea id="reject-reason" class="lt-field" rows="3" bind:this={reasonField} maxlength="2000" bind:value={reason} disabled={voting}></textarea>
+        <p class="lt-muted">On this proposal one reject defeats it. Your reason is posted in the discussion.</p>
+        {#if reasonError}<p class="lt-error-text">{reasonError}</p>{/if}
+        <div class="reason-actions">
+          <button type="submit" class="lt-btn lt-btn-danger lt-btn-sm" disabled={voting}>Reject</button>
+          <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { askingReason = false; reasonError = ''; }}>Cancel</button>
+        </div>
+      </form>
+    {/if}
   {/if}
 
   <!-- Threshold explanation -->
@@ -304,7 +373,15 @@
   {/if}
 
   <!-- Voter list -->
-  {#if voters.length > 0}
+  {#if voterNames === 'after_close'}
+    <p class="voter-names-note lt-muted">Names are shown when voting closes.</p>
+  {:else if voterNames === 'withdrawn'}
+    <p class="voter-names-note lt-muted">This vote was withdrawn, so names are not shown.</p>
+  {:else if voterNames === 'room_only'}
+    <p class="voter-names-note lt-muted">Names on this vote are shown to the patch's members.</p>
+  {:else if voterNames === 'never'}
+    <p class="voter-names-note lt-muted">You won't see names on a vote about you.</p>
+  {:else if voters.length > 0}
     <button class="toggle-voters" onclick={() => showVoters = !showVoters}>
       {showVoters ? 'Hide' : 'Show'} voters ({voters.length})
     </button>
@@ -315,6 +392,9 @@
             <span class="voter-name"><PersonName name={voter.display_name} username={voter.username} patchName={voter.patch_name} /></span>
             {#if voter.counted === false}
               <span class="voter-note lt-muted">not counted</span>
+            {/if}
+            {#if voter.value === 'reject' && voter.reason_comment_id}
+              <button class="lt-btn-link" onclick={() => onShowReason(voter.reason_comment_id)}>Reason</button>
             {/if}
             <span class="voter-value lt-pill {VOTE_TONES[voter.value] || ''}">{voter.value}</span>
           </li>
@@ -484,9 +564,31 @@
     margin-bottom: 0.5rem;
   }
 
+  .reason-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .reason-form p {
+    margin: 0;
+    font-size: 0.78rem;
+  }
+
+  .reason-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
   .closing-warning {
     font-size: 0.85rem;
     margin: 0 0 0.5rem;
+  }
+
+  .voter-names-note {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
   }
 
   .toggle-voters {
