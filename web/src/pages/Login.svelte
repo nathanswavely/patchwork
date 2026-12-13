@@ -27,6 +27,8 @@
   let requestedRedirect = $derived(query.get('redirect'));
   let redirectTo = $derived(isSafeRedirectPath(requestedRedirect) ? requestedRedirect : '/');
   let isOwnerContext = $derived(query.get('context') === 'owner');
+  // Sent from the page at /start to make a patch of their own.
+  let isCreateContext = $derived(query.get('context') === 'create');
 
   let email = $state('');
   let emailSent = $state(false);
@@ -200,6 +202,9 @@
       {#if isOwnerContext}
         <h1>Create your account</h1>
         <p class="subtitle">Set up your account to claim and manage your patch on {instanceName}.</p>
+      {:else if isCreateContext}
+        <h1>Create your account</h1>
+        <p class="subtitle">Set up your account to add your patch to {instanceName}.</p>
       {:else}
         <h1>Join {instanceName}</h1>
         <p class="subtitle">Enter your email and we'll send you a sign-in link. No password needed.</p>

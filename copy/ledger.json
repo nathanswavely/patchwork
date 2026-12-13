@@ -27740,21 +27740,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 456,
+          "line": 459,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 512,
+          "line": 515,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 579,
+          "line": 582,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
@@ -27772,21 +27772,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 457,
+          "line": 460,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 513,
+          "line": 516,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 580,
+          "line": 583,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
@@ -27804,7 +27804,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 694,
+          "line": 697,
           "kind": "markup",
           "raw": "Page not found",
           "quote": null
@@ -27829,7 +27829,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 695,
+          "line": 698,
           "kind": "markup",
           "raw": "The page you're looking for doesn't exist.",
           "quote": null
@@ -27847,7 +27847,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 708,
+          "line": 711,
           "kind": "markup",
           "raw": "You are seeing this patch as a visitor sees it. Nothing you do here changes anything.",
           "quote": null
@@ -27865,7 +27865,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 709,
+          "line": 712,
           "kind": "markup",
           "raw": "Leave preview",
           "quote": null
@@ -28618,7 +28618,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 67,
+          "line": 69,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28626,7 +28626,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 83,
+          "line": 85,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28634,7 +28634,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 113,
+          "line": 115,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28642,7 +28642,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 132,
+          "line": 134,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28650,7 +28650,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 139,
+          "line": 141,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -32785,7 +32785,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 264,
+          "line": 269,
           "kind": "markup",
           "raw": "Email",
           "quote": null
@@ -39214,6 +39214,13 @@
           "kind": "markup",
           "raw": "What is Patchwork?",
           "quote": null
+        },
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 97,
+          "kind": "markup",
+          "raw": "What is Patchwork?",
+          "quote": null
         }
       ]
     },
@@ -40895,7 +40902,7 @@
         },
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 97,
+          "line": 110,
           "kind": "markup",
           "raw": "Read the Label &rarr;",
           "quote": null
@@ -48630,7 +48637,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 287,
+          "line": 292,
           "kind": "markup",
           "raw": "Recovery code",
           "quote": null
@@ -48655,7 +48662,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 307,
+          "line": 312,
           "kind": "attr:placeholder",
           "raw": "xxxx-xxxx-xxxx",
           "quote": "\""
@@ -59371,7 +59378,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 136,
+          "line": 138,
           "kind": "js-string",
           "raw": "Passkey prompt was closed.",
           "quote": "'"
@@ -59742,8 +59749,15 @@
           "quote": null
         },
         {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 96,
+          "kind": "markup",
+          "raw": "the lining",
+          "quote": null
+        },
+        {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 111,
+          "line": 124,
           "kind": "markup",
           "raw": "the lining",
           "quote": null
@@ -60050,7 +60064,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 204,
+          "line": 209,
           "kind": "markup",
           "raw": "Join {instanceName}",
           "quote": null
@@ -64015,7 +64029,7 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 297,
+          "line": 302,
           "kind": "attr:placeholder",
           "raw": "username",
           "quote": "\""
@@ -74789,14 +74803,14 @@
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 215,
+          "line": 220,
           "kind": "attr:placeholder",
           "raw": "you@example.com",
           "quote": "\""
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 271,
+          "line": 276,
           "kind": "attr:placeholder",
           "raw": "you@example.com",
           "quote": "\""
@@ -75358,7 +75372,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 72,
+          "line": 74,
           "kind": "js-string",
           "raw": "Failed to send link",
           "quote": "'"
@@ -75376,7 +75390,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 102,
+          "line": 104,
           "kind": "js-string",
           "raw": "That code did not work",
           "quote": "'"
@@ -75394,7 +75408,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 121,
+          "line": 123,
           "kind": "js-string",
           "raw": "Recovery failed",
           "quote": "'"
@@ -75412,7 +75426,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 157,
+          "line": 159,
           "kind": "markup",
           "raw": "No account for this address",
           "quote": null
@@ -75437,14 +75451,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 158,
+          "line": 160,
           "kind": "markup",
           "raw": "New accounts on {instanceName} are by invitation. To create one, open the invite link you were sent.",
           "quote": null
         },
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 335,
+          "line": 340,
           "kind": "markup",
           "raw": "New accounts on {instanceName} are by invitation. To create one, open the invite link you were sent.",
           "quote": null
@@ -75469,7 +75483,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 167,
+          "line": 169,
           "kind": "markup",
           "raw": "Check your email",
           "quote": null
@@ -75487,7 +75501,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 168,
+          "line": 170,
           "kind": "markup",
           "raw": "We sent a sign-in link to",
           "quote": null
@@ -75505,7 +75519,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 169,
+          "line": 171,
           "kind": "markup",
           "raw": "It should arrive within a minute or two. Open the link to continue.",
           "quote": null
@@ -75523,7 +75537,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 172,
+          "line": 174,
           "kind": "markup",
           "raw": "Opened the link on another device? Enter the code it shows",
           "quote": null
@@ -75541,7 +75555,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 201,
+          "line": 203,
+          "kind": "markup",
+          "raw": "Create your account",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/Login.svelte",
+          "line": 206,
           "kind": "markup",
           "raw": "Create your account",
           "quote": null
@@ -75559,9 +75580,27 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 202,
+          "line": 204,
           "kind": "markup",
           "raw": "Set up your account to claim and manage your patch on {instanceName}.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "27a03076047e",
+      "text": "Set up your account to add your patch to {instanceName}.",
+      "words": 9,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Login.svelte",
+          "line": 207,
+          "kind": "markup",
+          "raw": "Set up your account to add your patch to {instanceName}.",
           "quote": null
         }
       ]
@@ -75577,7 +75616,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 205,
+          "line": 210,
           "kind": "markup",
           "raw": "Enter your email and we'll send you a sign-in link. No password needed.",
           "quote": null
@@ -75595,7 +75634,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 209,
+          "line": 214,
           "kind": "markup",
           "raw": "Email address",
           "quote": null
@@ -75620,7 +75659,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 228,
+          "line": 233,
           "kind": "markup",
           "raw": "Already have an account?",
           "quote": null
@@ -75638,7 +75677,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 234,
+          "line": 239,
           "kind": "markup",
           "raw": "Welcome back",
           "quote": null
@@ -75656,7 +75695,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 235,
+          "line": 240,
           "kind": "markup",
           "raw": "Sign in to {instanceName}.",
           "quote": null
@@ -75674,7 +75713,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 239,
+          "line": 244,
           "kind": "markup",
           "raw": "Passkey",
           "quote": null
@@ -75707,7 +75746,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 242,
+          "line": 247,
           "kind": "markup",
           "raw": "This browser cannot use passkeys. Sign in with an email link below.",
           "quote": null
@@ -75725,7 +75764,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 245,
+          "line": 250,
           "kind": "markup",
           "raw": "The quickest way in. Your key stays on your device.",
           "quote": null
@@ -75743,7 +75782,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 265,
+          "line": 270,
           "kind": "markup",
           "raw": "On a device without your passkey? We'll send you a sign-in link.",
           "quote": null
@@ -75761,7 +75800,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 289,
+          "line": 294,
           "kind": "markup",
           "raw": "Enter your username and one of your saved recovery codes. Each\n            code works once.",
           "quote": null
@@ -75779,7 +75818,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Login.svelte",
-          "line": 339,
+          "line": 344,
           "kind": "markup",
           "raw": "New here?",
           "quote": null
@@ -77814,6 +77853,13 @@
           "kind": "markup",
           "raw": "New accounts here are by invitation.",
           "quote": null
+        },
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 84,
+          "kind": "markup",
+          "raw": "New accounts here are by invitation.",
+          "quote": null
         }
       ]
     },
@@ -77832,6 +77878,13 @@
           "kind": "markup",
           "raw": "Ask for one",
           "quote": null
+        },
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 85,
+          "kind": "markup",
+          "raw": "Ask for one",
+          "quote": null
         }
       ]
     },
@@ -77847,6 +77900,20 @@
         {
           "file": "web/src/pages/PatchForOwner.svelte",
           "line": 117,
+          "kind": "markup",
+          "raw": "I have an account",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 87,
+          "kind": "markup",
+          "raw": "I have an account",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 91,
           "kind": "markup",
           "raw": "I have an account",
           "quote": null
@@ -86913,6 +86980,218 @@
       ]
     },
     {
+      "id": "fb9b1e582837",
+      "text": "Couldn't copy. Copy the address from your browser.",
+      "words": 8,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 53,
+          "kind": "js-string",
+          "raw": "Couldn't copy. Copy the address from your browser.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "24c7d2b3c97f",
+      "text": "Add your group | {instanceName}",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 59,
+          "kind": "markup",
+          "raw": "Add your group | {instanceName}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8f51e563c6d8",
+      "text": "Add your group to {instanceName}",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 67,
+          "kind": "markup",
+          "raw": "Add your group to {instanceName}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a86a69315880",
+      "text": "Each patch here is a group: a band, a venue, a club, a collective. Make one for yours and you run it.",
+      "words": 22,
+      "tier": "prose",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 68,
+          "kind": "markup",
+          "raw": "Each patch here is a group: a band, a venue, a club, a collective. Make one for yours and you run it.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "bdd32d8bf3b7",
+      "text": "{patchCount} patch{patchCount === 1 ? '' : 'es'} so far.{' '}",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 74,
+          "kind": "markup",
+          "raw": "{patchCount} patch{patchCount === 1 ? '' : 'es'} so far.{' '}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "297d53b29337",
+      "text": "See the quilt",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 76,
+          "kind": "markup",
+          "raw": "See the quilt",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "cc20a8062af3",
+      "text": "Create your patch",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 81,
+          "kind": "markup",
+          "raw": "Create your patch",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 89,
+          "kind": "markup",
+          "raw": "Create your patch",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "9100ce012757",
+      "text": "Every patch starts from",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 96,
+          "kind": "markup",
+          "raw": "Every patch starts from",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/Welcome.svelte",
+          "line": 124,
+          "kind": "markup",
+          "raw": "Every patch starts from",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "2cdfd0c63d47",
+      "text": ", the shared baseline.",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 96,
+          "kind": "markup",
+          "raw": ", the shared baseline.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "96ff70082522",
+      "text": "Know someone who runs a group? Send them this page.",
+      "words": 10,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 102,
+          "kind": "markup",
+          "raw": "Know someone who runs a group? Send them this page.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "dbf362d4f210",
+      "text": "Copy link",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/StartAPatch.svelte",
+          "line": 103,
+          "kind": "markup",
+          "raw": "Copy link",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "d42928734e4e",
       "text": "Patch added to the quilt!",
       "words": 5,
@@ -88139,7 +88418,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 76,
+          "line": 89,
           "kind": "markup",
           "raw": "Welcome to {instanceName}",
           "quote": null
@@ -88157,7 +88436,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 79,
+          "line": 92,
           "kind": "markup",
           "raw": "Each patch here is a group. Follow the ones you care about and your corner of the quilt takes shape.",
           "quote": null
@@ -88175,7 +88454,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 81,
+          "line": 94,
           "kind": "markup",
           "raw": "Your quilt starts with one:",
           "quote": null
@@ -88193,7 +88472,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 81,
+          "line": 94,
           "kind": "markup",
           "raw": ", a patch for talking about this quilt itself. Unfollow it any time.",
           "quote": null
@@ -88211,7 +88490,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 83,
+          "line": 96,
           "kind": "markup",
           "raw": "What is Patchwork? &rarr;",
           "quote": null
@@ -88229,7 +88508,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 90,
+          "line": 103,
           "kind": "markup",
           "raw": "This quilt is stewarded by",
           "quote": null
@@ -88247,7 +88526,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 90,
+          "line": 103,
           "kind": "markup",
           "raw": "&nbsp;and costs\n            about",
           "quote": null
@@ -88265,7 +88544,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 91,
+          "line": 104,
           "kind": "markup",
           "raw": "{formatMoney(label.total_monthly_minor, label.currency)}/month",
           "quote": null
@@ -88283,7 +88562,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 91,
+          "line": 104,
           "kind": "markup",
           "raw": "to run",
           "quote": null
@@ -88301,7 +88580,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 103,
+          "line": 116,
           "kind": "markup",
           "raw": "What's expected here",
           "quote": null
@@ -88319,7 +88598,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 104,
+          "line": 117,
           "kind": "markup",
           "raw": "The heart of the",
           "quote": null
@@ -88337,7 +88616,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 104,
+          "line": 117,
           "kind": "markup",
           "raw": "agreement",
           "quote": null
@@ -88355,7 +88634,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 104,
+          "line": 117,
           "kind": "markup",
           "raw": "you accepted when you created your account:",
           "quote": null
@@ -88373,7 +88652,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 106,
+          "line": 119,
           "kind": "markup",
           "raw": "Treat every person with dignity and respect",
           "quote": null
@@ -88391,7 +88670,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 107,
+          "line": 120,
           "kind": "markup",
           "raw": "Participate in good faith",
           "quote": null
@@ -88409,7 +88688,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 108,
+          "line": 121,
           "kind": "markup",
           "raw": "Support the communities you join",
           "quote": null
@@ -88427,27 +88706,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 109,
+          "line": 122,
           "kind": "markup",
           "raw": "Report harmful behavior instead of ignoring it",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "9100ce012757",
-      "text": "Every patch starts from",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/Welcome.svelte",
-          "line": 111,
-          "kind": "markup",
-          "raw": "Every patch starts from",
           "quote": null
         }
       ]
@@ -88463,27 +88724,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 111,
+          "line": 124,
           "kind": "markup",
           "raw": ", the shared baseline behind these.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "496267ccc6b0",
-      "text": "Continue →",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "F-053: Welcome primary button when returning to the page the person asked for. Mechanical label.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/Welcome.svelte",
-          "line": 116,
-          "kind": "markup",
-          "raw": "Continue &rarr;",
           "quote": null
         }
       ]
@@ -88499,7 +88742,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 119,
+          "line": 132,
           "kind": "markup",
           "raw": "Build your quilt instead",
           "quote": null
@@ -88517,9 +88760,27 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 123,
+          "line": 136,
           "kind": "markup",
           "raw": "Build your quilt &rarr;",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a1ad586cf73e",
+      "text": "Here to create a patch?",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Welcome.svelte",
+          "line": 139,
+          "kind": "markup",
+          "raw": "Here to create a patch?",
           "quote": null
         }
       ]
@@ -88535,7 +88796,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 129,
+          "line": 145,
           "kind": "markup",
           "raw": "I'll explore on my own",
           "quote": null
@@ -98864,6 +99125,24 @@
           "line": 652,
           "kind": "markup",
           "raw": "{patch.upcoming_event_count} upcoming",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "496267ccc6b0",
+      "text": "Continue →",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "F-053: Welcome primary button when returning to the page the person asked for. Mechanical label.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Welcome.svelte",
+          "line": 116,
+          "kind": "markup",
+          "raw": "Continue &rarr;",
           "quote": null
         }
       ]
