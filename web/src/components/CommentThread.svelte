@@ -19,7 +19,9 @@
   // author and whoever it mentions are named to every reader, and the
   // composer says so before anything is posted. The server draws the same
   // line (commentReader in internal/handler/mentions.go).
-  let { proposalId = '', slug = '', isMember = false, isAdmin = false, publicThread = false, oncount = undefined } = $props();
+  // `focusId` is a comment to scroll to once the thread has loaded (the
+  // "Reason" link on a reject).
+  let { proposalId = '', slug = '', isMember = false, isAdmin = false, publicThread = false, oncount = undefined, focusId = null } = $props();
 
   let comments = $state([]);
   let loading = $state(true);
@@ -53,6 +55,18 @@
       loadComments();
     }
   });
+
+  $effect(() => {
+    if (focusId && !loading && comments.length > 0) {
+      queueMicrotask(() => document.getElementById(`comment-${focusId}`)?.scrollIntoView({ block: 'center' }));
+    }
+  });
+
+  // Deleting a reason removes the comment and nothing else: the reject it
+  // explained stays counted, and the confirm says so.
+  function reasonNote(c) {
+    return isMine(c) ? 'Your reject stays until you change your vote.' : 'Their reject stays.';
+  }
 
   async function loadComments() {
     loading = true;
@@ -222,7 +236,7 @@
     {/if}
 
     {#each comments as comment}
-      <div class="comment-card">
+      <div class="comment-card" id="comment-{comment.id}">
         {#if comment.hidden_by_block}
           <HiddenByBlock username={comment.author_username} name={comment.author_name} />
           <!-- An admin who blocked the author keeps the delete tool, never the
@@ -234,6 +248,7 @@
                 <button class="action-link danger" onclick={() => deleteComment(comment.id)} disabled={submitting}>
                   {deletingId === comment.id ? 'Confirm delete?' : 'Delete'}
                 </button>
+                {#if deletingId === comment.id && comment.vote_reason}<span class="delete-note lt-muted">{reasonNote(comment)}</span>{/if}
                 <ReportButton entityType="comment" entityId={comment.id} entityName="this comment" />
               </div>
             </div>
@@ -242,6 +257,7 @@
         <div class="comment-header">
           <span class="comment-author"><PersonName name={comment.author_name} username={comment.author_username} patchName={comment.author_patch_name} fallback="Anonymous" /></span>
           <span class="comment-time">{timeAgo(comment.created_at)}</span>
+          {#if comment.vote_reason}<span class="comment-tag">Reason for rejecting</span>{/if}
         </div>
 
         {#if editingId === comment.id}
@@ -287,6 +303,7 @@
               <button class="action-link danger" onclick={() => deleteComment(comment.id)} disabled={submitting}>
                 {deletingId === comment.id ? 'Confirm delete?' : 'Delete'}
               </button>
+              {#if deletingId === comment.id && comment.vote_reason}<span class="delete-note lt-muted">{reasonNote(comment)}</span>{/if}
             {/if}
             {#if !isMine(comment)}
               <ReportButton entityType="comment" entityId={comment.id} entityName="this comment" />
@@ -303,7 +320,7 @@
         {#if comment.replies && comment.replies.length > 0}
           {#each comment.replies as reply, depth}
             {@const nestLevel = Math.min(depth, 2)}
-            <div class="reply-card" style="margin-left: {Math.min(1.5, 1.5)}rem;">
+            <div class="reply-card" id="comment-{reply.id}" style="margin-left: {Math.min(1.5, 1.5)}rem;">
               {#if reply.hidden_by_block}
                 <HiddenByBlock username={reply.author_username} name={reply.author_name} />
                 {#if isAdmin}
@@ -312,6 +329,7 @@
                       <button class="action-link danger" onclick={() => deleteComment(reply.id)} disabled={submitting}>
                         {deletingId === reply.id ? 'Confirm delete?' : 'Delete'}
                       </button>
+                      {#if deletingId === reply.id && reply.vote_reason}<span class="delete-note lt-muted">{reasonNote(reply)}</span>{/if}
                       <ReportButton entityType="comment" entityId={reply.id} entityName="this comment" />
                     </div>
                   </div>
@@ -320,6 +338,7 @@
               <div class="comment-header">
                 <span class="comment-author"><PersonName name={reply.author_name} username={reply.author_username} patchName={reply.author_patch_name} fallback="Anonymous" /></span>
                 <span class="comment-time">{timeAgo(reply.created_at)}</span>
+                {#if reply.vote_reason}<span class="comment-tag">Reason for rejecting</span>{/if}
               </div>
 
               {#if editingId === reply.id}
@@ -362,6 +381,7 @@
                     <button class="action-link danger" onclick={() => deleteComment(reply.id)} disabled={submitting}>
                       {deletingId === reply.id ? 'Confirm delete?' : 'Delete'}
                     </button>
+                    {#if deletingId === reply.id && reply.vote_reason}<span class="delete-note lt-muted">{reasonNote(reply)}</span>{/if}
                   {/if}
                   {#if isMine(reply)}
                     <button class="action-link" onclick={() => startEdit(reply)}>Edit</button>
@@ -380,7 +400,7 @@
 
               {#if reply.replies && reply.replies.length > 0}
                 {#each reply.replies as nestedReply}
-                  <div class="reply-card" style="margin-left: 1.5rem;">
+                  <div class="reply-card" id="comment-{nestedReply.id}" style="margin-left: 1.5rem;">
                     {#if nestedReply.hidden_by_block}
                       <HiddenByBlock username={nestedReply.author_username} name={nestedReply.author_name} />
                     {:else}
@@ -430,6 +450,7 @@
                           <button class="action-link danger" onclick={() => deleteComment(nestedReply.id)} disabled={submitting}>
                             {deletingId === nestedReply.id ? 'Confirm delete?' : 'Delete'}
                           </button>
+                          {#if deletingId === nestedReply.id && nestedReply.vote_reason}<span class="delete-note lt-muted">{reasonNote(nestedReply)}</span>{/if}
                         {/if}
                         {#if !isMine(nestedReply)}
                           <ReportButton entityType="comment" entityId={nestedReply.id} entityName="this comment" />
@@ -486,6 +507,15 @@
   }
 
   .comment-time {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  .delete-note {
+    font-size: 0.75rem;
+  }
+
+  .comment-tag {
     font-size: 0.75rem;
     color: var(--color-text-muted);
   }

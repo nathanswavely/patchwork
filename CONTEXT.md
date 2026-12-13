@@ -1272,6 +1272,20 @@ their own proposal ("Ask the members first") or on a member's.
 _Avoid_: poll (undersells that it is the patch's real ballot), vote
 without the adjective, referendum, binding (it never is)
 
+**Sense check**:
+A question raised like a **proposal** that decides nothing
+(docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md). Members
+answer Looks good, Could be better or Needs a rethink; the page shows how
+many gave each answer and never who, counting people still in the room. It has no quorum, no threshold and no
+result: when its window ends it is closed. It is on every patch whatever its
+rules, including one that decides at meetings, and it never becomes a
+proposal. One that should go to a vote is **raised as a proposal**, a new one
+born voting. Backend: a `proposals` row with `sense_check = 1` in state
+`sounding`, then `sounded`; answers in `sense_answers`, never in `votes`.
+Not an **advisory vote**, which is a real ballot the maintainer may overrule.
+_Avoid_: poll, straw poll, temperature check, vote, ballot (it has none),
+approve and reject (its answers are not a yes and a no), passed, failed
+
 **Waiting on the maintainer**:
 The state a proposal is in on an admin-decides patch while nobody has
 decided it (`state = 'awaiting_admin'`, docs/adr/092): a member's

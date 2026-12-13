@@ -362,7 +362,7 @@ func TestHomePatchFollowsDoNotPlace(t *testing.T) {
 func TestOnlyTheSettingsReadsConsultTheHomePatch(t *testing.T) {
 	// The helpers built on it are held the same way: the two signup doors
 	// (the first follow) and the layout (which only ever subtracts).
-	helperCallers := map[string]bool{"home_patch.go": true, "settings.go": true, "instance.go": true, "auth.go": true, "tree.go": true}
+	helperCallers := map[string]bool{"home_patch.go": true, "settings.go": true, "instance.go": true, "auth.go": true, "auth_magic_link.go": true, "tree.go": true}
 	here, _ := filepath.Glob("*.go")
 	for _, f := range here {
 		if strings.HasSuffix(f, "_test.go") || helperCallers[f] {

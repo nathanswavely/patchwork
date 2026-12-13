@@ -61,6 +61,9 @@ admin can make another member an admin from Settings → Roles and requests.
 - **The lining:** the shared baseline charter every patch starts with.
 - **Record:** the patch's history of governance decisions, at Governance →
   Record.
+- **Sense check:** a question put to the members that decides nothing.
+- **Outcome note:** a short note on a decided proposal saying what happens
+  next.
 
 ## Choosing a template
 
@@ -73,7 +76,7 @@ made at a meeting instead, and recorded here. That is true of all four.
 | **Minimal** | You decide. Members can propose, and you approve or decline, or ask them to vote first. | Maintainer | Bands, solo artists, pop-up projects |
 | **Casual** | Members vote for three days, and a proposal passes with more approvals than rejections. The admins run things day to day. | Maintainer | Small collectives, meetups, studios |
 | **Collaborative** | Members vote for a week, and a quarter of them must take part. Admins nominate new admins, and members confirm them. | Meritocratic | Venues, co-ops, makerspaces, community radio |
-| **Formal** | Members elect a council for one-year terms. A proposal needs half the members to vote, and fails if anyone rejects it. | Elected council | Boards, coalitions, arts districts, mutual aid networks |
+| **Formal** | Members elect a council for one-year terms. A proposal needs half the members to vote, and fails if anyone rejects it. A reject has to say why. | Elected council | Boards, coalitions, arts districts, mutual aid networks |
 
 Pick by who decides, not by how big you are. A small board that elects its
 officers wants Formal. A large venue where two people make the calls may
@@ -181,8 +184,9 @@ Most templates set an **inactivity period**: 90 days on Casual, 60 on
 Collaborative, 30 on Formal. Minimal has none.
 
 For this, taking part means voting on a proposal, making a proposal, or
-commenting on one. Posting events does not count, and neither does voting
-in an election.
+commenting on one. Voting in an election counts too, and so does approving
+or declining a proposal on a patch where the admin decides. Posting events
+does not count, and neither does raising or answering a sense check.
 
 - After one inactivity period without taking part, the admin is warned.
 - After two, they stop being an admin. On an elected patch, their seat
@@ -244,7 +248,8 @@ The decision method says how a proposal is decided:
   are approvals. Two for and one against passes. Three for and two against
   does not.
 - **Consensus:** at least one approval and no rejections. A single
-  rejection stops it. Rejecting is allowed; it is how you block.
+  rejection stops it. Rejecting is allowed; it is how you block. A reject
+  has to give a reason (see "Saying why you reject").
 - **Admin decides:** see "When the admin decides" below.
 
 **Quorum** is how many of the people who can vote must take part.
@@ -276,6 +281,106 @@ created, even if the patch changes its rules while it is open.
 - Any other proposal is marked approved. An admin then marks it in effect
   once it has been done, because Patchwork cannot carry out most decisions
   itself.
+
+### Asking first: sense checks
+
+A sense check is a question, not a decision. Any member or admin can raise
+one, on any patch, whatever its rules: start a new proposal and choose
+"Sense check" as its type. Members answer Looks good, Could be better or
+Needs a rethink. The page shows how many gave each answer and never who.
+
+Nothing is decided by a sense check. It has no quorum and no result, and it
+is not on the Record. When its time is up it closes, and the person who
+asked is told the counts. If it should go to a vote, use "Raise as a
+proposal". That starts a new proposal from the same text, and the new
+proposal is decided the way the patch decides proposals.
+
+Because it decides nothing:
+
+- Any member can answer straight away, including one too new to vote.
+- Only people still in the patch are counted.
+- Changing the question clears the answers, and tells the people who
+  answered or commented.
+- Taking your own back tells nobody. If somebody else takes yours back, you
+  are told who.
+- Once its time is up it cannot be changed or taken back.
+- Raising or answering one does not count as taking part for the inactivity
+  period (see "When admins go quiet"). Commenting on one does.
+
+A sense check is read by whoever can read the patch's proposals. If the
+governance record is public, so are the question, the counts and the
+discussion under it.
+
+### Changing a proposal after it opens
+
+The person who made a proposal can edit its title and description while it
+is open, and has to say what changed. The earlier wording is kept and the
+History tab shows it. Everyone who has voted or commented is told, and can
+change their vote. Votes already cast stay as they are.
+
+Only the person who made a proposal can edit it, and only while it is open.
+On a patch where the members vote, an admin cannot approve or reject a
+proposal early. An admin can withdraw one. An election cannot be edited or
+withdrawn.
+
+### Saying why you reject
+
+Wherever one rejection stops a proposal, rejecting needs a reason. That is
+every proposal on a patch that decides by consensus, and an amendment on any
+patch whose amendments need consensus. The reason is posted in the
+proposal's discussion under your name, and the list of voters links to it.
+Approving and abstaining never need one.
+
+- Deleting the reason does not take back the rejection. Change your vote to
+  do that.
+- If you change your vote and later reject again, you give a new reason.
+- When a reject needs a reason, "This vote's terms" on the proposal says so.
+  A proposal that was already open when its patch moved to consensus does
+  not need one.
+- A removal proposal never needs one. Neither does an election, or a vote an
+  admin asks for on a patch where the admin decides.
+
+### What happens next
+
+Once a proposal is decided, any admin can add a note saying what happens
+next, with an optional date to review it. So can the person who made the
+proposal, while they are still in the patch. The people who took part are
+told a note was added.
+
+On the review date the person who wrote the note gets one reminder. If they
+have left the patch, its admins get it instead.
+
+The latest note that has not been withdrawn also shows on the Record, under
+the decision, as "Latest note".
+
+Notes are added, not edited. To correct one, add another. The person who
+wrote a note can withdraw it while they are still in the patch, which
+removes its text. An admin can withdraw somebody else's note, which hides
+it: a line still says it was withdrawn, and the patch's members can open it.
+
+A proposal that lapsed can have notes, and so can a closed sense check.
+Elections, removals and withdrawn proposals cannot.
+
+### From a notice to a proposal
+
+A notice you wrote has "Propose this" on the noticeboard. It opens a new proposal with
+the notice's title and text filled in. The notice stays where it is, for
+members only. A proposal may be readable more widely, so read the text over
+before you submit it.
+
+### Following a patch's decisions
+
+If a patch is public and its governance record is set to Everyone (Settings
+→ Members, "Public governance record"), anyone can follow its proposals in a
+feed reader. The link is "Proposals feed (RSS)" on the Proposals page.
+
+The feed lists each proposal or sense check when it is made, and again when
+it ends, including when it was withdrawn or did not reach quorum. Each item
+has the title, the outcome and the start of the description. It never has
+votes, comments, notes or names, and removal proposals are never in it.
+
+If you later close the record the feed stops, but copies that other people's
+software has already fetched stay with them.
 
 ### When the admin decides
 
@@ -322,6 +427,13 @@ removal proposal with "Ban them now while the members vote". The ban starts
 at once and the vote runs for 48 hours. If the vote passes, its outcome
 replaces the ban. If it fails, lapses or is withdrawn, the ban lifts and the
 person is back as they were, role and seat included.
+
+While a removal vote is open, the page shows how many have voted each way
+and not who, to everyone, admins included. The names appear, to the patch's
+members and admins, when the vote closes, whether it passed, failed or
+lapsed. The person the vote is about never sees who voted which way. If the
+proposal is withdrawn, the names are never shown, and the person it is about
+cannot withdraw it.
 
 Nobody can remove themselves (they leave instead), and nobody can remove a
 patch's only admin. When an admin is removed, banned, loses the admin role
@@ -500,6 +612,14 @@ is set to decide that kind of thing elsewhere. Record the leadership
 decision or the adopted text, and put anything else in the minutes. Setting
 a patch to decide elsewhere is itself a rules change, so on a patch that
 votes, that change is put to a vote first.
+
+**Our sense check came back mostly "Looks good". Is that approved?** No.
+Nothing is decided by a sense check. Raise it as a proposal and let the
+patch decide it the usual way.
+
+**Somebody rejected and then deleted their reason. Does the rejection still
+count?** Yes. Only changing the vote takes a rejection back. Ask them what
+would change their mind.
 
 **I recorded a leadership decision by mistake. Can I take it back?** Mark it
 entered in error. It stays visible, crossed out, and stops counting.

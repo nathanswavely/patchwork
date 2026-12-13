@@ -115,6 +115,23 @@ func TestRulesChangeBody_NamesTheVotesItDoesNotReach(t *testing.T) {
 		}
 	})
 
+	t.Run("a stamped copy of the same rules is not under old terms", func(t *testing.T) {
+		// Changed away and back: the config the vote opened under is the
+		// current one again. The stamp re-orders and adds a computed key, so
+		// the strings differ and the rules do not.
+		db := newRulesNoticeTestDB(t)
+		same := `{"decision_method":"consensus","quorum_percent":50,"min_voting_tenure_days":0}`
+		stamped := `{"min_voting_tenure_days":0,"quorum_percent":50,"decision_method":"consensus","reject_needs_reason":true}`
+		insertTestProposal(t, db, "p6", nodeID, "open", stamped)
+		if got := proposalsUnderOldTerms(db, nodeID, same, ""); got != 0 {
+			t.Errorf("diverging count = %d, want 0 — the rules are the ones it opened under", got)
+		}
+		away := `{"decision_method":"majority","quorum_percent":50,"min_voting_tenure_days":0}`
+		if got := proposalsUnderOldTerms(db, nodeID, away, ""); got != 1 {
+			t.Errorf("diverging count = %d, want 1 — the rules really moved", got)
+		}
+	})
+
 	t.Run("a vote with no terms of its own is not counted", func(t *testing.T) {
 		// It follows the live config, so there is nothing for it to diverge
 		// from — the seeder and fixtures insert proposals this way.
@@ -123,4 +140,31 @@ func TestRulesChangeBody_NamesTheVotesItDoesNotReach(t *testing.T) {
 			t.Errorf("diverging count = %d, want 2 — p5 has no photograph", got)
 		}
 	})
+}
+
+// A sense check is open with a photograph of the rules and no ballot, so it
+// is not a vote running under old terms and must not make a rules edit read
+// "a vote is already open" (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+func TestRulesChange_AnOpenSenseCheckIsNotAVoteUnderOldTerms(t *testing.T) {
+	newConfig := `{"decision_method":"majority","quorum_percent":0,"min_voting_tenure_days":30}`
+	oldConfig := `{"decision_method":"majority","quorum_percent":0,"min_voting_tenure_days":0}`
+	db := newRulesNoticeTestDB(t)
+	insertTestProposal(t, db, "sc1", "node-1", "open", oldConfig)
+	if _, err := db.Exec(`UPDATE proposals SET sense_check = 1, state = 'sounding' WHERE id = 'sc1'`); err != nil {
+		t.Fatal(err)
+	}
+	if got := proposalsUnderOldTerms(db, "node-1", newConfig, ""); got != 0 {
+		t.Errorf("diverging count = %d, want 0: a sense check runs under no terms", got)
+	}
+	typ, body := rulesChangeNotice(db, "node-1", newConfig, "")
+	if typ != notifications.GovernanceRulesChanged || strings.Contains(body, "already open") {
+		t.Errorf("a rules edit beside a sense check is the routine notice, got %q %q", typ, body)
+	}
+	// Control: the same row as an ordinary proposal is counted.
+	if _, err := db.Exec(`UPDATE proposals SET sense_check = 0, state = 'voting' WHERE id = 'sc1'`); err != nil {
+		t.Fatal(err)
+	}
+	if got := proposalsUnderOldTerms(db, "node-1", newConfig, ""); got != 1 {
+		t.Errorf("control count = %d, want 1", got)
+	}
 }

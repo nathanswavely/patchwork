@@ -160,6 +160,8 @@ func seedSource(t *testing.T, db *database.DB) {
 	mustExec(t, db,
 		`INSERT INTO proposal_comments (id, proposal_id, parent_id, author_id, body) VALUES (?, ?, ?, ?, 'reply')`,
 		child, prop, parent, u2)
+	// u2's reject says why, in the reply: the vote links to a comment.
+	mustExec(t, db, `UPDATE votes SET comment_id = ? WHERE proposal_id = ? AND user_id = ?`, child, prop, u2)
 	mustExec(t, db,
 		`INSERT INTO comment_reactions (id, comment_id, user_id, emoji) VALUES (?, ?, ?, '+1')`,
 		nextID(), parent, u2)
@@ -210,6 +212,43 @@ func seedSource(t *testing.T, db *database.DB) {
 		`INSERT INTO sessions (id, user_id, token, expires_at) VALUES (?, ?, 'tok', '2027-01-01T00:00:00Z')`,
 		nextID(), u1)
 	mustExec(t, db, `UPDATE users SET private_key = 'SECRET', public_key = 'PUB', ap_id = 'https://old.example/ap/users/x' WHERE id = ?`, u1)
+}
+
+// A reject whose reason comment cannot be imported still imports, unlinked:
+// dropping the vote could flip a consensus outcome on the fork.
+func TestImportKeepsAVoteWhoseReasonCommentIsMissing(t *testing.T) {
+	src := testDB(t)
+	seedSource(t, src)
+	files := map[string][]map[string]any{}
+	if err := Export(src, func(tab Table, items []map[string]any) error {
+		files[tab.File] = items
+		return nil
+	}); err != nil {
+		t.Fatalf("export: %v", err)
+	}
+	// Lose the linked comment ("reply") from the archive.
+	var kept []map[string]any
+	for _, row := range files["proposal_comments.json"] {
+		if row["body"] != "reply" {
+			kept = append(kept, row)
+		}
+	}
+	files["proposal_comments.json"] = kept
+
+	dst := testDB(t)
+	_, results, err := Import(dst,
+		func(file string) ([]map[string]any, error) { return files[file], nil }, nextID)
+	if err != nil {
+		t.Fatalf("import: %v", err)
+	}
+	for _, r := range results {
+		if r.Table == "votes" && r.Skipped > 0 {
+			t.Errorf("votes skipped %d rows", r.Skipped)
+		}
+	}
+	if n := count(t, dst, `SELECT COUNT(*) FROM votes WHERE value = 'reject' AND comment_id IS NULL`); n != 1 {
+		t.Errorf("the reject should import unlinked: got %d, want 1", n)
+	}
 }
 
 func TestRoundTrip(t *testing.T) {
@@ -410,6 +449,15 @@ func TestRoundTrip(t *testing.T) {
 		JOIN proposal_comments p ON c.parent_id = p.id`)
 	if threaded != 1 {
 		t.Errorf("threaded comment lost: got %d, want 1", threaded)
+	}
+
+	// A reject's reason link survives, pointing at the imported comment.
+	linkedReasons := count(t, dst, `
+		SELECT COUNT(*) FROM votes v
+		JOIN proposal_comments c ON c.id = v.comment_id
+		WHERE v.value = 'reject' AND c.body = 'reply'`)
+	if linkedReasons != 1 {
+		t.Errorf("a reject's reason link lost in the round trip: got %d, want 1", linkedReasons)
 	}
 
 	// No secrets or instance identity in the destination.

@@ -87,7 +87,7 @@ const governanceActs = `
 	SELECT v.user_id, p.node_id, v.created_at AS at FROM votes v
 	  JOIN proposals p ON p.id = v.proposal_id
 	UNION ALL
-	SELECT author_id, node_id, created_at FROM proposals
+	SELECT author_id, node_id, created_at FROM proposals WHERE sense_check = 0
 	UNION ALL
 	SELECT c.author_id, p2.node_id, c.created_at
 	  FROM proposal_comments c JOIN proposals p2 ON p2.id = c.proposal_id
@@ -279,10 +279,17 @@ type occasion struct{ id, title, at string }
 // (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md).
 // Counting it would vacate an admin the community had just voted to keep,
 // for not answering a question that was not theirs to answer.
+//
+// Nor is a sense check (`sense_check`): nothing is decided there, so there is
+// nothing to have missed. And neither raising nor answering one is a
+// governance act (governanceActs): an admin who skipped real votes would keep
+// the seat with one anonymous click, and who survived the sweep would reveal
+// who answered (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
 func firstMissedOccasion(db *database.DB, nodeID, userID, since string) (occasion, bool) {
 	var o occasion
 	err := db.QueryRow(`SELECT id, title, created_at FROM proposals
 	                    WHERE node_id = ? AND created_at > ? AND state != 'withdrawn'
+	                      AND sense_check = 0
 	                      AND COALESCE(target_user_id, '') != ?
 	                    ORDER BY created_at ASC LIMIT 1`, nodeID, since, userID).Scan(&o.id, &o.title, &o.at)
 	if err != nil {

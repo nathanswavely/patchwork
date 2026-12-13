@@ -3,9 +3,12 @@ package handler
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"sort"
+	"time"
 
+	"github.com/patchwork-toolkit/patchwork/internal/clock"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
 	"github.com/patchwork-toolkit/patchwork/internal/model"
@@ -175,9 +178,17 @@ func votingTerms(db *database.DB, proposalID, nodeID string) (model.GovernanceCo
 		if err := db.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&termsJSON); err != nil {
 			return model.GovernanceConfig{}, err
 		}
-	}
-	if termsJSON == "" {
-		termsJSON = "{}"
+		if termsJSON == "" {
+			termsJSON = "{}"
+		}
+		var live model.GovernanceConfig
+		if err := json.Unmarshal([]byte(termsJSON), &live); err != nil {
+			return model.GovernanceConfig{}, err
+		}
+		// The stamp belongs to a proposal's own photograph; a patch's config
+		// is never a source of it.
+		live.RejectNeedsReason = false
+		return live, nil
 	}
 	var gc model.GovernanceConfig
 	if err := json.Unmarshal([]byte(termsJSON), &gc); err != nil {
@@ -312,4 +323,258 @@ func thresholdMet(threshold string, approve, reject int) bool {
 	default: // "majority"
 		return approve > reject
 	}
+}
+
+// effectiveThreshold is the threshold a proposal is judged by under terms: an
+// amendment's own when the terms set one, otherwise the decision method. The
+// tally and the reject-reason stamp both ask this, so they cannot disagree.
+func effectiveThreshold(gc model.GovernanceConfig, proposalType string) string {
+	if proposalType == "amendment" && gc.AmendmentThreshold != "" {
+		return gc.AmendmentThreshold
+	}
+	return gc.DecisionMethod
+}
+
+// stampRejectReason sets reject_needs_reason in a proposal's terms JSON, true
+// exactly when one reject defeats it and the vote decides something: judged by
+// consensus, not an election (CreateProposal never makes one), and not
+// advisory (docs/adr/092), and not a removal: a reject there is somebody
+// defending a person, and must not need a named public statement. It always writes the key, so a value arriving in a
+// patch's stored config is overwritten rather than trusted.
+func stampRejectReason(termsJSON, proposalType string, isRemoval bool) string {
+	var gc model.GovernanceConfig
+	if json.Unmarshal([]byte(termsJSON), &gc) != nil {
+		return termsJSON
+	}
+	terms := map[string]any{}
+	if json.Unmarshal([]byte(termsJSON), &terms) != nil {
+		return termsJSON
+	}
+	if !isRemoval && gc.DecisionMethod != "admin" && effectiveThreshold(gc, proposalType) == "consensus" {
+		terms["reject_needs_reason"] = true
+	} else {
+		delete(terms, "reject_needs_reason")
+	}
+	out, err := json.Marshal(terms)
+	if err != nil {
+		return termsJSON
+	}
+	return string(out)
+}
+
+// clearRejectReason drops reject_needs_reason from a terms JSON: for terms
+// copied from a patch's config where no proposal-specific stamp applies.
+func clearRejectReason(termsJSON string) string {
+	terms := map[string]any{}
+	if json.Unmarshal([]byte(termsJSON), &terms) != nil {
+		return termsJSON
+	}
+	delete(terms, "reject_needs_reason")
+	out, err := json.Marshal(terms)
+	if err != nil {
+		return termsJSON
+	}
+	return string(out)
+}
+
+// electorateMembership is the condition a `memberships` row must meet for its
+// person to belong to a patch's electorate: an active admin or member.
+// CONTEXT.md, "Member count" — following carries no voting rights. `prefix`
+// qualifies the columns with a table alias ("m."); pass "" when the query names
+// only one table.
+//
+// The electorate is one set, expressed once (docs/adr/044). It went wrong three
+// times because the gate and the denominator each said who could vote in their
+// own words; the fix is that they no longer have their own words.
+func electorateMembership(prefix string) string {
+	return prefix + "status = 'active' AND " + prefix + "role IN ('admin','member')"
+}
+
+// effectiveTenureDays is the minimum voting tenure a patch may require right
+// now: the configured number, capped at the patch's own age in whole days
+// (docs/adr/098). Nobody can be asked to have been here longer than the
+// patch has — on the Formal defaults a patch made this morning asked its
+// founder for thirty days, counted an electorate of nobody, and lapsed its
+// own first rules vote with no ballots.
+//
+// Age runs from `founded_at` where the patch states one (a date; an
+// organisation moving rules it already lives by keeps its full bar from the
+// first day) and otherwise from the row's creation instant. The instant, not
+// its date: anchoring on midnight would put the founder outside the cutoff
+// for part of every day of the ramp.
+//
+// Every reader of MinVotingTenureDays goes through here — the gate, the
+// denominator, the denial message and the "needs your vote" count — so the
+// electorate stays one set (docs/adr/044).
+func effectiveTenureDays(db *database.DB, nodeID string, gc model.GovernanceConfig) int {
+	if gc.MinVotingTenureDays <= 0 {
+		return 0
+	}
+	age, known := patchAgeDays(db, nodeID)
+	if !known {
+		// A row with no readable age is treated as brand new rather than
+		// ancient: the cap exists to let people vote, and an unreadable
+		// timestamp should not be the thing that stops them.
+		return 0
+	}
+	// Younger than its own bar, a patch has no bar (docs/adr/098). Not
+	// min(bar, age): that only ever admits people who joined on the first
+	// day, because everyone after has less tenure than the patch has age
+	// and so waits the full configured number anyway — the co-op's board,
+	// joining on day two, would have been shut out of the first month's
+	// votes, which is the finding this exists to fix. The rule protects a
+	// community from newcomers, and until the patch is as old as the rule
+	// there is nobody who is not one.
+	if age < gc.MinVotingTenureDays {
+		return 0
+	}
+	return gc.MinVotingTenureDays
+}
+
+// patchAgeDays is how old a patch is, in whole days, and whether that is
+// knowable at all.
+//
+// Age runs from `founded_at` where the patch states one (a date; an
+// organisation moving rules it already lives by keeps its full bar from the
+// first day) and otherwise from the row's creation instant. The instant, not
+// its date: anchoring on midnight would put the founder outside the cutoff
+// for part of every day of the ramp.
+//
+// Its own function because two surfaces ask: the tenure cap enforces it, and
+// the rules editor states it back to the person setting the bar
+// (docs/adr/104). One definition, or the editor promises a date the gate does
+// not honour.
+func patchAgeDays(db *database.DB, nodeID string) (int, bool) {
+	var foundedAt, createdAt string
+	if err := db.QueryRow("SELECT COALESCE(founded_at,''), created_at FROM nodes WHERE id = ?", nodeID).Scan(&foundedAt, &createdAt); err != nil {
+		// An unreadable row has no knowable age.
+		return 0, false
+	}
+	var since time.Time
+	if d, err := time.Parse("2006-01-02", foundedAt); err == nil {
+		since = d
+	} else if t, err := parseStoredInstant(createdAt); err == nil {
+		since = t
+	} else {
+		return 0, false
+	}
+	age := int(time.Since(since).Hours() / 24)
+	if age < 0 {
+		age = 0
+	}
+	return age, true
+}
+
+// parseStoredInstant reads a stored ISO 8601 timestamp in either of the
+// shapes the schema writes: with milliseconds (the strftime default) or
+// without.
+func parseStoredInstant(s string) (time.Time, error) {
+	return clock.Parse(s)
+}
+
+// electorateFilter is electorateMembership plus the minimum voting tenure in
+// force — the whole condition for "may vote here, right now" — together with
+// the args the tenure term binds. The tenure is effectiveTenureDays, never
+// the raw configured number.
+func electorateFilter(db *database.DB, nodeID, prefix string, gc model.GovernanceConfig) (string, []interface{}) {
+	cond := electorateMembership(prefix)
+	var args []interface{}
+	if days := effectiveTenureDays(db, nodeID, gc); days > 0 {
+		// Stored timestamps are ISO 8601 with a 'T'; format the cutoff the
+		// same way so the string comparison stays chronological.
+		cond += " AND " + prefix + "joined_at <= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?)"
+		args = append(args, fmt.Sprintf("-%d days", days))
+	}
+	return cond, args
+}
+
+// voteEligibleAt is the day a member still inside the tenure window may
+// first cast a ballot here, as a date, or "" when tenure is not what is
+// stopping them — they may already vote, they are not in the room at all,
+// or this patch has no tenure bar in force.
+//
+// The page needs this because the frozen terms carry the *configured*
+// number and the gate enforces the *effective* one (docs/adr/098), so a
+// page reading `min_voting_tenure_days` recites a rule that may not be
+// running. Five simulated members read "voting requires 30 days'
+// membership" under a button that took their vote; one pressed it and
+// could not tell whether it had counted.
+func voteEligibleAt(db *database.DB, nodeID, userID string, gc model.GovernanceConfig) string {
+	days := effectiveTenureDays(db, nodeID, gc)
+	if days <= 0 || userID == "" {
+		return ""
+	}
+	var eligible, today string
+	err := db.QueryRow(
+		`SELECT date(joined_at, ?), date('now') FROM memberships
+		 WHERE node_id = ? AND user_id = ? AND `+electorateMembership(""),
+		fmt.Sprintf("+%d days", days), nodeID, userID,
+	).Scan(&eligible, &today)
+	if err != nil || eligible <= today {
+		return ""
+	}
+	return eligible
+}
+
+// mayPropose reports whether one person may author a proposal on a node.
+//
+// It is electorateMembership without the tenure clause, and deliberately so:
+// the minimum *voting* tenure gates casting a ballot, not raising the question.
+// Everything else about the two is the same set, so it is read off the same
+// condition rather than spelled out again (docs/adr/044) — the frontend gates
+// say `isAdmin || membershipRole === 'member' || membershipRole === 'admin'`,
+// and this is that sentence in SQL.
+func mayPropose(db *database.DB, userID, nodeID string) bool {
+	var one int
+	return db.QueryRow(
+		`SELECT 1 FROM memberships WHERE node_id = ? AND user_id = ? AND `+electorateMembership(""),
+		nodeID, userID,
+	).Scan(&one) == nil
+}
+
+// inElectorate reports whether one person may currently vote on a node's
+// proposals. Every surface that asks "may this person vote?" — the vote gate,
+// and the governance hub's "needs your vote" count, which must not nudge
+// someone the gate will refuse — asks it here.
+func inElectorate(db *database.DB, userID, nodeID string, gc model.GovernanceConfig) bool {
+	return inElectorateExcept(db, userID, nodeID, gc, "")
+}
+
+// inElectorateExcept is inElectorate with the recused subject taken out, so
+// the gate and the denominator agree (docs/adr/044).
+func inElectorateExcept(db *database.DB, userID, nodeID string, gc model.GovernanceConfig, exceptUserID string) bool {
+	if exceptUserID != "" && userID == exceptUserID {
+		return false
+	}
+	cond, args := electorateFilter(db, nodeID, "", gc)
+	all := append([]interface{}{nodeID, userID}, args...)
+	var one int
+	return db.QueryRow(
+		`SELECT 1 FROM memberships WHERE node_id = ? AND user_id = ? AND `+cond, all...,
+	).Scan(&one) == nil
+}
+
+// electorateDenial explains why a person may not vote, or returns "" when they
+// may. The two answers worth telling apart — not one of us, not here long
+// enough — are both read off the one electorate condition rather than from a
+// second implementation of it.
+func electorateDenial(db *database.DB, userID, nodeID string, gc model.GovernanceConfig) string {
+	return electorateDenialExcept(db, userID, nodeID, gc, "")
+}
+
+// electorateDenialExcept adds the third answer recusal makes possible: this
+// proposal is about you. It is named separately from the other two because a
+// recused subject is not "not one of us" — they are in the electorate for
+// every other vote, and telling them they are not a member would be false.
+func electorateDenialExcept(db *database.DB, userID, nodeID string, gc model.GovernanceConfig, exceptUserID string) string {
+	if exceptUserID != "" && userID == exceptUserID {
+		return "this patch does not let people vote on proposals about themselves"
+	}
+	if inElectorate(db, userID, nodeID, gc) {
+		return ""
+	}
+	if days := effectiveTenureDays(db, nodeID, gc); days > 0 && inElectorate(db, userID, nodeID, model.GovernanceConfig{}) {
+		return fmt.Sprintf("must be a member for at least %d days to vote", days)
+	}
+	return "must be member of node to vote"
 }

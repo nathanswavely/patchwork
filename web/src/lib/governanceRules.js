@@ -271,9 +271,15 @@ const VOTE_TERM_LABELS = new Set([
  */
 export function readableVoteTerms(terms, effectiveTenureDays = 0) {
   if (!terms) return [];
-  return readableRules(terms)
+  const rows = readableRules(terms)
     .filter((line) => VOTE_TERM_LABELS.has(line.label))
     .map((line) => line.label === 'Before a new member may vote'
       ? { ...line, value: effectiveTenureDays > 0 ? days(effectiveTenureDays) : 'Straight away' }
       : line);
+  // Stamped on a proposal when it opened, never a patch rule, so it is not
+  // a row of readableRules (docs/adr/2026-12-06-a-reject-under-consensus-says-why.md).
+  if (terms.reject_needs_reason) {
+    rows.push({ label: 'A reject needs a reason', value: 'Yes' });
+  }
+  return rows;
 }
