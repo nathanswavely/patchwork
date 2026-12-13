@@ -15,12 +15,15 @@ import { luminance, contrastRatio, textOnColor } from '../lib/quiltTheme.js';
 // looks like was checked in the running app.
 const read = (p) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 const quilt = read('components/QuiltCanvas.svelte');
+// The marks' constants and pure rules live in lib/quiltMarks.js.
+const marks = read('lib/quiltMarks.js');
 
 function fn(name) {
-  const start = quilt.indexOf(`function ${name}(`);
+  const src = quilt.includes(`function ${name}(`) ? quilt : marks;
+  const start = src.indexOf(`function ${name}(`);
   expect(start).toBeGreaterThan(-1);
-  const next = quilt.indexOf('\n  function ', start + 1);
-  return quilt.slice(start, next === -1 ? undefined : next);
+  const next = src.indexOf(src === quilt ? '\n  function ' : '\nexport function ', start + 1);
+  return src.slice(start, next === -1 ? undefined : next);
 }
 
 describe('a corner mark', () => {
@@ -42,7 +45,7 @@ describe('a corner mark', () => {
     // Below the floor against the worst fabric, and only if a dark wash
     // helps: it never does for a glyph darker than the fabric.
     expect(decide).toMatch(/return bare < MARK_MIN_CONTRAST && shaded > bare;/);
-    expect(quilt).toMatch(/const MARK_MIN_CONTRAST = 3;/);
+    expect(marks).toMatch(/const MARK_MIN_CONTRAST = 3;/);
   });
 
   it('samples the block under the corner, not the screen', () => {
@@ -57,14 +60,14 @@ describe('a corner mark', () => {
   });
 
   it('fades the shadow to nothing at its edge', () => {
-    expect(quilt).toMatch(/const MARK_SHADOW_STOPS = \[\[0, [\d.]+\], \[[\d.]+, [\d.]+\], \[1, 0\]\]/);
+    expect(marks).toMatch(/const MARK_SHADOW_STOPS = \[\[0, [\d.]+\], \[[\d.]+, [\d.]+\], \[1, 0\]\]/);
     expect(quilt).toMatch(/append\('radialGradient'\)\.attr\('id', MARK_SHADOW_ID\)/);
   });
 
   it('draws the motif in one color, not the patch identity color', () => {
     expect(quilt).not.toMatch(/identityColorForPatch/);
     expect(fn('syncMotifMark')).toMatch(/createMotifGroup\(entry\.tile\.data, MARK_GLYPH_PX, MARK_MOTIF_FILL\)/);
-    expect(quilt).toMatch(/const MARK_MOTIF_FILL = '#fff'/);
+    expect(marks).toMatch(/const MARK_MOTIF_FILL = '#fff'/);
   });
 
   it('keeps the status colors that tell star, heart and motif apart', () => {

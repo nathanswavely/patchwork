@@ -15,6 +15,7 @@ const read = (p) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 const home = read('pages/SocialHome.svelte');
 const map = read('components/MapView.svelte');
 const quilt = read('components/QuiltCanvas.svelte');
+const quiltSupport = read('lib/quiltSupport.js');
 const dock = read('components/DockedProfile.svelte');
 
 describe('previewing a patch', () => {
@@ -78,7 +79,7 @@ describe('previewing a patch', () => {
     // pointerenter is the front half of a tap. So each enter asks the
     // pointer, and a click — answered by the docked profile — hides the tip
     // rather than leaving it on top of that answer.
-    expect(quilt).toMatch(/function isHoverPointer\(event\)[\s\S]{0,80}pointerType !== 'touch'/);
+    expect(quiltSupport).toMatch(/function isHoverPointer\(event\)[\s\S]{0,80}pointerType !== 'touch'/);
     expect(quilt).not.toMatch(/\.on\('mouseenter'/);
     expect(quilt).not.toMatch(/addEventListener\('mouseenter'/);
     expect(quilt).toMatch(/\.on\('pointerenter', function\(event\) \{\s*if \(!isHoverPointer\(event\)\) return;/);
