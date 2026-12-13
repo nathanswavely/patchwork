@@ -14,10 +14,10 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-// Every addRoute('<pattern>', '<name>') in App.svelte, in source order —
+// Every addRoute('<pattern>', '<name>') in lib/appRoutes.js, in source order —
 // order matters to the router's specificity tie-breaks.
 function appRoutes() {
-  const src = readFileSync(resolve(process.cwd(), 'src/App.svelte'), 'utf8');
+  const src = readFileSync(resolve(process.cwd(), 'src/lib/appRoutes.js'), 'utf8');
   return [...src.matchAll(/addRoute\('([^']+)',\s*'([^']+)'\)/g)].map((m) => ({
     pattern: m[1],
     name: m[2],

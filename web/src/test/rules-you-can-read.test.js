@@ -14,7 +14,7 @@ const page = shipped('../pages/GovernanceRules.svelte');
 const shell = shipped('../components/GovernanceShell.svelte');
 const overview = shipped('../components/GovernanceOverview.svelte');
 const editor = shipped('../pages/RulesProposalEditor.svelte');
-const app = shipped('../App.svelte');
+const routes = shipped('../lib/appRoutes.js');
 
 // F-117. "I did not want to propose anything, I wanted to *look*. I
 // genuinely hesitated for a minute before clicking it, because on this site
@@ -23,8 +23,8 @@ const app = shipped('../App.svelte');
 
 describe('a patch can be read without being changed', () => {
   it('has a URL of its own, after the more specific propose route', () => {
-    const propose = app.indexOf("addRoute('/patches/:slug/governance/rules/propose'");
-    const read = app.indexOf("addRoute('/patches/:slug/governance/rules'");
+    const propose = routes.indexOf("addRoute('/patches/:slug/governance/rules/propose'");
+    const read = routes.indexOf("addRoute('/patches/:slug/governance/rules'");
     expect(propose).toBeGreaterThan(-1);
     expect(read).toBeGreaterThan(propose);
   });

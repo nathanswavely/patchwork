@@ -19,7 +19,7 @@ describe('The moderation log page', () => {
 
   it('is its own route in the patch workspace, behind sign-in', () => {
     const app = source('App.svelte');
-    expect(app).toMatch(/addRoute\('\/patches\/:slug\/moderation', 'patchModerationLog'\)/);
+    expect(source('lib/appRoutes.js')).toMatch(/addRoute\('\/patches\/:slug\/moderation', 'patchModerationLog'\)/);
     expect(app).toMatch(/if \(name === 'patchModerationLog'\) return 'noticeboard';/);
     expect(app).toMatch(/'patchNotice', 'patchModerationLog',\n\s+'adminDashboard'/);
   });

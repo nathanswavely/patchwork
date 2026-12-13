@@ -19,8 +19,8 @@ describe('About and Lining routes', () => {
   const app = source('App.svelte');
 
   it('registers /about and /lining', () => {
-    expect(app).toContain("addRoute('/about', 'about')");
-    expect(app).toContain("addRoute('/lining', 'lining')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/about', 'about')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/lining', 'lining')");
   });
 
   it('renders both inside the social shell, not the standalone/admin/workspace shells', () => {

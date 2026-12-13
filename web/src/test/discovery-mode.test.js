@@ -85,7 +85,7 @@ describe('the Welcome split', () => {
   it('keeps /welcome auth-gated and gives /discover its own public route', () => {
     // docs/adr/040 is not amended: its gating was always about orientation.
     const src = source('App.svelte');
-    expect(src).toContain("addRoute('/discover', 'discover')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/discover', 'discover')");
     expect(src).toContain("routeName === 'welcome' && isAuthChecked() && !isLoggedIn()");
   });
 

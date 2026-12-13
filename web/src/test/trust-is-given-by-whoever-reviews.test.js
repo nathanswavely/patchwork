@@ -166,7 +166,7 @@ describe('Patch Settings lists trusted contributors and takes the grant back (de
 
 describe('the ask has a page per patch (decision 11)', () => {
   it('is a route inside the patch shell, public, with a tab id of its own', () => {
-    expect(app).toContain("addRoute('/patches/:slug/contribute', 'patchContribute');");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/patches/:slug/contribute', 'patchContribute');");
     expect(app).toMatch(/patchShellRoutes = new Set\(\[\s*'claimPatch', 'patchContribute',/);
     expect(app).toMatch(/if \(name === 'patchContribute'\) return 'contribute';/);
     expect(app).toMatch(/\{:else if routeName === 'patchContribute'\}\s*<PatchContribute \/>/);

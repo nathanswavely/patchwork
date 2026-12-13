@@ -77,9 +77,9 @@ describe('App registers the scoped routes and drops the in-memory default', () =
   const src = source('App.svelte');
 
   it('registers the My Quilt suffix on each surface', () => {
-    expect(src).toContain("addRoute('/my', 'homeMy')");
-    expect(src).toContain("addRoute('/map/my', 'mapMy')");
-    expect(src).toContain("addRoute('/events/my', 'eventListMy')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/my', 'homeMy')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/map/my', 'mapMy')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/events/my', 'eventListMy')");
   });
 
   it('derives scope from the route, not from in-memory state', () => {

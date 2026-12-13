@@ -58,7 +58,7 @@ describe('App wires the setup route and guards it', () => {
   const src = source('App.svelte');
 
   it('registers the route and imports the page', () => {
-    expect(src).toContain("addRoute('/patches/:slug/setup', 'patchSetup')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/patches/:slug/setup', 'patchSetup')");
     expect(src).toContain("import PatchSetup from './pages/PatchSetup.svelte'");
     expect(src).toMatch(/routeName === 'patchSetup'[\s\S]{0,40}<PatchSetup slug={routeParams\.slug} \/>/);
   });
