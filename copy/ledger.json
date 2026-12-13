@@ -36984,6 +36984,52 @@
       ]
     },
     {
+      "id": "7d9eb7acb13e",
+      "text": "Close",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/GlobalBar.svelte",
+          "line": 136,
+          "kind": "attr:title",
+          "raw": "Close",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/Modal.svelte",
+          "line": 17,
+          "kind": "attr:aria-label",
+          "raw": "Close",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/ShellSheets.svelte",
+          "line": 83,
+          "kind": "attr:aria-label",
+          "raw": "Close",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/SidePanel.svelte",
+          "line": 22,
+          "kind": "attr:aria-label",
+          "raw": "Close",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/TemplatePreviewDrawer.svelte",
+          "line": 117,
+          "kind": "attr:aria-label",
+          "raw": "Close",
+          "quote": "\""
+        }
+      ]
+    },
+    {
       "id": "03507f86120f",
       "text": "Instance admin",
       "words": 2,
@@ -36994,9 +37040,357 @@
       "occurrences": [
         {
           "file": "web/src/components/GlobalBar.svelte",
-          "line": 130,
+          "line": 149,
           "kind": "markup",
           "raw": "Instance admin",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/GlobalBar.svelte",
+          "line": 157,
+          "kind": "markup",
+          "raw": "Instance admin",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d4788f256f73",
+      "text": "View profile",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "AI-drafted with docs/adr/083; left as-is, not yet read by a person.",
+      "occurrences": [
+        {
+          "file": "web/src/components/GlobalBar.svelte",
+          "line": 150,
+          "kind": "markup",
+          "raw": "View profile",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/PersonCard.svelte",
+          "line": 134,
+          "kind": "markup",
+          "raw": "View profile",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "67b696468610",
+      "text": "Dashboard",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/GlobalBar.svelte",
+          "line": 165,
+          "kind": "markup",
+          "raw": "Dashboard",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/Dashboard.svelte",
+          "line": 142,
+          "kind": "markup",
+          "raw": "Dashboard",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "74a883a037bc",
+      "text": "Settings",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/GlobalBar.svelte",
+          "line": 166,
+          "kind": "markup",
+          "raw": "Settings",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/PatchProfileHead.svelte",
+          "line": 259,
+          "kind": "markup",
+          "raw": "Settings",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/PatchRelationship.svelte",
+          "line": 67,
+          "kind": "js-string",
+          "raw": "Settings",
+          "quote": "'",
+          "at": "label"
+        },
+        {
+          "file": "web/src/components/SettingsShell.svelte",
+          "line": 17,
+          "kind": "js-string",
+          "raw": "Settings",
+          "quote": "'",
+          "at": "title"
+        },
+        {
+          "file": "web/src/components/UserSettingsShell.svelte",
+          "line": 22,
+          "kind": "attr:title",
+          "raw": "Settings",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/lib/adminPanel.js",
+          "line": 40,
+          "kind": "js-string",
+          "raw": "Settings",
+          "quote": "'",
+          "at": "label"
+        },
+        {
+          "file": "web/src/lib/finderProviders.js",
+          "line": 174,
+          "kind": "js-string",
+          "raw": "Settings",
+          "quote": "'",
+          "at": "type"
+        },
+        {
+          "file": "web/src/lib/patchWorkspace.js",
+          "line": 34,
+          "kind": "js-string",
+          "raw": "Settings",
+          "quote": "'",
+          "at": "label"
+        },
+        {
+          "file": "web/src/lib/patchWorkspace.js",
+          "line": 70,
+          "kind": "js-string",
+          "raw": "Settings",
+          "quote": "'",
+          "at": "label"
+        }
+      ]
+    },
+    {
+      "id": "74ff1221f874",
+      "text": "Add a patch",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
+      "occurrences": [
+        {
+          "file": "web/src/components/GlobalBar.svelte",
+          "line": 170,
+          "kind": "markup",
+          "raw": "Add a patch",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/TrustScopePicker.svelte",
+          "line": 148,
+          "kind": "markup",
+          "raw": "Add a patch",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 414,
+          "kind": "markup",
+          "raw": "Add a patch",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/Dashboard.svelte",
+          "line": 247,
+          "kind": "markup",
+          "raw": "Add a patch",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchForm.svelte",
+          "line": 448,
+          "kind": "markup",
+          "raw": "Add a patch",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e72b7718f8b9",
+      "text": "Add an event",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Patch-granted trust and the per-patch ask page (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md), drafted by Claude; listed to Nathan for review.",
+      "occurrences": [
+        {
+          "file": "web/src/components/GlobalBar.svelte",
+          "line": 171,
+          "kind": "markup",
+          "raw": "Add an event",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchContribute.svelte",
+          "line": 104,
+          "kind": "markup",
+          "raw": "Add an event",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchContribute.svelte",
+          "line": 145,
+          "kind": "markup",
+          "raw": "Add an event",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4efca0d10c5f",
+      "text": "About",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/GlobalBar.svelte",
+          "line": 176,
+          "kind": "markup",
+          "raw": "About",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/PatchProfileGlimpses.svelte",
+          "line": 304,
+          "kind": "markup",
+          "raw": "About",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "97a57804242a",
+      "text": "The Label",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/GlobalBar.svelte",
+          "line": 177,
+          "kind": "markup",
+          "raw": "The Label",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/LabelFooter.svelte",
+          "line": 78,
+          "kind": "markup",
+          "raw": "The Label",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/LabelFooter.svelte",
+          "line": 104,
+          "kind": "markup",
+          "raw": "The Label",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/ShellSheets.svelte",
+          "line": 44,
+          "kind": "attr:title",
+          "raw": "The Label",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/AdminLabel.svelte",
+          "line": 169,
+          "kind": "markup",
+          "raw": "The Label",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 69,
+          "kind": "markup",
+          "raw": "The Label",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "c1c224b03cd9",
+      "text": "Admin",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/GlobalBar.svelte",
+          "line": 179,
+          "kind": "markup",
+          "raw": "Admin",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/PatchRelationship.svelte",
+          "line": 50,
+          "kind": "js-string",
+          "raw": "Admin",
+          "quote": "'",
+          "at": "label"
+        },
+        {
+          "file": "web/src/components/UserAdminCard.svelte",
+          "line": 352,
+          "kind": "markup",
+          "raw": "Admin",
+          "quote": null
+        },
+        {
+          "file": "web/src/lib/notificationRow.js",
+          "line": 39,
+          "kind": "js-string",
+          "raw": "Admin",
+          "quote": "'",
+          "at": "context"
+        },
+        {
+          "file": "web/src/pages/AdminUsers.svelte",
+          "line": 207,
+          "kind": "markup",
+          "raw": "Admin",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 711,
+          "kind": "markup",
+          "raw": "Admin",
           "quote": null
         }
       ]
@@ -37012,7 +37406,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GlobalBar.svelte",
-          "line": 156,
+          "line": 184,
           "kind": "markup",
           "raw": "Log Out",
           "quote": null
@@ -37030,7 +37424,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GlobalBar.svelte",
-          "line": 174,
+          "line": 202,
           "kind": "attr:aria-label",
           "raw": "Display",
           "quote": "\""
@@ -40366,52 +40760,6 @@
       ]
     },
     {
-      "id": "97a57804242a",
-      "text": "The Label",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/LabelFooter.svelte",
-          "line": 78,
-          "kind": "markup",
-          "raw": "The Label",
-          "quote": null
-        },
-        {
-          "file": "web/src/components/LabelFooter.svelte",
-          "line": 104,
-          "kind": "markup",
-          "raw": "The Label",
-          "quote": null
-        },
-        {
-          "file": "web/src/components/ShellSheets.svelte",
-          "line": 44,
-          "kind": "attr:title",
-          "raw": "The Label",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/pages/AdminLabel.svelte",
-          "line": 169,
-          "kind": "markup",
-          "raw": "The Label",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 69,
-          "kind": "markup",
-          "raw": "The Label",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "aac77df34720",
       "text": "Feedback",
       "words": 1,
@@ -41971,45 +42319,6 @@
           "raw": "Dialog",
           "quote": "'",
           "at": "label"
-        }
-      ]
-    },
-    {
-      "id": "7d9eb7acb13e",
-      "text": "Close",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/Modal.svelte",
-          "line": 17,
-          "kind": "attr:aria-label",
-          "raw": "Close",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/components/ShellSheets.svelte",
-          "line": 83,
-          "kind": "attr:aria-label",
-          "raw": "Close",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/components/SidePanel.svelte",
-          "line": 22,
-          "kind": "attr:aria-label",
-          "raw": "Close",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/components/TemplatePreviewDrawer.svelte",
-          "line": 117,
-          "kind": "attr:aria-label",
-          "raw": "Close",
-          "quote": "\""
         }
       ]
     },
@@ -43627,24 +43936,6 @@
       ]
     },
     {
-      "id": "4efca0d10c5f",
-      "text": "About",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 304,
-          "kind": "markup",
-          "raw": "About",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "a1493990b16f",
       "text": "atproto handle, proved when this patch was claimed",
       "words": 8,
@@ -43928,79 +44219,6 @@
           "kind": "attr:title",
           "raw": "View design",
           "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "74a883a037bc",
-      "text": "Settings",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 259,
-          "kind": "markup",
-          "raw": "Settings",
-          "quote": null
-        },
-        {
-          "file": "web/src/components/PatchRelationship.svelte",
-          "line": 67,
-          "kind": "js-string",
-          "raw": "Settings",
-          "quote": "'",
-          "at": "label"
-        },
-        {
-          "file": "web/src/components/SettingsShell.svelte",
-          "line": 17,
-          "kind": "js-string",
-          "raw": "Settings",
-          "quote": "'",
-          "at": "title"
-        },
-        {
-          "file": "web/src/components/UserSettingsShell.svelte",
-          "line": 22,
-          "kind": "attr:title",
-          "raw": "Settings",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/lib/adminPanel.js",
-          "line": 40,
-          "kind": "js-string",
-          "raw": "Settings",
-          "quote": "'",
-          "at": "label"
-        },
-        {
-          "file": "web/src/lib/finderProviders.js",
-          "line": 174,
-          "kind": "js-string",
-          "raw": "Settings",
-          "quote": "'",
-          "at": "type"
-        },
-        {
-          "file": "web/src/lib/patchWorkspace.js",
-          "line": 34,
-          "kind": "js-string",
-          "raw": "Settings",
-          "quote": "'",
-          "at": "label"
-        },
-        {
-          "file": "web/src/lib/patchWorkspace.js",
-          "line": 70,
-          "kind": "js-string",
-          "raw": "Settings",
-          "quote": "'",
-          "at": "label"
         }
       ]
     },
@@ -44436,54 +44654,6 @@
           "raw": "Leave",
           "quote": "'",
           "at": "exit"
-        }
-      ]
-    },
-    {
-      "id": "c1c224b03cd9",
-      "text": "Admin",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/PatchRelationship.svelte",
-          "line": 50,
-          "kind": "js-string",
-          "raw": "Admin",
-          "quote": "'",
-          "at": "label"
-        },
-        {
-          "file": "web/src/components/UserAdminCard.svelte",
-          "line": 352,
-          "kind": "markup",
-          "raw": "Admin",
-          "quote": null
-        },
-        {
-          "file": "web/src/lib/notificationRow.js",
-          "line": 39,
-          "kind": "js-string",
-          "raw": "Admin",
-          "quote": "'",
-          "at": "context"
-        },
-        {
-          "file": "web/src/pages/AdminUsers.svelte",
-          "line": 207,
-          "kind": "markup",
-          "raw": "Admin",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 711,
-          "kind": "markup",
-          "raw": "Admin",
-          "quote": null
         }
       ]
     },
@@ -44998,24 +45168,6 @@
           "line": 275,
           "kind": "markup",
           "raw": "Retry",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "d4788f256f73",
-      "text": "View profile",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "AI-drafted with docs/adr/083; left as-is, not yet read by a person.",
-      "occurrences": [
-        {
-          "file": "web/src/components/PersonCard.svelte",
-          "line": 134,
-          "kind": "markup",
-          "raw": "View profile",
           "quote": null
         }
       ]
@@ -50890,45 +51042,6 @@
           "kind": "js-string",
           "raw": "No patch picked yet",
           "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "74ff1221f874",
-      "text": "Add a patch",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
-      "occurrences": [
-        {
-          "file": "web/src/components/TrustScopePicker.svelte",
-          "line": 148,
-          "kind": "markup",
-          "raw": "Add a patch",
-          "quote": null
-        },
-        {
-          "file": "web/src/components/UserAdminCard.svelte",
-          "line": 414,
-          "kind": "markup",
-          "raw": "Add a patch",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/Dashboard.svelte",
-          "line": 247,
-          "kind": "markup",
-          "raw": "Add a patch",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchForm.svelte",
-          "line": 448,
-          "kind": "markup",
-          "raw": "Add a patch",
-          "quote": null
         }
       ]
     },
@@ -70254,24 +70367,6 @@
       }
     },
     {
-      "id": "67b696468610",
-      "text": "Dashboard",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/Dashboard.svelte",
-          "line": 142,
-          "kind": "markup",
-          "raw": "Dashboard",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "e5838cc38d2b",
       "text": "Welcome back, {user.display_name || user.username}.",
       "words": 2,
@@ -76394,31 +76489,6 @@
           "line": 143,
           "kind": "markup",
           "raw": "Your events appear without review.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "e72b7718f8b9",
-      "text": "Add an event",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Patch-granted trust and the per-patch ask page (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md), drafted by Claude; listed to Nathan for review.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchContribute.svelte",
-          "line": 104,
-          "kind": "markup",
-          "raw": "Add an event",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchContribute.svelte",
-          "line": 145,
-          "kind": "markup",
-          "raw": "Add an event",
           "quote": null
         }
       ]
