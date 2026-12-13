@@ -133,7 +133,7 @@
         {#if userMenuOpen}
           <div class="lt-popover user-dropdown" class:user-screen={userScreen}>
             {#if userScreen}
-              <button type="button" class="user-screen-close" onclick={() => { userMenuOpen = false; }} aria-label="Close menu" title="Close menu">
+              <button type="button" class="user-screen-close" onclick={() => { userMenuOpen = false; }} aria-label="Close" title="Close">
                 <X size={22} />
               </button>
               <a class="user-screen-who" href="/users/{getUser()?.username}" onclick={(e) => { handleNav(e, `/users/${getUser()?.username}`); userMenuOpen = false; }}>

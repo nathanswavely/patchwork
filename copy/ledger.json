@@ -36984,19 +36984,47 @@
       ]
     },
     {
-      "id": "6ccd5c785604",
-      "text": "Close menu",
-      "words": 2,
+      "id": "7d9eb7acb13e",
+      "text": "Close",
+      "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
-      "note": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
       "occurrences": [
         {
           "file": "web/src/components/GlobalBar.svelte",
           "line": 136,
           "kind": "attr:title",
-          "raw": "Close menu",
+          "raw": "Close",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/Modal.svelte",
+          "line": 17,
+          "kind": "attr:aria-label",
+          "raw": "Close",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/ShellSheets.svelte",
+          "line": 83,
+          "kind": "attr:aria-label",
+          "raw": "Close",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/SidePanel.svelte",
+          "line": 22,
+          "kind": "attr:aria-label",
+          "raw": "Close",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/TemplatePreviewDrawer.svelte",
+          "line": 117,
+          "kind": "attr:aria-label",
+          "raw": "Close",
           "quote": "\""
         }
       ]
@@ -42291,45 +42319,6 @@
           "raw": "Dialog",
           "quote": "'",
           "at": "label"
-        }
-      ]
-    },
-    {
-      "id": "7d9eb7acb13e",
-      "text": "Close",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/Modal.svelte",
-          "line": 17,
-          "kind": "attr:aria-label",
-          "raw": "Close",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/components/ShellSheets.svelte",
-          "line": 83,
-          "kind": "attr:aria-label",
-          "raw": "Close",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/components/SidePanel.svelte",
-          "line": 22,
-          "kind": "attr:aria-label",
-          "raw": "Close",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/components/TemplatePreviewDrawer.svelte",
-          "line": 117,
-          "kind": "attr:aria-label",
-          "raw": "Close",
-          "quote": "\""
         }
       ]
     },
