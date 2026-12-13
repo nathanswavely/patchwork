@@ -3,7 +3,7 @@
  *
  * Walks the placement flow: a patch admin opens the picker, clicks the map to
  * drop a marker, saves explicitly, sees the patch is now on the map, then
- * removes it.
+ * removes the location.
  *
  * DATA OWNERSHIP: this spec creates its own uniquely-named patch via the API
  * as `admin` (who becomes its admin) and only ever mutates that patch's
@@ -31,17 +31,18 @@ test.describe('Map location placement', () => {
     expect(slug).toBeTruthy();
   });
 
-  test('the info page starts off the map', async ({ page }) => {
+  test('the info page starts with no location', async ({ page }) => {
     await loginAs(page, 'admin');
     await goto(page, `/patches/${slug}/settings/info`);
-    await expect(page.getByText('Not on the map.')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Set map location' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add location' })).toBeVisible();
+    await expect(page.getByText('On the map', { exact: true })).toHaveCount(0);
   });
 
   test('placing a marker and saving puts the patch on the map', async ({ page }) => {
     await loginAs(page, 'admin');
     await goto(page, `/patches/${slug}/settings/info`);
 
+    await page.getByRole('button', { name: 'Add location' }).click();
     await page.getByRole('button', { name: 'Set map location' }).click();
 
     // The picker map renders. Click its center to drop the marker
@@ -62,19 +63,24 @@ test.describe('Map location placement', () => {
     await expect(page.locator('.picker-coords')).toBeVisible();
     await save.click();
 
-    // Back on the info page, the patch now reads as on the map.
-    await expect(page.getByText('On the map at')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Adjust map location' })).toBeVisible();
+    // Back on the info page, the location is listed as on the map.
+    await expect(page.getByText('On the map', { exact: true })).toBeVisible();
+    const res = await page.request.get(`/api/v1/nodes/${slug}`);
+    const body = await res.json();
+    expect(body.locations).toHaveLength(1);
+    expect(body.locations[0].latitude).not.toBeNull();
   });
 
-  test('removing the marker takes the patch off the map', async ({ page }) => {
+  test('removing the location takes the patch off the map', async ({ page }) => {
     await loginAs(page, 'admin');
     await goto(page, `/patches/${slug}/settings/info`);
 
+    await page.getByRole('button', { name: 'Edit Map location' }).click();
     // ConfirmAction is a two-step button: click to arm, click again to confirm.
-    await page.getByRole('button', { name: 'Remove from map' }).click();
+    await page.getByRole('button', { name: 'Remove location' }).click();
     await page.getByRole('button', { name: 'Remove', exact: true }).click();
 
-    await expect(page.getByText('Not on the map.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add location' })).toBeVisible();
+    await expect(page.getByText('On the map', { exact: true })).toHaveCount(0);
   });
 });

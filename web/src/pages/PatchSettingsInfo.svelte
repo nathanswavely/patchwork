@@ -7,10 +7,8 @@
   import InlineEdit from '../components/InlineEdit.svelte';
   import ConfirmAction from '../components/ConfirmAction.svelte';
   import TagPicker from '../components/TagPicker.svelte';
-  import MapLocationPicker from '../components/MapLocationPicker.svelte';
-  import { hasMapLocation, formatCoord } from '../lib/mapLocation.js';
+  import LocationsEditor from '../components/LocationsEditor.svelte';
   import { isPlaceZone } from '../lib/datetime.js';
-  import { suggestPlace, worthLookingUp } from '../lib/placeSuggestion.js';
   import AIUseQuestion from '../components/AIUseQuestion.svelte';
   import AIWorkQuestion from '../components/AIWorkQuestion.svelte';
   import { aiField, aiAnswerMissing } from '../lib/aiUse.js';
@@ -44,47 +42,11 @@
   // to a refusal.
   let isPatchAdmin = $derived(patch.value.membershipRole === 'admin');
 
-  // Map location (issue #4): a placed marker, independent of the address
-  // prose above. Placement is a deliberate, explicit-save flow — the picker
-  // opens, the admin drops/drags a marker, and only then does it save.
-  let placingLocation = $state(false);
-  let savingLocation = $state(false);
+  // Where the Location section's map picker starts, and the quilt's zone,
+  // so this patch's empty timezone field can say what leaving it empty
+  // means rather than just looking unset.
   let mapCenter = $state(null);
-  // The quilt's zone, so this patch's empty timezone field can say what
-  // leaving it empty actually means rather than just looking unset.
   let instanceTimezone = $state('');
-  let onMap = $derived(hasMapLocation(node?.latitude, node?.longitude));
-
-  // A suggested placement from the address (docs/adr/082), offered only to a
-  // patch that is not on the map yet. A patch someone already placed keeps
-  // the point they chose: proposing over a deliberate placement is the one
-  // thing the confirm step exists to prevent.
-  let suggestion = $state(null);
-  let lookingUp = $state(false);
-
-  // The lookup runs when the picker opens rather than on page load, so
-  // visiting settings costs nothing for a patch nobody is placing.
-  async function openPicker() {
-    placingLocation = true;
-    suggestion = null;
-    if (onMap) return;
-    const address = (node?.address || '').trim();
-    if (!worthLookingUp(address)) return;
-    lookingUp = true;
-    try {
-      suggestion = await suggestPlace(address);
-    } finally {
-      lookingUp = false;
-    }
-  }
-
-  function closePicker() {
-    placingLocation = false;
-    suggestion = null;
-  }
-  let locationReadout = $derived(
-    onMap ? formatCoord(node.latitude, node.longitude) : ''
-  );
 
   // Center the empty picker on the instance's configured area, the same
   // origin the discovery map uses.
@@ -99,40 +61,6 @@
       })
       .catch(() => {});
   });
-
-  async function saveLocation(lat, lng) {
-    savingLocation = true;
-    try {
-      await api(`nodes/${slug}`, {
-        method: 'PATCH',
-        body: { latitude: lat, longitude: lng },
-      });
-      showToast('Map location saved', 'success');
-      placingLocation = false;
-      patch.value.reload();
-    } catch (e) {
-      showToast(e.message || 'Failed to save map location', 'error');
-    } finally {
-      savingLocation = false;
-    }
-  }
-
-  async function removeLocation() {
-    savingLocation = true;
-    try {
-      await api(`nodes/${slug}`, {
-        method: 'PATCH',
-        body: { latitude: null, longitude: null },
-      });
-      showToast('Removed from map', 'success');
-      placingLocation = false;
-      patch.value.reload();
-    } catch (e) {
-      showToast(e.message || 'Failed to remove from map', 'error');
-    } finally {
-      savingLocation = false;
-    }
-  }
 
   // Links state (managed separately since InlineEdit doesn't handle arrays)
   let links = $state([]);
@@ -616,13 +544,11 @@
     <div class="links-header">
       <span class="links-label">Location</span>
     </div>
-    <InlineEdit
-      label="Address"
-      value={node?.address || ''}
-      type="text"
-      onSave={(v) => saveField('address', v)}
-      placeholder="e.g. Lancaster, PA"
-    />
+    <!-- One list of equals
+         (docs/adr/2026-12-12-no-location-is-the-main-one.md). Only the
+         patch's own admins keep the list; anyone else who reaches this page
+         edits the one location an unclaimed patch has. -->
+    <LocationsEditor {slug} {node} whole={isPatchAdmin} {mapCenter} onChanged={() => patch.value.reload()} />
 
     <!--
       Where this patch keeps time (docs/adr/045). Next to the address because
@@ -696,54 +622,6 @@
         </p>
       </div>
     {/if}
-
-    <!-- Map location (issue #4). Sharing a section with the address does
-         not make them one claim: an address never implies a map position. -->
-    <div class="map-block">
-      <span class="sub-label">Map location</span>
-      {#if onMap}
-        <p class="location-state">
-          On the map at <span class="location-coords">{locationReadout}</span>
-        </p>
-      {:else}
-        <p class="lt-muted">Not on the map.</p>
-      {/if}
-      <p class="lt-muted tags-hint">
-        Placing a marker adds this patch to the map. The marker can be
-        approximate, and is separate from the address above.
-      </p>
-
-      {#if lookingUp}
-        <p class="lt-muted tags-hint">Looking for this address...</p>
-      {/if}
-
-      {#if placingLocation}
-        <MapLocationPicker
-          lat={node?.latitude ?? null}
-          lng={node?.longitude ?? null}
-          center={mapCenter}
-          saving={savingLocation}
-          {suggestion}
-          onSave={saveLocation}
-          onCancel={closePicker}
-        />
-      {:else}
-        <div class="lt-actions location-actions">
-          <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={openPicker}>
-            {onMap ? 'Adjust map location' : 'Set map location'}
-          </button>
-          {#if onMap}
-            <ConfirmAction
-              label="Remove from map"
-              confirmLabel="Remove"
-              variant="danger"
-              disabled={savingLocation}
-              onConfirm={removeLocation}
-            />
-          {/if}
-        </div>
-      {/if}
-    </div>
   </div>
 
   <InlineEdit
@@ -1426,8 +1304,7 @@
     border-top: none;
   }
 
-  .location-section :global(.lt-inline-edit-head > .lt-eyebrow),
-  .sub-label {
+  .location-section :global(.lt-inline-edit-head > .lt-eyebrow) {
     font-size: 0.82rem;
     font-weight: 500;
     text-transform: none;
@@ -1444,32 +1321,4 @@
   .location-section .field-hint {
     margin: -0.25rem 0 0.75rem;
   }
-
-  .map-block {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    padding-top: 0.4rem;
-  }
-
-  .map-block .tags-hint,
-  .map-block .location-state,
-  .map-block .location-actions {
-    margin: 0;
-  }
-
-  .location-state {
-    font-size: 0.88rem;
-    margin: 0 0 0.15rem;
-  }
-
-  .location-coords {
-    font-variant-numeric: tabular-nums;
-    color: var(--color-text-muted);
-  }
-
-  .location-actions {
-    margin-top: 0.5rem;
-  }
-
 </style>

@@ -1,4 +1,5 @@
 <script>
+  import { nodeFromPayload } from '../lib/patchLocations.js';
   /**
    * The patch profile's head (CONTEXT.md "Patch profile", "Docked profile",
    * docs/adr/094): cover, name, counts, the state a patch wears, and the
@@ -146,7 +147,7 @@
     try {
       const data = await api(`nodes/${slug}`);
       loaded = {
-        node: data.node || data,
+        node: nodeFromPayload(data),
         isMember: data.is_member || false,
         isAdmin: data.is_admin || false,
         membershipRole: data.membership_role || '',

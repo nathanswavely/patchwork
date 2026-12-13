@@ -1,4 +1,5 @@
 <script>
+  import { nodeFromPayload } from '../lib/patchLocations.js';
   /**
    * The workspace: a patch's full-screen management and participation
    * surface (docs/adr/005). Renders the global bar with the patch's
@@ -137,7 +138,7 @@
     loadFailed = false;
     try {
       const data = await api(`nodes/${slug}`);
-      node = data.node || data;
+      node = nodeFromPayload(data);
       liningStatus = data.lining_status || '';
       isMember = data.is_member || false;
       isAdmin = data.is_admin || false;
