@@ -197,7 +197,7 @@ describe('pickers a finger can use', () => {
 
   it('Save follows the picking on a phone, in Appearance and the quilt icon', () => {
     expect(source('pages/PatchSettingsAppearance.svelte')).toContain('let showSaveBar = $derived(isNarrow() && dirty);');
-    expect(source('pages/AdminQuiltSettings.svelte')).toContain('{#if isNarrow() && iconDirty}');
+    expect(source('components/QuiltIconSettings.svelte')).toContain('{#if isNarrow() && iconDirty}');
   });
 });
 

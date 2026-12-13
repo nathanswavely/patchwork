@@ -212,7 +212,7 @@ describe('controls that now sit inside a form', () => {
 
 describe('one drawing of a tile', () => {
   it('is TilePreview, on every page that shows one', () => {
-    for (const file of ['pages/PatchForm.svelte', 'components/TileChooser.svelte', 'pages/PatchSettingsAppearance.svelte', 'pages/AdminQuiltSettings.svelte']) {
+    for (const file of ['pages/PatchForm.svelte', 'components/TileChooser.svelte', 'pages/PatchSettingsAppearance.svelte', 'components/QuiltIconSettings.svelte']) {
       const src = source(file);
       expect(src, file).toContain("import TilePreview from");
       expect(src, file).not.toMatch(/import \* as d3 from 'd3'/);

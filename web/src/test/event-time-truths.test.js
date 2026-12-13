@@ -131,7 +131,7 @@ describe('PatchProfileGlimpses — the count and the list agree', () => {
  * admin panel. docs/adr/101 named this as the clearest follow-up; this is it.
  */
 describe('AdminQuiltSettings — moving the quilt asks the same question', () => {
-  const src = source('pages/AdminQuiltSettings.svelte');
+  const src = source('components/QuiltTimekeepingSettings.svelte');
 
   it('checks the typed zone with the shared place rule, not with Intl alone', () => {
     expect(src).toMatch(/import \{ isPlaceZone \} from '\.\.\/lib\/datetime\.js'/);
