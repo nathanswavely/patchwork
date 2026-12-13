@@ -14,7 +14,7 @@ const markup = (src) =>
     .replace(/<style[\s\S]*?<\/style>/g, '')
     .replace(/<!--[\s\S]*?-->/g, '');
 
-const eventsPage = read('pages/EventsPage.svelte');
+const eventsPage = read('pages/EventsPage.svelte') + read('components/EventListRow.svelte');
 
 describe('"Community-submitted" on event rows (issue #575)', () => {
   it('is not on a row of the events list', () => {
@@ -57,7 +57,7 @@ describe('a row says it repeats (issue #578)', () => {
 
   it('is drawn by every surface that lists event rows', () => {
     for (const file of [
-      'pages/EventsPage.svelte',
+      'components/EventListRow.svelte',
       'pages/PatchEvents.svelte',
       'pages/Dashboard.svelte',
       'pages/RemotePatch.svelte',

@@ -143,7 +143,7 @@ describe('EventDetail: tags and a report', () => {
 });
 
 describe('event lists: one tag per row', () => {
-  for (const file of ['pages/EventsPage.svelte', 'pages/PatchEvents.svelte', 'components/PatchProfileGlimpses.svelte']) {
+  for (const file of ['components/EventListRow.svelte', 'pages/PatchEvents.svelte', 'components/PatchProfileGlimpses.svelte']) {
     it(`${file} tags a row made with AI`, () => {
       expect(source(file)).toMatch(/<MadeWithAI value=\{listAiValue\(event\)\} \/>/);
     });
