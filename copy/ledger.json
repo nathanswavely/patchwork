@@ -6936,36 +6936,36 @@
           "quote": null
         },
         {
-          "file": "internal/handler/claims.go",
-          "line": 358,
+          "file": "internal/handler/claims_claimant.go",
+          "line": 324,
+          "kind": "go-error-body",
+          "raw": "invalid request body",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 145,
+          "kind": "go-error-body",
+          "raw": "invalid request body",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 213,
+          "kind": "go-error-body",
+          "raw": "invalid request body",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 359,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 782,
-          "kind": "go-error-body",
-          "raw": "invalid request body",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1062,
-          "kind": "go-error-body",
-          "raw": "invalid request body",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1128,
-          "kind": "go-error-body",
-          "raw": "invalid request body",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1267,
+          "line": 365,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7139,6 +7139,13 @@
           "quote": null
         },
         {
+          "file": "internal/handler/node_create.go",
+          "line": 76,
+          "kind": "go-error-body",
+          "raw": "invalid request body",
+          "quote": null
+        },
+        {
           "file": "internal/handler/node_locations.go",
           "line": 215,
           "kind": "go-error-body",
@@ -7146,15 +7153,8 @@
           "quote": null
         },
         {
-          "file": "internal/handler/nodes.go",
-          "line": 681,
-          "kind": "go-error-body",
-          "raw": "invalid request body",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/nodes.go",
-          "line": 980,
+          "file": "internal/handler/node_update.go",
+          "line": 40,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7251,6 +7251,13 @@
           "quote": null
         },
         {
+          "file": "internal/handler/proposal_create.go",
+          "line": 81,
+          "kind": "go-error-body",
+          "raw": "invalid request body",
+          "quote": null
+        },
+        {
           "file": "internal/handler/proposal_decide.go",
           "line": 116,
           "kind": "go-error-body",
@@ -7258,22 +7265,15 @@
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 357,
+          "file": "internal/handler/proposal_update.go",
+          "line": 71,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 1659,
-          "kind": "go-error-body",
-          "raw": "invalid request body",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1975,
+          "file": "internal/handler/proposal_vote.go",
+          "line": 134,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7349,6 +7349,13 @@
           "quote": null
         },
         {
+          "file": "internal/handler/submissions_review.go",
+          "line": 173,
+          "kind": "go-error-body",
+          "raw": "invalid request body",
+          "quote": null
+        },
+        {
           "file": "internal/handler/succession.go",
           "line": 387,
           "kind": "go-error-body",
@@ -7392,28 +7399,21 @@
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 126,
+          "line": 132,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 383,
+          "line": 397,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 474,
-          "kind": "go-error-body",
-          "raw": "invalid request body",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/unclaimed.go",
-          "line": 690,
+          "line": 492,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7717,29 +7717,29 @@
           "quote": null
         },
         {
-          "file": "internal/handler/claims.go",
-          "line": 318,
+          "file": "internal/handler/claims_claimant.go",
+          "line": 42,
+          "kind": "go-error-body",
+          "raw": "node not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 225,
+          "kind": "go-error-body",
+          "raw": "node not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 274,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 510,
-          "kind": "go-error-body",
-          "raw": "node not found",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1140,
-          "kind": "go-error-body",
-          "raw": "node not found",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1187,
+          "line": 319,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7913,15 +7913,15 @@
           "quote": null
         },
         {
-          "file": "internal/handler/nodes.go",
-          "line": 968,
+          "file": "internal/handler/node_update.go",
+          "line": 28,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1487,
+          "file": "internal/handler/node_update.go",
+          "line": 565,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7983,22 +7983,22 @@
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 86,
+          "file": "internal/handler/proposal_create.go",
+          "line": 30,
+          "kind": "go-error-body",
+          "raw": "node not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/proposal_create.go",
+          "line": 172,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 306,
-          "kind": "go-error-body",
-          "raw": "node not found",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 448,
+          "line": 78,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -8209,8 +8209,8 @@
           "quote": null
         },
         {
-          "file": "internal/handler/claims.go",
-          "line": 1199,
+          "file": "internal/handler/claims_review.go",
+          "line": 289,
           "kind": "go-error-body",
           "raw": "user not found",
           "quote": null
@@ -8455,15 +8455,15 @@
           "quote": null
         },
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1374,
+          "file": "internal/handler/node_update.go",
+          "line": 440,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 1995,
+          "file": "internal/handler/proposal_update.go",
+          "line": 91,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -9035,15 +9035,15 @@
           "quote": null
         },
         {
-          "file": "internal/handler/nodes.go",
-          "line": 974,
+          "file": "internal/handler/node_update.go",
+          "line": 34,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1493,
+          "file": "internal/handler/node_update.go",
+          "line": 571,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -9105,15 +9105,15 @@
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 1861,
+          "file": "internal/handler/proposal_update.go",
+          "line": 55,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 1959,
+          "file": "internal/handler/proposal_withdraw.go",
+          "line": 86,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -10122,8 +10122,8 @@
           "quote": null
         },
         {
-          "file": "internal/handler/nodes.go",
-          "line": 412,
+          "file": "internal/handler/node_read.go",
+          "line": 195,
           "kind": "go-error-body",
           "raw": "slug required",
           "quote": null
@@ -10384,50 +10384,50 @@
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 1065,
+          "file": "internal/handler/proposal_get.go",
+          "line": 43,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 1078,
+          "file": "internal/handler/proposal_get.go",
+          "line": 56,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 1562,
+          "file": "internal/handler/proposal_update.go",
+          "line": 47,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 1622,
+          "file": "internal/handler/proposal_update.go",
+          "line": 151,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 1804,
+          "file": "internal/handler/proposal_vote.go",
+          "line": 37,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 1951,
+          "file": "internal/handler/proposal_vote.go",
+          "line": 97,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 2051,
+          "file": "internal/handler/proposal_withdraw.go",
+          "line": 29,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
@@ -10557,29 +10557,50 @@
           "quote": null
         },
         {
-          "file": "internal/handler/claims.go",
-          "line": 643,
+          "file": "internal/handler/claims_claimant.go",
+          "line": 179,
+          "kind": "go-error-body",
+          "raw": "database error",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 254,
+          "kind": "go-error-body",
+          "raw": "database error",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 181,
+          "kind": "go-error-body",
+          "raw": "database error",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 236,
+          "kind": "go-error-body",
+          "raw": "database error",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 285,
           "kind": "go-error-body",
           "raw": "database error",
           "quote": null
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 716,
+          "line": 333,
           "kind": "go-error-body",
           "raw": "database error",
           "quote": null
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 1098,
-          "kind": "go-error-body",
-          "raw": "database error",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1151,
+          "line": 345,
           "kind": "go-error-body",
           "raw": "database error",
           "quote": null
@@ -11062,8 +11083,8 @@
           "quote": null
         },
         {
-          "file": "internal/handler/claims.go",
-          "line": 1179,
+          "file": "internal/handler/claims_review.go",
+          "line": 266,
           "kind": "go-error-body",
           "raw": "user_id is required",
           "quote": null
@@ -11802,6 +11823,535 @@
       ]
     },
     {
+      "id": "f8919b60ebc6",
+      "text": "failed to load claim",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 78,
+          "kind": "go-error-body",
+          "raw": "failed to load claim",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "03d5b5894d3d",
+      "text": "failed to load claims",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Awaiting-setup surfaces (docs/adr/039). Left as drafted on review.",
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 118,
+          "kind": "go-error-body",
+          "raw": "failed to load claims",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "98d483e66146",
+      "text": "claim not found",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 164,
+          "kind": "go-error-body",
+          "raw": "claim not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 214,
+          "kind": "go-error-body",
+          "raw": "claim not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 373,
+          "kind": "go-error-body",
+          "raw": "claim not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 154,
+          "kind": "go-error-body",
+          "raw": "claim not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 389,
+          "kind": "go-error-body",
+          "raw": "claim not found",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4b2e5b78ed0b",
+      "text": "not your claim",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 168,
+          "kind": "go-error-body",
+          "raw": "not your claim",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 218,
+          "kind": "go-error-body",
+          "raw": "not your claim",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 378,
+          "kind": "go-error-body",
+          "raw": "not your claim",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 393,
+          "kind": "go-error-body",
+          "raw": "not your claim",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "df06612a853b",
+      "text": "claim is not pending",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 183,
+          "kind": "go-error-body",
+          "raw": "claim is not pending",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 260,
+          "kind": "go-error-body",
+          "raw": "claim is not pending",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 460,
+          "kind": "go-error-body",
+          "raw": "claim is not pending",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 158,
+          "kind": "go-error-body",
+          "raw": "claim is not pending",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 169,
+          "kind": "go-error-body",
+          "raw": "claim is not pending",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 185,
+          "kind": "go-error-body",
+          "raw": "claim is not pending",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "2f1499c5bca5",
+      "text": "this claim has no email verification to resend",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 222,
+          "kind": "go-error-body",
+          "raw": "this claim has no email verification to resend",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3755f434f202",
+      "text": "resend limit reached",
+      "words": 3,
+      "tier": "label",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 236,
+          "kind": "go-error-body",
+          "raw": "resend limit reached",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 263,
+          "kind": "go-error-body",
+          "raw": "resend limit reached",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": "resend limit reached — try again tomorrow",
+      "authorship": {
+        "kind": "edited"
+      }
+    },
+    {
+      "id": "92abfc915c9e",
+      "text": "invalid or already-used verification link",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 301,
+          "kind": "go-error-body",
+          "raw": "invalid or already-used verification link",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 329,
+          "kind": "go-error-body",
+          "raw": "invalid or already-used verification link",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 339,
+          "kind": "go-error-body",
+          "raw": "invalid or already-used verification link",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3f4e4f93607a",
+      "text": "this verification link has expired. Request a new email from the claim page",
+      "words": 13,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 333,
+          "kind": "go-error-body",
+          "raw": "this verification link has expired. Request a new email from the claim page",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": "this verification link has expired — request a new email from the claim page",
+      "authorship": {
+        "kind": "edited"
+      }
+    },
+    {
+      "id": "89699d04b138",
+      "text": "failed to approve claim",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 342,
+          "kind": "go-error-body",
+          "raw": "failed to approve claim",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_claimant.go",
+          "line": 463,
+          "kind": "go-error-body",
+          "raw": "failed to approve claim",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 172,
+          "kind": "go-error-body",
+          "raw": "failed to approve claim",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims.go",
+          "line": 395,
+          "kind": "go-error-body",
+          "raw": "failed to approve claim",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a28932a78826",
+      "text": "failed to query claims",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 81,
+          "kind": "go-error-body",
+          "raw": "failed to query claims",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "ef7c0568b081",
+      "text": "action must be 'approve' or 'reject'",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 191,
+          "kind": "go-error-body",
+          "raw": "action must be 'approve' or 'reject'",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/event_submissions.go",
+          "line": 191,
+          "kind": "go-error-body",
+          "raw": "action must be 'approve' or 'reject'",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/submissions_review.go",
+          "line": 298,
+          "kind": "go-error-body",
+          "raw": "action must be 'approve' or 'reject'",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4a15cab13346",
+      "text": "verification domains only apply to unclaimed patches",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 229,
+          "kind": "go-error-body",
+          "raw": "verification domains only apply to unclaimed patches",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 240,
+          "kind": "go-error-body",
+          "raw": "verification domains only apply to unclaimed patches",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8f3a1c7fa942",
+      "text": "patch is not unclaimed",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 278,
+          "kind": "go-error-body",
+          "raw": "patch is not unclaimed",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f8e72a4e7497",
+      "text": "failed to assign owner",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 299,
+          "kind": "go-error-body",
+          "raw": "failed to assign owner",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 313,
+          "kind": "go-error-body",
+          "raw": "failed to assign owner",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 317,
+          "kind": "go-error-body",
+          "raw": "failed to assign owner",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 321,
+          "kind": "go-error-body",
+          "raw": "failed to assign owner",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "035a2b6a0322",
+      "text": "unknown governance template",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 376,
+          "kind": "go-error-body",
+          "raw": "unknown governance template",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8cd22cf5e185",
+      "text": "this claim's setup window has expired. The patch is claimable again",
+      "words": 11,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 408,
+          "kind": "go-error-body",
+          "raw": "this claim's setup window has expired. The patch is claimable again",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": "this claim's setup window has expired — the patch is claimable again",
+      "authorship": {
+        "kind": "edited"
+      }
+    },
+    {
+      "id": "b4d6e8c59790",
+      "text": "this patch is no longer unclaimed",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 417,
+          "kind": "go-error-body",
+          "raw": "this patch is no longer unclaimed",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 423,
+          "kind": "go-error-body",
+          "raw": "this patch is no longer unclaimed",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "73e3192a2f60",
+      "text": "failed to complete setup",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/claims_review.go",
+          "line": 426,
+          "kind": "go-error-body",
+          "raw": "failed to complete setup",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "7535b396da37",
       "text": "this patch is not available for claiming",
       "words": 7,
@@ -11812,7 +12362,7 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 322,
+          "line": 323,
           "kind": "go-error-body",
           "raw": "this patch is not available for claiming",
           "quote": null
@@ -11830,7 +12380,7 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 333,
+          "line": 337,
           "kind": "go-error-body",
           "raw": "this patch has an approved claim awaiting setup",
           "quote": null
@@ -11848,21 +12398,21 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 342,
+          "line": 349,
           "kind": "go-error-body",
           "raw": "you already have an open claim for this patch",
           "quote": null
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 380,
+          "line": 387,
           "kind": "go-error-body",
           "raw": "you already have an open claim for this patch",
           "quote": null
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 462,
+          "line": 469,
           "kind": "go-error-body",
           "raw": "you already have an open claim for this patch",
           "quote": null
@@ -11880,7 +12430,7 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 369,
+          "line": 376,
           "kind": "go-error-body",
           "raw": "this intro link is invalid, expired, or already used. Claim the patch another way",
           "quote": null
@@ -11898,55 +12448,16 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 383,
+          "line": 390,
           "kind": "go-error-body",
           "raw": "failed to create claim",
           "quote": null
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 465,
+          "line": 472,
           "kind": "go-error-body",
           "raw": "failed to create claim",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "89699d04b138",
-      "text": "failed to approve claim",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 388,
-          "kind": "go-error-body",
-          "raw": "failed to approve claim",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 800,
-          "kind": "go-error-body",
-          "raw": "failed to approve claim",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 919,
-          "kind": "go-error-body",
-          "raw": "failed to approve claim",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1089,
-          "kind": "go-error-body",
-          "raw": "failed to approve claim",
           "quote": null
         }
       ]
@@ -11962,7 +12473,7 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 402,
+          "line": 409,
           "kind": "go-error-body",
           "raw": "method must be dns, meta_tag, did, email, or admin",
           "quote": null
@@ -11980,7 +12491,7 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 409,
+          "line": 416,
           "kind": "go-error-body",
           "raw": "this patch has no verified domain. Choose admin review",
           "quote": null
@@ -12002,499 +12513,9 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 425,
+          "line": 432,
           "kind": "go-error-body",
           "raw": "a valid email address is required for email verification",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "f8919b60ebc6",
-      "text": "failed to load claim",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 546,
-          "kind": "go-error-body",
-          "raw": "failed to load claim",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "03d5b5894d3d",
-      "text": "failed to load claims",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Awaiting-setup surfaces (docs/adr/039). Left as drafted on review.",
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 584,
-          "kind": "go-error-body",
-          "raw": "failed to load claims",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "98d483e66146",
-      "text": "claim not found",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 628,
-          "kind": "go-error-body",
-          "raw": "claim not found",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 676,
-          "kind": "go-error-body",
-          "raw": "claim not found",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 829,
-          "kind": "go-error-body",
-          "raw": "claim not found",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1071,
-          "kind": "go-error-body",
-          "raw": "claim not found",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1297,
-          "kind": "go-error-body",
-          "raw": "claim not found",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "4b2e5b78ed0b",
-      "text": "not your claim",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 632,
-          "kind": "go-error-body",
-          "raw": "not your claim",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 680,
-          "kind": "go-error-body",
-          "raw": "not your claim",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 834,
-          "kind": "go-error-body",
-          "raw": "not your claim",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1301,
-          "kind": "go-error-body",
-          "raw": "not your claim",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "df06612a853b",
-      "text": "claim is not pending",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 647,
-          "kind": "go-error-body",
-          "raw": "claim is not pending",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 722,
-          "kind": "go-error-body",
-          "raw": "claim is not pending",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 916,
-          "kind": "go-error-body",
-          "raw": "claim is not pending",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1075,
-          "kind": "go-error-body",
-          "raw": "claim is not pending",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1086,
-          "kind": "go-error-body",
-          "raw": "claim is not pending",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1102,
-          "kind": "go-error-body",
-          "raw": "claim is not pending",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "2f1499c5bca5",
-      "text": "this claim has no email verification to resend",
-      "words": 8,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 684,
-          "kind": "go-error-body",
-          "raw": "this claim has no email verification to resend",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "3755f434f202",
-      "text": "resend limit reached",
-      "words": 3,
-      "tier": "label",
-      "status": "human",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 698,
-          "kind": "go-error-body",
-          "raw": "resend limit reached",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 725,
-          "kind": "go-error-body",
-          "raw": "resend limit reached",
-          "quote": null
-        }
-      ],
-      "previous_ai_text": "resend limit reached — try again tomorrow",
-      "authorship": {
-        "kind": "edited"
-      }
-    },
-    {
-      "id": "92abfc915c9e",
-      "text": "invalid or already-used verification link",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 761,
-          "kind": "go-error-body",
-          "raw": "invalid or already-used verification link",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 787,
-          "kind": "go-error-body",
-          "raw": "invalid or already-used verification link",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 797,
-          "kind": "go-error-body",
-          "raw": "invalid or already-used verification link",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "3f4e4f93607a",
-      "text": "this verification link has expired. Request a new email from the claim page",
-      "words": 13,
-      "tier": "helper",
-      "status": "human",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 791,
-          "kind": "go-error-body",
-          "raw": "this verification link has expired. Request a new email from the claim page",
-          "quote": null
-        }
-      ],
-      "previous_ai_text": "this verification link has expired — request a new email from the claim page",
-      "authorship": {
-        "kind": "edited"
-      }
-    },
-    {
-      "id": "a28932a78826",
-      "text": "failed to query claims",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1000,
-          "kind": "go-error-body",
-          "raw": "failed to query claims",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "ef7c0568b081",
-      "text": "action must be 'approve' or 'reject'",
-      "words": 6,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1108,
-          "kind": "go-error-body",
-          "raw": "action must be 'approve' or 'reject'",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/event_submissions.go",
-          "line": 191,
-          "kind": "go-error-body",
-          "raw": "action must be 'approve' or 'reject'",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/unclaimed.go",
-          "line": 805,
-          "kind": "go-error-body",
-          "raw": "action must be 'approve' or 'reject'",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "4a15cab13346",
-      "text": "verification domains only apply to unclaimed patches",
-      "words": 7,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1144,
-          "kind": "go-error-body",
-          "raw": "verification domains only apply to unclaimed patches",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1155,
-          "kind": "go-error-body",
-          "raw": "verification domains only apply to unclaimed patches",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "8f3a1c7fa942",
-      "text": "patch is not unclaimed",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1191,
-          "kind": "go-error-body",
-          "raw": "patch is not unclaimed",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "f8e72a4e7497",
-      "text": "failed to assign owner",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1209,
-          "kind": "go-error-body",
-          "raw": "failed to assign owner",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1223,
-          "kind": "go-error-body",
-          "raw": "failed to assign owner",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1227,
-          "kind": "go-error-body",
-          "raw": "failed to assign owner",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1231,
-          "kind": "go-error-body",
-          "raw": "failed to assign owner",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "035a2b6a0322",
-      "text": "unknown governance template",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1284,
-          "kind": "go-error-body",
-          "raw": "unknown governance template",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "8cd22cf5e185",
-      "text": "this claim's setup window has expired. The patch is claimable again",
-      "words": 11,
-      "tier": "helper",
-      "status": "human",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1314,
-          "kind": "go-error-body",
-          "raw": "this claim's setup window has expired. The patch is claimable again",
-          "quote": null
-        }
-      ],
-      "previous_ai_text": "this claim's setup window has expired — the patch is claimable again",
-      "authorship": {
-        "kind": "edited"
-      }
-    },
-    {
-      "id": "b4d6e8c59790",
-      "text": "this patch is no longer unclaimed",
-      "words": 6,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1323,
-          "kind": "go-error-body",
-          "raw": "this patch is no longer unclaimed",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1329,
-          "kind": "go-error-body",
-          "raw": "this patch is no longer unclaimed",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "73e3192a2f60",
-      "text": "failed to complete setup",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/claims.go",
-          "line": 1332,
-          "kind": "go-error-body",
-          "raw": "failed to complete setup",
           "quote": null
         }
       ]
@@ -12548,8 +12569,8 @@
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 323,
+          "file": "internal/handler/proposal_create.go",
+          "line": 47,
           "kind": "go-error-body",
           "raw": "must be member of node",
           "quote": null
@@ -13482,7 +13503,7 @@
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 87,
+          "line": 93,
           "kind": "go-error-body",
           "raw": "community submissions are disabled on this instance",
           "quote": null
@@ -14800,8 +14821,8 @@
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 361,
+          "file": "internal/handler/proposal_create.go",
+          "line": 85,
           "kind": "go-error-body",
           "raw": "title is required",
           "quote": null
@@ -19021,60 +19042,6 @@
       ]
     },
     {
-      "id": "a56ac85bb86b",
-      "text": "failed to change the address",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Mechanical: an API error, a toast, or a count — not voice-bearing. Decided by the drafting session under the README’s \"Failed to load comments\" rule; the voice-bearing copy from the same change was left for a person.",
-      "occurrences": [
-        {
-          "file": "internal/handler/node_slug.go",
-          "line": 174,
-          "kind": "go-error-body",
-          "raw": "failed to change the address",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "a9766f827400",
-      "text": "status must be active or unclaimed",
-      "words": 6,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
-      "occurrences": [
-        {
-          "file": "internal/handler/nodes.go",
-          "line": 326,
-          "kind": "go-error-body",
-          "raw": "status must be active or unclaimed",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "fb56dddefc14",
-      "text": "failed to list nodes",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/nodes.go",
-          "line": 369,
-          "kind": "go-error-body",
-          "raw": "failed to list nodes",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "c0fda8c2408a",
       "text": "name is required",
       "words": 3,
@@ -19084,8 +19051,8 @@
       "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
       "occurrences": [
         {
-          "file": "internal/handler/nodes.go",
-          "line": 685,
+          "file": "internal/handler/node_create.go",
+          "line": 80,
           "kind": "go-error-body",
           "raw": "name is required",
           "quote": null
@@ -19106,14 +19073,14 @@
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 135,
+          "line": 141,
           "kind": "go-error-body",
           "raw": "name is required",
           "quote": null
         },
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 387,
+          "line": 401,
           "kind": "go-error-body",
           "raw": "name is required",
           "quote": null
@@ -19130,38 +19097,198 @@
       "note": null,
       "occurrences": [
         {
-          "file": "internal/handler/nodes.go",
-          "line": 806,
+          "file": "internal/handler/node_create.go",
+          "line": 201,
           "kind": "go-error-body",
           "raw": "failed to create node",
           "quote": null
         },
         {
-          "file": "internal/handler/nodes.go",
-          "line": 815,
+          "file": "internal/handler/node_create.go",
+          "line": 210,
           "kind": "go-error-body",
           "raw": "failed to create node",
           "quote": null
         },
         {
-          "file": "internal/handler/nodes.go",
-          "line": 824,
+          "file": "internal/handler/node_create.go",
+          "line": 219,
           "kind": "go-error-body",
           "raw": "failed to create node",
           "quote": null
         },
         {
-          "file": "internal/handler/nodes.go",
-          "line": 837,
+          "file": "internal/handler/node_create.go",
+          "line": 232,
           "kind": "go-error-body",
           "raw": "failed to create node",
           "quote": null
         },
         {
-          "file": "internal/handler/nodes.go",
-          "line": 841,
+          "file": "internal/handler/node_create.go",
+          "line": 236,
           "kind": "go-error-body",
           "raw": "failed to create node",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "9e9d98ef035e",
+      "text": "failed to read node",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_create.go",
+          "line": 321,
+          "kind": "go-error-body",
+          "raw": "failed to read node",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/node_read.go",
+          "line": 243,
+          "kind": "go-error-body",
+          "raw": "failed to read node",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/node_read.go",
+          "line": 250,
+          "kind": "go-error-body",
+          "raw": "failed to read node",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/node_read.go",
+          "line": 289,
+          "kind": "go-error-body",
+          "raw": "failed to read node",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/node_read.go",
+          "line": 333,
+          "kind": "go-error-body",
+          "raw": "failed to read node",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/node_update.go",
+          "line": 255,
+          "kind": "go-error-body",
+          "raw": "failed to read node",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/node_update.go",
+          "line": 281,
+          "kind": "go-error-body",
+          "raw": "failed to read node",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/node_update.go",
+          "line": 514,
+          "kind": "go-error-body",
+          "raw": "failed to read node",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a9766f827400",
+      "text": "status must be active or unclaimed",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
+      "occurrences": [
+        {
+          "file": "internal/handler/node_read.go",
+          "line": 107,
+          "kind": "go-error-body",
+          "raw": "status must be active or unclaimed",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "fb56dddefc14",
+      "text": "failed to list nodes",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_read.go",
+          "line": 150,
+          "kind": "go-error-body",
+          "raw": "failed to list nodes",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a56ac85bb86b",
+      "text": "failed to change the address",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Mechanical: an API error, a toast, or a count — not voice-bearing. Decided by the drafting session under the README’s \"Failed to load comments\" rule; the voice-bearing copy from the same change was left for a person.",
+      "occurrences": [
+        {
+          "file": "internal/handler/node_slug.go",
+          "line": 174,
+          "kind": "go-error-body",
+          "raw": "failed to change the address",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "bfad50645588",
+      "text": "failed to update node",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_update.go",
+          "line": 148,
+          "kind": "go-error-body",
+          "raw": "failed to update node",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/node_update.go",
+          "line": 452,
+          "kind": "go-error-body",
+          "raw": "failed to update node",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/submissions_review.go",
+          "line": 210,
+          "kind": "go-error-body",
+          "raw": "failed to update node",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/submissions_review.go",
+          "line": 223,
+          "kind": "go-error-body",
+          "raw": "failed to update node",
           "quote": null
         }
       ]
@@ -19176,8 +19303,8 @@
       "note": "Vote outreach and the timezone decision (epoch 2 findings F-064/065/074/075/076, docs/adr/101). Left as drafted; listed for a later voice review.",
       "occurrences": [
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1090,
+          "file": "internal/handler/node_update.go",
+          "line": 154,
           "kind": "go-error-body",
           "raw": "failed to read this patch's calendar",
           "quote": null
@@ -19194,8 +19321,8 @@
       "note": "Mechanical: an API error, a toast, or a count — not voice-bearing. Decided by the drafting session under the README’s \"Failed to load comments\" rule; the voice-bearing copy from the same change was left for a person.",
       "occurrences": [
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1148,
+          "file": "internal/handler/node_update.go",
+          "line": 214,
           "kind": "go-error-body",
           "raw": "notice_posting must be admins or members",
           "quote": null
@@ -19212,8 +19339,8 @@
       "note": "Mechanical: an API error, a toast, or a count — not voice-bearing. Decided by the drafting session under the README’s \"Failed to load comments\" rule; the voice-bearing copy from the same change was left for a person.",
       "occurrences": [
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1154,
+          "file": "internal/handler/node_update.go",
+          "line": 220,
           "kind": "go-error-body",
           "raw": "notice_replies_default must be true or false",
           "quote": null
@@ -19230,35 +19357,10 @@
       "note": null,
       "occurrences": [
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1184,
+          "file": "internal/handler/node_update.go",
+          "line": 250,
           "kind": "go-error-body",
           "raw": "ai_work must be true, false or null",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "9e9d98ef035e",
-      "text": "failed to read node",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/nodes.go",
-          "line": 1189,
-          "kind": "go-error-body",
-          "raw": "failed to read node",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/nodes.go",
-          "line": 1215,
-          "kind": "go-error-body",
-          "raw": "failed to read node",
           "quote": null
         }
       ]
@@ -19273,8 +19375,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1193,
+          "file": "internal/handler/node_update.go",
+          "line": 259,
           "kind": "go-error-body",
           "raw": "an unclaimed patch carries no AI work declaration; whoever claims it answers",
           "quote": null
@@ -19291,8 +19393,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1210,
+          "file": "internal/handler/node_update.go",
+          "line": 276,
           "kind": "go-error-body",
           "raw": "added_by_hidden must be true or false",
           "quote": null
@@ -19309,8 +19411,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1222,
+          "file": "internal/handler/node_update.go",
+          "line": 288,
           "kind": "go-error-body",
           "raw": "an unclaimed patch has no owner to hide who added it",
           "quote": null
@@ -19327,8 +19429,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1231,
+          "file": "internal/handler/node_update.go",
+          "line": 297,
           "kind": "go-error-body",
           "raw": "nonprofit must be true or false",
           "quote": null
@@ -19345,15 +19447,15 @@
       "note": null,
       "occurrences": [
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1277,
+          "file": "internal/handler/node_update.go",
+          "line": 343,
           "kind": "go-error-body",
           "raw": "tags must be an array of tag names",
           "quote": null
         },
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1284,
+          "file": "internal/handler/node_update.go",
+          "line": 350,
           "kind": "go-error-body",
           "raw": "tags must be an array of tag names",
           "quote": null
@@ -19370,8 +19472,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1298,
+          "file": "internal/handler/node_update.go",
+          "line": 364,
           "kind": "go-error-body",
           "raw": "failed to update tags",
           "quote": null
@@ -19388,42 +19490,17 @@
       "note": "Suggested tags (docs/adr/114): API errors, button labels and aria text. Mechanical, not voice-bearing.",
       "occurrences": [
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1307,
+          "file": "internal/handler/node_update.go",
+          "line": 373,
           "kind": "go-error-body",
           "raw": "suggest_tags must be an array of tag names",
           "quote": null
         },
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1314,
+          "file": "internal/handler/node_update.go",
+          "line": 380,
           "kind": "go-error-body",
           "raw": "suggest_tags must be an array of tag names",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "bfad50645588",
-      "text": "failed to update node",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/nodes.go",
-          "line": 1386,
-          "kind": "go-error-body",
-          "raw": "failed to update node",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/unclaimed.go",
-          "line": 727,
-          "kind": "go-error-body",
-          "raw": "failed to update node",
           "quote": null
         }
       ]
@@ -19438,8 +19515,8 @@
       "note": "Vote outreach and the timezone decision (epoch 2 findings F-064/065/074/075/076, docs/adr/101). Left as drafted; listed for a later voice review.",
       "occurrences": [
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1399,
+          "file": "internal/handler/node_update.go",
+          "line": 465,
           "kind": "go-error-body",
           "raw": "the timezone saved, but this patch's events could not be moved",
           "quote": null
@@ -19456,8 +19533,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "internal/handler/nodes.go",
-          "line": 1501,
+          "file": "internal/handler/node_update.go",
+          "line": 579,
           "kind": "go-error-body",
           "raw": "failed to archive node",
           "quote": null
@@ -21343,6 +21420,146 @@
       ]
     },
     {
+      "id": "a763754d7669",
+      "text": "invalid proposal_type",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_create.go",
+          "line": 116,
+          "kind": "go-error-body",
+          "raw": "invalid proposal_type",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3c0b1cc19c04",
+      "text": "ban_days and interim_ban belong to a removal proposal",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_create.go",
+          "line": 130,
+          "kind": "go-error-body",
+          "raw": "ban_days and interim_ban belong to a removal proposal",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "586dda77e850",
+      "text": "a removal is a membership proposal naming the person it is about",
+      "words": 12,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_create.go",
+          "line": 135,
+          "kind": "go-error-body",
+          "raw": "a removal is a membership proposal naming the person it is about",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "199af6112efd",
+      "text": "a proposal about a person must be of type membership",
+      "words": 10,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_create.go",
+          "line": 144,
+          "kind": "go-error-body",
+          "raw": "a proposal about a person must be of type membership",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "6f0145cc5535",
+      "text": "a membership proposal has to name the person it is about",
+      "words": 11,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Council seats and the elected promotion path (docs/adr/100). Left as drafted; listed in notes/governance-sim/copy-decisions-pending.md for a later voice review.",
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_create.go",
+          "line": 160,
+          "kind": "go-error-body",
+          "raw": "a membership proposal has to name the person it is about",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "beb30a58a19c",
+      "text": "failed to create proposal",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_create.go",
+          "line": 175,
+          "kind": "go-error-body",
+          "raw": "failed to create proposal",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/proposal_create.go",
+          "line": 180,
+          "kind": "go-error-body",
+          "raw": "failed to create proposal",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/proposal_create.go",
+          "line": 332,
+          "kind": "go-error-body",
+          "raw": "failed to create proposal",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "014da8bd64c1",
+      "text": "this patch decides at meetings, and the governance rules are not something a meeting adopts. Ask an admin to apply the change directly (docs/adr/053).",
+      "words": 24,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_create.go",
+          "line": 222,
+          "kind": "go-error-body",
+          "raw": "this patch decides at meetings, and the governance rules are not something a meeting adopts. Ask an admin to apply the change directly (docs/adr/053).",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "7b428fe7b226",
       "text": "only this patch's admins can decide its proposals",
       "words": 8,
@@ -21395,8 +21612,8 @@
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 2012,
+          "file": "internal/handler/proposal_update.go",
+          "line": 108,
           "kind": "go-error-body",
           "raw": "failed to update proposal",
           "quote": null
@@ -21459,8 +21676,8 @@
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 2076,
+          "file": "internal/handler/proposal_update.go",
+          "line": 176,
           "kind": "go-error-body",
           "raw": "an election is closed by the electorate, not by an admin (docs/adr/051)",
           "quote": null
@@ -21606,408 +21823,38 @@
       "note": null,
       "occurrences": [
         {
-          "file": "internal/handler/proposals.go",
-          "line": 198,
+          "file": "internal/handler/proposal_get.go",
+          "line": 245,
+          "kind": "go-error-body",
+          "raw": "failed to list proposals",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/proposal_get.go",
+          "line": 250,
+          "kind": "go-error-body",
+          "raw": "failed to list proposals",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/proposal_get.go",
+          "line": 255,
           "kind": "go-error-body",
           "raw": "failed to list proposals",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1265,
+          "line": 183,
           "kind": "go-error-body",
           "raw": "failed to list proposals",
           "quote": null
         },
         {
           "file": "internal/handler/proposals.go",
-          "line": 1270,
+          "line": 196,
           "kind": "go-error-body",
           "raw": "failed to list proposals",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1275,
-          "kind": "go-error-body",
-          "raw": "failed to list proposals",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "a763754d7669",
-      "text": "invalid proposal_type",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 392,
-          "kind": "go-error-body",
-          "raw": "invalid proposal_type",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "3c0b1cc19c04",
-      "text": "ban_days and interim_ban belong to a removal proposal",
-      "words": 8,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 406,
-          "kind": "go-error-body",
-          "raw": "ban_days and interim_ban belong to a removal proposal",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "586dda77e850",
-      "text": "a removal is a membership proposal naming the person it is about",
-      "words": 12,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Written by Claude for member removal and bans (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md), 2026-12-03.",
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 411,
-          "kind": "go-error-body",
-          "raw": "a removal is a membership proposal naming the person it is about",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "199af6112efd",
-      "text": "a proposal about a person must be of type membership",
-      "words": 10,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 420,
-          "kind": "go-error-body",
-          "raw": "a proposal about a person must be of type membership",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "6f0145cc5535",
-      "text": "a membership proposal has to name the person it is about",
-      "words": 11,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Council seats and the elected promotion path (docs/adr/100). Left as drafted; listed in notes/governance-sim/copy-decisions-pending.md for a later voice review.",
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 436,
-          "kind": "go-error-body",
-          "raw": "a membership proposal has to name the person it is about",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "beb30a58a19c",
-      "text": "failed to create proposal",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 451,
-          "kind": "go-error-body",
-          "raw": "failed to create proposal",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 456,
-          "kind": "go-error-body",
-          "raw": "failed to create proposal",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 608,
-          "kind": "go-error-body",
-          "raw": "failed to create proposal",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "014da8bd64c1",
-      "text": "this patch decides at meetings, and the governance rules are not something a meeting adopts. Ask an admin to apply the change directly (docs/adr/053).",
-      "words": 24,
-      "tier": "prose",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 498,
-          "kind": "go-error-body",
-          "raw": "this patch decides at meetings, and the governance rules are not something a meeting adopts. Ask an admin to apply the change directly (docs/adr/053).",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "c1b4880ac636",
-      "text": "a sense check has no ballot",
-      "words": 6,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1570,
-          "kind": "go-error-body",
-          "raw": "a sense check has no ballot",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "041c1f6a7704",
-      "text": "proposal is not open for voting",
-      "words": 6,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1575,
-          "kind": "go-error-body",
-          "raw": "proposal is not open for voting",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "d00b72f273a5",
-      "text": "this patch decides elsewhere; the decision is recorded here after it is made",
-      "words": 13,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1586,
-          "kind": "go-error-body",
-          "raw": "this patch decides elsewhere; the decision is recorded here after it is made",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "2828dd1359ad",
-      "text": "this proposal is waiting on the maintainer; there is no vote open on it",
-      "words": 14,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "mechanical: API error, toast, or control label (docs/adr/092)",
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1593,
-          "kind": "go-error-body",
-          "raw": "this proposal is waiting on the maintainer; there is no vote open on it",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "fee2b6a58a5c",
-      "text": "voting period has ended",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1601,
-          "kind": "go-error-body",
-          "raw": "voting period has ended",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "5303f2f96932",
-      "text": "failed to cast vote",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1611,
-          "kind": "go-error-body",
-          "raw": "failed to cast vote",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1625,
-          "kind": "go-error-body",
-          "raw": "failed to cast vote",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1630,
-          "kind": "go-error-body",
-          "raw": "failed to cast vote",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "d630aec1f575",
-      "text": "value must be approve, reject, or abstain",
-      "words": 7,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1663,
-          "kind": "go-error-body",
-          "raw": "value must be approve, reject, or abstain",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "4876985784f0",
-      "text": "a reason is at most 2000 characters",
-      "words": 7,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1674,
-          "kind": "go-error-body",
-          "raw": "a reason is at most 2000 characters",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "5e682adbbe87",
-      "text": "can only withdraw open proposals",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1821,
-          "kind": "go-error-body",
-          "raw": "can only withdraw open proposals",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1878,
-          "kind": "go-error-body",
-          "raw": "can only withdraw open proposals",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "8d2a031733ec",
-      "text": "an election cannot be withdrawn: the calendar opens it and the electorate closes it (docs/adr/051)",
-      "words": 15,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1839,
-          "kind": "go-error-body",
-          "raw": "an election cannot be withdrawn: the calendar opens it and the electorate closes it (docs/adr/051)",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "04f50b3215fc",
-      "text": "the person a removal is about cannot withdraw it",
-      "words": 9,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1848,
-          "kind": "go-error-body",
-          "raw": "the person a removal is about cannot withdraw it",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "506313e27021",
-      "text": "failed to withdraw proposal",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/proposals.go",
-          "line": 1874,
-          "kind": "go-error-body",
-          "raw": "failed to withdraw proposal",
           "quote": null
         }
       ]
@@ -22022,8 +21869,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "internal/handler/proposals.go",
-          "line": 1982,
+          "file": "internal/handler/proposal_update.go",
+          "line": 78,
           "kind": "go-error-body",
           "raw": "state is not settable: proposals open for voting when they are created (docs/adr/048)",
           "quote": null
@@ -22040,8 +21887,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "internal/handler/proposals.go",
-          "line": 1986,
+          "file": "internal/handler/proposal_update.go",
+          "line": 82,
           "kind": "go-error-body",
           "raw": "status is not settable: a proposal is settled by its vote or by the maintainer's decision, and withdrawn with DELETE",
           "quote": null
@@ -22058,8 +21905,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "internal/handler/proposals.go",
-          "line": 1990,
+          "file": "internal/handler/proposal_update.go",
+          "line": 86,
           "kind": "go-error-body",
           "raw": "title and body are not settable here: revise an open proposal with POST /api/v1/proposals/{id}/revisions",
           "quote": null
@@ -22076,8 +21923,8 @@
       "note": "mechanical: API error, toast, or control label (docs/adr/092)",
       "occurrences": [
         {
-          "file": "internal/handler/proposals.go",
-          "line": 2061,
+          "file": "internal/handler/proposal_update.go",
+          "line": 161,
           "kind": "go-error-body",
           "raw": "only this patch's admins can make proposals official",
           "quote": null
@@ -22094,8 +21941,8 @@
       "note": null,
       "occurrences": [
         {
-          "file": "internal/handler/proposals.go",
-          "line": 2068,
+          "file": "internal/handler/proposal_update.go",
+          "line": 168,
           "kind": "go-error-body",
           "raw": "a sense check decides nothing, so there is nothing to apply",
           "quote": null
@@ -22112,8 +21959,8 @@
       "note": "mechanical: API error, toast, or control label (docs/adr/092)",
       "occurrences": [
         {
-          "file": "internal/handler/proposals.go",
-          "line": 2094,
+          "file": "internal/handler/proposal_update.go",
+          "line": 194,
           "kind": "go-error-body",
           "raw": "this patch decides proposals by vote; wait for the window to close",
           "quote": null
@@ -22130,17 +21977,254 @@
       "note": null,
       "occurrences": [
         {
-          "file": "internal/handler/proposals.go",
-          "line": 2097,
+          "file": "internal/handler/proposal_update.go",
+          "line": 197,
           "kind": "go-error-body",
           "raw": "proposal cannot be applied in its current state",
           "quote": null
         },
         {
-          "file": "internal/handler/proposals.go",
-          "line": 2103,
+          "file": "internal/handler/proposal_update.go",
+          "line": 203,
           "kind": "go-error-body",
           "raw": "proposal cannot be applied in its current state",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "c1b4880ac636",
+      "text": "a sense check has no ballot",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_vote.go",
+          "line": 45,
+          "kind": "go-error-body",
+          "raw": "a sense check has no ballot",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "041c1f6a7704",
+      "text": "proposal is not open for voting",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_vote.go",
+          "line": 50,
+          "kind": "go-error-body",
+          "raw": "proposal is not open for voting",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d00b72f273a5",
+      "text": "this patch decides elsewhere; the decision is recorded here after it is made",
+      "words": 13,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_vote.go",
+          "line": 61,
+          "kind": "go-error-body",
+          "raw": "this patch decides elsewhere; the decision is recorded here after it is made",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "2828dd1359ad",
+      "text": "this proposal is waiting on the maintainer; there is no vote open on it",
+      "words": 14,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "mechanical: API error, toast, or control label (docs/adr/092)",
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_vote.go",
+          "line": 68,
+          "kind": "go-error-body",
+          "raw": "this proposal is waiting on the maintainer; there is no vote open on it",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "fee2b6a58a5c",
+      "text": "voting period has ended",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_vote.go",
+          "line": 76,
+          "kind": "go-error-body",
+          "raw": "voting period has ended",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "5303f2f96932",
+      "text": "failed to cast vote",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_vote.go",
+          "line": 86,
+          "kind": "go-error-body",
+          "raw": "failed to cast vote",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/proposal_vote.go",
+          "line": 100,
+          "kind": "go-error-body",
+          "raw": "failed to cast vote",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/proposal_vote.go",
+          "line": 105,
+          "kind": "go-error-body",
+          "raw": "failed to cast vote",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d630aec1f575",
+      "text": "value must be approve, reject, or abstain",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_vote.go",
+          "line": 138,
+          "kind": "go-error-body",
+          "raw": "value must be approve, reject, or abstain",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4876985784f0",
+      "text": "a reason is at most 2000 characters",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_vote.go",
+          "line": 149,
+          "kind": "go-error-body",
+          "raw": "a reason is at most 2000 characters",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "5e682adbbe87",
+      "text": "can only withdraw open proposals",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_withdraw.go",
+          "line": 46,
+          "kind": "go-error-body",
+          "raw": "can only withdraw open proposals",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/proposal_withdraw.go",
+          "line": 103,
+          "kind": "go-error-body",
+          "raw": "can only withdraw open proposals",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8d2a031733ec",
+      "text": "an election cannot be withdrawn: the calendar opens it and the electorate closes it (docs/adr/051)",
+      "words": 15,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_withdraw.go",
+          "line": 64,
+          "kind": "go-error-body",
+          "raw": "an election cannot be withdrawn: the calendar opens it and the electorate closes it (docs/adr/051)",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "04f50b3215fc",
+      "text": "the person a removal is about cannot withdraw it",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_withdraw.go",
+          "line": 73,
+          "kind": "go-error-body",
+          "raw": "the person a removal is about cannot withdraw it",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "506313e27021",
+      "text": "failed to withdraw proposal",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/proposal_withdraw.go",
+          "line": 99,
+          "kind": "go-error-body",
+          "raw": "failed to withdraw proposal",
           "quote": null
         }
       ]
@@ -23660,6 +23744,60 @@
       }
     },
     {
+      "id": "438f3805d06f",
+      "text": "failed to query submissions",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/submissions_review.go",
+          "line": 49,
+          "kind": "go-error-body",
+          "raw": "failed to query submissions",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "cc5ecd991281",
+      "text": "submission not found",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "internal/handler/submissions_review.go",
+          "line": 185,
+          "kind": "go-error-body",
+          "raw": "submission not found",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4c1e085872ae",
+      "text": "failed to reject submission",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/submissions_review.go",
+          "line": 278,
+          "kind": "go-error-body",
+          "raw": "failed to reject submission",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "11004bae4b33",
       "text": "only an admin of this patch can name a successor",
       "words": 10,
@@ -24662,6 +24800,31 @@
       ]
     },
     {
+      "id": "16d2c02de78d",
+      "text": "failed to create submission",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/unclaimed.go",
+          "line": 176,
+          "kind": "go-error-body",
+          "raw": "failed to create submission",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/unclaimed.go",
+          "line": 285,
+          "kind": "go-error-body",
+          "raw": "failed to create submission",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "2606693d21cf",
       "text": "feed url must be http(s)",
       "words": 5,
@@ -24672,7 +24835,7 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 184,
+          "line": 194,
           "kind": "go-error-body",
           "raw": "feed url must be http(s)",
           "quote": null
@@ -24690,7 +24853,7 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 196,
+          "line": 206,
           "kind": "go-error-body",
           "raw": "that's a news feed, not a calendar. Try the site's events page or ICS link",
           "quote": null
@@ -24708,27 +24871,9 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 199,
+          "line": 209,
           "kind": "go-error-body",
           "raw": "could not read a calendar at that address",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "16d2c02de78d",
-      "text": "failed to create submission",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/unclaimed.go",
-          "line": 275,
-          "kind": "go-error-body",
-          "raw": "failed to create submission",
           "quote": null
         }
       ]
@@ -24744,63 +24889,9 @@
       "occurrences": [
         {
           "file": "internal/handler/unclaimed.go",
-          "line": 432,
+          "line": 446,
           "kind": "go-error-body",
           "raw": "failed to create unclaimed patch",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "438f3805d06f",
-      "text": "failed to query submissions",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/unclaimed.go",
-          "line": 568,
-          "kind": "go-error-body",
-          "raw": "failed to query submissions",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "cc5ecd991281",
-      "text": "submission not found",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "internal/handler/unclaimed.go",
-          "line": 702,
-          "kind": "go-error-body",
-          "raw": "submission not found",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "4c1e085872ae",
-      "text": "failed to reject submission",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/unclaimed.go",
-          "line": 785,
-          "kind": "go-error-body",
-          "raw": "failed to reject submission",
           "quote": null
         }
       ]
