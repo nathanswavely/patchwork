@@ -590,6 +590,11 @@ func proposalFederates(db *database.DB, nodeID, proposalID string) bool {
 	if _, ok := loadRemoval(db, proposalID); ok {
 		return false
 	}
+	// A remote follower is told about decisions, and a sense check is not one
+	// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+	if isSenseCheck(db, proposalID) {
+		return false
+	}
 	return governanceRecordIsPublic(db, nodeID)
 }
 
@@ -611,8 +616,7 @@ func boolInt(b bool) int {
 
 // removalPayload is what a proposal's page needs to say what a removal does.
 // nil on every proposal that is not one.
-func removalPayload(db *database.DB, proposalID string) map[string]any {
-	rp, ok := loadRemoval(db, proposalID)
+func removalPayload(rp removalProposal, ok bool) map[string]any {
 	if !ok {
 		return nil
 	}
@@ -647,4 +651,34 @@ func membershipRowID(db *database.DB, nodeID, userID string) string {
 	var id string
 	_ = db.QueryRow("SELECT id FROM memberships WHERE node_id = ? AND user_id = ?", nodeID, userID).Scan(&id)
 	return id
+}
+
+// voterNamesFor says how this viewer is sent a proposal's ballots, from the
+// removal already loaded for it (isRemoval false for every other proposal):
+//
+//	shown      names, as on any proposal
+//	after_close  still voting; names come when it closes
+//	withdrawn  taken back; the names are never shown, since an admin could
+//	           otherwise read every ballot, withdraw and file again
+//	room_only  settled, but this viewer is not an active admin or member
+//	           (in practice an instance admin holding no role there)
+//	never      the person the removal is about, always
+//
+// Anything but "shown" sends the withheld list. Membership only, no
+// instance-admin branch
+// (docs/adr/2026-12-07-a-removal-vote-shows-names-after-it-closes.md).
+func voterNamesFor(db *database.DB, rp removalProposal, isRemoval bool, nodeID, status, viewerID string) string {
+	switch {
+	case !isRemoval:
+		return "shown"
+	case viewerID != "" && viewerID == rp.TargetID:
+		return "never"
+	case status == "open":
+		return "after_close"
+	case status == "withdrawn":
+		return "withdrawn"
+	case viewerID != "" && userHasNodeRole(db, viewerID, nodeID, "admin", "member"):
+		return "shown"
+	}
+	return "room_only"
 }

@@ -9,12 +9,11 @@
 1879	cmd/seed/main.go
 1427	internal/handler/claims.go
 1567	internal/handler/nodes.go
-2172	internal/handler/proposals.go
+2125	internal/handler/proposals.go
 812	internal/handler/unclaimed.go
-860	internal/model/model.go
-879	internal/seamrip/seamrip.go
+861	internal/seamrip/seamrip.go
 925	web/src/App.svelte
-1186	web/src/components/GovernanceOverview.svelte
+1183	web/src/components/GovernanceOverview.svelte
 3491	web/src/components/QuiltCanvas.svelte
 1452	web/src/components/SocialShell.svelte
 847	web/src/components/WorkspaceSearch.svelte

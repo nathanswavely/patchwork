@@ -24,6 +24,7 @@
   import { eventPostingRight } from '../lib/patchWorkspace.js';
   import { handleFromDID } from '../lib/atproto.js';
   import { isDirectRow } from '../lib/proposalRow.js';
+  import { senseRowWord } from '../lib/proposalRow.js';
   import { formatEventDate, formatEventTime, upcomingFrom, formatDay } from '../lib/datetime.js';
   import MadeWithAI from './MadeWithAI.svelte';
   import { listAiValue } from '../lib/aiUse.js';
@@ -278,6 +279,8 @@
     // reading a founder actually took (F-107).
     if (p.state === 'lapsed') return 'not decided';
     if (p.state === 'unsettled') return 'nobody elected';
+    // A sense check is asked and closed, never approved or rejected.
+    if (p.sense_check) return senseRowWord(p);
     // A direct change was applied, not approved: nobody voted on it, and
     // the proposals list and the Record both say so (F-021).
     if (isDirectRow(p)) return 'applied';
@@ -477,7 +480,7 @@
               onclick={go(`/patches/${slug}/governance/${proposal.id}`)}
             >
               <span class="row-title">{proposal.title}</span>
-              <span class="row-meta lt-muted">{proposalWhen(proposal)}</span>
+              <span class="row-meta lt-muted">{proposal.sense_check ? 'Sense check, ' : ''}{proposalWhen(proposal)}</span>
               <!-- Red is for a decision the patch made. Lapsed and unsettled
                    are absences, so they keep the pill's muted default. -->
               <span

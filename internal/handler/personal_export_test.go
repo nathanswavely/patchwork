@@ -388,6 +388,10 @@ func TestPersonalExport_SectionsBindOnlyTheCaller(t *testing.T) {
 	exec(`INSERT INTO comment_reactions (id, comment_id, user_id, emoji) VALUES (?, ?, ?, '👍')`, auth.NewUUIDv7(), commentID, bystander.ID)
 	exec(`INSERT INTO proposal_revisions (id, proposal_id, title, body, revision_number, author_id) VALUES (?, ?, 'Rev', 'Body', 1, ?)`, auth.NewUUIDv7(), proposalID, bystander.ID)
 
+	// sense_answers + outcomes_written
+	exec(`INSERT INTO sense_answers (id, proposal_id, user_id, answer) VALUES (?, ?, ?, 'good')`, auth.NewUUIDv7(), proposalID, bystander.ID)
+	exec(`INSERT INTO proposal_outcomes (id, proposal_id, author_id, body) VALUES (?, ?, ?, 'Bystander outcome')`, auth.NewUUIDv7(), proposalID, bystander.ID)
+
 	// notices + notice_replies + notice_reactions + notice_reply_reactions
 	noticeID := auth.NewUUIDv7()
 	exec(`INSERT INTO notices (id, node_id, author_id, title, body) VALUES (?, ?, ?, 'Bystander Notice', 'Body')`, noticeID, nodeID, bystander.ID)

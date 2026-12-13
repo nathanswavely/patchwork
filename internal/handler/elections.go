@@ -557,6 +557,9 @@ func OpenElectionVoting(db *database.DB, proposalID string) bool {
 		log.Printf("election %s: read governance_config for %s: %v", proposalID, nodeID, err)
 		return false
 	}
+	// An election's ballots are not `votes` and owe nobody a reason; a stray
+	// stamp in the patch's config must not ride into its terms.
+	gcJSON = clearRejectReason(gcJSON)
 	ends := clock.Format(time.Now().Add(time.Duration(duration) * time.Hour))
 	if _, err := db.Exec(`UPDATE proposals SET voting_ends_at = ?, voting_terms = ?,
 	         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`, ends, gcJSON, proposalID); err != nil {

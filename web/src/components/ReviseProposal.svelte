@@ -12,6 +12,9 @@
     // Ballots are not reset by a revision, and nothing else on the page
     // would tell an author that before they save.
     hasBallots = false,
+    // A sense check's answers are cleared by a revision, and the author
+    // should know before they save. Only said once there is an answer to clear.
+    clearsAnswers = false,
     onSaved = () => {},
     onCancel = () => {},
   } = $props();
@@ -71,7 +74,7 @@
     <label class="lt-label" for="revise-note"><span>What changed <span class="lt-required">*</span></span></label>
     <input class="lt-field" id="revise-note" type="text" bind:value={changeNote} disabled={saving} required />
     <p class="lt-muted hint">
-      Shown in this proposal's history.{#if hasBallots}{' '}Votes already cast stay as they are.{/if}
+      Shown in this proposal's history.{#if clearsAnswers}{' '}Answers already given are cleared.{/if}{#if hasBallots}{' '}Votes already cast stay as they are.{/if}
     </p>
   </div>
 
