@@ -242,7 +242,7 @@ describe('copy pass A and C (2026-09-28)', () => {
     const files = [
       'components/StepUpPrompt.svelte', 'lib/webauthn.js', 'pages/AccountSettings.svelte',
       'pages/AdminAggregators.svelte', 'pages/AdminApps.svelte', 'pages/Discover.svelte',
-      'pages/PatchSettingsSources.svelte', 'pages/SocialHome.svelte', 'components/VoteSection.svelte',
+      'pages/PatchSettingsSources.svelte', 'components/ListingCalendars.svelte', 'pages/SocialHome.svelte', 'components/VoteSection.svelte',
       'components/StickyVoteBar.svelte', 'components/TemplatePreviewDrawer.svelte',
     ];
     for (const f of files) {
