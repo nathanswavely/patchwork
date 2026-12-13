@@ -79,7 +79,11 @@ func main() {
 	if err != nil {
 		log.Fatalf("database: %v", err)
 	}
-	defer db.Close()
+	defer func() {
+		if err := db.Close(); err != nil {
+			log.Printf("warning: closing database: %v", err)
+		}
+	}()
 
 	// Set up AP domain and governance data dir
 	ap.SetDomain("localhost")
@@ -221,7 +225,9 @@ func wipe(db *database.DB, dataDir string) {
 	}
 
 	// Clean governance repos
-	os.RemoveAll(filepath.Join(dataDir, "governance"))
+	if err := os.RemoveAll(filepath.Join(dataDir, "governance")); err != nil {
+		log.Printf("warning: clean governance repos: %v", err)
+	}
 }
 
 type stats struct {
@@ -556,7 +562,9 @@ func (s *seeder) seedNodes() {
 			log.Fatalf("sync governance rules for %s: %v", n.slug, err)
 		}
 
-		s.db.Exec("UPDATE nodes SET governance_setup_complete = TRUE WHERE id = ?", id)
+		if _, err := s.db.Exec("UPDATE nodes SET governance_setup_complete = TRUE WHERE id = ?", id); err != nil {
+			log.Fatalf("seed: mark governance setup complete: %v", err)
+		}
 
 		s.nodeIDs = append(s.nodeIDs, id)
 		s.nodeSlugs[id] = n.slug
@@ -569,7 +577,9 @@ func (s *seeder) seedNodes() {
 			}
 			// Position is the priority order: the profile lists each patch's
 			// defining tag first, and that tag derives the motif.
-			s.db.Exec("INSERT INTO node_tags (node_id, tag_id, position) VALUES (?, ?, ?)", id, tagID, pos)
+			if _, err := s.db.Exec("INSERT INTO node_tags (node_id, tag_id, position) VALUES (?, ?, ?)", id, tagID, pos); err != nil {
+				log.Fatalf("seed: tag patch: %v", err)
+			}
 		}
 	}
 	s.stats.nodes = len(nodes)
@@ -647,7 +657,9 @@ func (s *seeder) seedMemberships() {
 	var owners []ownerInfo
 	for rows.Next() {
 		var o ownerInfo
-		rows.Scan(&o.nodeID, &o.ownerID)
+		if err := rows.Scan(&o.nodeID, &o.ownerID); err != nil {
+			log.Fatalf("seed: scan owner: %v", err)
+		}
 		owners = append(owners, o)
 	}
 	rows.Close()
@@ -674,7 +686,9 @@ func (s *seeder) seedMemberships() {
 	prows, _ := s.db.Query("SELECT id, membership_policy FROM nodes")
 	for prows.Next() {
 		var nid, pol string
-		prows.Scan(&nid, &pol)
+		if err := prows.Scan(&nid, &pol); err != nil {
+			log.Fatalf("seed: scan node policy: %v", err)
+		}
 		policyMap[nid] = pol
 	}
 	prows.Close()
@@ -787,7 +801,9 @@ func (s *seeder) seedDevPersonas() {
 	prows, _ := s.db.Query("SELECT id, membership_policy FROM nodes")
 	for prows.Next() {
 		var nid, pol string
-		prows.Scan(&nid, &pol)
+		if err := prows.Scan(&nid, &pol); err != nil {
+			log.Fatalf("seed: scan node policy: %v", err)
+		}
 		policyMap[nid] = pol
 	}
 	prows.Close()
@@ -820,7 +836,9 @@ func (s *seeder) seedDevPersonas() {
 		}
 
 		// Clear existing memberships for this persona (so re-seed is clean)
-		s.db.Exec("DELETE FROM memberships WHERE user_id = ?", userID)
+		if _, err := s.db.Exec("DELETE FROM memberships WHERE user_id = ?", userID); err != nil {
+			log.Fatalf("seed: clear memberships: %v", err)
+		}
 
 		// Assign memberships
 		perm := s.rng.Perm(len(joinableNodeIDs))
@@ -831,8 +849,10 @@ func (s *seeder) seedDevPersonas() {
 				nodeID := joinableNodeIDs[perm[idx]]
 				idx++
 				id := auth.NewUUIDv7()
-				s.db.Exec(`INSERT INTO memberships (id, user_id, node_id, role, status, joined_at) VALUES (?, ?, ?, ?, 'active', ?)`,
-					id, userID, nodeID, role, s.ts(s.rng.Intn(60)+5))
+				if _, err := s.db.Exec(`INSERT INTO memberships (id, user_id, node_id, role, status, joined_at) VALUES (?, ?, ?, ?, 'active', ?)`,
+					id, userID, nodeID, role, s.ts(s.rng.Intn(60)+5)); err != nil {
+					log.Fatalf("seed: insert membership: %v", err)
+				}
 				s.stats.memberships++
 			}
 		}
@@ -863,10 +883,14 @@ func (s *seeder) seedDevPersonas() {
 				if err := s.db.QueryRow("SELECT id FROM nodes WHERE slug = ?", g.slug).Scan(&nodeID); err != nil {
 					continue
 				}
-				s.db.Exec("DELETE FROM memberships WHERE user_id = ? AND node_id = ?", userID, nodeID)
+				if _, err := s.db.Exec("DELETE FROM memberships WHERE user_id = ? AND node_id = ?", userID, nodeID); err != nil {
+					log.Fatalf("seed: clear persona membership: %v", err)
+				}
 				joinedAt := clock.Format(s.now.AddDate(0, 0, -45))
-				s.db.Exec(`INSERT INTO memberships (id, user_id, node_id, role, status, joined_at) VALUES (?, ?, ?, ?, 'active', ?)`,
-					auth.NewUUIDv7(), userID, nodeID, g.role, joinedAt)
+				if _, err := s.db.Exec(`INSERT INTO memberships (id, user_id, node_id, role, status, joined_at) VALUES (?, ?, ?, ?, 'active', ?)`,
+					auth.NewUUIDv7(), userID, nodeID, g.role, joinedAt); err != nil {
+					log.Fatalf("seed: insert persona membership: %v", err)
+				}
 				s.stats.memberships++
 			}
 		}
@@ -902,8 +926,10 @@ func (s *seeder) seedJoinFlowPersona() {
 		log.Printf("warning: joiner home patch: %v", err)
 		return
 	}
-	s.db.Exec(`INSERT INTO memberships (id, user_id, node_id, role, status, joined_at) VALUES (?, ?, ?, 'member', 'active', ?)`,
-		auth.NewUUIDv7(), userID, homeNodeID, joinedAt)
+	if _, err := s.db.Exec(`INSERT INTO memberships (id, user_id, node_id, role, status, joined_at) VALUES (?, ?, ?, 'member', 'active', ?)`,
+		auth.NewUUIDv7(), userID, homeNodeID, joinedAt); err != nil {
+		log.Fatalf("seed: insert joiner membership: %v", err)
+	}
 	s.stats.memberships++
 }
 
@@ -940,7 +966,9 @@ func (s *seeder) seedEvents() {
 		var g nodeGeo
 		var slug string
 		var lat, lng sql.NullFloat64
-		rows.Scan(&g.id, &slug, &lat, &lng)
+		if err := rows.Scan(&g.id, &slug, &lat, &lng); err != nil {
+			log.Fatalf("seed: scan node geo: %v", err)
+		}
 		if lat.Valid {
 			g.lat = lat.Float64
 		}
@@ -1012,7 +1040,9 @@ func (s *seeder) seedProposals() {
 	rows, _ := s.db.Query("SELECT id, slug FROM nodes")
 	for rows.Next() {
 		var id, slug string
-		rows.Scan(&id, &slug)
+		if err := rows.Scan(&id, &slug); err != nil {
+			log.Fatalf("seed: scan node slug: %v", err)
+		}
 		slugToID[slug] = id
 	}
 	rows.Close()
@@ -1098,8 +1128,10 @@ func (s *seeder) seedProposals() {
 			}
 
 			voteAt := s.ts(p.daysAgo - s.rng.Intn(3))
-			s.db.Exec(`INSERT INTO votes (id, proposal_id, user_id, value, created_at) VALUES (?, ?, ?, ?, ?)`,
-				voteID, id, voterID, value, voteAt)
+			if _, err := s.db.Exec(`INSERT INTO votes (id, proposal_id, user_id, value, created_at) VALUES (?, ?, ?, ?, ?)`,
+				voteID, id, voterID, value, voteAt); err != nil {
+				log.Fatalf("seed: insert vote: %v", err)
+			}
 		}
 
 		s.stats.proposals++
@@ -1140,7 +1172,9 @@ func (s *seeder) seedComments() {
 	var proposals []proposalInfo
 	for rows.Next() {
 		var p proposalInfo
-		rows.Scan(&p.id, &p.nodeID, &p.title, &p.status, &p.daysAgo)
+		if err := rows.Scan(&p.id, &p.nodeID, &p.title, &p.status, &p.daysAgo); err != nil {
+			log.Fatalf("seed: scan proposal: %v", err)
+		}
 		proposals = append(proposals, p)
 	}
 	rows.Close()
@@ -1349,7 +1383,9 @@ func (s *seeder) seedRevisions() {
 	var proposals []proposalInfo
 	for rows.Next() {
 		var p proposalInfo
-		rows.Scan(&p.id, &p.nodeID, &p.title, &p.body, &p.authorID)
+		if err := rows.Scan(&p.id, &p.nodeID, &p.title, &p.body, &p.authorID); err != nil {
+			log.Fatalf("seed: scan proposal: %v", err)
+		}
 		proposals = append(proposals, p)
 	}
 	rows.Close()
@@ -1408,7 +1444,9 @@ func (s *seeder) seedGovernanceDocs() {
 	rows, _ := s.db.Query("SELECT id, slug FROM nodes")
 	for rows.Next() {
 		var id, slug string
-		rows.Scan(&id, &slug)
+		if err := rows.Scan(&id, &slug); err != nil {
+			log.Fatalf("seed: scan node slug: %v", err)
+		}
 		slugToID[slug] = id
 	}
 	rows.Close()
@@ -1478,7 +1516,9 @@ func (s *seeder) seedReports() {
 	erows, _ := s.db.Query("SELECT id FROM events LIMIT 10")
 	for erows.Next() {
 		var id string
-		erows.Scan(&id)
+		if err := erows.Scan(&id); err != nil {
+			log.Fatalf("seed: scan event: %v", err)
+		}
 		eventIDs = append(eventIDs, id)
 	}
 	erows.Close()
@@ -1680,9 +1720,11 @@ func (s *seeder) seedAuditLog() {
 		metadata := string(metadataBytes)
 		createdAt := s.ts(s.rng.Intn(120) + 1)
 
-		s.db.Exec(`INSERT INTO audit_log (id, user_id, action, entity_type, entity_id, metadata, ip_address, created_at)
+		if _, err := s.db.Exec(`INSERT INTO audit_log (id, user_id, action, entity_type, entity_id, metadata, ip_address, created_at)
 			VALUES (?, ?, ?, ?, ?, ?, '127.0.0.1', ?)`,
-			id, userID, a.action, a.entityType, entityID, metadata, createdAt)
+			id, userID, a.action, a.entityType, entityID, metadata, createdAt); err != nil {
+			log.Fatalf("seed: insert audit entry: %v", err)
+		}
 	}
 }
 
@@ -1717,9 +1759,11 @@ func (s *seeder) seedFederationData() {
 
 func (s *seeder) seedUnclaimedPatches() {
 	// Insert the system user for unclaimed patches.
-	s.db.Exec(`INSERT OR IGNORE INTO users (id, username, display_name, role, bio, avatar_url, created_at, updated_at)
+	if _, err := s.db.Exec(`INSERT OR IGNORE INTO users (id, username, display_name, role, bio, avatar_url, created_at, updated_at)
 		VALUES ('00000000-0000-0000-0000-000000000000', '_system', 'Community', 'member', '', '', ?, ?)`,
-		s.ts(365), s.ts(365))
+		s.ts(365), s.ts(365)); err != nil {
+		log.Fatalf("seed: insert system user: %v", err)
+	}
 
 	unclaimed := s.profile.unclaimed
 
@@ -1765,7 +1809,9 @@ func (s *seeder) seedUnclaimedPatches() {
 		for _, tagName := range u.tags {
 			var tagID string
 			if s.db.QueryRow("SELECT id FROM tags WHERE name = ?", tagName).Scan(&tagID) == nil {
-				s.db.Exec("INSERT OR IGNORE INTO node_tags (node_id, tag_id) VALUES (?, ?)", id, tagID)
+				if _, err := s.db.Exec("INSERT OR IGNORE INTO node_tags (node_id, tag_id) VALUES (?, ?)", id, tagID); err != nil {
+					log.Fatalf("seed: tag unclaimed patch: %v", err)
+				}
 			}
 		}
 
@@ -1774,10 +1820,12 @@ func (s *seeder) seedUnclaimedPatches() {
 		for j := 0; j < followerCount && j < len(s.userIDs); j++ {
 			userIdx := s.rng.Intn(len(s.userIDs))
 			memID := auth.NewUUIDv7()
-			s.db.Exec(
+			if _, err := s.db.Exec(
 				`INSERT OR IGNORE INTO memberships (id, user_id, node_id, role, status, joined_at) VALUES (?, ?, ?, 'follower', 'active', ?)`,
 				memID, s.userIDs[userIdx], id, s.ts(s.rng.Intn(30)+5),
-			)
+			); err != nil {
+				log.Fatalf("seed: insert follower: %v", err)
+			}
 		}
 
 		s.stats.nodes++
@@ -1794,16 +1842,20 @@ func (s *seeder) seedUnclaimedPatches() {
 		// Use a random existing user as submitter.
 		submitterIdx := s.rng.Intn(len(s.userIDs))
 
-		s.db.Exec(
+		if _, err := s.db.Exec(
 			`INSERT INTO nodes (id, owner_id, name, slug, description, latitude, longitude, address, visibility, membership_policy, status, submitted_by, submission_source, created_at, updated_at, follower_permissions)
 			 VALUES (?, '00000000-0000-0000-0000-000000000000', ?, ?, ?, ?, ?, '', 'public', 'invite_only', 'pending_review', ?, 'community', ?, ?, '{}')`,
 			id, u.name, nodeSlug, u.desc, u.lat, u.lng, s.userIDs[submitterIdx], createdAt, createdAt,
-		)
+		); err != nil {
+			log.Fatalf("seed: insert pending patch: %v", err)
+		}
 
 		for _, tagName := range u.tags {
 			var tagID string
 			if s.db.QueryRow("SELECT id FROM tags WHERE name = ?", tagName).Scan(&tagID) == nil {
-				s.db.Exec("INSERT OR IGNORE INTO node_tags (node_id, tag_id) VALUES (?, ?)", id, tagID)
+				if _, err := s.db.Exec("INSERT OR IGNORE INTO node_tags (node_id, tag_id) VALUES (?, ?)", id, tagID); err != nil {
+					log.Fatalf("seed: tag pending patch: %v", err)
+				}
 			}
 		}
 	}
@@ -1827,7 +1879,9 @@ func (s *seeder) seedExtraMemberships() {
 	rows, _ := s.db.Query("SELECT id, slug FROM nodes")
 	for rows.Next() {
 		var id, slug string
-		rows.Scan(&id, &slug)
+		if err := rows.Scan(&id, &slug); err != nil {
+			log.Fatalf("seed: scan node slug: %v", err)
+		}
 		slugToID[slug] = id
 	}
 	rows.Close()
