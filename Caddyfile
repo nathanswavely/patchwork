@@ -20,6 +20,22 @@
 import caddy.d/*.caddy
 
 {$DOMAIN:localhost} {
+	# Default-if-unset (?) response headers, on separate lines so each is
+	# evaluated independently and never overrides route-specific headers set
+	# by the backend (such as /embed/* Referrer-Policy: no-referrer or
+	# /api/v1/instance/icon CSP). X-Frame-Options is omitted here because
+	# the backend sets it per route and leaves /embed/* frameable.
+	header ?X-Content-Type-Options "nosniff"
+	header ?Referrer-Policy "strict-origin-when-cross-origin"
+
+	# Send HSTS only on public HTTPS hosts, never on localhost/loopback so
+	# local development or smoke runs don't pin localhost to HTTPS.
+	@public_https {
+		protocol https
+		not host localhost 127.0.0.1 ::1
+	}
+	header @public_https ?Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
 	# Caddy's reverse_proxy ignores client-supplied X-Forwarded-For by
 	# default and sets it from the connecting address itself; only
 	# `trusted_proxies` opts into believing an incoming value. If another

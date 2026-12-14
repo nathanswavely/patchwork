@@ -1,9 +1,11 @@
 package seamrip
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -915,5 +917,102 @@ func TestBannedMembershipTravels(t *testing.T) {
 	if n := count(t, dst, `SELECT COUNT(*) FROM memberships m JOIN users u ON u.id = m.user_id
 	                       WHERE u.username = 'user3' AND m.status = 'banned'`); n != 1 {
 		t.Errorf("the fork readmitted a removed person: got %d banned, want 1", n)
+	}
+}
+
+func TestExportReadOnlyDBSnapshot(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "ro.db")
+	migrations, err := fs.Sub(patchwork.MigrationsFS, "migrations")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rw, err := database.Open(path, migrations)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seedSource(t, rw)
+	if err := rw.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	ro, err := database.OpenReadOnly(path, migrations)
+	if err != nil {
+		t.Fatalf("OpenReadOnly: %v", err)
+	}
+	defer ro.Close()
+
+	files := map[string][]map[string]any{}
+	if err := Export(ro, func(tab Table, items []map[string]any) error {
+		files[tab.File] = items
+		return nil
+	}); err != nil {
+		t.Fatalf("Export on OpenReadOnly db: %v", err)
+	}
+	if len(files["users.json"]) != 3 || len(files["nodes.json"]) != 2 {
+		t.Fatalf("unexpected counts from read-only export: users=%d nodes=%d", len(files["users.json"]), len(files["nodes.json"]))
+	}
+}
+
+func TestImportAtomicRollbackAndSkipErrors(t *testing.T) {
+	src := testDB(t)
+	seedSource(t, src)
+	files := map[string][]map[string]any{}
+	if err := Export(src, func(tab Table, items []map[string]any) error {
+		files[tab.File] = items
+		return nil
+	}); err != nil {
+		t.Fatalf("export: %v", err)
+	}
+
+	// If a later table fails to read, earlier tables (e.g. users) must roll back.
+	dst := testDB(t)
+	_, _, err := Import(dst, func(file string) ([]map[string]any, error) {
+		if file == "nodes.json" {
+			return nil, errors.New("corrupt nodes.json")
+		}
+		return files[file], nil
+	}, nextID)
+	if err == nil {
+		t.Fatal("expected import error when nodes.json fails to read")
+	}
+	if n := count(t, dst, `SELECT COUNT(*) FROM users WHERE id != ?`, SentinelUserID); n != 0 {
+		t.Errorf("failed import left %d users behind instead of rolling back", n)
+	}
+
+	// A row that cannot be inserted records its error details in ImportResult.Errors.
+	dst2 := testDB(t)
+	badFiles := map[string][]map[string]any{
+		"nodes.json": {
+			{
+				"id":                "bad-node-1",
+				"owner_id":          "missing-owner",
+				"name":              "Orphan",
+				"slug":              "orphan",
+				"description":       "",
+				"visibility":        "public",
+				"membership_policy": "open",
+				"status":            "active",
+				"created_at":        "2026-01-01T00:00:00Z",
+				"updated_at":        "2026-01-01T00:00:00Z",
+			},
+		},
+	}
+	_, results, err := Import(dst2, func(file string) ([]map[string]any, error) {
+		return badFiles[file], nil
+	}, nextID)
+	if err != nil {
+		t.Fatalf("import with skipped row: %v", err)
+	}
+	var found bool
+	for _, r := range results {
+		if r.Table == "nodes" {
+			found = true
+			if r.Skipped != 1 || len(r.Errors) != 1 {
+				t.Errorf("nodes result: skipped=%d errors=%v, want 1 / 1", r.Skipped, r.Errors)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("missing nodes ImportResult")
 	}
 }

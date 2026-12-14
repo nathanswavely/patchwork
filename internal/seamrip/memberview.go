@@ -273,10 +273,13 @@ func memberViews() map[string]MemberView {
 			Rule:  "the approved vocabulary: the public tag list. A suggested or declined word is the instance's review record, not the quilt's language.",
 			Where: "status = 'approved'",
 			Cols: map[string]string{
-				// Who coined a word is attribution the coiner was never asked
-				// about, and the same stub-rule reasoning the users table
-				// gets applies here.
+				// Who coined or approved a word is attribution and review
+				// metadata neither person was asked to copy to a fork, and
+				// keeping decided_by would pull the approving admin into
+				// users.json via FK closure.
 				"suggested_by": "NULL",
+				"decided_by":   "NULL",
+				"decided_at":   "NULL",
 			},
 		},
 		"nodes": {

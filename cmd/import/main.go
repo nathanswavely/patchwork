@@ -6,6 +6,7 @@
 package main
 
 import (
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -37,6 +38,10 @@ func main() {
 		log.Fatalf("open database: %v", err)
 	}
 	defer db.Close()
+
+	if err := ensureEmptyTargetDB(db); err != nil {
+		log.Fatalf("import: %v", err)
+	}
 
 	read := func(file string) ([]map[string]any, error) {
 		data, err := os.ReadFile(filepath.Join(*inDir, file))
@@ -142,20 +147,27 @@ func main() {
 
 	// Write ID map.
 	idMapPath := filepath.Join(*inDir, "id_map.json")
-	idMapData, _ := json.MarshalIndent(idMap, "", "  ")
-	os.WriteFile(idMapPath, idMapData, 0640)
+	idMapData, err := json.MarshalIndent(idMap, "", "  ")
+	if err != nil {
+		log.Fatalf("marshal id map: %v", err)
+	}
+	if err := os.WriteFile(idMapPath, idMapData, 0600); err != nil {
+		log.Fatalf("write %s: %v", idMapPath, err)
+	}
 
 	// Verify referential integrity.
-	var integrityResult string
-	db.QueryRow("PRAGMA integrity_check").Scan(&integrityResult)
+	integrityResult, fkViolations, err := verifyDatabase(db)
+	if err != nil {
+		log.Fatalf("database verification failed: %v", err)
+	}
 	fmt.Printf("\n  Integrity:   %s\n", integrityResult)
-
-	var fkViolations int
-	db.QueryRow("PRAGMA foreign_key_check").Scan(&fkViolations)
 	if fkViolations == 0 {
 		fmt.Println("  FK check:    ok")
 	} else {
 		fmt.Printf("  FK check:    %d violations\n", fkViolations)
+	}
+	if integrityResult != "ok" || fkViolations > 0 {
+		log.Fatalf("import failed integrity verification (integrity=%q, fk_violations=%d)", integrityResult, fkViolations)
 	}
 
 	fmt.Printf("\nImport complete. ID mapping saved to %s\n", idMapPath)
@@ -164,6 +176,53 @@ func main() {
 		fmt.Println("Nobody in this archive has an email address. Invite people back with")
 		fmt.Println("invite links, and each person sets their own visibility here again.")
 	}
+}
+
+// ensureEmptyTargetDB refuses to import into a database that already contains
+// non-sentinel users or patches. Importing into a populated database causes
+// slug/email collisions and partial skips.
+func ensureEmptyTargetDB(db *database.DB) error {
+	var users, nodes int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM users WHERE id != ?`, seamrip.SentinelUserID).Scan(&users); err != nil {
+		return fmt.Errorf("check existing users: %w", err)
+	}
+	if err := db.QueryRow(`SELECT COUNT(*) FROM nodes`).Scan(&nodes); err != nil {
+		return fmt.Errorf("check existing nodes: %w", err)
+	}
+	if users > 0 || nodes > 0 {
+		return fmt.Errorf("target database is not empty (%d users, %d patches); import requires a fresh database", users, nodes)
+	}
+	return nil
+}
+
+// verifyDatabase runs PRAGMA integrity_check and PRAGMA foreign_key_check.
+// foreign_key_check returns one row per violation (table, rowid, parent, fkid),
+// not a count, so we iterate all rows and count them.
+func verifyDatabase(db *database.DB) (string, int, error) {
+	var integrityResult string
+	if err := db.QueryRow("PRAGMA integrity_check").Scan(&integrityResult); err != nil {
+		return "", 0, fmt.Errorf("PRAGMA integrity_check: %w", err)
+	}
+	rows, err := db.Query("PRAGMA foreign_key_check")
+	if err != nil {
+		return integrityResult, 0, fmt.Errorf("PRAGMA foreign_key_check: %w", err)
+	}
+	defer rows.Close()
+
+	fkViolations := 0
+	for rows.Next() {
+		var tbl, parent sql.NullString
+		var rowid, fkid sql.NullInt64
+		if err := rows.Scan(&tbl, &rowid, &parent, &fkid); err != nil {
+			return integrityResult, fkViolations, fmt.Errorf("scan foreign_key_check: %w", err)
+		}
+		fkViolations++
+		log.Printf("FK violation: table=%s rowid=%d parent=%s fkid=%d", tbl.String, rowid.Int64, parent.String, fkid.Int64)
+	}
+	if err := rows.Err(); err != nil {
+		return integrityResult, fkViolations, fmt.Errorf("PRAGMA foreign_key_check: %w", err)
+	}
+	return integrityResult, fkViolations, nil
 }
 
 // readKind reports which kind of archive this directory holds, and who took

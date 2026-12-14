@@ -38,6 +38,7 @@ name: Sign-off
 
 on:
   pull_request_target:
+    branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
 
 # Read-only, and no checkout anywhere below: with pull_request_target the
@@ -67,7 +68,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
-          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          # Always read the Tier 1 list and checkers from the default branch
+          # rather than github.event.pull_request.base.ref, so retargeting a PR
+          # at another branch can never supply attacker-controlled scripts.
+          BASE_REF: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
           # The list and the matcher as they are on the base branch.
