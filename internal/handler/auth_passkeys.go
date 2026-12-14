@@ -20,6 +20,9 @@ import (
 func WebAuthnRegisterBegin(db *database.DB, wa *auth.WebAuthnService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
+		if !requireFactorPresence(db, w, r, user) {
+			return
+		}
 
 		optJSON, err := wa.BeginRegistration(user)
 		if err != nil {
@@ -38,6 +41,9 @@ func WebAuthnRegisterBegin(db *database.DB, wa *auth.WebAuthnService) http.Handl
 func WebAuthnRegisterFinish(db *database.DB, wa *auth.WebAuthnService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
+		if !requireFactorPresence(db, w, r, user) {
+			return
+		}
 
 		// The name rides alongside the credential as a sibling field rather than
 		// wrapping it, so a client that sends only the raw credential still

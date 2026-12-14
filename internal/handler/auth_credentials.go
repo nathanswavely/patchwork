@@ -99,6 +99,9 @@ func RenameCredential(db *database.DB) http.HandlerFunc {
 func DeleteCredential(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
+		if !requireFactorPresence(db, w, r, user) {
+			return
+		}
 		credID := r.PathValue("id")
 		if credID == "" {
 			http.Error(w, `{"error":"credential id required"}`, http.StatusBadRequest)

@@ -16,6 +16,9 @@ import (
 func GenerateRecoveryCodes(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
+		if !requireFactorPresence(db, w, r, user) {
+			return
+		}
 
 		codes, err := auth.GenerateRecoveryCodes(db, user.ID)
 		if err != nil {

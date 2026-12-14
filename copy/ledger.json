@@ -11149,7 +11149,7 @@
         },
         {
           "file": "internal/handler/auth_credentials.go",
-          "line": 104,
+          "line": 107,
           "kind": "go-error-body",
           "raw": "credential id required",
           "quote": null
@@ -11192,7 +11192,7 @@
         },
         {
           "file": "internal/handler/auth_credentials.go",
-          "line": 118,
+          "line": 121,
           "kind": "go-error-body",
           "raw": "credential not found",
           "quote": null
@@ -11210,7 +11210,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth_credentials.go",
-          "line": 113,
+          "line": 116,
           "kind": "go-error-body",
           "raw": "failed to delete credential",
           "quote": null
@@ -11292,7 +11292,7 @@
         },
         {
           "file": "internal/handler/auth_passkeys.go",
-          "line": 302,
+          "line": 308,
           "kind": "go-error-body",
           "raw": "failed to create session",
           "quote": null
@@ -11306,7 +11306,7 @@
         },
         {
           "file": "internal/handler/recovery.go",
-          "line": 92,
+          "line": 95,
           "kind": "go-error-body",
           "raw": "failed to create session",
           "quote": null
@@ -11446,7 +11446,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth_passkeys.go",
-          "line": 26,
+          "line": 29,
           "kind": "go-error-body",
           "raw": "failed to begin registration",
           "quote": null
@@ -11464,14 +11464,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth_passkeys.go",
-          "line": 47,
-          "kind": "go-error-body",
-          "raw": "invalid credential response",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/auth_passkeys.go",
-          "line": 55,
+          "line": 53,
           "kind": "go-error-body",
           "raw": "invalid credential response",
           "quote": null
@@ -11479,6 +11472,13 @@
         {
           "file": "internal/handler/auth_passkeys.go",
           "line": 61,
+          "kind": "go-error-body",
+          "raw": "invalid credential response",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/auth_passkeys.go",
+          "line": 67,
           "kind": "go-error-body",
           "raw": "invalid credential response",
           "quote": null
@@ -11496,7 +11496,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth_passkeys.go",
-          "line": 133,
+          "line": 139,
           "kind": "go-error-body",
           "raw": "failed to begin step-up",
           "quote": null
@@ -11514,14 +11514,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth_passkeys.go",
-          "line": 152,
+          "line": 158,
           "kind": "go-error-body",
           "raw": "invalid assertion response",
           "quote": null
         },
         {
           "file": "internal/handler/auth_passkeys.go",
-          "line": 288,
+          "line": 294,
           "kind": "go-error-body",
           "raw": "invalid assertion response",
           "quote": null
@@ -11539,14 +11539,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth_passkeys.go",
-          "line": 165,
+          "line": 171,
           "kind": "go-error-body",
           "raw": "no session",
           "quote": null
         },
         {
           "file": "internal/handler/auth_passkeys.go",
-          "line": 220,
+          "line": 226,
           "kind": "go-error-body",
           "raw": "no session",
           "quote": null
@@ -11571,14 +11571,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth_passkeys.go",
-          "line": 170,
+          "line": 176,
           "kind": "go-error-body",
           "raw": "failed to open confirmation window",
           "quote": null
         },
         {
           "file": "internal/handler/auth_passkeys.go",
-          "line": 248,
+          "line": 254,
           "kind": "go-error-body",
           "raw": "failed to open confirmation window",
           "quote": null
@@ -11596,7 +11596,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth_passkeys.go",
-          "line": 204,
+          "line": 210,
           "kind": "go-error-body",
           "raw": "a recovery code is required",
           "quote": null
@@ -11614,14 +11614,14 @@
       "occurrences": [
         {
           "file": "internal/handler/auth_passkeys.go",
-          "line": 214,
+          "line": 220,
           "kind": "go-error-body",
           "raw": "too many attempts. Wait a couple of minutes",
           "quote": null
         },
         {
           "file": "internal/handler/recovery.go",
-          "line": 79,
+          "line": 82,
           "kind": "go-error-body",
           "raw": "too many attempts. Wait a couple of minutes",
           "quote": null
@@ -11643,7 +11643,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth_passkeys.go",
-          "line": 235,
+          "line": 241,
           "kind": "go-error-body",
           "raw": "failed to check that code",
           "quote": null
@@ -11661,7 +11661,7 @@
       "occurrences": [
         {
           "file": "internal/handler/auth_passkeys.go",
-          "line": 272,
+          "line": 278,
           "kind": "go-error-body",
           "raw": "failed to begin login",
           "quote": null
@@ -22156,7 +22156,7 @@
       "occurrences": [
         {
           "file": "internal/handler/recovery.go",
-          "line": 22,
+          "line": 25,
           "kind": "go-error-body",
           "raw": "failed to generate recovery codes",
           "quote": null
@@ -22174,7 +22174,7 @@
       "occurrences": [
         {
           "file": "internal/handler/recovery.go",
-          "line": 43,
+          "line": 46,
           "kind": "go-error-body",
           "raw": "failed to load recovery code status",
           "quote": null
@@ -22192,14 +22192,14 @@
       "occurrences": [
         {
           "file": "internal/handler/recovery.go",
-          "line": 65,
+          "line": 68,
           "kind": "go-error-body",
           "raw": "username and code are required",
           "quote": null
         },
         {
           "file": "internal/handler/recovery.go",
-          "line": 71,
+          "line": 74,
           "kind": "go-error-body",
           "raw": "username and code are required",
           "quote": null
@@ -22217,7 +22217,7 @@
       "occurrences": [
         {
           "file": "internal/handler/recovery.go",
-          "line": 86,
+          "line": 89,
           "kind": "go-error-body",
           "raw": "invalid username or recovery code",
           "quote": null
@@ -28770,7 +28770,7 @@
         },
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 82,
+          "line": 83,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28778,7 +28778,7 @@
         },
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 121,
+          "line": 122,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28786,7 +28786,7 @@
         },
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 179,
+          "line": 180,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28794,7 +28794,7 @@
         },
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 190,
+          "line": 191,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -29993,7 +29993,7 @@
         },
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 229,
+          "line": 230,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30001,7 +30001,7 @@
         },
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 263,
+          "line": 264,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -32370,7 +32370,7 @@
         },
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 71,
+          "line": 72,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -32378,7 +32378,7 @@
         },
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 278,
+          "line": 279,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -36584,7 +36584,7 @@
         },
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 228,
+          "line": 238,
           "kind": "markup",
           "raw": "Cancel",
           "quote": null
@@ -36647,7 +36647,7 @@
         },
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 321,
+          "line": 322,
           "kind": "markup",
           "raw": "Cancel",
           "quote": null
@@ -48654,7 +48654,7 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 101,
+          "line": 103,
           "kind": "js-string",
           "raw": "That passkey check did not go through.",
           "quote": "'"
@@ -48672,7 +48672,7 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 102,
+          "line": 104,
           "kind": "js-string",
           "raw": "You can enter a recovery code instead.",
           "quote": "'"
@@ -48690,7 +48690,7 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 131,
+          "line": 133,
           "kind": "js-string",
           "raw": "This account has no recovery codes.",
           "quote": "'"
@@ -48708,7 +48708,7 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 132,
+          "line": 134,
           "kind": "js-string",
           "raw": "Make a set at Settings → Security. You will need to sign in again with one of them before a code can confirm anything.",
           "quote": "'"
@@ -48726,7 +48726,7 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 135,
+          "line": 137,
           "kind": "js-string",
           "raw": "Every one of your recovery codes was made during this sign-in, so none of them can confirm anything yet.",
           "quote": "'"
@@ -48744,7 +48744,7 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 136,
+          "line": 138,
           "kind": "js-string",
           "raw": "Sign out and sign back in using one of your codes. That signs you in and confirms you at once, and the rest of the set works from then on.",
           "quote": "'"
@@ -48762,7 +48762,7 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 139,
+          "line": 141,
           "kind": "js-string",
           "raw": "Too many attempts. Wait a couple of minutes and try again.",
           "quote": "'"
@@ -48780,7 +48780,7 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 143,
+          "line": 145,
           "kind": "js-string",
           "raw": "That recovery code is not right, or it has already been used.",
           "quote": "'"
@@ -48798,7 +48798,7 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 144,
+          "line": 146,
           "kind": "js-string",
           "raw": "Each code works once. Try another from your set.",
           "quote": "'"
@@ -48816,7 +48816,7 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 152,
+          "line": 154,
           "kind": "attr:label",
           "raw": "Confirm this action",
           "quote": "\""
@@ -48834,7 +48834,7 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 154,
+          "line": 156,
           "kind": "markup",
           "raw": "Confirmed",
           "quote": null
@@ -48852,7 +48852,7 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 161,
+          "line": 163,
           "kind": "markup",
           "raw": "Make a new set at Settings → Security, then sign out and sign back in\n      using one of them. A code only confirms things once it is older than\n      your sign-in.",
           "quote": null
@@ -48870,9 +48870,27 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 171,
+          "line": 173,
           "kind": "markup",
           "raw": "Confirm it's you",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "dc67128abc89",
+      "text": "Changing how you sign in needs a fresh proof it's you. Signing out and back in also works: for {freshMinutes} minutes after you sign in, you can change your passkeys and recovery codes.",
+      "words": 32,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/StepUpPrompt.svelte",
+          "line": 176,
+          "kind": "markup",
+          "raw": "Changing how you sign in needs a fresh proof it's you. Signing out and\n        back in also works: for {freshMinutes} minutes after you sign in, you\n        can change your passkeys and recovery codes.",
           "quote": null
         }
       ]
@@ -48888,9 +48906,9 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 173,
+          "line": 182,
           "kind": "markup",
-          "raw": "This action can't be undone, so Patchwork asks for a fresh proof it's\n      you, not just the session you're already signed in with.",
+          "raw": "This action can't be undone, so Patchwork asks for a fresh proof it's\n        you, not just the session you're already signed in with.",
           "quote": null
         }
       ]
@@ -48906,7 +48924,7 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 191,
+          "line": 201,
           "kind": "markup",
           "raw": "Recovery code",
           "quote": null
@@ -48931,7 +48949,7 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 200,
+          "line": 210,
           "kind": "attr:placeholder",
           "raw": "xxxx-xxxx-xxxx",
           "quote": "\""
@@ -48956,7 +48974,7 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 205,
+          "line": 215,
           "kind": "markup",
           "raw": "{recoveryReady} of your recovery codes can confirm this. Each one\n          works once.",
           "quote": null
@@ -48974,7 +48992,7 @@
       "occurrences": [
         {
           "file": "web/src/components/StepUpPrompt.svelte",
-          "line": 210,
+          "line": 220,
           "kind": "markup",
           "raw": "A recovery code has to be older than this sign-in to confirm\n          anything. If you just made a set, sign out and sign back in with one\n          of the codes; if you have none, make a set at Settings → Security.",
           "quote": null
@@ -51814,7 +51832,7 @@
         },
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 338,
+          "line": 339,
           "kind": "attr:label",
           "raw": "Revoke",
           "quote": "\""
@@ -53043,7 +53061,7 @@
         },
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 319,
+          "line": 320,
           "kind": "markup",
           "raw": "Save",
           "quote": null
@@ -60662,7 +60680,7 @@
         },
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 204,
+          "line": 205,
           "kind": "js-string",
           "raw": "Something went wrong. Please try again.",
           "quote": "'"
@@ -75974,7 +75992,7 @@
         },
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 503,
+          "line": 504,
           "kind": "attr:placeholder",
           "raw": "Passkey",
           "quote": "\""
@@ -85639,7 +85657,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 73,
+          "line": 74,
           "kind": "js-string",
           "raw": "Session signed out",
           "quote": "'"
@@ -85657,7 +85675,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 75,
+          "line": 76,
           "kind": "js-string",
           "raw": "Failed to sign out session",
           "quote": "'"
@@ -85675,7 +85693,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 84,
+          "line": 85,
           "kind": "js-string",
           "raw": "Signed out everywhere else",
           "quote": "'"
@@ -85693,7 +85711,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 86,
+          "line": 87,
           "kind": "js-string",
           "raw": "Failed to sign out other sessions",
           "quote": "'"
@@ -85711,7 +85729,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 125,
+          "line": 126,
           "kind": "js-string",
           "raw": "Failed to generate codes",
           "quote": "'"
@@ -85729,7 +85747,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 135,
+          "line": 136,
           "kind": "js-string",
           "raw": "Codes copied",
           "quote": "'"
@@ -85747,7 +85765,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 137,
+          "line": 138,
           "kind": "js-string",
           "raw": "Copy failed. Select and copy them by hand.",
           "quote": "'"
@@ -85765,7 +85783,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 146,
+          "line": 147,
           "kind": "js-string",
           "raw": "This device",
           "quote": "'"
@@ -85783,7 +85801,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 149,
+          "line": 150,
           "kind": "js-string",
           "raw": "Android phone",
           "quote": "'"
@@ -85801,7 +85819,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 151,
+          "line": 152,
           "kind": "js-string",
           "raw": "Windows PC",
           "quote": "'"
@@ -85819,7 +85837,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 152,
+          "line": 153,
           "kind": "js-string",
           "raw": "Linux PC",
           "quote": "'"
@@ -85837,7 +85855,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 183,
+          "line": 184,
           "kind": "js-string",
           "raw": "Passkey setup was closed.",
           "quote": "'"
@@ -85869,7 +85887,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 195,
+          "line": 196,
           "kind": "js-string",
           "raw": "Passkey added",
           "quote": "'"
@@ -85894,7 +85912,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 238,
+          "line": 239,
           "kind": "js-string",
           "raw": "Could not rename. Your passkey still works.",
           "quote": "'"
@@ -85912,7 +85930,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 270,
+          "line": 271,
           "kind": "js-string",
           "raw": "Passkey renamed",
           "quote": "'"
@@ -85930,7 +85948,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 272,
+          "line": 273,
           "kind": "js-string",
           "raw": "Failed to rename",
           "quote": "'"
@@ -85948,7 +85966,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 280,
+          "line": 281,
           "kind": "js-string",
           "raw": "Passkey revoked",
           "quote": "'"
@@ -85966,7 +85984,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 282,
+          "line": 283,
           "kind": "js-string",
           "raw": "Failed to revoke",
           "quote": "'"
@@ -85984,7 +86002,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 289,
+          "line": 290,
           "kind": "markup",
           "raw": "Passkeys",
           "quote": null
@@ -86002,7 +86020,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 291,
+          "line": 292,
           "kind": "markup",
           "raw": "Passkeys sign you in without a password or email.",
           "quote": null
@@ -86020,7 +86038,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 297,
+          "line": 298,
           "kind": "markup",
           "raw": "No passkeys enrolled yet.",
           "quote": null
@@ -86038,14 +86056,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 316,
+          "line": 317,
           "kind": "attr:aria-label",
           "raw": "Passkey name",
           "quote": "\""
         },
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 502,
+          "line": 503,
           "kind": "attr:aria-label",
           "raw": "Passkey name",
           "quote": "\""
@@ -86063,7 +86081,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 329,
+          "line": 330,
           "kind": "markup",
           "raw": "Added {formatDay(cred.created_at)}",
           "quote": null
@@ -86081,7 +86099,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 361,
+          "line": 362,
           "kind": "markup",
           "raw": "This passkey is attached to one device. We recommend adding a second on another device as backup.",
           "quote": null
@@ -86103,7 +86121,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 367,
+          "line": 368,
           "kind": "markup",
           "raw": "Active sessions",
           "quote": null
@@ -86121,7 +86139,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 369,
+          "line": 370,
           "kind": "markup",
           "raw": "Where you're signed in. Sign out any session you don't recognize.",
           "quote": null
@@ -86139,7 +86157,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 375,
+          "line": 376,
           "kind": "markup",
           "raw": "No active sessions.",
           "quote": null
@@ -86157,7 +86175,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 383,
+          "line": 384,
           "kind": "markup",
           "raw": "This session",
           "quote": null
@@ -86175,7 +86193,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 386,
+          "line": 387,
           "kind": "markup",
           "raw": "Last active {timeAgo(s.last_used_at)}",
           "quote": null
@@ -86193,7 +86211,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 388,
+          "line": 389,
           "kind": "markup",
           "raw": "· Signed in {formatDay(s.created_at)}",
           "quote": null
@@ -86211,7 +86229,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 394,
+          "line": 395,
           "kind": "attr:label",
           "raw": "Sign out",
           "quote": "\""
@@ -86236,7 +86254,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 418,
+          "line": 419,
           "kind": "markup",
           "raw": "Recovery codes",
           "quote": null
@@ -86254,7 +86272,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 420,
+          "line": 421,
           "kind": "markup",
           "raw": "If you lose your passkey, a recovery code signs you in. A code also\n      confirms actions that can't be undone, the way a passkey does. Each\n      code works once.",
           "quote": null
@@ -86272,7 +86290,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 428,
+          "line": 429,
           "kind": "markup",
           "raw": "Write these down or save them somewhere safe. This is the only time\n          they're shown.",
           "quote": null
@@ -86290,7 +86308,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 436,
+          "line": 437,
           "kind": "markup",
           "raw": "These codes confirm sensitive actions only after you sign in again\n          with one of them. Sign out, sign back in with a code, and the rest\n          of the set can confirm from then on.",
           "quote": null
@@ -86308,7 +86326,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 457,
+          "line": 458,
           "kind": "markup",
           "raw": "{recoveryStatus.remaining} of {recoveryStatus.total} codes left.",
           "quote": null
@@ -86326,7 +86344,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 460,
+          "line": 461,
           "kind": "markup",
           "raw": "Running low. Generate a fresh set.",
           "quote": null
@@ -86344,7 +86362,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 469,
+          "line": 470,
           "kind": "markup",
           "raw": "New codes replace the old set. Anything already written down\n            stops working.",
           "quote": null
@@ -86362,7 +86380,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 474,
+          "line": 475,
           "kind": "markup",
           "raw": "No recovery codes yet.",
           "quote": null
@@ -86380,14 +86398,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 485,
+          "line": 486,
           "kind": "attr:label",
           "raw": "Name this passkey",
           "quote": "\""
         },
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 486,
+          "line": 487,
           "kind": "markup",
           "raw": "Name this passkey",
           "quote": null
@@ -86405,7 +86423,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 488,
+          "line": 489,
           "kind": "markup",
           "raw": "It's saved and ready to use.",
           "quote": null
@@ -86427,7 +86445,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 511,
+          "line": 512,
           "kind": "markup",
           "raw": "Keep \"{namingDefault}\"",
           "quote": null

@@ -54,7 +54,8 @@ Holding a valid session is no longer proof of presence for these three.
 The window is per-session and does not survive logout. An admin with no
 passkey enrolled must enroll one before performing these actions — this
 does not lock anyone out, since enrollment needs only the session they
-already hold, and it means the highest-consequence actions on an instance
+already hold (superseded for accounts that already hold a factor by
+docs/adr/2026-12-14-a-fresh-sign-in-can-change-your-passkeys.md), and it means the highest-consequence actions on an instance
 always have a hardware-backed proof behind them.
 
 Suspension already destroys sessions and stays as it is. Role *demotion*

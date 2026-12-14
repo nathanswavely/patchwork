@@ -22,6 +22,7 @@
   let hasPasskey = $state(false);
   let recoveryReady = $state(0);
   let passkeyNote = $state('');
+  let freshMinutes = $state(0);
   let code = $state('');
   let error = $state('');
   let guidance = $state('');
@@ -55,6 +56,7 @@
 
     hasPasskey = context.hasPasskey !== false;
     passkeyNote = context.reason || '';
+    freshMinutes = Number(context.freshMinutes) || 0;
     recoveryReady = 0;
     code = '';
     error = '';
@@ -169,10 +171,18 @@
     </div>
   {:else}
     <h3 class="su-title">Confirm it's you</h3>
-    <p class="su-help">
-      This action can't be undone, so Patchwork asks for a fresh proof it's
-      you, not just the session you're already signed in with.
-    </p>
+    {#if freshMinutes}
+      <p class="su-help">
+        Changing how you sign in needs a fresh proof it's you. Signing out and
+        back in also works: for {freshMinutes} minutes after you sign in, you
+        can change your passkeys and recovery codes.
+      </p>
+    {:else}
+      <p class="su-help">
+        This action can't be undone, so Patchwork asks for a fresh proof it's
+        you, not just the session you're already signed in with.
+      </p>
+    {/if}
 
     {#if passkeyNote}
       <p class="su-note">{passkeyNote}</p>
