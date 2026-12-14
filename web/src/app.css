@@ -183,22 +183,12 @@
 }
 
 /* ---- Light theme: Patchwork's own ----
-   Native widgets the page cannot paint (a <select>'s option list,
-   scrollbars, date pickers) are drawn by the browser, and color-scheme is
-   the only thing that tells it which theme to draw them in.
-
-   "only" is the half that keeps the browser's hands off the rest. The
-   person already chose light, dark or the system's in our own Display
-   setting, and a browser that darkens sites by itself (Safari's adaptive
-   dark mode, Chrome's auto dark, the Noir-style extensions) recolors CSS
-   and leaves images alone: on a patch cover it turned the white ink and
-   the dark scrim under it into black ink on a pale pad, over fabric it
-   did not touch. "only light" is the standard way to say this page is
-   not to be re-themed (CSS Color Adjustment, the color-scheme property).
-   Liquid Textile's foundation.css says plain "light"; this block loads
-   after it and wins. */
+   No color-scheme here. Liquid Textile's theme blocks set it to "only
+   light" and "only dark": it names the theme native widgets are drawn in,
+   and "only" keeps a browser that darkens sites by itself from re-theming
+   the page over the reader's choice. This file loads after foundation.css,
+   so a plain value here would quietly undo that. */
 [data-theme="light"] {
-  color-scheme: only light;
   /* Three values where Patchwork and Liquid Textile have differed, kept
      at Patchwork's until that is decided: a stronger hover, a lighter
      shadow. Set on Liquid Textile's names, so its components agree. */
@@ -217,8 +207,6 @@
    Bright fills take INK text in dark, not white (Liquid Textile's on-*
    tokens carry that). */
 [data-theme="dark"] {
-  /* "only" as in light, and for the same reason. */
-  color-scheme: only dark;
   /* As in light: Patchwork's values where the two have differed. */
   --lt-color-overlay-hover: rgba(255, 255, 255, 0.1);
   --lt-color-shadow: rgba(0, 0, 0, 0.3);
