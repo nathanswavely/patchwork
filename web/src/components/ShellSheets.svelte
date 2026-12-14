@@ -202,9 +202,16 @@
       border: 1px solid var(--color-border);
       border-radius: 12px;
       box-shadow: 0 8px 24px var(--color-shadow);
-      padding: 14px 16px;
+      padding: 14px 16px 0;
       max-height: 45vh;
       overflow: hidden;
+    }
+
+    /* The bottom padding is inside whatever ends the sheet, so the tag
+       list scrolls to the sheet's own edge. On the sheet it left a band
+       under the list that cut the last row short of it. */
+    .filter-sheet :global(.finder > :last-child) {
+      padding-bottom: 14px;
     }
 
     .sheet-lenses {
