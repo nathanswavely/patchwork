@@ -103,6 +103,7 @@
   import InviteLanding from './pages/InviteLanding.svelte';
   import PatchInvite from './pages/PatchInvite.svelte';
   import PatchForOwner from './pages/PatchForOwner.svelte';
+  import StartAPatch from './pages/StartAPatch.svelte';
   import SignupComplete from './pages/SignupComplete.svelte';
   import SignInLink from './pages/SignInLink.svelte';
   import Welcome from './pages/Welcome.svelte';
@@ -178,7 +179,7 @@
   let isAdminRoute = $derived(adminRoutes.has(routeName));
 
   // Standalone routes — no shell wrapper
-  const standaloneRoutes = new Set(['welcome', 'login', 'invite', 'signupComplete', 'signInLink', 'patchForOwner', 'patchInvite']);
+  const standaloneRoutes = new Set(['welcome', 'login', 'invite', 'signupComplete', 'signInLink', 'patchForOwner', 'patchInvite', 'patchStart']);
   let isStandaloneRoute = $derived(standaloneRoutes.has(routeName));
 
   // Social shell wraps everything except standalone pages (admin included —
@@ -409,7 +410,7 @@
       // 'discover' is exempt for the same reason 'patchNew' is: it is a
       // place a new person can deliberately go, and yanking them back to
       // orientation from the surface orientation hands off to is a loop.
-      if (!['welcome', 'discover', 'login', 'invite', 'signupComplete', 'claimPatch', 'patchSetup', 'patchNew', 'signInLink', 'patchForOwner', 'patchContribute', 'patchInvite'].includes(routeName)
+      if (!['welcome', 'discover', 'login', 'invite', 'signupComplete', 'claimPatch', 'patchSetup', 'patchNew', 'patchStart', 'signInLink', 'patchForOwner', 'patchContribute', 'patchInvite'].includes(routeName)
           && !isOnboardingDismissed(getUser()?.id)) {
         // The address they asked for rides along (F-053): someone who
         // followed a link to a patch is returned there, not to /discover.
@@ -442,6 +443,8 @@
         <SignInLink />
       {:else if routeName === 'patchForOwner'}
         <PatchForOwner />
+      {:else if routeName === 'patchStart'}
+        <StartAPatch />
       {:else if routeName === 'patchInvite'}
         <PatchInvite />
       {/if}

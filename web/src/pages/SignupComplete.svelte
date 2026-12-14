@@ -9,10 +9,17 @@
     passkeyErrorMessage,
   } from '../lib/webauthn.js';
   import { welcomePath } from '../lib/onboarding.js';
+  import { isCreatorDestination, creatorFormPath, namedAfterPatch } from '../lib/creatorFlow.js';
+  import CreatorPatchName from '../components/CreatorPatchName.svelte';
+  import PersonNotPatchNote from '../components/PersonNotPatchNote.svelte';
 
   let query = $derived(getQuery());
   let token = $derived(query.get('token') || '');
   let redirectTo = $derived(query.get('redirect') || '');
+  // Somebody on the way to make a patch (lib/creatorFlow.js) is asked its
+  // name here and goes on to the form after the passkey choice.
+  let creator = $derived(isCreatorDestination(redirectTo));
+  let patchName = $state('');
 
   let validating = $state(true);
   let valid = $state(false);
@@ -80,8 +87,13 @@
           bootstrap_token: needsBootstrapToken ? bootstrapToken.trim() : undefined,
         },
       });
-      // Persist redirect so the post-login effect can apply it.
-      if (redirectTo && redirectTo.startsWith('/')) {
+      // Persist redirect so the post-login effect can apply it. Not for a
+      // creator: that effect leaves this page the moment the session
+      // exists, which is before the passkey choice below was ever shown.
+      // This page takes them to the form itself, after it.
+      if (creator) {
+        localStorage.removeItem('patchwork_auth_redirect');
+      } else if (redirectTo && redirectTo.startsWith('/')) {
         localStorage.setItem('patchwork_auth_redirect', redirectTo);
       }
       await login();
@@ -121,7 +133,7 @@
 
   // The page sign-up was asked from rides through welcome (F-053).
   function goToDashboard() {
-    navigate(welcomePath(redirectTo));
+    navigate(creator ? creatorFormPath(patchName) : welcomePath(redirectTo));
   }
 </script>
 
@@ -153,7 +165,7 @@
             This device can sign you in from now on.
           </p>
           <button class="lt-btn lt-btn-primary" style="margin-top: 1.5rem;" onclick={goToDashboard}>
-            Take a look around
+            {#if creator}Continue to your patch{:else}Take a look around{/if}
           </button>
         {:else}
           <p>Create a passkey and this device signs you in with one tap.</p>
@@ -178,19 +190,31 @@
       </div>
     {:else}
       <div class="state-block">
-        <h1>Choose your username</h1>
-        <p class="lt-muted" style="margin-bottom: 1.5rem;">
-          You're signing up as <strong>{email}</strong>. Pick a username for your profile. Choose wisely, it can't be changed.
-        </p>
+        {#if creator}
+          <h1>Your patch, and you</h1>
+          <p class="lt-muted" style="margin-bottom: 1.5rem;">
+            You're signing up as <strong>{email}</strong>. Two names here: your patch's, then yours.
+          </p>
+        {:else}
+          <h1>Choose your username</h1>
+          <p class="lt-muted" style="margin-bottom: 1.5rem;">
+            You're signing up as <strong>{email}</strong>. Pick a username for your profile. Choose wisely, it can't be changed.
+          </p>
+        {/if}
 
         <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+          {#if creator}
+            <CreatorPatchName bind:value={patchName} disabled={submitting} />
+          {:else}
+            <PersonNotPatchNote />
+          {/if}
           <label for="username">Username <span class="required">*</span></label>
           <input
             class="lt-field"
             id="username"
             type="text"
             bind:value={username}
-            placeholder="e.g. gallery-row-gal"
+            placeholder="e.g. maria-lopez"
             pattern={USERNAME_PATTERN}
             minlength="3"
             maxlength="30"
@@ -203,7 +227,11 @@
           {#if usernameHint}
             <p class="hint">{usernameHint}</p>
           {:else}
-            <p class="hint lt-muted">3-30 characters: lowercase letters, numbers, hyphens.</p>
+            <p class="hint lt-muted">3-30 characters: lowercase letters, numbers, hyphens.{#if creator}{' '}It can't be changed later.{/if}</p>
+          {/if}
+
+          {#if creator && namedAfterPatch(patchName, username, '')}
+            <p class="hint same-name" role="status">That's your patch's name. Your username is you, and it can't be changed.</p>
           {/if}
 
           <label for="display-name">Display Name</label>
@@ -216,6 +244,9 @@
             disabled={submitting}
           />
           <PublicProfileNote />
+          {#if creator && namedAfterPatch(patchName, '', displayName)}
+            <p class="hint same-name" role="status">That's your patch's name. This one is yours.</p>
+          {/if}
 
           {#if needsBootstrapToken}
             <!-- Nobody has claimed this quilt yet, so this account becomes
@@ -287,6 +318,16 @@
     font-size: 0.85rem;
     font-weight: 500;
     color: var(--color-text-muted);
+  }
+
+  .same-name {
+    color: var(--color-text);
+    margin-top: 0;
+    padding: 0.5rem 0.75rem;
+    border-left: 3px solid var(--color-primary);
+    background: var(--color-surface, transparent);
+    font-size: 0.85rem;
+    line-height: 1.45;
   }
 
   .required {

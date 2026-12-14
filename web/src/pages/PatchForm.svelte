@@ -110,7 +110,8 @@
     else handleSubmit();
   }
 
-  let name = $state(initial?.name || '');
+  // `?name=` is the name a creator typed at signup (lib/creatorFlow.js).
+  let name = $state(initial?.name || (mode === 'create' ? getQuery().get('name') || '' : ''));
   let description = $state(initial?.description || '');
   let address = $state(initial?.address || '');
   let website = $state(initial?.website || '');

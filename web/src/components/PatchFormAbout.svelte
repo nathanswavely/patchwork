@@ -33,7 +33,7 @@
 
 <div class="field">
   <label class="lt-label" for="name"><span>Name <span class="lt-required">*</span></span></label>
-  <input class="lt-field" id="name" type="text" bind:value={name} disabled={submitting} required placeholder="e.g. Gallery Row, Lancaster Beats Lab" />
+  <input class="lt-field" id="name" type="text" bind:value={name} disabled={submitting} required placeholder="e.g. Riverside Arts Collective" />
   {#if mode === 'create' && sameNamed}
     <!-- Opens in a new tab so the half-filled form survives the look. -->
     <!-- One sentence whether or not the match is the founder's own:

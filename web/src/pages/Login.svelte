@@ -1,5 +1,7 @@
 <script>
   import { api } from '../lib/api.js';
+  import { createEmailLink } from '../lib/emailLink.svelte.js';
+  import EmailLinkSent from '../components/EmailLinkSent.svelte';
   import { login } from '../stores/auth.svelte.js';
   import { navigate, getQuery, isSafeRedirectPath } from '../stores/router.svelte.js';
   import { getInstanceName, getInviteOnly } from '../stores/quilt.svelte.js';
@@ -28,22 +30,12 @@
   let redirectTo = $derived(isSafeRedirectPath(requestedRedirect) ? requestedRedirect : '/');
   let isOwnerContext = $derived(query.get('context') === 'owner');
 
-  let email = $state('');
-  let emailSent = $state(false);
-  let emailError = $state('');
-  let emailLoading = $state(false);
+  // The email round trip, shared with the page somebody is sent to make a
+  // patch: the request, the sent state and the code are lib/emailLink's.
+  const flow = createEmailLink(() => redirectTo);
 
   let passKeyError = $state('');
   let passKeyLoading = $state(false);
-
-  // The code the link's page shows when it opens somewhere other than this
-  // browser (docs/adr/2026-09-28-a-link-knows-where-it-was-asked-for.md).
-  // Typing it here finishes the sign-in in the tab that asked.
-  let signInCode = $state('');
-  let codeError = $state('');
-  let codeLoading = $state(false);
-  // The code proved an address with no account on a closed quilt.
-  let inviteRequired = $state(false);
 
   // The global bar's Log In affordance (docs/adr/040) sends people here
   // with ?mode=signin so the sign-in panel opens directly, instead of
@@ -54,56 +46,6 @@
   let recoveryCode = $state('');
   let recoveryError = $state('');
   let recoveryLoading = $state(false);
-
-  async function handleEmailSubmit() {
-    emailError = '';
-    emailLoading = true;
-    // Persist redirect so it survives the magic link round-trip.
-    if (redirectTo && redirectTo !== '/') {
-      localStorage.setItem('patchwork_auth_redirect', redirectTo);
-    }
-    try {
-      await api('auth/magic-link', {
-        method: 'POST',
-        body: { email },
-      });
-      emailSent = true;
-    } catch (e) {
-      emailError = e.message || 'Failed to send link';
-    } finally {
-      emailLoading = false;
-    }
-  }
-
-  async function handleCodeSubmit() {
-    codeError = '';
-    codeLoading = true;
-    try {
-      const res = await api('auth/magic-link/verify', {
-        method: 'POST',
-        body: { email, code: signInCode },
-      });
-      if (res?.status === 'invite_required') {
-        inviteRequired = true;
-        return;
-      }
-      if (res?.status === 'username_required') {
-        // A first sign-in: the username is chosen, never derived
-        // (docs/adr/013), so the same completion page the link leads to.
-        navigate(
-          '/signup/complete?token=' + encodeURIComponent(res.signup_token) +
-            (redirectTo !== '/' ? '&redirect=' + encodeURIComponent(redirectTo) : '')
-        );
-        return;
-      }
-      await login();
-      navigate(redirectTo);
-    } catch (e) {
-      codeError = e.message || 'That code did not work';
-    } finally {
-      codeLoading = false;
-    }
-  }
 
   async function handleRecoveryLogin() {
     recoveryError = '';
@@ -152,48 +94,8 @@
 <div class="lt-fade-in">
   <div class="login-page">
 
-    {#if inviteRequired}
-      <div class="sent-state">
-        <h1>No account for this address</h1>
-        <p>New accounts on {instanceName} are by invitation. To create one, open the invite link you were sent.</p>
-        <button class="lt-btn-link" onclick={() => { inviteRequired = false; emailSent = false; email = ''; signInCode = ''; }}>
-          Use a different email
-        </button>
-      </div>
-
-    {:else if emailSent}
-      <!-- Email sent confirmation -->
-      <div class="sent-state">
-        <h1>Check your email</h1>
-        <p>We sent a sign-in link to <strong>{email}</strong>.</p>
-        <p class="lt-muted">It should arrive within a minute or two. Open the link to continue.</p>
-
-        <form class="code-form" onsubmit={(e) => { e.preventDefault(); handleCodeSubmit(); }}>
-          <label for="signin-code">Opened the link on another device? Enter the code it shows</label>
-          <input
-            class="lt-field"
-            id="signin-code"
-            type="text"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            pattern="[0-9 ]*"
-            bind:value={signInCode}
-            placeholder="123 456"
-            required
-            disabled={codeLoading}
-          />
-          <button type="submit" class="lt-btn lt-btn-secondary submit-btn" disabled={codeLoading || !signInCode.trim()}>
-            {codeLoading ? 'Checking...' : 'Continue'}
-          </button>
-        </form>
-        {#if codeError}
-          <p class="lt-error-text">{codeError}</p>
-        {/if}
-
-        <button class="lt-btn-link" onclick={() => { emailSent = false; email = ''; signInCode = ''; codeError = ''; }}>
-          Use a different email
-        </button>
-      </div>
+    {#if flow.past}
+      <EmailLinkSent {flow} />
 
     {:else if !showSignIn && !inviteOnly}
       <!-- Primary: Sign up / Join -->
@@ -205,23 +107,23 @@
         <p class="subtitle">Enter your email and we'll send you a sign-in link. No password needed.</p>
       {/if}
 
-      <form onsubmit={(e) => { e.preventDefault(); handleEmailSubmit(); }}>
+      <form onsubmit={(e) => { e.preventDefault(); flow.request(); }}>
         <label for="email">Email address</label>
         <input
           class="lt-field"
           id="email"
           type="email"
-          bind:value={email}
+          bind:value={flow.email}
           placeholder="you@example.com"
           required
-          disabled={emailLoading}
+          disabled={flow.loading}
         />
-        <button type="submit" class="lt-btn lt-btn-primary submit-btn" disabled={emailLoading || !email.trim()}>
-          {emailLoading ? 'Sending...' : 'Continue with email'}
+        <button type="submit" class="lt-btn lt-btn-primary submit-btn" disabled={flow.loading || !flow.email.trim()}>
+          {flow.loading ? 'Sending...' : 'Continue with email'}
         </button>
       </form>
-      {#if emailError}
-        <p class="lt-error-text">{emailError}</p>
+      {#if flow.error}
+        <p class="lt-error-text">{flow.error}</p>
       {/if}
 
       <div class="signin-link">
@@ -263,21 +165,21 @@
         <div class="signin-option">
           <h2>Email</h2>
           <p class="lt-muted">On a device without your passkey? We'll send you a sign-in link.</p>
-          <form onsubmit={(e) => { e.preventDefault(); handleEmailSubmit(); }}>
+          <form onsubmit={(e) => { e.preventDefault(); flow.request(); }}>
             <input
               class="lt-field"
               type="email"
-              bind:value={email}
+              bind:value={flow.email}
               placeholder="you@example.com"
               required
-              disabled={emailLoading}
+              disabled={flow.loading}
             />
-            <button type="submit" class="lt-btn lt-btn-secondary submit-btn" disabled={emailLoading || !email.trim()}>
-              {emailLoading ? 'Sending...' : 'Send sign-in link'}
+            <button type="submit" class="lt-btn lt-btn-secondary submit-btn" disabled={flow.loading || !flow.email.trim()}>
+              {flow.loading ? 'Sending...' : 'Send sign-in link'}
             </button>
           </form>
-          {#if emailError}
-            <p class="lt-error-text">{emailError}</p>
+          {#if flow.error}
+            <p class="lt-error-text">{flow.error}</p>
           {/if}
         </div>
       </div>
@@ -379,21 +281,6 @@
 
   .submit-btn {
     margin-top: 0.25rem;
-  }
-
-  .sent-state {
-    padding: 2rem 0;
-  }
-
-  .sent-state p {
-    font-size: 0.92rem;
-    line-height: 1.5;
-    margin-bottom: 0.5rem;
-  }
-
-  .code-form {
-    margin: 1.25rem 0 1rem;
-    max-width: 260px;
   }
 
   .signin-link {
