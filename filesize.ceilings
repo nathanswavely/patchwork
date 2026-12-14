@@ -7,7 +7,7 @@
 #
 # Format: <lines><TAB><path>, forward slashes, sorted by path.
 1183	web/src/components/GovernanceOverview.svelte
-3219	web/src/components/QuiltCanvas.svelte
+3199	web/src/components/QuiltCanvas.svelte
 886	web/src/pages/Discover.svelte
 1324	web/src/pages/PatchSettingsInfo.svelte
 1102	web/src/pages/PatchSettingsMembers.svelte
