@@ -224,7 +224,14 @@
    surface) keep body text, 12.4:1 at worst; tone-colored text on a tint
    fails (light primary 4.3:1 at 10%), which is why they never use it. */
 [data-theme="light"] {
-  color-scheme: light;
+  /* "only": the person chose this theme, through initTheme or the OS, and
+     a browser that darkens sites by itself (Safari's adaptive dark mode,
+     Chrome's auto dark, Noir-style extensions) must not choose again. It
+     recolors CSS and leaves images alone, so light ink over a picture
+     came out dark ink on a pale pad. color-scheme still names the theme
+     native widgets (option lists, scrollbars, date pickers) are drawn in.
+     A skin that sets color-scheme says "only" too, or it undoes this. */
+  color-scheme: only light;
   --lt-color-bg: #f6f5f2;
   --lt-color-surface: #fcfbf9;
   --lt-color-raised: #ffffff;
@@ -282,7 +289,7 @@
    Bright fills take INK text in dark, not white:
    white on the dark-theme primary, success, or accent fails AA badly. */
 [data-theme="dark"] {
-  color-scheme: dark;
+  color-scheme: only dark;  /* "only" as in light */
   --lt-color-bg: #151820;
   --lt-color-surface: #1c2028;
   --lt-color-raised: #232833;

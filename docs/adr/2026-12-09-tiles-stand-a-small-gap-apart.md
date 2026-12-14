@@ -1,6 +1,8 @@
 # Tiles stand a small gap apart
 
-Date: 2026-12-09. Status: **accepted**; implemented (issue #581). Amends
+Date: 2026-12-09. Status: **accepted**; implemented (issue #581);
+decisions 1 and 3 amended by
+docs/adr/2026-12-14-the-gap-grows-as-you-zoom-in.md. Amends
 docs/adr/066: its shared lattice, warped blocks, cloth layers, chunking
 and zoom rule stand. What changes is its second decision (the seam as ink
 on top of tiles that meet) and the binding.

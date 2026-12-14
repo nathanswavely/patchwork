@@ -2128,7 +2128,9 @@ is the centre line of the gap and is not itself drawn.
 The space between two tiles, 5 screen pixels, with the page showing
 through. Cut from the lattice, so it follows the seam's wobble and two
 tiles can never overlap; held at its width by re-cutting the fabric when
-the zoom crosses a power of two. Each tile's own edge carries the stitch
+the zoom crosses a power of two. It grows a little close up, and a re-cut
+fades in rather than snapping
+(docs/adr/2026-12-14-the-gap-grows-as-you-zoom-in.md). Each tile's own edge carries the stitch
 ink (screen pixels) and the bevel, puff and light (world units, a
 property of cloth). There is no **binding** any more: a quilt of separate
 tiles has no outer join to bind.
