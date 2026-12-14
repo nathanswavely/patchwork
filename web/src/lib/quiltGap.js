@@ -55,6 +55,10 @@
  * And one takes away what is left:
  *
  *   noweave   no weave texture at any zoom
+ *
+ * One changes how a pan moves the quilt rather than how it is drawn:
+ *
+ *   scroll    a one-finger pan is the browser's own scroll (lib/quiltScrollPan.js)
  */
 const raw = typeof location !== 'undefined'
   ? new URLSearchParams(location.search).get('quiltx') || ''
@@ -87,6 +91,7 @@ export const QX = {
   inShade: flags.has('inshade'),
   parkOnPan: !flags.has('weavepan') && !flags.has('full'),
   noWeave: flags.has('noweave'),
+  scroll: flags.has('scroll'),
   noShade: !flags.has('shade') && !flags.has('inshade') && !flags.has('full'),
   noFolds: !flags.has('folds') && !flags.has('full'),
   straight: !flags.has('wobble') && !flags.has('full'),
