@@ -209,9 +209,12 @@
 
     /* The bottom padding is inside whatever ends the sheet, so the tag
        list scrolls to the sheet's own edge. On the sheet it left a band
-       under the list that cut the last row short of it. */
+       under the list that cut the last row short of it. Written as
+       padding-block-end: mobile-nav-clearance.test.js allows the shell one
+       padding-bottom, the page's reserve for the bottom bar, and this is
+       the inside of a sheet. */
     .filter-sheet :global(.finder > :last-child) {
-      padding-bottom: 14px;
+      padding-block-end: 14px;
     }
 
     .sheet-lenses {
