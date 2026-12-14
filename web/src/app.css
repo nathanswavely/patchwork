@@ -183,11 +183,12 @@
 }
 
 /* ---- Light theme: Patchwork's own ----
-   Native widgets the page cannot paint (a <select>'s option list,
-   scrollbars, date pickers) are drawn by the browser, and color-scheme is
-   the only thing that tells it which theme to draw them in. */
+   No color-scheme here. Liquid Textile's theme blocks set it to "only
+   light" and "only dark": it names the theme native widgets are drawn in,
+   and "only" keeps a browser that darkens sites by itself from re-theming
+   the page over the reader's choice. This file loads after foundation.css,
+   so a plain value here would quietly undo that. */
 [data-theme="light"] {
-  color-scheme: light;
   /* Three values where Patchwork and Liquid Textile have differed, kept
      at Patchwork's until that is decided: a stronger hover, a lighter
      shadow. Set on Liquid Textile's names, so its components agree. */
@@ -206,7 +207,6 @@
    Bright fills take INK text in dark, not white (Liquid Textile's on-*
    tokens carry that). */
 [data-theme="dark"] {
-  color-scheme: dark;
   /* As in light: Patchwork's values where the two have differed. */
   --lt-color-overlay-hover: rgba(255, 255, 255, 0.1);
   --lt-color-shadow: rgba(0, 0, 0, 0.3);
