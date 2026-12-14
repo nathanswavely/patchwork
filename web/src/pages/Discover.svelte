@@ -457,7 +457,7 @@
                   {/each}
                   <span class="lt-muted">
                     {patch.is_unclaimed
-                      ? `${patch.follower_count || 0} following`
+                      ? `${patch.follower_count || 0} follower${patch.follower_count === 1 ? '' : 's'}`
                       : `${patch.member_count || 0} members`}
                   </span>
                 </span>
@@ -501,7 +501,7 @@
                       {/each}
                       <span class="lt-muted">
                         {patch.is_unclaimed
-                          ? `${patch.follower_count || 0} following`
+                          ? `${patch.follower_count || 0} follower${patch.follower_count === 1 ? '' : 's'}`
                           : `${patch.member_count || 0} members`}
                       </span>
                     </span>

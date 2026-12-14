@@ -317,9 +317,11 @@ func CreateNode(db *database.DB) http.HandlerFunc {
 			`SELECT id, owner_id, name, slug, description, latitude, longitude, address, COALESCE(timezone,'') AS timezone, website, COALESCE(image_url,''), COALESCE(image_alt,''), COALESCE(links,'[]'), COALESCE(follower_permissions,'{}'), COALESCE(governance_config,'{}'), visibility, membership_policy, COALESCE(appearance,''), founded_at, nonprofit, ai_use, image_ai, ai_work, created_at, updated_at
 			 FROM nodes WHERE id = ?`, id,
 		).Scan(&n.ID, &n.OwnerID, &n.Name, &n.Slug, &n.Description, &n.Latitude, &n.Longitude, &n.Address, &n.Timezone, &n.Website, &n.ImageURL, &n.ImageAlt, &linksJSON, &fpJSON, &gcJSON, &n.Visibility, &n.MembershipPolicy, &apJSON, &n.FoundedAt, &n.Nonprofit, &n.AIUse, &n.ImageAI, &n.AIWork, &n.CreatedAt, &n.UpdatedAt); err != nil {
-			log.Printf("create node: read the node back: %v", err)
-			http.Error(w, `{"error":"failed to read node"}`, http.StatusInternalServerError)
-			return
+			// The patch is already made, so a 500 here would tell the client
+			// it failed and invite a retry under a second slug. Answer with
+			// what is known; the page reads the patch again anyway.
+			log.Printf("create node %s: read the node back: %v", id, err)
+			n.ID, n.Slug, n.Name = id, slug, req.Name
 		}
 		scanNodeLinks(linksJSON, &n)
 		scanFollowerPermissions(fpJSON, &n)
@@ -335,14 +337,13 @@ func CreateNode(db *database.DB) http.HandlerFunc {
 		if suggestWarning != "" {
 			var payload map[string]interface{}
 			if b, err := json.Marshal(n); err == nil {
-				if err := json.Unmarshal(b, &payload); err != nil {
-					log.Printf("create node: reading the node back for the warning: %v", err)
+				if err := json.Unmarshal(b, &payload); err == nil {
+					payload["tag_warning"] = suggestWarning
+					if err := json.NewEncoder(w).Encode(payload); err != nil {
+						log.Printf("create node: writing the answer: %v", err)
+					}
+					return
 				}
-				payload["tag_warning"] = suggestWarning
-				if err := json.NewEncoder(w).Encode(payload); err != nil {
-					log.Printf("create node: writing the answer: %v", err)
-				}
-				return
 			}
 		}
 		if err := json.NewEncoder(w).Encode(n); err != nil {

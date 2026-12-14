@@ -211,6 +211,15 @@ list is shorter than the count it sits under, the page says why if it can
 _Avoid_: community size (ambiguous), total members (when it includes
 followers), counting the loaded page of rows
 
+**Follower count**:
+How many people follow a patch, labelled "followers". Public at every
+setting, like the member count, and never added to it. It is a number
+only: there is no public list of who follows a patch, so the count leads
+nowhere.
+_Avoid_: following (as a count — that word is the **standing control**, a
+person's own relationship, and "120 Following" above a "Following" button
+reads as being about the viewer)
+
 **Upcoming events**:
 A patch's events that have not yet started — the number the patch profile
 and the cards list state (the tree carries it as `upcoming_event_count`,
@@ -221,7 +230,8 @@ patch's card therefore still says "events". The two are never labelled
 with each other's word. A capped page of rows is never the count: reading five rows and
 printing "5" is how a venue with forty shows came to advertise five.
 _Avoid_: events (when the number is upcoming-only), event count (that is
-the all-time number)
+the all-time number), "upcoming" alone as a label (it does not say what is
+upcoming), future events (a second name for the same number)
 
 **Tag**:
 A label a patch wears, chosen by that patch's admins — many per patch —
@@ -2118,7 +2128,9 @@ is the centre line of the gap and is not itself drawn.
 The space between two tiles, 5 screen pixels, with the page showing
 through. Cut from the lattice, so it follows the seam's wobble and two
 tiles can never overlap; held at its width by re-cutting the fabric when
-the zoom crosses a power of two. Each tile's own edge carries the stitch
+the zoom crosses a power of two. It grows a little close up, and a re-cut
+fades in rather than snapping
+(docs/adr/2026-12-14-the-gap-grows-as-you-zoom-in.md). Each tile's own edge carries the stitch
 ink (screen pixels) and the bevel, puff and light (world units, a
 property of cloth). There is no **binding** any more: a quilt of separate
 tiles has no outer join to bind.

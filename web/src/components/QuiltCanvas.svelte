@@ -13,7 +13,7 @@
   } from '../lib/quiltCloth.js';
   import { quiltLayout, OPEN_SQUARE_ID } from '../lib/quiltLayout.js';
   import {
-    QX, gapInsets, insetWarp, gapTier, backingColour, categoriesFor,
+    QX, gapInsets, insetWarp, gapTier, backingColour, categoriesFor, recutWithFade,
     deepen, warpPolyline, LIT_SIDES, SHADOW_SIDES, inShadeLayers, insidePolygon,
   } from '../lib/quiltGap.js';
   import { colorForTag } from '../lib/quiltTheme.js';
@@ -1363,7 +1363,7 @@
       ${desc ? `<div class="tip-desc">${desc}${(data.description?.length || 0) > 140 ? '\u2026' : ''}</div>` : ''}
       <div class="tip-meta">
         ${tags ? `<span class="tip-tags">${tags}</span>` : ''}
-        <span>${data.is_unclaimed ? `${data.follower_count || 0} following` : `${data.member_count || 0} members`} &middot; ${data.event_count || 0} events</span>
+        <span>${data.is_unclaimed ? `${data.follower_count || 0} follower${data.follower_count === 1 ? '' : 's'}` : `${data.member_count || 0} members`} &middot; ${data.event_count || 0} events</span>
       </div>`;
   }
 
@@ -2340,20 +2340,20 @@
   function qxPrepare(tiles, k = currentTransform.k) {
     if (!QX.gap) return;
     qxTier = gapTier(k);
-    qxInsets = gapInsets(tiles, affinityData, k);
+    qxInsets = gapInsets(tiles, affinityData, k, lattice?.bu);
     qxOutlines = new Map();
     qxShade = null;
     if (QX.inShade && !QX.noShade && lattice) qxShade = inShadeLayers(CLOTH.bevel * lattice.bu, BEVEL_LAYERS);
   }
 
-  /** Hold the gap's screen width: re-cut when the scale crosses a tier. */
+  /** Hold the gap's screen width: re-cut, faded in, when the scale crosses a tier. */
   let qxTierTimer = null;
   function qxWatchTier() {
     if (!QX.gap || !QX.holdPx || !lattice) return;
     if (gapTier(currentTransform.k) === qxTier) return;
     clearTimeout(qxTierTimer);
     qxTierTimer = setTimeout(() => {
-      if (gapTier(currentTransform.k) !== qxTier) rebuildCloth(null, lattice.bu);
+      if (gapTier(currentTransform.k) !== qxTier) recutWithFade(contentG_ref?.node(), () => rebuildCloth(null, lattice.bu));
     }, 180);
   }
 

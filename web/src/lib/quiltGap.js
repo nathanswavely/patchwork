@@ -10,10 +10,15 @@
  * they cannot overlap and the gap between them follows the wobble. The
  * lattice itself is untouched.
  *
- * The gap is GAP_PX screen pixels at every zoom. A tile's inset is world
- * geometry, so holding it means re-cutting the fabric, and that happens
- * only when the scale crosses a power of two: inside a tier the gap drifts
- * between about 0.7x and 1.4x of GAP_PX, and a zoom is still a transform.
+ * The gap is GAP_PX screen pixels while a lattice cell is at most
+ * GAP_GROW_FROM_PX across on screen, and grows as the square root of the
+ * cell past that, so it does not vanish against tiles a zoom has made large
+ * (docs/adr/2026-12-14-the-gap-grows-as-you-zoom-in.md). A tile's inset is
+ * world geometry, so holding the gap means re-cutting the fabric, and that
+ * happens only when the scale crosses a power of two: inside a tier the gap
+ * drifts between about 0.7x and 1.4x of its width, and a zoom is still a
+ * transform. The re-cut is cross-faded (recutWithFade) rather than shown
+ * in one frame.
  *
  * `?quiltx=...` on the page address tries the alternatives that were looked
  * at for issue #581 and not adopted. Values combine with commas.
@@ -23,6 +28,7 @@
  *   gapaff   gap width by affinity: a hairline between strongly connected
  *            neighbours, wide between unconnected ones
  *   world    do not hold the gap: it is world geometry and grows with zoom
+ *   flatgap  hold the gap at GAP_PX at every zoom, as it was before it grew
  *   dark     a dark backing cloth shows through the gap
  *   sash     a pale sashing cloth shows through the gap
  *   tagsash  the backing under each tile is its category's colour
@@ -55,8 +61,17 @@ const raw = typeof location !== 'undefined'
   : '';
 const flags = new Set(raw.split(',').map(s => s.trim()).filter(Boolean));
 
-/** The gap between two tiles, in screen pixels. */
+/** The gap between two tiles, in screen pixels, before it grows. */
 export const GAP_PX = 5;
+
+/** A lattice cell this many screen pixels across or smaller keeps GAP_PX. */
+export const GAP_GROW_FROM_PX = 90;
+
+/** How the gap grows past that: the cell's growth to this power. */
+export const GAP_GROW_EXP = 0.5;
+
+/** How long a re-cut quilt takes to fade in over the one it replaces. */
+export const GAP_FADE_MS = 220;
 
 const WIDTHS = { gap0: 0, gap1: 1.5, gap2: GAP_PX, gap3: 9 };
 const fixed = Object.keys(WIDTHS).find(k => flags.has(k));
@@ -65,6 +80,7 @@ export const QX = {
   /** 0 (the shared seam), a width in px, or 'aff'. */
   gap: flags.has('gapaff') ? 'aff' : fixed ? WIDTHS[fixed] : GAP_PX,
   holdPx: !flags.has('world'),
+  grow: !flags.has('flatgap'),
   ground: flags.has('dark') ? 'dark' : flags.has('sash') ? 'sash' : 'page',
   tagSash: flags.has('tagsash'),
   names: flags.has('names'),
@@ -82,6 +98,19 @@ const AFF = [1.5, 5, 11];
 /** The scale a px width is measured at: the nearest power of two. */
 export function gapTier(k) {
   return QX.holdPx ? Math.pow(2, Math.round(Math.log2(k || 1))) : 1;
+}
+
+/**
+ * How much wider than its own width the gap is cut at a tier: 1 until a
+ * lattice cell of `bu` world units, drawn at `tier`, is GAP_GROW_FROM_PX
+ * across on screen, then the square root of how far past that it is.
+ * Measured on the cell rather than the zoom, because a phone's opening
+ * zoom is about twice a desktop's over a cell half the size, and both
+ * should open at GAP_PX.
+ */
+export function gapGrowth(tier, bu) {
+  if (!QX.grow || !QX.holdPx || !(bu > 0)) return 1;
+  return Math.max(1, Math.pow((bu * tier) / GAP_GROW_FROM_PX, GAP_GROW_EXP));
 }
 
 /** Colour of the backing cloth, or null when the page shows through. */
@@ -115,13 +144,15 @@ export function categoriesFor(patches, broad = 0.4) {
  *
  * `tiles` are `{ col, row, size, id }` in lattice coordinates (`id` null for
  * a filler). Returns a Map keyed `col,row` of `{ l, t, r, b }`. A fixed gap
- * is the same on every side. An affinity gap is decided per boundary segment
+ * is the same on every side, grown for the tier when `bu` (a lattice cell
+ * in world units) is given. An affinity gap is decided per boundary segment
  * from the two tiles that share it and averaged along the side, because one
  * side of a big tile can face several neighbours and a block is stretched
  * onto a rectangle: the inset is one number per side.
  */
-export function gapInsets(tiles, affinity, k = 1) {
-  const scale = 1 / gapTier(k);
+export function gapInsets(tiles, affinity, k = 1, bu = 0) {
+  const tier = gapTier(k);
+  const scale = gapGrowth(tier, bu) / tier;
   const out = new Map();
   if (QX.gap !== 'aff') {
     const h = (QX.gap / 2) * scale;
@@ -258,4 +289,39 @@ export function inShadeLayers(bevel, bevelLayers) {
     lit: new Map(),
     shadow: new Map(),
   };
+}
+
+/**
+ * Re-cut the quilt under a fading copy of itself.
+ *
+ * A re-cut moves every tile's edge at once, and shown in one frame that
+ * reads as the quilt jumping just after it came to rest. So the quilt as it
+ * stood is cloned over itself, `recut` rebuilds the real one underneath,
+ * and the copy fades away over GAP_FADE_MS. The copy is inert: no ids (so
+ * nothing that looks an element up by id can find it, and its own
+ * references resolve to the rebuilt quilt's), no pointer events, hidden
+ * from assistive technology. A re-cut that arrives while one is still
+ * fading takes the old copy away first. With reduced motion it just
+ * re-cuts.
+ */
+export function recutWithFade(node, recut, ms = GAP_FADE_MS) {
+  const parent = node?.parentNode;
+  const still = typeof window !== 'undefined'
+    && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  for (const old of parent?.querySelectorAll(':scope > .quilt-recut-ghost') || []) old.remove();
+  if (!parent || still || !(ms > 0)) { recut(); return; }
+  const ghost = node.cloneNode(true);
+  ghost.removeAttribute('id');
+  for (const n of ghost.querySelectorAll('[id]')) n.removeAttribute('id');
+  ghost.setAttribute('class', 'quilt-recut-ghost');
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.style.pointerEvents = 'none';
+  parent.insertBefore(ghost, node.nextSibling);
+  recut();
+  // Reading the style commits the 1 as the value to fade from; without it
+  // both writes land in one style pass and nothing fades.
+  void getComputedStyle(ghost).opacity;
+  ghost.style.transition = `opacity ${ms}ms ease-out`;
+  ghost.style.opacity = '0';
+  setTimeout(() => ghost.remove(), ms + 50);
 }

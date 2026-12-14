@@ -42,6 +42,12 @@ export function registerAppRoutes() {
   addRoute('/ai', 'ai');
   addRoute('/whats-new', 'whatsNew');
 
+  // The page somebody is sent to make a patch of their own
+  // (docs/adr/2026-12-13-someone-can-be-sent-a-link-to-make-a-patch.md).
+  // Public and standalone, a doorway like /patches/:slug/yours: the link
+  // carries nothing, and the button leads to the ordinary form below.
+  addRoute('/start', 'patchStart');
+
   // Patch routes
   addRoute('/patches/new', 'patchNew');
   addRoute('/patches/:slug/claim', 'claimPatch');

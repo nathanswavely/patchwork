@@ -102,7 +102,7 @@
           class="lt-field"
           type="url"
           bind:value={followUrl}
-          placeholder="https://their-quilt.example.com/patches/gallery-row"
+          placeholder="https://their-quilt.example.com/patches/riverside-arts-collective"
         />
         <button type="submit" class="lt-btn lt-btn-secondary" disabled={!followUrl.trim()}>Open patch</button>
       </form>

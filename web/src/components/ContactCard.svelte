@@ -16,7 +16,7 @@
   ];
   const KIND_MAX = { phone: 60, email: 254, handle: 100, note: 200 };
   const KIND_PLACEHOLDER = {
-    phone: '+1 717 555 0100',
+    phone: '+1 555 555 0100',
     email: 'reach@example.com',
     handle: '@you on Signal',
     note: 'Text before calling',

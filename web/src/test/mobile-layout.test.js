@@ -255,7 +255,7 @@ describe('copy pass A and C (2026-09-28)', () => {
   it('says tap, open or pick where it said click', () => {
     expect(source('components/BlockDrafter.svelte')).toContain('Tap a piece to color it');
     expect(source('components/MapLocationPicker.svelte')).toContain('or tap elsewhere');
-    expect(source('pages/Login.svelte')).toContain('Open the link to continue.');
+    expect(source('components/EmailLinkSent.svelte')).toContain('Open the link to continue.');
   });
 
   it("names what a report is about in the UI's words", () => {

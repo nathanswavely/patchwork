@@ -995,7 +995,7 @@
       type="url"
       bind:value={movedTo}
       disabled={savingMoved}
-      placeholder="https://their-quilt.example.com/patches/gallery-row"
+      placeholder="https://their-quilt.example.com/patches/riverside-arts-collective"
     />
     {#if movedError}<p class="image-error">{movedError}</p>{/if}
     {#if movedDirty}

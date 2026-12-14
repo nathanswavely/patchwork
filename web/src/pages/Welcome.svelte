@@ -62,6 +62,15 @@
     navigate('/discover');
   }
 
+  // Arriving to make a patch is as ordinary as arriving to follow one, and
+  // the form was three clicks from here with nothing pointing at it. A door,
+  // never a step (docs/adr/075). It dismisses onboarding like the others,
+  // so somebody who backs out of the form is not pulled here again.
+  function handleCreate() {
+    dismissOnboarding(user?.id);
+    navigate('/patches/new');
+  }
+
   // Skip must genuinely exit, for the same reason — without the persisted
   // dismissal the redirect softlocks on an instance with nothing to follow.
   function handleSkip() {
@@ -121,6 +130,9 @@
       {:else}
         <button class="lt-btn lt-btn-primary cta-btn" onclick={handleContinue}>
           Build your quilt &rarr;
+        </button>
+        <button class="skip-link create-link" onclick={handleCreate}>
+          Here to create a patch?
         </button>
         <!-- The way out, offered at the start rather than only at the end:
              someone who wants to look around before following anything
@@ -270,6 +282,11 @@
     padding: 0.75rem 0;
     text-align: center;
     width: 100%;
+  }
+
+  /* Two quiet doors under the button read as one group, not two rows. */
+  .create-link {
+    padding-bottom: 0;
   }
 
   .skip-link:hover {

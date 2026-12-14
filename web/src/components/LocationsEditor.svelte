@@ -153,7 +153,7 @@
       type="text"
       class="lt-field loc-input"
       maxlength={MAX_LOCATION_ADDRESS}
-      placeholder="e.g. Lancaster, PA"
+      placeholder="e.g. your town or neighborhood"
       bind:value={draft.address}
     />
 

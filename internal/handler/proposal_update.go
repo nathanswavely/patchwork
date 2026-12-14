@@ -49,7 +49,7 @@ func UpdateProposal(db *database.DB) http.HandlerFunc {
 		}
 
 		isAuthor := user.ID == authorID
-		isAdmin := user.Role == "admin" || userHasNodeRole(db, user.ID, nodeID, "admin")
+		isAdmin := user.ActsAsInstanceAdmin() || userHasNodeRole(db, user.ID, nodeID, "admin")
 
 		if !isAuthor && !isAdmin {
 			http.Error(w, `{"error":"insufficient permissions"}`, http.StatusForbidden)
