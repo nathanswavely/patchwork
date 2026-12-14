@@ -5,7 +5,10 @@
    * button and sheet (docs/adr/033).
    */
   import { navigate } from '../stores/router.svelte.js';
-  import { getInstanceName, getActiveFilterCount } from '../stores/quilt.svelte.js';
+  import {
+    getInstanceName, getActiveFilterCount, getSheetLensCount,
+    getNotFollowingInSheet, getNotFollowingOnly, toggleNotFollowingOnly,
+  } from '../stores/quilt.svelte.js';
   import { FunnelSimple, Info } from 'phosphor-svelte';
   import FilterChips from './FilterChips.svelte';
   import { getLabel, loadLabel, formatMoney } from '../stores/label.svelte.js';
@@ -29,6 +32,10 @@
     // Leaving the canvas closes the sheet, like the label sheet.
     if (!isQuiltRoute) filterSheetOpen = false;
   });
+
+  // The badge counts the tag filter and, on the List view, the list's own
+  // lens, which is in this sheet on a phone.
+  let badge = $derived(getActiveFilterCount() + getSheetLensCount());
 </script>
 
 <!-- Mobile only, quilt/map only: the Label's info button. It floats over
@@ -57,12 +64,12 @@
     class:active={filterSheetOpen}
     onclick={() => { filterSheetOpen = !filterSheetOpen; }}
     title="Filter"
-    aria-label="Filter by tag{getActiveFilterCount() > 0 ? `, ${getActiveFilterCount()} active` : ''}"
+    aria-label="Filter{badge > 0 ? `, ${badge} active` : ''}"
     aria-expanded={filterSheetOpen}
   >
     <FunnelSimple size={16} weight="bold" />
-    {#if getActiveFilterCount() > 0}
-      <span class="lt-count lt-count-corner lt-tone-primary filter-fab-badge">{getActiveFilterCount()}</span>
+    {#if badge > 0}
+      <span class="lt-count lt-count-corner lt-tone-primary filter-fab-badge">{badge}</span>
     {/if}
   </button>
 {/if}
@@ -71,6 +78,14 @@
      Open-while-using — the collapse preference never governs a sheet. -->
 {#if filterSheetOpen && isQuiltRoute && !dockOpen}
   <div class="filter-sheet">
+    <!-- The list's lens, on the List view only (stores/quilt.svelte.js). -->
+    {#if getNotFollowingInSheet()}
+      <div class="sheet-lenses">
+        <button class="lt-chip" aria-pressed={getNotFollowingOnly()} onclick={toggleNotFollowingOnly}>
+          Not following yet
+        </button>
+      </div>
+    {/if}
     <FilterChips variant="sheet" />
   </div>
 {/if}
@@ -190,6 +205,17 @@
       padding: 14px 16px;
       max-height: 45vh;
       overflow: hidden;
+    }
+
+    .sheet-lenses {
+      flex-shrink: 0;
+      margin-bottom: 10px;
+    }
+
+    /* Liquid Textile's hover colour outranks its pressed one, and on a
+       touch screen hover stays after the tap that pressed the chip. */
+    .sheet-lenses .lt-chip[aria-pressed="true"] {
+      color: var(--color-btn-on-primary);
     }
 
     /* Mobile: the info button floats inside the quilt/map viewport at the

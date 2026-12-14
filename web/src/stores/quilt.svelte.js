@@ -203,6 +203,18 @@ export function getNotFollowingOnly() { return notFollowingOnly; }
 export function setNotFollowingOnly(on) { notFollowingOnly = !!on; }
 export function toggleNotFollowingOnly() { notFollowingOnly = !notFollowingOnly; }
 
+// On a phone the lens is not a chip in the list's header: it sits in the
+// filter sheet the funnel button opens, so the header does not fill up as
+// lenses are added. The sheet belongs to the shell, which cannot see the
+// list, so the list says when the lens is offered there (the List view is
+// showing and the lens is available at all). The funnel's badge counts it
+// while it is offered and on.
+let notFollowingInSheet = $state(false);
+
+export function getNotFollowingInSheet() { return notFollowingInSheet; }
+export function offerNotFollowingInSheet(on) { notFollowingInSheet = !!on; }
+export function getSheetLensCount() { return notFollowingInSheet && notFollowingOnly ? 1 : 0; }
+
 // --- Chip collapse preference (docs/adr/033) ---
 // One shared preference across every chips home (canvas overlay, top of the
 // events page): a person is a chips-open or chips-collapsed person, and the

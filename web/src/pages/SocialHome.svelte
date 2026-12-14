@@ -22,6 +22,7 @@
     resetFilters,
     getNotFollowingOnly,
     toggleNotFollowingOnly,
+    offerNotFollowingInSheet,
     getListOrder,
     setListOrder,
     getInViewOnly,
@@ -352,9 +353,15 @@
   // until it is next switched (lib/notFollowing.js).
   let keptWhileNarrowed = $state(new Set());
   function pressNotFollowing() {
-    keptWhileNarrowed = new Set();
     toggleNotFollowingOnly();
   }
+  // Switched here or in the phone's filter sheet, where the lens lives
+  // while the List view is showing.
+  $effect(() => { getNotFollowingOnly(); keptWhileNarrowed = new Set(); });
+  $effect(() => {
+    offerNotFollowingInSheet(winW <= 768 && mobileView === 'list' && notFollowingAvailable);
+    return () => offerNotFollowingInSheet(false);
+  });
   // The list in order: every patch the filter left, or with the lens on,
   // the ones the reader does not hold yet. The in-view lens narrows this.
   let ordered = $derived(
@@ -788,7 +795,7 @@
         {/if}
         {#if notFollowingAvailable}
           <button
-            class="list-control"
+            class="list-control sheet-on-phone"
             class:active={getNotFollowingOnly()}
             aria-pressed={getNotFollowingOnly()}
             onclick={pressNotFollowing}
@@ -1618,10 +1625,6 @@
        the panel is the scroller here and not the cards under a pinned
        header. Every chip in the row is one size, a thumb's height
        (ChipSelect reads the same three properties). */
-    .cards-panel {
-      overflow-y: auto;
-    }
-
     .cards-scroll {
       flex: none;
       overflow: visible;
@@ -1634,6 +1637,11 @@
       border-bottom: none;
     }
 
+    /* In the filter sheet here (ShellSheets), not in the header. */
+    .sheet-on-phone {
+      display: none;
+    }
+
     .list-controls {
       --chip-pad-y: 7px;
       --chip-pad-x: 12px;
@@ -1643,6 +1651,7 @@
     /* The list fills the screen here and the pane is opaque already, so
        the card dissolves: no edge, no inset, nothing to see through. */
     .cards-panel {
+      overflow-y: auto;
       margin: 0;
       border: none;
       border-radius: 0;
