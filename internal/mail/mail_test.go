@@ -30,11 +30,13 @@ type received struct {
 }
 
 type testServer struct {
-	addr     string
-	implicit bool   // TLS from the first byte (vs plaintext + STARTTLS)
-	mechs    string // what EHLO advertises, e.g. "PLAIN" or "LOGIN"
-	tlsConf  *tls.Config
-	got      chan received
+	addr       string
+	implicit   bool   // TLS from the first byte (vs plaintext + STARTTLS)
+	mechs      string // what EHLO advertises, e.g. "PLAIN" or "LOGIN"
+	noSTARTTLS bool   // omit STARTTLS from EHLO
+	noAUTH     bool   // omit AUTH from EHLO
+	tlsConf    *tls.Config
+	got        chan received
 }
 
 func selfSigned(t *testing.T) (tls.Certificate, *x509.CertPool) {
@@ -116,8 +118,10 @@ func (s *testServer) serve(t *testing.T, conn net.Conn) {
 		switch {
 		case strings.HasPrefix(cmd, "EHLO"), strings.HasPrefix(cmd, "HELO"):
 			write("250-test greets you")
-			write("250-AUTH " + s.mechs)
-			if !s.implicit && !rec.overTLS {
+			if !s.noAUTH {
+				write("250-AUTH " + s.mechs)
+			}
+			if !s.implicit && !rec.overTLS && !s.noSTARTTLS {
 				write("250-STARTTLS")
 			}
 			write("250 8BITMIME")
@@ -268,5 +272,136 @@ func TestImplicitTLSPortSelection(t *testing.T) {
 		if got := implicitTLS(port); got != want {
 			t.Errorf("implicitTLS(%d) = %v, want %v", port, got, want)
 		}
+	}
+}
+
+func TestSanitizeHeader(t *testing.T) {
+	cases := []struct {
+		in   string
+		want string
+	}{
+		{"plain subject", "plain subject"},
+		{"", ""},
+		{"hello\r\nBcc: evil@example.org", "hello Bcc: evil@example.org"},
+		{"line1\nline2\rline3", "line1 line2 line3"},
+		{"nul\x00byte\r\n\r\nbody", "nulbyte  body"},
+	}
+	for _, tc := range cases {
+		got := SanitizeHeader(tc.in)
+		if got != tc.want {
+			t.Errorf("SanitizeHeader(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+		if strings.ContainsAny(got, "\r\n\x00") {
+			t.Errorf("SanitizeHeader(%q) still contains forbidden characters: %q", tc.in, got)
+		}
+	}
+}
+
+func TestSendRefusesMissingSTARTTLSOnRemoteHost(t *testing.T) {
+	srv, pool := startServer(t, false, "PLAIN")
+	srv.noSTARTTLS = true
+
+	cfg := config.SMTP{
+		Host: "smtp.example.org",
+		User: "sender@example.org",
+		Pass: "hunter2",
+		From: "patchwork@example.org",
+	}
+	tlsCfg := &tls.Config{ServerName: "smtp.example.org", RootCAs: pool}
+	err := send(srv.addr, false, cfg, []string{"member@example.org"}, []byte("Subject: hi\r\n\r\nbody\r\n"), tlsCfg)
+	if err == nil {
+		t.Fatal("expected error when non-localhost server omits STARTTLS")
+	}
+	if !strings.Contains(err.Error(), "STARTTLS") {
+		t.Errorf("error = %q, want mention of STARTTLS", err.Error())
+	}
+}
+
+func TestSendAllowsPlaintextOnLocalhostWithoutAuth(t *testing.T) {
+	srv, pool := startServer(t, false, "")
+	srv.noSTARTTLS = true
+	srv.noAUTH = true
+
+	cfg := config.SMTP{
+		Host: "127.0.0.1",
+		From: "patchwork@example.org",
+	}
+	tlsCfg := &tls.Config{ServerName: "127.0.0.1", RootCAs: pool}
+	if err := send(srv.addr, false, cfg, []string{"member@example.org"}, []byte("Subject: local\r\n\r\nbody\r\n"), tlsCfg); err != nil {
+		t.Fatalf("localhost without STARTTLS/AUTH should still deliver: %v", err)
+	}
+	select {
+	case rec := <-srv.got:
+		if rec.overTLS {
+			t.Error("expected plaintext local delivery")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("server never saw delivery")
+	}
+}
+
+func TestSendRefusesMissingAUTHWhenCredentialsConfigured(t *testing.T) {
+	srv, pool := startServer(t, true, "")
+	srv.noAUTH = true
+
+	cfg := config.SMTP{
+		Host: "127.0.0.1",
+		User: "sender@example.org",
+		Pass: "hunter2",
+		From: "patchwork@example.org",
+	}
+	tlsCfg := &tls.Config{ServerName: "127.0.0.1", RootCAs: pool}
+	err := send(srv.addr, true, cfg, []string{"member@example.org"}, []byte("Subject: hi\r\n\r\nbody\r\n"), tlsCfg)
+	if err == nil {
+		t.Fatal("expected error when server omits AUTH despite configured credentials")
+	}
+	if !strings.Contains(err.Error(), "AUTH") {
+		t.Errorf("error = %q, want mention of AUTH", err.Error())
+	}
+}
+
+func TestSendEnforcesDialAndIOTimeouts(t *testing.T) {
+	// A TCP listener that accepts and never responds simulates both a hanging
+	// TLS handshake (dialTimeout) and a hanging SMTP banner (ioTimeout).
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { ln.Close() })
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			t.Cleanup(func() { c.Close() })
+		}
+	}()
+
+	origDial, origIO := dialTimeout, ioTimeout
+	dialTimeout = 100 * time.Millisecond
+	ioTimeout = 100 * time.Millisecond
+	t.Cleanup(func() {
+		dialTimeout = origDial
+		ioTimeout = origIO
+	})
+
+	cfg := config.SMTP{Host: "127.0.0.1", From: "patchwork@example.org"}
+	tlsCfg := &tls.Config{ServerName: "127.0.0.1"}
+
+	start := time.Now()
+	if err := send(ln.Addr().String(), true, cfg, []string{"a@b.org"}, []byte("Subject: x\r\n\r\ny\r\n"), tlsCfg); err == nil {
+		t.Fatal("expected implicit TLS dial timeout error")
+	}
+	if elapsed := time.Since(start); elapsed > 2*time.Second {
+		t.Errorf("implicit TLS dial took %v, expected prompt timeout", elapsed)
+	}
+
+	start = time.Now()
+	if err := send(ln.Addr().String(), false, cfg, []string{"a@b.org"}, []byte("Subject: x\r\n\r\ny\r\n"), tlsCfg); err == nil {
+		t.Fatal("expected SMTP banner I/O timeout error")
+	}
+	if elapsed := time.Since(start); elapsed > 2*time.Second {
+		t.Errorf("SMTP banner I/O took %v, expected prompt timeout", elapsed)
 	}
 }

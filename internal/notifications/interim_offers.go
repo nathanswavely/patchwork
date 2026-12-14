@@ -49,6 +49,22 @@ func skipSet(userIDs []string) map[string]bool {
 	return m
 }
 
+func makeAdminExec(q interface {
+	Exec(string, ...any) (sql.Result, error)
+}, memID string) (bool, error) {
+	res, err := q.Exec(`UPDATE memberships
+	                     SET role = 'admin', role_since = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+	                     WHERE id = ? AND status = 'active'`, memID)
+	if err != nil {
+		return false, err
+	}
+	rows, err := res.RowsAffected()
+	if err != nil {
+		return false, err
+	}
+	return rows > 0, nil
+}
+
 // presentCandidates is who may be asked, longest-standing first. It skips
 // anyone this sweep just vacated, anyone who is not here either, and anyone
 // already asked since the council was last filled.
@@ -85,6 +101,7 @@ func presentCandidates(db *database.DB, nodeID string, inactivityDays int, skip 
 	rows, err := db.Query(fmt.Sprintf(`
 		SELECT m.user_id, MAX(COALESCE(act.at, m.joined_at)) AS last_at
 		FROM memberships m
+		JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL AND u.suspended_at IS NULL
 		LEFT JOIN (%s
 			UNION ALL
 			SELECT created_by, node_id, created_at FROM events
@@ -147,12 +164,12 @@ func offerInterim(n *Notifier, nodeID, slug, name string, inactivityDays, want i
 	return asked
 }
 
-// settleInterimOffer answers an open offer exactly once. The update is
-// conditional on the offer still being open, so a second answer racing the
+// settleInterimOffer answers an open offer exactly once within tx. The update
+// is conditional on the offer still being open, so a second answer racing the
 // first (a double click, two tabs) finds it already answered and changes
 // nothing. Reports whether this call was the one that answered it.
-func settleInterimOffer(db *database.DB, offerID, answer, now string) (bool, error) {
-	res, err := db.Exec(`UPDATE interim_admin_offers SET answered_at = ?, answer = ?
+func settleInterimOffer(tx *sql.Tx, offerID, answer, now string) (bool, error) {
+	res, err := tx.Exec(`UPDATE interim_admin_offers SET answered_at = ?, answer = ?
 	                     WHERE id = ? AND answered_at IS NULL`, now, answer, offerID)
 	if err != nil {
 		return false, err
@@ -166,7 +183,7 @@ func settleInterimOffer(db *database.DB, offerID, answer, now string) (bool, err
 
 // AnswerInterimOffer records a person's answer to their open offer on a patch.
 //
-// Accepting makes them an admin through makeAdmin, so their inactivity clock
+// Accepting makes them an admin through makeAdminExec, so their inactivity clock
 // starts the day they said yes (migration 072), and audits it as
 // `membership.succession` with them as the actor: the row the Record already
 // reads as "Stepped in as an interim admin", which is now literally what
@@ -178,9 +195,15 @@ func settleInterimOffer(db *database.DB, offerID, answer, now string) (bool, err
 // have made all three admins at once.
 func AnswerInterimOffer(n *Notifier, nodeID, userID string, accept bool, ip string) error {
 	db := n.DB
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
 	var offerID string
-	err := db.QueryRow(`SELECT id FROM interim_admin_offers
-	                    WHERE node_id = ? AND user_id = ? AND answered_at IS NULL`,
+	err = tx.QueryRow(`SELECT id FROM interim_admin_offers
+	                   WHERE node_id = ? AND user_id = ? AND answered_at IS NULL`,
 		nodeID, userID).Scan(&offerID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrNoInterimOffer
@@ -190,8 +213,13 @@ func AnswerInterimOffer(n *Notifier, nodeID, userID string, accept bool, ip stri
 	}
 
 	var slug, name, gcJSON string
-	if err := db.QueryRow(`SELECT slug, name, COALESCE(governance_config,'{}') FROM nodes WHERE id = ?`, nodeID).
-		Scan(&slug, &name, &gcJSON); err != nil {
+	err = tx.QueryRow(`SELECT slug, name, COALESCE(governance_config,'{}')
+	                   FROM nodes WHERE id = ? AND status = 'active' AND removed_at IS NULL`, nodeID).
+		Scan(&slug, &name, &gcJSON)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrNoInterimOffer
+	}
+	if err != nil {
 		return err
 	}
 	var rules governanceRules
@@ -202,7 +230,9 @@ func AnswerInterimOffer(n *Notifier, nodeID, userID string, accept bool, ip stri
 	}
 
 	var memID, role string
-	err = db.QueryRow(`SELECT id, role FROM memberships WHERE node_id = ? AND user_id = ? AND status = 'active'`,
+	err = tx.QueryRow(`SELECT m.id, m.role FROM memberships m
+	                   JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL AND u.suspended_at IS NULL
+	                   WHERE m.node_id = ? AND m.user_id = ? AND m.status = 'active'`,
 		nodeID, userID).Scan(&memID, &role)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return err
@@ -213,33 +243,43 @@ func AnswerInterimOffer(n *Notifier, nodeID, userID string, accept bool, ip stri
 	case memID == "" || role == "follower":
 		// Gone since they were asked. A person who is not here cannot step in,
 		// so the offer closes as a decline and moves on.
-		if _, err := settleInterimOffer(db, offerID, "declined", now); err != nil {
+		settled, err := settleInterimOffer(tx, offerID, "declined", now)
+		if err != nil {
 			return err
 		}
-		passInterimOn(n, nodeID, slug, name, rules)
+		if err := tx.Commit(); err != nil {
+			return err
+		}
+		if settled {
+			passInterimOn(n, nodeID, slug, name, rules)
+		}
 		return ErrNoLongerHere
 	case role == "admin":
 		// Made an admin some other way while the question was open. Nothing
 		// left to decide; the offer is spent.
-		_, err := settleInterimOffer(db, offerID, "accepted", now)
-		return err
+		if _, err := settleInterimOffer(tx, offerID, "accepted", now); err != nil {
+			return err
+		}
+		return tx.Commit()
 	}
 
 	if accept {
-		settled, err := settleInterimOffer(db, offerID, "accepted", now)
+		settled, err := settleInterimOffer(tx, offerID, "accepted", now)
 		if err != nil {
 			return err
 		}
 		if !settled {
 			return ErrNoInterimOffer
 		}
-		if !makeAdmin(db, memID) {
-			// Reopen rather than leave an answered question with nobody
-			// made an admin by it.
-			if _, err := db.Exec(`UPDATE interim_admin_offers SET answered_at = NULL, answer = NULL WHERE id = ?`, offerID); err != nil {
-				log.Printf("succession: %s: reopen offer %s: %v", slug, offerID, err)
-			}
+		ok, err := makeAdminExec(tx, memID)
+		if err != nil {
+			return err
+		}
+		if !ok {
 			return errors.New("could not make the membership an admin")
+		}
+		if err := tx.Commit(); err != nil {
+			return err
 		}
 		auth.LogAuditEvent(db, userID, "membership.succession", "membership", memID,
 			`{"node_id":"`+nodeID+`","policy":"longest_tenure","asked":true}`, ip)
@@ -247,12 +287,15 @@ func AnswerInterimOffer(n *Notifier, nodeID, userID string, accept bool, ip stri
 		return nil
 	}
 
-	settled, err := settleInterimOffer(db, offerID, "declined", now)
+	settled, err := settleInterimOffer(tx, offerID, "declined", now)
 	if err != nil {
 		return err
 	}
 	if !settled {
 		return ErrNoInterimOffer
+	}
+	if err := tx.Commit(); err != nil {
+		return err
 	}
 	auth.LogAuditEvent(db, userID, "membership.interim_declined", "node", nodeID,
 		`{"user_id":"`+userID+`"}`, ip)
@@ -267,7 +310,9 @@ func AnswerInterimOffer(n *Notifier, nodeID, userID string, accept bool, ip stri
 func passInterimOn(n *Notifier, nodeID, slug, name string, rules governanceRules) {
 	db := n.DB
 	var admins int
-	if err := db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'admin' AND status = 'active'`,
+	if err := db.QueryRow(`SELECT COUNT(*) FROM memberships m
+	             JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL AND u.suspended_at IS NULL
+	             WHERE m.node_id = ? AND m.role = 'admin' AND m.status = 'active'`,
 		nodeID).Scan(&admins); err != nil {
 		log.Printf("succession: %s: count admins: %v", slug, err)
 		return
@@ -275,11 +320,13 @@ func passInterimOn(n *Notifier, nodeID, slug, name string, rules governanceRules
 	if admins > 0 {
 		return
 	}
-	// Still deciding: an open offer to somebody who is still a member here.
+	// Still deciding: an open offer to somebody who is still an active,
+	// non-suspended member here.
 	var open int
 	if err := db.QueryRow(`SELECT COUNT(*) FROM interim_admin_offers o
 	             JOIN memberships m ON m.node_id = o.node_id AND m.user_id = o.user_id
 	                              AND m.status = 'active' AND m.role = 'member'
+	             JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL AND u.suspended_at IS NULL
 	             WHERE o.node_id = ? AND o.answered_at IS NULL`, nodeID).Scan(&open); err != nil {
 		log.Printf("succession: %s: count open offers: %v", slug, err)
 		return
