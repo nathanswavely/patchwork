@@ -80,7 +80,7 @@
   async function addPasskey() {
     addingPasskey = true;
     try {
-      const beginData = await api('auth/webauthn/register/begin', { method: 'POST' });
+      const beginData = await withStepUp(() => api('auth/webauthn/register/begin', { method: 'POST' }));
       const credential = await navigator.credentials.create(prepareCreationOptions(beginData));
       if (!credential) throw new Error('Passkey setup was closed.');
       await api('auth/webauthn/register/finish', {

@@ -145,10 +145,17 @@ export async function withStepUp(action) {
   } catch (err) {
     if (!needsStepUp(err)) throw err;
 
+    // Set only by the routes that change a passkey or the recovery codes,
+    // where signing in again is a second way through
+    // (docs/adr/2026-12-14-a-fresh-sign-in-can-change-your-passkeys.md).
+    const freshMinutes = Number(err?.data?.fresh_signin_minutes) || 0;
+
     if (err?.data?.code === PASSKEY_REQUIRED) {
-      const noPasskey = new PasskeyRequiredError();
+      // On those routes "enroll a passkey first" would point at the very
+      // button that was refused, so the server's own sentence is kept.
+      const noPasskey = freshMinutes ? err : new PasskeyRequiredError();
       if (!stepUpPrompt) throw noPasskey;
-      const opened = await stepUpPrompt({ hasPasskey: false, reason: '' });
+      const opened = await stepUpPrompt({ hasPasskey: false, reason: '', freshMinutes });
       if (!opened) throw noPasskey;
       return action();
     }
@@ -163,6 +170,7 @@ export async function withStepUp(action) {
       const opened = await stepUpPrompt({
         hasPasskey: !noPasskey,
         reason: noPasskey ? '' : stepErr?.message || '',
+        freshMinutes,
       });
       if (!opened) throw stepErr;
     }

@@ -46,7 +46,7 @@ func seedRetiredSlugNode(t *testing.T, db *database.DB, ownerID, id, currentSlug
 	}
 }
 
-func TestRetiredSlugs_SkipsArchivedAndRemovedPatches(t *testing.T) {
+func TestRetiredSlugs_SkipsRemovedPatches(t *testing.T) {
 	db := openRetiredSlugTestDB(t)
 
 	const ownerID = "u-retired-slug-owner"
@@ -62,15 +62,17 @@ func TestRetiredSlugs_SkipsArchivedAndRemovedPatches(t *testing.T) {
 	seedRetiredSlugNode(t, db, ownerID, "n-archived", "archived-now", "archived-old", "archived", nil)
 	seedRetiredSlugNode(t, db, ownerID, "n-removed", "removed-now", "removed-old", "active", "2026-12-01T00:00:00.000Z")
 
-	// CurrentSlugFor resolves active and unclaimed patches, and hides archived or removed ones.
+	// CurrentSlugFor resolves active, unclaimed and archived patches, and hides
+	// removed ones. An archived patch keeps leading on: its page answers its own
+	// admins with the "patch archived" notice and is a 404 to everyone else.
 	if got := CurrentSlugFor(db, "active-old"); got != "active-now" {
 		t.Errorf("active patch: CurrentSlugFor = %q, want active-now", got)
 	}
 	if got := CurrentSlugFor(db, "unclaimed-old"); got != "unclaimed-now" {
 		t.Errorf("unclaimed patch: CurrentSlugFor = %q, want unclaimed-now", got)
 	}
-	if got := CurrentSlugFor(db, "archived-old"); got != "" {
-		t.Errorf("archived patch: CurrentSlugFor = %q, want empty", got)
+	if got := CurrentSlugFor(db, "archived-old"); got != "archived-now" {
+		t.Errorf("archived patch: CurrentSlugFor = %q, want archived-now", got)
 	}
 	if got := CurrentSlugFor(db, "removed-old"); got != "" {
 		t.Errorf("removed patch: CurrentSlugFor = %q, want empty", got)
@@ -80,13 +82,14 @@ func TestRetiredSlugs_SkipsArchivedAndRemovedPatches(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 	}))
 
-	// Active and unclaimed patches still redirect /patches/<old-slug> -> /patches/<new-slug>.
+	// Active, unclaimed and archived patches still redirect /patches/<old-slug> -> /patches/<new-slug>.
 	for _, tc := range []struct {
 		oldSlug string
 		wantLoc string
 	}{
 		{"active-old", "/patches/active-now"},
 		{"unclaimed-old", "/patches/unclaimed-now"},
+		{"archived-old", "/patches/archived-now"},
 	} {
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/patches/"+tc.oldSlug, nil))
@@ -98,8 +101,8 @@ func TestRetiredSlugs_SkipsArchivedAndRemovedPatches(t *testing.T) {
 		}
 	}
 
-	// Archived and moderator-removed patches must NOT redirect or disclose their current slug.
-	for _, oldSlug := range []string{"archived-old", "removed-old"} {
+	// A moderator-removed patch must NOT redirect or disclose its current slug.
+	for _, oldSlug := range []string{"removed-old"} {
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/patches/"+oldSlug, nil))
 		if w.Code != http.StatusOK {

@@ -144,8 +144,12 @@ func TestFactorManagement_StaleSessionWithoutSudoRefused(t *testing.T) {
 		t.Errorf("recovery code count = %d, want 0 (refused generate must not mint codes)", codeCount)
 	}
 
-	// User WITHOUT passkey -> 403 passkey_required on stale session.
-	_, tokenNoKey := createTestUser(t, db, "factor-stale-nokey", "member")
+	// User WITHOUT passkey but holding unused recovery codes -> 403
+	// passkey_required on a stale session, so the dialog offers a code.
+	noKey, tokenNoKey := createTestUser(t, db, "factor-stale-nokey", "member")
+	if _, err := auth.GenerateRecoveryCodes(db, noKey.ID); err != nil {
+		t.Fatalf("GenerateRecoveryCodes: %v", err)
+	}
 	ageSession(t, db, tokenNoKey, auth.FreshSessionWindow+time.Minute)
 
 	w := httptest.NewRecorder()
@@ -155,6 +159,44 @@ func TestFactorManagement_StaleSessionWithoutSudoRefused(t *testing.T) {
 	}
 	if code := decodeErrorCode(t, w); code != "passkey_required" {
 		t.Errorf("code = %q, want passkey_required", code)
+	}
+	var body struct {
+		Minutes int `json:"fresh_signin_minutes"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if body.Minutes != int(auth.FreshSessionWindow.Minutes()) {
+		t.Errorf("fresh_signin_minutes = %d, want %d", body.Minutes, int(auth.FreshSessionWindow.Minutes()))
+	}
+}
+
+// An account with no factor at all keeps enrolling its first one on the
+// session it holds, however old: on a quilt with no mail relay that session
+// may be the only door, and there is nothing yet for a thief to take over.
+func TestFactorManagement_FirstFactorNeedsOnlyTheSession(t *testing.T) {
+	db := setupTestDB(t)
+	mux := factorMux(t, db)
+	_, token := createTestUser(t, db, "factor-first", "member")
+	ageSession(t, db, token, 30*24*time.Hour)
+
+	w := httptest.NewRecorder()
+	mux.ServeHTTP(w, authedRequest("POST", "/api/v1/auth/webauthn/register/begin", nil, token))
+	if w.Code != http.StatusOK {
+		t.Fatalf("first passkey on an old session: got %d %s, want 200", w.Code, w.Body.String())
+	}
+
+	w = httptest.NewRecorder()
+	mux.ServeHTTP(w, authedRequest("POST", "/api/v1/auth/recovery-codes", nil, token))
+	if w.Code != http.StatusOK {
+		t.Fatalf("first recovery codes on an old session: got %d %s, want 200", w.Code, w.Body.String())
+	}
+
+	// Now the account holds codes, so replacing them needs presence.
+	w = httptest.NewRecorder()
+	mux.ServeHTTP(w, authedRequest("POST", "/api/v1/auth/recovery-codes", nil, token))
+	if w.Code != http.StatusForbidden {
+		t.Fatalf("second set on an old session: got %d %s, want 403", w.Code, w.Body.String())
 	}
 }
 
