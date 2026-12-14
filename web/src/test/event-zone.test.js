@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
+  eventDateParts,
   formatEventDate,
   formatEventDateLong,
   formatEventTime,
@@ -110,5 +111,32 @@ describe('record dates stay the reader’s', () => {
   it('leaves formatDay a one-argument function', () => {
     const src = readFileSync(resolve(__dirname, '../lib/datetime.js'), 'utf8');
     expect(src).toMatch(/export function formatDay\(iso\)/);
+  });
+});
+
+describe('the calendar square on an event row', () => {
+  it('reads the day in the event’s zone', () => {
+    vi.useFakeTimers({ now: new Date('2026-06-01T12:00:00Z') });
+    try {
+      expect(eventDateParts(LANCASTER_8PM, 'America/New_York'))
+        .toEqual({ weekday: 'Wed', day: '22', month: 'Jul' });
+      expect(eventDateParts(LANCASTER_8PM)).toEqual({ weekday: 'Thu', day: '23', month: 'Jul' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('says the year when it is not this one', () => {
+    vi.useFakeTimers({ now: new Date('2025-06-01T12:00:00Z') });
+    try {
+      expect(eventDateParts(LANCASTER_8PM, 'America/New_York').month).toBe('Jul 2026');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('is what the row leads with, over the time', () => {
+    const row = readFileSync(resolve(process.cwd(), 'src', 'components', 'EventListRow.svelte'), 'utf8');
+    expect(row).toMatch(/event-date-weekday">\{date\.weekday\}[\s\S]*?event-date-day">\{date\.day\}[\s\S]*?event-date-month">\{date\.month\}[\s\S]*?event-time-label">\{formatTime\(event\.starts_at, event\.timezone\)\}/);
   });
 });

@@ -36683,7 +36683,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventListRow.svelte",
-          "line": 38,
+          "line": 44,
           "kind": "markup",
           "raw": "Going",
           "quote": null
