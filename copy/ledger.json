@@ -36683,7 +36683,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventListRow.svelte",
-          "line": 38,
+          "line": 44,
           "kind": "markup",
           "raw": "Going",
           "quote": null
@@ -37046,7 +37046,7 @@
         {
           "file": "web/src/components/FilterChips.svelte",
           "line": 295,
-          "kind": "attr:title",
+          "kind": "attr:label",
           "raw": "Show filters",
           "quote": "\""
         }
@@ -37063,28 +37063,28 @@
       "occurrences": [
         {
           "file": "web/src/components/FilterChips.svelte",
-          "line": 319,
+          "line": 313,
           "kind": "attr:placeholder",
           "raw": "Find a tag",
           "quote": "\""
         },
         {
           "file": "web/src/components/FilterChips.svelte",
-          "line": 320,
+          "line": 314,
           "kind": "attr:aria-label",
           "raw": "Find a tag",
           "quote": "\""
         },
         {
           "file": "web/src/components/FilterChips.svelte",
-          "line": 401,
+          "line": 394,
           "kind": "attr:title",
           "raw": "Find a tag",
           "quote": "\""
         },
         {
           "file": "web/src/components/FilterChips.svelte",
-          "line": 402,
+          "line": 395,
           "kind": "attr:aria-label",
           "raw": "Find a tag",
           "quote": "\""
@@ -37116,7 +37116,7 @@
       "occurrences": [
         {
           "file": "web/src/components/FilterChips.svelte",
-          "line": 328,
+          "line": 322,
           "kind": "attr:aria-label",
           "raw": "Clear what you typed",
           "quote": "\""
@@ -37134,14 +37134,21 @@
       "occurrences": [
         {
           "file": "web/src/components/FilterChips.svelte",
-          "line": 336,
+          "line": 330,
           "kind": "markup",
           "raw": "Clear",
           "quote": null
         },
         {
           "file": "web/src/components/FilterChips.svelte",
-          "line": 412,
+          "line": 405,
+          "kind": "markup",
+          "raw": "Clear",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/FilterFunnel.svelte",
+          "line": 85,
           "kind": "markup",
           "raw": "Clear",
           "quote": null
@@ -37166,7 +37173,14 @@
       "occurrences": [
         {
           "file": "web/src/components/FilterChips.svelte",
-          "line": 345,
+          "line": 339,
+          "kind": "attr:aria-label",
+          "raw": "Filter by tag",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/FilterFunnel.svelte",
+          "line": 54,
           "kind": "attr:aria-label",
           "raw": "Filter by tag",
           "quote": "\""
@@ -37184,15 +37198,8 @@
       "occurrences": [
         {
           "file": "web/src/components/FilterChips.svelte",
-          "line": 357,
-          "kind": "attr:title",
-          "raw": "Hide filters",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/components/FilterChips.svelte",
-          "line": 358,
-          "kind": "attr:aria-label",
+          "line": 349,
+          "kind": "attr:label",
           "raw": "Hide filters",
           "quote": "\""
         }
@@ -37209,7 +37216,7 @@
       "occurrences": [
         {
           "file": "web/src/components/FilterChips.svelte",
-          "line": 383,
+          "line": 376,
           "kind": "markup",
           "raw": "No tag matches “{find.trim()}”.",
           "quote": null
@@ -37234,7 +37241,7 @@
       "occurrences": [
         {
           "file": "web/src/components/FilterChips.svelte",
-          "line": 394,
+          "line": 387,
           "kind": "markup",
           "raw": "{hiddenCount} more",
           "quote": null
@@ -37252,10 +37259,35 @@
       "occurrences": [
         {
           "file": "web/src/components/FilterChips.svelte",
-          "line": 425,
+          "line": 418,
           "kind": "markup",
           "raw": "{ranked.length} more",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "638e249f4a15",
+      "text": "Filter",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/FilterFunnel.svelte",
+          "line": 47,
+          "kind": "attr:label",
+          "raw": "Filter",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/ShellSheets.svelte",
+          "line": 66,
+          "kind": "attr:title",
+          "raw": "Filter",
+          "quote": "\""
         }
       ]
     },
@@ -48553,24 +48585,6 @@
           "line": 52,
           "kind": "attr:aria-label",
           "raw": "About this quilt",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "638e249f4a15",
-      "text": "Filter",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/ShellSheets.svelte",
-          "line": 66,
-          "kind": "attr:title",
-          "raw": "Filter",
           "quote": "\""
         }
       ]
