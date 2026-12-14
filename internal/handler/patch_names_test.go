@@ -190,7 +190,8 @@ func TestPatchName_AnAdminClearsAndNeverSets(t *testing.T) {
 // room expects the patch's, and nothing else would notice.
 func TestPatchScopedSurfacesNameMembersThroughThePatchHelper(t *testing.T) {
 	for _, f := range []string{
-		"notices.go", "comments.go", "proposals.go", "revisions.go", "governance_record.go",
+		"notices.go", "comments.go", "proposals.go", "proposal_create.go", "proposal_resolve.go", "proposal_get.go",
+		"proposal_vote.go", "proposal_withdraw.go", "proposal_update.go", "revisions.go", "governance_record.go",
 		"seats.go", "election_view.go", "attestations.go", "amendment_attestations.go", "activity.go",
 		"mentions.go", "moderation_log.go",
 	} {
