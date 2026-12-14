@@ -146,29 +146,14 @@ internal/handler/attestations.go:	json.NewEncoder(w).Encode(map[string]string{"u
 internal/handler/blocked_people.go:	json.NewEncoder(w).Encode(map[string]interface{}{"items": items})
 internal/handler/blocked_people.go:	json.NewEncoder(w).Encode(map[string]string{"status": "blocked"})
 internal/handler/blocked_people.go:	json.NewEncoder(w).Encode(map[string]string{"status": "unblocked"})
-internal/handler/claims.go:	Scan(&membershipPolicy, &fpJSON)
 internal/handler/claims.go:	db.Exec(
 internal/handler/claims.go:	db.Exec(
-internal/handler/claims.go:	db.Exec("UPDATE claim_requests SET status = 'expired', updated_at = ? WHERE id = ?", nowStr, claimID)
-internal/handler/claims.go:	db.Exec("UPDATE nodes SET verification_domain = ? WHERE id = ?", deriveVerificationDomain(r.website), r.id)
 internal/handler/claims.go:	db.QueryRow("SELECT COUNT(*) FROM claim_requests WHERE node_id = ? AND status = 'approved'", nodeID).Scan(&approvedOpen)
 internal/handler/claims.go:	db.QueryRow("SELECT COUNT(*) FROM claim_requests WHERE node_id = ? AND user_id = ? AND status = 'pending'", nodeID, user.ID).Scan(&mine)
-internal/handler/claims.go:	db.QueryRow("SELECT COUNT(*) FROM users WHERE id = ?", req.UserID).Scan(&userExists)
-internal/handler/claims.go:	json.NewEncoder(w).Encode(map[string]interface{}{
-internal/handler/claims.go:	json.NewEncoder(w).Encode(map[string]interface{}{
-internal/handler/claims.go:	json.NewEncoder(w).Encode(map[string]interface{}{
-internal/handler/claims.go:	json.NewEncoder(w).Encode(map[string]interface{}{
 internal/handler/claims.go:	json.NewEncoder(w).Encode(map[string]interface{}{"items": items})
-internal/handler/claims.go:	json.NewEncoder(w).Encode(map[string]interface{}{"status": "ok", "slug": nodeSlug})
-internal/handler/claims.go:	json.NewEncoder(w).Encode(map[string]interface{}{"status": "ok", "slug": slug, "setup_required": true})
-internal/handler/claims.go:	json.NewEncoder(w).Encode(map[string]string{"status": "ok", "verification_domain": domain})
-internal/handler/claims.go:	json.NewEncoder(w).Encode(map[string]string{"status": "sent"})
 internal/handler/claims.go:	json.NewEncoder(w).Encode(map[string]string{"status": "withdrawn"})
 internal/handler/claims.go:	json.NewEncoder(w).Encode(resp)
 internal/handler/claims.go:	json.NewEncoder(w).Encode(resp)
-internal/handler/claims.go:	json.NewEncoder(w).Encode(resp)
-internal/handler/claims.go:	json.NewEncoder(w).Encode(resp)
-internal/handler/claims.go:	json.Unmarshal([]byte(fpJSON), &rules.FollowerPermissions)
 internal/handler/comments.go:	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
 internal/handler/comments.go:	db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&proposalTitle)
 internal/handler/comments.go:	json.NewEncoder(w).Encode(c)
@@ -481,13 +466,9 @@ internal/handler/trust_requests.go:	json.NewEncoder(w).Encode(map[string]string{
 internal/handler/trust_requests.go:	json.NewEncoder(w).Encode(trustRequestPayload(db, user.ID))
 internal/handler/trust_requests.go:	json.NewEncoder(w).Encode(trustRequestPayload(db, user.ID))
 internal/handler/unclaimed.go:	db.Exec(
-internal/handler/unclaimed.go:	db.Exec("INSERT OR IGNORE INTO node_tags (node_id, tag_id) VALUES (?, ?)", id, tagID)
-internal/handler/unclaimed.go:	db.Exec("INSERT OR IGNORE INTO node_tags (node_id, tag_id) VALUES (?, ?)", id, tagID)
 internal/handler/unclaimed.go:	db.QueryRow("SELECT slug FROM nodes WHERE slug = ? AND status IN ('active','unclaimed','pending_review')", baseSlug).Scan(&existingSlug)
 internal/handler/unclaimed.go:	db.QueryRow(`SELECT trusted_contributor FROM users WHERE id = ?`, *submittedBy).Scan(&quiltWide)
 internal/handler/unclaimed.go:	go eventsource.Sync(context.Background(), db, pkgNotifier, sourceID)
-internal/handler/unclaimed.go:	json.NewEncoder(w).Encode(map[string]interface{}{
-internal/handler/unclaimed.go:	json.NewEncoder(w).Encode(map[string]string{"id": id, "slug": slug, "name": req.Name, "status": "unclaimed"})
 internal/handler/unclaimed.go:	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 internal/handler/unclaimed.go:	json.NewEncoder(w).Encode(resp)
 internal/handler/unclaimed.go:	json.NewEncoder(w).Encode(resp)
