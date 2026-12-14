@@ -59,3 +59,17 @@ describe('the sign-in link page', () => {
     expect(src).toContain('isSafeRedirectPath(pending)');
   });
 });
+
+describe('auth redirect paths are validated with isSafeRedirectPath', () => {
+  it('guards patchwork_auth_redirect in SignupComplete, App, and emailLink', () => {
+    const signup = source('pages/SignupComplete.svelte');
+    expect(signup).toContain('isSafeRedirectPath(redirectTo)');
+    expect(signup).not.toContain("redirectTo.startsWith('/')");
+
+    const app = source('App.svelte');
+    expect(app).toMatch(/localStorage\.removeItem\('patchwork_auth_redirect'\);\s*if \(isSafeRedirectPath\(pendingRedirect\)\)/);
+
+    const emailLink = source('lib/emailLink.svelte.js');
+    expect(emailLink).toContain('isSafeRedirectPath(rawRedirect)');
+  });
+});

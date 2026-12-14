@@ -156,6 +156,11 @@ func TestPatchAddressRefusesWhatCannotBeAnAddress(t *testing.T) {
 		{7, http.StatusBadRequest},
 		{"new", http.StatusConflict},
 		{"tree", http.StatusConflict},
+		{"admin", http.StatusConflict},
+		{"moderator", http.StatusConflict},
+		{"security", http.StatusConflict},
+		{"support", http.StatusConflict},
+		{"instance", http.StatusConflict},
 		{"gallery-row", http.StatusConflict},
 		{"old-gallery", http.StatusConflict},
 		{"somebody", http.StatusConflict},
@@ -367,5 +372,82 @@ func TestAnEmbedOnSomebodysSiteFollowsARename(t *testing.T) {
 	}
 	if strings.Contains(body, "/patches/old-hall") {
 		t.Errorf("the framed page still links to the old address")
+	}
+}
+
+// Creating a patch named after a reserved route word, a reserved authority
+// handle, or an existing user's username appends a suffix rather than
+// shadowing static routes or WebFinger handles.
+func TestCreateNodeUniqueSlugAvoidsReservedHandlesAndUsernames(t *testing.T) {
+	db := setupTestDB(t)
+	_, token := createTestUser(t, db, "slug-creator", "member")
+	createTestUser(t, db, "riverbend", "member")
+
+	for _, tc := range []struct {
+		name      string
+		forbidden string
+	}{
+		{"Tree", "tree"},
+		{"New", "new"},
+		{"Admin", "admin"},
+		{"Security", "security"},
+		{"Riverbend", "riverbend"},
+	} {
+		w := serveSlug(db, authedRequest("POST", "/api/v1/nodes", map[string]string{"name": tc.name}, token))
+		if w.Code != http.StatusCreated {
+			t.Fatalf("create %q: %d %s", tc.name, w.Code, w.Body.String())
+		}
+		var created struct {
+			Slug string `json:"slug"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &created); err != nil {
+			t.Fatalf("decode %q: %v", tc.name, err)
+		}
+		if created.Slug == tc.forbidden || !strings.HasPrefix(created.Slug, tc.forbidden+"-") {
+			t.Errorf("create %q: got slug %q, want suffixed %s-xxxx", tc.name, created.Slug, tc.forbidden)
+		}
+	}
+}
+
+// Concurrent renames at maxRetiredSlugs - 1 cannot push a patch past the cap.
+func TestConcurrentPatchRenamesRespectRetiredSlugCap(t *testing.T) {
+	db := setupTestDB(t)
+	admin, token := createTestUser(t, db, "slug-race", "member")
+	nodeID := createTestNode(t, db, admin.ID, "Shuttle", "shuttle", "open")
+	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
+	for i := 0; i < 9; i++ {
+		if _, err := db.Exec(`INSERT INTO node_slug_history (slug, node_id) VALUES (?, ?)`, fmt.Sprintf("shuttle-%d", i), nodeID); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	const n = 5
+	codes := make(chan int, n)
+	start := make(chan struct{})
+	for i := 0; i < n; i++ {
+		target := fmt.Sprintf("shuttle-new-%d", i)
+		go func(slug string) {
+			<-start
+			w := patchNode(t, db, "shuttle", token, map[string]interface{}{"slug": slug})
+			codes <- w.Code
+		}(target)
+	}
+	close(start)
+
+	okCount := 0
+	for i := 0; i < n; i++ {
+		if <-codes == http.StatusOK {
+			okCount++
+		}
+	}
+	if okCount != 1 {
+		t.Errorf("expected exactly 1 concurrent rename to succeed, got %d", okCount)
+	}
+	var retired int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM node_slug_history WHERE node_id = ?`, nodeID).Scan(&retired); err != nil {
+		t.Fatal(err)
+	}
+	if retired > 10 {
+		t.Errorf("retired slugs = %d, exceeded cap 10", retired)
 	}
 }

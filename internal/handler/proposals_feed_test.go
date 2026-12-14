@@ -425,3 +425,52 @@ func TestProposalsFeed_AbsentIsAlwaysTheSameNotFound(t *testing.T) {
 		}
 	}
 }
+
+// Unauthenticated GET /proposals.rss for a private patch or closed governance
+// record must not trigger closeExpiredSenseChecks DB writes before returning 404.
+func TestProposalsFeed_PrivateOrClosedPatchDoesNotCloseSenseChecks(t *testing.T) {
+	f := newProposalFeedFixture(t)
+	owner, _ := createTestUser(t, f.db, "senseowner", "member")
+
+	privateID := createTestNode(t, f.db, owner.ID, "Private Sense", "private-sense", "open")
+	openGovernanceRecord(t, f.db, privateID)
+	if _, err := f.db.Exec(`UPDATE nodes SET visibility = 'private' WHERE id = ?`, privateID); err != nil {
+		t.Fatal(err)
+	}
+	closedID := createTestNode(t, f.db, owner.ID, "Closed Sense", "closed-sense", "open")
+
+	past := time.Now().Add(-2 * time.Hour).UTC().Format("2006-01-02T15:04:05.000Z")
+	seedExpired := func(nodeID string) string {
+		id := auth.NewUUIDv7()
+		if _, err := f.db.Exec(
+			`INSERT INTO proposals (id, node_id, author_id, title, body, status, state, proposal_type, duration_hours, created_at, updated_at, voting_ends_at, sense_check)
+			 VALUES (?, ?, ?, 'Expired question', '', 'open', 'sounding', 'other', 24, '2026-08-01T10:00:00.000Z', '2026-08-01T10:00:00.000Z', ?, 1)`,
+			id, nodeID, owner.ID, past,
+		); err != nil {
+			t.Fatalf("seed expired sense check: %v", err)
+		}
+		return id
+	}
+	privProp := seedExpired(privateID)
+	closedProp := seedExpired(closedID)
+
+	for _, tc := range []struct {
+		slug   string
+		propID string
+	}{
+		{"private-sense", privProp},
+		{"closed-sense", closedProp},
+	} {
+		w := getProposalsFeed(t, f.db, tc.slug, nil)
+		if w.Code != http.StatusNotFound {
+			t.Fatalf("%s: got %d, want 404", tc.slug, w.Code)
+		}
+		var status, state string
+		if err := f.db.QueryRow(`SELECT status, state FROM proposals WHERE id = ?`, tc.propID).Scan(&status, &state); err != nil {
+			t.Fatal(err)
+		}
+		if status != "open" || state != "sounding" {
+			t.Errorf("%s: sense check mutated to status=%q state=%q on 404 feed request", tc.slug, status, state)
+		}
+	}
+}

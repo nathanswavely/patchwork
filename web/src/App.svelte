@@ -396,7 +396,9 @@
       const pendingRedirect = localStorage.getItem('patchwork_auth_redirect');
       if (pendingRedirect) {
         localStorage.removeItem('patchwork_auth_redirect');
-        navigate(pendingRedirect);
+        if (isSafeRedirectPath(pendingRedirect)) {
+          navigate(pendingRedirect);
+        }
       }
     }
   });

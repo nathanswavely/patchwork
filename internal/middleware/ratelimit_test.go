@@ -330,3 +330,21 @@ func TestCheckRecoveryRedeemRateChecksIPFirst(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckSuspensionAppealRate(t *testing.T) {
+	orig := suspensionAppealLimiter
+	t.Cleanup(func() { suspensionAppealLimiter = orig })
+	suspensionAppealLimiter = NewRateLimiterStore(rate.Every(time.Hour), 2)
+
+	for i := 0; i < 2; i++ {
+		if err := CheckSuspensionAppealRate("u-appeal-1"); err != nil {
+			t.Fatalf("attempt %d unexpectedly limited: %v", i+1, err)
+		}
+	}
+	if err := CheckSuspensionAppealRate("u-appeal-1"); err == nil {
+		t.Fatal("third attempt within burst window should be rate limited")
+	}
+	if err := CheckSuspensionAppealRate("u-appeal-2"); err != nil {
+		t.Fatalf("separate user should have its own bucket: %v", err)
+	}
+}

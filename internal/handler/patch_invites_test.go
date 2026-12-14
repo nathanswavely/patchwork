@@ -310,3 +310,125 @@ func TestPatchInviteEmailRefusesBadInput(t *testing.T) {
 		t.Errorf("eleven addresses: got %d, want 400", code)
 	}
 }
+
+// Concurrent acceptances of a single-use email invite admit at most one caller
+// and never destroy a pre-existing username invitation or pending join request
+// belonging to the caller who lost the race.
+func TestAcceptPatchInviteEmailRacePreservesExistingMembershipState(t *testing.T) {
+	db := setupTestDB(t)
+	f := newInviteFixture(t, db, "mail-race")
+
+	var outbox []string
+	prev := handler.PatchInviteSendMail
+	handler.PatchInviteSendMail = func(_ config.SMTP, _ []string, msg []byte) error {
+		outbox = append(outbox, string(msg))
+		return nil
+	}
+	t.Cleanup(func() { handler.PatchInviteSendMail = prev })
+
+	if _, code := sendInviteEmails(t, db, outreachCfg(true), f.slug, f.adminToken, []string{"shared@example.org"}); code != http.StatusCreated {
+		t.Fatalf("send invite: %d", code)
+	}
+	m := joinLinkPattern.FindStringSubmatch(outbox[0])
+	if m == nil {
+		t.Fatalf("no join link in mail")
+	}
+	tok := m[1]
+
+	// Give f.invitee an existing username invitation and a second caller a
+	// pending join request so whichever one loses the race keeps their state.
+	requester, requesterToken := createTestUser(t, db, "mail-race-requester", "member")
+	createTestMembership(t, db, f.invitee, f.nodeID, "member", "invited")
+	createTestMembership(t, db, requester.ID, f.nodeID, "member", "pending")
+
+	type result struct {
+		who  string
+		code int
+	}
+	resCh := make(chan result, 2)
+	start := make(chan struct{})
+	for _, tc := range []struct {
+		who string
+		tok string
+	}{
+		{"invitee", f.inviteeToken},
+		{"requester", requesterToken},
+	} {
+		go func(who, sessionTok string) {
+			<-start
+			_, code := acceptInvite(t, db, tok, sessionTok, nil)
+			resCh <- result{who, code}
+		}(tc.who, tc.tok)
+	}
+	close(start)
+
+	codes := map[string]int{}
+	for i := 0; i < 2; i++ {
+		r := <-resCh
+		codes[r.who] = r.code
+	}
+	if !((codes["invitee"] == http.StatusOK && codes["requester"] == http.StatusNotFound) ||
+		(codes["requester"] == http.StatusOK && codes["invitee"] == http.StatusNotFound)) {
+		t.Fatalf("expected one 200 and one 404, got %v", codes)
+	}
+	if codes["invitee"] == http.StatusNotFound {
+		if _, status, _ := membershipOf(t, db, f.invitee, f.nodeID); status != "invited" {
+			t.Errorf("loser invitee lost pre-existing username invitation: status=%q, want invited", status)
+		}
+	}
+	if codes["requester"] == http.StatusNotFound {
+		if _, status, _ := membershipOf(t, db, requester.ID, f.nodeID); status != "pending" {
+			t.Errorf("loser requester lost pre-existing pending join request: status=%q, want pending", status)
+		}
+	}
+}
+
+// If accepting the membership fails inside the transaction, the single-use
+// email invite is rolled back and NOT burned.
+func TestAcceptPatchInviteRollsBackEmailInviteOnFailure(t *testing.T) {
+	db := setupTestDB(t)
+	f := newInviteFixture(t, db, "mail-rollback")
+
+	var outbox []string
+	prev := handler.PatchInviteSendMail
+	handler.PatchInviteSendMail = func(_ config.SMTP, _ []string, msg []byte) error {
+		outbox = append(outbox, string(msg))
+		return nil
+	}
+	t.Cleanup(func() { handler.PatchInviteSendMail = prev })
+
+	if _, code := sendInviteEmails(t, db, outreachCfg(true), f.slug, f.adminToken, []string{"rollback@example.org"}); code != http.StatusCreated {
+		t.Fatalf("send invite: %d", code)
+	}
+	tok := joinLinkPattern.FindStringSubmatch(outbox[0])[1]
+
+	// Force the visibility UPDATE inside AcceptPatchInvite to fail.
+	if _, err := db.Exec(`CREATE TRIGGER fail_membership_visibility BEFORE UPDATE OF visible ON memberships
+		BEGIN SELECT RAISE(ABORT, 'simulated visibility failure'); END`); err != nil {
+		t.Fatalf("create trigger: %v", err)
+	}
+	joiner, joinerToken := createTestUser(t, db, "mail-rollback-joiner", "member")
+	hidden := false
+	if _, code := acceptInvite(t, db, tok, joinerToken, map[string]any{"visible": hidden}); code != http.StatusInternalServerError {
+		t.Fatalf("expected 500 on simulated failure, got %d", code)
+	}
+	// The email invite row must still exist, and no membership row should remain.
+	var invitesLeft int
+	if err := db.QueryRow("SELECT COUNT(*) FROM patch_invites WHERE node_id = ? AND kind = 'email'", f.nodeID).Scan(&invitesLeft); err != nil {
+		t.Fatal(err)
+	}
+	if invitesLeft != 1 {
+		t.Errorf("email invite was burned on rollback: %d rows left, want 1", invitesLeft)
+	}
+	if _, status, _ := membershipOf(t, db, joiner.ID, f.nodeID); status != "" {
+		t.Errorf("failed accept left membership row behind: status=%q", status)
+	}
+
+	// Dropping the trigger allows the unburned invite to succeed cleanly.
+	if _, err := db.Exec(`DROP TRIGGER fail_membership_visibility`); err != nil {
+		t.Fatal(err)
+	}
+	if _, code := acceptInvite(t, db, tok, joinerToken, map[string]any{"visible": hidden}); code != http.StatusOK {
+		t.Fatalf("retry after rollback: got %d, want 200", code)
+	}
+}
