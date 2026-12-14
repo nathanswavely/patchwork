@@ -15,6 +15,10 @@ import (
 // them — and replaces any earlier batch (docs/adr/020).
 func GenerateRecoveryCodes(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if !recentOrSteppedUp(db, r) {
+			middleware.WriteSudoRequired(db, w, r)
+			return
+		}
 		user := middleware.UserFromContext(r.Context())
 
 		codes, err := auth.GenerateRecoveryCodes(db, user.ID)

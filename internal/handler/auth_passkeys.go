@@ -19,6 +19,10 @@ import (
 // WebAuthnRegisterBegin handles POST /api/v1/auth/webauthn/register/begin.
 func WebAuthnRegisterBegin(db *database.DB, wa *auth.WebAuthnService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if !recentOrSteppedUp(db, r) {
+			middleware.WriteSudoRequired(db, w, r)
+			return
+		}
 		user := middleware.UserFromContext(r.Context())
 
 		optJSON, err := wa.BeginRegistration(user)
@@ -37,6 +41,10 @@ func WebAuthnRegisterBegin(db *database.DB, wa *auth.WebAuthnService) http.Handl
 // WebAuthnRegisterFinish handles POST /api/v1/auth/webauthn/register/finish.
 func WebAuthnRegisterFinish(db *database.DB, wa *auth.WebAuthnService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if !recentOrSteppedUp(db, r) {
+			middleware.WriteSudoRequired(db, w, r)
+			return
+		}
 		user := middleware.UserFromContext(r.Context())
 
 		// The name rides alongside the credential as a sibling field rather than

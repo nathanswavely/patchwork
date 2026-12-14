@@ -44,6 +44,8 @@ func CurrentSlugFor(db *database.DB, retired string) string {
 		`SELECT n.slug FROM node_slug_history h
 		   JOIN nodes n ON n.id = h.node_id
 		  WHERE h.slug = ?
+		    AND n.status IN ('active','unclaimed')
+		    AND n.removed_at IS NULL
 		    AND NOT EXISTS (SELECT 1 FROM nodes live WHERE live.slug = h.slug)`,
 		retired,
 	).Scan(&slug); err != nil {

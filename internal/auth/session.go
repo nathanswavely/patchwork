@@ -37,6 +37,15 @@ const (
 	// SudoWindow is how long a fresh WebAuthn assertion authorizes the three
 	// irreversible instance actions.
 	SudoWindow = 5 * time.Minute
+
+	// FreshSessionWindow is how long after sign-in a session may enroll or
+	// revoke passkeys or mint recovery codes without an extra step-up
+	// ceremony. This lets a person who just signed in (e.g. via magic link
+	// after losing a passkey, or a suspended user signing in to delete their
+	// account) complete enrollment right away, while stopping a stolen
+	// long-lived session cookie from enrolling an attacker passkey or
+	// minting recovery codes to bypass SudoRequired.
+	FreshSessionWindow = 15 * time.Minute
 )
 
 // Lifetimes are process-globals set once at startup from patchwork.yaml, in
@@ -218,6 +227,28 @@ func SudoActive(db *database.DB, rawToken string) bool {
 	}
 	until, ok := parseTimestamp(sudoUntil)
 	return ok && time.Now().Before(until)
+}
+
+// SessionIsFresh reports whether the session presenting rawToken was created
+// within window of now. Any error, missing session, non-positive window, or
+// unparseable timestamp fails closed (false).
+func SessionIsFresh(db *database.DB, rawToken string, window time.Duration) bool {
+	if rawToken == "" || window <= 0 {
+		return false
+	}
+	var createdAt string
+	err := db.QueryRow(
+		"SELECT COALESCE(created_at,'') FROM sessions WHERE token = ?",
+		HashToken(rawToken),
+	).Scan(&createdAt)
+	if err != nil {
+		return false
+	}
+	created, err := clock.Parse(createdAt)
+	if err != nil {
+		return false
+	}
+	return time.Since(created) <= window
 }
 
 // HasCredential reports whether a user has at least one passkey enrolled.

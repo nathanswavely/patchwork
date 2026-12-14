@@ -98,6 +98,10 @@ func RenameCredential(db *database.DB) http.HandlerFunc {
 // DeleteCredential handles DELETE /api/v1/auth/credentials/{id}.
 func DeleteCredential(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if !recentOrSteppedUp(db, r) {
+			middleware.WriteSudoRequired(db, w, r)
+			return
+		}
 		user := middleware.UserFromContext(r.Context())
 		credID := r.PathValue("id")
 		if credID == "" {
