@@ -37,7 +37,7 @@ describe('a row wraps rather than squeezing its name', () => {
   const cases = [
     // Liquid Textile's .lt-item: the name keeps 14rem (.lt-item-main) and
     // the actions wrap under it, by the row's own width.
-    ['pages/PatchSettingsMembers.svelte', '<li class="lt-item member-row">'],
+    ['components/PatchMembersInvites.svelte', '<li class="lt-item member-row">'],
     ['pages/PatchSettingsMembers.svelte', '<div class="lt-item-main member-info">'],
     ['pages/UserSettingsPatches.svelte', '<div class="lt-item patch-row">'],
     ['pages/UserSettingsPatches.svelte', '<div class="lt-item-main patch-info">'],
@@ -242,7 +242,9 @@ describe('copy pass A and C (2026-09-28)', () => {
     const files = [
       'components/StepUpPrompt.svelte', 'lib/webauthn.js', 'pages/AccountSettings.svelte',
       'pages/AdminAggregators.svelte', 'pages/AdminApps.svelte', 'pages/Discover.svelte',
-      'pages/PatchSettingsSources.svelte', 'components/ListingCalendars.svelte', 'pages/SocialHome.svelte', 'components/VoteSection.svelte',
+      'components/DiscoverQuestion.svelte', 'components/DiscoverBulletinOffer.svelte',
+      'pages/PatchSettingsSources.svelte', 'components/ListingCalendars.svelte', 'pages/SocialHome.svelte',
+      'components/SocialHomeCardsPanel.svelte', 'components/SocialHomeCardCorner.svelte', 'components/SocialHomeEmptyState.svelte', 'components/SocialHomeMobileHeader.svelte', 'components/VoteSection.svelte',
       'components/StickyVoteBar.svelte', 'components/TemplatePreviewDrawer.svelte',
     ];
     for (const f of files) {

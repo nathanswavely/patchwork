@@ -11,6 +11,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { socialHomeSource } from './socialHomeSource.js';
 
 function source(relPath) {
   return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
@@ -18,7 +19,7 @@ function source(relPath) {
 
 const dock = () => source('components/DockedProfile.svelte');
 const app = () => source('App.svelte');
-const home = () => source('pages/SocialHome.svelte');
+const home = () => socialHomeSource();
 const shell = () => shellSource();
 const head = () => source('components/PatchProfileHead.svelte');
 

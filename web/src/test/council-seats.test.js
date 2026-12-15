@@ -16,6 +16,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { governanceOverviewSource } from './governanceOverviewSource.js';
 
 function source(relPath) {
   return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
@@ -41,7 +42,7 @@ describe('PatchSettingsMembers — the dropdown does not make an admin', () => {
 });
 
 describe('GovernanceOverview — the council is countable', () => {
-  const src = source('components/GovernanceOverview.svelte');
+  const src = governanceOverviewSource();
 
   it('renders the seats only where the patch elects here', () => {
     expect(src).toMatch(/let isElectedModel = \$derived\(overview\?\.rules\?\.leadership_model === 'elected'\)/);

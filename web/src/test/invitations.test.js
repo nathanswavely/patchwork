@@ -14,6 +14,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { patchSettingsMembersSource } from './patchSettingsMembersSource.js';
 
 function source(relPath) {
   return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
@@ -131,7 +132,7 @@ describe('the relationship row is told about the invitation on both surfaces tha
 });
 
 describe('PatchSettingsMembers — the admin side', () => {
-  const src = source('pages/PatchSettingsMembers.svelte');
+  const src = patchSettingsMembersSource();
 
   // The form moved into the Invite dialog, which this page and the Members
   // page both open (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md).

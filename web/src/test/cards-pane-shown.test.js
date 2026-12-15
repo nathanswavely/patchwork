@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { socialHomeSource } from './socialHomeSource.js';
 import {
   isPaneHidden,
   setPaneHidden,
@@ -72,28 +73,28 @@ describe('the width is one published fact', () => {
   // 45% used to be a literal in three places across two files, agreeing by
   // luck. The shell's chips have no other reason to know the pane exists.
   it('leaves no hardcoded 45% behind in either component', () => {
-    expect(source('pages/SocialHome.svelte')).not.toMatch(/\b0\.45\b/);
+    expect(socialHomeSource()).not.toMatch(/\b0\.45\b/);
     expect(source('components/SocialShell.svelte')).not.toMatch(/calc\(45% \+ 16px\)/);
   });
 
   it('sizes the pane and clears the chips from one property', () => {
-    const home = source('pages/SocialHome.svelte');
+    const home = socialHomeSource();
     expect(home).toContain('width: var(--pw-cards-pane-w');
     expect(source('components/SocialShell.svelte')).toContain('var(--pw-cards-pane-w');
   });
 
   it('feeds the canvases an inset derived from the same bit', () => {
-    expect(source('pages/SocialHome.svelte')).toContain('paneFraction(paneHidden)');
+    expect(socialHomeSource()).toContain('paneFraction(paneHidden)');
   });
 
   // The cards grid is exactly what it was before this control existed.
   it('leaves the list itself alone', () => {
-    expect(source('pages/SocialHome.svelte')).toMatch(/\.cards-grid \{\s*display: grid;\s*grid-template-columns: repeat\(2, 1fr\);/);
+    expect(socialHomeSource()).toMatch(/\.cards-grid \{\s*display: grid;\s*grid-template-columns: repeat\(2, 1fr\);/);
   });
 });
 
 describe('the control has one home', () => {
-  const home = source('pages/SocialHome.svelte');
+  const home = socialHomeSource();
 
   // Amended 2026-09-20: with the list drawn as one full-height card, the
   // control ends the card's own header row, on the edge it puts the card
@@ -127,7 +128,7 @@ describe('the control has one home', () => {
 });
 
 describe('what a hidden pane does to what lives in it', () => {
-  const home = source('pages/SocialHome.svelte');
+  const home = socialHomeSource();
 
   // docs/adr/111, amending docs/adr/074: the lens needs two panes on screen
   // and hidden leaves one. Suspended, never cleared — the store keeps the

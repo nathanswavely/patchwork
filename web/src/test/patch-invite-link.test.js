@@ -64,7 +64,7 @@ describe('the Invite button', () => {
   });
 
   it('opens the same dialog from Roles and requests', () => {
-    const settings = source('pages/PatchSettingsMembers.svelte');
+    const settings = source('components/PatchMembersInvites.svelte');
     expect(settings).toContain('<InviteDialog');
     expect(settings).not.toContain('class="invite-form"');
   });

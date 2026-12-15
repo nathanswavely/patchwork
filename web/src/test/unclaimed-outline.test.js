@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { socialHomeSource } from './socialHomeSource.js';
 
 // How the quilt and the list say a patch is unclaimed (CONTEXT.md "Unclaimed
 // outline", GitHub issue 574). The broken chain link in a tile's corner was
@@ -12,7 +13,7 @@ import { resolve } from 'node:path';
 // like was checked in the running app.
 const read = (p) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 const quilt = read('components/QuiltCanvas.svelte');
-const home = read('pages/SocialHome.svelte');
+const home = socialHomeSource();
 const icons = read('lib/patchIcons.js');
 
 describe('an unclaimed patch', () => {
