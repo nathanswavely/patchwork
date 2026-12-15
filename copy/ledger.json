@@ -27379,10 +27379,10 @@
       ]
     },
     {
-      "id": "ed39b0a93bc4",
-      "text": "Requirements: Go 1.25+, Node 20+ (to build the frontend), or just Docker.",
-      "words": 12,
-      "tier": "helper",
+      "id": "551f82147723",
+      "text": "Requirements: the Go version named on the `go` line of `go.mod`, a C\ncompiler (the SQLite driver uses cgo), and Node 22.12 or later to build the\nfrontend and run its tests, which is what CI uses. Or just Docker.",
+      "words": 40,
+      "tier": "prose",
       "status": "ai-fine",
       "replacement": null,
       "note": null,
@@ -27391,7 +27391,7 @@
           "file": "README.md",
           "line": 61,
           "kind": "md-block",
-          "raw": "Requirements: Go 1.25+, Node 20+ (to build the frontend), or just Docker.",
+          "raw": "Requirements: the Go version named on the `go` line of `go.mod`, a C\ncompiler (the SQLite driver uses cgo), and Node 22.12 or later to build the\nfrontend and run its tests, which is what CI uses. Or just Docker.",
           "quote": null
         }
       ]
@@ -27407,7 +27407,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 74,
+          "line": 76,
           "kind": "md-heading",
           "raw": "Demo data: try it as different people",
           "quote": null
@@ -27425,7 +27425,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 76,
+          "line": 78,
           "kind": "md-block",
           "raw": "`make seed` (and `make seed-force` to wipe and re-seed) load a dense\nfictional dataset — patches across the governance spectrum (open\ncollectives, approval-required co-ops, invite-only bands), events,\nproposals mid-vote, unclaimed venues awaiting claim. Every person and\norganization in it is invented; only the geography is real\n(docs/adr/009). It exists for local dev, the e2e suite, and evaluating\nPatchwork. Never seed a real instance (the seeder refuses if it sees a\ndatabase with real users).",
           "quote": null
@@ -27447,7 +27447,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 85,
+          "line": 87,
           "kind": "md-block",
           "raw": "`make seed` also creates long-lived dev sessions so you can experience the\ninstance from any rung of the contributor ladder. Their tokens are the\npublic ones below, so anyone who can reach a seeded instance can sign in\nas its admin: keep it on your own machine. The seeder writes them only\nwhen asked (`go run ./cmd/seed/ -dev-sessions`, which `make seed` passes).\nPaste one of these in your browser console, then reload:",
           "quote": null
@@ -27465,7 +27465,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 100,
+          "line": 102,
           "kind": "md-block",
           "raw": "Or with Docker Compose (includes Caddy for automatic HTTPS):",
           "quote": null
@@ -27483,7 +27483,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 106,
+          "line": 108,
           "kind": "md-block",
           "raw": "Everything lives in one SQLite file (`data/patchwork.db`) plus a `data/`\ndirectory of governance git repos. Back those up and you've backed up the\ncommunity.",
           "quote": null
@@ -27504,7 +27504,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 110,
+          "line": 112,
           "kind": "md-heading",
           "raw": "Configuration",
           "quote": null
@@ -27522,7 +27522,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 112,
+          "line": 114,
           "kind": "md-block",
           "raw": "One file: `patchwork.yaml`. Instance identity, geography for the map, SMTP\n(optional: invite links and passkeys work without it), feature-module hints,\ncommunity submissions, multi-quilt CORS, and the federation toggle. See\n`patchwork.yaml.example` for the annotated version.",
           "quote": null
@@ -27543,7 +27543,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 117,
+          "line": 119,
           "kind": "md-heading",
           "raw": "Seamrip: export & import",
           "quote": null
@@ -27561,7 +27561,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 124,
+          "line": 126,
           "kind": "md-block",
           "raw": "Admins can also download the archive from the dashboard\n(`GET /api/v1/admin/export`). What travels and what deliberately doesn't\n(credentials, keys, federation identity) is documented in\n`docs/adr/002-seamrip-boundary.md`.",
           "quote": null
@@ -27582,7 +27582,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 129,
+          "line": 131,
           "kind": "md-heading",
           "raw": "Principles",
           "quote": null
@@ -27600,7 +27600,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 131,
+          "line": 133,
           "kind": "md-block",
           "raw": "- Single process, single binary, no external services. Runs on a Pi 4.\n- SQLite with WAL. Cursor pagination. UUIDv7 IDs.\n- Config over code. Communities customize via `patchwork.yaml`.\n- Flat patches, no hierarchies. Connections are inferred, never drawn.\n- Governance is a spectrum, not a type.\n- Antifascist by design: the default lining includes an anti-discrimination\n  baseline.\n- The exit is part of the product (seamrip).",
           "quote": null
@@ -27621,7 +27621,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 140,
+          "line": 142,
           "kind": "md-heading",
           "raw": "Project status",
           "quote": null
@@ -27639,7 +27639,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 142,
+          "line": 144,
           "kind": "md-block",
           "raw": "Beta. Backend and frontend test suites are green (Go tests, 55 unit tests,\n213 Playwright e2e tests). Design decisions are recorded in `docs/adr/`\n(`docs/adr/README.md` is the index).",
           "quote": null
@@ -27660,7 +27660,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 146,
+          "line": 148,
           "kind": "md-heading",
           "raw": "Development",
           "quote": null
@@ -27678,7 +27678,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 154,
+          "line": 156,
           "kind": "md-block",
           "raw": "Backend vocabulary is generic (nodes, events, proposals). The UI speaks\ntextile (patches, quilts, charters). The mapping lives in\n`CONTEXT.md`; design decisions live in `docs/adr/`; `CLAUDE.md` orients\ncoding agents.",
           "quote": null
@@ -27699,7 +27699,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 159,
+          "line": 161,
           "kind": "md-heading",
           "raw": "How it's built",
           "quote": null
@@ -27717,7 +27717,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 161,
+          "line": 163,
           "kind": "md-block",
           "raw": "Patchwork has one maintainer, working heavily with Claude Code. AI-assisted \ncommits say so in their trailers, and every change is reviewed\nbefore merge. The test suites and the ADR record in `docs/adr/` are what\nkeep that workflow honest, and they apply to human and AI-written code\nalike.",
           "quote": null
@@ -27739,7 +27739,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 167,
+          "line": 169,
           "kind": "md-heading",
           "raw": "Contributing",
           "quote": null
@@ -27757,7 +27757,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 169,
+          "line": 171,
           "kind": "md-block",
           "raw": "Issues and pull requests are welcome — [CONTRIBUTING.md](CONTRIBUTING.md)\nhas the dev setup and conventions. The project follows a\n[code of conduct](CODE_OF_CONDUCT.md). Security issues go through\n[SECURITY.md](SECURITY.md), never the public tracker.",
           "quote": null
@@ -27778,7 +27778,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 174,
+          "line": 176,
           "kind": "md-heading",
           "raw": "License",
           "quote": null
@@ -27796,7 +27796,7 @@
       "occurrences": [
         {
           "file": "README.md",
-          "line": 176,
+          "line": 178,
           "kind": "md-block",
           "raw": "Patchwork is free software under the [GNU Affero General Public License\nv3.0](LICENSE) (AGPL-3.0). The license fits the project's ethos. Anyone can\nself-host, study, and seamrip (fork) it, and anyone who runs a modified\nPatchwork as a service has to offer their changes back to the communities\nusing it.",
           "quote": null
@@ -35402,7 +35402,7 @@
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2857,
+          "line": 2837,
           "kind": "markup",
           "raw": "Try Again",
           "quote": null
@@ -46473,7 +46473,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 541,
+          "line": 517,
           "kind": "js-string",
           "raw": "This quilt",
           "quote": "'"
@@ -46491,7 +46491,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 953,
+          "line": 931,
           "kind": "js-string",
           "raw": "'Space Grotesk Variable', system-ui, sans-serif",
           "quote": "\""
@@ -46509,7 +46509,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1607,
+          "line": 1587,
           "kind": "js-string",
           "raw": " (Unclaimed)",
           "quote": "'"
@@ -46527,7 +46527,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1899,
+          "line": 1879,
           "kind": "js-string",
           "raw": "Find more patches",
           "quote": "'"
@@ -46552,7 +46552,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1921,
+          "line": 1901,
           "kind": "js-string",
           "raw": "Find more",
           "quote": "'"
@@ -46570,7 +46570,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2852,
+          "line": 2832,
           "kind": "markup",
           "raw": "Loading quilt...",
           "quote": null
@@ -46588,14 +46588,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2863,
+          "line": 2843,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2906,
+          "line": 2886,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
@@ -46616,14 +46616,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2870,
+          "line": 2850,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2913,
+          "line": 2893,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -46655,14 +46655,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2873,
+          "line": 2853,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2916,
+          "line": 2896,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
@@ -46687,7 +46687,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2884,
+          "line": 2864,
           "kind": "markup",
           "raw": "Your quilt is empty for now.",
           "quote": null
@@ -46705,7 +46705,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2885,
+          "line": 2865,
           "kind": "markup",
           "raw": "It fills in with the patches you follow and join.",
           "quote": null
@@ -46723,7 +46723,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2894,
+          "line": 2874,
           "kind": "markup",
           "raw": "This quilt is empty.",
           "quote": null
@@ -46741,7 +46741,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2895,
+          "line": 2875,
           "kind": "markup",
           "raw": "Create the first patch to get started.",
           "quote": null
@@ -99708,6 +99708,24 @@
           "kind": "attr:placeholder",
           "raw": "123 Main St, Lancaster, PA",
           "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "ed39b0a93bc4",
+      "text": "Requirements: Go 1.25+, Node 20+ (to build the frontend), or just Docker.",
+      "words": 12,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "README.md",
+          "line": 61,
+          "kind": "md-block",
+          "raw": "Requirements: Go 1.25+, Node 20+ (to build the frontend), or just Docker.",
+          "quote": null
         }
       ]
     }
