@@ -12,7 +12,6 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
-	"github.com/patchwork-toolkit/patchwork/internal/model"
 	"github.com/patchwork-toolkit/patchwork/internal/notifications"
 	"github.com/patchwork-toolkit/patchwork/internal/weblink"
 )
@@ -504,12 +503,13 @@ func JoinNode(db *database.DB) http.HandlerFunc {
 	}
 }
 
-// setJoinVisibility writes the join sheet's listing choice onto a row that
+// setJoinVisibilityTx writes the join sheet's listing choice onto a row that
 // already exists, and is called before the write that makes the membership:
 // hidden first, then joined, so a failure between the two leaves a hidden
 // row that is not a membership rather than a membership the person asked not
-// to have listed. nil leaves the row alone. Audited like the switch in
-// Settings, and only when the value moves.
+// to have listed. nil leaves the row alone. It answers whether the value
+// moved, and the caller audits that after the commit, like the switch in
+// Settings.
 func setJoinVisibilityTx(tx *sql.Tx, memID string, visible *bool) (bool, error) {
 	if visible == nil {
 		return false, nil
@@ -520,20 +520,6 @@ func setJoinVisibilityTx(tx *sql.Tx, memID string, visible *bool) (bool, error) 
 	}
 	n, _ := res.RowsAffected()
 	return n > 0, nil
-}
-
-func setJoinVisibility(db *database.DB, r *http.Request, user *model.User, memID string, visible *bool) error {
-	if visible == nil {
-		return nil
-	}
-	res, err := db.Exec("UPDATE memberships SET visible = ? WHERE id = ? AND visible != ?", *visible, memID, *visible)
-	if err != nil {
-		return err
-	}
-	if n, _ := res.RowsAffected(); n > 0 {
-		auth.LogAuditEvent(db, user.ID, "membership.visibility", "membership", memID, `{"at":"join"}`, clientIP(r))
-	}
-	return nil
 }
 
 // openRequest is the one test for an unanswered membership request, given

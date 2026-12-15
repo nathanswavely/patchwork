@@ -56,30 +56,6 @@ func CurrentSlugFor(db *database.DB, retired string) string {
 	return slug
 }
 
-// PublicCurrentSlugFor answers the slug a public, active or unclaimed patch
-// now has for an address it has given up, or "" otherwise. Used for the
-// unauthenticated /patches/{old-slug} 302 redirect so anonymous callers cannot
-// discover the current slug of a private or archived patch via redirect.
-func PublicCurrentSlugFor(db *database.DB, retired string) string {
-	if retired == "" {
-		return ""
-	}
-	var slug string
-	if err := db.QueryRow(
-		`SELECT n.slug FROM node_slug_history h
-		   JOIN nodes n ON n.id = h.node_id
-		  WHERE h.slug = ?
-		    AND n.visibility = 'public'
-		    AND n.status IN ('active', 'unclaimed')
-		    AND n.removed_at IS NULL
-		    AND NOT EXISTS (SELECT 1 FROM nodes live WHERE live.slug = h.slug)`,
-		retired,
-	).Scan(&slug); err != nil {
-		return ""
-	}
-	return slug
-}
-
 // RetiredSlugs sends a request for a patch's old address to its current
 // one. An API or embed request is rewritten in place, so a feed reader,
 // another quilt, a framed calendar or an old bookmark gets its answer
@@ -117,7 +93,7 @@ func RetiredSlugs(db *database.DB, next http.Handler) http.Handler {
 
 		if rest, ok := strings.CutPrefix(path, "/patches/"); ok && (r.Method == http.MethodGet || r.Method == http.MethodHead) {
 			seg, tail, hasTail := strings.Cut(rest, "/")
-			if current := PublicCurrentSlugFor(db, seg); current != "" {
+			if current := CurrentSlugFor(db, seg); current != "" {
 				target := "/patches/" + current
 				if hasTail {
 					target += "/" + tail
