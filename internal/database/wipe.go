@@ -40,7 +40,11 @@ func (db *DB) Wipe(ctx context.Context) (retErr error) {
 	if err != nil {
 		return fmt.Errorf("acquire conn: %w", err)
 	}
-	defer conn.Close()
+	defer func() {
+		if err := conn.Close(); err != nil {
+			log.Printf("database: wipe: close conn: %v", err)
+		}
+	}()
 
 	if _, err := conn.ExecContext(ctx, "PRAGMA foreign_keys = OFF"); err != nil {
 		return fmt.Errorf("disable foreign keys: %w", err)
@@ -87,6 +91,8 @@ func (db *DB) Wipe(ctx context.Context) (retErr error) {
 	}
 
 	// Reclaim the space; best effort.
-	conn.ExecContext(ctx, "PRAGMA wal_checkpoint(TRUNCATE)") //nolint:errcheck
+	if _, err := conn.ExecContext(ctx, "PRAGMA wal_checkpoint(TRUNCATE)"); err != nil {
+		log.Printf("database: wipe: wal_checkpoint(TRUNCATE): %v", err)
+	}
 	return nil
 }

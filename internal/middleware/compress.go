@@ -3,6 +3,7 @@ package middleware
 import (
 	"compress/gzip"
 	"io"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -124,7 +125,9 @@ func (w *gzipResponseWriter) close() {
 	if w.gz == nil {
 		return
 	}
-	w.gz.Close()
+	if err := w.gz.Close(); err != nil {
+		log.Printf("middleware: close gzip writer: %v", err)
+	}
 	w.gz.Reset(io.Discard) // don't pin the response writer in the pool
 	gzipPool.Put(w.gz)
 	w.gz = nil

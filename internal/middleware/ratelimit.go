@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"net/netip"
 	"sort"
@@ -291,7 +292,9 @@ func tooManyRequests(w http.ResponseWriter) {
 	w.Header().Set("Retry-After", "60")
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusTooManyRequests)
-	w.Write([]byte(`{"error":"rate limit exceeded"}`))
+	if _, err := w.Write([]byte(`{"error":"rate limit exceeded"}`)); err != nil {
+		log.Printf("middleware: write rate limit response: %v", err)
+	}
 }
 
 // CheckRecoveryRedeemRate limits recovery-code redemption per source IP and
