@@ -45,7 +45,7 @@ describe('every place a participant is named', () => {
     ['../components/RevisionHistory.svelte', /<PersonName name=\{rev\.author_name\} username=\{rev\.author_username\} patchName=\{rev\.author_patch_name\}/g, 1],
     ['../components/VoteSection.svelte', /<PersonName name=\{voter\.display_name\} username=\{voter\.username\} patchName=\{voter\.patch_name\}/g, 1],
     ['../components/ElectionPanel.svelte', /<PersonName name=\{c\.display_name\} username=\{c\.username\} patchName=\{c\.patch_name\}/g, 1],
-    ['../components/GovernanceOverview.svelte', /<PersonName name=\{seat\.display_name\} username=\{seat\.username\} patchName=\{seat\.patch_name\}/g, 1],
+    ['../components/GovernanceCouncil.svelte', /<PersonName name=\{seat\.display_name\} username=\{seat\.username\} patchName=\{seat\.patch_name\}/g, 1],
   ];
   for (const [file, pattern, times] of surfaces) {
     it(`${file} names them through PersonName`, () => {

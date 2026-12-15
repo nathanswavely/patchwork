@@ -43,7 +43,7 @@ describe('isPlaceZone — a zone is a place, not an offset', () => {
 });
 
 describe('PatchSettingsInfo — changing the zone asks before it changes readings', () => {
-  const src = source('pages/PatchSettingsInfo.svelte');
+  const src = source('components/PatchLocationSection.svelte');
 
   it('checks the typed zone with the shared place rule, not with Intl alone', () => {
     expect(src).toMatch(/import \{ isPlaceZone \} from '\.\.\/lib\/datetime\.js'/);

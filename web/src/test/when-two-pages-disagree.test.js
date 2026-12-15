@@ -16,7 +16,7 @@ function shipped(path) {
     .replace(/^[ 	]*\/\/.*$/gm, '');
 }
 
-const overview = shipped('../components/GovernanceOverview.svelte');
+const overview = shipped('../components/GovernanceOverview.svelte') + '\n' + shipped('../components/GovernanceCouncil.svelte');
 const voteSection = shipped('../components/VoteSection.svelte');
 const templateDrawer = shipped('../components/TemplatePreviewDrawer.svelte');
 

@@ -262,7 +262,7 @@ describe('the AI work badge', () => {
   });
 
   it('the cards wear it', () => {
-    expect(source('pages/SocialHome.svelte')).toMatch(/\{#if patch\.ai_work === true\}/);
+    expect(source('components/SocialHomeCardsPanel.svelte')).toMatch(/\{#if patch\.ai_work === true\}/);
     expect(source('pages/Discover.svelte')).toMatch(/\{#if patch\.ai_work === true\}/);
   });
 

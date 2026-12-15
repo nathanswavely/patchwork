@@ -19,38 +19,24 @@
    * No per-person state anywhere: nothing is stored about who saw what, and
    * the page behaves identically for a stranger and a regular.
    */
-  import { Check, Heart, CalendarBlank } from 'phosphor-svelte';
+  import { Heart, CalendarBlank } from 'phosphor-svelte';
   import { api } from '../lib/api.js';
   import { allPages } from '../lib/pages.js';
   import { navigate } from '../stores/router.svelte.js';
   import { isLoggedIn } from '../stores/auth.svelte.js';
   import {
-    getRankedTags, areTagsLoaded, getTagCounts,
+    getRankedTags, areTagsLoaded,
     getNotFollowingOnly, toggleNotFollowingOnly,
   } from '../stores/quilt.svelte.js';
   import { notFollowingYet } from '../lib/notFollowing.js';
   import { getMembershipRoles, getPendingMembershipSlugs, loadMemberships } from '../stores/memberships.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
-  import { colorForTag, textOnColor } from '../lib/quiltTheme.js';
+  import { colorForTag } from '../lib/quiltTheme.js';
   import { formatDay, upcomingFrom, dayEnd } from '../lib/datetime.js';
+  import DiscoverQuestion from '../components/DiscoverQuestion.svelte';
+  import DiscoverBulletinOffer from '../components/DiscoverBulletinOffer.svelte';
 
-  // --- The question ---
-  // The shortlist is the instance's most-worn tags (docs/adr/075). Never a
-  // baked-in vocabulary: a disc golf quilt surfaces its own.
-  const SHORTLIST_SIZE = 8;
   let rankedTags = $derived(getRankedTags());
-  // How many patches wear each tag, whole-quilt and public — the same number
-  // the ranking is built from, said out loud. docs/adr/022 refused these on
-  // the filter chips and still does: those narrow scoped surfaces and the
-  // events list, where a whole-quilt patch count is a different quantity.
-  // The question is the one place it is simply true — no scope, no lens, and
-  // the person is choosing rather than narrowing.
-  let tagCounts = $derived(getTagCounts());
-  let shortlist = $derived(rankedTags.slice(0, SHORTLIST_SIZE));
-  let remainingTags = $derived(rankedTags.slice(SHORTLIST_SIZE));
-  let showAllTags = $state(false);
-  let visibleTags = $derived(showAllTags ? rankedTags : shortlist);
-
   let selectedInterests = $state(new Set());
 
   function toggleInterest(tag) {
@@ -233,69 +219,6 @@
   let followedHere = $derived(
     [...allPatches].filter((p) => isFollowing(p.slug)).length
   );
-
-  // --- The bulletin's offer (docs/adr/076) ---
-  // Two named choices, neither pre-selected. Not a checkbox: docs/adr/040
-  // deleted one from Welcome, and while what it removed was a *signature*
-  // and this is a *setting*, the register binds — a pre-checked box would be
-  // default-on wearing opt-in's clothes.
-  //
-  // It lives at the end of the discovery flow rather than in onboarding
-  // because onboarding is spent: everyone already on a live instance would
-  // otherwise never be offered it.
-  //
-  // Shown only until it is answered. Declining writes an explicit "no",
-  // which is what makes it distinguishable from never having been asked —
-  // and what stops the offer coming back every visit.
-  const BULLETIN = 'quilt.bulletin';
-  let bulletinDecided = $state(true); // assume answered until told otherwise
-  let bulletinChannels = $state([]);
-  let bulletinSaving = $state(false);
-
-  async function loadBulletinOffer() {
-    if (!isLoggedIn()) return;
-    try {
-      const data = await api('notifications/preferences');
-      bulletinChannels = data.channels || [];
-      for (const cat of data.categories || []) {
-        for (const t of cat.types || []) {
-          if (t.type === BULLETIN) bulletinDecided = !!t.decided;
-        }
-      }
-    } catch {
-      // A preferences endpoint that will not answer is no reason to press
-      // an offer on someone.
-      bulletinDecided = true;
-    }
-  }
-
-  $effect(() => {
-    if (phase === 'answer') loadBulletinOffer();
-  });
-
-  async function answerBulletin(enabled) {
-    if (bulletinSaving) return;
-    bulletinSaving = true;
-    try {
-      await api('notifications/preferences', {
-        method: 'PUT',
-        body: {
-          preferences: bulletinChannels.map((channel) => ({
-            type: BULLETIN, channel, enabled,
-          })),
-        },
-      });
-      bulletinDecided = true;
-      showToast(
-        enabled ? "You'll get a note once a month." : 'No bulletin then.',
-        'success',
-      );
-    } catch (err) {
-      showToast(err.message || 'Something went wrong', 'error');
-    } finally {
-      bulletinSaving = false;
-    }
-  }
 </script>
 
 <!-- One follow control, rendered in both patch lists. Standing that Follow
@@ -327,58 +250,12 @@
 
 <div class="discover">
   {#if phase === 'ask'}
-    <div class="panel">
-      <h1>What are you interested in?</h1>
-      <p class="subtitle">
-        Choose a few to see matching patches.
-      </p>
-
-      <div class="tag-grid">
-        {#each visibleTags as tag (tag)}
-          <button
-            class="tag-chip lt-resin"
-            class:selected={selectedInterests.has(tag)}
-            style="--lt-resin-color: {colorForTag(tag)}; {selectedInterests.has(tag) ? `background: ${colorForTag(tag)}; border-color: ${colorForTag(tag)}; color: ${textOnColor(colorForTag(tag))};` : `border-color: ${colorForTag(tag)}40;`}"
-            aria-pressed={selectedInterests.has(tag)}
-            onclick={() => toggleInterest(tag)}
-          >
-            {#if selectedInterests.has(tag)}
-              <Check size={14} weight="bold" />
-            {/if}
-            {tag}
-            <span class="tag-count">{tagCounts[tag] || 0}</span>
-          </button>
-        {/each}
-      </div>
-
-      {#if !showAllTags && remainingTags.length > 0}
-        <button class="show-all-link" onclick={() => (showAllTags = true)}>
-          Show all tags ({remainingTags.length} more)
-        </button>
-      {/if}
-
-      {#if selectedInterests.size > 0}
-        <p class="counter">{selectedInterests.size} selected</p>
-      {/if}
-
-      <div class="bottom-bar">
-        <button
-          class="lt-btn cta-btn"
-          class:lt-btn-primary={selectedInterests.size > 0}
-          class:lt-btn-secondary={selectedInterests.size === 0}
-          onclick={() => (phase = 'answer')}
-        >
-          {selectedInterests.size > 0 ? 'Show me patches' : 'Pick at least one'}
-        </button>
-        <button
-          class="skip-link"
-          onclick={() => { selectedInterests = new Set(); phase = 'answer'; }}
-        >
-          Show me everything instead
-        </button>
-      </div>
-    </div>
-
+    <DiscoverQuestion
+      {selectedInterests}
+      onToggleInterest={toggleInterest}
+      onShowPatches={() => (phase = 'answer')}
+      onShowEverything={() => { selectedInterests = new Set(); phase = 'answer'; }}
+    />
   {:else}
     <div class="panel">
       {#if rankedTags.length > 0}
@@ -527,26 +404,7 @@
             <p class="counter">Following needs an account. Reading never does.</p>
           {/if}
 
-          {#if isLoggedIn() && !bulletinDecided && bulletinChannels.length > 0}
-            <div class="bulletin-offer">
-              <p class="bulletin-ask">
-                Once a month, we can tell you which patches joined. The whole
-                list, in the order they arrived, with nothing picked out for you.
-              </p>
-              <div class="bulletin-choices">
-                <button
-                  class="lt-btn lt-btn-secondary"
-                  disabled={bulletinSaving}
-                  onclick={() => answerBulletin(true)}
-                >Tell me who's new</button>
-                <button
-                  class="btn-plain"
-                  disabled={bulletinSaving}
-                  onclick={() => answerBulletin(false)}
-                >No thanks</button>
-              </div>
-            </div>
-          {/if}
+          <DiscoverBulletinOffer />
         </div>
       {/if}
     </div>
@@ -627,49 +485,6 @@
     color: var(--color-primary);
   }
 
-  .tag-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-  }
-
-  .tag-chip {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    padding: 0.7rem 0.8rem;
-    font-size: 0.88rem;
-    font-weight: 500;
-    border: 1.5px solid;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 150ms ease;
-    color: var(--color-text);
-    /* The tag's own color, tinted into the chip's ground. Liquid Textile's
-       resin tints its background too, but this rule sets the background
-       and wins, so the tint is made here: 35% in light, 25% in dark, the
-       strength the old blended resin had. A picked chip sets its solid
-       color inline. */
-    --tag-tint: 35%;
-    background: color-mix(in srgb, var(--lt-resin-color, transparent) var(--tag-tint), var(--color-surface));
-    min-height: 44px;
-  }
-  :global([data-theme="dark"]) .tag-chip { --tag-tint: 25%; }
-
-  .tag-chip:hover {
-    border-color: var(--lt-resin-color, var(--color-border));
-  }
-
-  /* Subdued: the tag is the choice, the count is a fact about it. */
-  .tag-count {
-    font-size: 0.72rem;
-    font-weight: 600;
-    opacity: 0.65;
-    font-variant-numeric: tabular-nums;
-  }
-
   .show-all-link {
     border: none;
     background: none;
@@ -696,21 +511,6 @@
     width: 100%;
     padding: 0.75rem;
     font-size: 0.95rem;
-  }
-
-  .skip-link {
-    border: none;
-    background: none;
-    font-size: 0.8rem;
-    color: var(--color-text-muted);
-    cursor: pointer;
-    padding: 0.75rem 0;
-    text-align: center;
-    width: 100%;
-  }
-
-  .skip-link:hover {
-    color: var(--color-primary);
   }
 
   .patch-list {
@@ -839,48 +639,5 @@
     margin-top: 1rem;
     padding-top: 1rem;
     border-top: 1px solid var(--color-border);
-  }
-
-  /* Two named choices, given equal room to be read (docs/adr/076). The
-     decline is worded and clickable, like the intro card's "I'll lurk for
-     now" — not a greyed-out afterthought beside a primary button. */
-  .bulletin-offer {
-    margin-top: 1rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--color-border);
-  }
-
-  .bulletin-ask {
-    font-size: 0.82rem;
-    color: var(--color-text-muted);
-    line-height: 1.5;
-    margin-bottom: 0.75rem;
-  }
-
-  .bulletin-choices {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-  }
-
-  .btn-plain {
-    border: none;
-    background: none;
-    font-family: inherit;
-    font-size: 0.82rem;
-    color: var(--color-text-muted);
-    cursor: pointer;
-    padding: 0.4rem 0;
-  }
-
-  .btn-plain:hover {
-    color: var(--color-primary);
-  }
-
-  @media (min-width: 641px) {
-    .tag-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
   }
 </style>

@@ -19,6 +19,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { governanceOverviewSource } from './governanceOverviewSource.js';
 
 function source(relPath) {
   return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
@@ -145,7 +146,7 @@ describe('Putting somebody forward, and taking your own name back', () => {
  * four weeks.
  */
 describe('The council page tells the truth about its own calendar', () => {
-  const overview = source('components/GovernanceOverview.svelte');
+  const overview = governanceOverviewSource();
 
   it('has a sentence for a vacant chair nobody can nominate into', () => {
     expect(overview).toMatch(/seat\.fill === 'contest_fills'/);

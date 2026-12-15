@@ -8,6 +8,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { socialHomeSource } from './socialHomeSource.js';
 import { alreadyHeld, notFollowingYet } from '../lib/notFollowing.js';
 import {
   getNotFollowingOnly,
@@ -105,7 +106,7 @@ describe('the lens in the store', () => {
 });
 
 describe('the patch list', () => {
-  const src = read('pages/SocialHome.svelte');
+  const src = socialHomeSource();
 
   it('offers it to a signed-in reader on the whole quilt only', () => {
     expect(src).toContain("let notFollowingAvailable = $derived(isLoggedIn() && quiltScope !== 'my');");
@@ -160,7 +161,7 @@ describe('Discover', () => {
   it('sits in the funnel sheet on a phone, not in the header', () => {
     // Nathan, 2026-12-14: the header should not fill with chips as lenses
     // are added, and the phone already has one filter button.
-    const home = read('pages/SocialHome.svelte');
+    const home = socialHomeSource();
     expect(home).toContain('class="list-control sheet-on-phone"');
     expect(home).toContain("offerNotFollowingInSheet(winW <= 768 && mobileView === 'list' && notFollowingAvailable)");
     const mobile = home.slice(home.lastIndexOf('@media (max-width: 768px)'));

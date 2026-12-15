@@ -7,6 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { governanceOverviewSource } from './governanceOverviewSource.js';
 
 function source(relPath) {
   return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
@@ -127,7 +128,7 @@ describe('PatchRelationship wires the join sheet for both surfaces', () => {
 });
 
 describe('PatchSettingsMembers shows the join message on pending requests', () => {
-  const src = source('pages/PatchSettingsMembers.svelte');
+  const src = source('components/PatchMembersPending.svelte');
 
   it('renders join_message as a quoted note, only when present', () => {
     expect(src).toMatch(/\{#if member\.join_message\}/);
@@ -225,7 +226,7 @@ describe('SetupChecklist', () => {
 // nothing. These assertions are the ones that would have caught it: the
 // mark sits inside the hub's own decisions, and no $effect may call it.
 describe('GovernanceOverview marks the governance-decided fallback for the setup checklist', () => {
-  const src = source('components/GovernanceOverview.svelte');
+  const src = governanceOverviewSource();
 
   it("marks for this patch's own admins only", () => {
     expect(src).toContain("import { markGovernanceDecided } from '../lib/onboarding.js'");
