@@ -22,6 +22,7 @@
     resetFilters,
     getNotFollowingOnly,
     toggleNotFollowingOnly,
+    offerNotFollowingInSheet,
     getListOrder,
     setListOrder,
     getInViewOnly,
@@ -39,6 +40,7 @@
   } from '../stores/multiQuilt.svelte.js';
   import QuiltCanvas from '../components/QuiltCanvas.svelte';
   import MapView from '../components/MapView.svelte';
+  import ChipSelect from '../components/ChipSelect.svelte';
   import { placedLocationsOf } from '../lib/patchLocations.js';
   import PatchTile from '../components/PatchTile.svelte';
   import DockedProfile from '../components/DockedProfile.svelte';
@@ -351,9 +353,15 @@
   // until it is next switched (lib/notFollowing.js).
   let keptWhileNarrowed = $state(new Set());
   function pressNotFollowing() {
-    keptWhileNarrowed = new Set();
     toggleNotFollowingOnly();
   }
+  // Switched here or in the phone's filter sheet, where the lens lives
+  // while the List view is showing.
+  $effect(() => { getNotFollowingOnly(); keptWhileNarrowed = new Set(); });
+  $effect(() => {
+    offerNotFollowingInSheet(winW <= 768 && mobileView === 'list' && notFollowingAvailable);
+    return () => offerNotFollowingInSheet(false);
+  });
   // The list in order: every patch the filter left, or with the lens on,
   // the ones the reader does not hold yet. The in-view lens narrows this.
   let ordered = $derived(
@@ -787,7 +795,7 @@
         {/if}
         {#if notFollowingAvailable}
           <button
-            class="list-control"
+            class="list-control sheet-on-phone"
             class:active={getNotFollowingOnly()}
             aria-pressed={getNotFollowingOnly()}
             onclick={pressNotFollowing}
@@ -798,16 +806,11 @@
             Not following yet
           </button>
         {/if}
-        <select
-          class="list-order"
-          aria-label="Order patches"
-          value={getListOrder()}
-          onchange={(e) => setListOrder(e.currentTarget.value)}
-        >
+        <ChipSelect label="Order patches" minWidth="11em" value={getListOrder()} onchange={setListOrder}>
           <option value="quilt">Quilt order</option>
           <option value="recent">Recently added</option>
           <option value="alpha">A→Z</option>
-        </select>
+        </ChipSelect>
       </div>
       <!-- The show/hide control (docs/adr/111, amended 2026-09-20): at the
            end of the card's own header row while the list is there, on the
@@ -1165,16 +1168,16 @@
     gap: 6px;
   }
 
-  .list-control,
-  .list-order {
+  .list-control {
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    padding: var(--chip-pad-y, 4px) var(--chip-pad-x, 10px);
     border: 1px solid var(--color-border);
     border-radius: 999px;
     background-color: transparent;
     font-family: inherit;
-    font-size: 0.75rem;
+    font-size: var(--chip-font, 0.75rem);
     font-weight: 600;
     color: var(--color-text-muted);
     white-space: nowrap;
@@ -1182,46 +1185,9 @@
     transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
   }
 
-  .list-control {
-    padding: 4px 10px;
-  }
-
-  /* The select takes its padding through Liquid Textile's tokens, which
-     also place its chevron; padding here would put the text under it.
-     The min-width fits "Recently added": Chromium's styled select is as
-     wide as the choice showing, so without it the chip went from 64px to
-     131px between orders and moved "In view" each time. */
-  .list-order {
-    --lt-field-pad-y: 4px;
-    --lt-field-pad-x: 10px;
-    min-width: 11em;
-  }
-
-  .list-control:hover,
-  .list-order:hover {
+  .list-control:hover {
     color: var(--color-text);
     border-color: var(--color-primary);
-  }
-
-  /* Where the browser draws the option list itself, it does not inherit
-     this control's transparent background: the popup lands on the UA's own
-     surface while the options keep our muted text, which in dark mode is
-     pale-on-pale. Every other select in the app sits on --color-surface and
-     never had the problem; this one absorbs into the toolbar, so its popup
-     has to be given the colours the control gave up. Where Liquid Textile
-     draws the list (base-select, fine pointer), it sets these already, and
-     this rule would paint over its hover rows. */
-  @supports not (appearance: base-select) {
-    .list-order option {
-      background: var(--color-surface);
-      color: var(--color-text);
-    }
-  }
-  @media (pointer: coarse) {
-    .list-order option {
-      background: var(--color-surface);
-      color: var(--color-text);
-    }
   }
 
   .list-control.active {
@@ -1653,30 +1619,39 @@
       display: none;
     }
 
+    /* The list's header stays on a phone: the order is the list's own
+       control and the count is how a filter reports what it did. It scrolls
+       away with the cards, as the Events page's heading and filters do, so
+       the panel is the scroller here and not the cards under a pinned
+       header. Every chip in the row is one size, a thumb's height
+       (ChipSelect reads the same three properties). */
     .cards-scroll {
-      padding: 12px 16px calc(124px + env(safe-area-inset-bottom, 0px));
+      flex: none;
+      overflow: visible;
+      padding: 4px 16px calc(124px + env(safe-area-inset-bottom, 0px));
     }
 
-    /* The list's header stays on a phone: the order is the list's own
-       control and the count is how a filter reports what it did, and with
-       the header hidden a phone had neither. It lines up with the cards
-       below it, and the select takes a thumb's height. The in-view lens
-       and the show/hide control are absent by their own rules. */
     .cards-header {
       align-items: center;
       padding: 4px 16px 8px;
       border-bottom: none;
     }
 
-    .list-order {
-      --lt-field-pad-y: 8px;
-      --lt-field-pad-x: 12px;
-      font-size: 0.8rem;
+    /* In the filter sheet here (ShellSheets), not in the header. */
+    .sheet-on-phone {
+      display: none;
+    }
+
+    .list-controls {
+      --chip-pad-y: 7px;
+      --chip-pad-x: 12px;
+      --chip-font: 0.8rem;
     }
 
     /* The list fills the screen here and the pane is opaque already, so
        the card dissolves: no edge, no inset, nothing to see through. */
     .cards-panel {
+      overflow-y: auto;
       margin: 0;
       border: none;
       border-radius: 0;

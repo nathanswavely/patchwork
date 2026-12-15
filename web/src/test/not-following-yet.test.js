@@ -156,4 +156,21 @@ describe('Discover', () => {
     const store = read('stores/memberships.svelte.js');
     expect(store).toContain('allMyMemberships()');
   });
+
+  it('sits in the funnel sheet on a phone, not in the header', () => {
+    // Nathan, 2026-12-14: the header should not fill with chips as lenses
+    // are added, and the phone already has one filter button.
+    const home = read('pages/SocialHome.svelte');
+    expect(home).toContain('class="list-control sheet-on-phone"');
+    expect(home).toContain("offerNotFollowingInSheet(winW <= 768 && mobileView === 'list' && notFollowingAvailable)");
+    const mobile = home.slice(home.lastIndexOf('@media (max-width: 768px)'));
+    expect(mobile).toMatch(/\.sheet-on-phone \{\s*display: none;/);
+
+    const sheet = read('components/ShellSheets.svelte');
+    expect(sheet).toContain('{#if getNotFollowingInSheet()}');
+    expect(sheet).toContain('aria-pressed={getNotFollowingOnly()} onclick={toggleNotFollowingOnly}');
+    // The one button's badge counts it; there is no second button.
+    expect(sheet).toContain('getActiveFilterCount() + getSheetLensCount()');
+    expect(sheet.match(/class="filter-fab"/g)).toHaveLength(1);
+  });
 });
