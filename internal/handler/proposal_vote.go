@@ -243,26 +243,38 @@ func VoteOnProposal(db *database.DB) http.HandlerFunc {
 		// author is the person who asked for it
 		// (docs/adr/2026-12-07-a-removal-vote-shows-names-after-it-closes.md).
 		if !voteIsRemoval {
-			// Notify proposal author about the vote.
-			var authorID, proposalTitle, nodeSlug, nodeName string
-			if err := db.QueryRow("SELECT author_id, title FROM proposals WHERE id = ?", proposalID).Scan(&authorID, &proposalTitle); err != nil {
-				log.Printf("proposal %s: author and title for the vote notice: %v", proposalID, err)
+			// Notify proposal author about the vote, provided they are still
+			// allowed to see the proposal and the voter's identity. A departed,
+			// banned, or follower author on a closed-record or private patch
+			// must not receive ballots, and an outsider author on a public-record
+			// patch must not be told a hidden member's name (docs/adr/006).
+			var authorID, proposalTitle, nodeSlug, nodeName, nodeVisibility string
+			authorErr := db.QueryRow("SELECT author_id, title FROM proposals WHERE id = ?", proposalID).Scan(&authorID, &proposalTitle)
+			if authorErr != nil {
+				log.Printf("proposal %s: author and title for the vote notice: %v", proposalID, authorErr)
 			}
-			if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName); err != nil {
-				log.Printf("proposal %s: node for the vote notice: %v", proposalID, err)
+			nodeErr := db.QueryRow("SELECT slug, name, visibility FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName, &nodeVisibility)
+			if nodeErr != nil {
+				log.Printf("proposal %s: node for the vote notice: %v", proposalID, nodeErr)
 			}
-			notify(notifications.Event{
-				Type:     notifications.ProposalVoteReceived,
-				NodeID:   nodeID,
-				NodeSlug: nodeSlug,
-				NodeName: nodeName,
-				ActorID:  user.ID,
-				TargetID: authorID,
-				EntityID: proposalID,
-				Title:    "New vote on: " + proposalTitle,
-				Body:     personNameIn(db, user, nodeID) + " voted " + req.Value,
-				Link:     weblink.Proposal(nodeSlug, proposalID),
-			})
+			if authorErr == nil && nodeErr == nil && authorID != "" && authorID != model.SystemUserID && authorID != user.ID {
+				inRoom := userHasNodeRole(db, authorID, nodeID, "admin", "member")
+				publicVisible := nodeVisibility != "private" && governanceRecordIsPublic(db, nodeID) && !membershipHidden(db, nodeID, user.ID)
+				if inRoom || publicVisible {
+					notify(notifications.Event{
+						Type:     notifications.ProposalVoteReceived,
+						NodeID:   nodeID,
+						NodeSlug: nodeSlug,
+						NodeName: nodeName,
+						ActorID:  user.ID,
+						TargetID: authorID,
+						EntityID: proposalID,
+						Title:    "New vote on: " + proposalTitle,
+						Body:     personNameIn(db, user, nodeID) + " voted " + req.Value,
+						Link:     weblink.Proposal(nodeSlug, proposalID),
+					})
+				}
+			}
 		}
 
 		w.Header().Set("Content-Type", "application/json")
