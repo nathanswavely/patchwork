@@ -174,6 +174,27 @@ describe('discovery control placement', () => {
     const header = mobile.slice(mobile.indexOf('.cards-header {'));
     expect(header.slice(0, header.indexOf('}'))).not.toContain('display: none');
   });
+
+  it('lets the header scroll away with the cards on a phone', () => {
+    // Pinned, the title and chips took a fifth of a phone's screen for the
+    // whole length of the list. The panel scrolls there, header included.
+    const src = source('pages/SocialHome.svelte');
+    const mobile = src.slice(src.lastIndexOf('@media (max-width: 768px)'));
+    expect(mobile).toMatch(/\.cards-panel \{\s*overflow-y: auto;/);
+    expect(mobile).toMatch(/\.cards-scroll \{\s*flex: none;\s*overflow: visible;/);
+  });
+
+  it('draws the order as a chip the size of the chips beside it', () => {
+    // A select is held at 16px on a touch screen (app.css), so a styled
+    // select was taller than the lens chip. ChipSelect draws the chip and
+    // lays the select over it.
+    const src = source('pages/SocialHome.svelte');
+    expect(src).toContain('<ChipSelect label="Order patches"');
+    expect(src).not.toContain('class="list-order"');
+    const chip = source('components/ChipSelect.svelte');
+    expect(chip).toContain('@media (pointer: coarse)');
+    expect(chip).toContain('opacity: 0;');
+  });
 });
 
 // The shell's markup and rules now live in SocialShell and the children it

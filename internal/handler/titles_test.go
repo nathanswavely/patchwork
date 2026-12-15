@@ -202,13 +202,14 @@ func TestSeatTitle_BelongsToTheChair(t *testing.T) {
 func TestNoHandlerBranchesOnATitle(t *testing.T) {
 	// Every file allowed to name the column at all, and why.
 	allowed := map[string]string{
-		"internal/handler/titles.go":          "the two writes",
-		"internal/handler/members_list.go":    "the member list reads it into the payload",
-		"internal/handler/my_memberships.go":  "My Patches reads it into the payload",
-		"internal/handler/users.go":           "the profile reads it; the holder clears their own",
-		"internal/handler/seats.go":           "the council reads it into the payload",
-		"internal/handler/personal_export.go": "the person's own export",
-		"internal/seamrip/seamrip.go":         "it travels with its row",
+		"internal/handler/titles.go":           "the two writes",
+		"internal/handler/members_list.go":     "the member list reads it into the payload",
+		"internal/handler/my_memberships.go":   "My Patches reads it into the payload",
+		"internal/handler/users.go":            "the profile reads it; the holder clears their own",
+		"internal/handler/seats.go":            "the council reads it into the payload",
+		"internal/handler/personal_export.go":  "the person's own export",
+		"internal/seamrip/tables_people.go":    "a membership's travels with its row",
+		"internal/seamrip/tables_decisions.go": "a seat's travels with its row",
 	}
 	root := filepath.Join("..", "..")
 
@@ -250,7 +251,7 @@ func TestNoHandlerBranchesOnATitle(t *testing.T) {
 						t.Errorf("%s:%d compares, filters or sorts on a title in SQL:\n\t%s", rel, i+1, strings.TrimSpace(line))
 					}
 				}
-				if rel != "internal/seamrip/seamrip.go" && condition.MatchString(line) &&
+				if !strings.HasPrefix(rel, "internal/seamrip/tables_") && condition.MatchString(line) &&
 					mentionsTitle.MatchString(notARead.ReplaceAllString(line, "")) {
 					t.Errorf("%s:%d decides something by a title:\n\t%s", rel, i+1, strings.TrimSpace(line))
 				}

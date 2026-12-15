@@ -38,6 +38,11 @@ type ImportResult struct {
 	Imported int
 	Skipped  int
 	Errors   []string
+	// Reason is the database's refusal of the last row it could not
+	// insert, so a partial import can say why. It means something only
+	// when Skipped is above zero: a row refused on one pass may go in on
+	// the next.
+	Reason string
 }
 
 // Import inserts previously exported data into db inside a single transaction,
@@ -130,6 +135,7 @@ func Import(db *database.DB, read func(file string) ([]map[string]any, error), n
 					}
 				}
 				if err != nil {
+					res.Reason = err.Error()
 					failed = append(failed, item)
 					failedErrs = append(failedErrs, err)
 					continue

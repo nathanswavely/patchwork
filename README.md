@@ -58,11 +58,13 @@ white-label from day one. Any community can deploy its own quilt.
 
 ## Quickstart
 
-Requirements: Go 1.25+, Node 20+ (to build the frontend), or just Docker.
+Requirements: the Go version named on the `go` line of `go.mod`, a C
+compiler (the SQLite driver uses cgo), and Node 22.12 or later to build the
+frontend and run its tests, which is what CI uses. Or just Docker.
 
 ```bash
 # Clone, configure, run
-git clone <this-repo> && cd patchwork
+git clone https://github.com/nathanswavely/patchwork.git && cd patchwork
 cp patchwork.yaml.example patchwork.yaml   # edit name, domain, geography
 
 # Build the frontend once, then the single binary serves everything

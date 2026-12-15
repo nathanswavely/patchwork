@@ -4,12 +4,11 @@
   import MadeWithAI from './MadeWithAI.svelte';
   import { listAiValue } from '../lib/aiUse.js';
   import EventRowFacts from './EventRowFacts.svelte';
-  import {
-    formatEventDate as formatDate,
-    formatEventTime as formatTime,
-  } from '../lib/datetime.js';
+  import { eventDateParts, formatEventTime as formatTime } from '../lib/datetime.js';
 
   let { event } = $props();
+
+  let date = $derived(eventDateParts(event.starts_at, event.timezone));
 
   let remoteTarget = $derived(event._source
     ? `/quilts/${event._source.replace(/^https?:\/\//, '')}/patches/${event.node_slug}` : null);
@@ -24,7 +23,14 @@
   }}
 >
   <div class="event-date-col">
-    <span class="event-date-label">{formatDate(event.starts_at, event.timezone)}</span>
+    <!-- A calendar square: the weekday, the day, the month. -->
+    {#if date}
+      <span class="event-date-tile">
+        <span class="event-date-weekday">{date.weekday}</span>
+        <span class="event-date-day">{date.day}</span>
+        <span class="event-date-month">{date.month}</span>
+      </span>
+    {/if}
     <span class="event-time-label">{formatTime(event.starts_at, event.timezone)}</span>
   </div>
   <div class="event-info">
@@ -93,20 +99,53 @@
   .event-date-col {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    min-width: 6rem;
+    align-items: center;
+    gap: 3px;
+    width: 3.25rem;
     flex-shrink: 0;
   }
 
-  .event-date-label {
-    font-size: 0.82rem;
-    font-weight: 600;
+  /* Wider than it is tall, so it reads as a square and not a ticket. */
+  .event-date-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 3px 0;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    line-height: 1.15;
+  }
+
+  .event-date-weekday,
+  .event-date-month {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .event-date-weekday {
     color: var(--color-primary);
   }
 
-  .event-time-label {
-    font-size: 0.75rem;
+  .event-date-day {
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .event-date-month {
     color: var(--color-text-muted);
+  }
+
+  .event-time-label {
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+    /* A reader in another zone gets the zone too; it takes a second line. */
+    text-align: center;
   }
 
   .event-info {

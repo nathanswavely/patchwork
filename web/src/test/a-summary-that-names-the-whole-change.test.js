@@ -163,7 +163,7 @@ describe('the summary and the diff read from one list', () => {
   });
 
   // Submitted as change_summary, which is the commit message on the
-  // amendment branch (internal/handler/proposals.go).
+  // amendment branch (internal/handler/proposal_create.go).
   it('submits the summary as the record entry', () => {
     expect(editor).toContain('change_summary: title.trim(),');
   });

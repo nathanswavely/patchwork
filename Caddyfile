@@ -29,12 +29,14 @@ import caddy.d/*.caddy
 	header ?Referrer-Policy "strict-origin-when-cross-origin"
 
 	# Send HSTS only on public HTTPS hosts, never on localhost/loopback so
-	# local development or smoke runs don't pin localhost to HTTPS.
+	# local development or smoke runs don't pin localhost to HTTPS. No
+	# includeSubDomains: the quilt's domain may have sibling sites under it
+	# that this file does not run, and the header would bind them too.
 	@public_https {
 		protocol https
 		not host localhost 127.0.0.1 ::1
 	}
-	header @public_https ?Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	header @public_https ?Strict-Transport-Security "max-age=31536000"
 
 	# Caddy's reverse_proxy ignores client-supplied X-Forwarded-For by
 	# default and sets it from the connecting address itself; only

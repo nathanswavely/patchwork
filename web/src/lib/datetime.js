@@ -100,6 +100,24 @@ export function formatEventDate(iso, tz) {
   return d.toLocaleDateString('en-US', withZone(opts, tz));
 }
 
+/**
+ * The same date as `formatEventDate`, in parts, for the calendar square an
+ * event row leads with: `{ weekday: "Sun", day: "26", month: "Jul" }`, read
+ * in the event's zone. The month carries the year ("Jul 2027") when the
+ * date is not in the current one, for the reason given above.
+ */
+export function eventDateParts(iso, tz) {
+  if (!iso) return null;
+  const d = new Date(iso);
+  const part = (opts) => d.toLocaleDateString('en-US', withZone(opts, tz));
+  const sameYear = yearIn(d, tz) === yearIn(new Date(), tz);
+  return {
+    weekday: part({ weekday: 'short' }),
+    day: part({ day: 'numeric' }),
+    month: part(sameYear ? { month: 'short' } : { month: 'short', year: 'numeric' }),
+  };
+}
+
 /** "Sun, Jul 26, 2026" — queues and admin tables, where rows span years. */
 export function formatEventDateStamped(iso, tz) {
   if (!iso) return '';
