@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net"
 	"net/http"
 	"net/url"
@@ -123,7 +124,7 @@ func ListEventSources(db *database.DB) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{"items": sources})
+		encodeJSON(w, map[string]any{"items": sources})
 	}
 }
 
@@ -188,7 +189,10 @@ func CreateEventSource(db *database.DB) http.HandlerFunc {
 		// cost no fetch, and a venue that answers to four spellings on
 		// the city calendar hasn't spent four of its own feeds.
 		var count int
-		db.QueryRow(`SELECT COUNT(*) FROM event_sources WHERE node_id = ? AND aggregator_id IS NULL`, nodeID).Scan(&count)
+		if err := db.QueryRow(`SELECT COUNT(*) FROM event_sources WHERE node_id = ? AND aggregator_id IS NULL`, nodeID).Scan(&count); err != nil {
+			http.Error(w, `{"error":"failed to create event source"}`, http.StatusInternalServerError)
+			return
+		}
 		if count >= maxSourcesPerNode {
 			http.Error(w, `{"error":"this patch already has the maximum number of event sources"}`, http.StatusConflict)
 			return
@@ -208,7 +212,11 @@ func CreateEventSource(db *database.DB) http.HandlerFunc {
 
 		// First sync in the background; the UI polls the source list.
 		// Not the request context — the sync must outlive this response.
-		go eventsource.Sync(context.Background(), db, pkgNotifier, id)
+		go func() {
+			if err := eventsource.Sync(context.Background(), db, pkgNotifier, id); err != nil {
+				log.Printf("event sources: initial sync %s: %v", id, err)
+			}
+		}()
 
 		sources, err := scanEventSources(db, nodeID)
 		if err != nil {
@@ -219,7 +227,7 @@ func CreateEventSource(db *database.DB) http.HandlerFunc {
 			if s.ID == id {
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusCreated)
-				json.NewEncoder(w).Encode(s)
+				encodeJSON(w, s)
 				return
 			}
 		}
@@ -261,7 +269,7 @@ func DeleteEventSource(db *database.DB) http.HandlerFunc {
 			reachDetail(nil, actingWithoutRoleOrGrant(db, user, nodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -296,7 +304,9 @@ func SyncEventSource(db *database.DB) http.HandlerFunc {
 
 		// Synchronous: the caller wants to see the outcome. Errors are
 		// recorded on the source row, which is what we return.
-		eventsource.Sync(r.Context(), db, pkgNotifier, sourceID)
+		if err := eventsource.Sync(r.Context(), db, pkgNotifier, sourceID); err != nil {
+			log.Printf("event sources: sync %s: %v", sourceID, err)
+		}
 
 		sources, err := scanEventSources(db, nodeID)
 		if err != nil {
@@ -306,7 +316,7 @@ func SyncEventSource(db *database.DB) http.HandlerFunc {
 		for _, s := range sources {
 			if s.ID == sourceID {
 				w.Header().Set("Content-Type", "application/json")
-				json.NewEncoder(w).Encode(s)
+				encodeJSON(w, s)
 				return
 			}
 		}
@@ -362,7 +372,7 @@ func DetachEvent(db *database.DB) http.HandlerFunc {
 			reachDetail(nil, actingWithoutRole(db, user, nodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -512,7 +522,7 @@ func UpdateEventSource(db *database.DB) http.HandlerFunc {
 		for _, s := range sources {
 			if s.ID == sourceID {
 				w.Header().Set("Content-Type", "application/json")
-				json.NewEncoder(w).Encode(s)
+				encodeJSON(w, s)
 				return
 			}
 		}

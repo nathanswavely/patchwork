@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"encoding/json"
 	"net/http"
 
 	"github.com/patchwork-toolkit/patchwork/internal/database"
@@ -149,7 +148,7 @@ func UserActivityFeed(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"items":       items,
 			"next_cursor": nextCursor,
 		})

@@ -85,7 +85,7 @@ func ListRemoteFollows(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"remote_follows": follows})
+		encodeJSON(w, map[string]interface{}{"remote_follows": follows})
 	}
 }
 
@@ -181,7 +181,7 @@ func CreateRemoteFollow(db *database.DB, cfg *config.Config) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(remoteFollowJSON(f))
+		encodeJSON(w, remoteFollowJSON(f))
 	}
 }
 
@@ -235,7 +235,7 @@ func UpdateRemoteFollow(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -370,7 +370,7 @@ func ListUserQuilts(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"quilts": quilts})
+		encodeJSON(w, map[string]interface{}{"quilts": quilts})
 	}
 }
 
@@ -420,7 +420,7 @@ func AddUserQuilt(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(q)
+		encodeJSON(w, q)
 	}
 }
 
@@ -454,7 +454,7 @@ func AdminListNeighborQuilts(db *database.DB) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"neighbor_quilts": quilts})
+		encodeJSON(w, map[string]interface{}{"neighbor_quilts": quilts})
 	}
 }
 
@@ -482,7 +482,9 @@ func AdminAddNeighborQuilt(db *database.DB) http.HandlerFunc {
 		}
 
 		var maxPos sql.NullInt64
-		db.QueryRow("SELECT MAX(position) FROM neighbor_quilts").Scan(&maxPos)
+		if err := db.QueryRow("SELECT MAX(position) FROM neighbor_quilts").Scan(&maxPos); err != nil {
+			log.Printf("remote follows: max neighbor quilt position: %v", err)
+		}
 
 		id := auth.NewUUIDv7()
 		_, err := db.Exec(
@@ -509,7 +511,7 @@ func AdminAddNeighborQuilt(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(q)
+		encodeJSON(w, q)
 	}
 }
 

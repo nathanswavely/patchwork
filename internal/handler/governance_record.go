@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"sort"
 
@@ -87,7 +88,7 @@ func GovernanceRecord(db *database.DB) http.HandlerFunc {
 		// (docs/adr/2026-09-18-the-default-should-match-the-assumption.md).
 		if !canReadGovernanceRecord(db, r, nodeID) {
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]interface{}{
+			encodeJSON(w, map[string]interface{}{
 				"items":                    []recordEntry{},
 				"public_governance_record": "nobody",
 			})
@@ -111,7 +112,7 @@ func GovernanceRecord(db *database.DB) http.HandlerFunc {
 		sort.SliceStable(entries, func(i, j int) bool { return entries[i].At > entries[j].At })
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"items": entries})
+		encodeJSON(w, map[string]interface{}{"items": entries})
 	}
 }
 
@@ -154,7 +155,11 @@ func settledProposals(db *database.DB, nodeID, slug string, inRoom bool) []recor
 			continue
 		}
 		var terms model.GovernanceConfig
-		json.Unmarshal([]byte(termsJSON), &terms)
+		if termsJSON != "" {
+			if err := json.Unmarshal([]byte(termsJSON), &terms); err != nil {
+				log.Printf("governance record: parse voting_terms for proposal %s: %v", id, err)
+			}
+		}
 
 		e := recordEntry{At: decidedAt, Title: title, Link: "/patches/" + slug + "/governance/" + id}
 		switch {
@@ -391,7 +396,11 @@ func councilChanges(db *database.DB, nodeID string, namesWithheld bool) []record
 			NewRole string `json:"new_role"`
 			Reason  string `json:"reason"`
 		}
-		json.Unmarshal([]byte(metaJSON), &meta)
+		if metaJSON != "" {
+			if err := json.Unmarshal([]byte(metaJSON), &meta); err != nil {
+				log.Printf("governance record: parse audit metadata: %v", err)
+			}
+		}
 
 		// A role change that never touched the council is not a council
 		// event: member to follower is a relationship, not a seat.

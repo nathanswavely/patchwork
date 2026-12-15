@@ -2,7 +2,7 @@ package handler
 
 import (
 	"database/sql"
-	"encoding/json"
+	"log"
 	"net/http"
 
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
@@ -228,11 +228,13 @@ func AdminOverview(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		}
 
 		if resp.FederationEnabled {
-			db.QueryRow(`SELECT COUNT(*) FROM ap_outbox_queue WHERE status = 'failed'`).
-				Scan(&resp.Care.FailedDeliveries)
+			if err := db.QueryRow(`SELECT COUNT(*) FROM ap_outbox_queue WHERE status = 'failed'`).
+				Scan(&resp.Care.FailedDeliveries); err != nil {
+				log.Printf("admin_overview: count failed deliveries: %v", err)
+			}
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(resp)
+		encodeJSON(w, resp)
 	}
 }

@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"encoding/json"
 	"net/http"
 
 	"github.com/patchwork-toolkit/patchwork/internal/config"
@@ -44,6 +43,6 @@ func Health(db *database.DB, cfg *config.Config) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(code)
-		json.NewEncoder(w).Encode(resp)
+		encodeJSON(w, resp)
 	}
 }

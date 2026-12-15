@@ -45,7 +45,7 @@ var timeNow = time.Now
 // disabled (tests).
 func verifyInbound(r *http.Request) (verifiedActor string, err error) {
 	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20)) // 1MB limit
-	r.Body.Close()
+	_ = r.Body.Close()
 	if err != nil {
 		return "", err
 	}
@@ -273,7 +273,7 @@ func readActivity(r *http.Request) (map[string]interface{}, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer r.Body.Close()
+	defer func() { _ = r.Body.Close() }()
 
 	var activity map[string]interface{}
 	if err := json.Unmarshal(body, &activity); err != nil {

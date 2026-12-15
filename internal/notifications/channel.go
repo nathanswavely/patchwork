@@ -29,10 +29,12 @@ func (c *InAppChannel) Send(db *database.DB, recipientID string, event Event) {
 	if nodeID == "" {
 		nodeID = NodeIDFromLink(db, event.Link)
 	}
-	db.Exec(
+	if _, err := db.Exec(
 		`INSERT INTO notifications (id, user_id, type, title, body, link, node_id, membership_id) VALUES (?, ?, ?, ?, ?, ?, NULLIF(?, ''), NULLIF(?, ''))`,
 		id, recipientID, string(event.Type), event.Title, event.Body, event.Link, nodeID, event.MembershipID,
-	)
+	); err != nil {
+		log.Printf("notifications: insert in-app notification for %s: %v", recipientID, err)
+	}
 }
 
 // ClearMembershipRequest takes down every request notification about one

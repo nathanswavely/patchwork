@@ -506,7 +506,7 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"tree":     root,
 			"affinity": links,
 		})

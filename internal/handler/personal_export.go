@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -448,7 +449,9 @@ func PersonalExport(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			w.Header().Set("Retry-After", "600")
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusTooManyRequests)
-			w.Write([]byte(`{"error":"you have downloaded your data several times just now — try again in a few minutes"}`))
+			if _, err := w.Write([]byte(`{"error":"you have downloaded your data several times just now — try again in a few minutes"}`)); err != nil {
+				log.Printf("personal export: write rate limit response: %v", err)
+			}
 			return
 		}
 
@@ -488,7 +491,9 @@ func PersonalExport(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", filename))
 		enc := json.NewEncoder(w)
 		enc.SetIndent("", "  ")
-		enc.Encode(doc)
+		if err := enc.Encode(doc); err != nil {
+			log.Printf("personal export: encode: %v", err)
+		}
 	}
 }
 

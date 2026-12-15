@@ -52,7 +52,7 @@ func fetchFeed(ctx context.Context, feedURL, etag, lastModified string) (*fetchR
 	if err != nil {
 		return nil, fmt.Errorf("fetch feed: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode == http.StatusNotModified {
 		return &fetchResult{NotModified: true}, nil

@@ -1,7 +1,10 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
+	"errors"
+	"io"
 	"log"
 	"net/http"
 	"net/url"
@@ -61,7 +64,9 @@ func userSpeaksForNode(db *database.DB, user *model.User, nodeID string) bool {
 // trust rather than run by its own organization (docs/adr/030).
 func nodeIsUnclaimed(db *database.DB, nodeID string) bool {
 	var status string
-	db.QueryRow("SELECT status FROM nodes WHERE id = ? AND removed_at IS NULL", nodeID).Scan(&status)
+	if err := db.QueryRow("SELECT status FROM nodes WHERE id = ? AND removed_at IS NULL", nodeID).Scan(&status); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		log.Printf("event links: check unclaimed %s: %v", nodeID, err)
+	}
 	return status == "unclaimed"
 }
 
@@ -109,7 +114,9 @@ func loadLinkableEvent(db *database.DB, eventID string) (nodeID, title, status s
 // same door as event submissions — docs/adr/026).
 func notifyLinkRequest(db *database.DB, confirmingNodeID, actorID, eventID, eventTitle, ownerSlug string) {
 	var slug, name, status string
-	db.QueryRow("SELECT slug, name, status FROM nodes WHERE id = ?", confirmingNodeID).Scan(&slug, &name, &status)
+	if err := db.QueryRow("SELECT slug, name, status FROM nodes WHERE id = ?", confirmingNodeID).Scan(&slug, &name, &status); err != nil {
+		log.Printf("event links: lookup confirming node %s: %v", confirmingNodeID, err)
+	}
 	link := weblink.Event(eventID)
 	if status == "unclaimed" {
 		notify(notifications.Event{
@@ -195,7 +202,7 @@ func CreateEventLink(db *database.DB, cfg *config.Config) http.HandlerFunc {
 				reachDetail(nil, actingWithoutRoleOrGrant(db, user, ownerNodeID)), clientIP(r))
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(model.EventMention{ID: id, EventID: eventID, Host: remoteHost, Slug: remoteSlug, Name: remoteSlug})
+			encodeJSON(w, model.EventMention{ID: id, EventID: eventID, Host: remoteHost, Slug: remoteSlug, Name: remoteSlug})
 			return
 		}
 
@@ -278,7 +285,9 @@ func CreateEventLink(db *database.DB, cfg *config.Config) http.HandlerFunc {
 				actingWithoutRoleOrGrant(db, user, ownerNodeID) || actingWithoutRoleOrGrant(db, user, targetNodeID)), clientIP(r))
 
 		var ownerSlug string
-		db.QueryRow("SELECT slug FROM nodes WHERE id = ?", ownerNodeID).Scan(&ownerSlug)
+		if err := db.QueryRow("SELECT slug FROM nodes WHERE id = ?", ownerNodeID).Scan(&ownerSlug); err != nil {
+			log.Printf("event links: lookup owner node %s: %v", ownerNodeID, err)
+		}
 
 		if status == "confirmed" {
 			finalizeConfirmedLink(db, user.ID, eventID, eventTitle, ownerNodeID, ownerSlug, targetNodeID, absorb)
@@ -293,7 +302,7 @@ func CreateEventLink(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		link := loadEventLink(db, eventID, targetNodeID)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(link)
+		encodeJSON(w, link)
 	}
 }
 
@@ -304,7 +313,10 @@ func validAbsorbTarget(db *database.DB, absorbID, linkedNodeID, eventID string) 
 		return false
 	}
 	var n int
-	db.QueryRow(`SELECT COUNT(*) FROM events WHERE id = ? AND node_id = ? AND removed_at IS NULL`, absorbID, linkedNodeID).Scan(&n)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM events WHERE id = ? AND node_id = ? AND removed_at IS NULL`, absorbID, linkedNodeID).Scan(&n); err != nil {
+		log.Printf("event links: check absorb target %s: %v", absorbID, err)
+		return false
+	}
 	return n > 0
 }
 
@@ -363,7 +375,9 @@ func finalizeConfirmedLink(db *database.DB, actorID, eventID, eventTitle, ownerN
 	}
 
 	var linkedSlug, linkedName string
-	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", linkedNodeID).Scan(&linkedSlug, &linkedName)
+	if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", linkedNodeID).Scan(&linkedSlug, &linkedName); err != nil {
+		log.Printf("event links: lookup linked node %s: %v", linkedNodeID, err)
+	}
 	notify(notifications.Event{
 		Type:     notifications.EventLinkConfirmed,
 		NodeID:   linkedNodeID,
@@ -377,7 +391,9 @@ func finalizeConfirmedLink(db *database.DB, actorID, eventID, eventTitle, ownerN
 
 	// Only public events federate (matching broadcastEventCreate).
 	var visibility string
-	db.QueryRow("SELECT visibility FROM events WHERE id = ?", eventID).Scan(&visibility)
+	if err := db.QueryRow("SELECT visibility FROM events WHERE id = ?", eventID).Scan(&visibility); err != nil {
+		log.Printf("event links: lookup event %s visibility: %v", eventID, err)
+	}
 	if visibility == "public" {
 		go func() {
 			domain := ap.GetDomain()
@@ -389,7 +405,9 @@ func finalizeConfirmedLink(db *database.DB, actorID, eventID, eventTitle, ownerN
 				"actor":    ap.NodeAPID(domain, linkedNodeID),
 				"object":   eventAPID,
 			}
-			ap.BroadcastToFollowers(db, "node", linkedNodeID, activity)
+			if err := ap.BroadcastToFollowers(db, "node", linkedNodeID, activity); err != nil {
+				log.Printf("event links: broadcast announce for %s: %v", eventID, err)
+			}
 		}()
 	}
 }
@@ -439,7 +457,9 @@ func ConfirmEventLink(db *database.DB) http.HandlerFunc {
 		var req struct {
 			AbsorbEventID string `json:"absorb_event_id"`
 		}
-		json.NewDecoder(r.Body).Decode(&req)
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
+			log.Printf("event links: decode confirm body: %v", err)
+		}
 		if req.AbsorbEventID != "" {
 			if initiatedBy != "owner" {
 				http.Error(w, `{"error":"only the linked patch's admins choose an event to absorb"}`, http.StatusForbidden)
@@ -464,11 +484,13 @@ func ConfirmEventLink(db *database.DB) http.HandlerFunc {
 			reachDetail(map[string]any{"node_id": linkedNodeID}, actingWithoutRoleOrGrant(db, user, confirmingNodeID)), clientIP(r))
 
 		var ownerSlug string
-		db.QueryRow("SELECT slug FROM nodes WHERE id = ?", ownerNodeID).Scan(&ownerSlug)
+		if err := db.QueryRow("SELECT slug FROM nodes WHERE id = ?", ownerNodeID).Scan(&ownerSlug); err != nil {
+			log.Printf("event links: lookup owner node %s: %v", ownerNodeID, err)
+		}
 		finalizeConfirmedLink(db, user.ID, eventID, eventTitle, ownerNodeID, ownerSlug, linkedNodeID, absorb)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(loadEventLink(db, eventID, linkedNodeID))
+		encodeJSON(w, loadEventLink(db, eventID, linkedNodeID))
 	}
 }
 
@@ -506,7 +528,7 @@ func RemoveEventLink(db *database.DB) http.HandlerFunc {
 				actingWithoutRoleOrGrant(db, user, ownerNodeID) && actingWithoutRoleOrGrant(db, user, linkedNodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -664,12 +686,15 @@ func RemoveEventMention(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		db.Exec(`DELETE FROM event_mentions WHERE id = ?`, mentionID)
+		if _, err := db.Exec(`DELETE FROM event_mentions WHERE id = ?`, mentionID); err != nil {
+			http.Error(w, `{"error":"failed to remove link"}`, http.StatusInternalServerError)
+			return
+		}
 		auth.LogAuditEventJSON(db, user.ID, "event.mention_remove", "event", eventID,
 			reachDetail(nil, actingWithoutRoleOrGrant(db, user, ownerNodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
