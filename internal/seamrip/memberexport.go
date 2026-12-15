@@ -1,11 +1,17 @@
 package seamrip
 
 import (
+	"context"
+	"database/sql"
 	"fmt"
 	"strings"
 
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 )
+
+type querier interface {
+	Query(query string, args ...any) (*sql.Rows, error)
+}
 
 // memberQuery wraps a table's own query in the viewer's member view. The
 // column list is the table's, in order, so the rows this returns are the
@@ -45,6 +51,12 @@ func memberQuery(t Table, v MemberView) string {
 // not to lose rows. Deriving the set from the FKs means a new
 // user-referencing column joins the closure the day it is added.
 func MemberExport(db *database.DB, viewerID string, sink func(t Table, items []map[string]any) error) error {
+	tx, err := db.BeginTx(context.Background(), &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return fmt.Errorf("begin member export snapshot: %w", err)
+	}
+	defer tx.Rollback()
+
 	tables := Tables()
 	rows := make(map[string][]map[string]any, len(tables))
 
@@ -64,13 +76,13 @@ func MemberExport(db *database.DB, viewerID string, sink func(t Table, items []m
 			rows[t.Name] = []map[string]any{}
 			continue
 		}
-		items, err := queryMemberTable(db, t, v, viewerID)
+		items, err := queryMemberTable(tx, t, v, viewerID)
 		if err != nil {
 			return fmt.Errorf("member export %s: %w", t.Name, err)
 		}
 		rows[t.Name] = items
 
-		refs, err := userRefColumns(db, t.Name)
+		refs, err := userRefColumns(tx, t.Name)
 		if err != nil {
 			return fmt.Errorf("member export %s: %w", t.Name, err)
 		}
@@ -88,7 +100,7 @@ func MemberExport(db *database.DB, viewerID string, sink func(t Table, items []m
 			continue
 		}
 		v, _ := t.View()
-		all, err := queryMemberTable(db, t, v, viewerID)
+		all, err := queryMemberTable(tx, t, v, viewerID)
 		if err != nil {
 			return fmt.Errorf("member export users: %w", err)
 		}
@@ -101,6 +113,9 @@ func MemberExport(db *database.DB, viewerID string, sink func(t Table, items []m
 		rows["users"] = stubs
 	}
 
+	// Release the read snapshot before streaming rows to the sink.
+	tx.Rollback()
+
 	for _, t := range tables {
 		if err := sink(t, rows[t.Name]); err != nil {
 			return err
@@ -112,19 +127,19 @@ func MemberExport(db *database.DB, viewerID string, sink func(t Table, items []m
 // queryMemberTable runs one table's member-view query. Every `?` in the
 // wrapped SQL binds the viewer's id — the only parameter a member view has,
 // which is what stops one from being written to reach another person's rows.
-func queryMemberTable(db *database.DB, t Table, v MemberView, viewerID string) ([]map[string]any, error) {
-	q := memberQuery(t, v)
-	args := make([]any, strings.Count(q, "?"))
+func queryMemberTable(q querier, t Table, v MemberView, viewerID string) ([]map[string]any, error) {
+	qStr := memberQuery(t, v)
+	args := make([]any, strings.Count(qStr, "?"))
 	for i := range args {
 		args[i] = viewerID
 	}
-	return scanRows(db, q, t.Columns, args)
+	return scanRows(q, qStr, t.Columns, args)
 }
 
 // scanRows reads a result set into column-keyed maps, the shape Import
 // reads back.
-func scanRows(db *database.DB, query string, columns []Column, args []any) ([]map[string]any, error) {
-	rs, err := db.Query(query, args...)
+func scanRows(q querier, query string, columns []Column, args []any) ([]map[string]any, error) {
+	rs, err := q.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -157,8 +172,8 @@ func scanRows(db *database.DB, query string, columns []Column, args []any) ([]ma
 // `users`. Read from the schema so the closure above cannot fall behind a
 // migration: a column added with `REFERENCES users(id)` is in the answer the
 // moment it exists.
-func userRefColumns(db *database.DB, table string) ([]string, error) {
-	rs, err := db.Query(`SELECT "from" FROM pragma_foreign_key_list(?) WHERE "table" = 'users'`, table)
+func userRefColumns(q querier, table string) ([]string, error) {
+	rs, err := q.Query(`SELECT "from" FROM pragma_foreign_key_list(?) WHERE "table" = 'users'`, table)
 	if err != nil {
 		return nil, err
 	}

@@ -1,12 +1,24 @@
 package seamrip
 
-import "github.com/patchwork-toolkit/patchwork/internal/database"
+import (
+	"context"
+	"database/sql"
+	"fmt"
 
-// Export runs every table query and hands the rows to sink, one call per
-// table, in Tables() order.
+	"github.com/patchwork-toolkit/patchwork/internal/database"
+)
+
+// Export runs every table query inside a read-only snapshot transaction and
+// hands the rows to sink, one call per table, in Tables() order.
 func Export(db *database.DB, sink func(t Table, items []map[string]any) error) error {
+	tx, err := db.BeginTx(context.Background(), &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return fmt.Errorf("begin export snapshot: %w", err)
+	}
+	defer tx.Rollback()
+
 	for _, t := range Tables() {
-		items, err := queryTable(db, t)
+		items, err := queryTable(tx, t)
 		if err != nil {
 			return err
 		}
@@ -17,6 +29,6 @@ func Export(db *database.DB, sink func(t Table, items []map[string]any) error) e
 	return nil
 }
 
-func queryTable(db *database.DB, t Table) ([]map[string]any, error) {
-	return scanRows(db, t.Query, t.Columns, nil)
+func queryTable(q querier, t Table) ([]map[string]any, error) {
+	return scanRows(q, t.Query, t.Columns, nil)
 }

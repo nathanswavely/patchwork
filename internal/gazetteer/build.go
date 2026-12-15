@@ -14,6 +14,8 @@ import (
 // from the way the query folds it would produce a file that answers nothing,
 // and no test of either half alone would notice.
 type Builder struct {
+	path    string
+	tmpPath string
 	db      *sql.DB
 	tx      *sql.Tx
 	place   *sql.Stmt
@@ -23,33 +25,39 @@ type Builder struct {
 	skipped int
 }
 
-// NewBuilder creates a fresh file, replacing any file already at the path.
+// NewBuilder creates a fresh build in a sibling .tmp file and leaves any
+// existing file at path untouched until Finish atomically renames it into place.
 func NewBuilder(path string) (*Builder, error) {
-	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+	tmpPath := path + ".tmp"
+	if err := os.Remove(tmpPath); err != nil && !os.IsNotExist(err) {
 		return nil, err
 	}
-	db, err := sql.Open("sqlite3", "file:"+path+"?_journal_mode=OFF&_synchronous=OFF")
+	db, err := sql.Open("sqlite3", "file:"+tmpPath+"?_journal_mode=OFF&_synchronous=OFF")
 	if err != nil {
 		return nil, err
 	}
+	cleanup := func() {
+		_ = db.Close()
+		_ = os.Remove(tmpPath)
+	}
 	if _, err := db.Exec(Schema); err != nil {
-		db.Close()
+		cleanup()
 		return nil, err
 	}
 	tx, err := db.Begin()
 	if err != nil {
-		db.Close()
+		cleanup()
 		return nil, err
 	}
-	b := &Builder{db: db, tx: tx, nextID: 1}
+	b := &Builder{path: path, tmpPath: tmpPath, db: db, tx: tx, nextID: 1}
 	if b.place, err = tx.Prepare(
 		`INSERT INTO places (id, name, housenumber, street, city, postcode, lat, lon)
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`); err != nil {
-		db.Close()
+		b.Abort()
 		return nil, err
 	}
 	if b.token, err = tx.Prepare(`INSERT INTO place_tokens (token, place_id) VALUES (?, ?)`); err != nil {
-		db.Close()
+		b.Abort()
 		return nil, err
 	}
 	return b, nil
@@ -91,9 +99,9 @@ func PlaceTokens(p Place) []string {
 func (b *Builder) Written() int { return b.written }
 func (b *Builder) Skipped() int { return b.skipped }
 
-// Finish commits, indexes and closes. Indexes are built after the inserts:
-// maintaining them across a county's worth of rows costs far more than one
-// pass at the end.
+// Finish commits, indexes, closes, and atomically renames the sibling .tmp
+// file into place. Indexes are built after the inserts: maintaining them across
+// a county's worth of rows costs far more than one pass at the end.
 func (b *Builder) Finish(source string, lat, lon, radiusKM float64) error {
 	meta := map[string]string{
 		"schema_version": fmt.Sprint(SchemaVersion),
@@ -106,30 +114,51 @@ func (b *Builder) Finish(source string, lat, lon, radiusKM float64) error {
 	}
 	for k, v := range meta {
 		if _, err := b.tx.Exec(`INSERT INTO meta (key, value) VALUES (?, ?)`, k, v); err != nil {
+			b.Abort()
 			return err
 		}
 	}
 	if err := b.tx.Commit(); err != nil {
+		b.Abort()
 		return err
 	}
+	b.tx = nil
 	if _, err := b.db.Exec(SchemaIndexes); err != nil {
+		b.Abort()
 		return err
 	}
 	if _, err := b.db.Exec(`ANALYZE`); err != nil {
+		b.Abort()
 		return err
 	}
 	if _, err := b.db.Exec(`VACUUM`); err != nil {
+		b.Abort()
 		return err
 	}
-	return b.db.Close()
+	err := b.db.Close()
+	b.db = nil
+	if err != nil {
+		_ = os.Remove(b.tmpPath)
+		return err
+	}
+	if err := os.Rename(b.tmpPath, b.path); err != nil {
+		_ = os.Remove(b.tmpPath)
+		return err
+	}
+	return nil
 }
 
-// Abort discards a partial build.
+// Abort discards a partial build and removes the sibling .tmp file.
 func (b *Builder) Abort() {
 	if b.tx != nil {
 		b.tx.Rollback()
+		b.tx = nil
 	}
 	if b.db != nil {
-		b.db.Close()
+		_ = b.db.Close()
+		b.db = nil
+	}
+	if b.tmpPath != "" {
+		_ = os.Remove(b.tmpPath)
 	}
 }

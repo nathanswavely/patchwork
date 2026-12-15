@@ -40,31 +40,33 @@ func main() {
 	}
 	defer db.Close()
 
-	if err := os.MkdirAll(*outDir, 0750); err != nil {
+	if err := os.MkdirAll(*outDir, 0700); err != nil {
 		log.Fatalf("create output dir: %v", err)
 	}
 
 	var totalSize int64
 	var fileCount int
 
-	writeFile(*outDir, "instance.json", map[string]interface{}{
+	if err := writeFile(*outDir, "instance.json", map[string]interface{}{
 		"name":    "Patchwork Export",
 		"version": "dev",
 		"kind":    seamrip.KindFull,
-	}, &totalSize, &fileCount)
+	}, &totalSize, &fileCount); err != nil {
+		log.Fatalf("export: %v", err)
+	}
 
 	err = seamrip.Export(db, func(t seamrip.Table, items []map[string]any) error {
 		fmt.Printf("  %-32s %d records\n", t.File, len(items))
-		writeFile(*outDir, t.File, items, &totalSize, &fileCount)
-		return nil
+		return writeFile(*outDir, t.File, items, &totalSize, &fileCount)
 	})
 	if err != nil {
 		log.Fatalf("export: %v", err)
 	}
 
-	if err := os.WriteFile(filepath.Join(*outDir, "README.txt"), []byte(seamrip.ReadmeText), 0640); err == nil {
-		fileCount++
+	if err := os.WriteFile(filepath.Join(*outDir, "README.txt"), []byte(seamrip.ReadmeText), 0600); err != nil {
+		log.Fatalf("write README.txt: %v", err)
 	}
+	fileCount++
 
 	fmt.Printf("\nExport complete:\n")
 	fmt.Printf("  Files:      %d\n", fileCount)
@@ -72,19 +74,18 @@ func main() {
 	fmt.Printf("  Output dir: %s\n", *outDir)
 }
 
-func writeFile(dir, name string, data interface{}, totalSize *int64, fileCount *int) {
+func writeFile(dir, name string, data interface{}, totalSize *int64, fileCount *int) error {
 	path := filepath.Join(dir, name)
 	b, err := json.MarshalIndent(data, "", "  ")
 	if err != nil {
-		log.Printf("warning: marshal %s: %v", name, err)
-		return
+		return fmt.Errorf("marshal %s: %w", name, err)
 	}
-	if err := os.WriteFile(path, b, 0640); err != nil {
-		log.Printf("warning: write %s: %v", name, err)
-		return
+	if err := os.WriteFile(path, b, 0600); err != nil {
+		return fmt.Errorf("write %s: %w", name, err)
 	}
 	*totalSize += int64(len(b))
 	*fileCount++
+	return nil
 }
 
 func formatBytes(b int64) string {

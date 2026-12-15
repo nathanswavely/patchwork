@@ -2,6 +2,7 @@ package seamrip
 
 import (
 	"fmt"
+	"log"
 	"strings"
 
 	"github.com/patchwork-toolkit/patchwork/internal/database"
@@ -36,6 +37,7 @@ type ImportResult struct {
 	Table    string
 	Imported int
 	Skipped  int
+	Errors   []string
 	// Reason is the database's refusal of the last row it could not
 	// insert, so a partial import can say why. It means something only
 	// when Skipped is above zero: a row refused on one pass may go in on
@@ -43,12 +45,19 @@ type ImportResult struct {
 	Reason string
 }
 
-// Import inserts previously exported data into db, minting a new ID for every
-// record while preserving relationships. read returns the decoded rows for an
-// export file (nil for a missing file — the table is skipped). newID mints
-// fresh IDs (auth.NewUUIDv7 in production; injected to avoid an import
-// cycle). It returns the old→new ID map alongside per-table counts.
+// Import inserts previously exported data into db inside a single transaction,
+// minting a new ID for every record while preserving relationships. read
+// returns the decoded rows for an export file (nil for a missing file — the
+// table is skipped). newID mints fresh IDs (auth.NewUUIDv7 in production;
+// injected to avoid an import cycle). It returns the old→new ID map alongside
+// per-table counts.
 func Import(db *database.DB, read func(file string) ([]map[string]any, error), newID func() string) (map[string]string, []ImportResult, error) {
+	tx, err := db.Begin()
+	if err != nil {
+		return nil, nil, fmt.Errorf("begin import: %w", err)
+	}
+	defer tx.Rollback()
+
 	idMap := map[string]string{SentinelUserID: SentinelUserID}
 
 	// remap rewrites an exported ID through the map, minting on first sight.
@@ -92,6 +101,7 @@ func Import(db *database.DB, read func(file string) ([]map[string]any, error), n
 		pending := items
 		for len(pending) > 0 {
 			var failed []map[string]any
+			var failedErrs []error
 			for _, item := range pending {
 				args := make([]any, len(t.Columns))
 				for i, col := range t.Columns {
@@ -108,7 +118,7 @@ func Import(db *database.DB, read func(file string) ([]map[string]any, error), n
 						args[i] = v
 					}
 				}
-				_, err := db.Exec(insert, args...)
+				_, err := tx.Exec(insert, args...)
 				if err != nil {
 					// Retry once without the soft references, which are
 					// the only thing this row can be missing that another
@@ -121,18 +131,24 @@ func Import(db *database.DB, read func(file string) ([]map[string]any, error), n
 						}
 					}
 					if softened {
-						_, err = db.Exec(insert, args...)
+						_, err = tx.Exec(insert, args...)
 					}
 				}
 				if err != nil {
 					res.Reason = err.Error()
 					failed = append(failed, item)
+					failedErrs = append(failedErrs, err)
 					continue
 				}
 				res.Imported++
 			}
 			if len(failed) == len(pending) {
 				res.Skipped = len(failed)
+				for i, item := range failed {
+					msg := fmt.Sprintf("id=%v: %v", item["id"], failedErrs[i])
+					res.Errors = append(res.Errors, msg)
+					log.Printf("warning: seamrip import skipped %s row (%s)", t.Name, msg)
+				}
 				break
 			}
 			pending = failed
@@ -145,8 +161,12 @@ func Import(db *database.DB, read func(file string) ([]map[string]any, error), n
 	// person starts on their own quilt (docs/adr/2026-12-04-a-signed-in-
 	// person-starts-on-their-own-quilt.md), and that default lives in code
 	// because SQLite cannot change a column default without a table rebuild.
-	if _, err := db.Exec(`UPDATE users SET start_on_my_quilt = 1`); err != nil {
+	if _, err := tx.Exec(`UPDATE users SET start_on_my_quilt = 1`); err != nil {
 		return nil, nil, fmt.Errorf("set landing default: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return nil, nil, fmt.Errorf("commit import: %w", err)
 	}
 
 	return idMap, results, nil

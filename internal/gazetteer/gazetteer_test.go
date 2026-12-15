@@ -2,6 +2,7 @@ package gazetteer
 
 import (
 	"database/sql"
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -395,5 +396,72 @@ func TestDistanceMetres(t *testing.T) {
 	}
 	if DistanceMetres(40, -76, 40, -76) != 0 {
 		t.Fatal("a point is not zero metres from itself")
+	}
+}
+
+func TestBuilderAtomicTmpAndAbortPreservesExisting(t *testing.T) {
+	dir := t.TempDir()
+	out := filepath.Join(dir, "gaz.db")
+
+	// Seed an initial valid gazetteer at out.
+	b1, err := NewBuilder(out)
+	if err != nil {
+		t.Fatalf("NewBuilder 1: %v", err)
+	}
+	if err := b1.Add(Place{Name: "Old Place", Street: "West King Street", City: "Lancaster", Latitude: 40.03, Longitude: -76.30}); err != nil {
+		t.Fatal(err)
+	}
+	if err := b1.Finish("old", 40.03, -76.30, 25); err != nil {
+		t.Fatalf("Finish 1: %v", err)
+	}
+	if _, err := os.Stat(out + ".tmp"); !os.IsNotExist(err) {
+		t.Fatalf("expected .tmp removed after Finish, stat err=%v", err)
+	}
+
+	// Start a second build and abort it: the existing file must remain intact
+	// and the sibling .tmp file must be cleaned up.
+	b2, err := NewBuilder(out)
+	if err != nil {
+		t.Fatalf("NewBuilder 2: %v", err)
+	}
+	if err := b2.Add(Place{Name: "Aborted Place", Street: "North Queen Street", City: "Lancaster", Latitude: 40.04, Longitude: -76.30}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(out + ".tmp"); err != nil {
+		t.Fatalf("expected sibling .tmp file while building: %v", err)
+	}
+	b2.Abort()
+	if _, err := os.Stat(out + ".tmp"); !os.IsNotExist(err) {
+		t.Fatalf("expected .tmp removed after Abort, stat err=%v", err)
+	}
+
+	g, err := Open(out)
+	if err != nil {
+		t.Fatalf("existing gazetteer damaged after aborted rebuild: %v", err)
+	}
+	if got, ok := g.Suggest("Old Place, Lancaster"); !ok || got.Name != "Old Place" {
+		g.Close()
+		t.Fatalf("existing gazetteer lost its place after Abort: ok=%v got=%+v", ok, got)
+	}
+	g.Close()
+
+	// A completed rebuild atomically replaces the existing file.
+	b3, err := NewBuilder(out)
+	if err != nil {
+		t.Fatalf("NewBuilder 3: %v", err)
+	}
+	if err := b3.Add(Place{Name: "New Place", Street: "East King Street", City: "Lancaster", Latitude: 40.03, Longitude: -76.30}); err != nil {
+		t.Fatal(err)
+	}
+	if err := b3.Finish("new", 40.03, -76.30, 25); err != nil {
+		t.Fatalf("Finish 3: %v", err)
+	}
+	g2, err := Open(out)
+	if err != nil {
+		t.Fatalf("Open rebuilt: %v", err)
+	}
+	defer g2.Close()
+	if got, ok := g2.Suggest("New Place, Lancaster"); !ok || got.Name != "New Place" {
+		t.Fatalf("rebuilt gazetteer missing new place: ok=%v got=%+v", ok, got)
 	}
 }

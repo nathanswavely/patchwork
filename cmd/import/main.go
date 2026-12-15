@@ -38,6 +38,10 @@ func main() {
 	}
 	defer db.Close()
 
+	if err := ensureEmptyTargetDB(db); err != nil {
+		log.Fatalf("import: %v", err)
+	}
+
 	read := func(file string) ([]map[string]any, error) {
 		data, err := os.ReadFile(filepath.Join(*inDir, file))
 		if errors.Is(err, os.ErrNotExist) {
@@ -148,7 +152,7 @@ func main() {
 	idMapPath := filepath.Join(*inDir, "id_map.json")
 	if idMapData, err := json.MarshalIndent(idMap, "", "  "); err != nil {
 		v.errs = append(v.errs, "id map not written: "+err.Error())
-	} else if err := os.WriteFile(idMapPath, idMapData, 0640); err != nil {
+	} else if err := os.WriteFile(idMapPath, idMapData, 0600); err != nil {
 		v.errs = append(v.errs, "id map not written: "+err.Error())
 	}
 
@@ -165,6 +169,23 @@ func main() {
 		fmt.Println("Nobody in this archive has an email address. Invite people back with")
 		fmt.Println("invite links, and each person sets their own visibility here again.")
 	}
+}
+
+// ensureEmptyTargetDB refuses to import into a database that already contains
+// non-sentinel users or patches. Importing into a populated database causes
+// slug/email collisions and partial skips.
+func ensureEmptyTargetDB(db *database.DB) error {
+	var users, nodes int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM users WHERE id != ?`, seamrip.SentinelUserID).Scan(&users); err != nil {
+		return fmt.Errorf("check existing users: %w", err)
+	}
+	if err := db.QueryRow(`SELECT COUNT(*) FROM nodes`).Scan(&nodes); err != nil {
+		return fmt.Errorf("check existing nodes: %w", err)
+	}
+	if users > 0 || nodes > 0 {
+		return fmt.Errorf("target database is not empty (%d users, %d patches); import requires a fresh database", users, nodes)
+	}
+	return nil
 }
 
 // readKind reports which kind of archive this directory holds, and who took
