@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"log"
 
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/model"
@@ -58,7 +59,9 @@ func followerMayReadEvents(db *database.DB, nodeID string) bool {
 	}
 	fp := model.FollowerPermissions{Events: true, Proposals: true, Charters: true, Members: true}
 	// A bad blob leaves the permissive defaults above, deliberately.
-	json.Unmarshal([]byte(fpJSON), &fp)
+	if err := json.Unmarshal([]byte(fpJSON), &fp); err != nil {
+		log.Printf("event_tiers: unmarshal follower_permissions for node %s: %v", nodeID, err)
+	}
 	return fp.Events
 }
 

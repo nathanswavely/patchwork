@@ -193,7 +193,9 @@ func CompleteSignup(db *database.DB, rawToken, rawUsername, displayName, bootstr
 
 	// Generate keypair for ActivityPub federation (after commit, since
 	// EnsureUserKeypair uses db directly).
-	ap.EnsureUserKeypair(db, userID)
+	if _, _, err := ap.EnsureUserKeypair(db, userID); err != nil {
+		log.Printf("auth: ensure keypair for user %s: %v", userID, err)
+	}
 
 	return &model.User{
 		ID:          userID,

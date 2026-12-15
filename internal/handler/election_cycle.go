@@ -122,8 +122,11 @@ func calendarSeats(db *database.DB, nodeID string) []calendarSeat {
 // that then did nothing.
 func breatherUntil(db *database.DB, nodeID string, gc model.GovernanceConfig) string {
 	var lastFailedAt string
-	db.QueryRow(`SELECT COALESCE(MAX(updated_at),'') FROM proposals
-	             WHERE node_id = ? AND seats_contested > 0 AND status = 'rejected'`, nodeID).Scan(&lastFailedAt)
+	if err := db.QueryRow(`SELECT COALESCE(MAX(updated_at),'') FROM proposals
+	             WHERE node_id = ? AND seats_contested > 0 AND status = 'rejected'`, nodeID).Scan(&lastFailedAt); err != nil {
+		log.Printf("election: read breather for %s: %v", nodeID, err)
+		return ""
+	}
 	if lastFailedAt == "" {
 		return ""
 	}
@@ -189,8 +192,11 @@ func scheduleFor(db *database.DB, nodeID, slug string, gc model.GovernanceConfig
 	// One contest at a time. A second concurrent election for the same council
 	// would split the electorate between two slates deciding one thing.
 	var open int
-	db.QueryRow(`SELECT COUNT(*) FROM proposals
-	             WHERE node_id = ? AND status = 'open' AND seats_contested > 0`, nodeID).Scan(&open)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM proposals
+	             WHERE node_id = ? AND status = 'open' AND seats_contested > 0`, nodeID).Scan(&open); err != nil {
+		log.Printf("election: check open contest for %s: %v", slug, err)
+		return
+	}
 	if open > 0 {
 		return
 	}
