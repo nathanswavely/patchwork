@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { quiltCanvasSource } from './quiltCanvasSource.js';
 
 // Pointing at a patch previews it (docs/adr/078, decision 7). The rule is
 // about input, not about surfaces: where there is a pointer, pointing
@@ -14,7 +15,7 @@ import { resolve } from 'node:path';
 const read = (p) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 const home = read('pages/SocialHome.svelte');
 const map = read('components/MapView.svelte');
-const quilt = read('components/QuiltCanvas.svelte');
+const quilt = quiltCanvasSource();
 const quiltSupport = read('lib/quiltSupport.js');
 const dock = read('components/DockedProfile.svelte');
 
