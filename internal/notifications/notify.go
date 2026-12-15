@@ -243,27 +243,57 @@ func (n *Notifier) hasBlocked(recipientID string, event Event) bool {
 	return err == nil
 }
 
+// allowsSuspended reports whether a notification type may be delivered to a
+// suspended account. Only LabelReply qualifies, so stewards can answer a
+// suspended person's appeal.
+func allowsSuspended(t NotificationType) bool {
+	return t == LabelReply
+}
+
 // resolveRecipients returns user IDs based on audience type.
 func (n *Notifier) resolveRecipients(event Event, audience Audience) []string {
 	if len(event.Recipients) > 0 {
-		return event.Recipients
+		// A named list (mentions) meets the same live-account rule as
+		// every audience below.
+		live := make([]string, 0, len(event.Recipients))
+		for _, id := range event.Recipients {
+			q := `SELECT id FROM users WHERE id = ? AND deleted_at IS NULL AND suspended_at IS NULL`
+			if allowsSuspended(event.Type) {
+				q = `SELECT id FROM users WHERE id = ? AND deleted_at IS NULL`
+			}
+			live = append(live, n.queryUserIDs(q, id)...)
+		}
+		return live
 	}
 	switch audience {
 	case AudienceSpecificUser:
-		if event.TargetID != "" {
-			return []string{event.TargetID}
+		if event.TargetID == "" {
+			return nil
 		}
-		return nil
+		if allowsSuspended(event.Type) {
+			return n.queryUserIDs(
+				`SELECT id FROM users WHERE id = ? AND deleted_at IS NULL`,
+				event.TargetID,
+			)
+		}
+		return n.queryUserIDs(
+			`SELECT id FROM users WHERE id = ? AND deleted_at IS NULL AND suspended_at IS NULL`,
+			event.TargetID,
+		)
 
 	case AudienceAdminsOnly:
 		return n.queryUserIDs(
-			`SELECT user_id FROM memberships WHERE node_id = ? AND status = 'active' AND role = 'admin'`,
+			`SELECT m.user_id FROM memberships m
+			 JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL AND u.suspended_at IS NULL
+			 WHERE m.node_id = ? AND m.status = 'active' AND m.role = 'admin'`,
 			event.NodeID,
 		)
 
 	case AudienceAllMembers:
 		return n.queryUserIDs(
-			`SELECT user_id FROM memberships WHERE node_id = ? AND status = 'active' AND role IN ('admin', 'member')`,
+			`SELECT m.user_id FROM memberships m
+			 JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL AND u.suspended_at IS NULL
+			 WHERE m.node_id = ? AND m.status = 'active' AND m.role IN ('admin', 'member')`,
 			event.NodeID,
 		)
 
@@ -286,18 +316,19 @@ func (n *Notifier) resolveRecipients(event Event, audience Audience) []string {
 		// patch's active admins and members; on a removal, the person it names
 		// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md);
 		// and on anything else, everyone who took part where the patch keeps a
-		// public governance record. Without it a member who voted and then
-		// left a patch with a closed record, or was put out by the vote's own
-		// interim ban, kept receiving the comments and revisions of a page
-		// that answers them 404.
+		// public governance record on a non-private patch. Without it a member
+		// who voted and then left a patch with a closed record, or was put out
+		// by the vote's own interim ban, kept receiving the comments and
+		// revisions of a page that answers them 404.
 		//
 		// Somebody who answered a sense check took part in it though `votes`
 		// says nothing
 		// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
 		//
-		// A deleted account keeps its votes (docs/adr/086) and reads nothing.
+		// A deleted account keeps its votes (docs/adr/086) and reads nothing;
+		// a suspended account cannot read the room either.
 		return n.queryUserIDs(
-			`SELECT DISTINCT user_id FROM (
+			`SELECT DISTINCT part.user_id FROM (
 				SELECT user_id FROM votes WHERE proposal_id = ?
 				UNION
 				SELECT voter_id AS user_id FROM election_ballots WHERE proposal_id = ?
@@ -307,15 +338,16 @@ func (n *Notifier) resolveRecipients(event Event, audience Audience) []string {
 				SELECT author_id AS user_id FROM proposal_comments WHERE proposal_id = ?
 				UNION
 				SELECT author_id AS user_id FROM proposals WHERE id = ?
-			) WHERE user_id != ?
-			AND user_id NOT IN (SELECT id FROM users WHERE deleted_at IS NOT NULL)
+			) part
+			JOIN users u ON u.id = part.user_id AND u.deleted_at IS NULL AND u.suspended_at IS NULL
+			WHERE part.user_id != ?
 			AND (
-				user_id IN (
+				part.user_id IN (
 					SELECT m.user_id FROM memberships m JOIN proposals p ON p.node_id = m.node_id
 					WHERE p.id = ? AND m.status = 'active' AND m.role IN ('admin', 'member'))
 				OR EXISTS (
 					SELECT 1 FROM proposals p WHERE p.id = ?
-					AND COALESCE(p.removal, '') != '' AND p.target_user_id = user_id)
+					AND COALESCE(p.removal, '') != '' AND p.target_user_id = part.user_id)
 				OR EXISTS (
 					SELECT 1 FROM proposals p JOIN nodes nd ON nd.id = p.node_id
 					WHERE p.id = ? AND COALESCE(p.removal, '') = ''
@@ -330,18 +362,26 @@ func (n *Notifier) resolveRecipients(event Event, audience Audience) []string {
 			return nil
 		}
 		// The notice's author and everyone who replied (docs/adr/081): nobody
-		// is told about a conversation they have not joined.
+		// is told about a conversation they have not joined, and only current
+		// active members/admins whose accounts are live still belong to the room.
 		return n.queryUserIDs(
-			`SELECT DISTINCT user_id FROM (
+			`SELECT DISTINCT p.user_id FROM (
 				SELECT author_id AS user_id FROM notices WHERE id = ?
 				UNION
 				SELECT author_id AS user_id FROM notice_replies WHERE notice_id = ?
-			)`,
-			event.EntityID, event.EntityID,
+			) p
+			JOIN memberships m ON m.user_id = p.user_id
+			  AND m.node_id = (SELECT node_id FROM notices WHERE id = ?)
+			  AND m.status = 'active' AND m.role IN ('admin', 'member')
+			JOIN users u ON u.id = p.user_id
+			  AND u.deleted_at IS NULL AND u.suspended_at IS NULL`,
+			event.EntityID, event.EntityID, event.EntityID,
 		)
 
 	case AudienceSiteAdmins:
-		return n.queryUserIDs(`SELECT id FROM users WHERE role = 'admin'`)
+		return n.queryUserIDs(
+			`SELECT id FROM users WHERE role = 'admin' AND deleted_at IS NULL AND suspended_at IS NULL`,
+		)
 
 	case AudienceSubscribers:
 		// The one audience that is not a relationship (docs/adr/076):
@@ -351,8 +391,9 @@ func (n *Notifier) resolveRecipients(event Event, audience Audience) []string {
 		// opted out". Any enabled channel puts a person in; which channels
 		// actually deliver is settled per-channel further down.
 		return n.queryUserIDs(
-			`SELECT DISTINCT user_id FROM notification_preferences
-			  WHERE notification_type = ? AND enabled = 1`,
+			`SELECT DISTINCT p.user_id FROM notification_preferences p
+			 JOIN users u ON u.id = p.user_id AND u.deleted_at IS NULL AND u.suspended_at IS NULL
+			 WHERE p.notification_type = ? AND p.enabled = 1`,
 			string(QuiltBulletin),
 		)
 

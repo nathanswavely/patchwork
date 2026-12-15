@@ -183,7 +183,7 @@ func notifyEmailChanged(db *database.DB, cfg *config.Config, displayName, oldEma
 	for _, to := range recipients {
 		msg := fmt.Sprintf(
 			"From: %s\r\nTo: %s\r\nSubject: The email address on your %s account changed\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%s",
-			smtp.From, to, instance, body,
+			mail.SanitizeHeader(smtp.From), mail.SanitizeHeader(to), mail.SanitizeHeader(instance), body,
 		)
 		// Off the request: SMTP is somebody else's server and an admin
 		// waiting on it would learn nothing useful from the delay.

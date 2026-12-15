@@ -21,7 +21,11 @@ func StartReminderWorker(ctx context.Context, notifier *Notifier) {
 		defer ticker.Stop()
 
 		// Run once at startup after a short delay.
-		time.Sleep(30 * time.Second)
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(30 * time.Second):
+		}
 		RunReminders(notifier)
 
 		for {
@@ -75,13 +79,9 @@ func ExpireStaleClaims(db *database.DB) {
 }
 
 // checkClaimSetupExpiring reminds a claimant once when their approved
-// claim's setup window closes within 3 days (docs/adr/039). The claim is
-// single-use and there is no permanent reminder-sent table entry for it
-// (that table is keyed by entity_type/entity_id, built for proposals and
-// events); instead this dedupes the same way instance_actor.go's inbound-AP
-// notifications do — checking the notifications table itself for a prior
-// send of this type to this user at this link, since the notifications
-// table carries no entity_id column of its own.
+// claim's setup window closes within 3 days (docs/adr/039). Deduplicated via
+// notification_reminders_sent (tellOnce) so disabling or deleting in-app
+// notifications never causes hourly repeat emails.
 func checkClaimSetupExpiring(n *Notifier) {
 	now := clock.Now()
 	soon := clock.Format(time.Now().Add(3 * 24 * time.Hour))
@@ -100,33 +100,36 @@ func checkClaimSetupExpiring(n *Notifier) {
 		log.Printf("reminders: claim setup expiry query: %v", err)
 		return
 	}
-	defer rows.Close()
 
+	type expiringClaim struct {
+		claimID, userID, expiresAt, nodeID, slug, name string
+	}
+	var claims []expiringClaim
 	for rows.Next() {
-		var claimID, userID, expiresAt, nodeID, slug, name string
-		if err := rows.Scan(&claimID, &userID, &expiresAt, &nodeID, &slug, &name); err != nil {
+		var c expiringClaim
+		if err := rows.Scan(&c.claimID, &c.userID, &c.expiresAt, &c.nodeID, &c.slug, &c.name); err != nil {
 			continue
 		}
+		claims = append(claims, c)
+	}
+	if err := rows.Err(); err != nil {
+		log.Printf("reminders: claim setup expiry scan: %v", err)
+	}
+	rows.Close()
 
-		link := weblink.PatchSetup(slug)
-		var existing int
-		n.DB.QueryRow(
-			`SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = ? AND link = ?`,
-			userID, string(ClaimSetupExpiring), link,
-		).Scan(&existing)
-		if existing > 0 {
+	for _, c := range claims {
+		if !tellOnce(n.DB, "claim_request", c.claimID, "setup_expiring") {
 			continue
 		}
-
 		n.Notify(Event{
 			Type:     ClaimSetupExpiring,
-			NodeID:   nodeID,
-			NodeSlug: slug,
-			NodeName: name,
-			TargetID: userID,
-			EntityID: claimID,
-			Title:    "Your approved claim on " + name + " expires " + formatClaimDate(expiresAt),
-			Link:     link,
+			NodeID:   c.nodeID,
+			NodeSlug: c.slug,
+			NodeName: c.name,
+			TargetID: c.userID,
+			EntityID: c.claimID,
+			Title:    "Your approved claim on " + c.name + " expires " + formatClaimDate(c.expiresAt),
+			Link:     weblink.PatchSetup(c.slug),
 		})
 	}
 }
