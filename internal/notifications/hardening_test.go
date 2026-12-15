@@ -95,7 +95,10 @@ func TestAudienceNoticeParticipants_ExcludesFormerBannedFollowerSuspendedDeleted
 	}
 }
 
-func TestAudienceParticipants_PrivatePatchAndSuspendedExcluded(t *testing.T) {
+// The audience is the proposal's read gate (canReadGovernanceRecord), which
+// a public record opens to anyone whatever the patch's visibility, so a
+// former participant still hears; a suspended one does not.
+func TestAudienceParticipants_PublicRecordOnPrivatePatchAndSuspended(t *testing.T) {
 	db := bulletinDB(t)
 	n := NewNotifier(db)
 
@@ -152,8 +155,8 @@ func TestAudienceParticipants_PrivatePatchAndSuspendedExcluded(t *testing.T) {
 	if got := countRows(t, db, `SELECT COUNT(*) FROM notifications WHERE user_id = 'active'`); got != 1 {
 		t.Errorf("active participant should be notified, got %d", got)
 	}
-	if got := countRows(t, db, `SELECT COUNT(*) FROM notifications WHERE user_id = 'former'`); got != 0 {
-		t.Errorf("former member of private patch must not be notified, got %d", got)
+	if got := countRows(t, db, `SELECT COUNT(*) FROM notifications WHERE user_id = 'former'`); got != 1 {
+		t.Errorf("former participant who can still read the public record should be notified, got %d", got)
 	}
 	if got := countRows(t, db, `SELECT COUNT(*) FROM notifications WHERE user_id = 'suspended'`); got != 0 {
 		t.Errorf("suspended participant must not be notified, got %d", got)

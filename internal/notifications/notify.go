@@ -253,7 +253,17 @@ func allowsSuspended(t NotificationType) bool {
 // resolveRecipients returns user IDs based on audience type.
 func (n *Notifier) resolveRecipients(event Event, audience Audience) []string {
 	if len(event.Recipients) > 0 {
-		return event.Recipients
+		// A named list (mentions) meets the same live-account rule as
+		// every audience below.
+		live := make([]string, 0, len(event.Recipients))
+		for _, id := range event.Recipients {
+			q := `SELECT id FROM users WHERE id = ? AND deleted_at IS NULL AND suspended_at IS NULL`
+			if allowsSuspended(event.Type) {
+				q = `SELECT id FROM users WHERE id = ? AND deleted_at IS NULL`
+			}
+			live = append(live, n.queryUserIDs(q, id)...)
+		}
+		return live
 	}
 	switch audience {
 	case AudienceSpecificUser:
@@ -341,8 +351,7 @@ func (n *Notifier) resolveRecipients(event Event, audience Audience) []string {
 				OR EXISTS (
 					SELECT 1 FROM proposals p JOIN nodes nd ON nd.id = p.node_id
 					WHERE p.id = ? AND COALESCE(p.removal, '') = ''
-					AND nd.public_governance_record = 'everyone'
-					AND nd.visibility != 'private')
+					AND nd.public_governance_record = 'everyone')
 			)`,
 			event.EntityID, event.EntityID, event.EntityID, event.EntityID, event.EntityID, model.SystemUserID,
 			event.EntityID, event.EntityID, event.EntityID,

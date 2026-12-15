@@ -405,3 +405,30 @@ func TestSendEnforcesDialAndIOTimeouts(t *testing.T) {
 		t.Errorf("SMTP banner I/O took %v, expected prompt timeout", elapsed)
 	}
 }
+
+// A relay on a private network that offers no STARTTLS is reached only when
+// the config says so, and even then credentials are never sent in plaintext.
+func TestSendAllowPlaintextReachesARelayWithoutSTARTTLS(t *testing.T) {
+	srv, pool := startServer(t, false, "")
+	srv.noSTARTTLS = true
+	srv.noAUTH = true
+
+	cfg := config.SMTP{Host: "relay.internal", From: "patchwork@example.org", AllowPlaintext: true}
+	tlsCfg := &tls.Config{ServerName: "relay.internal", RootCAs: pool}
+	if err := send(srv.addr, false, cfg, []string{"member@example.org"}, []byte("Subject: relay\r\n\r\nbody\r\n"), tlsCfg); err != nil {
+		t.Fatalf("allow_plaintext relay should deliver: %v", err)
+	}
+	select {
+	case <-srv.got:
+	case <-time.After(5 * time.Second):
+		t.Fatal("server never saw delivery")
+	}
+
+	srv2, pool2 := startServer(t, false, "PLAIN")
+	srv2.noSTARTTLS = true
+	cfg.User, cfg.Pass = "sender", "hunter2"
+	tlsCfg = &tls.Config{ServerName: "relay.internal", RootCAs: pool2}
+	if err := send(srv2.addr, false, cfg, []string{"member@example.org"}, []byte("Subject: relay\r\n\r\nbody\r\n"), tlsCfg); err == nil {
+		t.Fatal("credentials must not go over a plaintext connection to a non-local host")
+	}
+}

@@ -252,6 +252,10 @@ type SMTP struct {
 	User string `yaml:"user"`
 	Pass string `yaml:"pass"`
 	From string `yaml:"from"`
+	// AllowPlaintext lets mail go to a relay that offers no STARTTLS, such
+	// as a relay container on a private Docker network. Credentials are
+	// still never sent over a plaintext connection to a non-local host.
+	AllowPlaintext bool `yaml:"allow_plaintext"`
 }
 
 // Configured returns true if SMTP has at minimum a host set.

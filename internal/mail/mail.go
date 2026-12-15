@@ -82,8 +82,8 @@ func send(addr string, implicit bool, cfg config.SMTP, to []string, msg []byte, 
 			if err := client.StartTLS(tlsCfg); err != nil {
 				return fmt.Errorf("smtp starttls: %w", err)
 			}
-		} else if !isLocalhost(cfg.Host) {
-			return fmt.Errorf("smtp server %s does not advertise STARTTLS", cfg.Host)
+		} else if !isLocalhost(cfg.Host) && !cfg.AllowPlaintext {
+			return fmt.Errorf("smtp server %s does not advertise STARTTLS (set smtp.allow_plaintext for a relay on a private network)", cfg.Host)
 		}
 	}
 
