@@ -85,7 +85,7 @@ func slugChangeFor(db *database.DB, nodeID, current string, req map[string]any) 
 	if !chosenSlugRe.MatchString(slug) {
 		return "", http.StatusBadRequest, "Use lowercase letters, numbers and single hyphens, with no hyphen at either end"
 	}
-	if reservedSlugs[slug] {
+	if reservedSlugs[slug] || auth.IsReservedHandle(slug) {
 		return "", http.StatusConflict, "That address is taken"
 	}
 	taken, err := slugTaken(db, slug, nodeID)
@@ -131,6 +131,18 @@ func renameNodeSlug(db *database.DB, nodeID, from, to string) error {
 	} else if taken {
 		return errSlugTaken
 	}
+	// Re-check the reserve cap inside the transaction so concurrent renames
+	// cannot push a patch past maxRetiredSlugs.
+	var ownOld, retired int
+	if err := tx.QueryRow(
+		`SELECT COALESCE(SUM(slug = ?), 0), COUNT(*) FROM node_slug_history WHERE node_id = ?`,
+		to, nodeID,
+	).Scan(&ownOld, &retired); err != nil {
+		return err
+	}
+	if ownOld == 0 && retired >= maxRetiredSlugs {
+		return errSlugCapReached
+	}
 	if _, err := tx.Exec(`DELETE FROM node_slug_history WHERE slug = ? AND node_id = ?`, to, nodeID); err != nil {
 		return err
 	}
@@ -146,7 +158,10 @@ func renameNodeSlug(db *database.DB, nodeID, from, to string) error {
 	return tx.Commit()
 }
 
-var errSlugTaken = errors.New("slug taken")
+var (
+	errSlugTaken      = errors.New("slug taken")
+	errSlugCapReached = errors.New("slug cap reached")
+)
 
 // uniqueAsTaken turns a lost race into the answer the check would have
 // given, rather than a 500.
@@ -170,27 +185,35 @@ func changeNodeSlug(w http.ResponseWriter, r *http.Request, db *database.DB, use
 		return true
 	case errors.Is(err, errSlugTaken):
 		writeJSONError(w, http.StatusConflict, "That address is taken")
+	case errors.Is(err, errSlugCapReached):
+		writeJSONError(w, http.StatusConflict, fmt.Sprintf(
+			"This patch has given up %d addresses, and each one still leads here. It can go back to one of them, but not take a new one.",
+			maxRetiredSlugs))
 	default:
 		http.Error(w, `{"error":"failed to change the address"}`, http.StatusInternalServerError)
 	}
 	return false
 }
 
-// uniqueSlug finds a free address for a new patch. A retired address is not
-// free: it still leads to the patch that gave it up
+// uniqueSlug finds a free address for a new patch. Reserved path/handle words,
+// retired addresses, and existing usernames are all treated as taken so a new
+// patch cannot shadow static routes or WebFinger handles
 // (docs/adr/2026-12-07-a-patch-can-change-its-address.md).
 func uniqueSlug(db *database.DB, base string) string {
 	slug := base
 	for {
-		var count int
-		// A failed lookup offers the slug anyway, as it always did: the
-		// UNIQUE on nodes.slug refuses the INSERT if it was taken after all.
-		if err := db.QueryRow(
-			`SELECT (SELECT COUNT(*) FROM nodes WHERE slug = ?) +
-			        (SELECT COUNT(*) FROM node_slug_history WHERE slug = ?)`,
-			slug, slug,
-		).Scan(&count); err != nil || count == 0 {
-			return slug
+		if !reservedSlugs[slug] && !auth.IsReservedHandle(slug) {
+			var count int
+			// A failed lookup offers the slug anyway, as it always did: the
+			// UNIQUE on nodes.slug refuses the INSERT if it was taken after all.
+			if err := db.QueryRow(
+				`SELECT (SELECT COUNT(*) FROM nodes WHERE slug = ?) +
+				        (SELECT COUNT(*) FROM node_slug_history WHERE slug = ?) +
+				        (SELECT COUNT(*) FROM users WHERE lower(username) = ?)`,
+				slug, slug, slug,
+			).Scan(&count); err != nil || count == 0 {
+				return slug
+			}
 		}
 		slug = fmt.Sprintf("%s-%04x", base, rand.Intn(0xFFFF))
 	}

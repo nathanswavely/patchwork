@@ -3,6 +3,7 @@ package handler
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 	"time"
@@ -446,12 +447,14 @@ type patchInvite struct {
 // findPatchInvite resolves a raw token to a row that still works. Unknown,
 // expired, turned off and already used are one answer, false: the page has
 // one sentence for all four and the endpoint is not an oracle for which.
-func findPatchInvite(db *database.DB, rawToken string) (patchInvite, bool) {
+func findPatchInvite(q interface {
+	QueryRow(string, ...any) *sql.Row
+}, rawToken string) (patchInvite, bool) {
 	var inv patchInvite
 	if rawToken == "" {
 		return inv, false
 	}
-	err := db.QueryRow(`SELECT i.id, i.node_id, i.kind, i.created_by, i.expires_at
+	err := q.QueryRow(`SELECT i.id, i.node_id, i.kind, i.created_by, i.expires_at
 		FROM patch_invites i JOIN nodes n ON n.id = i.node_id
 		WHERE i.token_hash = ? AND i.expires_at > ? AND n.status = 'active' AND n.removed_at IS NULL`,
 		auth.HashToken(rawToken), clock.Now(),
@@ -531,33 +534,44 @@ func GetPatchInvite(db *database.DB) http.HandlerFunc {
 func AcceptPatchInvite(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
-		inv, ok := findPatchInvite(db, r.PathValue("token"))
-		if !ok {
-			http.Error(w, `{"error":"this invite link no longer works"}`, http.StatusNotFound)
-			return
-		}
-		if moved := nodeMovedTo(db, inv.NodeID); moved != "" {
-			writeMovedAway(w, moved)
-			return
-		}
 		var req struct {
 			Visible *bool `json:"visible"`
 		}
 		_ = json.NewDecoder(r.Body).Decode(&req)
 
-		var nodeSlug string
-		_ = db.QueryRow("SELECT slug FROM nodes WHERE id = ?", inv.NodeID).Scan(&nodeSlug)
+		tx, err := db.Begin()
+		if err != nil {
+			http.Error(w, `{"error":"failed to join"}`, http.StatusInternalServerError)
+			return
+		}
+		defer func() { _ = tx.Rollback() }()
+
+		inv, ok := findPatchInvite(tx, r.PathValue("token"))
+		if !ok {
+			http.Error(w, `{"error":"this invite link no longer works"}`, http.StatusNotFound)
+			return
+		}
+		var nodeSlug, moved string
+		if err := tx.QueryRow("SELECT slug, COALESCE(moved_to, '') FROM nodes WHERE id = ?", inv.NodeID).Scan(&nodeSlug, &moved); err != nil {
+			http.Error(w, `{"error":"failed to join"}`, http.StatusInternalServerError)
+			return
+		}
+		if moved != "" {
+			writeMovedAway(w, moved)
+			return
+		}
 
 		var memID, status, role string
 		var invited bool
-		err := db.QueryRow(
+		err = tx.QueryRow(
 			"SELECT m.id, m.status, m.role, "+openInvitation("m")+" FROM memberships m WHERE m.user_id = ? AND m.node_id = ?",
 			user.ID, inv.NodeID,
 		).Scan(&memID, &status, &role, &invited)
+		var expectedStatus string
 		switch {
 		case err == nil && status == "banned":
 			var until string
-			_ = db.QueryRow("SELECT COALESCE(banned_until,'') FROM memberships WHERE id = ?", memID).Scan(&until)
+			_ = tx.QueryRow("SELECT COALESCE(banned_until,'') FROM memberships WHERE id = ?", memID).Scan(&until)
 			writeJSONError(w, http.StatusForbidden, "You're banned from this patch"+banEndPhrase(until)+".")
 			return
 		case err == nil && status == "active" && role != "follower":
@@ -568,51 +582,85 @@ func AcceptPatchInvite(db *database.DB) http.HandlerFunc {
 			return
 		case err == nil && invited:
 			// Asked by username as well. The one answer covers both.
+			expectedStatus = status
 		case err == nil && status == "active":
 			// A follower: the invitation sits beside the follow
 			// (docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md).
-			_, err = db.Exec("UPDATE memberships SET invited_at = ?, invited_by = ? WHERE id = ?", clock.Now(), inv.CreatedBy, memID)
+			_, err = tx.Exec("UPDATE memberships SET invited_at = ?, invited_by = ? WHERE id = ?", clock.Now(), inv.CreatedBy, memID)
+			expectedStatus = "active"
 		case err == nil:
 			// 'left', or 'pending': a request the link answers.
-			_, err = db.Exec(
+			_, err = tx.Exec(
 				"UPDATE memberships SET role = 'member', status = 'invited', invited_by = ?, invited_at = ?, joined_at = ? WHERE id = ?",
 				inv.CreatedBy, clock.Now(), clock.Now(), memID,
 			)
-		default:
+			expectedStatus = "invited"
+		case errors.Is(err, sql.ErrNoRows):
 			memID = auth.NewUUIDv7()
-			_, err = db.Exec(
+			_, err = tx.Exec(
 				"INSERT INTO memberships (id, user_id, node_id, role, status, invited_by, invited_at) VALUES (?, ?, ?, 'member', 'invited', ?, ?)",
 				memID, user.ID, inv.NodeID, inv.CreatedBy, clock.Now(),
 			)
+			expectedStatus = "invited"
 		}
 		if err != nil {
 			http.Error(w, `{"error":"failed to join"}`, http.StatusInternalServerError)
 			return
 		}
 
-		// An emailed link works once. It is claimed before the membership is
-		// made, so two people racing one forwarded email cannot both get in.
+		// An emailed link works once. Claiming it inside the same transaction
+		// ensures a lost race, rescind, or downstream write failure rolls back
+		// cleanly without burning the invite or disturbing any existing row.
 		if inv.Kind == patchInviteEmail {
-			res, err := db.Exec("DELETE FROM patch_invites WHERE id = ?", inv.ID)
-			n, _ := res.RowsAffected()
-			if err != nil || n == 0 {
-				_ = endInvitation(db, memID)
+			res, err := tx.Exec("DELETE FROM patch_invites WHERE id = ? AND expires_at > ?", inv.ID, clock.Now())
+			if err != nil {
+				http.Error(w, `{"error":"failed to join"}`, http.StatusInternalServerError)
+				return
+			}
+			n, err := res.RowsAffected()
+			if err != nil {
+				http.Error(w, `{"error":"failed to join"}`, http.StatusInternalServerError)
+				return
+			}
+			if n == 0 {
 				http.Error(w, `{"error":"this invite link no longer works"}`, http.StatusNotFound)
 				return
 			}
 		} else {
-			_, _ = db.Exec("UPDATE patch_invites SET use_count = use_count + 1 WHERE id = ?", inv.ID)
+			res, err := tx.Exec("UPDATE patch_invites SET use_count = use_count + 1 WHERE id = ? AND expires_at > ?", inv.ID, clock.Now())
+			if err != nil {
+				http.Error(w, `{"error":"failed to join"}`, http.StatusInternalServerError)
+				return
+			}
+			if n, err := res.RowsAffected(); err != nil {
+				http.Error(w, `{"error":"failed to join"}`, http.StatusInternalServerError)
+				return
+			} else if n == 0 {
+				http.Error(w, `{"error":"this invite link no longer works"}`, http.StatusNotFound)
+				return
+			}
 		}
 
-		// Hidden first, then joined (setJoinVisibility).
-		if err := setJoinVisibility(db, r, user, memID, req.Visible); err != nil {
+		// Hidden first, then joined (setJoinVisibilityTx).
+		visChanged, err := setJoinVisibilityTx(tx, memID, req.Visible)
+		if err != nil {
 			http.Error(w, `{"error":"failed to join"}`, http.StatusInternalServerError)
 			return
 		}
-		if err := acceptInvitedRow(db, r, user, memID, inv.NodeID); err != nil {
+		wasFollower, err := acceptInvitedRowTx(tx, memID, expectedStatus)
+		if err != nil {
 			http.Error(w, `{"error":"failed to join"}`, http.StatusInternalServerError)
 			return
 		}
+		if err := tx.Commit(); err != nil {
+			http.Error(w, `{"error":"failed to join"}`, http.StatusInternalServerError)
+			return
+		}
+
+		if visChanged {
+			auth.LogAuditEvent(db, user.ID, "membership.visibility", "membership", memID, `{"at":"join"}`, clientIP(r))
+		}
+		recordAcceptedInviteSideEffects(db, r, user, memID, inv.NodeID, wasFollower)
 		// A request this answered should stop ringing the admins' bell.
 		notifications.ClearMembershipRequest(db, memID)
 		auth.LogAuditEventJSON(db, user.ID, "membership.join_by_invite", "membership", memID,

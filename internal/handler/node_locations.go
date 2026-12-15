@@ -221,10 +221,6 @@ func SetNodeLocations(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		existing := map[string]bool{}
-		for _, l := range locationRowsOf(db, nodeID) {
-			existing[l.ID] = true
-		}
 		cleaned := make([]model.NodeLocation, 0, len(req.Locations))
 		named := map[string]bool{}
 		for _, in := range req.Locations {
@@ -234,9 +230,7 @@ func SetNodeLocations(db *database.DB) http.HandlerFunc {
 				return
 			}
 			if l.ID != "" {
-				// An id from another patch is not found here rather than
-				// moved here.
-				if !existing[l.ID] || named[l.ID] {
+				if named[l.ID] {
 					writeJSONError(w, http.StatusBadRequest, "that location is not one of this patch's")
 					return
 				}
@@ -264,10 +258,43 @@ func SetNodeLocations(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"failed to save"}`, http.StatusInternalServerError)
 			return
 		}
-		defer tx.Rollback()
+		defer func() { _ = tx.Rollback() }()
 		fail := func(err error) {
 			log.Printf("set locations for %s: %v", nodeID, err)
 			http.Error(w, `{"error":"failed to save"}`, http.StatusInternalServerError)
+		}
+
+		// Load existing row IDs inside the transaction so concurrent PUTs
+		// cannot miss newly inserted rows or push the patch past maxLocations.
+		existing := map[string]bool{}
+		rows, err := tx.Query("SELECT id FROM node_locations WHERE node_id = ?", nodeID)
+		if err != nil {
+			fail(err)
+			return
+		}
+		for rows.Next() {
+			var id string
+			if err := rows.Scan(&id); err != nil {
+				_ = rows.Close()
+				fail(err)
+				return
+			}
+			existing[id] = true
+		}
+		if err := rows.Err(); err != nil {
+			_ = rows.Close()
+			fail(err)
+			return
+		}
+		_ = rows.Close()
+
+		for _, l := range cleaned {
+			// An id from another patch (or one concurrently deleted) is not
+			// found here rather than moved here.
+			if l.ID != "" && !existing[l.ID] {
+				writeJSONError(w, http.StatusBadRequest, "that location is not one of this patch's")
+				return
+			}
 		}
 		if _, err := tx.Exec(
 			`UPDATE nodes SET location_label = ?, address = ?, latitude = ?, longitude = ?, updated_at = ? WHERE id = ?`,

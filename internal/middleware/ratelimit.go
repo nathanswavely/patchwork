@@ -433,3 +433,18 @@ func MemberSeamripRateLimit(r *http.Request) bool {
 	}
 	return memberSeamripLimiter.Allow("ip:" + ClientIP(r))
 }
+
+// suspensionAppealLimiter throttles suspension appeals per account so a
+// suspended user whose appeal is answered cannot cycle rapid appeals and flood
+// steward notifications. Two up front (allowing a follow-up after an answer),
+// refilling one per hour.
+var suspensionAppealLimiter = NewRateLimiterStore(rate.Every(time.Hour), 2)
+
+// CheckSuspensionAppealRate limits how often one suspended account may file an
+// appeal.
+func CheckSuspensionAppealRate(userID string) error {
+	if !suspensionAppealLimiter.Allow("user:" + userID) {
+		return fmt.Errorf("rate limit exceeded")
+	}
+	return nil
+}
