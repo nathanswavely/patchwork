@@ -96,7 +96,7 @@ func GovernanceElectorate(db *database.DB) http.HandlerFunc {
 		facts.PatchAgeDays, _ = patchAgeDays(db, nodeID)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(facts)
+		encodeJSON(w, facts)
 	}
 }
 

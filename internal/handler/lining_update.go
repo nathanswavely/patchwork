@@ -51,7 +51,9 @@ func hideAmendedLinings(db *database.DB, r *http.Request) bool {
 	}
 	if user := middleware.UserFromContext(r.Context()); user != nil {
 		var hide int
-		db.QueryRow("SELECT hide_amended_linings FROM users WHERE id = ?", user.ID).Scan(&hide)
+		if err := db.QueryRow("SELECT hide_amended_linings FROM users WHERE id = ?", user.ID).Scan(&hide); err != nil {
+			log.Printf("lining_update: lookup hide_amended_linings for %s: %v", user.ID, err)
+		}
 		return hide == 1
 	}
 	return false
@@ -70,11 +72,13 @@ func quiltHidesAmendedLinings(db *database.DB) bool {
 func GetInstanceLining(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"title":   DefaultLiningTitle,
 			"body":    governance.CurrentLiningBody(),
 			"version": governance.CurrentLiningVersion(),
-		})
+		}); err != nil {
+			log.Printf("lining_update: encode instance lining: %v", err)
+		}
 	}
 }
 

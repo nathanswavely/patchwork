@@ -51,7 +51,11 @@ func runGovernanceRepair(configPath string) {
 		fmt.Fprintf(os.Stderr, "repair: database: %v\n", err)
 		os.Exit(1)
 	}
-	defer db.Close()
+	defer func() {
+		if err := db.Close(); err != nil {
+			fmt.Fprintf(os.Stderr, "repair: close database: %v\n", err)
+		}
+	}()
 
 	dataDir := filepath.Dir(cfg.Database.Path)
 	governance.SetDataDir(dataDir)

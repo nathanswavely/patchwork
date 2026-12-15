@@ -257,7 +257,7 @@ func DeleteMyAccount(db *database.DB, cfg *config.Config) http.HandlerFunc {
 
 		auth.ClearSessionCookie(w)
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "deleted"})
+		encodeJSON(w, map[string]string{"status": "deleted"})
 	}
 }
 
@@ -267,7 +267,7 @@ func DeleteMyAccount(db *database.DB, cfg *config.Config) http.HandlerFunc {
 func writeJSONStatus(w http.ResponseWriter, status int, body map[string]interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(body)
+	encodeJSON(w, body)
 }
 
 // writeJSONError writes a JSON error body, marshaling msg rather than

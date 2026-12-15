@@ -96,7 +96,11 @@ func main() {
 	if err != nil {
 		log.Fatalf("database: %v", err)
 	}
-	defer db.Close()
+	defer func() {
+		if err := db.Close(); err != nil {
+			log.Printf("database: close: %v", err)
+		}
+	}()
 
 	// Set up ActivityPub domain. AP IDs are permanent once minted, so the
 	// backfills only run when federation is enabled (i.e. the domain is meant
@@ -372,7 +376,11 @@ func main() {
 	switch {
 	case err == nil:
 		log.Printf("gazetteer: %d places from %s", gaz.Count(), gazPath)
-		defer gaz.Close()
+		defer func() {
+			if err := gaz.Close(); err != nil {
+				log.Printf("gazetteer: close: %v", err)
+			}
+		}()
 	case gazExplicit:
 		log.Printf("warning: gazetteer %s could not be opened, address suggestions are off: %v", gazPath, err)
 		gaz = nil
@@ -438,7 +446,9 @@ func main() {
 		// Only advertise seed-data test accounts when they actually exist
 		// (i.e. this is a seeded dev database, not a fresh production deploy).
 		var seeded bool
-		db.QueryRow(`SELECT EXISTS(SELECT 1 FROM users WHERE email = 'admin@localhost')`).Scan(&seeded)
+		if err := db.QueryRow(`SELECT EXISTS(SELECT 1 FROM users WHERE email = 'admin@localhost')`).Scan(&seeded); err != nil {
+			log.Printf("server: check seeded accounts: %v", err)
+		}
 
 		fmt.Println("\n\033[1;33m╔══════════════════════════════════════════════════╗")
 		fmt.Println("║          🧵 Patchwork Login                       ║")
@@ -487,7 +497,9 @@ func (h spaHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.FileServer(h.fs).ServeHTTP(w, r)
 		return
 	}
-	f.Close()
+	if err := f.Close(); err != nil {
+		log.Printf("spa: close %s: %v", path, err)
+	}
 
 	// Everything under /assets/ carries a content hash in its name, so the
 	// bytes behind a given URL never change: a new build is a new name. That

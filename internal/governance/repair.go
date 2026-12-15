@@ -3,6 +3,7 @@ package governance
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"os"
 	"sort"
 	"strings"
@@ -312,7 +313,9 @@ func rulesFromDB(n repairNode) (string, error) {
 		rules.MembershipPolicy = n.membershipPolicy
 	}
 	if n.followerPerms != "" && n.followerPerms != "{}" {
-		json.Unmarshal([]byte(n.followerPerms), &rules.FollowerPermissions)
+		if err := json.Unmarshal([]byte(n.followerPerms), &rules.FollowerPermissions); err != nil {
+			log.Printf("governance repair: parse follower_permissions for %s: %v", n.slug, err)
+		}
 	}
 
 	b, err := json.MarshalIndent(rules, "", "  ")

@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"strings"
 
@@ -66,7 +67,11 @@ func GetUserProfile(db *database.DB) http.HandlerFunc {
 		}
 
 		links := []model.NodeLink{}
-		json.Unmarshal([]byte(linksJSON), &links)
+		if linksJSON != "" {
+			if err := json.Unmarshal([]byte(linksJSON), &links); err != nil {
+				log.Printf("users: parse links for %s: %v", u.ID, err)
+			}
+		}
 		// Rows written before profile links were checked may hold any
 		// scheme. They never reach a response, as for a patch.
 		links = readableNodeLinks(links)
@@ -103,7 +108,7 @@ func GetUserProfile(db *database.DB) http.HandlerFunc {
 		// The body differs by caller, so no shared cache may reuse it.
 		w.Header().Set("Vary", "Cookie")
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"id":           u.ID,
 			"username":     u.Username,
 			"display_name": u.DisplayName,
@@ -258,7 +263,7 @@ func UpdateMyMembership(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"node_id":    nodeID,
 			"visible":    visible,
 			"patch_name": patchName,

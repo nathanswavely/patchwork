@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"strings"
@@ -88,6 +87,6 @@ func WebFinger(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/jrd+json")
-		json.NewEncoder(w).Encode(jrd)
+		encodeJSON(w, jrd)
 	}
 }

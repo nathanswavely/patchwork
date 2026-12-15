@@ -339,15 +339,19 @@ func voterKey(proposalID, userID string) string { return proposalID + ":" + user
 
 func reminderAlreadySent(db *database.DB, entityType, entityID, reminderType string) bool {
 	var n int
-	db.QueryRow(`SELECT COUNT(*) FROM notification_reminders_sent
+	if err := db.QueryRow(`SELECT COUNT(*) FROM notification_reminders_sent
 	             WHERE entity_type = ? AND entity_id = ? AND reminder_type = ?`,
-		entityType, entityID, reminderType).Scan(&n)
+		entityType, entityID, reminderType).Scan(&n); err != nil {
+		log.Printf("proposal outreach: check reminder %s/%s/%s: %v", entityType, entityID, reminderType, err)
+	}
 	return n > 0
 }
 
 func markReminderSent(db *database.DB, entityType, entityID, reminderType string) {
-	db.Exec(`INSERT OR IGNORE INTO notification_reminders_sent (id, entity_type, entity_id, reminder_type)
-	         VALUES (?, ?, ?, ?)`, auth.NewUUIDv7(), entityType, entityID, reminderType)
+	if _, err := db.Exec(`INSERT OR IGNORE INTO notification_reminders_sent (id, entity_type, entity_id, reminder_type)
+	         VALUES (?, ?, ?, ?)`, auth.NewUUIDv7(), entityType, entityID, reminderType); err != nil {
+		log.Printf("proposal outreach: mark reminder %s/%s/%s: %v", entityType, entityID, reminderType, err)
+	}
 }
 
 // notifyNow delivers on the calling goroutine, unlike notify(). A sweep has

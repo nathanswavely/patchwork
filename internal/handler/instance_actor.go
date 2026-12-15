@@ -1,6 +1,8 @@
 package handler
 
 import (
+	"database/sql"
+	"errors"
 	"log"
 	"net/http"
 	"net/url"
@@ -184,10 +186,12 @@ func handleInstanceCreate(w http.ResponseWriter, db *database.DB, activityType s
 		}
 
 		var dup int
-		db.QueryRow(
+		if err := db.QueryRow(
 			"SELECT 1 FROM notifications WHERE user_id = ? AND type = 'remote.event' AND title = ? AND link = ?",
 			userID, title, rowLink,
-		).Scan(&dup)
+		).Scan(&dup); err != nil && !errors.Is(err, sql.ErrNoRows) {
+			log.Printf("instance actor: check duplicate notification for %s: %v", userID, err)
+		}
 		if dup == 1 {
 			continue
 		}

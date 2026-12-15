@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"encoding/json"
 	"net/http"
 
 	"github.com/patchwork-toolkit/patchwork/internal/ap"
@@ -38,6 +37,6 @@ func APPreview(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		actor := ap.NodeToActor(n, domain)
 
 		w.Header().Set("Content-Type", "application/activity+json")
-		json.NewEncoder(w).Encode(actor)
+		encodeJSON(w, actor)
 	}
 }

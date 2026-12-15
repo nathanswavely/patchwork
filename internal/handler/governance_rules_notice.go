@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/governance"
@@ -37,14 +38,18 @@ import (
 // itself as a vote its own terms no longer reach.
 func syncRulesAndNotify(db *database.DB, dataDir, nodeID, actorID, causedBy string) error {
 	var before string
-	db.QueryRow("SELECT COALESCE(governance_config,'') FROM nodes WHERE id = ?", nodeID).Scan(&before)
+	if err := db.QueryRow("SELECT COALESCE(governance_config,'') FROM nodes WHERE id = ?", nodeID).Scan(&before); err != nil {
+		log.Printf("governance rules notice: read config before sync for %s: %v", nodeID, err)
+	}
 
 	if err := governance.SyncRulesToDB(db, dataDir, nodeID); err != nil {
 		return err
 	}
 
 	var after string
-	db.QueryRow("SELECT COALESCE(governance_config,'') FROM nodes WHERE id = ?", nodeID).Scan(&after)
+	if err := db.QueryRow("SELECT COALESCE(governance_config,'') FROM nodes WHERE id = ?", nodeID).Scan(&after); err != nil {
+		log.Printf("governance rules notice: read config after sync for %s: %v", nodeID, err)
+	}
 	if after == before {
 		// A merge that touched no rule is not a rules change. Amendments to
 		// prose documents come through here too.
@@ -52,7 +57,9 @@ func syncRulesAndNotify(db *database.DB, dataDir, nodeID, actorID, causedBy stri
 	}
 
 	var slug, name string
-	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &name)
+	if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &name); err != nil {
+		log.Printf("governance rules notice: lookup node %s: %v", nodeID, err)
+	}
 
 	// Adopting elected leadership starts an election (docs/adr/051). This is
 	// the honest trigger and the only one: nobody calls an election, so the

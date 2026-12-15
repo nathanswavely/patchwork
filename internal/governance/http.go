@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"strings"
 
@@ -113,7 +114,7 @@ func handleInfoRefs(w http.ResponseWriter, r *http.Request, nodeID string) {
 
 	// Write refs in pktline format
 	first := true
-	refs.ForEach(func(ref *plumbing.Reference) error {
+	if err := refs.ForEach(func(ref *plumbing.Reference) error {
 		if ref.Type() == plumbing.SymbolicReference {
 			return nil // skip HEAD symbolic ref in listing
 		}
@@ -121,13 +122,18 @@ func handleInfoRefs(w http.ResponseWriter, r *http.Request, nodeID string) {
 		name := ref.Name().String()
 		if first {
 			// First line includes capabilities
-			fmt.Fprintf(w, "%04x%s %s\x00side-band-64k ofs-delta\n", len(hash)+1+len(name)+1+len("side-band-64k ofs-delta")+5, hash, name)
+			if _, err := fmt.Fprintf(w, "%04x%s %s\x00side-band-64k ofs-delta\n", len(hash)+1+len(name)+1+len("side-band-64k ofs-delta")+5, hash, name); err != nil {
+				return err
+			}
 			first = false
 		} else {
 			writePktLine(w, fmt.Sprintf("%s %s\n", hash, name))
 		}
 		return nil
-	})
+	}); err != nil {
+		log.Printf("governance http: list refs for %s: %v", nodeID, err)
+		return
+	}
 
 	// If empty repo (no refs), still need to send flush
 	writePktFlush(w)
@@ -172,7 +178,7 @@ func handleUploadPack(w http.ResponseWriter, r *http.Request, nodeID string) {
 			http.Error(w, "bad gzip", http.StatusBadRequest)
 			return
 		}
-		defer gz.Close()
+		defer func() { _ = gz.Close() }()
 		decompressed, err := io.ReadAll(io.LimitReader(gz, maxUploadPackDecompressedBytes+1))
 		if err != nil {
 			http.Error(w, "bad gzip", http.StatusBadRequest)
@@ -218,7 +224,10 @@ func handleUploadPack(w http.ResponseWriter, r *http.Request, nodeID string) {
 	}
 
 	// Write NAK (we don't do multi_ack)
-	io.WriteString(w, "0008NAK\n")
+	if _, err := io.WriteString(w, "0008NAK\n"); err != nil {
+		log.Printf("governance http: write NAK: %v", err)
+		return
+	}
 
 	// Encode packfile
 	var packBuf bytes.Buffer
@@ -230,15 +239,21 @@ func handleUploadPack(w http.ResponseWriter, r *http.Request, nodeID string) {
 		return
 	}
 
-	w.Write(packBuf.Bytes())
+	if _, err := w.Write(packBuf.Bytes()); err != nil {
+		log.Printf("governance http: write packfile: %v", err)
+	}
 }
 
 // writePktLine writes a pkt-line formatted string.
 func writePktLine(w io.Writer, data string) {
-	fmt.Fprintf(w, "%04x%s", len(data)+4, data)
+	if _, err := fmt.Fprintf(w, "%04x%s", len(data)+4, data); err != nil {
+		log.Printf("governance http: write pkt-line: %v", err)
+	}
 }
 
 // writePktFlush writes a pkt-line flush packet.
 func writePktFlush(w io.Writer) {
-	fmt.Fprint(w, "0000")
+	if _, err := fmt.Fprint(w, "0000"); err != nil {
+		log.Printf("governance http: write pkt-flush: %v", err)
+	}
 }

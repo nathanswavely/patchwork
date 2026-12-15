@@ -180,7 +180,9 @@ func stillOpenToFollowers(rules *governance.GovernanceRules, rowFP string) strin
 			Members:   rules.FollowerPermissions.Members,
 		}
 	} else if rowFP != "" {
-		json.Unmarshal([]byte(rowFP), &fp)
+		if err := json.Unmarshal([]byte(rowFP), &fp); err != nil {
+			log.Printf("follower charters: parse follower_permissions: %v", err)
+		}
 	}
 	var open []string
 	if fp.Events {

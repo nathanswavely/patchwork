@@ -170,7 +170,7 @@ func AdminListPrograms(db *database.DB) http.HandlerFunc {
 			items[i].OfferCount = counts[items[i].ID]
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{"items": items})
+		encodeJSON(w, map[string]any{"items": items})
 	}
 }
 
@@ -242,7 +242,7 @@ func ListPrograms(db *database.DB) http.HandlerFunc {
 			}
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{"items": items, "offers": offers})
+		encodeJSON(w, map[string]any{"items": items, "offers": offers})
 	}
 }
 
@@ -291,7 +291,10 @@ func CreateProgram(db *database.DB) http.HandlerFunc {
 		}
 
 		var count int
-		db.QueryRow(`SELECT COUNT(*) FROM aggregator_programs WHERE node_id = ?`, nodeID).Scan(&count)
+		if err := db.QueryRow(`SELECT COUNT(*) FROM aggregator_programs WHERE node_id = ?`, nodeID).Scan(&count); err != nil {
+			http.Error(w, `{"error":"failed to create program"}`, http.StatusInternalServerError)
+			return
+		}
 		if count >= maxProgramsPerNode {
 			http.Error(w, `{"error":"this patch is credited with the maximum number of programs"}`, http.StatusConflict)
 			return
@@ -320,7 +323,7 @@ func CreateProgram(db *database.DB) http.HandlerFunc {
 			if p.ID == id {
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusCreated)
-				json.NewEncoder(w).Encode(p)
+				encodeJSON(w, p)
 				return
 			}
 		}
@@ -392,9 +395,8 @@ func DismissOffer(db *database.DB) http.HandlerFunc {
 		// The program must be this patch's, so one patch cannot silence
 		// another's offers.
 		var owned int
-		db.QueryRow(`SELECT COUNT(*) FROM aggregator_programs WHERE id = ? AND node_id = ?`,
-			req.ProgramID, nodeID).Scan(&owned)
-		if owned == 0 {
+		if err := db.QueryRow(`SELECT COUNT(*) FROM aggregator_programs WHERE id = ? AND node_id = ?`,
+			req.ProgramID, nodeID).Scan(&owned); err != nil || owned == 0 {
 			http.Error(w, `{"error":"program not found"}`, http.StatusNotFound)
 			return
 		}
