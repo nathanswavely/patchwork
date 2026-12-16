@@ -1652,6 +1652,25 @@ snow".
 _Avoid_: event or snow event (an event is on the calendar), turnout, call
 (on call is a volunteer's window), round, alert (sent for a single request)
 
+**Arrangement**:
+A standing agreement between two patches that one's kind of help and the
+other's may pass requests to each other. Made by the admins of both, per
+kind of help, working both ways, and ended by either. A coordinator starts
+one by picking a patch from the list of those a request could go to, and
+that pick asks both sets of admins at once.
+_Avoid_: partnership, federation (that is between quilts), link (an event
+link is a co-host), alliance, agreement (alone)
+
+**Pass**:
+To move a help request from one patch to another under an arrangement. It
+takes three yeses: the arrangement, a coordinator of the second patch saying
+they can take it, and the recipient agreeing to their details moving, asked
+last. The first patch then keeps one line saying where it went. A referral
+is the other thing: the written pointer on a declined request, which names
+another patch and moves nothing.
+_Avoid_: handoff, transfer, escalate (no patch stands above another),
+forward, share (a request is never in two patches at once)
+
 **Clearance**:
 A statement a patch stands behind about one of its members: that it verified
 something, and until when. A patch defines its own (a background check, a

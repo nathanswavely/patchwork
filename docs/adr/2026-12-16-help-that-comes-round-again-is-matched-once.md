@@ -229,7 +229,8 @@ is a vote's frozen terms and the quilt's legal page. The name is not settled.
 
 ## Not decided here
 
-- **The handoff between patches**, as above.
+- **Passing a request to another patch** is designed in
+  docs/adr/2026-12-16-a-request-is-passed-to-another-patch-only-with-three-yeses.md.
 - **Questions on a request to join a patch**, as above.
 
 ## Considered options
