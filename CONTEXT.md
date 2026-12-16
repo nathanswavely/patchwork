@@ -1547,7 +1547,10 @@ The words are fixed here first so the code is written in them.
 The two doors, and the only brand the feature has. "Ask for a hand" is what
 a recipient does, on a patch's public help page, headed "Ask {patch} for a
 hand". "Lend a hand" is what a volunteer does, and is the label of the
-workspace tab, where coordinators work too. The room itself has no name:
+workspace tab, where coordinators work too. Where a kind of help takes its
+volunteers by asking, "Lend a hand" is also a door on the patch's page beside
+Join, for a person who is not a member yet: two doors, because a coordinator
+answers one and the patch's admins the other. The room itself has no name:
 the patch is who a person is asking. Plain speech and not coinages, so
 nobody learns a metaphor first; an idiom, so a translation re-says them.
 _Avoid_: request help, get help, volunteer (as the button), Requests (as
