@@ -378,6 +378,22 @@ func memberViews() map[string]MemberView {
 			Rule:  "the other locations of a patch that travelled.",
 			Where: "node_id IN (" + sqlVisibleNodes + ")",
 		},
+		// A patch's help setup is its configuration, and the areas, kinds,
+		// guidelines and questions are what its help page shows a person
+		// who asks or offers. Who coordinates a kind does not travel at
+		// all (help_kind_coordinators stays behind).
+		"help_areas": {
+			Rule:  "the areas of a patch that travelled.",
+			Where: "node_id IN (" + sqlVisibleNodes + ")",
+		},
+		"help_kinds": {
+			Rule:  "the kinds of help of a patch that travelled, with their guidelines.",
+			Where: "node_id IN (" + sqlVisibleNodes + ")",
+		},
+		"help_kind_questions": {
+			Rule:  "the questions of a kind of help that travelled.",
+			Where: "kind_id IN (SELECT hk.id FROM help_kinds hk WHERE hk.node_id IN (" + sqlVisibleNodes + "))",
+		},
 		"seats": {
 			// A council's structure is public (docs/adr/051), while holder
 			// identities follow the roster gate and member visibility switch

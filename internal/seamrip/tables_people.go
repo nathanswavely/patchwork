@@ -180,6 +180,40 @@ func peopleAndPatchTables() []Table {
 				c("latitude"), c("longitude"), c("position"), c("created_at"), c("updated_at")),
 		},
 		{
+			// The help a patch sets up: its areas, its kinds of help, and
+			// the questions each kind asks a volunteer
+			// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
+			// docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md).
+			// They travel as the patch's configuration, for the reason its
+			// membership policy does: a fork that arrived with no kinds of
+			// help would be a community that had stopped offering any. Who
+			// coordinates each kind stays behind (help_kind_coordinators),
+			// so a fork's admins say again who reads its requests. Absent
+			// from older archives, which import as patches with none.
+			File: "help_areas.json",
+			Name: "help_areas",
+			Query: `SELECT id, node_id, name, position, created_at, updated_at
+				FROM help_areas WHERE node_id IN (SELECT id FROM nodes WHERE removed_at IS NULL)`,
+			Columns: cols(id("id"), id("node_id"), c("name"), c("position"), c("created_at"), c("updated_at")),
+		},
+		{
+			File: "help_kinds.json",
+			Name: "help_kinds",
+			Query: `SELECT id, node_id, name, description, active, guidelines_ask, guidelines_volunteer,
+				position, created_at, updated_at
+				FROM help_kinds WHERE node_id IN (SELECT id FROM nodes WHERE removed_at IS NULL)`,
+			Columns: cols(id("id"), id("node_id"), c("name"), c("description"), c("active"),
+				c("guidelines_ask"), c("guidelines_volunteer"), c("position"), c("created_at"), c("updated_at")),
+		},
+		{
+			File: "help_kind_questions.json",
+			Name: "help_kind_questions",
+			Query: `SELECT id, kind_id, prompt, required, position, created_at
+				FROM help_kind_questions WHERE kind_id IN (
+					SELECT id FROM help_kinds WHERE node_id IN (SELECT id FROM nodes WHERE removed_at IS NULL))`,
+			Columns: cols(id("id"), id("kind_id"), c("prompt"), c("required"), c("position"), c("created_at")),
+		},
+		{
 			File:    "node_tags.json",
 			Name:    "node_tags",
 			Query:   `SELECT node_id, tag_id, position FROM node_tags`,

@@ -207,14 +207,28 @@ export function coordinatorsProblem(rows, areas = []) {
   return '';
 }
 
+/**
+ * Whether saving would change anything. Held against what is stored and
+ * not against what would be sent for it: removing an area can leave a
+ * stored grant naming none, and that one has to be offered for saving
+ * though nobody has touched it here.
+ */
 export function sameCoordinators(rows, kind, areas = []) {
-  return JSON.stringify(coordinatorsBody(rows, areas)) === JSON.stringify(coordinatorsBody(coordinatorRows(kind), areas));
+  const plain = (list) => JSON.stringify(list.map((c) => ({
+    user_id: c.user_id,
+    all_areas: c.all_areas !== false,
+    area_ids: c.all_areas !== false ? [] : (c.area_ids || []).slice().sort(),
+  })));
+  return plain(coordinatorsBody(rows, areas).coordinators) === plain(kind?.coordinators || []);
 }
 
-/** What a coordinator covers, in words, for the closed row. */
-export function coverageOf(row, areas = []) {
-  const body = coordinatorsBody([row], areas).coordinators[0];
-  if (body.all_areas) return areas.length ? 'Every area' : '';
-  const names = areas.filter((a) => body.area_ids.includes(a.id)).map((a) => a.name);
-  return names.length ? names.join(', ') : 'No area chosen';
+/**
+ * The coordinators whose stored grant covers nothing: it named areas, and
+ * the patch keeps none of them any more.
+ */
+export function coveringNothing(kind, areas = []) {
+  const kept = new Set((areas || []).map((a) => a.id));
+  return (kind?.coordinators || []).filter(
+    (c) => c.all_areas === false && !(c.area_ids || []).some((id) => kept.has(id)),
+  );
 }
