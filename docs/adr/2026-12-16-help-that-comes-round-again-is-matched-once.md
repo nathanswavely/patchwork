@@ -140,12 +140,18 @@ service is read.
 - In code it is a kind of help being needed, not snow. Leaves and a heat wave
   are the same shape.
 
-**8. A program's rules are stated and accepted, and a coordinator judges.**
-Each kind of help carries two texts its patch writes, one for a person asking
-and one for a person volunteering: who it is for, what will and will not be
-done, what is not promised, and any release the organization's own counsel
-wants. Each person accepts their side before going on, and the acceptance is
-kept with its date and the version accepted.
+**8. A program's rules are stated, a coordinator judges, and a patch may ask
+for a recorded yes.** Each kind of help carries two texts its patch writes,
+one for a person asking and one for a person volunteering: who it is for,
+what will and will not be done, what is not promised, and any release the
+patch wants. Each is shown before a person goes on. By default that is all:
+a statement, with nothing recorded. A patch may turn on a recorded
+agreement for a kind, and then each person accepts their side and the
+acceptance is kept with its date and the version accepted. That is a second
+signature, which docs/adr/040 did not allow, and it is permitted by
+docs/adr/2026-12-16-a-signature-is-for-something-a-person-takes-on.md: it
+restates nothing already signed, the whole text is on the page, and it is
+about a task and not about belonging.
 
 - The software checks nobody's age, disability or income and stores none of
   them. The coordinator who reads every request and admits every volunteer
@@ -156,11 +162,11 @@ kept with its date and the version accepted.
 - **A person who does not use the site is not left out.** The first record
   already lets a coordinator enter a request for somebody who phoned or
   walked in, and that holds for asking for the winter too. A patch's admins
-  may enter one as its coordinators may. Where the recipient cannot accept
-  the text themselves, the coordinator or admin who read it to them records
-  that they agreed, with their own name and the date on it. A recorded
-  acceptance says who recorded it and is never shown as the recipient's own
-  tap.
+  may enter one as its coordinators may. Where a recorded agreement is on
+  and the recipient cannot accept the text themselves, the coordinator or
+  admin who read it to them records that they agreed, with their own name
+  and the date on it. A recorded acceptance says who recorded it and is
+  never shown as the recipient's own tap.
 
 **9. A volunteer is an adult.** A kind's volunteer text says so. Anyone who
 comes with a volunteer, their own teenager or a troop, is that adult's
