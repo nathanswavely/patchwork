@@ -167,6 +167,22 @@ where one request is read by the coordinators of several patches, is refused:
 it shows one person's address and need to every organization in it and
 leaves nobody answerable.
 
+**11. A sign is a plain link that names its area, and it opens both doors.**
+A sign's code leads to the patch's help page with the area in the address,
+and the page opens with that area chosen. There is no row for a sign:
+nothing counts scans, nothing records which sign a request came from, and
+there is nothing to turn off. What protects the public form is what the
+first record put on it, not the sign. Patch Settings draws one code per
+area beside the list of areas. A link naming an area the patch no longer
+keeps opens on "Not sure".
+
+- The page a sign opens offers "Ask for a hand" and "Lend a hand" together,
+  with the area carried into either. The person reading a sign on their own
+  street is the nearest volunteer that area has.
+- A registered sign with its own token was refused. Which corner a request
+  came from is finer than the area, and the short link's record already
+  decided there are no per-link counts.
+
 ## Words
 
 Match and occasion were chosen over pairing and turnout. "Match" is what the
@@ -194,9 +210,6 @@ is a vote's frozen terms and the quilt's legal page. The name is not settled.
 - **Closing the single-request door when a storm overwhelms the program.**
 - **The handoff between patches**, as above.
 - **Questions on a request to join a patch**, as above.
-- **A sign that carries its area.** The public help page and the QR code
-  exist in the first record and in the short link. What is new is the area in
-  the address, and whether a sign's link can be turned off if it is abused.
 
 ## Considered options
 
