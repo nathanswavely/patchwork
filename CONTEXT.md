@@ -1084,7 +1084,10 @@ profile, and the patch's member list if the patch publishes one) and
 carries the member's own listing switch, which is a setting and not consent
 (docs/adr/2026-12-07-joining-says-where-you-are-listed.md). On
 approval-required patches it carries the one optional intro message to the
-admins — a field, never a questionnaire. Follows never see it: following
+admins, and may carry a few questions the patch wrote
+(docs/adr/2026-12-16-a-patch-may-ask-a-few-questions-at-its-door.md,
+designed and not built). Both are a note to the door: read by whoever
+answers the request and erased when it is answered. Follows never see it: following
 has no ceremony.
 _Avoid_: join agreement, application form, consent modal, membership form
 
@@ -1547,7 +1550,10 @@ The words are fixed here first so the code is written in them.
 The two doors, and the only brand the feature has. "Ask for a hand" is what
 a recipient does, on a patch's public help page, headed "Ask {patch} for a
 hand". "Lend a hand" is what a volunteer does, and is the label of the
-workspace tab, where coordinators work too. The room itself has no name:
+workspace tab, where coordinators work too. Where a kind of help takes its
+volunteers by asking, "Lend a hand" is also a door on the patch's page beside
+Join, for a person who is not a member yet: two doors, because a coordinator
+answers one and the patch's admins the other. The room itself has no name:
 the patch is who a person is asking. Plain speech and not coinages, so
 nobody learns a metaphor first; an idiom, so a translation re-says them.
 _Avoid_: request help, get help, volunteer (as the button), Requests (as
@@ -1590,15 +1596,95 @@ A member or admin of a patch who handles the help requests of one kind of
 help: reads them, assigns or sends them, declines them, and reads the notes
 left on them. A grant on a kind, given by the patch's admins, and not a
 role: it is not a rung between member and admin, carries no power over the
-patch's settings, and is held kind by kind.
-_Avoid_: dispatcher, moderator, manager, admin, organizer, lead
+patch's settings, and is held kind by kind. Where the patch keeps areas, the
+grant may name the areas it covers, and a coordinator then handles the
+requests of those areas only.
+_Avoid_: dispatcher, moderator, manager, admin, organizer, lead, block
+captain or block ambassador (a block is a quilt block), steward (the
+quilt's)
+
+**Area**:
+A named part of the ground a patch serves: Southeast, Cabbage Hill, West
+End. A name on a list the patch's admins write, and never a shape on a map:
+nothing works out an area from an address. A help request carries one, taken
+from the sign it was scanned from or chosen by the recipient, and a
+coordinator may move a request that landed in the wrong one. A coordinator
+and a volunteer each say which areas they cover. The list always ends with
+"Not sure", for a recipient who cannot name theirs, and such a request goes
+to the coordinators who cover every area. The area's name is all a volunteer
+is told of where a request is before accepting it. A patch that keeps no
+list has no areas and nothing here applies to it.
+_Avoid_: zone, district, ward or precinct (a city's own lines, which an
+area need not follow), region (a My Quilt region is another quilt's
+patches), neighborhood (as the term; an area may be one), block, location
+(a patch's own address and marker)
 
 **Volunteer**:
 A member or admin of a patch who signed up for a kind of help. Signing up is
 what makes an alert something they asked for; nobody is alerted about a kind
 they did not put their name to. Not a role and not a rung. A follower who
-wants to help becomes a member.
+wants to help becomes a member. A kind of help may take its volunteers by
+asking: a person asks to volunteer, naming their areas, and a coordinator of
+each area answers for it. That yes is to volunteering, never to joining, and
+it carries membership with it: a person who was not a member becomes one by
+the same answer, and the patch's admins are not asked again.
 _Avoid_: helper, driver (one kind's volunteer), responder, provider, worker
+
+**Match**:
+A standing arrangement between one recipient and one volunteer for one kind
+of help: this volunteer clears this walk whenever it snows. Made by a
+coordinator of the recipient's area, by hand, and never worked out by the
+software. It stands until the season ends, either of the two steps back, or
+the coordinator makes another. It is the main way a kind of help that comes
+round again is answered, and a single help request is the fallback for a
+person who was never matched and for the time a matched volunteer cannot
+come. The word city snow programs already use. On a screen it is mostly a
+sentence and not a noun: "Maria will clear your walk when it snows".
+_Avoid_: pairing, standing request (standing is a person's relationship to a
+patch), adoption, buddy, assignment (that is how one request is dispatched)
+
+**Occasion**:
+One time a kind of help with matches is needed: a snowfall. Declared by a
+person, any coordinator for the areas their grant names, with a time to be
+done by. Each match in those areas is then waiting, cleared, handed back by
+a volunteer who cannot come, or marked by the recipient as nobody having
+come, and whatever is not cleared by the time is with the coordinator.
+Nothing but a person declares one. A working word for code and docs that
+never has to appear on a screen, which says "It snowed" and "Tuesday's
+snow".
+_Avoid_: event or snow event (an event is on the calendar), turnout, call
+(on call is a volunteer's window), round, alert (sent for a single request)
+
+**Arrangement**:
+A standing agreement between two patches that one's kind of help and the
+other's may pass requests to each other. Made by the admins of both, per
+kind of help, working both ways, and ended by either. A coordinator starts
+one by picking a patch from the list of those a request could go to, and
+that pick asks both sets of admins at once.
+_Avoid_: partnership, federation (that is between quilts), link (an event
+link is a co-host), alliance, agreement (alone)
+
+**Pass**:
+To move a help request from one patch to another under an arrangement. It
+takes three yeses: the arrangement, a coordinator of the second patch saying
+they can take it, and the recipient agreeing to their details moving, asked
+last. The first patch then keeps one line saying where it went. A referral
+is the other thing: the written pointer on a declined request, which names
+another patch and moves nothing.
+_Avoid_: handoff, transfer, escalate (no patch stands above another),
+forward, share (a request is never in two patches at once)
+
+**Guidelines**:
+The two texts a kind of help carries, written by its patch: one for a person
+asking and one for a person volunteering. Each says who the help is for,
+what will and will not be done, and what is not promised. Shown before a
+person goes on, under "Before you ask" and "Before you lend a hand", so the
+word itself is for settings, code and docs. A statement and nothing more,
+unless the patch turns on a recorded agreement for that kind
+(docs/adr/2026-12-16-a-signature-is-for-something-a-person-takes-on.md).
+_Avoid_: expectations, terms (a vote's frozen terms, and the legal page),
+rules (governance's), policy (the membership policy), waiver or release (a
+patch may put one in its guidelines; the guidelines are not one), agreement
 
 **Clearance**:
 A statement a patch stands behind about one of its members: that it verified
