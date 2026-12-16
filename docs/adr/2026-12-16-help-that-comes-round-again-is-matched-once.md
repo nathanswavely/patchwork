@@ -13,8 +13,11 @@ born closed).
 
 ## Context
 
-A member of Lancaster's city council asked whether an app could help people
-ask for help shovelling snow. The first record was written around a church:
+A neighbor who also sits on Lancaster's city council asked whether an app
+could help people ask for help shovelling snow. It is not a function of his
+office and not a city program: it is a volunteer effort, and he and the
+maintainer are its patch's first admins. The first record was written around
+a church:
 an organization that already has its members, taking single errands. A city
 snow program differs from it in four ways.
 
@@ -47,9 +50,6 @@ figures are leads):
 - **Most have volunteers sign a release**, and several have residents sign
   one too.
 - **Screening varies** from a paid background check to none, stated openly.
-- **Lancaster's own rule is tighter than their promise.** The city's page
-  says a sidewalk is cleared within five hours of the snow ending, or by
-  10 a.m. after an overnight fall.
 
 ## Decision
 
@@ -178,17 +178,19 @@ coordinator and volunteer are in CONTEXT.md.
 The two texts of decision 8 are proposed as a kind's **expectations**. "Terms"
 is a vote's frozen terms and the quilt's legal page. The name is not settled.
 
+## Settled with the maintainer, and not design
+
+- **The city's sidewalk deadline is left out of account.** The done-by time
+  is the coordinator's and is not set against the ordinance.
+- **Custody is accepted.** What the quilt holds is what people submitted to
+  it themselves. An instance admin with no role is kept out of the room, and
+  whoever operates the machine can still read its database, as with
+  everything else on a quilt.
+- **No counsel is involved**, since no office or agency runs it. The patch
+  writes its own texts.
+
 ## Not decided here
 
-- **The done-by time against the city's five hours.** A matched resident may
-  be in violation before a volunteer is due. Either the time here is far
-  tighter than other programs manage, or the city says how it treats a
-  matched resident. That is the council's to answer.
-- **Who runs the patch.** The design needs an organization with admins who
-  are not the quilt's stewards.
-- **Custody.** Residents' addresses would sit on a server the city does not
-  run. An instance admin with no role is kept out of the room, and whoever
-  operates the machine can still read its database.
 - **Closing the single-request door when a storm overwhelms the program.**
 - **The handoff between patches**, as above.
 - **Questions on a request to join a patch**, as above.
@@ -202,7 +204,7 @@ is a vote's frozen terms and the quilt's legal page. The name is not settled.
   record's reason and two more: the scarce thing is volunteers, and a new
   quilt starts with no accounts, and a handoff between two patches needs them
   on one quilt. The recipient's page already wears the patch and not the
-  quilt. Custody is the one argument for a quilt of its own.
+  quilt.
 - **Several organizations each owning an area**, with a front door passing
   requests between them. Rejected for the first winter. It needs the handoff
   designed first, and the program will start as one person and whoever they
