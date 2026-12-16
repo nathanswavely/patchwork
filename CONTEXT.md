@@ -1674,6 +1674,18 @@ another patch and moves nothing.
 _Avoid_: handoff, transfer, escalate (no patch stands above another),
 forward, share (a request is never in two patches at once)
 
+**Guidelines**:
+The two texts a kind of help carries, written by its patch: one for a person
+asking and one for a person volunteering. Each says who the help is for,
+what will and will not be done, and what is not promised. Shown before a
+person goes on, under "Before you ask" and "Before you lend a hand", so the
+word itself is for settings, code and docs. A statement and nothing more,
+unless the patch turns on a recorded agreement for that kind
+(docs/adr/2026-12-16-a-signature-is-for-something-a-person-takes-on.md).
+_Avoid_: expectations, terms (a vote's frozen terms, and the legal page),
+rules (governance's), policy (the membership policy), waiver or release (a
+patch may put one in its guidelines; the guidelines are not one), agreement
+
 **Clearance**:
 A statement a patch stands behind about one of its members: that it verified
 something, and until when. A patch defines its own (a background check, a

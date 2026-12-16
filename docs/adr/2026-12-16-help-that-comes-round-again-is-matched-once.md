@@ -219,8 +219,12 @@ docs, and a screen says "It snowed". Neither thing needs a noun in front of a
 recipient or a volunteer. Area, match, occasion and the changes to
 coordinator and volunteer are in CONTEXT.md.
 
-The two texts of decision 8 are proposed as a kind's **expectations**. "Terms"
-is a vote's frozen terms and the quilt's legal page. The name is not settled.
+The two texts of decision 8 are a kind's **guidelines**, the word volunteer
+groups already use. On a screen they need no noun: one is headed "Before you
+ask" and the other "Before you lend a hand", after the two doors. "Terms" is
+a vote's frozen terms and the quilt's legal page, "rules" is governance's,
+and "expectations" was tried and dropped as a manager's word for a text that
+is mostly not about what is expected of the reader.
 
 ## Settled with the maintainer, and not design
 
