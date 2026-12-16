@@ -183,6 +183,20 @@ keeps opens on "Not sure".
   came from is finer than the area, and the short link's record already
   decided there are no per-link counts.
 
+**12. A waiting list stays open, and a coordinator may close an area's door
+for now.** Two moments, two answers.
+
+- **Asking for the winter is never closed.** A recipient with no match is
+  told so when they ask, and the help page says roughly how many in that
+  area are waiting, in ranges. The list is the program's case for recruiting
+  there, and "Lend a hand" is beside it.
+- **Single requests may be closed, per area, by hand.** A coordinator closes
+  the door for the areas their grant names. The page then says so in the
+  patch's own words, with whatever the patch suggests instead, and still
+  offers "Lend a hand". Nothing closes a door by a count and nothing reopens
+  one on a timer: it shows on the coordinator's page until a person opens
+  it. A closed door changes nothing for a recipient who is matched.
+
 ## Words
 
 Match and occasion were chosen over pairing and turnout. "Match" is what the
@@ -207,7 +221,6 @@ is a vote's frozen terms and the quilt's legal page. The name is not settled.
 
 ## Not decided here
 
-- **Closing the single-request door when a storm overwhelms the program.**
 - **The handoff between patches**, as above.
 - **Questions on a request to join a patch**, as above.
 
