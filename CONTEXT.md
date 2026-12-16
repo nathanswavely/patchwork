@@ -1590,8 +1590,28 @@ A member or admin of a patch who handles the help requests of one kind of
 help: reads them, assigns or sends them, declines them, and reads the notes
 left on them. A grant on a kind, given by the patch's admins, and not a
 role: it is not a rung between member and admin, carries no power over the
-patch's settings, and is held kind by kind.
-_Avoid_: dispatcher, moderator, manager, admin, organizer, lead
+patch's settings, and is held kind by kind. Where the patch keeps areas, the
+grant may name the areas it covers, and a coordinator then handles the
+requests of those areas only.
+_Avoid_: dispatcher, moderator, manager, admin, organizer, lead, block
+captain or block ambassador (a block is a quilt block), steward (the
+quilt's)
+
+**Area**:
+A named part of the ground a patch serves: Southeast, Cabbage Hill, West
+End. A name on a list the patch's admins write, and never a shape on a map:
+nothing works out an area from an address. A help request carries one, taken
+from the sign it was scanned from or chosen by the recipient, and a
+coordinator may move a request that landed in the wrong one. A coordinator
+and a volunteer each say which areas they cover. The list always ends with
+"Not sure", for a recipient who cannot name theirs, and such a request goes
+to the coordinators who cover every area. The area's name is all a volunteer
+is told of where a request is before accepting it. A patch that keeps no
+list has no areas and nothing here applies to it.
+_Avoid_: zone, district, ward or precinct (a city's own lines, which an
+area need not follow), region (a My Quilt region is another quilt's
+patches), neighborhood (as the term; an area may be one), block, location
+(a patch's own address and marker)
 
 **Volunteer**:
 A member or admin of a patch who signed up for a kind of help. Signing up is
