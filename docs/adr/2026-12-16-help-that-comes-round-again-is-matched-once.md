@@ -153,6 +153,14 @@ kept with its date and the version accepted.
 - A text that changes does not reach back. The record shows which version a
   person accepted.
 - Patchwork ships no release and gives no legal advice.
+- **A person who does not use the site is not left out.** The first record
+  already lets a coordinator enter a request for somebody who phoned or
+  walked in, and that holds for asking for the winter too. A patch's admins
+  may enter one as its coordinators may. Where the recipient cannot accept
+  the text themselves, the coordinator or admin who read it to them records
+  that they agreed, with their own name and the date on it. A recorded
+  acceptance says who recorded it and is never shown as the recipient's own
+  tap.
 
 **9. A volunteer is an adult.** A kind's volunteer text says so. Anyone who
 comes with a volunteer, their own teenager or a troop, is that adult's
