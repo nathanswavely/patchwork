@@ -1617,7 +1617,11 @@ patches), neighborhood (as the term; an area may be one), block, location
 A member or admin of a patch who signed up for a kind of help. Signing up is
 what makes an alert something they asked for; nobody is alerted about a kind
 they did not put their name to. Not a role and not a rung. A follower who
-wants to help becomes a member.
+wants to help becomes a member. A kind of help may take its volunteers by
+asking: a person asks to volunteer, naming their areas, and a coordinator of
+each area answers for it. That yes is to volunteering, never to joining, and
+it carries membership with it: a person who was not a member becomes one by
+the same answer, and the patch's admins are not asked again.
 _Avoid_: helper, driver (one kind's volunteer), responder, provider, worker
 
 **Clearance**:
