@@ -4,7 +4,7 @@ Open source, self-hostable community organizing platform. Go + SQLite + Svelte. 
 
 ## What This Is
 
-Patchwork is a platform for grassroots communities to organize, govern, and discover each other. The reference implementation is for the Lancaster, PA arts scene, but it's white-label from day one — any community can seamrip (fork) and deploy their own.
+Patchwork is a platform for grassroots communities to organize, govern, and discover each other. The reference implementation is the quilt for Lancaster, PA, which is for the city's communities of every kind and not for one scene (the demo seed data happens to be a fictional arts scene), and it's white-label from day one — any community can seamrip (fork) and deploy their own.
 
 ## Tech Stack
 
