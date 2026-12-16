@@ -1084,7 +1084,10 @@ profile, and the patch's member list if the patch publishes one) and
 carries the member's own listing switch, which is a setting and not consent
 (docs/adr/2026-12-07-joining-says-where-you-are-listed.md). On
 approval-required patches it carries the one optional intro message to the
-admins — a field, never a questionnaire. Follows never see it: following
+admins, and may carry a few questions the patch wrote
+(docs/adr/2026-12-16-a-patch-may-ask-a-few-questions-at-its-door.md,
+designed and not built). Both are a note to the door: read by whoever
+answers the request and erased when it is answered. Follows never see it: following
 has no ceremony.
 _Avoid_: join agreement, application form, consent modal, membership form
 
