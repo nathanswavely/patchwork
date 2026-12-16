@@ -603,6 +603,7 @@ section from the merged PRs as you go, not from memory at tag time.
 
 ## Key Principles
 
+- Ease the method, do not replace it. Patchwork does not solve the problems of building a community; it makes the ways people have long solved them less work. Where a design has the software decide what a person used to decide (who is matched with whom, whether it snowed, who qualifies), prefer the one where the person still decides and the software carries the message and keeps the record.
 - Single-process. No Redis, no queues, no workers.
 - No external service dependencies. Runs fully self-contained.
 - Config over code. Community customization via patchwork.yaml.

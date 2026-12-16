@@ -1627,6 +1627,31 @@ it carries membership with it: a person who was not a member becomes one by
 the same answer, and the patch's admins are not asked again.
 _Avoid_: helper, driver (one kind's volunteer), responder, provider, worker
 
+**Match**:
+A standing arrangement between one recipient and one volunteer for one kind
+of help: this volunteer clears this walk whenever it snows. Made by a
+coordinator of the recipient's area, by hand, and never worked out by the
+software. It stands until the season ends, either of the two steps back, or
+the coordinator makes another. It is the main way a kind of help that comes
+round again is answered, and a single help request is the fallback for a
+person who was never matched and for the time a matched volunteer cannot
+come. The word city snow programs already use. On a screen it is mostly a
+sentence and not a noun: "Maria will clear your walk when it snows".
+_Avoid_: pairing, standing request (standing is a person's relationship to a
+patch), adoption, buddy, assignment (that is how one request is dispatched)
+
+**Occasion**:
+One time a kind of help with matches is needed: a snowfall. Declared by a
+person, any coordinator for the areas their grant names, with a time to be
+done by. Each match in those areas is then waiting, cleared, handed back by
+a volunteer who cannot come, or marked by the recipient as nobody having
+come, and whatever is not cleared by the time is with the coordinator.
+Nothing but a person declares one. A working word for code and docs that
+never has to appear on a screen, which says "It snowed" and "Tuesday's
+snow".
+_Avoid_: event or snow event (an event is on the calendar), turnout, call
+(on call is a volunteer's window), round, alert (sent for a single request)
+
 **Clearance**:
 A statement a patch stands behind about one of its members: that it verified
 something, and until when. A patch defines its own (a background check, a
