@@ -11,7 +11,7 @@
   } from '../stores/quilt.svelte.js';
   import { FunnelSimple, Info } from 'phosphor-svelte';
   import FilterChips from './FilterChips.svelte';
-  import { getLabel, loadLabel, formatMoney } from '../stores/label.svelte.js';
+  import { getLabel, loadLabel } from '../stores/label.svelte.js';
 
   let { isQuiltRoute = false, dockOpen = false, filterSheetOpen = $bindable(false) } = $props();
 
@@ -100,11 +100,6 @@
     <p class="label-sheet-line">
       Stewarded by {(label.stewards || []).map((s) => `@${s.username}`).join(', ')}
     </p>
-    {#if label.total_monthly_minor > 0}
-      <p class="label-sheet-line">
-        Running it costs them about {formatMoney(label.total_monthly_minor, label.currency)} a month
-      </p>
-    {/if}
     <!-- Two ways onward, About first: what this is, then who runs it.
          "About" is the user menu's word for the same page, so the two
          agree. -->
