@@ -171,6 +171,17 @@
 <div class="tag-picker">
   {#if selected.length > 0}
     <div class="selected-row">
+      {#if selected.length > 1}
+        <button
+          type="button"
+          class="lt-btn lt-btn-sm reorder-toggle"
+          class:lt-btn-secondary={!moving}
+          class:lt-btn-primary={moving}
+          aria-pressed={moving}
+          onclick={() => { reordering = !moving; }}
+          {disabled}
+        >{moving ? 'Done' : 'Reorder'}</button>
+      {/if}
     <div class="lt-chips selected-chips" role="list" aria-label="Selected tags, in priority order">
       {#each selected as name, i (name)}
         {@const color = colorForTag(name)}
@@ -213,17 +224,6 @@
         </span>
       {/each}
     </div>
-      {#if selected.length > 1}
-        <button
-          type="button"
-          class="lt-btn lt-btn-sm reorder-toggle"
-          class:lt-btn-secondary={!moving}
-          class:lt-btn-primary={moving}
-          aria-pressed={moving}
-          onclick={() => { reordering = !moving; }}
-          {disabled}
-        >{moving ? 'Done' : 'Reorder'}</button>
-      {/if}
     </div>
   {/if}
 
@@ -391,18 +391,15 @@
     outline-offset: 2px;
   }
 
+  /* On its own line above the chips, at the right, where the Links and
+     Locations editors keep theirs. */
   .reorder-toggle {
-    flex: none;
-  }
-
-  .selected-chips {
-    flex: 1;
-    min-width: 0;
+    align-self: flex-end;
   }
 
   .selected-row {
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
     gap: 0.5rem;
     padding-bottom: 0.35rem;
     border-bottom: 1px dashed var(--color-border);

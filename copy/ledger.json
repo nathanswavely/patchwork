@@ -51332,7 +51332,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 174,
+          "line": 185,
           "kind": "attr:aria-label",
           "raw": "Selected tags, in priority order",
           "quote": "\""
@@ -51350,7 +51350,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 209,
+          "line": 220,
           "kind": "attr:title",
           "raw": "Remove",
           "quote": "\""
