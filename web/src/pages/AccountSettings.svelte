@@ -3,7 +3,7 @@
   import { getUser, checkAuth } from '../stores/auth.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
   import { selectWhen } from '../lib/selectText.js';
-  import { navigate } from '../stores/router.svelte.js';
+  import { navigate, getQuery } from '../stores/router.svelte.js';
   import { ltFold } from '../lib/lt.js';
   import ContactCard from '../components/ContactCard.svelte';
   import DeleteAccountSection from '../components/DeleteAccountSection.svelte';
@@ -52,6 +52,13 @@
   let steward = $state(null);
   let stewardBlurb = $state('');
   let stewardSaving = $state(false);
+
+  // A patch's menu sends a reader here for the two switches under
+  // Discovery ("Hide patches like this", PatchOverflow), so the page opens
+  // on them.
+  function showWhenAsked(el) {
+    if (getQuery().get('show') === 'discovery') el.scrollIntoView({ block: 'start' });
+  }
 
   $effect(() => {
     api('auth/me')
@@ -426,7 +433,7 @@
       </label>
     </section>
 
-    <section class="lt-section">
+    <section class="lt-section discovery" use:showWhenAsked>
       <h2>Discovery</h2>
       <label class="lt-check toggle-row">
         <input
@@ -703,4 +710,9 @@
     cursor: pointer;
   }
 
+
+  /* Reached from a patch's menu: clear of the sticky header. */
+  .discovery {
+    scroll-margin-top: 5rem;
+  }
 </style>

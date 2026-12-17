@@ -259,7 +259,7 @@
             <span>Settings</span>
           </a>
         {/if}
-        <PatchOverflow {slug} {node} {isAdmin} {isUnclaimed} {hasStanding} onViewDesign={() => { designOpen = true; }} />
+        <PatchOverflow {slug} {node} {isAdmin} {isUnclaimed} {hasStanding} {liningStatus} onViewDesign={() => { designOpen = true; }} />
       </div>
     </div>
     <PatchDesign open={designOpen} onClose={() => { designOpen = false; }} {node} {slug} {isAdmin} />

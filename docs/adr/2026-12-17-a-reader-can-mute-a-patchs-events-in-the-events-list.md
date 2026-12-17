@@ -41,7 +41,11 @@ leave one patch out.
 6. **The quilt itself offers no per-patch hide.** The quilt shows every
    patch; a reader who wants fewer patches uses My Quilt, which shows the
    ones they follow. The last line of the patch menu, "Why can't I hide
-   this?", says that and opens My Quilt.
+   this?", says that and opens My Quilt. Two kinds of patch can already
+   be hidden, as a kind and never one at a time: declared AI work
+   (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md) and an amended
+   lining (docs/adr/037). On those the line is "Hide patches like this"
+   and opens the two switches under Discovery in Account settings.
 
 ## Boundaries
 

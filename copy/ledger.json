@@ -28690,7 +28690,7 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 203,
+          "line": 210,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -29817,7 +29817,7 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 69,
+          "line": 76,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -29825,7 +29825,7 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 81,
+          "line": 88,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -29833,7 +29833,7 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 93,
+          "line": 100,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -29841,7 +29841,7 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 115,
+          "line": 122,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -29849,7 +29849,7 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 169,
+          "line": 176,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -29857,7 +29857,7 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 307,
+          "line": 314,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30426,35 +30426,35 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 72,
+          "line": 79,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 84,
+          "line": 91,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 96,
+          "line": 103,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 123,
+          "line": 130,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 321,
+          "line": 328,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
@@ -32506,7 +32506,7 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 131,
+          "line": 138,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -32514,7 +32514,7 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 216,
+          "line": 223,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -33386,7 +33386,7 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 135,
+          "line": 142,
           "kind": "js-string",
           "raw": "Failed to remove",
           "quote": "'"
@@ -33627,7 +33627,7 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 355,
+          "line": 362,
           "kind": "attr:placeholder",
           "raw": "Label",
           "quote": "\""
@@ -35621,7 +35621,7 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 487,
+          "line": 494,
           "kind": "markup",
           "raw": "Copy",
           "quote": null
@@ -41587,7 +41587,7 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 339,
+          "line": 346,
           "kind": "markup",
           "raw": "Username",
           "quote": null
@@ -44401,7 +44401,7 @@
         },
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 224,
+          "line": 244,
           "kind": "markup",
           "raw": "Subscribe",
           "quote": null
@@ -45471,7 +45471,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 88,
+          "line": 100,
           "kind": "js-string",
           "raw": "Events unmuted",
           "quote": "'"
@@ -45489,7 +45489,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 91,
+          "line": 103,
           "kind": "js-string",
           "raw": "Events muted",
           "quote": "'"
@@ -45507,7 +45507,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 94,
+          "line": 106,
           "kind": "js-string",
           "raw": "Could not change this",
           "quote": "'"
@@ -45525,14 +45525,14 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 130,
+          "line": 142,
           "kind": "attr:aria-label",
           "raw": "More actions",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 132,
+          "line": 144,
           "kind": "attr:title",
           "raw": "More actions",
           "quote": "\""
@@ -45550,7 +45550,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 149,
+          "line": 161,
           "kind": "markup",
           "raw": "Unmute events",
           "quote": null
@@ -45568,7 +45568,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 149,
+          "line": 161,
           "kind": "markup",
           "raw": "Mute events",
           "quote": null
@@ -45586,7 +45586,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 167,
+          "line": 179,
           "kind": "markup",
           "raw": "View as a visitor",
           "quote": null
@@ -45604,7 +45604,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 193,
+          "line": 213,
           "kind": "markup",
           "raw": "Share {node?.name || 'this patch'}",
           "quote": null
@@ -45622,7 +45622,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 200,
+          "line": 220,
           "kind": "markup",
           "raw": "Notifications from {node?.name || 'this patch'}",
           "quote": null
@@ -45640,14 +45640,14 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 209,
+          "line": 229,
           "kind": "attr:label",
           "raw": "Why can't I hide this?",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 212,
+          "line": 232,
           "kind": "markup",
           "raw": "Why can't I hide this?",
           "quote": null
@@ -45665,7 +45665,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 213,
+          "line": 233,
           "kind": "markup",
           "raw": "Patchwork only lets you hide self-reported AI content or patches that don't agree to community guidelines from {getInstanceName()}. However, you can curate your own quilt by following the patches you care about.",
           "quote": null
@@ -46734,7 +46734,7 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 608,
+          "line": 615,
           "kind": "markup",
           "raw": "Decline",
           "quote": null
@@ -49645,7 +49645,7 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 239,
+          "line": 246,
           "kind": "js-string",
           "raw": "Copy failed. The address is selected for you to copy.",
           "quote": "'"
@@ -53469,7 +53469,7 @@
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 332,
+          "line": 339,
           "kind": "markup",
           "raw": "Profile",
           "quote": null
@@ -62053,7 +62053,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 120,
+          "line": 127,
           "kind": "js-string",
           "raw": "You are listed on the Label",
           "quote": "'"
@@ -62071,7 +62071,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 121,
+          "line": 128,
           "kind": "js-string",
           "raw": "You are no longer listed on the Label",
           "quote": "'"
@@ -62089,7 +62089,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 133,
+          "line": 140,
           "kind": "js-string",
           "raw": "Removed from the stewards list",
           "quote": "'"
@@ -62107,7 +62107,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 173,
+          "line": 180,
           "kind": "js-string",
           "raw": "Could not save that link",
           "quote": "'"
@@ -62132,7 +62132,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 208,
+          "line": 215,
           "kind": "js-string",
           "raw": "Failed to create feed",
           "quote": "'"
@@ -62150,7 +62150,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 220,
+          "line": 227,
           "kind": "js-string",
           "raw": "Personal feed disabled",
           "quote": "'"
@@ -62168,7 +62168,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 222,
+          "line": 229,
           "kind": "js-string",
           "raw": "Failed to disable feed",
           "quote": "'"
@@ -62186,14 +62186,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 267,
+          "line": 274,
           "kind": "js-string",
           "raw": "Download failed",
           "quote": "'"
         },
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 297,
+          "line": 304,
           "kind": "js-string",
           "raw": "Download failed",
           "quote": "'"
@@ -62218,7 +62218,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 319,
+          "line": 326,
           "kind": "js-string",
           "raw": "Profile saved",
           "quote": "'"
@@ -62236,7 +62236,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 322,
+          "line": 329,
           "kind": "js-string",
           "raw": "Something went wrong. Please try again.",
           "quote": "'"
@@ -62282,7 +62282,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 334,
+          "line": 341,
           "kind": "markup",
           "raw": "Your",
           "quote": null
@@ -62300,7 +62300,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 335,
+          "line": 342,
           "kind": "markup",
           "raw": "shows your name, bio, links, and the memberships you keep visible.",
           "quote": null
@@ -62318,7 +62318,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 341,
+          "line": 348,
           "kind": "markup",
           "raw": "Username cannot be changed.",
           "quote": null
@@ -62336,7 +62336,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 344,
+          "line": 351,
           "kind": "markup",
           "raw": "Display Name",
           "quote": null
@@ -62368,7 +62368,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 348,
+          "line": 355,
           "kind": "markup",
           "raw": "Bio",
           "quote": null
@@ -62386,7 +62386,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 352,
+          "line": 359,
           "kind": "markup",
           "raw": "Links",
           "quote": null
@@ -62425,7 +62425,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 356,
+          "line": 363,
           "kind": "attr:placeholder",
           "raw": "https://…",
           "quote": "\""
@@ -62443,7 +62443,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 357,
+          "line": 364,
           "kind": "attr:title",
           "raw": "Remove link",
           "quote": "\""
@@ -62461,7 +62461,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 361,
+          "line": 368,
           "kind": "markup",
           "raw": "Add link",
           "quote": null
@@ -62486,7 +62486,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 383,
+          "line": 390,
           "kind": "markup",
           "raw": "I have moved",
           "quote": null
@@ -62504,7 +62504,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 385,
+          "line": 392,
           "kind": "markup",
           "raw": "Point your profile at wherever you are now. Your page here keeps\n        working and says where you went. This is only about you, not about\n        the patches you belong to. Clear the field to undo it.",
           "quote": null
@@ -62522,7 +62522,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 391,
+          "line": 398,
           "kind": "markup",
           "raw": "New address",
           "quote": null
@@ -62540,7 +62540,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 398,
+          "line": 405,
           "kind": "attr:placeholder",
           "raw": "https://their-quilt.example.com/users/you",
           "quote": "\""
@@ -62558,7 +62558,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 414,
+          "line": 421,
           "kind": "markup",
           "raw": "When you open Patchwork",
           "quote": null
@@ -62576,7 +62576,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 416,
+          "line": 423,
           "kind": "markup",
           "raw": "Patchwork opens on My Quilt. Switch this off to start on the whole quilt.",
           "quote": null
@@ -62594,7 +62594,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 425,
+          "line": 432,
           "kind": "markup",
           "raw": "Start on My Quilt",
           "quote": null
@@ -62612,7 +62612,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 430,
+          "line": 437,
           "kind": "markup",
           "raw": "Discovery",
           "quote": null
@@ -62630,7 +62630,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 438,
+          "line": 445,
           "kind": "markup",
           "raw": "Hide patches that amended the lining",
           "quote": null
@@ -62655,7 +62655,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 441,
+          "line": 448,
           "kind": "markup",
           "raw": "Keeps patches that changed the shared community standards out of your\n        quilt, search, map, and event feed. Direct links still work.",
           "quote": null
@@ -62673,7 +62673,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 451,
+          "line": 458,
           "kind": "markup",
           "raw": "Hide patches whose work relies on AI",
           "quote": null
@@ -62691,7 +62691,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 454,
+          "line": 461,
           "kind": "markup",
           "raw": "Keeps patches whose admins say their work relies heavily on AI out of\n        your quilt, search, map, and event feed. My Quilt still shows patches\n        you follow. Direct links still work.",
           "quote": null
@@ -62709,7 +62709,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 461,
+          "line": 468,
           "kind": "markup",
           "raw": "Credit",
           "quote": null
@@ -62727,7 +62727,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 469,
+          "line": 476,
           "kind": "markup",
           "raw": "Show my name on patches I add",
           "quote": null
@@ -62745,7 +62745,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 472,
+          "line": 479,
           "kind": "markup",
           "raw": "Off unless you turn it on. When it is on, an unclaimed patch you added\n        says \"Submitted by\" with your name, and your profile lists the patches you\n        brought to the quilt. It never shows a count.",
           "quote": null
@@ -62763,7 +62763,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 479,
+          "line": 486,
           "kind": "markup",
           "raw": "Personal feed",
           "quote": null
@@ -62781,7 +62781,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 481,
+          "line": 488,
           "kind": "markup",
           "raw": "A calendar feed of every event on your My Quilt, for your calendar\n        app. The address is a secret. Anyone who has it can read your feed.",
           "quote": null
@@ -62799,7 +62799,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 490,
+          "line": 497,
           "kind": "markup",
           "raw": "Copy it now. This address won't be shown again, and regenerating\n          replaces it.",
           "quote": null
@@ -62817,7 +62817,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 497,
+          "line": 504,
           "kind": "markup",
           "raw": "Regenerate address",
           "quote": null
@@ -62835,7 +62835,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 500,
+          "line": 507,
           "kind": "markup",
           "raw": "Disable",
           "quote": null
@@ -62853,7 +62853,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 504,
+          "line": 511,
           "kind": "markup",
           "raw": "Create feed",
           "quote": null
@@ -62871,7 +62871,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 519,
+          "line": 526,
           "kind": "markup",
           "raw": "Your own data",
           "quote": null
@@ -62889,7 +62889,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 521,
+          "line": 528,
           "kind": "markup",
           "raw": "One file with everything this quilt holds about you: your profile and\n        contact card, every membership including the ones you keep hidden, the\n        proposals, votes, comments, notices and events you wrote, and your\n        settings. Nothing anyone else wrote, and no sign-in secrets, so it is\n        safe to keep, and it will not let anyone into your account.",
           "quote": null
@@ -62907,7 +62907,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 528,
+          "line": 535,
           "kind": "markup",
           "raw": "This is about you and nobody else. For your community's own\n        records, take a copy of the quilt below.",
           "quote": null
@@ -62925,7 +62925,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 548,
+          "line": 555,
           "kind": "markup",
           "raw": "A copy of this quilt (seamrip)",
           "quote": null
@@ -62943,7 +62943,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 550,
+          "line": 557,
           "kind": "markup",
           "raw": "A copy of this quilt as you can see it, in the format a new Patchwork\n        reads. It is here so a community can start again elsewhere without\n        waiting for an admin. It holds every public patch on this quilt and\n        the private ones you belong to, with their events, charters, member\n        lists, and proposals with their votes and discussion: the same things\n        those patches' pages show you. It does not hold email addresses,\n        contact cards, or noticeboards. Other people travel as a name and a\n        picture, so the new quilt invites everyone back and each person sets\n        their own visibility there.",
           "quote": null
@@ -62961,7 +62961,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 561,
+          "line": 568,
           "kind": "markup",
           "raw": "Nothing here removes you or changes this quilt. Any Patchwork can\n        read the file, so it goes to whoever sets the new one up.",
           "quote": null
@@ -62979,7 +62979,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 574,
+          "line": 581,
           "kind": "markup",
           "raw": "Steward listing",
           "quote": null
@@ -62997,7 +62997,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 577,
+          "line": 584,
           "kind": "markup",
           "raw": "You're named on this quilt's",
           "quote": null
@@ -63015,7 +63015,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 578,
+          "line": 585,
           "kind": "markup",
           "raw": "as one of its stewards. That listing belongs to you, and you can\n            unlist yourself any time.",
           "quote": null
@@ -63033,7 +63033,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 583,
+          "line": 590,
           "kind": "markup",
           "raw": "An instance admin wants to name you on this quilt's",
           "quote": null
@@ -63051,7 +63051,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 585,
+          "line": 592,
           "kind": "markup",
           "raw": "as a steward. Nothing appears until you accept, and you can\n            take it back later.",
           "quote": null
@@ -63069,7 +63069,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 590,
+          "line": 597,
           "kind": "markup",
           "raw": "What you look after (in your own words)",
           "quote": null
@@ -63087,7 +63087,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AccountSettings.svelte",
-          "line": 592,
+          "line": 599,
           "kind": "attr:placeholder",
           "raw": "keeps the lights on and pays the bill",
           "quote": "\""

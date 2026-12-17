@@ -29,7 +29,10 @@
    *   (docs/adr/2026-12-17-a-reader-can-mute-a-patchs-events-in-the-events-list.md).
    * - Report — signed-in visitors who don't run the patch.
    * - Why can't I hide this? — last and quieter, for a signed-in reader:
-   *   the quilt offers no per-patch hide, and this points to My Quilt.
+   *   the quilt offers no per-patch hide, and this points to My Quilt. On a
+   *   patch that declares AI work or amended the lining the line is "Hide
+   *   patches like this" and opens the Discovery switches in Account
+   *   settings, since those two kinds can be hidden.
    */
   import { DotsThree } from 'phosphor-svelte';
   import { navigate, getQuery } from '../stores/router.svelte.js';
@@ -56,6 +59,7 @@
     // Opens the patch's whole design. The head owns the dialog, because
     // its cover opens the same one.
     onViewDesign = null,
+    liningStatus = '',
   } = $props();
 
   // Already previewing: the banner's own control is the way back, and a
@@ -74,6 +78,14 @@
   // not in a visitor preview.
   let canMute = $derived(signedInForPatchView(isLoggedIn()) && !!node?.id);
   let muted = $derived(isMutedPatch(node?.id));
+
+  // The two kinds of patch a reader can already hide, by a switch in
+  // Account settings: declared AI work, and an amended lining. On those the
+  // last line offers the switch; on every other patch it answers why there
+  // is none.
+  let hideable = $derived(
+    node?.ai_work === true || (!isUnclaimed && liningStatus === 'diverged'),
+  );
 
   $effect(() => {
     if (canMute) loadMutedPatches(getUser()?.id);
@@ -171,7 +183,15 @@
         {/if}
         {#if canMute}
           <hr class="lt-menu-divider" />
-          <button class="lt-menu-item why-item" onclick={() => { whyOpen = true; }}>Why can't I hide this?</button>
+          {#if hideable}
+            <a
+              class="lt-menu-item why-item"
+              href="/settings?show=discovery"
+              onclick={(e) => { e.preventDefault(); navigate('/settings?show=discovery'); }}
+            >Hide patches like this</a>
+          {:else}
+            <button class="lt-menu-item why-item" onclick={() => { whyOpen = true; }}>Why can't I hide this?</button>
+          {/if}
         {/if}
     </div>
   </div>
