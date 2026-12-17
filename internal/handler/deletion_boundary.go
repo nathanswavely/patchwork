@@ -76,6 +76,7 @@ func deletionRules() map[string]deletionRule {
 		"ap_followers":        {purged, "an inbox to deliver to, for an actor that is now gone."},
 		"event_going":         {purged, "a person's private mark that they are going to an event; the host's count simply stops including them (docs/adr/086, docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md)."},
 		"blocked_people":      {purged, "a person's private preference about another account, erased on either side: the rows they made and the rows made about them (docs/adr/086, docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md)."},
+		"muted_event_patches": {purged, "a person's private choice about their own Events list; the user_id cascade cannot fire against a tombstone (docs/adr/086, docs/adr/2026-12-17-a-reader-can-mute-a-patchs-events-in-the-events-list.md)."},
 		"contact_items":       {purged, "a contact card is the person, never an act. Ending the disclosure is not erasing the value, and CASCADE cannot fire against a tombstone (docs/adr/083)."},
 		"contact_item_shares": {purged, "with the items they disclose."},
 		"node_trusted_contributors": {purged, "standing on one patch's calendar, held by a person who is gone. It is the per-patch half of the grant the tombstone already clears " +
@@ -176,6 +177,7 @@ func deletionPurges() []string {
 		`DELETE FROM event_going WHERE user_id = ?`,
 		`DELETE FROM blocked_people WHERE blocker_id = ?`,
 		`DELETE FROM blocked_people WHERE blocked_id = ?`,
+		`DELETE FROM muted_event_patches WHERE user_id = ?`,
 		`DELETE FROM contact_item_shares WHERE item_id IN (SELECT id FROM contact_items WHERE user_id = ?)`,
 		`DELETE FROM contact_items WHERE user_id = ?`,
 		// The trusted-contributor grant and the ask for it. Only the rows

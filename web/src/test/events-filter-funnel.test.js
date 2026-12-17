@@ -11,7 +11,7 @@ describe('the Events page tag filter', () => {
   const funnel = read('components', 'FilterFunnel.svelte');
 
   it('is the funnel, not a row of tags', () => {
-    expect(page).toContain('<FilterFunnel />');
+    expect(page).toMatch(/<FilterFunnel[\s>]/);
     expect(page).not.toContain('FilterChips');
   });
 
