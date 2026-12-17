@@ -32,6 +32,8 @@
   import { listAiValue } from '../lib/aiUse.js';
   import EventRowFacts from './EventRowFacts.svelte';
   import { httpHref, linkHost } from '../lib/links.js';
+  import PatchGlimpseNotices from './PatchGlimpseNotices.svelte';
+  import PatchGlimpseHelp from './PatchGlimpseHelp.svelte';
 
   // The glimpse shows three, not the five it used to fetch. A stacked row
   // is taller than the clipped one-liner it replaces, and the section
@@ -86,6 +88,7 @@
   let publicMemberList = $state('everyone');
   let recentProposals = $state([]);
   let proposalTotal = $state(0);
+  let votesOwed = $state(0);
   let governanceDocs = $state([]);
   // Whether the governance list this viewer got held only what the patch
   // published. Read off the listing that applied the rule, so the empty
@@ -233,6 +236,7 @@
     publicMemberList = memberData.public_member_list || 'everyone';
     recentProposals = proposalData.items || proposalData || [];
     proposalTotal = proposalData.total ?? recentProposals.length;
+    votesOwed = proposalData.awaiting_your_vote ?? 0;
     recordWithheld = proposalData.public_governance_record === 'nobody';
     // A pristine or stale lining is the project's own text, shipped in the
     // binary and byte-identical on every patch on the quilt, so a row for it
@@ -411,6 +415,9 @@
     </section>
   {/if}
 
+  <PatchGlimpseNotices {slug} {membershipRole} {isUnclaimed} {active} />
+  <PatchGlimpseHelp {slug} {membershipRole} {isUnclaimed} {active} />
+
   <!-- Members: the public list ADR 006 designed, which the profile never
        showed. Hidden memberships are filtered server-side. -->
   {#if showMembers}
@@ -453,6 +460,9 @@
              least one document to open, so a patch that has published
              nothing never grows a door onto an empty room (docs/adr/042:
              every door names a room, and no false ones). -->
+        {#if votesOwed > 0}
+          <a class="section-action waiting" href="/patches/{slug}/governance/proposals" onclick={go(`/patches/${slug}/governance/proposals`)}>{votesOwed} to vote on</a>
+        {/if}
         {#if governanceDocs.length > 0}
           <a
             class="section-action"
@@ -568,6 +578,7 @@
   .section-action:hover {
     text-decoration: underline;
   }
+  .section-action.waiting { color: var(--color-error); font-weight: 600; margin-left: auto; }
 
   .glimpse-empty {
     font-size: 0.85rem;

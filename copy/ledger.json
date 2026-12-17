@@ -543,7 +543,7 @@
         },
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 450,
+          "line": 457,
           "kind": "markup",
           "raw": "Governance",
           "quote": null
@@ -26154,6 +26154,13 @@
           "quote": null
         },
         {
+          "file": "web/src/components/PatchGlimpseHelp.svelte",
+          "line": 72,
+          "kind": "attr:title",
+          "raw": "Lend a hand",
+          "quote": "\""
+        },
+        {
           "file": "web/src/lib/patchWorkspace.js",
           "line": 77,
           "kind": "js-string",
@@ -29479,7 +29486,7 @@
         },
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 516,
+          "line": 526,
           "kind": "markup",
           "raw": "Nothing recorded yet.",
           "quote": null
@@ -38148,7 +38155,7 @@
         },
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 304,
+          "line": 308,
           "kind": "markup",
           "raw": "About",
           "quote": null
@@ -39575,7 +39582,7 @@
         },
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 461,
+          "line": 471,
           "kind": "markup",
           "raw": "Documents",
           "quote": null
@@ -46048,6 +46055,100 @@
       }
     },
     {
+      "id": "5e2b8e96503d",
+      "text": "Sign up",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchGlimpseHelp.svelte",
+          "line": 66,
+          "kind": "js-string",
+          "raw": "Sign up",
+          "quote": "'",
+          "at": "label"
+        },
+        {
+          "file": "web/src/lib/helpSections.js",
+          "line": 29,
+          "kind": "js-string",
+          "raw": "Sign up",
+          "quote": "'",
+          "at": "label"
+        }
+      ]
+    },
+    {
+      "id": "7e265a9a797b",
+      "text": "Noticeboard",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Reviewed by the maintainer in session on 2026-09-04 (PR #207): em dashes removed from the copy and placeholders made plain; the rest left as drafted on purpose.",
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchGlimpseNotices.svelte",
+          "line": 53,
+          "kind": "attr:title",
+          "raw": "Noticeboard",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/lib/patchWorkspace.js",
+          "line": 70,
+          "kind": "js-string",
+          "raw": "Noticeboard",
+          "quote": "'",
+          "at": "label"
+        },
+        {
+          "file": "web/src/lib/patchWorkspace.js",
+          "line": 112,
+          "kind": "js-string",
+          "raw": "Noticeboard",
+          "quote": "'",
+          "at": "label"
+        },
+        {
+          "file": "web/src/lib/patchWorkspace.js",
+          "line": 211,
+          "kind": "js-string",
+          "raw": "Noticeboard",
+          "quote": "'",
+          "at": "label"
+        },
+        {
+          "file": "web/src/pages/PatchSettingsNoticeboard.svelte",
+          "line": 98,
+          "kind": "markup",
+          "raw": "Noticeboard",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "190c5a0e41e2",
+      "text": "Nothing posted yet.",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchGlimpseNotices.svelte",
+          "line": 60,
+          "kind": "markup",
+          "raw": "Nothing posted yet.",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "a0a44ed8cfc3",
       "text": "everything",
       "words": 1,
@@ -46387,7 +46488,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 339,
+          "line": 343,
           "kind": "markup",
           "raw": "atproto handle, proved when this patch was claimed",
           "quote": null
@@ -46405,7 +46506,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 348,
+          "line": 352,
           "kind": "markup",
           "raw": "Events",
           "quote": null
@@ -46477,7 +46578,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 360,
+          "line": 364,
           "kind": "markup",
           "raw": "Community-submitted",
           "quote": null
@@ -46502,7 +46603,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 406,
+          "line": 410,
           "kind": "markup",
           "raw": "{moreEvents} more upcoming",
           "quote": null
@@ -46520,7 +46621,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 409,
+          "line": 413,
           "kind": "markup",
           "raw": "No upcoming events.",
           "quote": null
@@ -46545,7 +46646,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 442,
+          "line": 449,
           "kind": "markup",
           "raw": "No members yet.",
           "quote": null
@@ -46567,6 +46668,24 @@
       ]
     },
     {
+      "id": "da8b12f11feb",
+      "text": "{votesOwed} to vote on",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchProfileGlimpses.svelte",
+          "line": 464,
+          "kind": "markup",
+          "raw": "{votesOwed} to vote on",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "0de5aa3dfbe7",
       "text": "{moreProposals} more",
       "words": 1,
@@ -46577,7 +46696,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 503,
+          "line": 513,
           "kind": "markup",
           "raw": "{moreProposals} more",
           "quote": null
@@ -46595,7 +46714,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 512,
+          "line": 522,
           "kind": "markup",
           "raw": "Proposals and decisions here are not public.",
           "quote": null
@@ -46613,7 +46732,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 514,
+          "line": 524,
           "kind": "markup",
           "raw": "Nothing published yet.",
           "quote": null
@@ -59435,25 +59554,6 @@
       ]
     },
     {
-      "id": "5e2b8e96503d",
-      "text": "Sign up",
-      "words": 2,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/lib/helpSections.js",
-          "line": 29,
-          "kind": "js-string",
-          "raw": "Sign up",
-          "quote": "'",
-          "at": "label"
-        }
-      ]
-    },
-    {
       "id": "dca5fa430c12",
       "text": "Not sure",
       "words": 2,
@@ -60519,48 +60619,6 @@
           "raw": "noticeboard",
           "quote": "'",
           "at": "id"
-        }
-      ]
-    },
-    {
-      "id": "7e265a9a797b",
-      "text": "Noticeboard",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Reviewed by the maintainer in session on 2026-09-04 (PR #207): em dashes removed from the copy and placeholders made plain; the rest left as drafted on purpose.",
-      "occurrences": [
-        {
-          "file": "web/src/lib/patchWorkspace.js",
-          "line": 70,
-          "kind": "js-string",
-          "raw": "Noticeboard",
-          "quote": "'",
-          "at": "label"
-        },
-        {
-          "file": "web/src/lib/patchWorkspace.js",
-          "line": 112,
-          "kind": "js-string",
-          "raw": "Noticeboard",
-          "quote": "'",
-          "at": "label"
-        },
-        {
-          "file": "web/src/lib/patchWorkspace.js",
-          "line": 211,
-          "kind": "js-string",
-          "raw": "Noticeboard",
-          "quote": "'",
-          "at": "label"
-        },
-        {
-          "file": "web/src/pages/PatchSettingsNoticeboard.svelte",
-          "line": 98,
-          "kind": "markup",
-          "raw": "Noticeboard",
-          "quote": null
         }
       ]
     },

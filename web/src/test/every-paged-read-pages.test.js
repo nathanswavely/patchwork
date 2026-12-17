@@ -48,6 +48,16 @@ const ALLOWED = [
     reason: 'a glimpse of the three newest, which states the total it is drawn from',
   },
   {
+    file: 'components/PatchGlimpseNotices.svelte',
+    call: '/notices?limit=',
+    reason: 'a glimpse of the two latest notices; the Noticeboard beside it pages',
+  },
+  {
+    file: 'components/PatchGlimpseHelp.svelte',
+    call: '/help/volunteers?status=pending&limit=6',
+    reason: 'a glimpse of who is waiting, with the count the server makes across the whole list',
+  },
+  {
     file: 'pages/Dashboard.svelte',
     call: '/proposals?status=open&limit=',
     reason: 'reads only awaiting_your_vote, which the server counts across the whole patch',
