@@ -105,7 +105,7 @@ describe('the members page distinguishes empty from withheld', () => {
 });
 
 describe('the profile glimpse', () => {
-  const src = source('components/PatchProfileGlimpses.svelte');
+  const src = source('components/PatchGlimpseMembers.svelte');
 
   it('collapses the section when the list is withheld', () => {
     expect(src).toMatch(/showMembers = \$derived\(!isUnclaimed && !rosterWithheld/);

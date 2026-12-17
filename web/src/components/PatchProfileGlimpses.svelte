@@ -34,6 +34,8 @@
   import { httpHref, linkHost } from '../lib/links.js';
   import PatchGlimpseNotices from './PatchGlimpseNotices.svelte';
   import PatchGlimpseHelp from './PatchGlimpseHelp.svelte';
+  import PatchGlimpseMembers from './PatchGlimpseMembers.svelte';
+  import PatchWaiting from './PatchWaiting.svelte';
 
   // The glimpse shows three, not the five it used to fetch. A stacked row
   // is taller than the clipped one-liner it replaces, and the section
@@ -79,16 +81,12 @@
   // Whether the rooms have answered. An empty state before they have would
   // report "no events" about a patch nobody has asked yet.
   let loaded = $state(false);
-  let members = $state([]);
-  let memberTotal = $state(0);
-  // What this patch publishes (docs/adr/095), read off the listing that
-  // applied it. Without it a follower — an outsider for this purpose — gets
-  // the standing clause below, an empty array, and a glimpse announcing
-  // "No members yet" about a patch with forty people in it.
-  let publicMemberList = $state('everyone');
   let recentProposals = $state([]);
   let proposalTotal = $state(0);
   let votesOwed = $state(0);
+  // What the rooms drawn by their own components say is waiting on the viewer.
+  let joinAsks = $state(0);
+  let helpAsks = $state(0);
   let governanceDocs = $state([]);
   // Whether the governance list this viewer got held only what the patch
   // published. Read off the listing that applied the rule, so the empty
@@ -146,14 +144,6 @@
    * brand-new patch renders zero doors and strands its own admin.
    */
   let showEvents = $derived(recentEvents.length > 0 || hasStanding || isAdmin || postingRight !== 'none');
-  // Whoever is not in the room reads the patch's public answer, instance
-  // admins excepted — they see every room already, everywhere.
-  let rosterInsider = $derived(isAdmin || membershipRole === 'member' || membershipRole === 'admin');
-  let rosterWithheld = $derived(!rosterInsider && publicMemberList === 'nobody');
-  let rosterAdminsOnly = $derived(!rosterInsider && publicMemberList === 'admins');
-  // A withheld list collapses the glimpse rather than showing an empty one:
-  // the door it would be is the members page, and that page says why.
-  let showMembers = $derived(!isUnclaimed && !rosterWithheld && (members.length > 0 || hasStanding || isAdmin));
   let showGovernance = $derived(
     canSeeGovernance && (governanceDocs.length > 0 || recentProposals.length > 0 || hasStanding || isAdmin)
   );
@@ -217,9 +207,8 @@
     // — absence, not an empty state — so neither fetch runs for one.
     const asked = slug;
     loaded = false;
-    const [eventData, memberData, proposalData, charterData] = await Promise.all([
+    const [eventData, proposalData, charterData] = await Promise.all([
       api(`events?node_slug=${encodeURIComponent(slug)}&from=${encodeURIComponent(upcomingFrom())}&limit=${GLIMPSE_EVENTS}`).catch(() => ({ items: [] })),
-      (isUnclaimed ? Promise.resolve({ items: [] }) : api(`nodes/${slug}/members?limit=12`)).catch(() => ({ items: [] })),
       (wantGovernance ? api(`nodes/${slug}/proposals?limit=3`) : Promise.resolve({ items: [] })).catch(() => ({ items: [] })),
       (wantGovernance ? api(`nodes/${slug}/governance`) : Promise.resolve({ items: [] })).catch(() => ({ items: [] })),
     ]);
@@ -228,12 +217,6 @@
     // would land under the patch they chose.
     if (asked !== slug) return;
     recentEvents = eventData.items || eventData || [];
-    // Admins plus members, never followers (CONTEXT.md "Member count"). The
-    // endpoint hands insiders the follower rows too, which belong to the
-    // members room's own page, not to a glimpse headed "Members".
-    members = (memberData.items || memberData || []).filter((m) => m.role !== 'follower');
-    memberTotal = node?.member_count ?? members.length;
-    publicMemberList = memberData.public_member_list || 'everyone';
     recentProposals = proposalData.items || proposalData || [];
     proposalTotal = proposalData.total ?? recentProposals.length;
     votesOwed = proposalData.awaiting_your_vote ?? 0;
@@ -296,6 +279,7 @@
 </script>
 
 {#if node}
+  <PatchWaiting {slug} {helpAsks} {joinAsks} {votesOwed} />
   <!-- Glimpses: one per room, each its own door.
        About sits first: it says what this patch *is*, and the events
        under it read differently once you know. ADR 042 originally led
@@ -416,40 +400,8 @@
   {/if}
 
   <PatchGlimpseNotices {slug} {membershipRole} {isUnclaimed} {active} />
-  <PatchGlimpseHelp {slug} {membershipRole} {isUnclaimed} {active} />
-
-  <!-- Members: the public list ADR 006 designed, which the profile never
-       showed. Hidden memberships are filtered server-side. -->
-  {#if showMembers}
-    <section class="profile-section">
-      <div class="section-head">
-        <a class="section-title" href="/patches/{slug}/members" onclick={go(`/patches/${slug}/members`)}>{rosterAdminsOnly ? 'Admins' : 'Members'}</a>
-        <!-- The total belongs to a section headed Members. Beside "Admins"
-             it would count people the list below deliberately omits. -->
-        {#if !rosterAdminsOnly && members.length > 0 && memberTotal > members.length}
-          <span class="section-meta lt-muted">{memberTotal}</span>
-        {/if}
-      </div>
-      {#if members.length > 0}
-        <div class="member-list">
-          {#each members as m (m.id)}
-            <a href="/users/{m.username}" class="member-chip" onclick={go(`/users/${m.username}`)} title="{m.display_name || m.username} · {m.role}">
-              <span class="lt-avatar member-avatar">
-                {#if m.avatar_url}
-                  <img src={m.avatar_url} alt="" />
-                {:else}
-                  {(m.display_name || m.username || '?')[0].toUpperCase()}
-                {/if}
-              </span>
-              <span class="member-name">{m.display_name || m.username}</span>
-            </a>
-          {/each}
-        </div>
-      {:else if loaded}
-        <p class="glimpse-empty lt-muted">No members yet.</p>
-      {/if}
-    </section>
-  {/if}
+  <PatchGlimpseHelp {slug} {membershipRole} {isUnclaimed} {active} onWaiting={(n) => { helpAsks = n; }} />
+  <PatchGlimpseMembers {slug} {node} {isAdmin} {isUnclaimed} {membershipRole} {active} onWaiting={(n) => { joinAsks = n; }} />
 
   {#if showGovernance}
     <section class="profile-section">
@@ -748,49 +700,6 @@
 
   .about-handle .handle-note {
     font-size: 0.78rem;
-  }
-
-  /* Members */
-  .member-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-
-  .member-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.25rem 0.55rem 0.25rem 0.25rem;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    text-decoration: none;
-    color: var(--color-text);
-    transition: background 100ms ease;
-  }
-
-  .member-chip:hover {
-    background: var(--color-overlay);
-    text-decoration: none;
-  }
-
-  .member-avatar {
-    --lt-avatar-size: 22px;
-    /* A crowd of them: a whisper of ground, and an initial kept legible
-       at 22px (Liquid Textile's 0.4 of the size would be under 9px). */
-    background: var(--color-overlay);
-    color: var(--color-text-muted);
-    font-size: 0.7rem;
-    font-weight: 700;
-  }
-
-  .member-name {
-    font-size: 0.8rem;
-    font-weight: 500;
-    max-width: 9rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   /* Proposals */

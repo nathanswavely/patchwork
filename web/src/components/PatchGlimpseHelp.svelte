@@ -17,7 +17,7 @@
 
   const GLIMPSE_PEOPLE = 2;
 
-  let { slug = '', membershipRole = '', isUnclaimed = false, active = true } = $props();
+  let { slug = '', membershipRole = '', isUnclaimed = false, active = true, onWaiting = () => {} } = $props();
 
   let inRoom = $derived(!isUnclaimed && (membershipRole === 'member' || membershipRole === 'admin'));
 
@@ -32,6 +32,7 @@
   async function load(asked) {
     volunteering = null;
     waiting = 0;
+    onWaiting(0);
     people = [];
     try {
       const data = volunteeringFromPayload(await api(`nodes/${asked}/help/volunteering`));
@@ -41,6 +42,7 @@
       const asks = await api(`nodes/${asked}/help/volunteers?status=pending&limit=6`);
       if (asked !== slug) return;
       waiting = asks?.counts?.pending || 0;
+      onWaiting(waiting);
       people = asksByPerson(asks?.items || [], data.areas).slice(0, GLIMPSE_PEOPLE);
     } catch {
       // A room that would not open is not announced on the patch's page.

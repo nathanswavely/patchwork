@@ -38,7 +38,7 @@ const ALLOWED = [
     reason: 'the bell shows the ten newest and links to /notifications, which pages',
   },
   {
-    file: 'components/PatchProfileGlimpses.svelte',
+    file: 'components/PatchGlimpseMembers.svelte',
     call: '/members?limit=12',
     reason: 'a glimpse of a few faces; the Members tab beside it pages',
   },

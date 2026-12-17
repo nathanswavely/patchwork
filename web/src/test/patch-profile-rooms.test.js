@@ -21,7 +21,8 @@ describe('the profile glimpses the noticeboard and Lend a hand', () => {
     const at = (text) => profile.indexOf(text);
     expect(at('{#if showEvents}')).toBeLessThan(at('<PatchGlimpseNotices'));
     expect(at('<PatchGlimpseNotices')).toBeLessThan(at('<PatchGlimpseHelp'));
-    expect(at('<PatchGlimpseHelp')).toBeLessThan(at('{#if showMembers}'));
+    expect(at('<PatchGlimpseHelp')).toBeLessThan(at('<PatchGlimpseMembers'));
+    expect(at('<PatchGlimpseMembers')).toBeLessThan(at('{#if showGovernance}'));
   });
 
   it('asks for a room only on behalf of somebody in it', () => {
@@ -45,6 +46,19 @@ describe('the profile glimpses the noticeboard and Lend a hand', () => {
     expect(help).toContain('if (!data.viewer.coordinates || data.kinds.length === 0) return;');
     expect(help).toContain("if (waiting > 0) return { label: `${waiting} asking to volunteer`, href: `${base}/volunteers`, waiting: true };");
     expect(help).toContain("if (mine.length === 0) return { label: 'Sign up', href: `${base}/volunteer` };");
+  });
+
+  it('says beside Members how many are asking to join, to the admins who answer', () => {
+    const members = source('components/PatchGlimpseMembers.svelte');
+    expect(members).toContain("(membershipRole === 'admin' && !isUnclaimed ? api(`nodes/${slug}/members?status=pending&limit=1`) : Promise.resolve({}))");
+    expect(members).toContain('joinAsks = pendingData?.member_count ?? 0;');
+    expect(members).toMatch(/\{#if joinAsks > 0\}\s*<a class="section-action waiting"[^>]*>\{joinAsks\} asking to join<\/a>/);
+  });
+
+  it('sums what is waiting in one line at the head of the sections, from what the rooms reported', () => {
+    expect(profile).toContain('<PatchWaiting {slug} {helpAsks} {joinAsks} {votesOwed} />');
+    expect(profile.indexOf('<PatchWaiting')).toBeLessThan(profile.indexOf('showAbout}'));
+    expect(source('components/PatchWaiting.svelte')).toContain('{#if parts.length > 0}');
   });
 
   it('says beside Governance how many votes the viewer owes', () => {

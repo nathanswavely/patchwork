@@ -543,7 +543,7 @@
         },
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 457,
+          "line": 409,
           "kind": "markup",
           "raw": "Governance",
           "quote": null
@@ -26155,7 +26155,7 @@
         },
         {
           "file": "web/src/components/PatchGlimpseHelp.svelte",
-          "line": 72,
+          "line": 74,
           "kind": "attr:title",
           "raw": "Lend a hand",
           "quote": "\""
@@ -29486,7 +29486,7 @@
         },
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 526,
+          "line": 478,
           "kind": "markup",
           "raw": "Nothing recorded yet.",
           "quote": null
@@ -38155,7 +38155,7 @@
         },
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 308,
+          "line": 292,
           "kind": "markup",
           "raw": "About",
           "quote": null
@@ -39582,7 +39582,7 @@
         },
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 471,
+          "line": 423,
           "kind": "markup",
           "raw": "Documents",
           "quote": null
@@ -46065,7 +46065,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchGlimpseHelp.svelte",
-          "line": 66,
+          "line": 68,
           "kind": "js-string",
           "raw": "Sign up",
           "quote": "'",
@@ -46078,6 +46078,56 @@
           "raw": "Sign up",
           "quote": "'",
           "at": "label"
+        }
+      ]
+    },
+    {
+      "id": "90346b9132de",
+      "text": "{joinAsks} asking to join",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchGlimpseMembers.svelte",
+          "line": 93,
+          "kind": "markup",
+          "raw": "{joinAsks} asking to join",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "12dc83c54e6c",
+      "text": "No members yet.",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchGlimpseMembers.svelte",
+          "line": 112,
+          "kind": "markup",
+          "raw": "No members yet.",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchMembers.svelte",
+          "line": 156,
+          "kind": "markup",
+          "raw": "No members yet.",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 666,
+          "kind": "markup",
+          "raw": "No members yet.",
+          "quote": null
         }
       ]
     },
@@ -46488,7 +46538,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 343,
+          "line": 327,
           "kind": "markup",
           "raw": "atproto handle, proved when this patch was claimed",
           "quote": null
@@ -46506,7 +46556,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 352,
+          "line": 336,
           "kind": "markup",
           "raw": "Events",
           "quote": null
@@ -46578,7 +46628,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 364,
+          "line": 348,
           "kind": "markup",
           "raw": "Community-submitted",
           "quote": null
@@ -46603,7 +46653,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 410,
+          "line": 394,
           "kind": "markup",
           "raw": "{moreEvents} more upcoming",
           "quote": null
@@ -46621,7 +46671,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 413,
+          "line": 397,
           "kind": "markup",
           "raw": "No upcoming events.",
           "quote": null
@@ -46631,38 +46681,6 @@
           "line": 429,
           "kind": "markup",
           "raw": "No upcoming events.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "12dc83c54e6c",
-      "text": "No members yet.",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 449,
-          "kind": "markup",
-          "raw": "No members yet.",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchMembers.svelte",
-          "line": 156,
-          "kind": "markup",
-          "raw": "No members yet.",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 666,
-          "kind": "markup",
-          "raw": "No members yet.",
           "quote": null
         }
       ]
@@ -46678,7 +46696,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 464,
+          "line": 416,
           "kind": "markup",
           "raw": "{votesOwed} to vote on",
           "quote": null
@@ -46696,7 +46714,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 513,
+          "line": 465,
           "kind": "markup",
           "raw": "{moreProposals} more",
           "quote": null
@@ -46714,7 +46732,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 522,
+          "line": 474,
           "kind": "markup",
           "raw": "Proposals and decisions here are not public.",
           "quote": null
@@ -46732,7 +46750,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 524,
+          "line": 476,
           "kind": "markup",
           "raw": "Nothing published yet.",
           "quote": null
