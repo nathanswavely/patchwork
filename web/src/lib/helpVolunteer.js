@@ -215,3 +215,40 @@ export function countsAfter(counts, item, answer) {
   }
   return next;
 }
+
+/**
+ * The coordinators' rows as one card per person and kind of help, in the
+ * order the server sent them: the person and their answers once, and each
+ * area they asked for as a row of its own to be answered, in the patch's
+ * order of areas. The list is paged
+ * a row at a time, so a card may gain rows when more are read.
+ */
+export function asksByPerson(items, areas = []) {
+  // A card's rows follow the patch's own order of areas, not the order asked.
+  const place = new Map((areas || []).map((area, i) => [area.id, i]));
+  const at = (item) => (place.has(item.area_id) ? place.get(item.area_id) : place.size);
+  const cards = [];
+  const byKey = new Map();
+  for (const item of items || []) {
+    const key = `${item.user_id}|${item.kind_id}`;
+    let card = byKey.get(key);
+    if (!card) {
+      card = {
+        key,
+        user_id: item.user_id,
+        username: item.username,
+        display_name: item.display_name,
+        kind_name: item.kind_name,
+        is_member: item.is_member === true,
+        paused: item.paused === true,
+        answers: item.answers || [],
+        rows: [],
+      };
+      byKey.set(key, card);
+      cards.push(card);
+    }
+    card.rows.push(item);
+  }
+  for (const card of cards) card.rows.sort((x, y) => at(x) - at(y));
+  return cards;
+}

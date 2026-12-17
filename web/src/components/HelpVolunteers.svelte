@@ -1,8 +1,12 @@
 <script>
   // "Lend a hand", Volunteers: the asks a coordinator answers
   // (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
-  // decision 4). One row per person, kind and area, limited by the server to
-  // the areas this viewer's grants cover; a patch admin sees them all.
+  // decision 4). The server sends one row per person, kind and area,
+  // limited to the areas this viewer's grants cover (a patch admin sees
+  // them all), and the page draws one card per person and kind
+  // (asksByPerson): who they are and what they answered once, and each
+  // area as a row with its own yes and no, since a coordinator may say yes
+  // to one area and no to another.
   //
   // The list is paged, so it is read a page at a time and "More" carries
   // next_cursor back. The counts ride beside the rows and cover the whole
@@ -16,9 +20,9 @@
   import { showToast } from '../stores/toast.svelte.js';
   import ConfirmAction from './ConfirmAction.svelte';
   import SegmentedControl from './SegmentedControl.svelte';
-  import { answerConfirm, countsAfter } from '../lib/helpVolunteer.js';
+  import { answerConfirm, countsAfter, asksByPerson } from '../lib/helpVolunteer.js';
 
-  let { slug = '' } = $props();
+  let { slug = '', volunteering = null } = $props();
 
   const PAGE = 50;
 
@@ -82,8 +86,11 @@
         method: 'POST',
         body: { answer: verdict },
       });
-      // Answered, it belongs to the other list or to none.
-      items = items.filter((i) => i.id !== item.id);
+      // Answered, it belongs to the other list or to none. A yes made the
+      // person a member, which their other rows should say.
+      items = items
+        .filter((i) => i.id !== item.id)
+        .map((i) => (verdict === 'approve' && i.user_id === item.user_id ? { ...i, is_member: true } : i));
       counts = countsAfter(counts, item, verdict);
       showToast(verdict === 'approve' ? 'Approved' : 'Declined', 'success');
     } catch (e) {
@@ -97,9 +104,7 @@
     return `/users/${encodeURIComponent(item.username)}`;
   }
 
-  function where(item) {
-    return item.area_name ? `${item.kind_name} · ${item.area_name}` : item.kind_name;
-  }
+  let cards = $derived(asksByPerson(items, volunteering?.areas));
 </script>
 
 <div class="lists">
@@ -123,25 +128,22 @@
   <p class="lt-muted">None yet.</p>
 {:else}
   <ul class="rows">
-    {#each items as item (item.id)}
-      {@const confirmApprove = answerConfirm(item, 'approve')}
-      {@const confirmDecline = answerConfirm(item, 'decline')}
-      {@const busy = answering.has(item.id)}
+    {#each cards as card (card.key)}
       <li class="lt-card row">
         <div class="who">
           <a
-            href={personHref(item)}
+            href={personHref(card)}
             class="name"
-            onclick={(e) => { e.preventDefault(); navigate(personHref(item)); }}
-          >{item.display_name || item.username}</a>
-          <span class="lt-tag">{item.is_member ? 'Member' : 'Not a member'}</span>
-          {#if item.paused}<span class="lt-tag">Paused</span>{/if}
+            onclick={(e) => { e.preventDefault(); navigate(personHref(card)); }}
+          >{card.display_name || card.username}</a>
+          <span class="lt-tag">{card.is_member ? 'Member' : 'Not a member'}</span>
+          {#if card.paused}<span class="lt-tag">Paused</span>{/if}
         </div>
-        <p class="lt-muted where">{where(item)}</p>
+        <p class="lt-muted where">{card.kind_name}</p>
 
-        {#if (item.answers || []).some((a) => a.answer)}
+        {#if card.answers.some((a) => a.answer)}
           <dl class="answers">
-            {#each item.answers as a}
+            {#each card.answers as a}
               {#if a.answer}
                 <dt>{a.prompt}</dt>
                 <dd>{a.answer}</dd>
@@ -150,37 +152,47 @@
           </dl>
         {/if}
 
-        <div class="lt-actions">
-          {#if item.status === 'pending'}
-            {#if confirmApprove}
-              <ConfirmAction
-                label="Approve"
-                prompt={confirmApprove.prompt}
-                confirmLabel={confirmApprove.confirmLabel}
-                disabled={busy}
-                onConfirm={() => answer(item, 'approve')}
-              />
-            {:else}
-              <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" disabled={busy} onclick={() => answer(item, 'approve')}>
-                Approve
-              </button>
-            {/if}
-          {/if}
-          {#if confirmDecline}
-            <ConfirmAction
-              label="Decline"
-              prompt={confirmDecline.prompt}
-              confirmLabel={confirmDecline.confirmLabel}
-              variant="danger"
-              disabled={busy}
-              onConfirm={() => answer(item, 'decline')}
-            />
-          {:else}
-            <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" disabled={busy} onclick={() => answer(item, 'decline')}>
-              Decline
-            </button>
-          {/if}
-        </div>
+        <ul class="areas">
+          {#each card.rows as item (item.id)}
+            {@const confirmApprove = answerConfirm(item, 'approve')}
+            {@const confirmDecline = answerConfirm(item, 'decline')}
+            {@const busy = answering.has(item.id)}
+            <li class="area">
+              {#if item.area_name}<span class="area-name">{item.area_name}</span>{/if}
+              <div class="lt-actions">
+                {#if item.status === 'pending'}
+                  {#if confirmApprove}
+                    <ConfirmAction
+                      label="Approve"
+                      prompt={confirmApprove.prompt}
+                      confirmLabel={confirmApprove.confirmLabel}
+                      disabled={busy}
+                      onConfirm={() => answer(item, 'approve')}
+                    />
+                  {:else}
+                    <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" disabled={busy} onclick={() => answer(item, 'approve')}>
+                      Approve
+                    </button>
+                  {/if}
+                {/if}
+                {#if confirmDecline}
+                  <ConfirmAction
+                    label="Decline"
+                    prompt={confirmDecline.prompt}
+                    confirmLabel={confirmDecline.confirmLabel}
+                    variant="danger"
+                    disabled={busy}
+                    onConfirm={() => answer(item, 'decline')}
+                  />
+                {:else}
+                  <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" disabled={busy} onclick={() => answer(item, 'decline')}>
+                    Decline
+                  </button>
+                {/if}
+              </div>
+            </li>
+          {/each}
+        </ul>
       </li>
     {/each}
   </ul>
@@ -223,6 +235,24 @@
   .answers { margin: 0; font-size: 0.9rem; }
   .answers dt { font-weight: 500; margin-top: 0.3rem; overflow-wrap: anywhere; }
   .answers dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+
+  .areas {
+    list-style: none;
+    margin: 0.2rem 0 0;
+    padding: 0;
+  }
+
+  .area {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+    padding: 0.45rem 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .area-name { font-weight: 500; overflow-wrap: anywhere; }
 
   .more { margin-top: 0.75rem; }
 </style>

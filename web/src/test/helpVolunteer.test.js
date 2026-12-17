@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   volunteeringFromPayload, mineFromPayload, withMine,
   volunteerDraft, volunteerBody, volunteerProblem, sameAsk,
-  statusWord, standing, answerConfirm, countsAfter, waitingToAskAgain, listingNote, MAX_ANSWER,
+  statusWord, standing, answerConfirm, countsAfter, waitingToAskAgain, listingNote, MAX_ANSWER, asksByPerson,
 } from '../lib/helpVolunteer.js';
 
 const areas = [{ id: 'a1', name: 'Southeast' }, { id: 'a2', name: 'West End' }, { id: 'a3', name: 'Cabbage Hill' }];
@@ -209,5 +209,45 @@ describe('answering a volunteer', () => {
     expect(countsAfter(counts, { status: 'pending' }, 'decline')).toEqual({ pending: 1, active: 1 });
     expect(countsAfter(counts, { status: 'active' }, 'decline')).toEqual({ pending: 2, active: 0 });
     expect(countsAfter({}, { status: 'active' }, 'decline')).toEqual({ pending: 0, active: 0 });
+  });
+});
+
+describe('asksByPerson', () => {
+  const row = (id, user, kind, area, extra = {}) => ({
+    id, user_id: user, username: user, display_name: user.toUpperCase(),
+    kind_id: kind, kind_name: kind, area_name: area, is_member: false, paused: false, answers: [], ...extra,
+  });
+
+  it('draws one card per person and kind, in the order sent', () => {
+    const cards = asksByPerson([
+      row('1', 'ana', 'rides', 'West End'),
+      row('2', 'bo', 'rides', 'West End'),
+      row('3', 'ana', 'rides', 'Southeast'),
+      row('4', 'ana', 'yard', 'Southeast'),
+    ]);
+    expect(cards.map((c) => [c.username, c.kind_name, c.rows.map((r) => r.id)])).toEqual([
+      ['ana', 'rides', ['1', '3']],
+      ['bo', 'rides', ['2']],
+      ['ana', 'yard', ['4']],
+    ]);
+  });
+
+  it('carries the person and their answers once', () => {
+    const answers = [{ prompt: 'Days?', answer: 'Weekends' }];
+    const [card] = asksByPerson([row('1', 'ana', 'rides', 'A', { is_member: true, paused: true, answers })]);
+    expect(card).toMatchObject({ display_name: 'ANA', is_member: true, paused: true, answers });
+  });
+
+  it("orders a card's rows as the patch orders its areas", () => {
+    const rows = [
+      { ...row('1', 'ana', 'rides', 'West End'), area_id: 'w' },
+      { ...row('2', 'ana', 'rides', 'Southeast'), area_id: 's' },
+    ];
+    const [card] = asksByPerson(rows, [{ id: 's' }, { id: 'w' }]);
+    expect(card.rows.map((r) => r.id)).toEqual(['2', '1']);
+  });
+
+  it('is empty for nothing', () => {
+    expect(asksByPerson(null)).toEqual([]);
   });
 });

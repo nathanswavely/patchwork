@@ -229,7 +229,13 @@ describe('the coordinators\' list is paged', () => {
     expect(list).toContain("answerConfirm(item, 'approve')");
     expect(list).toContain("answerConfirm(item, 'decline')");
     expect(list).toContain("body: { answer: verdict },");
-    expect(list).toContain("{item.is_member ? 'Member' : 'Not a member'}");
+    expect(list).toContain("{card.is_member ? 'Member' : 'Not a member'}");
+  });
+
+  it('draws one card per person and help type, each area a row to answer', () => {
+    expect(list).toContain('let cards = $derived(asksByPerson(items, volunteering?.areas));');
+    expect(list).toContain('{#each cards as card (card.key)}');
+    expect(list).toContain('{#each card.rows as item (item.id)}');
   });
 });
 
