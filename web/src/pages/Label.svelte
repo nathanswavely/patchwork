@@ -133,7 +133,7 @@
           {/each}
         </ul>
         <div class="cost-total">
-          <span>About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running</span>
+          <span>The people who run this quilt pay about {formatMoney(label.total_monthly_minor, label.currency)} a month in all</span>
           <span class="cost-honesty lt-muted">The stewards typed these numbers in themselves. Nobody audits this.</span>
         </div>
       {/if}
