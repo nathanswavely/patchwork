@@ -76831,7 +76831,7 @@
       "text": "The people who run this quilt pay about {formatMoney(label.total_monthly_minor, label.currency)} a month in all",
       "words": 12,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
