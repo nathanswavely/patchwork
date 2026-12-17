@@ -42517,7 +42517,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelGist.svelte",
-          "line": 34,
+          "line": 35,
           "kind": "markup",
           "raw": "Who runs this",
           "quote": null
@@ -42535,41 +42535,9 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelGist.svelte",
-          "line": 35,
+          "line": 36,
           "kind": "markup",
           "raw": "Stewarded by {stewardLine}",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "d9b345761dec",
-      "text": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/LabelGist.svelte",
-          "line": 38,
-          "kind": "markup",
-          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
-          "quote": null
-        },
-        {
-          "file": "web/src/components/ShellSheets.svelte",
-          "line": 105,
-          "kind": "markup",
-          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 136,
-          "kind": "markup",
-          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
           "quote": null
         }
       ]
@@ -42585,14 +42553,14 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelGist.svelte",
-          "line": 41,
+          "line": 37,
           "kind": "markup",
           "raw": "Read the Label &rarr;",
           "quote": null
         },
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 106,
+          "line": 105,
           "kind": "markup",
           "raw": "Read the Label &rarr;",
           "quote": null
@@ -61472,7 +61440,7 @@
         },
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 120,
+          "line": 119,
           "kind": "markup",
           "raw": "the lining",
           "quote": null
@@ -76859,6 +76827,24 @@
       ]
     },
     {
+      "id": "99e23a6f0dfd",
+      "text": "The people who run this quilt pay about {formatMoney(label.total_monthly_minor, label.currency)} a month in all",
+      "words": 12,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 136,
+          "kind": "markup",
+          "raw": "The people who run this quilt pay about {formatMoney(label.total_monthly_minor, label.currency)} a month in all",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "dc86bdce4422",
       "text": "The stewards typed these numbers in themselves. Nobody audits this.",
       "words": 10,
@@ -88816,7 +88802,7 @@
         },
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 120,
+          "line": 119,
           "kind": "markup",
           "raw": "Every patch starts from",
           "quote": null
@@ -90184,60 +90170,6 @@
       ]
     },
     {
-      "id": "3adcab0714a5",
-      "text": " and costs about",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/Welcome.svelte",
-          "line": 99,
-          "kind": "markup",
-          "raw": "&nbsp;and costs\n            about",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "8ab28d06f9a6",
-      "text": "{formatMoney(label.total_monthly_minor, label.currency)}/month",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/Welcome.svelte",
-          "line": 100,
-          "kind": "markup",
-          "raw": "{formatMoney(label.total_monthly_minor, label.currency)}/month",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "a3d78ca02f8b",
-      "text": "to run",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/Welcome.svelte",
-          "line": 100,
-          "kind": "markup",
-          "raw": "to run",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "530f6637af2d",
       "text": "What's expected here",
       "words": 3,
@@ -90248,7 +90180,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 112,
+          "line": 111,
           "kind": "markup",
           "raw": "What's expected here",
           "quote": null
@@ -90266,7 +90198,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 113,
+          "line": 112,
           "kind": "markup",
           "raw": "The heart of the",
           "quote": null
@@ -90284,7 +90216,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 113,
+          "line": 112,
           "kind": "markup",
           "raw": "agreement",
           "quote": null
@@ -90302,7 +90234,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 113,
+          "line": 112,
           "kind": "markup",
           "raw": "you accepted when you created your account:",
           "quote": null
@@ -90320,7 +90252,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 115,
+          "line": 114,
           "kind": "markup",
           "raw": "Treat every person with dignity and respect",
           "quote": null
@@ -90338,7 +90270,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 116,
+          "line": 115,
           "kind": "markup",
           "raw": "Participate in good faith",
           "quote": null
@@ -90356,7 +90288,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 117,
+          "line": 116,
           "kind": "markup",
           "raw": "Support the communities you join",
           "quote": null
@@ -90374,7 +90306,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 118,
+          "line": 117,
           "kind": "markup",
           "raw": "Report harmful behavior instead of ignoring it",
           "quote": null
@@ -90392,7 +90324,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 120,
+          "line": 119,
           "kind": "markup",
           "raw": ", the shared baseline behind these.",
           "quote": null
@@ -90410,7 +90342,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 125,
+          "line": 124,
           "kind": "markup",
           "raw": "Continue &rarr;",
           "quote": null
@@ -90428,7 +90360,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 128,
+          "line": 127,
           "kind": "markup",
           "raw": "Build your quilt instead",
           "quote": null
@@ -90446,7 +90378,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 132,
+          "line": 131,
           "kind": "markup",
           "raw": "Build your quilt &rarr;",
           "quote": null
@@ -90464,7 +90396,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 135,
+          "line": 134,
           "kind": "markup",
           "raw": "Here to create a patch?",
           "quote": null
@@ -90482,7 +90414,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 141,
+          "line": 140,
           "kind": "markup",
           "raw": "I'll explore on my own",
           "quote": null
@@ -101082,6 +101014,92 @@
           "kind": "attr:label",
           "raw": "Delete",
           "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "d9b345761dec",
+      "text": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LabelGist.svelte",
+          "line": 38,
+          "kind": "markup",
+          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/ShellSheets.svelte",
+          "line": 105,
+          "kind": "markup",
+          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 136,
+          "kind": "markup",
+          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3adcab0714a5",
+      "text": " and costs about",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Welcome.svelte",
+          "line": 99,
+          "kind": "markup",
+          "raw": "&nbsp;and costs\n            about",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8ab28d06f9a6",
+      "text": "{formatMoney(label.total_monthly_minor, label.currency)}/month",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Welcome.svelte",
+          "line": 100,
+          "kind": "markup",
+          "raw": "{formatMoney(label.total_monthly_minor, label.currency)}/month",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a3d78ca02f8b",
+      "text": "to run",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Welcome.svelte",
+          "line": 100,
+          "kind": "markup",
+          "raw": "to run",
+          "quote": null
         }
       ]
     }
