@@ -40480,11 +40480,11 @@
       ]
     },
     {
-      "id": "750a11aa2a26",
-      "text": "e.g. Do you have a shovel?",
+      "id": "d78cc47165bb",
+      "text": "e.g. Which days are you free?",
       "words": 6,
       "tier": "helper",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40492,7 +40492,7 @@
           "file": "web/src/components/HelpKindEditor.svelte",
           "line": 265,
           "kind": "attr:placeholder",
-          "raw": "e.g. Do you have a shovel?",
+          "raw": "e.g. Which days are you free?",
           "quote": "\""
         }
       ]
@@ -102137,6 +102137,24 @@
       "authorship": {
         "kind": "written"
       }
+    },
+    {
+      "id": "750a11aa2a26",
+      "text": "e.g. Do you have a shovel?",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpKindEditor.svelte",
+          "line": 265,
+          "kind": "attr:placeholder",
+          "raw": "e.g. Do you have a shovel?",
+          "quote": "\""
+        }
+      ]
     }
   ],
   "baseline": [

@@ -262,7 +262,7 @@
             type="text"
             class="lt-field question-input"
             maxlength={MAX_QUESTION_PROMPT}
-            placeholder="e.g. Do you have a shovel?"
+            placeholder="e.g. Which days are you free?"
             aria-label="Question {i + 1}"
             bind:value={question.prompt}
           />
