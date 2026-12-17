@@ -54,6 +54,12 @@ func SetHelpCoordinators(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
 			return
 		}
+		// The whole set, so a body that leaves the key out is not read as
+		// "nobody": that would end every grant on a slip.
+		if req.Coordinators == nil {
+			writeJSONError(w, http.StatusBadRequest, "send the whole list of coordinators, or an empty list for none")
+			return
+		}
 
 		var coordinators []model.HelpCoordinator
 		granted, ended := []string{}, []string{}
@@ -70,9 +76,7 @@ func SetHelpCoordinators(db *database.DB) http.HandlerFunc {
 			// an account outside the patch, a follower and a person who
 			// left all get the same sentence, which says nothing about any
 			// account.
-			eligible, err := idsOf(tx,
-				`SELECT user_id FROM memberships
-				  WHERE node_id = ? AND status = 'active' AND role IN ('member','admin')`, nodeID)
+			eligible, err := helpGrantable(tx, nodeID)
 			if err != nil {
 				return err
 			}

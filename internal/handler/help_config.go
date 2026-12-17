@@ -98,24 +98,34 @@ func cleanHelpLine(raw, what string, min, max int) (string, error) {
 	return s, nil
 }
 
-// cleanHelpGuidelines returns one of a kind's two texts ready to store.
-// Plain text that keeps its line breaks, so it is not passed through
-// cleanShownText, which folds every space into one: line endings become
-// newlines, a control character that is not a newline or a tab is refused,
-// and the whole is trimmed.
-func cleanHelpGuidelines(raw, what string) (string, error) {
+// cleanHelpText returns a text that keeps its line breaks ready to store: a
+// kind's description, or one of its two guidelines. Plain text, so it is not
+// passed through cleanShownText, which folds every space into one. Line
+// endings become newlines and the whole is trimmed. What cleanShownText
+// refuses or drops is refused or dropped here too, since these are the
+// texts a help page will show: a control character that is not a newline or
+// a tab and a private-use character are refused, and a character that draws
+// nothing (a zero-width space, a direction override) is dropped.
+func cleanHelpText(raw, what string, max int) (string, error) {
 	if !utf8.ValidString(raw) {
 		return "", helpBad("%s must be valid text", what)
 	}
-	s := strings.ReplaceAll(strings.ReplaceAll(raw, "\r\n", "\n"), "\r", "\n")
-	for _, r := range s {
-		if unicode.IsControl(r) && r != '\n' && r != '\t' {
+	var b strings.Builder
+	for _, r := range strings.ReplaceAll(strings.ReplaceAll(raw, "\r\n", "\n"), "\r", "\n") {
+		switch {
+		case r == '\n' || r == '\t':
+			b.WriteRune(r)
+		case unicode.IsControl(r), unicode.Is(unicode.Co, r):
 			return "", helpBad("%s cannot hold control characters", what)
+		case drawsNothing(r):
+			// dropped
+		default:
+			b.WriteRune(r)
 		}
 	}
-	s = strings.TrimSpace(s)
-	if len([]rune(s)) > maxHelpGuidelines {
-		return "", helpBad("%s can be at most %d characters", what, maxHelpGuidelines)
+	s := strings.TrimSpace(b.String())
+	if len([]rune(s)) > max {
+		return "", helpBad("%s can be at most %d characters", what, max)
 	}
 	return s, nil
 }
@@ -154,6 +164,12 @@ func SetHelpAreas(db *database.DB) http.HandlerFunc {
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
+			return
+		}
+		// The whole list, so a body that leaves the key out is not read as
+		// "no areas": that would remove every area on a slip.
+		if req.Areas == nil {
+			writeJSONError(w, http.StatusBadRequest, "send the whole list of areas, or an empty list for none")
 			return
 		}
 
@@ -279,7 +295,7 @@ func CreateHelpKind(db *database.DB) http.HandlerFunc {
 			if err != nil {
 				return err
 			}
-			description, err := cleanHelpLine(req.Description, "a kind of help's description", 0, maxHelpKindDescription)
+			description, err := cleanHelpText(req.Description, "a kind of help's description", maxHelpKindDescription)
 			if err != nil {
 				return err
 			}
@@ -432,7 +448,7 @@ func UpdateHelpKind(db *database.DB) http.HandlerFunc {
 				set("name", name)
 			}
 			if req.Description != nil {
-				description, err := cleanHelpLine(*req.Description, "a kind of help's description", 0, maxHelpKindDescription)
+				description, err := cleanHelpText(*req.Description, "a kind of help's description", maxHelpKindDescription)
 				if err != nil {
 					return err
 				}
@@ -442,14 +458,14 @@ func UpdateHelpKind(db *database.DB) http.HandlerFunc {
 				set("active", *req.Active)
 			}
 			if req.GuidelinesAsk != nil {
-				text, err := cleanHelpGuidelines(*req.GuidelinesAsk, "the guidelines for a person asking")
+				text, err := cleanHelpText(*req.GuidelinesAsk, "the guidelines for a person asking", maxHelpGuidelines)
 				if err != nil {
 					return err
 				}
 				set("guidelines_ask", text)
 			}
 			if req.GuidelinesVolunteer != nil {
-				text, err := cleanHelpGuidelines(*req.GuidelinesVolunteer, "the guidelines for a person volunteering")
+				text, err := cleanHelpText(*req.GuidelinesVolunteer, "the guidelines for a person volunteering", maxHelpGuidelines)
 				if err != nil {
 					return err
 				}

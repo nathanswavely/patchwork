@@ -73,3 +73,14 @@ func helpManager(db *database.DB, w http.ResponseWriter, user *model.User, slug 
 	}
 	return nodeID, true
 }
+
+// helpGrantable returns who may be given a coordinator grant in a patch:
+// its active admins and members, and nobody else. It lives here and not
+// beside the handler that asks it because a grant is a way into the room,
+// so who may hold one is part of who is in it. The two triggers on
+// memberships end a grant by the same test.
+func helpGrantable(q sqlExecutor, nodeID string) (map[string]bool, error) {
+	return idsOf(q,
+		`SELECT user_id FROM memberships
+		  WHERE node_id = ? AND status = 'active' AND role IN ('member','admin')`, nodeID)
+}

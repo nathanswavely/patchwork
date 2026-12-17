@@ -7070,21 +7070,21 @@
         },
         {
           "file": "internal/handler/help_config.go",
-          "line": 156,
+          "line": 166,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/help_config.go",
-          "line": 272,
+          "line": 288,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/help_config.go",
-          "line": 402,
+          "line": 418,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null

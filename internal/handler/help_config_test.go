@@ -82,6 +82,10 @@ func (rm *room) setAreas(t *testing.T, names ...string) []string {
 
 func (rm *room) grant(t *testing.T, kindID string, coordinators ...helpBody) []interface{} {
 	t.Helper()
+	if coordinators == nil {
+		// Nobody is an empty list on the wire: a missing one is refused.
+		coordinators = []helpBody{}
+	}
 	return rm.helpOK(t, "PUT", helpCoords, kindID, helpBody{"coordinators": coordinators}, http.StatusOK)["coordinators"].([]interface{})
 }
 
@@ -545,5 +549,55 @@ func TestHelpSetupChangesAreAuditedWithoutTheirText(t *testing.T) {
 	rm.help(t, "POST", helpKinds, "", helpBody{"name": "Rides"}, rm.memberTok)
 	if after := rm.count(t, `SELECT COUNT(*) FROM audit_log WHERE action LIKE 'help.%'`); after != before {
 		t.Errorf("a refused call wrote %d audit lines", after-before)
+	}
+}
+
+// A whole-list save that leaves its list out is refused, and never read as
+// an empty one: that slip would remove every area, or end every grant.
+func TestAWholeListSaveWithNoListIsRefused(t *testing.T) {
+	rm := newRoom(t)
+	rm.setAreas(t, "Southeast", "West End")
+	kindID := rm.newKind(t, "Snow")
+	rm.grant(t, kindID, helpBody{"user_id": rm.memberID, "all_areas": true})
+
+	for _, body := range []helpBody{{}, {"areas": nil}} {
+		if w := rm.help(t, "PUT", helpAreas, "", body, rm.adminTok); w.Code != http.StatusBadRequest {
+			t.Errorf("areas PUT of %v: %d, want 400", body, w.Code)
+		}
+	}
+	for _, body := range []helpBody{{}, {"coordinators": nil}} {
+		if w := rm.help(t, "PUT", helpCoords, kindID, body, rm.adminTok); w.Code != http.StatusBadRequest {
+			t.Errorf("coordinators PUT of %v: %d, want 400", body, w.Code)
+		}
+	}
+	if n := rm.count(t, `SELECT COUNT(*) FROM help_areas`); n != 2 {
+		t.Errorf("%d areas after the refused saves, want 2", n)
+	}
+	if n := rm.count(t, `SELECT COUNT(*) FROM help_kind_coordinators`); n != 1 {
+		t.Errorf("%d grants after the refused saves, want 1", n)
+	}
+	// An empty list is still how the last area or the last grant goes.
+	rm.helpOK(t, "PUT", helpCoords, kindID, helpBody{"coordinators": []helpBody{}}, http.StatusOK)
+	rm.helpOK(t, "PUT", helpAreas, "", helpBody{"areas": []helpBody{}}, http.StatusOK)
+}
+
+// A description and the two guidelines keep their line breaks, and lose the
+// characters that draw nothing: these are the texts a help page will show.
+func TestHelpTextsKeepLineBreaksAndDropWhatDrawsNothing(t *testing.T) {
+	rm := newRoom(t)
+	kindID := rm.newKind(t, "Snow")
+	typed := "First line.\r\n\r\nSecond \u202eline\u200b."
+	want := "First line.\n\nSecond line."
+	out := rm.helpOK(t, "PATCH", helpKind, kindID, helpBody{
+		"description": typed, "guidelines_ask": typed, "guidelines_volunteer": typed,
+	}, http.StatusOK)
+	for _, field := range []string{"description", "guidelines_ask", "guidelines_volunteer"} {
+		if got := out[field]; got != want {
+			t.Errorf("%s = %q, want %q", field, got, want)
+		}
+	}
+	// A private-use character is refused, as in a name.
+	if w := rm.help(t, "PATCH", helpKind, kindID, helpBody{"guidelines_ask": "a\ue000b"}, rm.adminTok); w.Code != http.StatusBadRequest {
+		t.Errorf("a private-use character in guidelines: %d, want 400", w.Code)
 	}
 }
