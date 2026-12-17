@@ -37,6 +37,7 @@
   import { showToast } from '../stores/toast.svelte.js';
   import { loadMutedPatches, isMutedPatch, mutePatch, unmutePatch } from '../stores/mutedPatches.svelte.js';
   import { scopedPath } from '../lib/scope.js';
+  import { getInstanceName } from '../stores/quilt.svelte.js';
   import { signedInForPatchView } from '../lib/preview.js';
   import Modal from './Modal.svelte';
   import { ltMenu } from '../lib/lt.js';
@@ -209,7 +210,7 @@
     {#snippet children()}
       <div class="share-title">
         <h2 class="subscribe-title">Why can't I hide this?</h2>
-        <p class="why-body">The quilt shows every patch, and My Quilt shows only the ones you follow.</p>
+        <p class="why-body">Patchwork only lets you hide self-reported AI content or patches that don't agree to community guidelines from {getInstanceName()}. However, you can curate your own quilt by following the patches you care about.</p>
         <button
           class="lt-btn lt-btn-primary"
           onclick={() => { whyOpen = false; navigate(scopedPath('quilt', 'my')); }}

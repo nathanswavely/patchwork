@@ -19105,7 +19105,7 @@
       "text": "failed to list muted patches",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19123,7 +19123,7 @@
       "text": "failed to mute",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -19141,7 +19141,7 @@
       "text": "failed to unmute",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -37656,7 +37656,7 @@
       "text": "Muted patches",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -44401,7 +44401,7 @@
         },
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 223,
+          "line": 224,
           "kind": "markup",
           "raw": "Subscribe",
           "quote": null
@@ -45465,13 +45465,13 @@
       "text": "Events unmuted",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 87,
+          "line": 88,
           "kind": "js-string",
           "raw": "Events unmuted",
           "quote": "'"
@@ -45483,13 +45483,13 @@
       "text": "Events muted",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 90,
+          "line": 91,
           "kind": "js-string",
           "raw": "Events muted",
           "quote": "'"
@@ -45501,13 +45501,13 @@
       "text": "Could not change this",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 93,
+          "line": 94,
           "kind": "js-string",
           "raw": "Could not change this",
           "quote": "'"
@@ -45525,14 +45525,14 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 129,
+          "line": 130,
           "kind": "attr:aria-label",
           "raw": "More actions",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 131,
+          "line": 132,
           "kind": "attr:title",
           "raw": "More actions",
           "quote": "\""
@@ -45544,13 +45544,13 @@
       "text": "Unmute events",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 148,
+          "line": 149,
           "kind": "markup",
           "raw": "Unmute events",
           "quote": null
@@ -45562,13 +45562,13 @@
       "text": "Mute events",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 148,
+          "line": 149,
           "kind": "markup",
           "raw": "Mute events",
           "quote": null
@@ -45586,7 +45586,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 166,
+          "line": 167,
           "kind": "markup",
           "raw": "View as a visitor",
           "quote": null
@@ -45604,7 +45604,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 192,
+          "line": 193,
           "kind": "markup",
           "raw": "Share {node?.name || 'this patch'}",
           "quote": null
@@ -45622,7 +45622,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 199,
+          "line": 200,
           "kind": "markup",
           "raw": "Notifications from {node?.name || 'this patch'}",
           "quote": null
@@ -45634,20 +45634,20 @@
       "text": "Why can't I hide this?",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 208,
+          "line": 209,
           "kind": "attr:label",
           "raw": "Why can't I hide this?",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 211,
+          "line": 212,
           "kind": "markup",
           "raw": "Why can't I hide this?",
           "quote": null
@@ -45655,22 +45655,25 @@
       ]
     },
     {
-      "id": "88c16016bb69",
-      "text": "The quilt shows every patch, and My Quilt shows only the ones you follow.",
-      "words": 14,
-      "tier": "helper",
-      "status": "unreviewed",
+      "id": "44014d5b8107",
+      "text": "Patchwork only lets you hide self-reported AI content or patches that don't agree to community guidelines from {getInstanceName()}. However, you can curate your own quilt by following the patches you care about.",
+      "words": 31,
+      "tier": "prose",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 212,
+          "line": 213,
           "kind": "markup",
-          "raw": "The quilt shows every patch, and My Quilt shows only the ones you follow.",
+          "raw": "Patchwork only lets you hide self-reported AI content or patches that don't agree to community guidelines from {getInstanceName()}. However, you can curate your own quilt by following the patches you care about.",
           "quote": null
         }
-      ]
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
     },
     {
       "id": "a1493990b16f",
@@ -74127,7 +74130,7 @@
       "text": "1 muted patch",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -74145,7 +74148,7 @@
       "text": "{muted.length} muted patches",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
