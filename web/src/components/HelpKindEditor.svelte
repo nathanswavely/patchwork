@@ -128,7 +128,7 @@
 
   <h5 class="part-title">Guidelines</h5>
   <p class="lt-hint">
-    Who it is for, what you will and won't do, and what isn't promised.
+    Who it is for and what you'll do
   </p>
 
   <label class="lt-label">

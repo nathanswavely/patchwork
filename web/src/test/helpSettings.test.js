@@ -123,7 +123,7 @@ describe('a kind of help', () => {
   });
 
   it('wants a name, once in the patch', () => {
-    expect(kindNameProblem('')).toMatch(/Name is required/);
+    expect(kindNameProblem('')).toMatch(/needs a name/);
     expect(kindNameProblem('x'.repeat(MAX_KIND_NAME + 1))).toMatch(/at most 60/);
     expect(kindNameProblem('rides', [kind])).toMatch(/already exists/);
     expect(kindNameProblem('Meals', [kind])).toBe('');

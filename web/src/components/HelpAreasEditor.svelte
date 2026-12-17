@@ -68,7 +68,7 @@
 
 <div class="areas">
   <p class="lt-muted area-note">
-    Named parts of where this patch helps, like Southeast or West End.
+    A label that marks a patch as serving a specific geographic area, like Southeast or West End. No logic/mapping data accesses it.
   </p>
 
   {#if draft.length > 0}
@@ -109,7 +109,7 @@
       {/each}
     </ul>
     <p class="lt-muted area-note">
-      People can also choose "{NOT_SURE}".
+      A person may provide "{NOT_SURE}" as their area, and those requests go to the overarching coordinators.
     </p>
   {/if}
 
@@ -125,7 +125,7 @@
     {#if problem}
       <p class="lt-error-text area-note">{problem}</p>
     {:else if draft.length < areas.length}
-      <p class="lt-muted area-note">Removing an area also takes it from its coordinators.</p>
+      <p class="lt-muted area-note">A removed area is removed from coordinator coverage. A coordinator left with no area covers nothing until you choose again.</p>
     {/if}
     <div class="lt-actions area-actions">
       <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" onclick={save} disabled={saving || !!problem}>

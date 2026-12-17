@@ -132,7 +132,7 @@ describe('the lists are saved whole', () => {
 
   it('never makes "Not sure" a row', () => {
     const src = shipped('components/HelpAreasEditor.svelte');
-    expect(src).toContain('People can also choose "{NOT_SURE}".');
+    expect(src).toContain('A person may provide "{NOT_SURE}" as their area');
     expect(src).not.toMatch(/name: NOT_SURE/);
     expect(shipped('lib/helpSettings.js')).toContain("export const NOT_SURE = 'Not sure';");
   });
@@ -210,7 +210,7 @@ describe('the words are the glossary\'s', () => {
     const src = shipped('components/HelpKindEditor.svelte');
     expect(src).toMatch(/Before you ask\s*<textarea[\s\S]{0,160}bind:value=\{draft\.guidelines_ask\}/);
     expect(src).toMatch(/Before you lend a hand\s*<textarea[\s\S]{0,160}bind:value=\{draft\.guidelines_volunteer\}/);
-    expect(src).toContain("Who it is for, what you will and won't do, and what isn't promised.");
+    expect(src).toContain("Who it is for and what you'll do");
   });
 
   it('uses none of the words CONTEXT.md sets aside', () => {

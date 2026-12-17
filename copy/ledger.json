@@ -15227,7 +15227,7 @@
       "text": "failed to load",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39399,7 +39399,7 @@
       "text": "Areas saved",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39417,7 +39417,7 @@
       "text": "Could not save the areas",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39431,11 +39431,11 @@
       ]
     },
     {
-      "id": "96bf3645bfbf",
-      "text": "Named parts of where this patch helps, like Southeast or West End.",
-      "words": 12,
-      "tier": "helper",
-      "status": "unreviewed",
+      "id": "f20ea68ba4c3",
+      "text": "A label that marks a patch as serving a specific geographic area, like Southeast or West End. No logic/mapping data accesses it.",
+      "words": 22,
+      "tier": "prose",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39443,17 +39443,20 @@
           "file": "web/src/components/HelpAreasEditor.svelte",
           "line": 71,
           "kind": "markup",
-          "raw": "Named parts of where this patch helps, like Southeast or West End.",
+          "raw": "A label that marks a patch as serving a specific geographic area, like Southeast or West End. No logic/mapping data accesses it.",
           "quote": null
         }
-      ]
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
     },
     {
       "id": "f688d34800f7",
       "text": "Name of the area",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39467,11 +39470,11 @@
       ]
     },
     {
-      "id": "dc8abf3361d3",
-      "text": "People can also choose \"{NOT_SURE}\".",
-      "words": 4,
-      "tier": "label",
-      "status": "unreviewed",
+      "id": "f6e96a9b6be6",
+      "text": "A person may provide \"{NOT_SURE}\" as their area, and those requests go to the overarching coordinators.",
+      "words": 15,
+      "tier": "helper",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39479,17 +39482,21 @@
           "file": "web/src/components/HelpAreasEditor.svelte",
           "line": 112,
           "kind": "markup",
-          "raw": "People can also choose \"{NOT_SURE}\".",
+          "raw": "A person may provide \"{NOT_SURE}\" as their area, and those requests go to the overarching coordinators.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "A person who cannot name their area is offered \"{NOT_SURE}\", and those requests go to the coordinators who cover every area.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "ff059150798e",
       "text": "Add an area",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39507,7 +39514,7 @@
       "text": "Up to {MAX_AREAS} areas.",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39521,11 +39528,11 @@
       ]
     },
     {
-      "id": "d164b34c2088",
-      "text": "Removing an area also takes it from its coordinators.",
-      "words": 9,
-      "tier": "helper",
-      "status": "unreviewed",
+      "id": "322ace90d06b",
+      "text": "A removed area is removed from coordinator coverage. A coordinator left with no area covers nothing until you choose again.",
+      "words": 20,
+      "tier": "prose",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39533,17 +39540,21 @@
           "file": "web/src/components/HelpAreasEditor.svelte",
           "line": 128,
           "kind": "markup",
-          "raw": "Removing an area also takes it from its coordinators.",
+          "raw": "A removed area is removed from coordinator coverage. A coordinator left with no area covers nothing until you choose again.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "A removed area is taken out of what each coordinator covers. A coordinator left with no area covers nothing until you choose again.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "ba06242948bf",
       "text": "Undo changes",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39568,7 +39579,7 @@
       "text": "Coordinators saved",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39586,7 +39597,7 @@
       "text": "Could not save the coordinators",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39600,11 +39611,11 @@
       ]
     },
     {
-      "id": "82ba258f540c",
-      "text": "The people who run it.",
-      "words": 5,
-      "tier": "label",
-      "status": "unreviewed",
+      "id": "50d5244f3758",
+      "text": "The people who administrate this help-type.",
+      "words": 6,
+      "tier": "helper",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39612,17 +39623,21 @@
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
           "line": 126,
           "kind": "markup",
-          "raw": "The people who run it.",
+          "raw": "The people who administrate this help-type.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "The people who run this kind of help.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "8895643dce8b",
       "text": "No coordinators yet.",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39640,7 +39655,7 @@
       "text": "Add a coordinator",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39658,7 +39673,7 @@
       "text": "Search members",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39676,7 +39691,7 @@
       "text": "already a coordinator",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39694,7 +39709,7 @@
       "text": "No members found.",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39712,7 +39727,7 @@
       "text": "Up to {MAX_COORDINATORS} coordinators.",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39730,7 +39745,7 @@
       "text": "No areas left for {stranded.map(nameOf).join(', ')}. Saving sets every area.",
       "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39794,7 +39809,7 @@
       "text": "Could not delete",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39812,7 +39827,7 @@
       "text": "Turning it off deletes nothing.",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39964,7 +39979,7 @@
       "text": "Guidelines",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39978,11 +39993,11 @@
       ]
     },
     {
-      "id": "f201eb4ea31a",
-      "text": "Who it is for, what you will and won't do, and what isn't promised.",
-      "words": 14,
+      "id": "f8a85ad7b910",
+      "text": "Who it is for and what you'll do",
+      "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39990,17 +40005,21 @@
           "file": "web/src/components/HelpKindEditor.svelte",
           "line": 131,
           "kind": "markup",
-          "raw": "Who it is for, what you will and won't do, and what isn't promised.",
+          "raw": "Who it is for and what you'll do",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "Who it is for, what you will and won't do, and what isn't promised.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "4dd9086f04e0",
       "text": "Before you ask",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40018,7 +40037,7 @@
       "text": "Before you lend a hand",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40036,7 +40055,7 @@
       "text": "Questions",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40054,7 +40073,7 @@
       "text": "Asked when someone volunteers. Up to {MAX_QUESTIONS}.",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40072,7 +40091,7 @@
       "text": "e.g. Do you have a shovel?",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40090,7 +40109,7 @@
       "text": "Required",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40108,7 +40127,7 @@
       "text": "Add a question",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40126,7 +40145,7 @@
       "text": "Not saved yet",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40144,7 +40163,7 @@
       "text": "Coordinators",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40187,7 +40206,7 @@
       "text": "Could not add",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40205,7 +40224,7 @@
       "text": "No coordinators yet",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40223,7 +40242,7 @@
       "text": "Help",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40365,7 +40384,7 @@
       "text": "Only this patch's admins can open this.",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40390,7 +40409,7 @@
       "text": "Could not load the help settings.",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40429,11 +40448,11 @@
       ]
     },
     {
-      "id": "aec0506102b3",
-      "text": "What this patch does for people who ask, like rides, yard work or meals.",
-      "words": 14,
+      "id": "dae5ab6f42af",
+      "text": "What kind of help this patch offers, like rides, yard work or meals.",
+      "words": 13,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40441,17 +40460,21 @@
           "file": "web/src/components/HelpSettings.svelte",
           "line": 110,
           "kind": "markup",
-          "raw": "What this patch does for people who ask, like rides, yard work or meals.",
+          "raw": "What kind of help this patch offers, like rides, yard work or meals.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "What this patch does for people who ask, like rides, yard work or meals.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "c4d3b2851c80",
       "text": "Help types",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40469,7 +40492,7 @@
       "text": "None yet.",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40487,7 +40510,7 @@
       "text": "Off",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40505,7 +40528,7 @@
       "text": "e.g. Rides",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40523,7 +40546,7 @@
       "text": "A sentence or two",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40541,7 +40564,7 @@
       "text": "Add",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40559,7 +40582,7 @@
       "text": "Up to {MAX_KINDS} help types.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40577,7 +40600,7 @@
       "text": "Areas",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -58543,7 +58566,7 @@
       "text": "Not sure",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -58561,7 +58584,7 @@
       "text": "Every area needs a name.",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -58575,11 +58598,11 @@
       ]
     },
     {
-      "id": "f83a4bc1f3f4",
-      "text": "Name is required.",
-      "words": 3,
+      "id": "e171262667aa",
+      "text": "A help-type needs a name.",
+      "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -58587,17 +58610,21 @@
           "file": "web/src/lib/helpSettings.js",
           "line": 136,
           "kind": "js-string",
-          "raw": "Name is required.",
+          "raw": "A help-type needs a name.",
           "quote": "'"
         }
-      ]
+      ],
+      "previous_ai_text": "A kind of help needs a name.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "1ecd94ab4a47",
       "text": "Every question needs text.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -59891,7 +59918,7 @@
       "text": "help",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -100943,6 +100970,118 @@
           "kind": "md-block",
           "raw": "Requirements: Go 1.25+, Node 20+ (to build the frontend), or just Docker.",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4ae16de42463",
+      "text": "A coordinator handles this kind of help. It is held kind by kind and gives no say over this patch's settings.",
+      "words": 21,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpCoordinatorsEditor.svelte",
+          "line": 126,
+          "kind": "markup",
+          "raw": "A coordinator handles this kind of help. It is held kind by kind and gives no say over this patch's settings.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "91d4245eece3",
+      "text": "{stranded.map(nameOf).join(', ')} covered areas this patch no longer keeps, and covers nothing now. Saving has each coordinator here cover everything.",
+      "words": 18,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpCoordinatorsEditor.svelte",
+          "line": 235,
+          "kind": "markup",
+          "raw": "No areas left for {stranded.map(nameOf).join(', ')}. Saving sets every area.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "19d783e78ecd",
+      "text": "Off keeps this kind and everything written for it, and puts it away until it is turned on again.",
+      "words": 19,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpKindEditor.svelte",
+          "line": 109,
+          "kind": "markup",
+          "raw": "Turning it off deletes nothing.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "64f89e4ff5ca",
+      "text": "A label that marks a patch as serving a specific geographic area, like a neighborhood or a block. No logic/mapping data accesses it.",
+      "words": 23,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpAreasEditor.svelte",
+          "line": 71,
+          "kind": "markup",
+          "raw": "A label that marks a patch as serving a specific geographic area, like a neighborhood or a block. No logic/mapping data accesses it.",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": "An area is a named part of the ground this patch serves, such as Southeast or West End. It is a name on this list and nothing is worked out from an address. A patch that keeps no list has no areas.",
+      "authorship": {
+        "kind": "written"
+      }
+    },
+    {
+      "id": "92d441536e24",
+      "text": "Kind of help deleted",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpKindEditor.svelte",
+          "line": 92,
+          "kind": "js-string",
+          "raw": "Kind of help deleted",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "17bd6388a36d",
+      "text": "Kind of help added",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminTags.svelte",
+          "line": 142,
+          "kind": "attr:label",
+          "raw": "Delete",
+          "quote": "\""
         }
       ]
     }

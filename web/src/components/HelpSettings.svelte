@@ -107,7 +107,7 @@
     <p class="lt-muted">Only this patch's admins can open this.</p>
   {:else}
     <p class="lt-muted subtitle">
-      What this patch does for people who ask, like rides, yard work or meals.
+      What kind of help this patch offers, like rides, yard work or meals.
     </p>
 
     <section class="help-part">
