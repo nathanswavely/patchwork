@@ -8,8 +8,9 @@
 # honest-looking regeneration at a time. This script compares each file with
 # the copy on the base branch instead, which a change cannot edit.
 #
-#   errcheck.baseline   may lose lines, never gain one
-#   filesize.ceilings   may lose entries and lower numbers, never add or raise
+#   errcheck.baseline           may lose lines, never gain one
+#   scripts/errcheck-exclude.txt may lose lines, never gain one
+#   filesize.ceilings           may lose entries and lower numbers, never add or raise
 #
 # Usage: scripts/ratchet-check.sh [base-ref]     (default: origin/main)
 #
@@ -17,7 +18,7 @@
 # comparing with the base's tip is exact even for a branch that is behind.
 # Locally, fetch first or pass the ref you mean.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(git rev-parse --show-toplevel)"
 
 base="${1:-origin/main}"
 
@@ -49,6 +50,18 @@ if old="$(base_copy errcheck.baseline)"; then
 	fi
 fi
 
+# --- scripts/errcheck-exclude.txt: same multiset rule as errcheck.baseline ---
+if old="$(base_copy scripts/errcheck-exclude.txt)"; then
+	gained="$(diff <(sort scripts/errcheck-exclude.txt) <(printf '%s\n' "$old" | sort) | grep '^< ' | sed 's/^< //' || true)"
+	if [ -n "$gained" ]; then
+		echo "ratchet: scripts/errcheck-exclude.txt gained lines it does not have on ${base}:" >&2
+		echo "$gained" >&2
+		echo >&2
+		echo "Do not silence new error discards by adding functions to the exclude list." >&2
+		fail=1
+	fi
+fi
+
 # --- filesize.ceilings: "<lines>\t<path>", '#' lines are commentary ---
 if old="$(base_copy filesize.ceilings)"; then
 	raised="$(awk -F'\t' '
@@ -74,4 +87,4 @@ if [ "$fail" -ne 0 ]; then
 	exit 1
 fi
 
-echo "ratchet: errcheck.baseline and filesize.ceilings are no looser than ${base}."
+echo "ratchet: errcheck.baseline, scripts/errcheck-exclude.txt, and filesize.ceilings are no looser than ${base}."

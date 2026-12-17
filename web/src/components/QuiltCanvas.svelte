@@ -20,7 +20,8 @@
   import { measureShapes } from '../lib/badgeMeasure.js';
   import { LABEL_MIN_PX, LABEL_KEEP_PX, LABEL_TEXT_EM, LABEL_MAX_LINES, LABEL_GAP, LABEL_KEEP_GAP, LABEL_ROOMY_PX, BASE_UNIT_DRIFT, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP, EDGE_STEPS, BEVEL_LAYERS } from '../lib/quiltTuning.js';
   import { MARK_PX, MARK_INSET, MARK_TILE_SHARE, MARK_MIN_PX, MARK_GLYPH_PX, MARK_SHADOW_ID, MARK_SHADOW_R, MARK_SHADOW_STOPS, MARK_MOTIF_FILL, MARK_CORNERS, markNeedsShadow, fabricsUnderCorner, roleMarkName } from '../lib/quiltMarks.js';
-  import { fitInsets, escapeHtml, touchById, touchDistance, isHoverPointer, qxTiles } from '../lib/quiltSupport.js';
+  import { fitInsets, escapeHtml, touchById, touchDistance, isHoverPointer, qxTiles, computeBaseUnit, clampFitScale } from '../lib/quiltSupport.js';
+  import { createScrollPan } from '../lib/quiltScrollPan.js';
   import { showsOpenSquare, OPEN_SQUARE_HREF } from '../lib/openSquare.js';
   import { scopedPath } from '../lib/scope.js';
   import { Plus } from 'phosphor-svelte';
@@ -231,32 +232,6 @@
     return shapes;
   }
 
-  /**
-   * Pixel size of one grid cell. The only thing about the container the tile
-   * geometry depends on: the packing itself (quiltLayout / composeGroupLayouts)
-   * takes no size input, so two container sizes that agree here produce
-   * identical tiles — which is what lets handleResize skip the rebuild.
-   */
-  function computeBaseUnit(vw, vh, n) {
-    const contentSize = Math.min(vw - Math.round(vw * insetRight) - 32, vh - 64);
-    const gridSide = Math.ceil(Math.sqrt(n * 3) * 1.3);
-    return Math.max(30, Math.min(80, Math.floor(contentSize / gridSide)));
-  }
-
-
-
-  /**
-   * Clamp a fit scale to the zoom extent, and on narrow viewports floor it so
-   * the smallest tile still clears the label threshold. Fitting the whole
-   * quilt into a phone screen leaves every tile too small to be labeled — the
-   * quilt reads as anonymous confetti. Better to start legible and let the
-   * person pan.
-   */
-  function clampFitScale(targetK, narrow) {
-    const k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, targetK));
-    if (!narrow) return k;
-    return Math.max(k, Math.min(2.4, (LABEL_MIN_PX + 8) / baseUnit));
-  }
   let tooltip = $state(null);
   let treeData = $state(null);
   let affinityData = $state([]);
@@ -297,6 +272,7 @@
   // The scale the weave was last tiled at; null until the first move.
   let weaveScale = null;
   let svgSelection = null;
+  let scrollPan = null; // ?quiltx=scroll: the canvas container scrolls (lib/quiltScrollPan.js)
   let zoomBehavior = null;
   // Whether the gesture in flight moved the quilt — the same distinction the
   // name badges keep (labelGestureMoved), for the same reason: a pan ends in
@@ -746,7 +722,7 @@
       const availW = vw - fitPadLeft - fitPadRight - padding * 2;
       const availH = vh - insetTop - padding * 2;
       const targetK = Math.min(availW / bw, availH / bh, 2.0);
-      const clampedK = clampFitScale(targetK, narrow);
+      const clampedK = clampFitScale(targetK, narrow, baseUnit);
 
       const bcx = newOX + (minX + maxX) / 2;
       const bcy = newOY + (minY + maxY) / 2;
@@ -840,13 +816,13 @@
     if (labelsEl) labelsEl.style.opacity = '0';
     tileMap = new Map();
 
-    d3.select(containerEl).selectAll('svg').remove();
+    d3.select(containerEl).selectAll(':scope > svg').remove();
 
     const padLeft = 0;
     const padRight = Math.round(vw * insetRight);
 
     const allChildren = treeData.children;
-    baseUnit = computeBaseUnit(vw, vh, allChildren.length);
+    baseUnit = computeBaseUnit(vw, vh, allChildren.length, insetRight);
 
     const openSquare = wantsOpenSquare();
     const layout = groupsMeta
@@ -883,7 +859,7 @@
       const availW = vw - fitPadLeft - fitPadRight - padding * 2;
       const availH = vh - insetTop - padding * 2;
       const targetK = Math.min(availW / (maxX - minX), availH / (maxY - minY), 2.0);
-      return { minX, minY, maxX, maxY, fitPadLeft, fitPadRight, k: clampFitScale(targetK, narrow) };
+      return { minX, minY, maxX, maxY, fitPadLeft, fitPadRight, k: clampFitScale(targetK, narrow, baseUnit) };
     })();
     qxPrepare(qxTiles(layout), fit ? fit.k : currentTransform.k);
 
@@ -904,6 +880,8 @@
       .attr('width', vw).attr('height', vh);
 
     const zoomG = svg.append('g');
+    if (QX.scroll && interactive && scrollPan?.container !== containerEl) scrollPan = createScrollPan(containerEl, labelsEl, { onScrolled: (t) => { currentTransform = t; updateLabels(); } });
+    scrollPan?.attach(svg.node(), zoomG.node(), { x: oX, y: oY, w: totalW, h: totalH });
     const contentG = zoomG.append('g').attr('transform', `translate(${oX},${oY})`);
     contentG_ref = contentG;
 
@@ -1153,11 +1131,12 @@
     // --- ZOOM ---
     zoomBehavior = d3.zoom()
       .scaleExtent([ZOOM_MIN, ZOOM_MAX])
-      .filter(event => event.type !== 'dblclick')
+      .filter(event => event.type !== 'dblclick' && (!scrollPan || scrollPan.allows(event)))
       .on('start', () => { quiltGestureMoved = false; })
       // The badges get their vellum back when the quilt comes to rest.
       .on('end', () => {
         labelsEl?.style.removeProperty('--lt-layer-backdrop');
+        if (scrollPan?.commit()) { updateCornerMarks(); updateSeamRidge(); applyClothTiers(); qxWatchTier(); }
         restoreWeaveAfterGesture();
       })
       .on('zoom', (event) => {
@@ -1178,10 +1157,9 @@
         // offset, which detail tiers show. Rewriting those attributes with
         // the values they already hold still costs a style pass per frame.
         const scaled = event.transform.k !== currentTransform.k;
-        zoomG.attr('transform', event.transform);
-        currentTransform = event.transform;
+        currentTransform = scrollPan ? scrollPan.apply(event.transform) : (zoomG.attr('transform', event.transform), event.transform);
         updateLabels();
-        if (scaled) {
+        if (scaled && !scrollPan?.previewing) {
           updateCornerMarks();
           updateSeamRidge();
           applyClothTiers();
@@ -1193,12 +1171,12 @@
         }
       });
 
-    svgSelection = svg;
+    svgSelection = scrollPan ? d3.select(containerEl) : svg; // in scroll mode, the element d3's zoom is bound to
     // Static mode never binds the interaction listeners, but zoomBehavior
     // still owns the element's transform state, so the programmatic
     // fit-to-view call below (and any later relayout) works either way.
     if (interactive) {
-      svg.call(zoomBehavior);
+      svgSelection.call(zoomBehavior);
       // Bare fabric: outside the quilt's edge, or on a filler tile, which is
       // padding rather than a patch. A tile's own click handler runs first
       // and this fires as the click bubbles, so the test is what it landed
@@ -1221,7 +1199,7 @@
       const tx = (vw + fitPadLeft - fitPadRight) / 2 - bcx * clampedK;
       const ty = (vh + insetTop) / 2 - bcy * clampedK;
 
-      svg.call(zoomBehavior.transform,
+      svgSelection.call(zoomBehavior.transform,
         d3.zoomIdentity.translate(tx, ty).scale(clampedK));
     }
 
@@ -1284,7 +1262,8 @@
 
   function clearDim() {
     dimReleaseTimer = null;
-    if (svgSelection) svgSelection.selectAll('.overlay').attr('fill', 'transparent');
+    // A finger's pointerleave lands here after every touch: rewriting 124 fills that are already clear restarted their transition and repainted the quilt.
+    if (svgSelection && dimLitPatchId !== null) svgSelection.selectAll('.overlay').attr('fill', 'transparent');
     dimLitPatchId = null;
   }
 
@@ -1505,6 +1484,7 @@
   }
 
   function attachLabelGestures(el) {
+    if (scrollPan) return;
     el.addEventListener('touchstart', (event) => {
       // Only the listeners are reset here, not the holdovers: a second finger
       // landing on another badge promotes the gesture to a pinch, and the first
@@ -2674,7 +2654,7 @@
     // baseUnit step costs only ~16px of width on a typical quilt. BASE_UNIT_DRIFT
     // sits above the reflows (a pane settling, a scrollbar) and below a real
     // window resize, which moves it many times over.
-    const idealUnit = computeBaseUnit(vw, vh, treeData.children.length);
+    const idealUnit = computeBaseUnit(vw, vh, treeData.children.length, insetRight);
     if (svgSelection && zoomBehavior &&
         Math.abs(idealUnit - baseUnit) <= baseUnit * BASE_UNIT_DRIFT) {
       resizeViewport(vw, vh);

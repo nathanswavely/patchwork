@@ -34,7 +34,10 @@ func SlugPathPrefixes() []string {
 // CurrentSlugFor answers the slug a patch now has for an address it has
 // given up, or "" when retired is no patch's old address. An address some
 // patch holds today is never answered for, so a stray history row can only
-// fail to redirect, never steal a live address.
+// fail to redirect, never steal a live address. A removed patch is not
+// answered for either, so an old link does not name where it went; an
+// archived one still is, because its page tells its own admins it is archived
+// and is the same 404 to everyone else.
 func CurrentSlugFor(db *database.DB, retired string) string {
 	if retired == "" {
 		return ""
@@ -44,6 +47,7 @@ func CurrentSlugFor(db *database.DB, retired string) string {
 		`SELECT n.slug FROM node_slug_history h
 		   JOIN nodes n ON n.id = h.node_id
 		  WHERE h.slug = ?
+		    AND n.removed_at IS NULL
 		    AND NOT EXISTS (SELECT 1 FROM nodes live WHERE live.slug = h.slug)`,
 		retired,
 	).Scan(&slug); err != nil {

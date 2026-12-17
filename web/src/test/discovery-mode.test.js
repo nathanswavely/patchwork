@@ -231,11 +231,14 @@ describe('filter chips', () => {
   it('show and hide from one button that never moves', () => {
     // Hidden, the funnel stands alone; shown, the same spot leads the row
     // as a hide button. Not an X: an X read as clearing the filter.
-    expect(chips()).toMatch(/class="chips-toggle"[\s\S]*?aria-label="Show filters[\s\S]*?<FunnelSimple /);
-    expect(chips()).toMatch(/class="chips-toggle on"[\s\S]*?aria-label="Hide filters"[\s\S]*?<EyeSlash /);
+    // Both states are the one FunnelButton, which the Events page shares.
+    const button = readFileSync(resolve(process.cwd(), 'src', 'components', 'FunnelButton.svelte'), 'utf8');
+    expect(chips()).toMatch(/<FunnelButton label="Show filters"/);
+    expect(chips()).toMatch(/<FunnelButton\s+label="Hide filters"\s+on\s+hides/);
+    expect(button).toMatch(/\{#if hides\}\s*<EyeSlash [\s\S]*?\{:else\}\s*<FunnelSimple /);
     expect(chips()).not.toContain('chips-collapse');
     // One size in both states, or showing the chips would move it.
-    expect(chips()).toMatch(/\.chips-toggle \{[^}]*width: var\(--pw-canvas-control-h\);[^}]*height: var\(--pw-canvas-control-h\);/);
+    expect(button).toMatch(/\.chips-toggle \{[^}]*width: var\(--pw-canvas-control-h\);[^}]*height: var\(--pw-canvas-control-h\);/);
   });
 
   it('stand as tall as every other control on the canvas', () => {

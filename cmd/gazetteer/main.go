@@ -164,14 +164,14 @@ func open(path string) (io.ReadCloser, error) {
 	}
 	switch {
 	case strings.HasSuffix(path, ".bz2"):
-		return readCloser{bzip2.NewReader(f), f}, nil
+		return readCloser{bzip2.NewReader(f), []io.Closer{f}}, nil
 	case strings.HasSuffix(path, ".gz"):
 		gz, err := gzip.NewReader(f)
 		if err != nil {
 			f.Close()
 			return nil, err
 		}
-		return readCloser{gz, f}, nil
+		return readCloser{gz, []io.Closer{gz, f}}, nil
 	default:
 		return f, nil
 	}
@@ -179,10 +179,18 @@ func open(path string) (io.ReadCloser, error) {
 
 type readCloser struct {
 	io.Reader
-	c io.Closer
+	closers []io.Closer
 }
 
-func (r readCloser) Close() error { return r.c.Close() }
+func (r readCloser) Close() error {
+	var first error
+	for _, c := range r.closers {
+		if err := c.Close(); err != nil && first == nil {
+			first = err
+		}
+	}
+	return first
+}
 
 // osmElement is the shape of both a node and a way, which differ only in
 // whether they carry coordinates or references.

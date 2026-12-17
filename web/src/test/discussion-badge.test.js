@@ -11,7 +11,7 @@ function shipped(path) {
 
 const detail = shipped('../pages/ProposalDetail.svelte');
 const thread = shipped('../components/CommentThread.svelte');
-const proposalsGo = readFileSync(resolve(__dirname, '../../../internal/handler/proposals.go'), 'utf8');
+const proposalsGo = readFileSync(resolve(__dirname, '../../../internal/handler/proposal_get.go'), 'utf8');
 
 // #368: the badge read a `comment_count` the proposal payload never sent.
 describe('the Discussion tab counts its discussion (#368)', () => {

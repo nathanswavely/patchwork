@@ -11,7 +11,7 @@
  */
 import { api } from './api.js';
 import { login } from '../stores/auth.svelte.js';
-import { navigate } from '../stores/router.svelte.js';
+import { navigate, isSafeRedirectPath } from '../stores/router.svelte.js';
 
 export function createEmailLink(getRedirect = () => '/') {
   let email = $state('');
@@ -30,7 +30,8 @@ export function createEmailLink(getRedirect = () => '/') {
   async function request() {
     error = '';
     loading = true;
-    const redirectTo = getRedirect() || '/';
+    const rawRedirect = getRedirect();
+    const redirectTo = isSafeRedirectPath(rawRedirect) ? rawRedirect : '/';
     // Persist redirect so it survives the magic link round-trip.
     if (redirectTo !== '/') {
       try {
@@ -53,7 +54,8 @@ export function createEmailLink(getRedirect = () => '/') {
   async function verifyCode() {
     codeError = '';
     codeLoading = true;
-    const redirectTo = getRedirect() || '/';
+    const rawRedirect = getRedirect();
+    const redirectTo = isSafeRedirectPath(rawRedirect) ? rawRedirect : '/';
     try {
       const res = await api('auth/magic-link/verify', {
         method: 'POST',

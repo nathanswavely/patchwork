@@ -273,10 +273,13 @@ func memberViews() map[string]MemberView {
 			Rule:  "the approved vocabulary: the public tag list. A suggested or declined word is the instance's review record, not the quilt's language.",
 			Where: "status = 'approved'",
 			Cols: map[string]string{
-				// Who coined a word is attribution the coiner was never asked
-				// about, and the same stub-rule reasoning the users table
-				// gets applies here.
+				// Who coined or approved a word is attribution and review
+				// metadata neither person was asked to copy to a fork, and
+				// keeping decided_by would pull the approving admin into
+				// users.json via FK closure.
 				"suggested_by": "NULL",
+				"decided_by":   "NULL",
+				"decided_at":   "NULL",
 			},
 		},
 		"nodes": {
@@ -374,6 +377,28 @@ func memberViews() map[string]MemberView {
 			// Where a patch is, is on its page for anyone who can open it.
 			Rule:  "the other locations of a patch that travelled.",
 			Where: "node_id IN (" + sqlVisibleNodes + ")",
+		},
+		// A patch's help setup is its configuration, and the areas, kinds,
+		// guidelines and questions are what its help page shows a person
+		// who asks or offers. Who coordinates a kind does not travel at
+		// all (help_kind_coordinators stays behind).
+		// A patch's help setup is read today only by its admins and its
+		// coordinators (helpRoom). Until the public help page exists, a
+		// member seamrip would be the one way anybody else could read a
+		// kind that is switched off, or guidelines still being written, so
+		// none of it leaves in one. The admin seamrip carries it all. When
+		// the help page ships, these three become "a patch that travelled".
+		"help_areas": {
+			Rule:  "never yet: read only by the patch's admins and coordinators until its help page is public.",
+			Never: true,
+		},
+		"help_kinds": {
+			Rule:  "never yet, with their guidelines: read only by the patch's admins and coordinators until its help page is public.",
+			Never: true,
+		},
+		"help_kind_questions": {
+			Rule:  "never yet, with the kinds they belong to.",
+			Never: true,
 		},
 		"seats": {
 			// A council's structure is public (docs/adr/051), while holder

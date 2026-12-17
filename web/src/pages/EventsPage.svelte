@@ -15,7 +15,7 @@
   } from '../stores/quilt.svelte.js';
   import { scopedPath } from '../lib/scope.js';
   import { parseEventsQuery, eventsQueryString, hasEventsParams } from '../lib/eventsUrl.js';
-  import FilterChips from '../components/FilterChips.svelte';
+  import FilterFunnel from '../components/FilterFunnel.svelte';
   import EventListRow from '../components/EventListRow.svelte';
   import SubscribeFeeds from '../components/SubscribeFeeds.svelte';
   import { getRemoteFollows } from '../stores/multiQuilt.svelte.js';
@@ -366,16 +366,16 @@
 <svelte:window onclick={handleWindowClick} />
 
 <div class="events-page">
-  <!-- On a phone the heading and both filters share one line while the
-       chips are hidden: the date button and the funnel ride at the right of
-       the heading. Shown, the chips take the line below. -->
+  <!-- The date button and the funnel share a line: under the heading on
+       desktop, at its right on a phone. The filters in force follow them,
+       on a line of their own on a phone. -->
   <div class="events-top">
   <div class="events-header">
     <h1>Events</h1>
   </div>
 
-  <!-- The filter chips: the page's own top-of-flow home (docs/adr/033). -->
-  <FilterChips variant="flow" />
+  <!-- The tag filter: the page's own top-of-flow home (docs/adr/033). -->
+  <FilterFunnel />
 
   <!-- Date filter -->
   <div class="date-filter">
@@ -480,8 +480,19 @@
     /* Padding comes from SocialShell's .social-main container (issue #17). */
   }
 
+  /* One wrapping line: the heading, then the date button, the funnel and
+     the filters in force. The funnel comes first in the source. */
+  .events-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
   .events-header {
-    margin-bottom: 1rem;
+    flex: 1 0 100%;
+    margin-bottom: 0.5rem;
   }
 
   .events-header h1 {
@@ -494,26 +505,22 @@
      ================================================================ */
   .date-filter {
     position: relative;
-    margin-bottom: 1.5rem;
+    order: 1;
+    min-width: 0;
+  }
+
+  .events-top :global(.funnel) {
+    order: 2;
+  }
+
+  .events-top :global(.funnel-active) {
+    order: 3;
+    flex: 1 1 0;
   }
 
   @media (max-width: 768px) {
-    .events-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .events-top .events-header {
+    .events-header {
       flex: 1 0 auto;
-      margin-bottom: 0;
-    }
-
-    .events-top .date-filter {
-      order: 1;
-      min-width: 0;
       margin-bottom: 0;
     }
 
@@ -534,17 +541,8 @@
       max-width: calc(100vw - 2rem);
     }
 
-    /* The chips come first in the source; collapsed, the funnel closes the
-       line, and shown, the chips take a line of their own below it. */
-    .events-top :global(.chips) {
-      order: 3;
-      width: 100%;
-      margin-bottom: 0;
-    }
-
-    .events-top :global(.chips.collapsed) {
-      order: 2;
-      width: auto;
+    .events-top :global(.funnel-active) {
+      flex: 1 0 100%;
     }
   }
 

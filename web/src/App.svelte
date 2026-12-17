@@ -169,7 +169,7 @@
     'governanceDocs', 'governanceDocNew', 'governanceDocDetail', 'governanceDocHistory', 'governanceDocPropose', 'governanceRulesPropose', 'governanceRules',
     'patchMembers', 'patchEvents',
     'patchNoticeboard', 'patchNoticeNew', 'patchNotice', 'patchModerationLog',
-    'patchSettings', 'patchSettingsInfo', 'patchSettingsAppearance', 'patchSettingsMembers', 'patchSettingsSources', 'patchSettingsNotifications', 'patchSettingsNoticeboard', 'patchSettingsVerification', 'patchSettingsIntro', 'patchSettingsDanger',
+    'patchSettings', 'patchSettingsInfo', 'patchSettingsAppearance', 'patchSettingsMembers', 'patchSettingsSources', 'patchSettingsNotifications', 'patchSettingsNoticeboard', 'patchSettingsHelp', 'patchSettingsVerification', 'patchSettingsIntro', 'patchSettingsDanger',
   ]);
   let isPatchShellRoute = $derived(patchShellRoutes.has(routeName));
 
@@ -396,7 +396,9 @@
       const pendingRedirect = localStorage.getItem('patchwork_auth_redirect');
       if (pendingRedirect) {
         localStorage.removeItem('patchwork_auth_redirect');
-        navigate(pendingRedirect);
+        if (isSafeRedirectPath(pendingRedirect)) {
+          navigate(pendingRedirect);
+        }
       }
     }
   });

@@ -212,6 +212,14 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("PATCH /api/v1/nodes/{slug}", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.UpdateNode(d.db))))
 	t.handleFunc("DELETE /api/v1/nodes/{slug}", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.DeleteNode(d.db))))
 	t.handleFunc("PUT /api/v1/nodes/{slug}/locations", middleware.AuthRequired(d.db, handler.SetNodeLocations(d.db)))
+	// A patch's help setup: areas, kinds of help, coordinators. The room is
+	// checked in the handler (helpRoom), a 404 to everyone outside it.
+	t.handleFunc("GET /api/v1/nodes/{slug}/help", middleware.AuthRequired(d.db, handler.GetHelp(d.db)))
+	t.handleFunc("PUT /api/v1/nodes/{slug}/help/areas", middleware.AuthRequired(d.db, handler.SetHelpAreas(d.db)))
+	t.handleFunc("POST /api/v1/nodes/{slug}/help/kinds", middleware.AuthRequired(d.db, handler.CreateHelpKind(d.db)))
+	t.handleFunc("PATCH /api/v1/nodes/{slug}/help/kinds/{id}", middleware.AuthRequired(d.db, handler.UpdateHelpKind(d.db)))
+	t.handleFunc("DELETE /api/v1/nodes/{slug}/help/kinds/{id}", middleware.AuthRequired(d.db, handler.DeleteHelpKind(d.db)))
+	t.handleFunc("PUT /api/v1/nodes/{slug}/help/kinds/{id}/coordinators", middleware.AuthRequired(d.db, handler.SetHelpCoordinators(d.db)))
 
 	// Membership routes — auth required.
 	// Outbound calendar feeds (docs/adr/031): every public patch is

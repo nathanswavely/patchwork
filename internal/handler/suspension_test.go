@@ -113,3 +113,68 @@ func TestASuspendedSessionReadsAsSignedOut(t *testing.T) {
 		t.Fatal("AuthOptional handed a suspended session to the handler as signed in")
 	}
 }
+
+// Concurrent appeals from the same suspended user cannot bypass the
+// one-pending-appeal cap.
+func TestConcurrentSuspensionAppealsAllowOnlyOnePending(t *testing.T) {
+	lm := newLabelMessages(t, false)
+	lm.suspendSender(t)
+
+	const n = 6
+	codes := make(chan int, n)
+	start := make(chan struct{})
+	for i := 0; i < n; i++ {
+		go func() {
+			<-start
+			w := lm.do(t, "POST", "/api/v1/users/me/suspension/appeal", lm.senderTok, map[string]any{"body": "Please reconsider."})
+			codes <- w.Code
+		}()
+	}
+	close(start)
+
+	created, conflict := 0, 0
+	for i := 0; i < n; i++ {
+		switch code := <-codes; code {
+		case http.StatusCreated:
+			created++
+		case http.StatusConflict:
+			conflict++
+		default:
+			t.Errorf("unexpected status %d", code)
+		}
+	}
+	if created != 1 || conflict != n-1 {
+		t.Fatalf("concurrent appeals: %d created, %d conflict, want 1 created and %d conflict", created, conflict, n-1)
+	}
+	msgs := messagesOf(t, lm.list(t, lm.adminTok, ""))
+	if len(msgs) != 1 {
+		t.Fatalf("expected 1 appeal row in queue, got %d", len(msgs))
+	}
+}
+
+// Even when stewards answer promptly, a suspended account is rate limited so
+// it cannot rapidly cycle appeals and flood steward notifications.
+func TestSuspensionAppealRateLimit(t *testing.T) {
+	lm := newLabelMessages(t, false)
+	lm.suspendSender(t)
+
+	for i := 1; i <= 2; i++ {
+		w := lm.do(t, "POST", "/api/v1/users/me/suspension/appeal", lm.senderTok, map[string]any{"body": "Appeal attempt"})
+		if w.Code != http.StatusCreated {
+			t.Fatalf("appeal %d: got %d %s, want 201", i, w.Code, w.Body)
+		}
+		msgs := messagesOf(t, lm.list(t, lm.adminTok, ""))
+		if len(msgs) == 0 {
+			t.Fatalf("appeal %d missing from queue", i)
+		}
+		if ans := lm.answer(t, lm.adminTok, msgs[0]["id"].(string), map[string]any{"action": "handled", "reply": "Reviewed."}); ans.Code != http.StatusOK {
+			t.Fatalf("answer %d: got %d %s", i, ans.Code, ans.Body)
+		}
+	}
+
+	// Third appeal within the same hour hits the per-user rate limit.
+	w := lm.do(t, "POST", "/api/v1/users/me/suspension/appeal", lm.senderTok, map[string]any{"body": "Third appeal"})
+	if w.Code != http.StatusTooManyRequests {
+		t.Fatalf("third appeal: got %d %s, want 429", w.Code, w.Body)
+	}
+}

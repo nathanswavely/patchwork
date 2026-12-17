@@ -2,7 +2,7 @@
   import { api } from '../lib/api.js';
   import PublicProfileNote from '../components/PublicProfileNote.svelte';
   import { login } from '../stores/auth.svelte.js';
-  import { getQuery, navigate } from '../stores/router.svelte.js';
+  import { getQuery, navigate, isSafeRedirectPath } from '../stores/router.svelte.js';
   import {
     prepareCreationOptions,
     serializeCreationResponse,
@@ -93,7 +93,7 @@
       // This page takes them to the form itself, after it.
       if (creator) {
         localStorage.removeItem('patchwork_auth_redirect');
-      } else if (redirectTo && redirectTo.startsWith('/')) {
+      } else if (isSafeRedirectPath(redirectTo)) {
         localStorage.setItem('patchwork_auth_redirect', redirectTo);
       }
       await login();

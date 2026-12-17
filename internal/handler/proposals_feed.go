@@ -107,6 +107,10 @@ func publicProposalFeed(db *database.DB, slug string) (nodeName string, rows []p
 	if !governanceRecordIsPublic(db, nodeID) {
 		return "", nil, false
 	}
+	// A sense check past its window is closed only after verifying the patch
+	// is public, active, and publishes its governance record, so anonymous
+	// requests against private or closed patches trigger no DB writes.
+	closeExpiredSenseChecks(db, nodeID)
 	res, err := db.Query(
 		`SELECT p.id, p.title, p.body, p.status, COALESCE(p.state,''),
 		 p.declined_by IS NOT NULL,
@@ -206,11 +210,6 @@ func proposalFeedItems(rows []proposalFeedRow, slug, domain string) []rssItem {
 func ProposalsRSSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		slug := r.PathValue("slug")
-		// A sense check past its window is closed before the feed reads, so it
-		// does not read as open for up to an hour.
-		if nodeID := NodeIDFromSlug(db, slug); nodeID != "" {
-			closeExpiredSenseChecks(db, nodeID)
-		}
 		nodeName, rows, ok := publicProposalFeed(db, slug)
 		if !ok {
 			http.Error(w, "not found", http.StatusNotFound)

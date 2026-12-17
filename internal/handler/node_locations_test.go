@@ -2,6 +2,7 @@ package handler_test
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -250,5 +251,45 @@ func TestLocationsRefuseWhatCannotBeDrawn(t *testing.T) {
 	}
 	if theirs := readLocations(t, db, "elsewhere"); len(theirs) != 2 || theirs[1].Address != "Theirs" {
 		t.Fatalf("another patch's location moved: %+v", theirs)
+	}
+}
+
+// Concurrent PUT /locations requests must serialize existing-row deletion
+// inside the transaction so stale rows are never left behind past maxLocations.
+func TestConcurrentSetNodeLocationsLeavesNoStaleRows(t *testing.T) {
+	db := setupTestDB(t)
+	admin, token := createTestUser(t, db, "loc-race", "member")
+	nodeID := createTestNode(t, db, admin.ID, "Race Venue", "race-venue", "open")
+	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
+
+	makeList := func(prefix string, count int) []map[string]interface{} {
+		list := make([]map[string]interface{}, count)
+		for i := 0; i < count; i++ {
+			list[i] = map[string]interface{}{"address": fmt.Sprintf("%s-%d", prefix, i)}
+		}
+		return list
+	}
+
+	const workers = 6
+	codes := make(chan int, workers)
+	start := make(chan struct{})
+	for i := 0; i < workers; i++ {
+		prefix := fmt.Sprintf("batch-%d", i)
+		go func(p string) {
+			<-start
+			w := putLocations(t, db, "race-venue", token, makeList(p, 10))
+			codes <- w.Code
+		}(prefix)
+	}
+	close(start)
+
+	for i := 0; i < workers; i++ {
+		if code := <-codes; code != http.StatusOK {
+			t.Errorf("concurrent put %d: got status %d, want 200", i, code)
+		}
+	}
+	got := readLocations(t, db, "race-venue")
+	if len(got) != 10 {
+		t.Fatalf("expected exactly 10 locations after concurrent PUTs, got %d", len(got))
 	}
 }

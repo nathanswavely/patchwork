@@ -6,19 +6,21 @@
    *
    * Variants:
    *  - "overlay": floats over a canvas (quilt/map) — glass chips, no panel.
-   *  - "flow":    sits in a page's content flow (events list).
    *  - "sheet":   the mobile canvas sheet body — every tag, with a field to
    *               find one (TagFinder); the open/closed state belongs to the
    *               caller (a sheet is open-while-using, never a preference —
    *               docs/adr/033).
    *
-   * Overlay and flow share the one collapse preference from the quilt
-   * store; collapsed they render a single badged funnel button. That is
-   * the one show/hide control in both states: shown, it leads the row from
-   * the same spot as a hide button, so the hand that hid the chips finds
-   * them again.
+   * The Events page has no row: FilterFunnel shows only the filters in
+   * force there.
    *
-   * Overlay and flow show one row: the most-worn tags that fit, in usage
+   * The overlay follows the collapse preference from the quilt store;
+   * collapsed it renders a single badged funnel button (FunnelButton). That
+   * is the one show/hide control in both states: shown, it leads the row
+   * from the same spot as a hide button, so the hand that hid the chips
+   * finds them again.
+   *
+   * The overlay shows one row: the most-worn tags that fit, in usage
    * order, then "N more". A selected tag is always in the row, wherever it
    * ranks, so an active filter is never hidden behind the button.
    *
@@ -31,7 +33,7 @@
    * does.
    */
   import { tick } from 'svelte';
-  import { CaretDown, EyeSlash, FunnelSimple, MagnifyingGlass, X } from 'phosphor-svelte';
+  import { CaretDown, MagnifyingGlass, X } from 'phosphor-svelte';
   import {
     getAllTags,
     getRankedTags,
@@ -46,15 +48,16 @@
   } from '../stores/quilt.svelte.js';
   import { colorForTag, textOnColor } from '../lib/quiltTheme.js';
   import { findTags } from '../lib/tagFind.js';
+  import FunnelButton from './FunnelButton.svelte';
   import TagFinder from './TagFinder.svelte';
 
-  let { variant = 'flow' } = $props();
+  let { variant = 'overlay' } = $props();
 
   let collapsed = $derived(variant !== 'sheet' && getChipsCollapsed());
   let count = $derived(getActiveFilterCount());
   let query = $derived(getSearchQuery());
 
-  // --- One row, then the rest (overlay and flow) ---
+  // --- One row, then the rest (overlay) ---
   const GAP = 6; // .chips-row gap
 
   // Widths come from a hidden copy of every chip, so the row can be planned
@@ -289,16 +292,7 @@
       {/if}
       <TagFinder />
     {:else if collapsed}
-      <button
-        class="chips-toggle"
-        onclick={() => setChipsCollapsed(false)}
-        title="Show filters"
-        aria-label="Show filters{count > 0 ? `, ${count} active` : ''}"
-        aria-expanded="false"
-      >
-        <FunnelSimple size={14} weight="bold" />
-        {#if count > 0}<span class="lt-count lt-count-corner lt-tone-primary chips-badge">{count}</span>{/if}
-      </button>
+      <FunnelButton label="Show filters" {count} glass onclick={() => setChipsCollapsed(false)} />
     {:else}
       <div
         class="chips-body"
@@ -351,16 +345,15 @@
                  while they were hidden, now hiding them. It says so: the
                  funnel becomes an eye shut, never an X, which would read as
                  clearing the filter it leaves standing. -->
-            <button
-              class="chips-toggle on"
+            <FunnelButton
+              label="Hide filters"
+              on
+              hides
+              glass
+              expanded
               onclick={() => setChipsCollapsed(true)}
-              title="Hide filters"
-              aria-label="Hide filters"
-              aria-expanded="true"
-              bind:offsetWidth={collapseWidth}
-            >
-              <EyeSlash size={14} weight="bold" />
-            </button>
+              bind:width={collapseWidth}
+            />
           {/if}
           {#if query.trim()}
             <!-- The search chip: the query's standing form, set only by the
@@ -441,10 +434,6 @@
     --chips-lift: 12px;
   }
 
-  .chips-flow {
-    --chips-lift: 8px;
-  }
-
   /* The sheet bounds its height and TagFinder scrolls its tags inside that
      bound, which only reaches it if this box between them passes it on. As
      a plain block it grew to the whole vocabulary and the sheet clipped it,
@@ -489,15 +478,6 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-  }
-
-  /* Frosted glass is for a canvas, where colour reading through is the
-     point. Over a page of text the words behind showed through as smudge,
-     so in the flow the card is solid. */
-  .chips-flow .chips-card {
-    background: var(--color-surface);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 
   .chips-body.open .chips-row {
@@ -698,64 +678,12 @@
     color: var(--color-text);
   }
 
-  /* The show/hide button: one size whether it stands alone or leads the
-     row, so showing and hiding the chips never moves it. On desktop that
-     size is the canvas controls' height, so the row keeps its line; a phone
-     keeps the larger target. */
-  .chips-toggle {
-    position: relative;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--pw-canvas-control-h);
-    height: var(--pw-canvas-control-h);
-    padding: 0;
-    /* Matches the mobile filter FAB: text-muted-derived border so the
-       circle keeps a visible edge in the dark theme too. */
-    border: 1px solid color-mix(in srgb, var(--color-text-muted) 45%, transparent);
-    border-radius: 999px;
-    background: var(--color-surface);
-    color: var(--color-text-muted);
-    cursor: pointer;
-    transition: border-color 150ms ease, color 150ms ease;
-  }
-
-  @media (max-width: 768px) {
-    .chips-toggle {
-      width: 36px;
-      height: 36px;
-    }
-  }
-
-  .chips-toggle:hover {
-    border-color: var(--color-primary);
-    color: var(--color-text);
-  }
-
-  /* Shown: the button reads as switched on, the state it will undo. */
-  .chips-toggle.on {
-    border-color: color-mix(in srgb, var(--color-text) 55%, transparent);
-    color: var(--color-text);
-  }
-
-  .chips-badge {
-    top: -5px;
-    right: -7px;
-  }
-
   /* Overlay: chips float on the canvas — each carries its own glass
      backdrop, like the collapsed rail's items. */
   .chips-overlay .lt-chip,
-  .chips-overlay .chips-round,
-  .chips-overlay .chips-toggle {
+  .chips-overlay .chips-round {
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-  }
-
-  .chips-overlay .chips-toggle {
-    background: var(--color-glass);
-    box-shadow: 0 2px 12px var(--color-shadow);
   }
 
   /* The round controls and Clear stand on the same canvas as the chips, so
@@ -777,16 +705,5 @@
     -webkit-backdrop-filter: blur(12px);
     border-radius: 999px;
     padding: 0 10px;
-  }
-
-  /* Flow: the page's own component — plain, wraps with the content. */
-  .chips-flow {
-    margin-bottom: 1rem;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .chips-toggle {
-      transition: none;
-    }
   }
 </style>

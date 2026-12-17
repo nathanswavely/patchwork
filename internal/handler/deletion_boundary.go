@@ -83,6 +83,10 @@ func deletionRules() map[string]deletionRule {
 			"(docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar.md)."},
 		"trust_requests": {purged, "an ask to be trusted, made by somebody who will not be there to be trusted. Like a pending claim, it asks an admin to hand something to a person who cannot receive it; " +
 			"unlike a claim there is no settled half worth keeping, because what the answer produced is the grant, and the grant goes above."},
+		"help_kind_coordinators": {purged, "a grant to read and answer one kind of help's requests, held by a person who is gone; like the per-patch trust grant, it is a standing and not an act. " +
+			"Only the rows where this person is the coordinator: a grant they gave as an admin stays, attributed to the tombstone " +
+			"(docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md)."},
+		"help_coordinator_areas": {purged, "the areas one of those grants named; the schema cascades them and this list says so out loud."},
 		"trust_request_nodes": {purged, "the patches one of those asks named; the schema cascades them and this list says so out loud."},
 
 		// Curation and provenance: the row is an instance or patch record
@@ -185,6 +189,12 @@ func deletionPurges() []string {
 		`DELETE FROM trust_request_nodes WHERE request_id IN (SELECT id FROM trust_requests WHERE user_id = ?)`,
 		`DELETE FROM trust_requests WHERE user_id = ?`,
 		`DELETE FROM node_trusted_contributors WHERE user_id = ?`,
+		// A coordinator's grants on kinds of help. Deleting the memberships
+		// above already ended them, by the trigger that ends a grant with
+		// its membership; they are listed for the reason the shares are.
+		// Areas before grants, as trust_request_nodes is before its requests.
+		`DELETE FROM help_coordinator_areas WHERE user_id = ?`,
+		`DELETE FROM help_kind_coordinators WHERE user_id = ?`,
 	}
 }
 

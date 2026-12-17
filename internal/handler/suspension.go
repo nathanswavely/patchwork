@@ -38,9 +38,11 @@ type suspensionAppealView struct {
 
 // latestAppeal reads the person's newest appeal made during this suspension.
 // One made during an earlier suspension is about a different decision.
-func latestAppeal(db *database.DB, userID, since string) (*suspensionAppealView, error) {
+func latestAppeal(q interface {
+	QueryRow(string, ...any) *sql.Row
+}, userID, since string) (*suspensionAppealView, error) {
 	var a suspensionAppealView
-	err := db.QueryRow(
+	err := q.QueryRow(
 		`SELECT status, body, reply, created_at, updated_at FROM label_messages
 		 WHERE sender_id = ? AND appeal = 1 AND created_at >= ?
 		 ORDER BY id DESC LIMIT 1`, userID, since,
@@ -107,7 +109,16 @@ func AppealSuspension(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		prior, err := latestAppeal(db, user.ID, *user.SuspendedAt)
+		// Check-then-insert runs inside a single BEGIN IMMEDIATE transaction
+		// so concurrent appeals cannot slip past the one-pending-appeal cap.
+		tx, err := db.Begin()
+		if err != nil {
+			http.Error(w, `{"error":"failed to send the appeal"}`, http.StatusInternalServerError)
+			return
+		}
+		defer func() { _ = tx.Rollback() }()
+
+		prior, err := latestAppeal(tx, user.ID, *user.SuspendedAt)
 		if err != nil {
 			http.Error(w, `{"error":"failed to send the appeal"}`, http.StatusInternalServerError)
 			return
@@ -116,12 +127,25 @@ func AppealSuspension(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"your appeal is already waiting for an answer"}`, http.StatusConflict)
 			return
 		}
+		if err := middleware.CheckSuspensionAppealRate(user.ID); err != nil {
+			http.Error(w, `{"error":"rate limit exceeded"}`, http.StatusTooManyRequests)
+			return
+		}
 
 		id := auth.NewUUIDv7()
-		if _, err := db.Exec(
+		if _, err := tx.Exec(
 			`INSERT INTO label_messages (id, sender_id, topic, body, appeal) VALUES (?, ?, 'account', ?, 1)`,
 			id, user.ID, body,
 		); err != nil {
+			http.Error(w, `{"error":"failed to send the appeal"}`, http.StatusInternalServerError)
+			return
+		}
+		appeal, err := latestAppeal(tx, user.ID, *user.SuspendedAt)
+		if err != nil || appeal == nil {
+			http.Error(w, `{"error":"failed to read the appeal"}`, http.StatusInternalServerError)
+			return
+		}
+		if err := tx.Commit(); err != nil {
 			http.Error(w, `{"error":"failed to send the appeal"}`, http.StatusInternalServerError)
 			return
 		}
@@ -134,11 +158,6 @@ func AppealSuspension(db *database.DB) http.HandlerFunc {
 			Link:     weblink.AdminReportMessages(),
 		})
 
-		appeal, err := latestAppeal(db, user.ID, *user.SuspendedAt)
-		if err != nil || appeal == nil {
-			http.Error(w, `{"error":"failed to read the appeal"}`, http.StatusInternalServerError)
-			return
-		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
 		if err := json.NewEncoder(w).Encode(appeal); err != nil {

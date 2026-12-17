@@ -70,7 +70,9 @@ func sendBulletin(n *Notifier) {
 		// An unreadable cursor would otherwise wedge the bulletin forever or
 		// send it every hour. Reset the window and skip this pass.
 		log.Printf("notifications: bulletin cursor unreadable (%q), resetting", last)
-		settings.Set(n.DB, bulletinLastSentKey, bulletinStamp(now))
+		if err := settings.Set(n.DB, bulletinLastSentKey, bulletinStamp(now)); err != nil {
+			log.Printf("notifications: bulletin cursor reset: %v", err)
+		}
 		return
 	}
 	if now.Sub(lastAt) < bulletinInterval {
@@ -78,13 +80,18 @@ func sendBulletin(n *Notifier) {
 	}
 
 	nowStamp := bulletinStamp(now)
-	arrivals := patchesJoinedBetween(n, last, nowStamp)
+	arrivals, err := patchesJoinedBetween(n, last, nowStamp)
+	if err != nil {
+		log.Printf("notifications: bulletin arrivals: %v", err)
+		return
+	}
 
 	// The cursor advances whether or not anyone joined. The window is the
 	// month behind, not "everything since the last time there was news" —
 	// otherwise a quiet quarter would eventually deliver a quarter's worth.
 	if err := settings.Set(n.DB, bulletinLastSentKey, nowStamp); err != nil {
 		log.Printf("notifications: bulletin cursor advance: %v", err)
+		return
 	}
 	if len(arrivals) == 0 {
 		return
@@ -114,7 +121,7 @@ func bulletinTitle(n int) string {
 // (CONTEXT.md), and announcing one would be a disclosure rather than news;
 // an archived patch is not an arrival either, even if it arrived inside the
 // window and left again.
-func patchesJoinedBetween(n *Notifier, after, upTo string) []string {
+func patchesJoinedBetween(n *Notifier, after, upTo string) ([]string, error) {
 	rows, err := n.DB.Query(`
 		SELECT name FROM nodes
 		 WHERE activated_at IS NOT NULL
@@ -124,8 +131,7 @@ func patchesJoinedBetween(n *Notifier, after, upTo string) []string {
 		   AND removed_at IS NULL
 		 ORDER BY activated_at ASC`, after, upTo)
 	if err != nil {
-		log.Printf("notifications: bulletin arrivals: %v", err)
-		return nil
+		return nil, err
 	}
 	defer rows.Close()
 
@@ -133,9 +139,12 @@ func patchesJoinedBetween(n *Notifier, after, upTo string) []string {
 	for rows.Next() {
 		var name string
 		if err := rows.Scan(&name); err != nil {
-			continue
+			return nil, err
 		}
 		names = append(names, name)
 	}
-	return names
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return names, nil
 }

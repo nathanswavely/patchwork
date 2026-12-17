@@ -985,3 +985,55 @@ func TestMemberExport_WithheldIdentitiesOnNodesAndSeatsBlankedAndImportable(t *t
 		t.Errorf("redacted bundle produced %d foreign key violations", violations)
 	}
 }
+
+func TestMemberExport_ApprovedTagBlanksDecisionMetadataAndApproverStub(t *testing.T) {
+	db := testDB(t)
+	f := seedTwoRooms(t, db)
+	now := "2026-01-01T00:00:00Z"
+
+	suggester := nextID()
+	approver := nextID()
+	for _, u := range []struct{ id, handle string }{
+		{suggester, "tag-coiner"},
+		{approver, "tag-approver"},
+	} {
+		mustExec(t, db,
+			`INSERT INTO users (id, email, username, display_name, role, created_at, updated_at)
+			 VALUES (?, ?, ?, ?, 'admin', ?, ?)`,
+			u.id, u.handle+"@example.com", u.handle, u.handle, now, now)
+	}
+
+	tagID := nextID()
+	mustExec(t, db,
+		`INSERT INTO tags (id, name, status, suggested_by, decided_by, decided_at, created_at)
+		 VALUES (?, 'ceramics', 'approved', ?, ?, ?, ?)`,
+		tagID, suggester, approver, now, now)
+
+	mine := memberFiles(t, db, f.viewer)
+
+	var foundTag map[string]any
+	for _, row := range mine["tags.json"] {
+		if id, _ := row["id"].(string); id == tagID {
+			foundTag = row
+			break
+		}
+	}
+	if foundTag == nil {
+		t.Fatal("approved tag did not travel in member seamrip")
+	}
+	if foundTag["suggested_by"] != nil {
+		t.Errorf("tags.json leaked suggested_by = %v", foundTag["suggested_by"])
+	}
+	if foundTag["decided_by"] != nil {
+		t.Errorf("tags.json leaked decided_by = %v", foundTag["decided_by"])
+	}
+	if foundTag["decided_at"] != nil {
+		t.Errorf("tags.json leaked decided_at = %v", foundTag["decided_at"])
+	}
+	if has(mine["users.json"], "id", suggester) {
+		t.Error("tag suggester leaked into users.json via FK closure")
+	}
+	if has(mine["users.json"], "id", approver) {
+		t.Error("approving admin leaked into users.json via tags.decided_by FK closure")
+	}
+}

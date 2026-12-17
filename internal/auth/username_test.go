@@ -44,3 +44,16 @@ func TestValidateUsername(t *testing.T) {
 		}
 	}
 }
+
+func TestIsReservedHandle(t *testing.T) {
+	for _, reserved := range []string{"admin", "Admin", " moderator ", "security", "staff", "system", "support", "instance", "patchwork"} {
+		if !IsReservedHandle(reserved) {
+			t.Errorf("IsReservedHandle(%q) = false, want true", reserved)
+		}
+	}
+	for _, allowed := range []string{"gallery-row", "riverbend", "torn-do", "loom"} {
+		if IsReservedHandle(allowed) {
+			t.Errorf("IsReservedHandle(%q) = true, want false", allowed)
+		}
+	}
+}

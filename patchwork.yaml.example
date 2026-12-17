@@ -48,6 +48,7 @@ instance:
 #   user: "patchwork@example.com"
 #   pass: "your-smtp-password"
 #   from: "noreply@example.com"
+#   allow_plaintext: false  # true only for a relay without STARTTLS on a private network
 
 # Geographic center and radius (km) for the community map.
 geographic:

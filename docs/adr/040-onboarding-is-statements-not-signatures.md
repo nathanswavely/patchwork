@@ -4,7 +4,10 @@ Date: 2026-07-24. Status: accepted; amended by docs/adr/068 — "no in-app
 help center" stands, but the About page is no longer the *single*
 explaining surface: /governance is admitted under a two-part test,
 because a permission-gated subsystem cannot be taught by the UI that
-hides it.
+hides it; and amended by
+docs/adr/2026-12-16-a-signature-is-for-something-a-person-takes-on.md,
+which replaces "exactly one signature in the system" with the three
+reasons below applied as tests. Every outcome here still follows.
 
 Designing first-contact for every audience at once — anonymous visitors,
 new accounts, new patch members, new patch owners — surfaced a question

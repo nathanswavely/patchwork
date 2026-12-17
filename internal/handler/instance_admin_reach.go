@@ -176,7 +176,7 @@ var instanceAdminReach = map[string]struct {
 			"whose seats were vacated (docs/adr/102), which is why it narrows to zero-active-admins " +
 			"rather than disappearing."},
 
-	"nodes.go:GetNode": {reachNone, 2, false,
+	"node_read.go:GetNode": {reachNone, 2, false,
 		"Sets is_admin on the payload for any instance admin. Not a display bug: it truthfully reports " +
 			"UpdateNode's authz. Twelve sites across Go and Svelte work around this one flag. The second " +
 			"comparison is custody of an unclaimed patch's contact address " +
@@ -189,26 +189,26 @@ var instanceAdminReach = map[string]struct {
 			"contributor whose grant reaches the patch may enter the address beside them " +
 			"(docs/adr/2026-10-16-a-page-made-for-someone-tells-them-so.md, decision 2)."},
 
-	"nodes.go:UpdateNode": {reachNone, 1, false,
+	"node_update.go:UpdateNode": {reachNone, 1, false,
 		"Renaming a patch, moving it, changing its membership policy, its visibility, its appearance."},
 
-	"nodes.go:DeleteNode": {reachInstanceSurface, 1, true,
+	"node_update.go:DeleteNode": {reachInstanceSurface, 1, true,
 		"Archive. A named exception in ADR 115: it removes a patch from the quilt rather than editing it, " +
 			"which is instance curation and the moderation lever of last resort. CONTEXT.md already grants " +
 			"it and ADR 034 already makes restore instance-admin-only on purpose."},
 
-	"nodes.go:writeNodeNotFound": {reachInstanceSurface, 1, true,
+	"node_update.go:writeNodeNotFound": {reachInstanceSurface, 1, true,
 		"Tells a caller that a slug is an archived patch rather than a missing one, so the person who " +
 			"can bring it back knows it is there. Archive and restore are the named exception " +
 			"(docs/adr/034, docs/adr/115), and the patch's own admins are told the same. Spelled " +
 			"`viewer.Role`, which is why the first, name-matching version of the guard never saw it."},
 
-	"proposals.go:WithdrawProposal": {reachNone, 1, false,
+	"proposal_withdraw.go:WithdrawProposal": {reachNone, 1, false,
 		"Withdrawing a patch's proposal. Not enumerated in ADR 115's own list, but it is a held patch's " +
 			"governance act and the rule reaches it. CreateProposal's comment used to call withdrawing, " +
 			"applying and moderating stewardship the instance admin keeps; ApplyProposal's bypass was " +
 			"already gone, and the comment now keeps only commenting."},
 
-	"proposals.go:UpdateProposal": {reachNone, 1, false,
+	"proposal_update.go:UpdateProposal": {reachNone, 1, false,
 		"Editing a patch's proposal. Same reasoning as WithdrawProposal."},
 }

@@ -502,7 +502,7 @@ func sendDeletionConfirmation(db *database.DB, cfg *config.Config, displayName, 
 	smtp := cfg.SMTP
 	msg := fmt.Sprintf(
 		"From: %s\r\nTo: %s\r\nSubject: Your %s account has been deleted\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%s",
-		smtp.From, email, instance, body,
+		mail.SanitizeHeader(smtp.From), mail.SanitizeHeader(email), mail.SanitizeHeader(instance), body,
 	)
 	// Off the request: SMTP is somebody else's server, and somebody deleting
 	// their account should not be made to wait on it.

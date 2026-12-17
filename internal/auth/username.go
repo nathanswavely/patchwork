@@ -39,6 +39,13 @@ func NormalizeUsername(username string) string {
 	return strings.ToLower(strings.TrimSpace(username))
 }
 
+// IsReservedHandle reports whether s is an authority, namespace, or ambiguous
+// handle word reserved across the shared WebFinger acct: namespace (both
+// usernames and patch slugs).
+func IsReservedHandle(s string) bool {
+	return reservedUsernames[NormalizeUsername(s)]
+}
+
 // ValidateUsername checks a normalized username against the format rules
 // and the reserved list. Returns a user-facing error message.
 func ValidateUsername(username string) error {

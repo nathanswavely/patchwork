@@ -98,7 +98,7 @@ describe('#6: settings sections filter on claim state', () => {
 
   it('claimed patches keep the full section list without Verification', () => {
     const secs = patchSettingsSections({ isUnclaimed: false }).map((s) => s.id);
-    expect(secs).toEqual(['info', 'appearance', 'members', 'sources', 'noticeboard', 'notifications', 'danger']);
+    expect(secs).toEqual(['info', 'appearance', 'members', 'sources', 'noticeboard', 'help', 'notifications', 'danger']);
     expect(secs).not.toContain('verification');
   });
 });
