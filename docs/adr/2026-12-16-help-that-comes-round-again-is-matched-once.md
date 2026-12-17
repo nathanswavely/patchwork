@@ -1,7 +1,8 @@
 # Help that comes round again is matched once, and a person says when
 
-Date: 2026-12-16. Status: **proposed**; of it only a patch's own setup is
-built (decisions 2 and 3, the texts of 8 and the questions of 5).
+Date: 2026-12-16. Status: **proposed**; of it a patch's own setup is built
+(decisions 2 and 3, the texts of 8 and the questions of 5), and asking to
+volunteer (decision 4).
 Amends
 docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
 which stays the base design: everything there holds unless a decision below
@@ -100,6 +101,18 @@ be approved for one area and still waiting on another.
   be deciding who has authority over the request inside a field.
 - A member who later wants to volunteer still asks. The gate is on
   volunteering.
+- **Asking is a switch on the kind, off until the patch's admins turn it
+  on.** A first build took asks for every kind from the moment it was
+  made, and a review showed what that meant: a door on the patch's page
+  that no admin had chosen, and a coordinator who is only a member
+  admitting a stranger to an invite-only patch. The maintainer kept the
+  rule that a coordinator's yes admits, on every membership policy, and
+  made the switch the admins' consent to it. The settings page says both
+  consequences where the switch is: it puts "Lend a hand" on the patch's
+  page, and a coordinator's yes makes that person a member.
+- A decline stays on record, and asking for the same area again waits
+  thirty days. Nobody answers their own ask but a patch admin. A banned,
+  suspended or deleted person is never admitted by a yes.
 - The recipient is told what is true: admitted by that area's coordinator,
   and which clearances the volunteer holds or that they hold none.
 
