@@ -199,10 +199,10 @@ func peopleAndPatchTables() []Table {
 		{
 			File: "help_kinds.json",
 			Name: "help_kinds",
-			Query: `SELECT id, node_id, name, description, active, volunteers_ask, guidelines_ask, guidelines_volunteer,
+			Query: `SELECT id, node_id, name, description, active, volunteers_ask, asks_from, guidelines_ask, guidelines_volunteer,
 				position, created_at, updated_at
 				FROM help_kinds WHERE node_id IN (SELECT id FROM nodes WHERE removed_at IS NULL)`,
-			Columns: cols(id("id"), id("node_id"), c("name"), c("description"), c("active"), def("volunteers_ask", 0),
+			Columns: cols(id("id"), id("node_id"), c("name"), c("description"), c("active"), def("volunteers_ask", 0), def("asks_from", "nobody"),
 				c("guidelines_ask"), c("guidelines_volunteer"), c("position"), c("created_at"), c("updated_at")),
 		},
 		{

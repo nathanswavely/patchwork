@@ -89,6 +89,14 @@ var addressedToThePerson = map[NotificationType]bool{
 	// The answer to their own ask to volunteer, which may also say they are
 	// now a member (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md).
 	HelpVolunteerAnswered: true,
+	// A help request of theirs: the person it is for hearing where it
+	// stands, and a volunteer put on one or taken off it. Each is addressed
+	// to this one person about something they asked for or took on, and a
+	// volunteer who quieted the patch still has to know they are expected
+	// somewhere, or no longer are.
+	HelpRequestAnswered:   true,
+	HelpRequestAssigned:   true,
+	HelpRequestUnassigned: true,
 	// The stewards' answer to a message the person sent the Label. It names
 	// no patch today, so no level reaches it; it is listed so that stays
 	// true if one ever does.

@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"errors"
 	"log"
 	"net/http"
@@ -349,4 +350,242 @@ func helpApprovalAdmits(q sqlExecutor, t helpAnswerTarget) (bool, error) {
 		return false, errHelpPatchMoved
 	}
 	return true, nil
+}
+
+// Who may ask a patch for help, and who may read a help request and how much
+// of it (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
+// decisions 1, 6 and 9). Every handler for help requests asks these and
+// decides nothing itself: a change to who reads a request, or to what one of
+// them is shown, is made here, in a file a person reads before it merges.
+
+// The asks_from values a kind of help may hold. 'anyone' arrives with the
+// public help page; until then it is refused here, and nowhere else.
+var helpAsksFromValues = map[string]bool{"nobody": true, "members": true}
+
+// validHelpAsksFrom reports whether a kind of help may hold this asks_from.
+func validHelpAsksFrom(s string) bool { return helpAsksFromValues[s] }
+
+// helpKindTakesRequestsSQL is the one statement of whether a kind of help
+// takes requests from the people its asks_from names: switched on, and
+// asking someone. alias names help_kinds in the surrounding query.
+func helpKindTakesRequestsSQL(alias string) string {
+	return "(" + alias + ".active = 1 AND " + alias + ".asks_from <> 'nobody')"
+}
+
+// helpMayAskFor reports whether the person may ask this kind of help for
+// help for themselves: an active member or admin of the kind's patch, which
+// is active and not removed, and a kind that takes requests from members.
+func helpMayAskFor(q sqlExecutor, userID, kindID string) (bool, error) {
+	var may bool
+	err := q.QueryRow(
+		`SELECT EXISTS (
+		          SELECT 1 FROM help_kinds k
+		            JOIN nodes n ON n.id = k.node_id
+		            JOIN memberships m ON m.node_id = k.node_id AND m.user_id = ?
+		           WHERE k.id = ? AND `+helpKindTakesRequestsSQL("k")+`
+		             AND k.asks_from IN ('members')
+		             AND n.status = 'active' AND n.removed_at IS NULL
+		             AND m.status = 'active' AND m.role IN ('member','admin'))`,
+		userID, kindID,
+	).Scan(&may)
+	return may, err
+}
+
+// The views of a help request, from nothing to everything.
+const (
+	// helpViewNone: the request does not exist for this person (a 404).
+	helpViewNone = "none"
+	// helpViewOwn: the person it is for. Everything about their own request
+	// and the names of whoever accepted it.
+	helpViewOwn = "own"
+	// helpViewOffered: a volunteer assigned to it who has not accepted. The
+	// kind, the time, the description, the area's name and how many hands,
+	// and never the recipient's name, contact or address (decision 9).
+	helpViewOffered = "offered"
+	// helpViewHelping: a volunteer who accepted. Everything.
+	helpViewHelping = "helping"
+	// helpViewCoordinating: an admin of the patch, or a coordinator whose
+	// grant covers the request's kind and area. Everything.
+	helpViewCoordinating = "coordinating"
+)
+
+// helpRequestFromSQL is the FROM every read of help requests shares, with
+// the aliases helpRequestViewSQL names: the request r, its recipient hr, its
+// patch hn, and hme, a one-row table holding the viewer's id, which is the
+// first parameter the query binds. Binding the viewer once, there, keeps the
+// many places the view asks for them from drifting apart.
+const helpRequestFromSQL = ` FROM help_requests r
+	   CROSS JOIN (SELECT ? AS id) hme
+	   JOIN help_recipients hr ON hr.id = r.recipient_id
+	   JOIN nodes hn ON hn.id = r.node_id`
+
+// helpActiveIn is whether the person is an active member or admin of the
+// patch, with an account that is neither suspended nor deleted.
+func helpActiveIn(userExpr, nodeExpr string) string {
+	return `(EXISTS (SELECT 1 FROM memberships ham JOIN users hau ON hau.id = ham.user_id
+		           WHERE ham.user_id = ` + userExpr + ` AND ham.node_id = ` + nodeExpr + `
+		             AND ham.status = 'active' AND ham.role IN ('member','admin')
+		             AND hau.deleted_at IS NULL AND hau.suspended_at IS NULL))`
+}
+
+// helpRecipientReachableSQL is whether the person a request is for is one
+// the patch may still be shown: nobody with no account, or an account that is
+// neither suspended nor deleted and not banned from the patch. A request for
+// somebody who is not is shown to nobody but, where they may read it, them.
+func helpRecipientReachableSQL() string {
+	return `(hr.user_id IS NULL OR EXISTS (SELECT 1 FROM users hru WHERE hru.id = hr.user_id AND ` +
+		helpAskerReachableSQL("hru", "r.node_id") + `))`
+}
+
+// helpRequestViewSQL is the one statement of how much of a request the
+// viewer (hme.id) may read, as one of the help view words. The surrounding
+// query reads from helpRequestFromSQL. In order:
+//
+//   - a request of a patch that is removed or not open is nobody's;
+//   - an active admin of the patch coordinates every request, their own too;
+//   - the person it is for reads it as their own, unless they are banned from
+//     the patch, and that comes before a coordinator's grant: nobody
+//     coordinates their own request but a patch admin;
+//   - a coordinator whose grant covers the kind and the area (helpCoversSQL);
+//   - a volunteer on it who accepted, then one assigned who has not, each
+//     only while an active member or admin.
+//
+// Every leg but the recipient's own asks for an active membership, and the
+// two coordinating legs ask that the recipient is still reachable.
+func helpRequestViewSQL() string {
+	return `(CASE
+		WHEN hn.removed_at IS NOT NULL OR hn.status NOT IN ('active','unclaimed') THEN 'none'
+		WHEN EXISTS (SELECT 1 FROM memberships hvm WHERE hvm.user_id = hme.id AND hvm.node_id = r.node_id
+		               AND hvm.status = 'active' AND hvm.role = 'admin')
+		     AND ` + helpRecipientReachableSQL() + ` THEN 'coordinating'
+		WHEN hr.user_id = hme.id AND NOT EXISTS (
+		       SELECT 1 FROM memberships hob WHERE hob.user_id = hme.id AND hob.node_id = r.node_id
+		          AND hob.status = 'banned') THEN 'own'
+		WHEN ` + helpCoversSQL("hme.id", "r.kind_id", "r.area_id") + `
+		     AND ` + helpRecipientReachableSQL() + ` THEN 'coordinating'
+		WHEN EXISTS (SELECT 1 FROM help_request_helpers hvh WHERE hvh.request_id = r.id AND hvh.user_id = hme.id
+		               AND hvh.accepted_at IS NOT NULL)
+		     AND ` + helpActiveIn("hme.id", "r.node_id") + ` THEN 'helping'
+		WHEN EXISTS (SELECT 1 FROM help_request_helpers hvh WHERE hvh.request_id = r.id AND hvh.user_id = hme.id)
+		     AND ` + helpActiveIn("hme.id", "r.node_id") + ` THEN 'offered'
+		ELSE 'none' END)`
+}
+
+// helpRequestAccess is what the gate says about one person and one request:
+// the view, and the facts the acts on a request are decided by. Everything
+// but Level is zero when Level is none.
+type helpRequestAccess struct {
+	Level  string
+	NodeID string
+	KindID string
+	AreaID *string
+	State  string
+	// Recipient is whether the viewer is the person it is for, and
+	// RecipientHasAccount whether that person has an account at all.
+	Recipient           bool
+	RecipientHasAccount bool
+	// The viewer's own row on the request, if they are a volunteer on it.
+	Assigned, Accepted, Given bool
+}
+
+// helpRequestView returns how much of one request the person may read. A
+// request that does not exist, or that they may not read, is helpViewNone
+// and no error.
+func helpRequestView(q sqlExecutor, userID, requestID string) (helpRequestAccess, error) {
+	var a helpRequestAccess
+	var area sql.NullString
+	err := q.QueryRow(
+		`SELECT `+helpRequestViewSQL()+`, r.node_id, r.kind_id, r.area_id, r.state,
+		        COALESCE(hr.user_id = hme.id, 0), hr.user_id IS NOT NULL,
+		        hh.user_id IS NOT NULL, hh.accepted_at IS NOT NULL, hh.given_at IS NOT NULL`+
+			helpRequestFromSQL+`
+		   LEFT JOIN help_request_helpers hh ON hh.request_id = r.id AND hh.user_id = hme.id
+		  WHERE r.id = ?`, userID, requestID,
+	).Scan(&a.Level, &a.NodeID, &a.KindID, &area, &a.State,
+		&a.Recipient, &a.RecipientHasAccount, &a.Assigned, &a.Accepted, &a.Given)
+	if errors.Is(err, sql.ErrNoRows) {
+		return helpRequestAccess{Level: helpViewNone}, nil
+	}
+	if err != nil {
+		return helpRequestAccess{Level: helpViewNone}, err
+	}
+	if a.Level == helpViewNone {
+		return helpRequestAccess{Level: helpViewNone}, nil
+	}
+	if area.Valid {
+		a.AreaID = &area.String
+	}
+	return a, nil
+}
+
+// What each act on a request asks of the gate. A request in the wrong state
+// for the act is the act's own 409; these say only who.
+
+// mayCoordinate: reviewing, assigning and declining a request.
+func (a helpRequestAccess) mayCoordinate() bool { return a.Level == helpViewCoordinating }
+
+// mayAnswerOffer: accepting or turning down an assignment, by the person
+// assigned. Turning one down is open to a volunteer who accepted too, until
+// they have given the help: somebody who can no longer come has to be able
+// to say so.
+func (a helpRequestAccess) mayAnswerOffer() bool {
+	return a.Level != helpViewNone && !a.Recipient && a.Assigned && !a.Given
+}
+
+// mayMarkGiven: saying the help was given, by a volunteer who accepted.
+func (a helpRequestAccess) mayMarkGiven() bool {
+	return a.Level != helpViewNone && a.Assigned && a.Accepted && !a.Given
+}
+
+// mayConfirm: saying the help arrived, by the person it was for or by
+// whoever coordinates it on their behalf.
+func (a helpRequestAccess) mayConfirm() bool {
+	return a.Level == helpViewOwn || a.Level == helpViewCoordinating
+}
+
+// mayWithdraw: taking a request back, by the person it is for, or by whoever
+// coordinates it when that person has no account to do it with. A member's
+// request is theirs to withdraw; a coordinator who will not serve it
+// declines it instead.
+func (a helpRequestAccess) mayWithdraw() bool {
+	return a.Recipient || (a.Level == helpViewCoordinating && !a.RecipientHasAccount)
+}
+
+// helpMayHelpSQL is the one statement of who may be put on a request, and
+// who may accept once put there: an account that is neither suspended nor
+// deleted, an active member or admin of the patch, volunteering for the kind
+// and not paused, and approved for the request's area. A request with no area
+// in a patch that keeps areas ("Not sure") may take a volunteer approved for
+// any of them, since the coordinators of every area are the ones reading it.
+// In a patch that keeps no areas the approval is the row with no area, as
+// helpIsActiveVolunteer reads it. userExpr, kindExpr, areaExpr and nodeExpr
+// are SQL as the surrounding query names them.
+func helpMayHelpSQL(userExpr, kindExpr, areaExpr, nodeExpr string) string {
+	return `(EXISTS (
+		          SELECT 1 FROM help_volunteers hpv
+		            JOIN help_volunteer_areas hpa ON hpa.volunteer_id = hpv.id
+		            JOIN users hpu ON hpu.id = hpv.user_id
+		            JOIN memberships hpm ON hpm.user_id = hpv.user_id AND hpm.node_id = ` + nodeExpr + `
+		           WHERE hpv.kind_id = ` + kindExpr + ` AND hpv.user_id = ` + userExpr + `
+		             AND hpv.paused_at IS NULL AND hpa.status = 'active'
+		             AND hpu.deleted_at IS NULL AND hpu.suspended_at IS NULL
+		             AND hpm.status = 'active' AND hpm.role IN ('member','admin')
+		             AND (hpa.area_id IS ` + areaExpr + `
+		                  OR (` + areaExpr + ` IS NULL AND hpa.area_id IS NOT NULL))))`
+}
+
+// helpMayHelpOn reports whether the person may be put on this request, or
+// accept it, by helpMayHelpSQL, and is not the person it is for.
+func helpMayHelpOn(q sqlExecutor, userID, requestID string) (bool, error) {
+	var may bool
+	err := q.QueryRow(
+		`SELECT `+helpMayHelpSQL("?", "r.kind_id", "r.area_id", "r.node_id")+`
+		        AND COALESCE(hr.user_id <> ?, 1)
+		   FROM help_requests r JOIN help_recipients hr ON hr.id = r.recipient_id
+		  WHERE r.id = ?`, userID, userID, requestID,
+	).Scan(&may)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	return may, err
 }

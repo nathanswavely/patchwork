@@ -42,7 +42,11 @@ type HelpKind struct {
 	// VolunteersAsk is whether a person may ask to volunteer for it, the
 	// door a coordinator's yes answers (decision 4 of
 	// docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md).
-	VolunteersAsk       bool              `json:"volunteers_ask"`
+	VolunteersAsk bool `json:"volunteers_ask"`
+	// AsksFrom is who may ask this kind for help: "nobody" (the default) or
+	// "members" (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
+	// decision 6).
+	AsksFrom            string            `json:"asks_from"`
 	GuidelinesAsk       string            `json:"guidelines_ask"`
 	GuidelinesVolunteer string            `json:"guidelines_volunteer"`
 	Questions           []HelpQuestion    `json:"questions"`

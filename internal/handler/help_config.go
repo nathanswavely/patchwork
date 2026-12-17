@@ -408,7 +408,7 @@ func setHelpQuestions(tx *sql.Tx, kindID string, in []helpQuestionInput, now str
 }
 
 // UpdateHelpKind handles PATCH /api/v1/nodes/{slug}/help/kinds/{id}. Any of
-// name, description, active, volunteers_ask, the two guidelines and
+// name, description, active, volunteers_ask, asks_from, the two guidelines and
 // questions (the whole list); a key left out keeps what is stored. The answer is the whole kind,
 // every field, because the form spreads it back into its next save and a
 // field dropped here would be reset there.
@@ -425,6 +425,7 @@ func UpdateHelpKind(db *database.DB) http.HandlerFunc {
 			Description         *string              `json:"description"`
 			Active              *bool                `json:"active"`
 			VolunteersAsk       *bool                `json:"volunteers_ask"`
+			AsksFrom            *string              `json:"asks_from"`
 			GuidelinesAsk       *string              `json:"guidelines_ask"`
 			GuidelinesVolunteer *string              `json:"guidelines_volunteer"`
 			Questions           *[]helpQuestionInput `json:"questions"`
@@ -475,6 +476,12 @@ func UpdateHelpKind(db *database.DB) http.HandlerFunc {
 			if req.VolunteersAsk != nil {
 				set("volunteers_ask", *req.VolunteersAsk)
 			}
+			if req.AsksFrom != nil {
+				if !validHelpAsksFrom(*req.AsksFrom) {
+					return helpBad("asks_from is nobody or members")
+				}
+				set("asks_from", *req.AsksFrom)
+			}
 			if req.GuidelinesAsk != nil {
 				text, err := cleanHelpText(*req.GuidelinesAsk, "the guidelines for a person asking", maxHelpGuidelines)
 				if err != nil {
@@ -521,7 +528,8 @@ func UpdateHelpKind(db *database.DB) http.HandlerFunc {
 }
 
 // DeleteHelpKind handles DELETE /api/v1/nodes/{slug}/help/kinds/{id}. The
-// kind's questions and its coordinators' grants go with it.
+// kind's questions and its coordinators' grants go with it. A kind that has
+// taken any request is a 409: it is switched off instead.
 func DeleteHelpKind(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
@@ -531,6 +539,19 @@ func DeleteHelpKind(db *database.DB) http.HandlerFunc {
 		}
 		kindID := r.PathValue("id")
 		if !helpWrite(db, w, "delete help kind "+kindID, func(tx *sql.Tx) error {
+			// A kind that has taken a request keeps it: the request is a
+			// record that outlives a change of mind, and the schema refuses
+			// the delete (ON DELETE RESTRICT). Switching the kind off stops
+			// it taking more.
+			var asked bool
+			if err := tx.QueryRow(
+				`SELECT EXISTS (SELECT 1 FROM help_requests WHERE kind_id = ? AND node_id = ?)`, kindID, nodeID,
+			).Scan(&asked); err != nil {
+				return err
+			}
+			if asked {
+				return errHelpRefused{http.StatusConflict, "Switch it off instead."}
+			}
 			res, err := tx.Exec(`DELETE FROM help_kinds WHERE id = ? AND node_id = ?`, kindID, nodeID)
 			if err != nil {
 				return err

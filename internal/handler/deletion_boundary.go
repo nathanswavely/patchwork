@@ -92,6 +92,12 @@ func deletionRules() map[string]deletionRule {
 		"help_volunteer_areas": {purged, "the areas one of those asks named, and how each was answered. Only the rows of the person's own ask: a row they answered as a coordinator stays, and answered_by names the tombstone."},
 		"help_volunteer_answers": {purged, "what the person told one patch's coordinators about themselves when asking to volunteer; it is theirs alone."},
 		"help_volunteer_rings": {purged, "when the coordinators were last told this person was waiting; it paces asks a deleted account will not make."},
+		"help_request_helpers": {purged, "a volunteer's place on somebody's request for help, which a deleted account cannot honour; the coordinators see one fewer on it. Only rows on help not yet given: " +
+			"a row on help already given is the record of who went and stays, naming the tombstone, as do the rows where the person assigned somebody else " +
+			"(docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md)."},
+		"help_recipients": {emptied, "the person a request for help was for. A row tied to the account loses its name, its contact and the tie itself, and the requests it asked are withdrawn if still open and erased " +
+			"(eraseHelpRecipientOf); a row a person entered for somebody who phoned stays, entered_by naming the tombstone, since that is an act and the name in it is not theirs."},
+		"help_requests": {kept, "a request for help is the community's record of what it was asked and how it answered; entered_by, reviewed_by and confirmed_by name the tombstone, and the requests the person asked for themselves are erased by eraseHelpRecipientOf."},
 		"trust_request_nodes": {purged, "the patches one of those asks named; the schema cascades them and this list says so out loud."},
 
 		// Curation and provenance: the row is an instance or patch record
@@ -211,6 +217,11 @@ func deletionPurges() []string {
 		`DELETE FROM help_volunteer_answers WHERE volunteer_id IN (SELECT id FROM help_volunteers WHERE user_id = ?)`,
 		`DELETE FROM help_volunteers WHERE user_id = ?`,
 		`DELETE FROM help_volunteer_rings WHERE user_id = ?`,
+		// Their place on other people's requests for help, where the help
+		// is not given yet. Deleting the memberships above already took the
+		// rows on requests of a patch they were in, by the trigger that ends
+		// them with the membership; listed for the reason the shares are.
+		`DELETE FROM help_request_helpers WHERE user_id = ? AND given_at IS NULL`,
 	}
 }
 

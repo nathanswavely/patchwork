@@ -28,4 +28,8 @@ func RunHourlySweeps(db *database.DB) {
 	SweepVoteNotices(db)
 	// A note's review date, once (docs/adr/2026-12-06-a-decision-says-what-happens-next.md).
 	SweepOutcomeReviews(db)
+	// A help request keeps its personal details for thirty days after it
+	// closes (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
+	// decision 17).
+	SweepHelpRequests(db)
 }

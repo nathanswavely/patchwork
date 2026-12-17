@@ -1544,10 +1544,11 @@ patches), discussion (the proposal's tab), conversation (as a UI noun)
 
 Designed, and built as far as a patch's own setup (its areas, its kinds of
 help with their guidelines and questions, and its coordinators) and people
-asking to volunteer
+asking to volunteer, and single help requests from members or taken down by a
+coordinator
 (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
-docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md). Requests,
-matches and the public help page are not built. The words are
+docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md). Matches
+and the public help page are not built. The words are
 fixed here first so the code is written in them.
 
 **Ask for a hand**, **Lend a hand**:

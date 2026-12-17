@@ -420,6 +420,14 @@ func eraseAccount(tx *sql.Tx, userID string) error {
 		}
 	}
 
+	// The requests the person asked for themselves: withdrawn if still
+	// open, erased, and the recipient row cut from the account
+	// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
+	// decision 17). The requests stay as records, as a vote does.
+	if err := eraseHelpRecipientOf(tx, userID); err != nil {
+		return fmt.Errorf("help requests: %w", err)
+	}
+
 	// The tombstone. `username` is deliberately left in place: it is the
 	// UNIQUE constraint that retires the handle, so nobody can register it
 	// later and inherit the links pointing at somebody else's old profile.

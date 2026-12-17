@@ -231,6 +231,21 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("POST /api/v1/nodes/{slug}/help/kinds/{id}/volunteer/pause", middleware.AuthRequired(d.db, handler.PauseHelpVolunteer(d.db)))
 	t.handleFunc("GET /api/v1/nodes/{slug}/help/volunteers", middleware.AuthRequired(d.db, handler.ListHelpVolunteers(d.db)))
 	t.handleFunc("POST /api/v1/nodes/{slug}/help/volunteer-areas/{id}/answer", middleware.AuthRequired(d.db, handler.AnswerHelpVolunteer(d.db)))
+	// Requests for help (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md).
+	// Who may ask is helpMayAskFor and how much of a request each person
+	// reads is helpRequestViewSQL, both checked in the handler: a request a
+	// caller may not read is a 404 on every route.
+	t.handleFunc("POST /api/v1/nodes/{slug}/help/requests", middleware.AuthRequired(d.db, handler.CreateHelpRequest(d.db)))
+	t.handleFunc("GET /api/v1/nodes/{slug}/help/requests", middleware.AuthRequired(d.db, handler.ListHelpRequests(d.db)))
+	t.handleFunc("GET /api/v1/nodes/{slug}/help/requests/mine", middleware.AuthRequired(d.db, handler.ListMyHelpRequests(d.db)))
+	t.handleFunc("GET /api/v1/help/requests/{id}", middleware.AuthRequired(d.db, handler.GetHelpRequest(d.db)))
+	t.handleFunc("POST /api/v1/help/requests/{id}/review", middleware.AuthRequired(d.db, handler.ReviewHelpRequest(d.db)))
+	t.handleFunc("PUT /api/v1/help/requests/{id}/helpers", middleware.AuthRequired(d.db, handler.SetHelpRequestHelpers(d.db)))
+	t.handleFunc("POST /api/v1/help/requests/{id}/accept", middleware.AuthRequired(d.db, handler.AcceptHelpRequest(d.db)))
+	t.handleFunc("POST /api/v1/help/requests/{id}/decline", middleware.AuthRequired(d.db, handler.DeclineHelpRequestOffer(d.db)))
+	t.handleFunc("POST /api/v1/help/requests/{id}/given", middleware.AuthRequired(d.db, handler.MarkHelpRequestGiven(d.db)))
+	t.handleFunc("POST /api/v1/help/requests/{id}/confirm", middleware.AuthRequired(d.db, handler.ConfirmHelpRequest(d.db)))
+	t.handleFunc("POST /api/v1/help/requests/{id}/withdraw", middleware.AuthRequired(d.db, handler.WithdrawHelpRequest(d.db)))
 
 	// Membership routes — auth required.
 	// Outbound calendar feeds (docs/adr/031): every public patch is
