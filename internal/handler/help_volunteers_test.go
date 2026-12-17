@@ -249,6 +249,9 @@ func TestWhoMayDoWhatWithAsksToVolunteer(t *testing.T) {
 	v := newVolRig(t)
 	v.askOK(t, v.followerTok, v.ask(v.southeast))
 	row := v.areaRow(t, v.followerID, v.southeast)
+	// Asks and steps back go to a second kind, so the follower's ask above
+	// stays put for the routes that read and answer it.
+	meals := v.newKind(t, "Meals")
 
 	callers := []struct {
 		name string
@@ -280,8 +283,8 @@ func TestWhoMayDoWhatWithAsksToVolunteer(t *testing.T) {
 	for i, c := range callers {
 		got := map[string]int{
 			"GET volunteering": v.vol(t, "GET", helpVolunteering, "", "", nil, c.tok).Code,
-			"PUT volunteer":    v.vol(t, "PUT", helpVolunteer, v.kindID, "", v.ask(v.westEnd), c.tok).Code,
-			"DELETE volunteer": v.vol(t, "DELETE", helpVolunteer, v.kindID, "", nil, c.tok).Code,
+			"PUT volunteer":    v.vol(t, "PUT", helpVolunteer, meals, "", helpBody{"area_ids": []string{v.westEnd}}, c.tok).Code,
+			"DELETE volunteer": v.vol(t, "DELETE", helpVolunteer, meals, "", nil, c.tok).Code,
 		}
 		w := v.vol(t, "GET", helpVolunteers, "", "", nil, c.tok)
 		got["GET volunteers"] = w.Code
@@ -298,6 +301,7 @@ func TestWhoMayDoWhatWithAsksToVolunteer(t *testing.T) {
 		}
 		// Declining moves nobody in and can be asked twice.
 		got["POST answer"] = v.vol(t, "POST", helpVolAnswer, row, "", helpBody{"answer": "decline"}, c.tok).Code
+		mustExec(t, v.db, `UPDATE help_volunteer_areas SET status = 'pending' WHERE id = ?`, row)
 		for route, codes := range want {
 			if got[route] != codes[i] {
 				t.Errorf("%s, %s: got %d, want %d", c.name, route, got[route], codes[i])
@@ -309,10 +313,6 @@ func TestWhoMayDoWhatWithAsksToVolunteer(t *testing.T) {
 func TestAnAskIsRefusedWhatItCannotHold(t *testing.T) {
 	v := newVolRig(t)
 	other := v.newKind(t, "Meals")
-	elsewhereArea := ""
-	if err := v.db.QueryRow(`SELECT 'x'`).Scan(&elsewhereArea); err != nil {
-		t.Fatal(err)
-	}
 	mustExec(t, v.db, `INSERT INTO help_areas (id, node_id, name, created_at, updated_at) VALUES ('ea', ?, 'Elsewhere', 'x', 'x')`, v.elsewhereNodeID)
 	mustExec(t, v.db, `INSERT INTO help_kinds (id, node_id, name, created_at, updated_at) VALUES ('ek', ?, 'Theirs', 'x', 'x')`, v.elsewhereNodeID)
 
