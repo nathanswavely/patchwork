@@ -347,7 +347,7 @@ func TestPatchingAKindAnswersWithEveryField(t *testing.T) {
 	rm.grant(t, kindID, helpBody{"user_id": rm.memberID, "all_areas": false, "area_ids": areaIDs})
 
 	full := rm.helpOK(t, "PATCH", helpKind, kindID, helpBody{
-		"name": "Snow clearing", "description": "Walks and steps", "active": false,
+		"name": "Snow clearing", "description": "Walks and steps", "active": false, "volunteers_ask": true,
 		"guidelines_ask":       "  For people who cannot clear their own walk.\r\nNot guaranteed.  ",
 		"guidelines_volunteer": "Adults only.",
 		"questions": []helpBody{
@@ -356,7 +356,7 @@ func TestPatchingAKindAnswersWithEveryField(t *testing.T) {
 		},
 	}, http.StatusOK)
 
-	fields := []string{"id", "name", "description", "active", "guidelines_ask", "guidelines_volunteer", "questions", "coordinators"}
+	fields := []string{"id", "name", "description", "active", "volunteers_ask", "guidelines_ask", "guidelines_volunteer", "questions", "coordinators"}
 	// One field changed; the answer still carries all of them, unchanged.
 	got := rm.helpOK(t, "PATCH", helpKind, kindID, helpBody{"description": "Walks, steps and ramps"}, http.StatusOK)
 	if len(got) != len(fields) {
@@ -379,8 +379,8 @@ func TestPatchingAKindAnswersWithEveryField(t *testing.T) {
 	if got["guidelines_ask"] != "For people who cannot clear their own walk.\nNot guaranteed." {
 		t.Errorf("guidelines are stored trimmed and keep their lines: %q", got["guidelines_ask"])
 	}
-	if got["active"] != false || got["name"] != "Snow clearing" {
-		t.Errorf("name and active: %v %v", got["name"], got["active"])
+	if got["active"] != false || got["name"] != "Snow clearing" || got["volunteers_ask"] != true {
+		t.Errorf("name, active and volunteers_ask: %v %v %v", got["name"], got["active"], got["volunteers_ask"])
 	}
 	if c := got["coordinators"].([]interface{}); len(c) != 1 {
 		t.Errorf("the answer carries the kind's coordinators: %v", c)

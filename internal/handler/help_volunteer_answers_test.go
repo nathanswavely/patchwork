@@ -326,10 +326,11 @@ func TestTheVolunteersListIsPagedAndCovered(t *testing.T) {
 		v.askOK(t, tok, v.ask(v.southeast))
 		ids = append(ids, v.areaRow(t, u.ID, v.southeast))
 	}
-	// The list runs in row order.
+	// The list runs oldest ask first; asked within the same second, in
+	// row order.
 	sort.Strings(ids)
 	v.askOK(t, v.followerTok, v.ask(v.westEnd))
-	meals := v.newKind(t, "Meals")
+	meals := v.askingKind(t, "Meals")
 	v.vol(t, "PUT", helpVolunteer, meals, "", helpBody{"area_ids": []string{v.southeast}}, v.followerTok)
 
 	list := func(tok, query string) map[string]interface{} {
@@ -342,7 +343,7 @@ func TestTheVolunteersListIsPagedAndCovered(t *testing.T) {
 	}
 	page := list(v.memberTok, "?limit=2")
 	items := page["items"].([]interface{})
-	if len(items) != 2 || page["next_cursor"] != ids[1] {
+	if len(items) != 2 || items[1].(map[string]interface{})["id"] != ids[1] || page["next_cursor"] == "" {
 		t.Fatalf("first page: %v next %v", items, page["next_cursor"])
 	}
 	first := items[0].(map[string]interface{})
@@ -353,7 +354,7 @@ func TestTheVolunteersListIsPagedAndCovered(t *testing.T) {
 	if counts := page["counts"].(map[string]interface{}); counts["pending"] != float64(3) || counts["active"] != float64(0) {
 		t.Errorf("Southeast's coordinator covers three of Snow's: %v", counts)
 	}
-	page = list(v.memberTok, "?limit=2&after="+ids[1])
+	page = list(v.memberTok, "?limit=2&after="+page["next_cursor"].(string))
 	if items := page["items"].([]interface{}); len(items) != 1 || items[0].(map[string]interface{})["id"] != ids[2] || page["next_cursor"] != "" {
 		t.Errorf("second page: %v", page)
 	}

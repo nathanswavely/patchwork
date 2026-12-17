@@ -35,10 +35,14 @@ type HelpCoordinator struct {
 // texts its patch writes, one for a person asking and one for a person
 // volunteering), its questions and its coordinators.
 type HelpKind struct {
-	ID                  string            `json:"id"`
-	Name                string            `json:"name"`
-	Description         string            `json:"description"`
-	Active              bool              `json:"active"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Active      bool   `json:"active"`
+	// VolunteersAsk is whether a person may ask to volunteer for it, the
+	// door a coordinator's yes answers (decision 4 of
+	// docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md).
+	VolunteersAsk       bool              `json:"volunteers_ask"`
 	GuidelinesAsk       string            `json:"guidelines_ask"`
 	GuidelinesVolunteer string            `json:"guidelines_volunteer"`
 	Questions           []HelpQuestion    `json:"questions"`

@@ -228,6 +228,7 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/nodes/{slug}/help/volunteering", middleware.AuthOptional(d.db, handler.GetHelpVolunteering(d.db)))
 	t.handleFunc("PUT /api/v1/nodes/{slug}/help/kinds/{id}/volunteer", middleware.AuthRequired(d.db, handler.SetHelpVolunteer(d.db)))
 	t.handleFunc("DELETE /api/v1/nodes/{slug}/help/kinds/{id}/volunteer", middleware.AuthRequired(d.db, handler.StepBackHelpVolunteer(d.db)))
+	t.handleFunc("POST /api/v1/nodes/{slug}/help/kinds/{id}/volunteer/pause", middleware.AuthRequired(d.db, handler.PauseHelpVolunteer(d.db)))
 	t.handleFunc("GET /api/v1/nodes/{slug}/help/volunteers", middleware.AuthRequired(d.db, handler.ListHelpVolunteers(d.db)))
 	t.handleFunc("POST /api/v1/nodes/{slug}/help/volunteer-areas/{id}/answer", middleware.AuthRequired(d.db, handler.AnswerHelpVolunteer(d.db)))
 

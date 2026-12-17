@@ -38,30 +38,43 @@ type helpAdmission struct {
 	// WasFollower is true where the row was a follow, as acceptInvitedRowTx
 	// reports it.
 	WasFollower bool
-	// WasRequest is true where the row was a join request waiting on the
-	// patch's admins, whose bell line the commit should take down.
+	// WasRequest is true where the row held a join request waiting on the
+	// patch's admins, in either of its shapes (openRequest), whose bell line
+	// the commit should take down.
 	WasRequest bool
+	// VisibilityChanged is true where the person's listing choice moved
+	// their row's visible switch, for the audit line JoinNode writes too.
+	VisibilityChanged bool
 }
 
 // admitHelpVolunteerTx makes userID an active member of nodeID inside tx.
-// The caller has already found that they are not an active member or admin.
-// A person with no row gets one; a follow, a row that left, a join request
-// and an open invitation are each turned into the membership. A banned row
-// is refused with errHelpAdmitBanned and nothing is written.
-func admitHelpVolunteerTx(tx *sql.Tx, userID, nodeID string) (helpAdmission, error) {
+// Whether it should is helpApprovalAdmits's (help_room.go); this is the
+// write. A person with no row gets one; a follow, a row that left, a join
+// request and an open invitation are each turned into the membership. A
+// banned row is refused with errHelpAdmitBanned and nothing is written.
+//
+// visible is the listing choice the person made when they asked, applied
+// as the join sheet's is (docs/adr/2026-12-07-joining-says-where-you-are-listed.md):
+// written before the membership, by setJoinVisibilityTx, so nobody is listed
+// for a moment and then hidden. nil is a choice never stated, which leaves
+// an existing row's switch as it is and lists a new row, as JoinNode does.
+func admitHelpVolunteerTx(tx *sql.Tx, userID, nodeID string, visible *bool) (helpAdmission, error) {
 	var a helpAdmission
 	var status, role string
+	var request bool
 	err := tx.QueryRow(
-		`SELECT id, status, role FROM memberships WHERE user_id = ? AND node_id = ?`,
+		`SELECT m.id, m.status, m.role, `+openRequest("m")+` FROM memberships m WHERE m.user_id = ? AND m.node_id = ?`,
 		userID, nodeID,
-	).Scan(&a.MembershipID, &status, &role)
+	).Scan(&a.MembershipID, &status, &role, &request)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		a.MembershipID = auth.NewUUIDv7()
+		listed := visible == nil || *visible
+		a.VisibilityChanged = !listed
 		_, err = tx.Exec(
-			`INSERT INTO memberships (id, user_id, node_id, role, status, joined_at)
-			 VALUES (?, ?, ?, 'member', 'active', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`,
-			a.MembershipID, userID, nodeID)
+			`INSERT INTO memberships (id, user_id, node_id, role, status, joined_at, visible)
+			 VALUES (?, ?, ?, 'member', 'active', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), ?)`,
+			a.MembershipID, userID, nodeID, listed)
 		return a, err
 	case err != nil:
 		return a, err
@@ -74,7 +87,10 @@ func admitHelpVolunteerTx(tx *sql.Tx, userID, nodeID string) (helpAdmission, err
 		return helpAdmission{}, nil
 	}
 	a.WasFollower = status == "active"
-	a.WasRequest = status == "pending"
+	a.WasRequest = request
+	if a.VisibilityChanged, err = setJoinVisibilityTx(tx, a.MembershipID, visible); err != nil {
+		return a, err
+	}
 	res, err := tx.Exec(
 		"UPDATE memberships SET status = 'active', role = 'member', join_message = NULL, requested_at = NULL, invited_by = NULL, invited_at = NULL, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = ?",
 		a.MembershipID, status,
@@ -92,10 +108,15 @@ func admitHelpVolunteerTx(tx *sql.Tx, userID, nodeID string) (helpAdmission, err
 
 // recordHelpAdmission is what follows the commit of an admission: the audit
 // line, the patch's trust grant dropped, a join request's bell line taken
-// down, and the patch's admins told who is in, as for any other join.
-func recordHelpAdmission(db *database.DB, r *http.Request, a helpAdmission, volunteerID, volunteerName, coordinatorID, nodeID, kindID, kindName string) {
+// down, and the patch's admins told who is in and which coordinator let them
+// in. The audit line's actor is the person who joined, as for any join, and
+// `by` is the coordinator whose yes it was.
+func recordHelpAdmission(db *database.DB, r *http.Request, a helpAdmission, volunteerID, coordinatorID, nodeID, kindID string) {
 	if a.MembershipID == "" {
 		return
+	}
+	if a.VisibilityChanged {
+		auth.LogAuditEvent(db, volunteerID, "membership.visibility", "membership", a.MembershipID, `{"at":"join"}`, clientIP(r))
 	}
 	details := map[string]any{"via": "help_volunteer", "kind_id": kindID, "by": coordinatorID}
 	if a.WasFollower {
@@ -117,7 +138,7 @@ func recordHelpAdmission(db *database.DB, r *http.Request, a helpAdmission, volu
 		NodeName: nodeName,
 		ActorID:  volunteerID,
 		Title:    "New member joined " + nodeName,
-		Body:     volunteerName + " joined, approved to volunteer for " + kindName + ".",
+		Body:     nameInPatch(db, volunteerID, nodeID) + " joined as a volunteer, approved by " + nameInPatch(db, coordinatorID, nodeID) + ".",
 		Link:     weblink.PatchMembers(nodeSlug),
 	})
 }

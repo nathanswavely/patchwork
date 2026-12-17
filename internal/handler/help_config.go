@@ -54,8 +54,19 @@ func helpBad(format string, args ...any) error {
 	return errHelpInput{fmt.Sprintf(format, args...)}
 }
 
+// errHelpRefused carries a status and a message out of a transaction, for a
+// request that is well formed and refused by where things stand: a 409, or
+// a 429 for one made too often.
+type errHelpRefused struct {
+	status int
+	msg    string
+}
+
+func (e errHelpRefused) Error() string { return e.msg }
+
 // helpWrite runs fn in one transaction and answers for its failure: a
-// helpBad is a 400 with its message, sql.ErrNoRows is the room's 404 (a kind
+// helpBad is a 400 with its message, an errHelpRefused its own status and
+// message, sql.ErrNoRows is the room's 404 (a kind
 // that is not this patch's), and anything else is a 500. It reports whether
 // the write committed.
 func helpWrite(db *database.DB, w http.ResponseWriter, what string, fn func(tx *sql.Tx) error) bool {
@@ -70,9 +81,12 @@ func helpWrite(db *database.DB, w http.ResponseWriter, what string, fn func(tx *
 		return true
 	}
 	var bad errHelpInput
+	var refused errHelpRefused
 	switch {
 	case errors.As(err, &bad):
 		writeJSONError(w, http.StatusBadRequest, bad.msg)
+	case errors.As(err, &refused):
+		writeJSONError(w, refused.status, refused.msg)
 	case errors.Is(err, sql.ErrNoRows):
 		http.Error(w, `{"error":"not found"}`, http.StatusNotFound)
 	default:
@@ -394,8 +408,8 @@ func setHelpQuestions(tx *sql.Tx, kindID string, in []helpQuestionInput, now str
 }
 
 // UpdateHelpKind handles PATCH /api/v1/nodes/{slug}/help/kinds/{id}. Any of
-// name, description, active, the two guidelines and questions (the whole
-// list); a key left out keeps what is stored. The answer is the whole kind,
+// name, description, active, volunteers_ask, the two guidelines and
+// questions (the whole list); a key left out keeps what is stored. The answer is the whole kind,
 // every field, because the form spreads it back into its next save and a
 // field dropped here would be reset there.
 func UpdateHelpKind(db *database.DB) http.HandlerFunc {
@@ -410,6 +424,7 @@ func UpdateHelpKind(db *database.DB) http.HandlerFunc {
 			Name                *string              `json:"name"`
 			Description         *string              `json:"description"`
 			Active              *bool                `json:"active"`
+			VolunteersAsk       *bool                `json:"volunteers_ask"`
 			GuidelinesAsk       *string              `json:"guidelines_ask"`
 			GuidelinesVolunteer *string              `json:"guidelines_volunteer"`
 			Questions           *[]helpQuestionInput `json:"questions"`
@@ -456,6 +471,9 @@ func UpdateHelpKind(db *database.DB) http.HandlerFunc {
 			}
 			if req.Active != nil {
 				set("active", *req.Active)
+			}
+			if req.VolunteersAsk != nil {
+				set("volunteers_ask", *req.VolunteersAsk)
 			}
 			if req.GuidelinesAsk != nil {
 				text, err := cleanHelpText(*req.GuidelinesAsk, "the guidelines for a person asking", maxHelpGuidelines)

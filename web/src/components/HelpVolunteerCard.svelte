@@ -6,9 +6,17 @@
   // area stands.
   //
   // Every write is the whole ask (volunteerBody): each area ticked, an
-  // answer for every question, and `paused`. An area left out is removed,
-  // so a save never sends half of what the card shows. Pausing sends what
-  // is stored, not what is typed, so it saves nothing by the way.
+  // answer for every question, and the listing choice. An area left out is
+  // removed, so a save never sends half of what the card shows; a declined
+  // one stays declined either way, and is shown as a line with the day it
+  // may be asked for again rather than a box. Pausing is its own request
+  // and saves nothing by the way.
+  //
+  // Somebody who is not a member chooses here how the membership a yes
+  // makes is listed: the join sheet's choice, in the join sheet's words.
+  //
+  // A closed ask (a kind that no longer takes them) shows where it stood
+  // and offers only Step back.
   //
   // Stored text is shown as text. The guidelines keep their line breaks
   // through CSS and are never read as HTML.
@@ -18,19 +26,32 @@
   import ConfirmAction from './ConfirmAction.svelte';
   import {
     mineFromPayload, volunteerDraft, volunteerBody, volunteerProblem, sameAsk, standing,
-    MAX_ANSWER,
+    waitingToAskAgain, listingNote, MAX_ANSWER,
   } from '../lib/helpVolunteer.js';
 
-  let { slug = '', kind, areas = [], mine = null, onSaved = () => {} } = $props();
+  let {
+    slug = '',
+    kind,
+    areas = [],
+    mine = null,
+    member = false,
+    publicMemberList = '',
+    onSaved = () => {},
+  } = $props();
 
   let draft = $state(volunteerDraft(untrack(() => kind), untrack(() => mine)));
+  // Listed unless the person says otherwise, as on the join sheet.
+  let listed = $state(untrack(() => mine?.visible) !== false);
   let saving = $state(false);
   // A problem is said once the person has tried to send, not on arrival.
   let tried = $state(false);
 
-  let problem = $derived(volunteerProblem(kind, draft, areas));
-  let changed = $derived(!mine || !sameAsk(kind, draft, mine, areas));
+  let closed = $derived(mine?.closed === true);
+  let problem = $derived(volunteerProblem(kind, draft, areas, mine));
+  let listingChanged = $derived(!member && mine && (mine.visible !== false) !== listed);
+  let changed = $derived(!mine || listingChanged || !sameAsk(kind, draft, mine, areas));
   let rows = $derived(mine ? standing(mine, areas) : []);
+  let offered = $derived(areas.filter((a) => !waitingToAskAgain(mine, a.id)));
 
   function toggleArea(id, on) {
     draft.area_ids = on ? [...draft.area_ids, id] : draft.area_ids.filter((a) => a !== id);
@@ -59,15 +80,25 @@
     tried = true;
     if (saving || problem || !changed) return;
     const asking = !mine;
-    if (await put(volunteerBody(kind, draft, areas, mine?.paused === true))) {
+    if (await put(volunteerBody(kind, draft, areas, member ? null : listed))) {
       showToast(asking ? 'Sent' : 'Saved', 'success');
     }
   }
 
   async function setPaused(paused) {
     if (saving || !mine) return;
-    if (await put(volunteerBody(kind, volunteerDraft(kind, mine), areas, paused))) {
+    saving = true;
+    try {
+      const saved = mineFromPayload(await api(`nodes/${slug}/help/kinds/${kind.id}/volunteer/pause`, {
+        method: 'POST',
+        body: { paused },
+      }));
+      onSaved(saved);
       showToast(paused ? 'Paused' : 'Resumed', 'success');
+    } catch (e) {
+      showToast(e.message || 'Could not save', 'error');
+    } finally {
+      saving = false;
     }
   }
 
@@ -89,11 +120,11 @@
     {kind.name}{#if mine?.paused}{' '}<span class="lt-tag">Paused</span>{/if}
   </h2>
 
-  {#if kind.description}
+  {#if !closed && kind.description}
     <p class="text">{kind.description}</p>
   {/if}
 
-  {#if kind.guidelines_volunteer}
+  {#if !closed && kind.guidelines_volunteer}
     <h3 class="part-title">Before you lend a hand</h3>
     <p class="text">{kind.guidelines_volunteer}</p>
   {/if}
@@ -101,16 +132,28 @@
   {#if rows.length > 0}
     <ul class="standing">
       {#each rows as row}
-        <li>{#if row.name}<span class="area-name">{row.name}</span>{' '}{/if}<span class="lt-muted">{row.word}</span></li>
+        <li>{#if row.name}<span class="area-name">{row.name}</span>{' '}{/if}<span class="lt-muted">{row.word}{#if row.again}{', ask again after '}{row.again}{/if}</span></li>
       {/each}
     </ul>
   {/if}
 
+  {#if closed}
+    <p class="lt-muted note">Not taking volunteers now.</p>
+    <div class="lt-actions">
+      <ConfirmAction
+        label="Step back"
+        confirmLabel="Step back"
+        variant="danger"
+        disabled={saving}
+        onConfirm={stepBack}
+      />
+    </div>
+  {:else}
   <form class="ask" onsubmit={(e) => { e.preventDefault(); send(); }}>
-    {#if areas.length > 0}
+    {#if areas.length > 0 && offered.length > 0}
       <fieldset class="areas">
         <legend class="part-title">Areas</legend>
-        {#each areas as area (area.id)}
+        {#each offered as area (area.id)}
           <label class="lt-check">
             <input
               type="checkbox"
@@ -134,6 +177,14 @@
         ></textarea>
       </label>
     {/each}
+
+    {#if !member}
+      <label class="lt-check">
+        <input type="checkbox" bind:checked={listed} disabled={saving} />
+        <span>List me publicly as a member</span>
+      </label>
+      <p class="lt-muted note">{listingNote(publicMemberList)} Its admins and members see you either way.</p>
+    {/if}
 
     {#if tried && problem}
       <p class="lt-error-text note">{problem}</p>
@@ -161,6 +212,7 @@
       {/if}
     </div>
   </form>
+  {/if}
 </article>
 
 <style>

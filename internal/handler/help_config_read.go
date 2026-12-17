@@ -38,7 +38,7 @@ func helpAreasOf(q sqlExecutor, nodeID string) ([]model.HelpArea, error) {
 	return out, rows.Err()
 }
 
-const helpKindColumns = `id, name, description, active, guidelines_ask, guidelines_volunteer`
+const helpKindColumns = `id, name, description, active, volunteers_ask, guidelines_ask, guidelines_volunteer`
 
 // helpKindsOf returns a patch's kinds of help, whole, in order.
 func helpKindsOf(q sqlExecutor, nodeID string) ([]model.HelpKind, error) {
@@ -50,7 +50,7 @@ func helpKindsOf(q sqlExecutor, nodeID string) ([]model.HelpKind, error) {
 	}
 	for rows.Next() {
 		var k model.HelpKind
-		if err := rows.Scan(&k.ID, &k.Name, &k.Description, &k.Active, &k.GuidelinesAsk, &k.GuidelinesVolunteer); err != nil {
+		if err := rows.Scan(&k.ID, &k.Name, &k.Description, &k.Active, &k.VolunteersAsk, &k.GuidelinesAsk, &k.GuidelinesVolunteer); err != nil {
 			_ = rows.Close()
 			return out, err
 		}
@@ -80,7 +80,7 @@ func helpKindOf(q sqlExecutor, nodeID, kindID string) (model.HelpKind, bool, err
 	}
 	found := rows.Next()
 	if found {
-		if err := rows.Scan(&k.ID, &k.Name, &k.Description, &k.Active, &k.GuidelinesAsk, &k.GuidelinesVolunteer); err != nil {
+		if err := rows.Scan(&k.ID, &k.Name, &k.Description, &k.Active, &k.VolunteersAsk, &k.GuidelinesAsk, &k.GuidelinesVolunteer); err != nil {
 			_ = rows.Close()
 			return k, false, err
 		}

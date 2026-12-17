@@ -7,6 +7,8 @@
 // Pure, so the shape of the ask and its limits are tested as written. The
 // server stays the authority; every limit here is one it enforces.
 
+import { formatDay } from './datetime.js';
+
 export const MAX_ANSWER = 1000;
 
 // Characters as a person counts them, which is how the limit is stated.
@@ -42,15 +44,23 @@ export function volunteeringFromPayload(data) {
   };
 }
 
-/** One `mine` entry, as the GET lists it and as the PUT answers. */
+/**
+ * One `mine` entry, as the GET lists it and as the PUT and the pause answer.
+ * `closed` is an ask for a kind that no longer takes them: it can only be
+ * stepped back from. `visible` is the listing choice, null if never stated.
+ */
 export function mineFromPayload(entry) {
   return {
     kind_id: entry?.kind_id || '',
+    kind_name: entry?.kind_name || '',
+    closed: entry?.closed === true,
     paused: entry?.paused === true,
+    visible: typeof entry?.visible === 'boolean' ? entry.visible : null,
     areas: list(entry?.areas).map((a) => ({
       id: a?.id || '',
       area_id: a?.area_id ?? null,
       status: a?.status || 'pending',
+      ask_again_after: a?.ask_again_after || '',
     })),
     answers: list(entry?.answers).map((a) => ({
       question_id: a?.question_id || '',
@@ -69,9 +79,9 @@ export function withMine(data, kindId, entry) {
 /**
  * What the card's form edits: the areas ticked and an answer per question.
  *
- * A declined area starts unticked. The PUT names the whole ask, and naming
- * a declined area again puts it back in front of a coordinator, which is
- * the person's to choose by ticking it and never a side effect of a save.
+ * A declined area starts unticked. The server keeps it declined whether it
+ * is named or not, and naming it again once its wait is over puts it back
+ * in front of a coordinator, which is the person's to choose by ticking it.
  */
 export function volunteerDraft(kind, mine) {
   const answers = {};
@@ -90,9 +100,11 @@ export function volunteerDraft(kind, mine) {
 /**
  * PUT nodes/{slug}/help/kinds/{id}/volunteer: the whole ask, every time.
  * Every area ticked that the patch still keeps, in the patch's order; an
- * answer for every question the kind asks, empty included; and `paused`.
+ * answer for every question the kind asks, empty included; and `visible`,
+ * the listing choice for the membership a yes would make, or null to keep
+ * what is stored. Pausing is its own request and never rides on this one.
  */
-export function volunteerBody(kind, draft, areas = [], paused = false) {
+export function volunteerBody(kind, draft, areas = [], visible = null) {
   const ticked = new Set(draft?.area_ids || []);
   return {
     area_ids: (areas || []).filter((a) => ticked.has(a.id)).map((a) => a.id),
@@ -100,14 +112,24 @@ export function volunteerBody(kind, draft, areas = [], paused = false) {
       question_id: q.id,
       answer: String(draft?.answers?.[q.id] ?? '').trim(),
     })),
-    paused: paused === true,
+    visible: typeof visible === 'boolean' ? visible : null,
   };
 }
 
-/** Why this ask cannot be sent, or ''. */
-export function volunteerProblem(kind, draft, areas = []) {
+/** Whether an area of the ask is declined and may not be asked for yet. */
+export function waitingToAskAgain(mine, areaId) {
+  const row = (mine?.areas || []).find((a) => a.area_id === areaId);
+  return row?.status === 'declined' && !!row.ask_again_after;
+}
+
+/**
+ * Why this ask cannot be sent, or ''. A declined area the ask already holds
+ * counts toward the one area it needs: the server keeps it either way.
+ */
+export function volunteerProblem(kind, draft, areas = [], mine = null) {
   const body = volunteerBody(kind, draft, areas);
-  if ((areas || []).length > 0 && body.area_ids.length === 0) return 'Choose at least one area.';
+  const declined = (mine?.areas || []).some((a) => a.status === 'declined');
+  if ((areas || []).length > 0 && body.area_ids.length === 0 && !declined) return 'Choose at least one area.';
   const questions = kind?.questions || [];
   for (let i = 0; i < questions.length; i++) {
     const answer = body.answers[i].answer;
@@ -135,16 +157,31 @@ export function statusWord(status) {
 
 /**
  * Where the person's ask stands, one row per area, in the patch's order.
- * A patch that keeps no areas has one row with no name.
+ * A patch that keeps no areas has one row with no name. A declined area
+ * that may not be asked for yet says until when.
  */
 export function standing(mine, areas = []) {
   const rows = mine?.areas || [];
   const byArea = new Map(rows.map((r) => [r.area_id, r]));
-  const named = (areas || [])
-    .filter((a) => byArea.has(a.id))
-    .map((a) => ({ name: a.name, word: statusWord(byArea.get(a.id).status) }));
-  const unnamed = rows.filter((r) => r.area_id === null).map((r) => ({ name: '', word: statusWord(r.status) }));
+  const row = (name, r) => ({
+    name,
+    word: statusWord(r.status),
+    again: r.status === 'declined' && r.ask_again_after ? formatDay(r.ask_again_after) : '',
+  });
+  const named = (areas || []).filter((a) => byArea.has(a.id)).map((a) => row(a.name, byArea.get(a.id)));
+  const unnamed = rows.filter((r) => r.area_id === null).map((r) => row('', r));
   return [...named, ...unnamed];
+}
+
+/**
+ * The join sheet's note beside its listing choice (JoinSheet.svelte), the
+ * same three sentences, for the patch's public member list setting.
+ */
+export function listingNote(publicMemberList) {
+  if (publicMemberList === 'everyone') return "On your profile and on this patch's public member list.";
+  if (publicMemberList === 'admins') return 'On your profile. This patch publishes only its admins.';
+  if (publicMemberList === 'nobody') return 'On your profile. This patch does not publish its member list.';
+  return 'On your profile.';
 }
 
 /**
@@ -159,7 +196,10 @@ export function answerConfirm(item, answer) {
     return { prompt: 'This makes them a member.', confirmLabel: 'Make them a member' };
   }
   if (answer === 'decline' && item?.status === 'active') {
-    return { prompt: 'This ends their approval.', confirmLabel: 'End it' };
+    return {
+      prompt: item?.is_member ? 'They stay a member.' : 'This ends their approval.',
+      confirmLabel: 'End their volunteering',
+    };
   }
   return null;
 }

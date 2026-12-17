@@ -262,6 +262,7 @@ var bodyFields = map[string]map[string]any{
 	"POST /api/v1/events/{id}/links":            {"target": "the-selvage"},
 	"PATCH /api/v1/events/{id}/links/{nodeId}":  {"can_edit": true},
 	"POST /api/v1/nodes/{slug}/help/volunteer-areas/{id}/answer": {"answer": "approve"},
+	"POST /api/v1/nodes/{slug}/help/kinds/{id}/volunteer/pause":  {"paused": true},
 }
 
 // routeBody is a body plausible enough to get past a handler's own decoder.
@@ -490,7 +491,7 @@ func (f *routeFixture) seed(t *testing.T) {
 	// A kind of help on that patch, so the help routes that name one are
 	// asked about a real row. An {id} after "kinds" resolves to it
 	// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md).
-	f.exec(t, `INSERT INTO help_kinds (id, node_id, name, created_at, updated_at) VALUES (?, ?, 'Snow', ?, ?)`,
+	f.exec(t, `INSERT INTO help_kinds (id, node_id, name, volunteers_ask, created_at, updated_at) VALUES (?, ?, 'Snow', 1, ?, ?)`,
 		id("kinds"), node, past, past)
 	// Somebody's ask to volunteer for it, so the answer route is asked about
 	// a real area row (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md).
