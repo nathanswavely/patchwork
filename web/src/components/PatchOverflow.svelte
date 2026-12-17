@@ -24,11 +24,19 @@
    *   account this afternoon."
    * - Notifications — a person's own level for this patch (issue #557),
    *   for anyone holding a relationship here, a follower included.
+   * - Mute events — a signed-in reader leaves this patch's events out of
+   *   the whole-quilt Events list, and Unmute events puts them back
+   *   (docs/adr/2026-12-17-a-reader-can-mute-a-patchs-events-in-the-events-list.md).
    * - Report — signed-in visitors who don't run the patch.
+   * - Why can't I hide this? — last and quieter, for a signed-in reader:
+   *   the quilt offers no per-patch hide, and this points to My Quilt.
    */
   import { DotsThree } from 'phosphor-svelte';
   import { navigate, getQuery } from '../stores/router.svelte.js';
-  import { isLoggedIn } from '../stores/auth.svelte.js';
+  import { isLoggedIn, getUser } from '../stores/auth.svelte.js';
+  import { showToast } from '../stores/toast.svelte.js';
+  import { loadMutedPatches, isMutedPatch, mutePatch, unmutePatch } from '../stores/mutedPatches.svelte.js';
+  import { scopedPath } from '../lib/scope.js';
   import { signedInForPatchView } from '../lib/preview.js';
   import Modal from './Modal.svelte';
   import { ltMenu } from '../lib/lt.js';
@@ -58,6 +66,35 @@
   let shareOpen = $state(false);
   let reportOpen = $state(false);
   let notifyOpen = $state(false);
+  let whyOpen = $state(false);
+  let muteBusy = $state(false);
+
+  // Muting is the reader's own Events list, so any signed-in reader, and
+  // not in a visitor preview.
+  let canMute = $derived(signedInForPatchView(isLoggedIn()) && !!node?.id);
+  let muted = $derived(isMutedPatch(node?.id));
+
+  $effect(() => {
+    if (canMute) loadMutedPatches(getUser()?.id);
+  });
+
+  async function toggleMute() {
+    if (muteBusy || !node?.id) return;
+    muteBusy = true;
+    try {
+      if (muted) {
+        await unmutePatch(node.id);
+        showToast('Events unmuted', 'success');
+      } else {
+        await mutePatch({ id: node.id, slug: node.slug || slug, name: node.name });
+        showToast('Events muted', 'success');
+      }
+    } catch (e) {
+      showToast(e.message || 'Could not change this', 'error');
+    } finally {
+      muteBusy = false;
+    }
+  }
 
   // Anyone with an active relationship, a follower included: a follower is
   // who most wants to quiet a patch. Not in a visitor preview, which shows
@@ -107,6 +144,9 @@
         {#if canSetLevel}
           <button class="lt-menu-item" onclick={() => { notifyOpen = true; }}>Notifications</button>
         {/if}
+        {#if canMute}
+          <button class="lt-menu-item" onclick={toggleMute}>{#if muted}Unmute events{:else}Mute events{/if}</button>
+        {/if}
         {#if canEnterWorkspace}
           <a
             class="lt-menu-item"
@@ -127,6 +167,10 @@
         {/if}
         {#if canReport}
           <button class="lt-menu-item" onclick={() => { reportOpen = true; }}>Report</button>
+        {/if}
+        {#if canMute}
+          <hr class="lt-menu-divider" />
+          <button class="lt-menu-item why-item" onclick={() => { whyOpen = true; }}>Why can't I hide this?</button>
         {/if}
     </div>
   </div>
@@ -158,6 +202,19 @@
           <PatchNotificationLevel {slug} patchName={node?.name || ''} />
         </div>
       {/if}
+    {/snippet}
+  </Modal>
+
+  <Modal open={whyOpen} label="Why can't I hide this?" onClose={() => { whyOpen = false; }}>
+    {#snippet children()}
+      <div class="share-title">
+        <h2 class="subscribe-title">Why can't I hide this?</h2>
+        <p class="why-body">The quilt shows every patch, and My Quilt shows only the ones you follow.</p>
+        <button
+          class="lt-btn lt-btn-primary"
+          onclick={() => { whyOpen = false; navigate(scopedPath('quilt', 'my')); }}
+        >Open My Quilt</button>
+      </div>
     {/snippet}
   </Modal>
 
@@ -202,6 +259,24 @@
      its text and a modal declared here inherits that. */
   .share-title {
     text-align: left;
+  }
+
+  /* Liquid Textile's menu stops at 320px and scrolls, which on a phone,
+     where every row is a full touch target, hid the last line below the
+     fold. This menu is a short fixed list, so it takes the room it needs. */
+  .overflow-menu {
+    max-height: min(80vh, 36rem);
+  }
+
+  /* The last line of the menu asks a question rather than acting, so it
+     reads quieter than the acts above it. */
+  .why-item {
+    color: var(--color-text-muted);
+    font-size: var(--lt-text-xs);
+  }
+
+  .why-body {
+    margin-bottom: 1rem;
   }
 
   .subscribe-title {

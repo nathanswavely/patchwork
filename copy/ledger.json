@@ -10254,7 +10254,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 415,
+          "line": 420,
           "kind": "go-error-body",
           "raw": "event id required",
           "quote": null
@@ -10328,21 +10328,21 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 467,
+          "line": 472,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 481,
+          "line": 486,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 494,
+          "line": 499,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -13168,6 +13168,13 @@
           "quote": null
         },
         {
+          "file": "internal/handler/muted_event_patches.go",
+          "line": 104,
+          "kind": "go-error-body",
+          "raw": "patch not found",
+          "quote": null
+        },
+        {
           "file": "internal/handler/notifications.go",
           "line": 399,
           "kind": "go-error-body",
@@ -14666,7 +14673,7 @@
       "occurrences": [
         {
           "file": "internal/handler/events.go",
-          "line": 348,
+          "line": 353,
           "kind": "go-error-body",
           "raw": "failed to list events",
           "quote": null
@@ -19094,6 +19101,60 @@
       ]
     },
     {
+      "id": "926aa10afb39",
+      "text": "failed to list muted patches",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/muted_event_patches.go",
+          "line": 73,
+          "kind": "go-error-body",
+          "raw": "failed to list muted patches",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3dd6d5ad27ce",
+      "text": "failed to mute",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/muted_event_patches.go",
+          "line": 111,
+          "kind": "go-error-body",
+          "raw": "failed to mute",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "939fd6ee9732",
+      "text": "failed to unmute",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/muted_event_patches.go",
+          "line": 132,
+          "kind": "go-error-body",
+          "raw": "failed to unmute",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "b4e2a209c89c",
       "text": "role must be admin, member or follower",
       "words": 7,
@@ -19289,7 +19350,7 @@
         },
         {
           "file": "internal/handler/node_read.go",
-          "line": 333,
+          "line": 334,
           "kind": "go-error-body",
           "raw": "failed to read node",
           "quote": null
@@ -21280,7 +21341,7 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 473,
+          "line": 481,
           "kind": "go-error-body",
           "raw": "you have downloaded your data several times just now — try again in a few minutes",
           "quote": null
@@ -21298,14 +21359,14 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 487,
+          "line": 495,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
         },
         {
           "file": "internal/handler/personal_export.go",
-          "line": 499,
+          "line": 507,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
@@ -31546,6 +31607,14 @@
           "raw": "PUT",
           "quote": "'",
           "at": "method"
+        },
+        {
+          "file": "web/src/stores/mutedPatches.svelte.js",
+          "line": 54,
+          "kind": "js-string",
+          "raw": "PUT",
+          "quote": "'",
+          "at": "method"
         }
       ]
     },
@@ -32694,6 +32763,14 @@
         {
           "file": "web/src/stores/multiQuilt.svelte.js",
           "line": 103,
+          "kind": "js-string",
+          "raw": "DELETE",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/stores/mutedPatches.svelte.js",
+          "line": 65,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -37431,7 +37508,7 @@
         },
         {
           "file": "web/src/components/FilterFunnel.svelte",
-          "line": 85,
+          "line": 128,
           "kind": "markup",
           "raw": "Clear",
           "quote": null
@@ -37463,7 +37540,7 @@
         },
         {
           "file": "web/src/components/FilterFunnel.svelte",
-          "line": 54,
+          "line": 78,
           "kind": "attr:aria-label",
           "raw": "Filter by tag",
           "quote": "\""
@@ -37560,7 +37637,7 @@
       "occurrences": [
         {
           "file": "web/src/components/FilterFunnel.svelte",
-          "line": 47,
+          "line": 71,
           "kind": "attr:label",
           "raw": "Filter",
           "quote": "\""
@@ -37571,6 +37648,24 @@
           "kind": "attr:title",
           "raw": "Filter",
           "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "5b2fb7bbc6c2",
+      "text": "Muted patches",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/FilterFunnel.svelte",
+          "line": 84,
+          "kind": "markup",
+          "raw": "Muted patches",
+          "quote": null
         }
       ]
     },
@@ -42934,7 +43029,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 400,
+          "line": 416,
           "kind": "markup",
           "raw": "From",
           "quote": null
@@ -44338,7 +44433,7 @@
         },
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 166,
+          "line": 223,
           "kind": "markup",
           "raw": "Subscribe",
           "quote": null
@@ -45398,6 +45493,60 @@
       ]
     },
     {
+      "id": "2725d2c4281c",
+      "text": "Events unmuted",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchOverflow.svelte",
+          "line": 87,
+          "kind": "js-string",
+          "raw": "Events unmuted",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "8ab6d3d6420f",
+      "text": "Events muted",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchOverflow.svelte",
+          "line": 90,
+          "kind": "js-string",
+          "raw": "Events muted",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "08cfae218e13",
+      "text": "Could not change this",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchOverflow.svelte",
+          "line": 93,
+          "kind": "js-string",
+          "raw": "Could not change this",
+          "quote": "'"
+        }
+      ]
+    },
+    {
       "id": "f8d46c2570e7",
       "text": "More actions",
       "words": 2,
@@ -45408,17 +45557,53 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 92,
+          "line": 129,
           "kind": "attr:aria-label",
           "raw": "More actions",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 94,
+          "line": 131,
           "kind": "attr:title",
           "raw": "More actions",
           "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "465651159ec1",
+      "text": "Unmute events",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchOverflow.svelte",
+          "line": 148,
+          "kind": "markup",
+          "raw": "Unmute events",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8af71bdda6bd",
+      "text": "Mute events",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchOverflow.svelte",
+          "line": 148,
+          "kind": "markup",
+          "raw": "Mute events",
+          "quote": null
         }
       ]
     },
@@ -45433,7 +45618,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 126,
+          "line": 166,
           "kind": "markup",
           "raw": "View as a visitor",
           "quote": null
@@ -45451,7 +45636,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 148,
+          "line": 192,
           "kind": "markup",
           "raw": "Share {node?.name || 'this patch'}",
           "quote": null
@@ -45469,9 +45654,52 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchOverflow.svelte",
-          "line": 155,
+          "line": 199,
           "kind": "markup",
           "raw": "Notifications from {node?.name || 'this patch'}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "77b532f7dab1",
+      "text": "Why can't I hide this?",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchOverflow.svelte",
+          "line": 208,
+          "kind": "attr:label",
+          "raw": "Why can't I hide this?",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/PatchOverflow.svelte",
+          "line": 211,
+          "kind": "markup",
+          "raw": "Why can't I hide this?",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "88c16016bb69",
+      "text": "The quilt shows every patch, and My Quilt shows only the ones you follow.",
+      "words": 14,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchOverflow.svelte",
+          "line": 212,
+          "kind": "markup",
+          "raw": "The quilt shows every patch, and My Quilt shows only the ones you follow.",
           "quote": null
         }
       ]
@@ -45559,7 +45787,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 374,
+          "line": 390,
           "kind": "markup",
           "raw": "Events",
           "quote": null
@@ -47797,7 +48025,7 @@
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 442,
+          "line": 458,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -73494,21 +73722,21 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 108,
+          "line": 110,
           "kind": "js-string",
           "raw": "Any date",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 120,
+          "line": 122,
           "kind": "js-string",
           "raw": "Any date",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 356,
+          "line": 372,
           "kind": "js-string",
           "raw": "Any date",
           "quote": "'"
@@ -73526,14 +73754,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 111,
+          "line": 113,
           "kind": "js-string",
           "raw": "This weekend",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 359,
+          "line": 375,
           "kind": "js-string",
           "raw": "This weekend",
           "quote": "'"
@@ -73551,14 +73779,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 112,
+          "line": 114,
           "kind": "js-string",
           "raw": "This week",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 360,
+          "line": 376,
           "kind": "js-string",
           "raw": "This week",
           "quote": "'"
@@ -73576,14 +73804,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 113,
+          "line": 115,
           "kind": "js-string",
           "raw": "Next week",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 361,
+          "line": 377,
           "kind": "js-string",
           "raw": "Next week",
           "quote": "'"
@@ -73601,14 +73829,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 114,
+          "line": 116,
           "kind": "js-string",
           "raw": "This month",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 362,
+          "line": 378,
           "kind": "js-string",
           "raw": "This month",
           "quote": "'"
@@ -73626,7 +73854,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 118,
+          "line": 120,
           "kind": "js-string",
           "raw": "Custom range",
           "quote": "'"
@@ -73644,7 +73872,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 356,
+          "line": 372,
           "kind": "js-string",
           "raw": "any",
           "quote": "'",
@@ -73663,7 +73891,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 357,
+          "line": 373,
           "kind": "js-string",
           "raw": "today",
           "quote": "'",
@@ -73682,7 +73910,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 357,
+          "line": 373,
           "kind": "js-string",
           "raw": "Today",
           "quote": "'",
@@ -73701,7 +73929,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 358,
+          "line": 374,
           "kind": "js-string",
           "raw": "tomorrow",
           "quote": "'",
@@ -73720,7 +73948,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 358,
+          "line": 374,
           "kind": "js-string",
           "raw": "Tomorrow",
           "quote": "'",
@@ -73739,7 +73967,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 359,
+          "line": 375,
           "kind": "js-string",
           "raw": "weekend",
           "quote": "'",
@@ -73758,7 +73986,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 360,
+          "line": 376,
           "kind": "js-string",
           "raw": "week",
           "quote": "'",
@@ -73777,7 +74005,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 361,
+          "line": 377,
           "kind": "js-string",
           "raw": "nextweek",
           "quote": "'",
@@ -73796,7 +74024,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 362,
+          "line": 378,
           "kind": "js-string",
           "raw": "month",
           "quote": "'",
@@ -73815,14 +74043,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 396,
+          "line": 412,
           "kind": "markup",
           "raw": "Custom date range",
           "quote": null
         },
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 419,
+          "line": 435,
           "kind": "markup",
           "raw": "Custom date range",
           "quote": null
@@ -73840,7 +74068,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 407,
+          "line": 423,
           "kind": "markup",
           "raw": "Apply",
           "quote": null
@@ -73858,7 +74086,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 432,
+          "line": 448,
           "kind": "markup",
           "raw": "Loading events...",
           "quote": null
@@ -73883,7 +74111,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 440,
+          "line": 456,
           "kind": "markup",
           "raw": "No events match your filter{datePreset !== 'any' ? ' for this date range' : ''}.",
           "quote": null
@@ -73901,7 +74129,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 444,
+          "line": 460,
           "kind": "markup",
           "raw": "No upcoming events{datePreset !== 'any' ? ' for this date range' : ''}.",
           "quote": null
@@ -73919,9 +74147,45 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventsPage.svelte",
-          "line": 455,
+          "line": 471,
           "kind": "markup",
           "raw": "Load more events",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "6fc8a0e96d25",
+      "text": "1 muted patch",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventsPage.svelte",
+          "line": 479,
+          "kind": "markup",
+          "raw": "1 muted patch",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "dcd3a1d2a021",
+      "text": "{muted.length} muted patches",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventsPage.svelte",
+          "line": 479,
+          "kind": "markup",
+          "raw": "{muted.length} muted patches",
           "quote": null
         }
       ]
