@@ -15,7 +15,7 @@ CREATE TABLE node_logos (
     node_id     TEXT PRIMARY KEY REFERENCES nodes(id) ON DELETE CASCADE,
     png         BLOB NOT NULL,
     -- A short hash of `png`. It is in the image's address, so a replaced
-    -- logo has a new address and the old one can be cached for good.
+    -- logo has a new address and the old one can be cached.
     version     TEXT NOT NULL,
     status      TEXT NOT NULL DEFAULT 'pending',
     created_at  TEXT NOT NULL,

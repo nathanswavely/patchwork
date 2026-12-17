@@ -7182,7 +7182,14 @@
         },
         {
           "file": "internal/handler/node_logo.go",
-          "line": 306,
+          "line": 129,
+          "kind": "go-error-body",
+          "raw": "invalid request body",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 322,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -13176,7 +13183,7 @@
         },
         {
           "file": "internal/handler/node_logo.go",
-          "line": 83,
+          "line": 88,
           "kind": "go-error-body",
           "raw": "patch not found",
           "quote": null
@@ -19246,7 +19253,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 87,
+          "line": 92,
           "kind": "go-error-body",
           "raw": "only this patch's admins can change its logo",
           "quote": null
@@ -19264,7 +19271,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 109,
+          "line": 114,
           "kind": "go-error-body",
           "raw": "only an active patch can have a logo",
           "quote": null
@@ -19282,7 +19289,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 119,
+          "line": 126,
           "kind": "go-error-body",
           "raw": "that file is too large for a logo",
           "quote": null
@@ -19300,7 +19307,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 123,
+          "line": 133,
           "kind": "go-error-body",
           "raw": "send png",
           "quote": null
@@ -19318,7 +19325,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 129,
+          "line": 139,
           "kind": "go-error-body",
           "raw": "a logo has to be a PNG image",
           "quote": null
@@ -19336,7 +19343,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 148,
+          "line": 158,
           "kind": "go-error-body",
           "raw": "failed to save the logo",
           "quote": null
@@ -19354,14 +19361,14 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 175,
+          "line": 185,
           "kind": "go-error-body",
           "raw": "failed to remove the logo",
           "quote": null
         },
         {
           "file": "internal/handler/node_logo.go",
-          "line": 336,
+          "line": 368,
           "kind": "go-error-body",
           "raw": "failed to remove the logo",
           "quote": null
@@ -19379,7 +19386,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 271,
+          "line": 287,
           "kind": "go-error-body",
           "raw": "failed to list logos",
           "quote": null
@@ -19397,7 +19404,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 313,
+          "line": 329,
           "kind": "go-error-body",
           "raw": "that patch has no logo",
           "quote": null
@@ -19415,9 +19422,52 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 316,
+          "line": 332,
           "kind": "go-error-body",
           "raw": "failed to read the logo",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "40a8cc5a208b",
+      "text": "action is approve or remove",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 337,
+          "kind": "go-error-body",
+          "raw": "action is approve or remove",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "55662602abc6",
+      "text": "that logo has been replaced; look at the new one",
+      "words": 10,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 343,
+          "kind": "go-error-body",
+          "raw": "that logo has been replaced; look at the new one",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 362,
+          "kind": "go-error-body",
+          "raw": "that logo has been replaced; look at the new one",
           "quote": null
         }
       ]
@@ -19433,7 +19483,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 323,
+          "line": 350,
           "kind": "go-error-body",
           "raw": "that logo is not waiting for review",
           "quote": null
@@ -19451,27 +19501,9 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 330,
+          "line": 358,
           "kind": "go-error-body",
           "raw": "failed to approve the logo",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "40a8cc5a208b",
-      "text": "action is approve or remove",
-      "words": 5,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/node_logo.go",
-          "line": 342,
-          "kind": "go-error-body",
-          "raw": "action is approve or remove",
           "quote": null
         }
       ]

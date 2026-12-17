@@ -57,8 +57,10 @@ so far stored at 8 to 16 KB.
 logo, never an instance admin with no role there. A new picture is
 `pending` and is shown only to those admins until an instance admin
 approves it at Admin → Review → Logos. Moving the square is an appearance
-change and is not reviewed again. `remove` in that queue takes a logo down
-in any state. The table stays behind in a seamrip; the square travels with
+change and is not reviewed again. A decision names the version of the
+picture it is about, so one replaced since the queue was read is not
+approved or removed unseen. The queue lists pending logos only; taking an
+approved one down has no screen yet. The table stays behind in a seamrip; the square travels with
 the appearance and shows fabric on the fork.
 
 ## Consequences
@@ -72,6 +74,11 @@ the appearance and shows fabric on the fork.
   the other quilt.
 
 ## Open
+
+- A way to take an approved logo down (a report action, or the queue
+  listing approved ones), and a rate limit on uploads.
+- Photographs: a busy picture does not fit in 64 KB at 256 pixels and is
+  refused.
 
 - Whether any claimed patch may add a logo, or only ones a steward marks.
 - Review before publishing, as built, or publish and rely on reports.

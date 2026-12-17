@@ -98,7 +98,9 @@ func normalizeDraftBlock(m map[string]interface{}) (*draftBlock, error) {
 		for i, key := range []string{"col", "row", "span"} {
 			f, ok := lm[key].(float64)
 			n := int(f)
-			if !ok || float64(n) != f {
+			// Held to the grid's own range before any sum, so nothing
+			// below can overflow.
+			if !ok || float64(n) != f || n < 0 || n > draftMaxGrid {
 				return nil, fmt.Errorf("appearance.block.logo needs integer col, row and span")
 			}
 			at[i] = n

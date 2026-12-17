@@ -1,6 +1,8 @@
 package handler_test
 
 import (
+	"encoding/binary"
+	"hash/crc32"
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
@@ -97,7 +99,14 @@ func nodeLogoAs(t *testing.T, db *database.DB, slug, token string) *nodeLogo {
 
 func decideLogo(t *testing.T, db *database.DB, nodeID, token, action string) *httptest.ResponseRecorder {
 	t.Helper()
-	r := authedRequest("PATCH", "/api/v1/admin/logos/"+nodeID, map[string]interface{}{"action": action}, token)
+	var version string
+	_ = db.QueryRow("SELECT version FROM node_logos WHERE node_id = ?", nodeID).Scan(&version)
+	return decideLogoVersion(t, db, nodeID, token, action, version)
+}
+
+func decideLogoVersion(t *testing.T, db *database.DB, nodeID, token, action, version string) *httptest.ResponseRecorder {
+	t.Helper()
+	r := authedRequest("PATCH", "/api/v1/admin/logos/"+nodeID, map[string]interface{}{"action": action, "version": version}, token)
 	return serveMux(t, db, "PATCH", "/api/v1/admin/logos/{nodeId}", handler.DecideLogo(db), r)
 }
 
@@ -139,7 +148,11 @@ func TestALogoWaitsForReviewBeforeAnyoneElseSeesIt(t *testing.T) {
 	if w := getLogoImage(t, db, "print-co-op", "", stewardToken); w.Code != http.StatusNotFound {
 		t.Errorf("an instance admin with no role fetched a pending logo at the patch's address: %d", w.Code)
 	}
-	r := authedRequest("GET", "/api/v1/admin/logos/"+nodeID+"/image", nil, stewardToken)
+	var shown string
+	if err := db.QueryRow("SELECT version FROM node_logos WHERE node_id = ?", nodeID).Scan(&shown); err != nil {
+		t.Fatal(err)
+	}
+	r := authedRequest("GET", "/api/v1/admin/logos/"+nodeID+"/image?v="+shown, nil, stewardToken)
 	if w := serveMux(t, db, "GET", "/api/v1/admin/logos/{nodeId}/image", handler.GetPendingLogoImage(db), r); w.Code != http.StatusOK {
 		t.Fatalf("steward could not fetch the pending logo: %d", w.Code)
 	} else if cc := w.Header().Get("Cache-Control"); !strings.Contains(cc, "no-store") {
@@ -157,8 +170,9 @@ func TestALogoWaitsForReviewBeforeAnyoneElseSeesIt(t *testing.T) {
 	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "image/png" {
 		t.Fatalf("public image: %d %s", w.Code, w.Header().Get("Content-Type"))
 	}
-	if cc := w.Header().Get("Cache-Control"); !strings.Contains(cc, "immutable") {
-		t.Errorf("an approved logo at its versioned address is cached for good, got %q", cc)
+	// Cached, and for a day at most: a logo taken down has to leave caches.
+	if cc := w.Header().Get("Cache-Control"); cc != "public, max-age=86400" {
+		t.Errorf("an approved logo is cached for a day, got %q", cc)
 	}
 
 	// A new picture is a new review.
@@ -252,18 +266,14 @@ func TestALogoIsHeldToItsLimitsAndStoredReencoded(t *testing.T) {
 	// A text chunk and bytes after the image's end: neither survives.
 	raw := testLogo(t, 128, false)
 	iend := bytes.LastIndex(raw, []byte("IEND")) - 4
-	text := []byte{0, 0, 0, 11, 't', 'E', 'X', 't', 'k', 'e', 'y', 0, 's', 'e', 'c', 'r', 'e', 't', '!', 0, 0, 0, 0}
+	chunk := []byte("tEXtkey\x00secret!")
+	text := binary.BigEndian.AppendUint32(nil, uint32(len(chunk)-4))
+	text = append(text, chunk...)
+	text = binary.BigEndian.AppendUint32(text, crc32.ChecksumIEEE(chunk))
 	tampered := append(append(append([]byte{}, raw[:iend]...), text...), raw[iend:]...)
 	tampered = append(tampered, []byte("<script>trailing</script>")...)
 	if w := putLogoPNG(t, db, "print-co-op", adminToken, tampered); w.Code != http.StatusOK {
-		// A decoder strict about the chunk's checksum refuses it, which is
-		// as good an answer.
-		if w.Code != http.StatusBadRequest {
-			t.Fatalf("tampered upload: %d %s", w.Code, w.Body.String())
-		}
-		if w := putLogoPNG(t, db, "print-co-op", adminToken, append(raw, []byte("<script>trailing</script>")...)); w.Code != http.StatusOK {
-			t.Fatalf("upload with trailing bytes: %d %s", w.Code, w.Body.String())
-		}
+		t.Fatalf("upload with a text chunk and trailing bytes: %d %s", w.Code, w.Body.String())
 	}
 	var stored []byte
 	if err := db.QueryRow("SELECT png FROM node_logos").Scan(&stored); err != nil {
@@ -274,5 +284,47 @@ func TestALogoIsHeldToItsLimitsAndStoredReencoded(t *testing.T) {
 	}
 	if len(stored) > 64<<10 {
 		t.Fatalf("stored logo is %d bytes, over the cap", len(stored))
+	}
+}
+
+// A steward decides about the picture they were shown. One uploaded since
+// is not approved or removed by a decision made about the one before it.
+func TestADecisionIsAboutThePictureThatWasShown(t *testing.T) {
+	db := setupTestDB(t)
+	nodeID, adminToken := logoPatchFixture(t, db)
+	_, stewardToken := createTestUser(t, db, "logo-steward", "admin")
+
+	if w := putLogoPNG(t, db, "print-co-op", adminToken, testLogo(t, 128, false)); w.Code != http.StatusOK {
+		t.Fatalf("upload: %d %s", w.Code, w.Body.String())
+	}
+	var shown string
+	if err := db.QueryRow("SELECT version FROM node_logos WHERE node_id = ?", nodeID).Scan(&shown); err != nil {
+		t.Fatal(err)
+	}
+	if w := putLogoPNG(t, db, "print-co-op", adminToken, testLogo(t, 64, true)); w.Code != http.StatusOK {
+		t.Fatalf("replacement: %d %s", w.Code, w.Body.String())
+	}
+	for _, action := range []string{"approve", "remove"} {
+		if w := decideLogoVersion(t, db, nodeID, stewardToken, action, shown); w.Code != http.StatusConflict {
+			t.Errorf("%s of a replaced picture: %d %s", action, w.Code, w.Body.String())
+		}
+	}
+	if w := decideLogoVersion(t, db, nodeID, stewardToken, "approve", ""); w.Code != http.StatusConflict {
+		t.Errorf("approve naming no picture: %d %s", w.Code, w.Body.String())
+	}
+	var status string
+	if err := db.QueryRow("SELECT status FROM node_logos WHERE node_id = ?", nodeID).Scan(&status); err != nil || status != "pending" {
+		t.Fatalf("the replacement should still be waiting, got %q (%v)", status, err)
+	}
+
+	// An archived patch shows no logo, though the row is kept.
+	if w := decideLogo(t, db, nodeID, stewardToken, "approve"); w.Code != http.StatusOK {
+		t.Fatalf("approve: %d %s", w.Code, w.Body.String())
+	}
+	if _, err := db.Exec("UPDATE nodes SET status = 'archived' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
+	if w := getLogoImage(t, db, "print-co-op", "", ""); w.Code != http.StatusNotFound {
+		t.Errorf("an archived patch's logo was served: %d", w.Code)
 	}
 }

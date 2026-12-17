@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 
@@ -38,8 +39,12 @@ func logoURL(slug, version string) string {
 func nodeLogoFor(db *database.DB, nodeID, slug string, showPending bool) *model.NodeLogo {
 	var l model.NodeLogo
 	var version string
+	// Only an active patch shows a logo, which is also all the image's own
+	// address answers for (GetNodeLogo), so no reader is handed a dead link.
 	err := db.QueryRow(
-		"SELECT version, status FROM node_logos WHERE node_id = ?", nodeID,
+		`SELECT l.version, l.status
+		   FROM node_logos l JOIN nodes n ON n.id = l.node_id
+		  WHERE l.node_id = ? AND n.status = 'active' AND n.removed_at IS NULL`, nodeID,
 	).Scan(&version, &l.Status)
 	if err != nil || (l.Status != logoApproved && !showPending) {
 		return nil
@@ -55,7 +60,7 @@ func approvedLogos(db *database.DB) map[string]*model.NodeLogo {
 	rows, err := db.Query(
 		`SELECT l.node_id, n.slug, l.version
 		   FROM node_logos l JOIN nodes n ON n.id = l.node_id
-		  WHERE l.status = ?`, logoApproved)
+		  WHERE l.status = ? AND n.status = 'active' AND n.removed_at IS NULL`, logoApproved)
 	if err != nil {
 		return out
 	}
@@ -116,7 +121,12 @@ func SetNodeLogo(db *database.DB) http.HandlerFunc {
 		// Base64 is a third larger than the bytes it carries.
 		body := http.MaxBytesReader(w, r.Body, logoMaxUpload*4/3+1024)
 		if err := json.NewDecoder(body).Decode(&req); err != nil {
-			http.Error(w, `{"error":"that file is too large for a logo"}`, http.StatusBadRequest)
+			var tooLarge *http.MaxBytesError
+			if errors.As(err, &tooLarge) {
+				http.Error(w, `{"error":"that file is too large for a logo"}`, http.StatusBadRequest)
+				return
+			}
+			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
 			return
 		}
 		if req.PNG == nil {
@@ -188,7 +198,7 @@ func DeleteNodeLogo(db *database.DB) http.HandlerFunc {
 // GetNodeLogo handles GET /api/v1/nodes/{slug}/logo: the image itself.
 //
 // An approved logo is public and, because its version is in its
-// address, cached for good. A pending one is served only to the patch's own
+// address, cached for a day. A pending one is served only to the patch's own
 // admins; to anyone else it is the same 404 a patch with no logo gives. An
 // instance admin reviewing one reads it at the queue's own address
 // (GetPendingLogoImage), so this route asks nobody whether they run the
@@ -220,9 +230,12 @@ func GetNodeLogo(db *database.DB) http.HandlerFunc {
 // Never cached.
 func GetPendingLogoImage(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		// Only the version asked for: a picture replaced since the queue was
+		// read must not appear under the old one's address.
 		var logo []byte
 		if err := db.QueryRow(
-			"SELECT png FROM node_logos WHERE node_id = ?", r.PathValue("nodeId"),
+			"SELECT png FROM node_logos WHERE node_id = ? AND version = ?",
+			r.PathValue("nodeId"), r.URL.Query().Get("v"),
 		).Scan(&logo); err != nil {
 			http.NotFound(w, r)
 			return
@@ -232,14 +245,16 @@ func GetPendingLogoImage(db *database.DB) http.HandlerFunc {
 }
 
 // writeLogoImage answers a logo as a PNG. `forGood` is whether the answer
-// may be cached for good.
+// may be cached.
 func writeLogoImage(w http.ResponseWriter, out []byte, forGood bool) {
 	h := w.Header()
 	h.Set("Content-Type", "image/png")
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Content-Length", strconv.Itoa(len(out)))
 	if forGood {
-		h.Set("Cache-Control", "public, max-age=31536000, immutable")
+		// A day and not for good: a steward can take a logo down, and a
+		// cache should let go of it soon after.
+		h.Set("Cache-Control", "public, max-age=86400")
 	} else {
 		h.Set("Cache-Control", "private, no-store")
 	}
@@ -253,6 +268,7 @@ type logoQueueItem struct {
 	Slug      string `json:"slug"`
 	Name      string `json:"name"`
 	URL       string `json:"url"`
+	Version   string `json:"version"`
 	Bytes     int    `json:"bytes"`
 	CreatedAt string `json:"created_at"`
 }
@@ -275,11 +291,10 @@ func ListPendingLogos(db *database.DB) http.HandlerFunc {
 		out := []logoQueueItem{}
 		for rows.Next() {
 			var it logoQueueItem
-			var version string
-			if err := rows.Scan(&it.NodeID, &it.Slug, &it.Name, &version, &it.Bytes, &it.CreatedAt); err != nil {
+			if err := rows.Scan(&it.NodeID, &it.Slug, &it.Name, &it.Version, &it.Bytes, &it.CreatedAt); err != nil {
 				continue
 			}
-			it.URL = "/api/v1/admin/logos/" + it.NodeID + "/image?v=" + version
+			it.URL = "/api/v1/admin/logos/" + it.NodeID + "/image?v=" + it.Version
 			out = append(out, it)
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -300,20 +315,32 @@ func DecideLogo(db *database.DB) http.HandlerFunc {
 		user := middleware.UserFromContext(r.Context())
 		nodeID := r.PathValue("nodeId")
 		var req struct {
-			Action string `json:"action"`
+			Action  string `json:"action"`
+			Version string `json:"version"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&req); err != nil {
 			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
 			return
 		}
 
-		var status string
-		if err := db.QueryRow("SELECT status FROM node_logos WHERE node_id = ?", nodeID).Scan(&status); err != nil {
+		var status, version string
+		if err := db.QueryRow("SELECT status, version FROM node_logos WHERE node_id = ?", nodeID).Scan(&status, &version); err != nil {
 			if err == sql.ErrNoRows {
 				http.Error(w, `{"error":"that patch has no logo"}`, http.StatusNotFound)
 				return
 			}
 			http.Error(w, `{"error":"failed to read the logo"}`, http.StatusInternalServerError)
+			return
+		}
+
+		if req.Action != "approve" && req.Action != "remove" {
+			http.Error(w, `{"error":"action is approve or remove"}`, http.StatusBadRequest)
+			return
+		}
+		// The decision is about the picture the admin was shown. A patch
+		// admin may have replaced it since, and that one has not been seen.
+		if req.Version != version {
+			http.Error(w, `{"error":"that logo has been replaced; look at the new one"}`, http.StatusConflict)
 			return
 		}
 
@@ -323,24 +350,26 @@ func DecideLogo(db *database.DB) http.HandlerFunc {
 				http.Error(w, `{"error":"that logo is not waiting for review"}`, http.StatusConflict)
 				return
 			}
-			if _, err := db.Exec(
-				"UPDATE node_logos SET status = ?, decided_at = ?, decided_by = ? WHERE node_id = ? AND status = ?",
-				logoApproved, clock.Now(), user.ID, nodeID, logoPending,
-			); err != nil {
+			res, err := db.Exec(
+				"UPDATE node_logos SET status = ?, decided_at = ?, decided_by = ? WHERE node_id = ? AND status = ? AND version = ?",
+				logoApproved, clock.Now(), user.ID, nodeID, logoPending, version,
+			)
+			if err != nil {
 				http.Error(w, `{"error":"failed to approve the logo"}`, http.StatusInternalServerError)
+				return
+			}
+			if n, _ := res.RowsAffected(); n == 0 {
+				http.Error(w, `{"error":"that logo has been replaced; look at the new one"}`, http.StatusConflict)
 				return
 			}
 			auth.LogAuditEventJSON(db, user.ID, "admin.logo_approved", "node", nodeID, nil, clientIP(r))
 		case "remove":
-			if _, err := db.Exec("DELETE FROM node_logos WHERE node_id = ?", nodeID); err != nil {
+			if _, err := db.Exec("DELETE FROM node_logos WHERE node_id = ? AND version = ?", nodeID, version); err != nil {
 				http.Error(w, `{"error":"failed to remove the logo"}`, http.StatusInternalServerError)
 				return
 			}
 			auth.LogAuditEventJSON(db, user.ID, "admin.logo_removed", "node", nodeID,
 				map[string]any{"was": status}, clientIP(r))
-		default:
-			http.Error(w, `{"error":"action is approve or remove"}`, http.StatusBadRequest)
-			return
 		}
 
 		w.Header().Set("Content-Type", "application/json")

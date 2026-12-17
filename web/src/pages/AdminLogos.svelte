@@ -34,7 +34,7 @@
   async function decide(item, action) {
     deciding = item.node_id;
     try {
-      await api(`admin/logos/${item.node_id}`, { method: 'PATCH', body: { action } });
+      await api(`admin/logos/${item.node_id}`, { method: 'PATCH', body: { action, version: item.version } });
       adminInboxChanged();
       showToast(action === 'approve' ? 'Logo approved' : 'Logo declined', 'success');
       await load();

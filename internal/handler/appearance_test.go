@@ -100,6 +100,7 @@ func TestNormalizeAppearanceDraftInvalid(t *testing.T) {
 		{"grid zero", `{"block":{"grid":0}}`},
 		{"logo over a quarter of the block", `{"block":{"grid":3,"logo":{"col":0,"row":0,"span":2}}}`},
 		{"logo on a one-cell block", `{"block":{"grid":1,"logo":{"col":0,"row":0,"span":1}}}`},
+		{"logo too large to add up", `{"block":{"grid":4,"logo":{"col":4611686018427387904,"row":4611686018427387904,"span":4611686018427387904}}}`},
 		{"logo off the grid", `{"block":{"grid":4,"logo":{"col":3,"row":0,"span":2}}}`},
 		{"logo without a span", `{"block":{"grid":4,"logo":{"col":0,"row":0}}}`},
 		{"grid too large", `{"block":{"grid":11}}`},
