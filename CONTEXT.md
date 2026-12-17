@@ -1542,9 +1542,12 @@ patches), discussion (the proposal's tab), conversation (as a UI noun)
 
 ## Help requests
 
-Designed, not built
-(docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md).
-The words are fixed here first so the code is written in them.
+Designed, and built only as far as a patch's own setup: its areas, its
+kinds of help with their guidelines and questions, and its coordinators
+(docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
+docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md). Requests,
+volunteers, matches and the public help page are not built. The words are
+fixed here first so the code is written in them.
 
 **Ask for a hand**, **Lend a hand**:
 The two doors, and the only brand the feature has. "Ask for a hand" is what

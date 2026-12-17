@@ -73,36 +73,27 @@ func TestHelpSetupTravelsWithItsPatchAndCoordinatorsStayBehind(t *testing.T) {
 	}
 }
 
-// A member carries out the help setup of the patches that travel for them
-// and of no other.
-func TestMemberExport_HelpSetupFollowsItsPatch(t *testing.T) {
+// A member seamrip carries no patch's help setup yet. Today it is read
+// only by a patch's admins and coordinators, so a member's export must not
+// be the way a switched-off kind or unfinished guidelines get out, even
+// from a patch the member belongs to.
+func TestMemberExport_HelpSetupDoesNotTravelYet(t *testing.T) {
 	db := testDB(t)
 	f := seedTwoRooms(t, db)
 	const at = "2026-01-01T00:00:00Z"
-	kinds := map[string]string{}
 	for _, nodeID := range []string{f.privOwn, f.privOther, f.pubOther} {
-		kinds[nodeID] = nextID()
+		kindID := nextID()
 		mustExec(t, db, `INSERT INTO help_areas (id, node_id, name, created_at, updated_at) VALUES (?, ?, 'West End', ?, ?)`,
 			nextID(), nodeID, at, at)
 		mustExec(t, db, `INSERT INTO help_kinds (id, node_id, name, created_at, updated_at) VALUES (?, ?, 'Rides', ?, ?)`,
-			kinds[nodeID], nodeID, at, at)
+			kindID, nodeID, at, at)
 		mustExec(t, db, `INSERT INTO help_kind_questions (id, kind_id, prompt, created_at) VALUES (?, ?, 'Do you drive?', ?)`,
-			nextID(), kinds[nodeID], at)
+			nextID(), kindID, at)
 	}
 	mine := memberFiles(t, db, f.viewer)
-	for file, key := range map[string]string{"help_areas.json": "node_id", "help_kinds.json": "node_id"} {
-		if !has(mine[file], key, f.privOwn) || !has(mine[file], key, f.pubOther) {
-			t.Errorf("%s: the help setup of a patch that travelled did not", file)
+	for _, file := range []string{"help_areas.json", "help_kinds.json", "help_kind_questions.json"} {
+		if len(mine[file]) != 0 {
+			t.Errorf("%s: a member seamrip carried %d rows of help setup", file, len(mine[file]))
 		}
-		if has(mine[file], key, f.privOther) {
-			t.Errorf("%s: a private patch the viewer holds no role on gave up its help setup", file)
-		}
-	}
-	questions := mine["help_kind_questions.json"]
-	if !has(questions, "kind_id", kinds[f.privOwn]) || !has(questions, "kind_id", kinds[f.pubOther]) {
-		t.Error("the questions of a kind that travelled did not")
-	}
-	if has(questions, "kind_id", kinds[f.privOther]) {
-		t.Error("a private patch the viewer holds no role on gave up a kind's questions")
 	}
 }

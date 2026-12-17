@@ -1,6 +1,7 @@
 # Help that comes round again is matched once, and a person says when
 
-Date: 2026-12-16. Status: **proposed**, not built.
+Date: 2026-12-16. Status: **proposed**; of it only a patch's own setup is
+built (decisions 2 and 3, the texts of 8 and the questions of 5).
 Amends
 docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
 which stays the base design: everything there holds unless a decision below

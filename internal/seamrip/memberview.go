@@ -382,17 +382,23 @@ func memberViews() map[string]MemberView {
 		// guidelines and questions are what its help page shows a person
 		// who asks or offers. Who coordinates a kind does not travel at
 		// all (help_kind_coordinators stays behind).
+		// A patch's help setup is read today only by its admins and its
+		// coordinators (helpRoom). Until the public help page exists, a
+		// member seamrip would be the one way anybody else could read a
+		// kind that is switched off, or guidelines still being written, so
+		// none of it leaves in one. The admin seamrip carries it all. When
+		// the help page ships, these three become "a patch that travelled".
 		"help_areas": {
-			Rule:  "the areas of a patch that travelled.",
-			Where: "node_id IN (" + sqlVisibleNodes + ")",
+			Rule:  "never yet: read only by the patch's admins and coordinators until its help page is public.",
+			Never: true,
 		},
 		"help_kinds": {
-			Rule:  "the kinds of help of a patch that travelled, with their guidelines.",
-			Where: "node_id IN (" + sqlVisibleNodes + ")",
+			Rule:  "never yet, with their guidelines: read only by the patch's admins and coordinators until its help page is public.",
+			Never: true,
 		},
 		"help_kind_questions": {
-			Rule:  "the questions of a kind of help that travelled.",
-			Where: "kind_id IN (SELECT hk.id FROM help_kinds hk WHERE hk.node_id IN (" + sqlVisibleNodes + "))",
+			Rule:  "never yet, with the kinds they belong to.",
+			Never: true,
 		},
 		"seats": {
 			// A council's structure is public (docs/adr/051), while holder
