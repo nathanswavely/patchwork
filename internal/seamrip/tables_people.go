@@ -200,10 +200,14 @@ func peopleAndPatchTables() []Table {
 			File: "help_kinds.json",
 			Name: "help_kinds",
 			Query: `SELECT id, node_id, name, description, active, guidelines_ask, guidelines_volunteer,
-				position, created_at, updated_at
+				position, open_to, created_at, updated_at
 				FROM help_kinds WHERE node_id IN (SELECT id FROM nodes WHERE removed_at IS NULL)`,
+			// open_to says who may ask the kind for a hand, and a fork keeps
+			// the patch's answer. Archives from before the column import as
+			// open to members, the default a kind is born with.
 			Columns: cols(id("id"), id("node_id"), c("name"), c("description"), c("active"),
-				c("guidelines_ask"), c("guidelines_volunteer"), c("position"), c("created_at"), c("updated_at")),
+				c("guidelines_ask"), c("guidelines_volunteer"), c("position"), def("open_to", "members"),
+				c("created_at"), c("updated_at")),
 		},
 		{
 			File: "help_kind_questions.json",
