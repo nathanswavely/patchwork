@@ -7098,7 +7098,7 @@
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 225,
+          "line": 220,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -9936,14 +9936,7 @@
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 238,
-          "kind": "go-error-body",
-          "raw": "failed to save",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteer_queue.go",
-          "line": 301,
+          "line": 323,
           "kind": "go-error-body",
           "raw": "failed to save",
           "quote": null
@@ -15282,35 +15275,21 @@
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 143,
+          "line": 155,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 162,
+          "line": 174,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 198,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteer_queue.go",
-          "line": 214,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteer_queue.go",
-          "line": 316,
+          "line": 338,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
@@ -15324,14 +15303,14 @@
         },
         {
           "file": "internal/handler/help_volunteers.go",
-          "line": 308,
+          "line": 313,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
         },
         {
           "file": "internal/handler/help_volunteers.go",
-          "line": 479,
+          "line": 483,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
@@ -15363,14 +15342,7 @@
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 202,
-          "kind": "go-error-body",
-          "raw": "not found",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteer_queue.go",
-          "line": 217,
+          "line": 301,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
@@ -15398,14 +15370,14 @@
         },
         {
           "file": "internal/handler/help_volunteers.go",
-          "line": 286,
+          "line": 289,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
         },
         {
           "file": "internal/handler/help_volunteers.go",
-          "line": 383,
+          "line": 384,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
@@ -21420,7 +21392,7 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 503,
+          "line": 516,
           "kind": "go-error-body",
           "raw": "you have downloaded your data several times just now — try again in a few minutes",
           "quote": null
@@ -21438,14 +21410,14 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 517,
+          "line": 530,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
         },
         {
           "file": "internal/handler/personal_export.go",
-          "line": 529,
+          "line": 542,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
@@ -28573,7 +28545,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 97,
+          "line": 116,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28581,7 +28553,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 86,
+          "line": 89,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -31685,7 +31657,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 68,
+          "line": 80,
           "kind": "js-string",
           "raw": "PUT",
           "quote": "'",
@@ -32637,7 +32609,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 111,
+          "line": 130,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -40066,28 +40038,28 @@
         },
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 76,
+          "line": 88,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
         },
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 103,
+          "line": 122,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
         },
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 117,
+          "line": 136,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
         },
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 97,
+          "line": 100,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
@@ -40422,7 +40394,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 132,
+          "line": 151,
           "kind": "markup",
           "raw": "Before you lend a hand",
           "quote": null
@@ -40717,7 +40689,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 123,
+          "line": 126,
           "kind": "markup",
           "raw": "Loading...",
           "quote": null
@@ -40973,7 +40945,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 128,
+          "line": 131,
           "kind": "markup",
           "raw": "None yet.",
           "quote": null
@@ -41088,7 +41060,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 159,
+          "line": 183,
           "kind": "markup",
           "raw": "Areas",
           "quote": null
@@ -41106,7 +41078,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteer.svelte",
-          "line": 41,
+          "line": 43,
           "kind": "markup",
           "raw": "You're banned from this patch, so you can't volunteer here.",
           "quote": null
@@ -41124,7 +41096,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteer.svelte",
-          "line": 43,
+          "line": 45,
           "kind": "markup",
           "raw": "This patch has moved.",
           "quote": null
@@ -41142,7 +41114,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteer.svelte",
-          "line": 45,
+          "line": 62,
           "kind": "markup",
           "raw": "Nothing here yet.",
           "quote": null
@@ -41167,7 +41139,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteer.svelte",
-          "line": 48,
+          "line": 65,
           "kind": "markup",
           "raw": "Once approved, you're a member of {node?.name || 'this patch'}.",
           "quote": null
@@ -41185,14 +41157,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 124,
+          "line": 143,
           "kind": "markup",
           "raw": "Paused",
           "quote": null
         },
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 140,
+          "line": 143,
           "kind": "markup",
           "raw": "Paused",
           "quote": null
@@ -41210,7 +41182,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 145,
+          "line": 165,
           "kind": "markup",
           "raw": "Not taking volunteers now.",
           "quote": null
@@ -41228,14 +41200,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 148,
+          "line": 172,
           "kind": "attr:label",
           "raw": "Step back",
           "quote": "\""
         },
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 211,
+          "line": 240,
           "kind": "attr:label",
           "raw": "Step back",
           "quote": "\""
@@ -41253,7 +41225,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 180,
+          "line": 204,
           "kind": "markup",
           "raw": "(required)",
           "quote": null
@@ -41271,7 +41243,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 193,
+          "line": 217,
           "kind": "markup",
           "raw": "List me publicly as a member",
           "quote": null
@@ -41310,9 +41282,27 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 195,
+          "line": 219,
           "kind": "markup",
           "raw": "{listingNote(publicMemberList)} Its admins and members see you either way.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "0d9ad5efe9f0",
+      "text": "Ask again",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpVolunteerCard.svelte",
+          "line": 233,
+          "kind": "markup",
+          "raw": "Ask again",
           "quote": null
         }
       ]
@@ -41328,7 +41318,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 75,
+          "line": 78,
           "kind": "js-string",
           "raw": "Could not load more",
           "quote": "'"
@@ -41346,7 +41336,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 112,
+          "line": 115,
           "kind": "attr:label",
           "raw": "Volunteers",
           "quote": "\""
@@ -41372,7 +41362,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 125,
+          "line": 128,
           "kind": "markup",
           "raw": "Could not load this.",
           "quote": null
@@ -41382,6 +41372,24 @@
           "line": 81,
           "kind": "markup",
           "raw": "Could not load this.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "7d97ac581cf1",
+      "text": "Not taking new volunteers",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpVolunteers.svelte",
+          "line": 144,
+          "kind": "markup",
+          "raw": "Not taking new volunteers",
           "quote": null
         }
       ]
@@ -41397,7 +41405,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 163,
+          "line": 167,
           "kind": "markup",
           "raw": "Declined before",
           "quote": null
@@ -41415,7 +41423,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 169,
+          "line": 173,
           "kind": "attr:label",
           "raw": "Approve",
           "quote": "\""
@@ -41440,7 +41448,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 183,
+          "line": 187,
           "kind": "attr:label",
           "raw": "Decline",
           "quote": "\""
@@ -42702,7 +42710,7 @@
         },
         {
           "file": "web/src/lib/helpVolunteer.js",
-          "line": 181,
+          "line": 211,
           "kind": "js-string",
           "raw": "On your profile and on this patch's public member list.",
           "quote": "\""
@@ -42741,7 +42749,7 @@
         },
         {
           "file": "web/src/lib/helpVolunteer.js",
-          "line": 182,
+          "line": 212,
           "kind": "js-string",
           "raw": "On your profile. This patch publishes only its admins.",
           "quote": "'"
@@ -42780,7 +42788,7 @@
         },
         {
           "file": "web/src/lib/helpVolunteer.js",
-          "line": 183,
+          "line": 213,
           "kind": "js-string",
           "raw": "On your profile. This patch does not publish its member list.",
           "quote": "'"
@@ -42819,7 +42827,7 @@
         },
         {
           "file": "web/src/lib/helpVolunteer.js",
-          "line": 184,
+          "line": 214,
           "kind": "js-string",
           "raw": "On your profile.",
           "quote": "'"
@@ -59528,7 +59536,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpVolunteer.js",
-          "line": 132,
+          "line": 153,
           "kind": "js-string",
           "raw": "Choose at least one area.",
           "quote": "'"
@@ -59546,9 +59554,27 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpVolunteer.js",
-          "line": 136,
+          "line": 157,
           "kind": "js-string",
           "raw": "Answer the required questions.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "f4376a9b4447",
+      "text": "Approved before areas, not for any one area",
+      "words": 8,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/helpVolunteer.js",
+          "line": 186,
+          "kind": "js-string",
+          "raw": "Approved before areas, not for any one area",
           "quote": "'"
         }
       ]
@@ -59564,7 +59590,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpVolunteer.js",
-          "line": 196,
+          "line": 226,
           "kind": "js-string",
           "raw": "This makes them a member.",
           "quote": "'"
@@ -59582,7 +59608,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpVolunteer.js",
-          "line": 196,
+          "line": 226,
           "kind": "js-string",
           "raw": "Make them a member",
           "quote": "'"
@@ -59600,7 +59626,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpVolunteer.js",
-          "line": 200,
+          "line": 230,
           "kind": "js-string",
           "raw": "They stay a member.",
           "quote": "'"
@@ -59618,7 +59644,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpVolunteer.js",
-          "line": 200,
+          "line": 230,
           "kind": "js-string",
           "raw": "This ends their approval.",
           "quote": "'"
@@ -59636,7 +59662,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpVolunteer.js",
-          "line": 201,
+          "line": 231,
           "kind": "js-string",
           "raw": "End their volunteering",
           "quote": "'"
@@ -102073,7 +102099,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
-          "line": 131,
+          "line": 126,
           "kind": "markup",
           "raw": "The people who administrate this help-type.",
           "quote": null
@@ -102083,6 +102109,24 @@
       "authorship": {
         "kind": "written"
       }
+    },
+    {
+      "id": "750a11aa2a26",
+      "text": "e.g. Do you have a shovel?",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpKindEditor.svelte",
+          "line": 205,
+          "kind": "attr:placeholder",
+          "raw": "e.g. Do you have a shovel?",
+          "quote": "\""
+        }
+      ]
     },
     {
       "id": "e171262667aa",
@@ -102105,24 +102149,6 @@
       "authorship": {
         "kind": "written"
       }
-    },
-    {
-      "id": "750a11aa2a26",
-      "text": "e.g. Do you have a shovel?",
-      "words": 6,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 265,
-          "kind": "attr:placeholder",
-          "raw": "e.g. Do you have a shovel?",
-          "quote": "\""
-        }
-      ]
     }
   ],
   "baseline": [

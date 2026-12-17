@@ -3,6 +3,7 @@ import {
   volunteeringFromPayload, mineFromPayload, withMine,
   volunteerDraft, volunteerBody, volunteerProblem, sameAsk,
   statusWord, standing, answerConfirm, countsAfter, waitingToAskAgain, listingNote, MAX_ANSWER, asksByPerson,
+  askAgainOffered, APPROVED_BEFORE_AREAS,
 } from '../lib/helpVolunteer.js';
 
 const areas = [{ id: 'a1', name: 'Southeast' }, { id: 'a2', name: 'West End' }, { id: 'a3', name: 'Cabbage Hill' }];
@@ -89,7 +90,13 @@ describe('the ask', () => {
         { question_id: 'q2', answer: '' },
       ],
       visible: false,
+      ask_again: false,
     });
+  });
+
+  it('asks again only when told to', () => {
+    expect(volunteerBody(kind, volunteerDraft(kind, null), [], null, true).ask_again).toBe(true);
+    expect(volunteerBody(kind, volunteerDraft(kind, null), []).ask_again).toBe(false);
   });
 
   it('sends visible as null unless a choice is made, and never paused', () => {
@@ -113,6 +120,13 @@ describe('what stops an ask', () => {
   it('needs an area where the patch keeps areas, and none where it does not', () => {
     expect(volunteerProblem(kind, { ...ok, area_ids: [] }, areas)).toBe('Choose at least one area.');
     expect(volunteerProblem(kind, { ...ok, area_ids: [] }, [])).toBe('');
+  });
+
+  it('counts an approval given before the patch kept areas', () => {
+    const before = { areas: [{ id: 'v', area_id: null, status: 'active' }] };
+    expect(volunteerProblem(kind, { ...ok, area_ids: [] }, areas, before)).toBe('');
+    const waiting = { areas: [{ id: 'v', area_id: null, status: 'pending' }] };
+    expect(volunteerProblem(kind, { ...ok, area_ids: [] }, areas, waiting)).toBe('Choose at least one area.');
   });
 
   it('counts a declined area the ask already holds', () => {
@@ -164,6 +178,31 @@ describe('where an ask stands', () => {
   it('says until when a declined area waits', () => {
     const m = { areas: [{ area_id: 'a2', status: 'declined', ask_again_after: '2027-01-16T10:00:00Z' }] };
     expect(standing(m, areas)[0].again).toBe('Jan 16, 2027');
+  });
+
+  it('says an approval given before areas is for no one area', () => {
+    const m = { areas: [{ id: 'v', area_id: null, status: 'active' }, { id: 'w', area_id: 'a1', status: 'pending' }] };
+    expect(standing(m, areas)).toEqual([
+      { name: 'Southeast', word: 'Waiting', again: '' },
+      { name: '', word: APPROVED_BEFORE_AREAS, again: '' },
+    ]);
+    expect(APPROVED_BEFORE_AREAS).toBe('Approved before areas, not for any one area');
+    expect(standing({ areas: [{ id: 'v', area_id: null, status: 'active' }] }, [])[0].word).toBe('Approved');
+  });
+
+  it('names an area the page does not list by the ask', () => {
+    const m = { areas: [{ id: 'w', area_id: 'gone', area_name: 'North', status: 'active' }] };
+    expect(standing(m, [])).toEqual([{ name: 'North', word: 'Approved', again: '' }]);
+    expect(mineFromPayload({ areas: [{ area_id: 'a1', area_name: 'North' }] }).areas[0].area_name).toBe('North');
+  });
+
+  it('offers to ask again only where the patch keeps no areas and the wait is over', () => {
+    const declined = (again) => ({ areas: [{ id: 'v', area_id: null, status: 'declined', ask_again_after: again }] });
+    expect(askAgainOffered(declined(''), [])).toBe(true);
+    expect(askAgainOffered(declined('2027-01-16T10:00:00Z'), [])).toBe(false);
+    expect(askAgainOffered(declined(''), areas)).toBe(false);
+    expect(askAgainOffered({ areas: [{ id: 'v', area_id: null, status: 'pending' }] }, [])).toBe(false);
+    expect(askAgainOffered(null, [])).toBe(false);
   });
 
   it('has one unnamed row where the patch keeps no areas', () => {

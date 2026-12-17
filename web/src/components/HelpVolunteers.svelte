@@ -12,6 +12,9 @@
   // next_cursor back. The counts ride beside the rows and cover the whole
   // list.
   //
+  // A kind that stops taking asks keeps its approved volunteers here, marked
+  // as not taking new ones, and they can still be ended.
+  //
   // The yes carries membership, so approving somebody who is not a member
   // asks first and says so. Ending an approval asks first too. A no to an
   // ask that is waiting does not: they may ask again.
@@ -138,6 +141,7 @@
           >{card.display_name || card.username}</a>
           <span class="lt-tag">{card.is_member ? 'Member' : 'Not a member'}</span>
           {#if card.paused}<span class="lt-tag">Paused</span>{/if}
+          {#if card.kind_closed}<span class="lt-tag">Not taking new volunteers</span>{/if}
         </div>
         <p class="lt-muted where">{card.kind_name}</p>
 

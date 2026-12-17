@@ -59,6 +59,7 @@ export function mineFromPayload(entry) {
     areas: list(entry?.areas).map((a) => ({
       id: a?.id || '',
       area_id: a?.area_id ?? null,
+      area_name: a?.area_name || '',
       status: a?.status || 'pending',
       ask_again_after: a?.ask_again_after || '',
     })),
@@ -100,11 +101,14 @@ export function volunteerDraft(kind, mine) {
 /**
  * PUT nodes/{slug}/help/kinds/{id}/volunteer: the whole ask, every time.
  * Every area ticked that the patch still keeps, in the patch's order; an
- * answer for every question the kind asks, empty included; and `visible`,
- * the listing choice for the membership a yes would make, or null to keep
- * what is stored. Pausing is its own request and never rides on this one.
+ * answer for every question the kind asks, empty included; `visible`, the
+ * listing choice for the membership a yes would make, or null to keep what
+ * is stored; and `ask_again`, which only a patch that keeps no areas reads:
+ * every save there names the ask's one row, so a declined row waits again
+ * only when the person says so (askAgainOffered). Pausing is its own
+ * request and never rides on this one.
  */
-export function volunteerBody(kind, draft, areas = [], visible = null) {
+export function volunteerBody(kind, draft, areas = [], visible = null, askAgain = false) {
   const ticked = new Set(draft?.area_ids || []);
   return {
     area_ids: (areas || []).filter((a) => ticked.has(a.id)).map((a) => a.id),
@@ -113,6 +117,7 @@ export function volunteerBody(kind, draft, areas = [], visible = null) {
       answer: String(draft?.answers?.[q.id] ?? '').trim(),
     })),
     visible: typeof visible === 'boolean' ? visible : null,
+    ask_again: askAgain === true,
   };
 }
 
@@ -123,13 +128,29 @@ export function waitingToAskAgain(mine, areaId) {
 }
 
 /**
+ * Whether a patch that keeps no areas should offer to ask again: the ask's
+ * one row is declined and its wait is over.
+ */
+export function askAgainOffered(mine, areas = []) {
+  if ((areas || []).length > 0) return false;
+  const row = (mine?.areas || []).find((a) => a.area_id === null);
+  return row?.status === 'declined' && !row.ask_again_after;
+}
+
+/** An approval given before the patch kept areas, which the server keeps. */
+function approvedBeforeAreas(row, areas) {
+  return (areas || []).length > 0 && row.area_id === null && row.status === 'active';
+}
+
+/**
  * Why this ask cannot be sent, or ''. A declined area the ask already holds
- * counts toward the one area it needs: the server keeps it either way.
+ * counts toward the one area it needs, and so does an approval given before
+ * the patch kept areas: the server keeps both either way.
  */
 export function volunteerProblem(kind, draft, areas = [], mine = null) {
   const body = volunteerBody(kind, draft, areas);
-  const declined = (mine?.areas || []).some((a) => a.status === 'declined');
-  if ((areas || []).length > 0 && body.area_ids.length === 0 && !declined) return 'Choose at least one area.';
+  const kept = (mine?.areas || []).some((a) => a.status === 'declined' || approvedBeforeAreas(a, areas));
+  if ((areas || []).length > 0 && body.area_ids.length === 0 && !kept) return 'Choose at least one area.';
   const questions = kind?.questions || [];
   for (let i = 0; i < questions.length; i++) {
     const answer = body.answers[i].answer;
@@ -158,19 +179,28 @@ export function statusWord(status) {
 /**
  * Where the person's ask stands, one row per area, in the patch's order.
  * A patch that keeps no areas has one row with no name. A declined area
- * that may not be asked for yet says until when.
+ * that may not be asked for yet says until when. An approval given before
+ * the patch kept areas is one line that says so, and that it is for no one
+ * area in particular, which is how the server reads it.
  */
+export const APPROVED_BEFORE_AREAS = 'Approved before areas, not for any one area';
+
 export function standing(mine, areas = []) {
   const rows = mine?.areas || [];
   const byArea = new Map(rows.map((r) => [r.area_id, r]));
   const row = (name, r) => ({
     name,
-    word: statusWord(r.status),
+    word: approvedBeforeAreas(r, areas) ? APPROVED_BEFORE_AREAS : statusWord(r.status),
     again: r.status === 'declined' && r.ask_again_after ? formatDay(r.ask_again_after) : '',
   });
   const named = (areas || []).filter((a) => byArea.has(a.id)).map((a) => row(a.name, byArea.get(a.id)));
+  // An area the page does not list (a kind that takes no asks publishes no
+  // areas) is still named by the ask itself.
+  const listed = new Set((areas || []).map((a) => a.id));
+  const elsewhere = rows.filter((r) => r.area_id !== null && !listed.has(r.area_id) && r.area_name)
+    .map((r) => row(r.area_name, r));
   const unnamed = rows.filter((r) => r.area_id === null).map((r) => row('', r));
-  return [...named, ...unnamed];
+  return [...named, ...elsewhere, ...unnamed];
 }
 
 /**
@@ -241,6 +271,7 @@ export function asksByPerson(items, areas = []) {
         kind_name: item.kind_name,
         is_member: item.is_member === true,
         paused: item.paused === true,
+        kind_closed: item.kind_closed === true,
         answers: item.answers || [],
         rows: [],
       };

@@ -5,9 +5,11 @@
   // decision 4).
   //
   // The yes carries membership, so somebody who is not a member is told so
-  // once, above the cards. A banned viewer and a moved patch get one line
-  // and no form: the server refuses both asks, and a form that can only
-  // fail is not offered.
+  // once, above the cards. A banned viewer gets one line and no form: the
+  // server refuses the ask, and a form that can only fail is not offered. A
+  // moved patch gets one line too, and below it the person's own asks with
+  // Pause and Step back, which the server still allows, and no way to ask
+  // anew.
   //
   // An ask for a kind that no longer takes them is still the person's, so it
   // gets a card of its own after the open ones, where they can step back.
@@ -41,6 +43,21 @@
   <p class="lt-muted">You're banned from this patch, so you can't volunteer here.</p>
 {:else if hasMoved}
   <p class="lt-muted">This patch has moved.</p>
+  {#if volunteering.mine.length > 0}
+    <div class="cards">
+      {#each volunteering.mine as m (m.kind_id)}
+        <HelpVolunteerCard
+          {slug}
+          kind={volunteering.kinds.find((k) => k.id === m.kind_id) || closedKind(m)}
+          areas={volunteering.areas}
+          mine={m}
+          member={viewer.member}
+          moved
+          onSaved={(entry) => saved(m.kind_id, entry)}
+        />
+      {/each}
+    </div>
+  {/if}
 {:else if volunteering.kinds.length === 0 && closedAsks.length === 0}
   <p class="lt-muted">Nothing here yet.</p>
 {:else}

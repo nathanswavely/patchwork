@@ -143,9 +143,11 @@ func TestAYesNeverAdmitsABanOrAMovedPatch(t *testing.T) {
 	v.askOK(t, tok, v.ask(v.southeast))
 	row := v.areaRow(t, person.ID, v.southeast)
 
+	// The list hides a banned person's ask, and its id reaches it no more
+	// than the list does: a yes and a no are both the 404.
 	createTestMembership(t, v.db, person.ID, v.nodeID, "member", "banned")
 	code, body := v.answer(t, row, "approve", v.memberTok)
-	if code != http.StatusConflict || !strings.Contains(body["error"].(string), "banned") {
+	if code != http.StatusNotFound {
 		t.Errorf("approving a banned person: %d %v", code, body)
 	}
 	if v.areaStatus(t, row) != "pending" {
@@ -154,8 +156,7 @@ func TestAYesNeverAdmitsABanOrAMovedPatch(t *testing.T) {
 	if _, status := v.membership(t, person.ID); status != "banned" {
 		t.Errorf("a refused yes changed the ban: %s", status)
 	}
-	// Declining is still open.
-	if code, _ := v.answer(t, row, "decline", v.memberTok); code != http.StatusOK {
+	if code, _ := v.answer(t, row, "decline", v.memberTok); code != http.StatusNotFound {
 		t.Errorf("declining a banned person's ask: %d", code)
 	}
 

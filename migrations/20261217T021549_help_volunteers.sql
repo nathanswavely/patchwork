@@ -38,11 +38,15 @@ CREATE INDEX idx_help_volunteers_user ON help_volunteers(user_id);
 
 -- The areas a volunteer named, each answered on its own by a coordinator of
 -- that area: approved for one and still waiting on another. area_id NULL
--- means the patch keeps no areas, and is answered by a coordinator who
--- covers every area. asked_at is when this area was last asked for, so an
--- area declined and named again waits from the day it was named again.
--- answered_by is the coordinator who answered, and is kept when that
--- account is deleted (it then names the tombstone).
+-- means the patch kept no areas when the person asked, and is answered by a
+-- coordinator who covers every area. An approved row with no area outlasts
+-- the patch adding areas: it says the person was approved before there were
+-- any. asked_at is when this area was last asked for, so an area declined
+-- and named again waits from the day it was named again. answered_by is the
+-- coordinator who answered, and is kept when that account is deleted (it
+-- then names the tombstone). Whether an area was declined before is not
+-- here but in help_volunteer_declines, because these rows are the asker's to
+-- take away.
 CREATE TABLE help_volunteer_areas (
     id            TEXT PRIMARY KEY,
     volunteer_id  TEXT NOT NULL REFERENCES help_volunteers(id) ON DELETE CASCADE,
@@ -51,11 +55,7 @@ CREATE TABLE help_volunteer_areas (
                   CHECK (status IN ('pending', 'active', 'declined')),
     asked_at      TEXT NOT NULL,
     answered_by   TEXT REFERENCES users(id),
-    answered_at   TEXT,
-    -- When this area was last declined. Asking again clears answered_at and
-    -- returns the row to pending; this stays, so the coordinator answering
-    -- the new ask is told it was declined before.
-    declined_at   TEXT
+    answered_at   TEXT
 );
 
 CREATE UNIQUE INDEX idx_help_volunteer_areas_one
@@ -77,17 +77,35 @@ CREATE TABLE help_volunteer_answers (
 
 CREATE INDEX idx_help_volunteer_answers_volunteer ON help_volunteer_answers(volunteer_id, position);
 
--- When the coordinators were last told that a person was waiting in an area
--- of a kind, so an area taken off an ask and named again, or stepped back
--- from and asked again, rings them at most once a day. Kept apart from the
--- ask because those are exactly the rows that come and go. area_key is the
--- area's id, or '' where the patch keeps no areas.
+-- The last time a coordinator declined a person for an area of a kind, or
+-- ended their approval there. Nothing the person does removes it: not
+-- leaving the area out of a save, not stepping back. It is what the 30-day
+-- wait before asking again is read from, and what tells whoever answers a
+-- new ask that the area was declined before. area_key is the area's id, or
+-- '' where the patch keeps no areas. declined_by is the coordinator, and is
+-- kept when that account is deleted (it then names the tombstone).
+CREATE TABLE help_volunteer_declines (
+    kind_id      TEXT NOT NULL REFERENCES help_kinds(id) ON DELETE CASCADE,
+    user_id      TEXT NOT NULL REFERENCES users(id),
+    area_key     TEXT NOT NULL,
+    declined_at  TEXT NOT NULL,
+    declined_by  TEXT NOT NULL REFERENCES users(id),
+    PRIMARY KEY (kind_id, user_id, area_key)
+);
+
+CREATE INDEX idx_help_volunteer_declines_user ON help_volunteer_declines(user_id);
+
+-- When a recipient was last told that one person was waiting on a kind of
+-- help, so one person rings one coordinator at most once a day for one kind,
+-- however many areas they name and however often they take an area off and
+-- put it back or step back and ask again. A row older than two days paces
+-- nothing and the hourly sweep deletes it.
 CREATE TABLE help_volunteer_rings (
-    user_id   TEXT NOT NULL REFERENCES users(id),
-    kind_id   TEXT NOT NULL REFERENCES help_kinds(id) ON DELETE CASCADE,
-    area_key  TEXT NOT NULL,
-    rung_at   TEXT NOT NULL,
-    PRIMARY KEY (user_id, kind_id, area_key)
+    asker_id      TEXT NOT NULL REFERENCES users(id),
+    recipient_id  TEXT NOT NULL REFERENCES users(id),
+    kind_id       TEXT NOT NULL REFERENCES help_kinds(id) ON DELETE CASCADE,
+    rung_at       TEXT NOT NULL,
+    PRIMARY KEY (asker_id, recipient_id, kind_id)
 );
 
 -- A volunteer is a member or admin of the patch (CONTEXT.md "Volunteer"), so

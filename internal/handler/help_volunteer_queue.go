@@ -45,8 +45,13 @@ type helpVolunteerItem struct {
 	DisplayName string  `json:"display_name"`
 	IsMember    bool    `json:"is_member"`
 	Paused      bool    `json:"paused"`
+	// KindClosed is a kind that no longer takes asks. Its approved
+	// volunteers are still volunteers and are listed, and may be ended;
+	// nobody may say yes to anything of it.
+	KindClosed bool `json:"kind_closed"`
 	// A waiting ask for an area this person was declined for before. The
-	// decline is kept so that whoever answers the new ask knows of it.
+	// decline is kept apart from the ask (help_volunteer_declines), so
+	// stepping back or leaving the area out of a save does not erase it.
 	DeclinedBefore bool                     `json:"declined_before"`
 	Answers        []helpVolunteerAnswerOut `json:"answers"`
 	volunteerID    string
@@ -67,7 +72,11 @@ func helpVolunteerSelect() string {
 		usernameExpr("u") + `, ` + patchNameExpr("u", "k.node_id") + `,
 		EXISTS (SELECT 1 FROM memberships mm WHERE mm.user_id = v.user_id AND mm.node_id = k.node_id
 		         AND mm.status = 'active' AND mm.role IN ('member','admin')),
-		v.paused_at IS NOT NULL, va.status = 'pending' AND va.declined_at IS NOT NULL, v.id` + helpVolunteerFrom
+		v.paused_at IS NOT NULL, NOT ` + helpKindTakesAsksSQL("k") + `,
+		va.status = 'pending' AND EXISTS (
+			SELECT 1 FROM help_volunteer_declines hd
+			 WHERE hd.kind_id = v.kind_id AND hd.user_id = v.user_id AND hd.area_key = COALESCE(va.area_id, '')),
+		v.id` + helpVolunteerFrom
 }
 
 func scanHelpVolunteerItems(q sqlExecutor, query string, args ...any) ([]helpVolunteerItem, error) {
@@ -80,7 +89,7 @@ func scanHelpVolunteerItems(q sqlExecutor, query string, args ...any) ([]helpVol
 		it := helpVolunteerItem{Answers: []helpVolunteerAnswerOut{}}
 		var areaID, areaName sql.NullString
 		if err := rows.Scan(&it.ID, &it.KindID, &it.KindName, &areaID, &areaName, &it.Status, &it.AskedAt,
-			&it.UserID, &it.Username, &it.DisplayName, &it.IsMember, &it.Paused, &it.DeclinedBefore, &it.volunteerID); err != nil {
+			&it.UserID, &it.Username, &it.DisplayName, &it.IsMember, &it.Paused, &it.KindClosed, &it.DeclinedBefore, &it.volunteerID); err != nil {
 			_ = rows.Close()
 			return out, err
 		}
@@ -110,6 +119,9 @@ func scanHelpVolunteerItems(q sqlExecutor, query string, args ...any) ([]helpVol
 // asks to volunteer in the areas the caller covers, one item per area,
 // paged. status is pending (the default) or active; kind narrows it to one
 // kind. counts says how many of each the caller covers under the same kind.
+// The waiting list holds only kinds that take asks; the approved list holds
+// every kind's volunteers, a closed kind's marked kind_closed
+// (helpQueueShowsSQL).
 func ListHelpVolunteers(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
@@ -175,12 +187,24 @@ func ListHelpVolunteers(db *database.DB) http.HandlerFunc {
 	}
 }
 
+// errHelpNoRow is an area row the caller may not see: missing, of another
+// patch, of an asker the list hides, or of an area they do not cover. All
+// are one 404.
+var errHelpNoRow = errors.New("no such ask")
+
 // AnswerHelpVolunteer handles POST
 // /api/v1/nodes/{slug}/help/volunteer-areas/{id}/answer: a coordinator of
 // the area, or an admin of the patch, approves or declines one area of an
 // ask. Declining an approved area is how a coordinator ends somebody's
-// volunteering there. Approving may carry membership
-// (helpApprovalAdmits, help_volunteer_admit.go).
+// volunteering there. A kind that no longer takes asks may still have its
+// volunteers ended and its waiting asks declined; only a yes is refused
+// there. Approving may carry membership (helpApprovalAdmits,
+// help_volunteer_admit.go). Every decline is recorded where the asker cannot
+// remove it (helpRecordDecline).
+//
+// The row is read, and who may answer it decided, inside the transaction
+// that writes the answer, so a grant or an area removed a moment before
+// cannot let an answer land.
 func AnswerHelpVolunteer(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
@@ -189,35 +213,6 @@ func AnswerHelpVolunteer(db *database.DB) http.HandlerFunc {
 			return
 		}
 		rowID := r.PathValue("id")
-		// A row of a kind that no longer takes asks is not in the list, so
-		// it is not here either.
-		items, err := scanHelpVolunteerItems(db,
-			helpVolunteerSelect()+` AND va.id = ? AND `+helpKindTakesAsksSQL("k"), nodeID, rowID)
-		if err != nil {
-			log.Printf("answer volunteer %s: %v", rowID, err)
-			http.Error(w, `{"error":"failed to load"}`, http.StatusInternalServerError)
-			return
-		}
-		if len(items) != 1 {
-			http.Error(w, `{"error":"not found"}`, http.StatusNotFound)
-			return
-		}
-		it := items[0]
-		target := helpAnswerTarget{NodeID: nodeID, KindID: it.KindID, AskerID: it.UserID, AreaID: it.AreaID}
-		covers, err := helpMayAnswer(db, user.ID, target)
-		switch {
-		case errors.Is(err, errHelpOwnAsk):
-			writeJSONError(w, http.StatusConflict, "Someone else has to answer your own ask.")
-			return
-		case err != nil:
-			log.Printf("answer volunteer %s: cover: %v", rowID, err)
-			http.Error(w, `{"error":"failed to load"}`, http.StatusInternalServerError)
-			return
-		case !covers:
-			http.Error(w, `{"error":"not found"}`, http.StatusNotFound)
-			return
-		}
-
 		var req struct {
 			Answer string `json:"answer"`
 		}
@@ -231,15 +226,33 @@ func AnswerHelpVolunteer(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		var it helpVolunteerItem
 		var admission helpAdmission
 		changed := false
-		tx, err := db.Begin()
-		if err != nil {
-			http.Error(w, `{"error":"failed to save"}`, http.StatusInternalServerError)
-			return
-		}
-		defer func() { _ = tx.Rollback() }()
-		err = func() error {
+		err := func() error {
+			tx, err := db.Begin()
+			if err != nil {
+				return err
+			}
+			defer func() { _ = tx.Rollback() }()
+			// The asker the list hides is hidden here too.
+			items, err := scanHelpVolunteerItems(tx,
+				helpVolunteerSelect()+` AND va.id = ? AND `+helpAskerReachableSQL("u", "k.node_id"), nodeID, rowID)
+			if err != nil {
+				return err
+			}
+			if len(items) != 1 {
+				return errHelpNoRow
+			}
+			it = items[0]
+			target := helpAnswerTarget{NodeID: nodeID, KindID: it.KindID, AskerID: it.UserID, AreaID: it.AreaID}
+			covers, err := helpMayAnswer(tx, user.ID, target)
+			if err != nil {
+				return err
+			}
+			if !covers {
+				return errHelpNoRow
+			}
 			if it.Status == next {
 				return nil
 			}
@@ -264,10 +277,8 @@ func AnswerHelpVolunteer(db *database.DB) http.HandlerFunc {
 			}
 			answeredAt := time.Now().UTC().Format(time.RFC3339)
 			res, err := tx.Exec(
-				`UPDATE help_volunteer_areas SET status = ?, answered_by = ?, answered_at = ?,
-				        declined_at = CASE WHEN ? = 'declined' THEN ? ELSE declined_at END
-				  WHERE id = ? AND status = ?`,
-				next, user.ID, answeredAt, next, answeredAt, it.ID, it.Status)
+				`UPDATE help_volunteer_areas SET status = ?, answered_by = ?, answered_at = ? WHERE id = ? AND status = ?`,
+				next, user.ID, answeredAt, it.ID, it.Status)
 			if err != nil {
 				return err
 			}
@@ -277,10 +288,21 @@ func AnswerHelpVolunteer(db *database.DB) http.HandlerFunc {
 				// Answered by somebody else a moment ago.
 				return sql.ErrNoRows
 			}
+			if next == "declined" {
+				if err := helpRecordDecline(tx, it.KindID, it.UserID, it.AreaID, user.ID, answeredAt); err != nil {
+					return err
+				}
+			}
 			changed = true
 			return tx.Commit()
 		}()
 		switch {
+		case errors.Is(err, errHelpNoRow):
+			http.Error(w, `{"error":"not found"}`, http.StatusNotFound)
+			return
+		case errors.Is(err, errHelpOwnAsk):
+			writeJSONError(w, http.StatusConflict, "Someone else has to answer your own ask.")
+			return
 		case errors.Is(err, errHelpAdmitBanned):
 			writeJSONError(w, http.StatusConflict, "This person is banned from the patch, so a yes can't make them a member.")
 			return
@@ -310,7 +332,7 @@ func AnswerHelpVolunteer(db *database.DB) http.HandlerFunc {
 			notifyHelpVolunteerAnswered(db, nodeID, it, user.ID, it.Status, next, admission.MembershipID != "")
 		}
 
-		items, err = scanHelpVolunteerItems(db, helpVolunteerSelect()+` AND va.id = ?`, nodeID, rowID)
+		items, err := scanHelpVolunteerItems(db, helpVolunteerSelect()+` AND va.id = ?`, nodeID, rowID)
 		if err != nil || len(items) != 1 {
 			log.Printf("answer volunteer %s: read back: %v", rowID, err)
 			http.Error(w, `{"error":"failed to load"}`, http.StatusInternalServerError)
@@ -322,30 +344,27 @@ func AnswerHelpVolunteer(db *database.DB) http.HandlerFunc {
 
 // helpAskRecipients returns who hears that an area of a kind is waiting: the
 // coordinators whose grant covers it, or the patch's admins where none does,
-// so an ask never waits unheard.
-func helpAskRecipients(db *database.DB, nodeID, kindID string, areaID *string) []string {
+// so an ask never waits unheard. Whether each is rung now is helpRingsDue's.
+func helpAskRecipients(q sqlExecutor, nodeID, kindID string, areaID *string) ([]string, error) {
 	var area any
 	if areaID != nil {
 		area = *areaID
 	}
-	ids, err := idsList(db,
+	ids, err := idsList(q,
 		`SELECT m.user_id FROM memberships m
 		  WHERE m.node_id = ? AND m.status = 'active' AND m.role IN ('member','admin')
 		    AND `+helpGrantCoversSQL("m.user_id", "?", "?")+`
 		  ORDER BY m.user_id`, nodeID, kindID, area)
 	if err == nil && len(ids) == 0 {
-		ids, err = idsList(db,
+		ids, err = idsList(q,
 			`SELECT user_id FROM memberships WHERE node_id = ? AND status = 'active' AND role = 'admin' ORDER BY user_id`, nodeID)
 	}
-	if err != nil {
-		log.Printf("help ask recipients for %s: %v", kindID, err)
-	}
-	return ids
+	return ids, err
 }
 
-func idsList(db *database.DB, query string, args ...any) ([]string, error) {
+func idsList(q sqlExecutor, query string, args ...any) ([]string, error) {
 	var out []string
-	rows, err := db.Query(query, args...)
+	rows, err := q.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -360,16 +379,17 @@ func idsList(db *database.DB, query string, args ...any) ([]string, error) {
 	return out, rows.Err()
 }
 
-// notifyHelpVolunteerAsked tells whoever covers each newly waiting area,
-// once per person however many of their areas the ask names. It names the
-// person, the kind and the areas, and never the answers.
-func notifyHelpVolunteerAsked(db *database.DB, p helpPatch, kindID, kindName, volunteerID, volunteerName string, newly []helpNewlyAsked) {
+// notifyHelpVolunteerAsked tells whoever covers each newly waiting area and
+// is due a ring (helpRingsDue), once per person however many of their areas
+// the ask names. It names the person, the kind and the areas, and never the
+// answers.
+func notifyHelpVolunteerAsked(p helpPatch, kindID, kindName, volunteerID, volunteerName string, newly []helpNewlyAsked) {
 	if pkgNotifier == nil {
 		return
 	}
 	events := []notifications.Event{}
 	for _, n := range newly {
-		recipients := helpAskRecipients(db, p.ID, kindID, n.AreaID)
+		recipients := n.Recipients
 		if len(recipients) == 0 {
 			continue
 		}

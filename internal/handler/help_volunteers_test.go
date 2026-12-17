@@ -437,7 +437,7 @@ func TestAnAskIsTheWholeOfIt(t *testing.T) {
 
 	// Asked again for both a month later: the approval stands, the
 	// declined one waits again.
-	mustExec(t, v.db, `UPDATE help_volunteer_areas SET answered_at = '2026-01-01T00:00:00Z' WHERE id = ?`, we)
+	mustExec(t, v.db, `UPDATE help_volunteer_declines SET declined_at = '2026-01-01T00:00:00Z' WHERE (kind_id, user_id, area_key) IN (SELECT v.kind_id, v.user_id, COALESCE(va.area_id, '') FROM help_volunteer_areas va JOIN help_volunteers v ON v.id = va.volunteer_id WHERE va.id = ?)`, we)
 	v.askOK(t, v.strangerTok, v.ask(v.southeast, v.westEnd))
 	if s := v.areaStatus(t, se); s != "active" {
 		t.Errorf("an approved area named again stays approved: %s", s)

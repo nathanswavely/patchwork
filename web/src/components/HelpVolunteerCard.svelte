@@ -15,8 +15,12 @@
   // Somebody who is not a member chooses here how the membership a yes
   // makes is listed: the join sheet's choice, in the join sheet's words.
   //
-  // A closed ask (a kind that no longer takes them) shows where it stood
-  // and offers only Step back.
+  // A closed ask (a kind that no longer takes them), and any ask on a patch
+  // that has moved, shows where it stands and offers only Pause and Step
+  // back, which the server allows there; nothing can be asked anew.
+  //
+  // Where the patch keeps no areas every save names the ask's one row, so a
+  // declined row waits again only by "Ask again", once its wait is over.
   //
   // Stored text is shown as text. The guidelines keep their line breaks
   // through CSS and are never read as HTML.
@@ -26,7 +30,7 @@
   import ConfirmAction from './ConfirmAction.svelte';
   import {
     mineFromPayload, volunteerDraft, volunteerBody, volunteerProblem, sameAsk, standing,
-    waitingToAskAgain, listingNote, MAX_ANSWER,
+    waitingToAskAgain, askAgainOffered, listingNote, MAX_ANSWER,
   } from '../lib/helpVolunteer.js';
 
   let {
@@ -35,6 +39,7 @@
     areas = [],
     mine = null,
     member = false,
+    moved = false,
     publicMemberList = '',
     onSaved = () => {},
   } = $props();
@@ -47,6 +52,8 @@
   let tried = $state(false);
 
   let closed = $derived(mine?.closed === true);
+  let frozen = $derived(closed || moved);
+  let offerAskAgain = $derived(!frozen && askAgainOffered(mine, areas));
   let problem = $derived(volunteerProblem(kind, draft, areas, mine));
   let listingChanged = $derived(!member && mine && (mine.visible !== false) !== listed);
   let changed = $derived(!mine || listingChanged || !sameAsk(kind, draft, mine, areas));
@@ -54,8 +61,13 @@
   // one that may not be asked for yet, its name, the word and the day. The
   // list above the form is for an ask with no form under it (a closed one)
   // and for a patch that keeps no areas, which has one answer.
-  let byName = $derived(new Map((mine ? standing(mine, areas) : []).map((r) => [r.name, r])));
-  let rows = $derived(mine && (closed || areas.length === 0) ? standing(mine, areas) : []);
+  let all = $derived(mine ? standing(mine, areas) : []);
+  let byName = $derived(new Map(all.map((r) => [r.name, r])));
+  // Under a form that lists the areas, only what has no row of its own
+  // there is said above it: an approval from before the patch kept areas,
+  // and an area the page does not list.
+  let listedNames = $derived(new Set(areas.map((a) => a.name)));
+  let rows = $derived(frozen || areas.length === 0 ? all : all.filter((r) => !listedNames.has(r.name)));
 
   function toggleArea(id, on) {
     draft.area_ids = on ? [...draft.area_ids, id] : draft.area_ids.filter((a) => a !== id);
@@ -86,6 +98,13 @@
     const asking = !mine;
     if (await put(volunteerBody(kind, draft, areas, member ? null : listed))) {
       showToast(asking ? 'Sent' : 'Saved', 'success');
+    }
+  }
+
+  async function askAgain() {
+    if (saving) return;
+    if (await put(volunteerBody(kind, draft, areas, member ? null : listed, true))) {
+      showToast('Sent', 'success');
     }
   }
 
@@ -124,11 +143,11 @@
     {kind.name}{#if mine?.paused}{' '}<span class="lt-tag">Paused</span>{/if}
   </h2>
 
-  {#if !closed && kind.description}
+  {#if !frozen && kind.description}
     <p class="text">{kind.description}</p>
   {/if}
 
-  {#if !closed && kind.guidelines_volunteer}
+  {#if !frozen && kind.guidelines_volunteer}
     <h3 class="part-title">Before you lend a hand</h3>
     <p class="text">{kind.guidelines_volunteer}</p>
   {/if}
@@ -141,9 +160,14 @@
     </ul>
   {/if}
 
-  {#if closed}
-    <p class="lt-muted note">Not taking volunteers now.</p>
+  {#if frozen}
+    {#if closed}
+      <p class="lt-muted note">Not taking volunteers now.</p>
+    {/if}
     <div class="lt-actions">
+      <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" disabled={saving} onclick={() => setPaused(!mine.paused)}>
+        {mine.paused ? 'Resume' : 'Pause'}
+      </button>
       <ConfirmAction
         label="Step back"
         confirmLabel="Step back"
@@ -204,6 +228,11 @@
         <button type="submit" class="lt-btn lt-btn-primary lt-btn-sm" disabled={saving || !changed}>
           {saving ? 'Saving...' : 'Save'}
         </button>
+        {#if offerAskAgain}
+          <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" disabled={saving} onclick={askAgain}>
+            Ask again
+          </button>
+        {/if}
         <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" disabled={saving} onclick={() => setPaused(!mine.paused)}>
           {mine.paused ? 'Resume' : 'Pause'}
         </button>
