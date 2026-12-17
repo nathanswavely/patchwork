@@ -128,7 +128,7 @@
 
 <div class="coords">
   <p class="lt-hint">
-    The people who administrate this help-type.
+    The people who administrate this help type.
   </p>
 
   {#if rows.length > 0}

@@ -39898,11 +39898,11 @@
       ]
     },
     {
-      "id": "50d5244f3758",
-      "text": "The people who administrate this help-type.",
-      "words": 6,
+      "id": "095614f471ff",
+      "text": "The people who administrate this help type.",
+      "words": 7,
       "tier": "helper",
-      "status": "human",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -39910,14 +39910,10 @@
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
           "line": 131,
           "kind": "markup",
-          "raw": "The people who administrate this help-type.",
+          "raw": "The people who administrate this help type.",
           "quote": null
         }
-      ],
-      "previous_ai_text": "The people who run this kind of help.",
-      "authorship": {
-        "kind": "written"
-      }
+      ]
     },
     {
       "id": "8895643dce8b",
@@ -59518,11 +59514,11 @@
       ]
     },
     {
-      "id": "e171262667aa",
-      "text": "A help-type needs a name.",
-      "words": 5,
-      "tier": "label",
-      "status": "human",
+      "id": "a1fb6e330d1e",
+      "text": "A help type needs a name.",
+      "words": 6,
+      "tier": "helper",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -59530,14 +59526,10 @@
           "file": "web/src/lib/helpSettings.js",
           "line": 138,
           "kind": "js-string",
-          "raw": "A help-type needs a name.",
+          "raw": "A help type needs a name.",
           "quote": "'"
         }
-      ],
-      "previous_ai_text": "A kind of help needs a name.",
-      "authorship": {
-        "kind": "written"
-      }
+      ]
     },
     {
       "id": "1ecd94ab4a47",
@@ -102101,6 +102093,50 @@
           "quote": "'"
         }
       ]
+    },
+    {
+      "id": "50d5244f3758",
+      "text": "The people who administrate this help-type.",
+      "words": 6,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpCoordinatorsEditor.svelte",
+          "line": 131,
+          "kind": "markup",
+          "raw": "The people who administrate this help-type.",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": "The people who run this kind of help.",
+      "authorship": {
+        "kind": "written"
+      }
+    },
+    {
+      "id": "e171262667aa",
+      "text": "A help-type needs a name.",
+      "words": 5,
+      "tier": "label",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/helpSettings.js",
+          "line": 138,
+          "kind": "js-string",
+          "raw": "A help-type needs a name.",
+          "quote": "'"
+        }
+      ],
+      "previous_ai_text": "A kind of help needs a name.",
+      "authorship": {
+        "kind": "written"
+      }
     }
   ],
   "baseline": [
