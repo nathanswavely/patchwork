@@ -36,6 +36,7 @@ internal/handler/trust*.go
 internal/handler/event_tiers*.go
 internal/handler/governance_record_visibility*.go
 internal/handler/invitations*.go
+internal/handler/help_room*.go
 
 # Federation: what leaves this machine, and what it accepts from another.
 internal/ap/

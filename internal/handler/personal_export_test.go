@@ -435,6 +435,13 @@ func TestPersonalExport_SectionsBindOnlyTheCaller(t *testing.T) {
 	exec(`INSERT INTO patch_notification_levels (id, user_id, node_id, level) VALUES (?, ?, ?, 'important')`, auth.NewUUIDv7(), bystander.ID, nodeID)
 	exec(`INSERT INTO notifications (id, user_id, type, title) VALUES (?, ?, 'proposal.created', 'Bystander Notif')`, auth.NewUUIDv7(), bystander.ID)
 
+	// help_kinds_coordinated + help_areas_coordinated
+	helpKindID, helpAreaID := auth.NewUUIDv7(), auth.NewUUIDv7()
+	exec(`INSERT INTO help_areas (id, node_id, name, created_at, updated_at) VALUES (?, ?, 'Southeast', ?, ?)`, helpAreaID, nodeID, stamp, stamp)
+	exec(`INSERT INTO help_kinds (id, node_id, name, created_at, updated_at) VALUES (?, ?, 'Snow', ?, ?)`, helpKindID, nodeID, stamp, stamp)
+	exec(`INSERT INTO help_kind_coordinators (kind_id, user_id, all_areas, granted_by, granted_at) VALUES (?, ?, 0, ?, ?)`, helpKindID, bystander.ID, third.ID, stamp)
+	exec(`INSERT INTO help_coordinator_areas (kind_id, user_id, area_id) VALUES (?, ?, ?)`, helpKindID, bystander.ID, helpAreaID)
+
 	// connected_quilts + remote_follows
 	exec(`INSERT INTO user_quilts (id, user_id, url, name) VALUES (?, ?, 'https://other.example', 'Other Quilt')`, auth.NewUUIDv7(), bystander.ID)
 	exec(`INSERT INTO remote_follows (id, user_id, quilt_url, node_ap_id, node_slug, node_name) VALUES (?, ?, 'https://other.example', 'https://other.example/ap/nodes/1', 'remote', 'Remote')`,

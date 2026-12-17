@@ -484,6 +484,12 @@ func (f *routeFixture) seed(t *testing.T) {
 		emailInvite, node, auth.HashToken(auth.NewUUIDv7()), owner, soon)
 	f.ids["/api/v1/nodes/{slug}/invite-emails/{id} {id}"] = emailInvite
 
+	// A kind of help on that patch, so the help routes that name one are
+	// asked about a real row. An {id} after "kinds" resolves to it
+	// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md).
+	f.exec(t, `INSERT INTO help_kinds (id, node_id, name, created_at, updated_at) VALUES (?, ?, 'Snow', ?, ?)`,
+		id("kinds"), node, past, past)
+
 	f.ids["/api/v1/proposals/{id}/candidates {id}"] = nominating
 	voting := auth.NewUUIDv7()
 	f.exec(t, `INSERT INTO proposals (id, node_id, author_id, title, seats_contested, nominations_close_at, voting_ends_at) VALUES (?, ?, ?, 'An election, voting', 1, ?, ?)`,

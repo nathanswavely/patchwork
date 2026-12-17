@@ -200,6 +200,10 @@ export function patchSettingsSections({ isUnclaimed = false } = {}) {
     { id: 'members', label: 'Roles and requests' },
     { id: 'sources', label: 'Event Sources' },
     { id: 'noticeboard', label: 'Noticeboard' },
+    // Areas, kinds of help, their guidelines and their coordinators
+    // (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md).
+    // Claimed only: an unclaimed patch has no admins to keep them.
+    { id: 'help', label: 'Help' },
     { id: 'notifications', label: 'Notifications' },
     { id: 'danger', label: 'Danger Zone' },
   ];

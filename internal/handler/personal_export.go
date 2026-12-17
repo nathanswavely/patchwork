@@ -332,6 +332,28 @@ func personalExportSections() []personalExportSection {
 				WHERE l.user_id = ? ORDER BY n.name, l.node_id`,
 		},
 		{
+			// The kinds of help they coordinate
+			// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md):
+			// a grant a patch's admins gave them, so a fact about this
+			// person. The kind and the patch by name, and whether the grant
+			// covers all areas. Not who gave it: that is the admin's act.
+			Key: "help_kinds_coordinated", Args: 1,
+			Query: `SELECT c.kind_id, k.name AS kind_name, k.node_id, n.slug AS node_slug, n.name AS node_name,
+				c.all_areas, c.granted_at
+				FROM help_kind_coordinators c
+				JOIN help_kinds k ON k.id = c.kind_id JOIN nodes n ON n.id = k.node_id
+				WHERE c.user_id = ? ORDER BY n.name, k.position, c.kind_id`,
+		},
+		{
+			// The areas a grant above names, where it does not cover all of
+			// them, in the patch's own order.
+			Key: "help_areas_coordinated", Args: 1,
+			Query: `SELECT ca.kind_id, k.name AS kind_name, ca.area_id, a.name AS area_name
+				FROM help_coordinator_areas ca
+				JOIN help_kinds k ON k.id = ca.kind_id JOIN help_areas a ON a.id = ca.area_id
+				WHERE ca.user_id = ? ORDER BY k.position, ca.kind_id, a.position, a.id`,
+		},
+		{
 			// In-app notifications they received. ADR 002 leaves these behind
 			// on a seamrip because a fork rebuilds them from what travels;
 			// here there is nothing to rebuild them from, and they are the
