@@ -101,6 +101,10 @@ var openToAnySignedInUser = map[string]string{
 	"POST /api/v1/notifications/read-all":          "your own notifications",
 	"DELETE /api/v1/notifications":                 "same",
 
+	// Muting a patch's events in your own Events list.
+	"PUT /api/v1/users/me/muted-patches/{nodeId}":    "your own Events list: which patches' events you left out of it, scoped to the caller's own rows (docs/adr/2026-12-17-a-reader-can-mute-a-patchs-events-in-the-events-list.md)",
+	"DELETE /api/v1/users/me/muted-patches/{nodeId}": "same",
+
 	// The contributor ladder: the rungs a stranger has to be able to reach.
 	"POST /api/v1/nodes":                           "anyone signed in may start a patch",
 	"POST /api/v1/nodes/{slug}/join":               "joining or following is frictionless by design; approval_required patches queue the row",
