@@ -4,9 +4,12 @@
 -- amended by docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md).
 --
 -- This is the configuration only. No help request, volunteer or match has a
--- table yet, and no column here states a setting that nothing enforces
--- (docs/adr/049): review, dispatch and a recorded agreement arrive with the
--- code that reads them.
+-- table yet, and review, dispatch and a recorded agreement arrive with the
+-- code that reads them (docs/adr/049). Two columns here are stored and shown
+-- to the patch's admins and read by nothing else yet: a kind's `active` and a
+-- question's `required`. Each takes effect with the page that asks a person
+-- to volunteer, and until then neither is shown to anybody as doing more
+-- than it does.
 
 -- An area is a name on a list the patch's admins write (decision 2 of the
 -- amending record): Southeast, Cabbage Hill, West End. Never a shape, and
@@ -88,14 +91,26 @@ CREATE INDEX idx_help_coordinator_areas_area ON help_coordinator_areas(area_id);
 -- reason memberships_patch_name_ends gives: there are many ways out of a
 -- patch (leaving, removal, a ban, demotion to follower, account deletion)
 -- and a grant left behind would come back to life the day the person
--- rejoined. Unlike a patch name, an interim ban ends it at once: a person
--- held out of the room while their removal is voted on does not go on
--- reading the room's help requests, and an admin gives the grant again if
--- the vote does not carry.
+-- rejoined.
+--
+-- Like a patch name, the grant is kept through an interim ban
+-- (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md):
+-- the row goes to 'banned' while the members vote, and if the vote does not
+-- carry the person is told they are "back as you were", which has to be
+-- true of this too. Keeping the row opens nothing meanwhile: helpRoom asks
+-- for an active membership as well as the grant, so a person held out of the
+-- patch is out of this room. When the vote carries, the proposal has already
+-- left 'open' by the time the ban or removal is written, and this fires
+-- then. The WHEN clause is memberships_patch_name_ends's.
 CREATE TRIGGER memberships_help_coordinator_ends
 AFTER UPDATE OF status, role ON memberships
 FOR EACH ROW
-WHEN NEW.status <> 'active' OR NEW.role NOT IN ('member', 'admin')
+WHEN NEW.role NOT IN ('member', 'admin')
+  OR (NEW.status <> 'active'
+      AND NOT (NEW.status = 'banned' AND EXISTS (
+            SELECT 1 FROM proposals p
+             WHERE p.node_id = NEW.node_id AND p.target_user_id = NEW.user_id
+               AND p.removal IS NOT NULL AND p.interim_ban = 1 AND p.status = 'open')))
 BEGIN
   DELETE FROM help_kind_coordinators
    WHERE user_id = NEW.user_id

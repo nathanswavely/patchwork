@@ -350,3 +350,83 @@ func TestThePersonalExportCarriesAPersonsOwnGrants(t *testing.T) {
 		t.Errorf("a follower's export lists grants: %v", got)
 	}
 }
+
+// An interim ban is not an ending yet. The grant is kept while the members
+// vote, because a vote that does not carry puts the person "back as you
+// were"; it opens nothing meanwhile, since the room asks for an active
+// membership as well; and it ends when the vote carries.
+func TestAnInterimBanKeepsTheGrantUnlessTheVoteCarries(t *testing.T) {
+	const at = "2026-01-01T00:00:00Z"
+	grants := func(t *testing.T, rig adminDecidesRig) int {
+		t.Helper()
+		var n int
+		if err := rig.db.QueryRow(`SELECT COUNT(*) FROM help_kind_coordinators WHERE user_id = ?`, rig.memberID).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	reads := func(t *testing.T, rig adminDecidesRig) int {
+		t.Helper()
+		r := authedRequest("GET", "/api/v1/nodes/"+rig.slug+"/help", nil, rig.memberTok)
+		return serveMux(t, rig.db, "GET", "/api/v1/nodes/{slug}/help", handler.GetHelp(rig.db), r).Code
+	}
+	held := func(t *testing.T, slug string, extra map[string]any) (adminDecidesRig, string) {
+		t.Helper()
+		rig := newTemplateRig(t, "casual", slug)
+		mustExec(t, rig.db, `INSERT INTO help_kinds (id, node_id, name, created_at, updated_at) VALUES ('kind-'||?, ?, 'Snow', ?, ?)`,
+			slug, rig.nodeID, at, at)
+		mustExec(t, rig.db, `INSERT INTO help_kind_coordinators (kind_id, user_id, all_areas, granted_by, granted_at) VALUES ('kind-'||?, ?, 1, ?, ?)`,
+			slug, rig.memberID, rig.adminID, at)
+		if code := reads(t, rig); code != http.StatusOK {
+			t.Fatalf("a coordinator reads the setup: %d", code)
+		}
+		body := map[string]any{"interim_ban": true}
+		for k, v := range extra {
+			body[k] = v
+		}
+		code, id := proposeRemoval(t, rig, rig.adminTok, rig.memberID, body)
+		if code != http.StatusCreated {
+			t.Fatalf("interim ban: %d %s", code, id)
+		}
+		if _, status, _ := standing(t, rig.db, rig.nodeID, rig.memberID); status != "banned" {
+			t.Fatalf("the interim ban did not take effect: %q", status)
+		}
+		if n := grants(t, rig); n != 1 {
+			t.Fatalf("held out while the members vote, the person holds %d grants, want 1", n)
+		}
+		if code := reads(t, rig); code != http.StatusNotFound {
+			t.Fatalf("held out of the patch, the person reads its help setup: %d, want 404", code)
+		}
+		return rig, id
+	}
+
+	t.Run("the vote fails", func(t *testing.T) {
+		rig, id := held(t, "hib-fail", nil)
+		voteOn(t, rig.db, id, rig.member2Tok, "reject")
+		settle(t, rig.db, id)
+		if n := grants(t, rig); n != 1 {
+			t.Errorf("back as they were, with %d grants, want 1", n)
+		}
+		if code := reads(t, rig); code != http.StatusOK {
+			t.Errorf("back in the patch, the coordinator reads the setup: %d, want 200", code)
+		}
+	})
+	t.Run("the vote carries a removal", func(t *testing.T) {
+		rig, id := held(t, "hib-remove", nil)
+		voteOn(t, rig.db, id, rig.adminTok, "approve")
+		voteOn(t, rig.db, id, rig.member2Tok, "approve")
+		settle(t, rig.db, id)
+		if n := grants(t, rig); n != 0 {
+			t.Errorf("removed by the vote, the person still holds %d grants", n)
+		}
+	})
+	t.Run("the vote carries a ban", func(t *testing.T) {
+		rig, id := held(t, "hib-ban", map[string]any{"removal": "ban", "ban_days": 30})
+		voteOn(t, rig.db, id, rig.adminTok, "approve")
+		voteOn(t, rig.db, id, rig.member2Tok, "approve")
+		settle(t, rig.db, id)
+		if n := grants(t, rig); n != 0 {
+			t.Errorf("banned by the vote, the person still holds %d grants", n)
+		}
+	})
+}
