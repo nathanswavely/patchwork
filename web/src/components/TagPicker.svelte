@@ -3,7 +3,10 @@
    * Tag picker — a patch admin picks tags from the instance-curated
    * vocabulary (docs/adr/021). Order matters: the list order is the stored
    * priority order, and the first motif-bearing tag derives the patch's
-   * motif when no explicit motif is chosen.
+   * motif when no explicit motif is chosen. Reorder (TagReorderLink, which
+   * the page puts in its Tags heading) swaps each picked
+   * chip's remove mark for two arrows, and each half of the chip is the
+   * target for its arrow, so a thumb never has to find the arrow itself.
    *
    * A word that is not in the vocabulary can be suggested (docs/adr/114).
    * Suggestions are kept in their own array rather than mixed into the
@@ -41,7 +44,7 @@
   import { api } from '../lib/api.js';
   import { colorForTag, textOnColor } from '../lib/quiltTheme.js';
   import { MOTIFS } from '../lib/patchIcons.js';
-  import { X, Plus } from 'phosphor-svelte';
+  import { X, Plus, ArrowLeft, ArrowRight } from 'phosphor-svelte';
   import TagFinder from './TagFinder.svelte';
   import { findTags } from '../lib/tagFind.js';
 
@@ -52,6 +55,7 @@
     onWithdraw = null,
     onSuggest = null,
     deferSuggestions = false,
+    reordering = $bindable(false),
     disabled = false,
   } = $props();
 
@@ -99,6 +103,27 @@
     selected = [...selected, name];
     draft = '';
     draftError = '';
+  }
+
+  function remove(name) {
+    if (disabled) return;
+    selected = selected.filter(t => t !== name);
+  }
+
+  // The switch is TagReorderLink, in the page's Tags heading, bound to
+  // `reordering`. Order needs two tags, so the mode ends itself when fewer
+  // are left, and does not come back on its own when one is added.
+  let moving = $derived(reordering && selected.length > 1);
+  $effect(() => {
+    if (reordering && selected.length < 2) reordering = false;
+  });
+
+  function move(i, by) {
+    const to = i + by;
+    if (disabled || to < 0 || to >= selected.length) return;
+    const next = [...selected];
+    [next[i], next[to]] = [next[to], next[i]];
+    selected = next;
   }
 
   async function addNewWord() {
@@ -168,23 +193,44 @@
 <div class="tag-picker">
   {#if selected.length > 0}
     <div class="lt-chips selected-chips" role="list" aria-label="Selected tags, in priority order">
-      {#each selected as name (name)}
+      {#each selected as name, i (name)}
         {@const color = colorForTag(name)}
         {@const motif = motifFor(name)}
-        <span class="lt-chip" role="listitem" style="background: {color}; color: {textOnColor(color)};">
-          {#if motif}
-            {@const MotifIcon = motif.component}
-            <MotifIcon size={12} weight="fill" />
+        <span class="lt-chip" class:chip-moving={moving} role="listitem" style="background: {color}; color: {textOnColor(color)};">
+          {#if moving}
+            <button
+              type="button"
+              class="chip-half chip-half-earlier"
+              onclick={() => move(i, -1)}
+              disabled={disabled || i === 0}
+              aria-label="Move {name} earlier"
+            ><ArrowLeft size={14} weight="bold" /></button>
           {/if}
-          {name}
-          <button
-            type="button"
-            class="lt-chip-remove"
-            onclick={() => remove(name)}
-            {disabled}
-            title="Remove"
-            aria-label="Remove {name}"
-          ><X size={12} weight="bold" /></button>
+          <span class="chip-name">
+            {#if motif}
+              {@const MotifIcon = motif.component}
+              <MotifIcon size={12} weight="fill" />
+            {/if}
+            {name}
+          </span>
+          {#if moving}
+            <button
+              type="button"
+              class="chip-half chip-half-later"
+              onclick={() => move(i, 1)}
+              disabled={disabled || i === selected.length - 1}
+              aria-label="Move {name} later"
+            ><ArrowRight size={14} weight="bold" /></button>
+          {:else}
+            <button
+              type="button"
+              class="lt-chip-remove"
+              onclick={() => remove(name)}
+              {disabled}
+              title="Remove"
+              aria-label="Remove {name}"
+            ><X size={12} weight="bold" /></button>
+          {/if}
         </span>
       {/each}
     </div>
@@ -283,6 +329,67 @@
     border-color: transparent;
     cursor: default;
     font-weight: 500;
+  }
+
+  .chip-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  /* Each half of a chip being reordered is one button, with its arrow at
+     the outer edge. The name sits above them and lets the tap through. */
+  .chip-moving {
+    position: relative;
+    padding-inline: 2rem;
+  }
+
+  .chip-moving .chip-name {
+    position: relative;
+    pointer-events: none;
+  }
+
+  .chip-half {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    display: flex;
+    align-items: center;
+    padding: 0 0.6rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .chip-half-earlier {
+    left: 0;
+    justify-content: flex-start;
+    border-radius: 999px 0 0 999px;
+  }
+
+  .chip-half-later {
+    right: 0;
+    justify-content: flex-end;
+    border-radius: 0 999px 999px 0;
+  }
+
+  .chip-half:disabled {
+    cursor: default;
+  }
+
+  .chip-half:disabled :global(svg) {
+    opacity: 0.35;
+  }
+
+  .chip-half:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.12);
+  }
+
+  .chip-half:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
   }
 
   /* Dashed and unfilled, the same way an unconfirmed map marker is drawn:
