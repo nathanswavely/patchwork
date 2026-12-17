@@ -122,7 +122,9 @@ describe('the page calls the six endpoints and no other', () => {
     expect(apiCalls().sort()).toEqual([
       'DELETE nodes/${slug}/help/kinds/${kind.id}/volunteer',
       'GET nodes/${asked}/help/volunteering',
-      // Twice: the first page, and "More".
+      // Three times: the first page, "More", and the counts read again
+      // after an answer where the server counts people.
+      'GET nodes/${slug}/help/volunteers',
       'GET nodes/${slug}/help/volunteers',
       'GET nodes/${slug}/help/volunteers',
       'POST nodes/${slug}/help/kinds/${kind.id}/volunteer/pause',

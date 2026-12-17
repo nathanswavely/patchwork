@@ -11,7 +11,7 @@
    * that takes none has no section.
    */
   import { api } from '../lib/api.js';
-  import { volunteeringFromPayload, standing, asksByPerson } from '../lib/helpVolunteer.js';
+  import { volunteeringFromPayload, standing, asksByPerson, peopleCounts } from '../lib/helpVolunteer.js';
   import GlimpseSection from './GlimpseSection.svelte';
   import GlimpseRow from './GlimpseRow.svelte';
 
@@ -41,7 +41,7 @@
       if (!data.viewer.coordinates || data.kinds.length === 0) return;
       const asks = await api(`nodes/${asked}/help/volunteers?status=pending&limit=6`);
       if (asked !== slug) return;
-      waiting = asks?.counts?.pending || 0;
+      waiting = peopleCounts(asks?.counts).pending;
       onWaiting(waiting);
       people = asksByPerson(asks?.items || [], data.areas).slice(0, GLIMPSE_PEOPLE);
     } catch {

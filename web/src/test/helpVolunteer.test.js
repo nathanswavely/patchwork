@@ -3,7 +3,7 @@ import {
   volunteeringFromPayload, mineFromPayload, withMine,
   volunteerDraft, volunteerBody, volunteerProblem, sameAsk,
   statusWord, standing, answerConfirm, countsAfter, waitingToAskAgain, listingNote, MAX_ANSWER, asksByPerson,
-  askAgainOffered, APPROVED_BEFORE_AREAS,
+  askAgainOffered, APPROVED_BEFORE_AREAS, peopleCounts,
 } from '../lib/helpVolunteer.js';
 
 const areas = [{ id: 'a1', name: 'Southeast' }, { id: 'a2', name: 'West End' }, { id: 'a3', name: 'Cabbage Hill' }];
@@ -288,5 +288,21 @@ describe('asksByPerson', () => {
 
   it('is empty for nothing', () => {
     expect(asksByPerson(null)).toEqual([]);
+  });
+});
+
+describe('peopleCounts', () => {
+  it('says the count of people where the server sends one', () => {
+    expect(peopleCounts({ pending: 5, active: 2, pending_people: 3, active_people: 1 }))
+      .toEqual({ pending: 3, active: 1, exact: true });
+  });
+
+  it('falls back to the count of rows until it does', () => {
+    expect(peopleCounts({ pending: 5, active: 2 })).toEqual({ pending: 5, active: 2, exact: false });
+    expect(peopleCounts(null)).toEqual({ pending: 0, active: 0, exact: false });
+  });
+
+  it('takes a zero from the server as a count and not as missing', () => {
+    expect(peopleCounts({ pending: 0, active: 4, pending_people: 0, active_people: 2 }).pending).toBe(0);
   });
 });

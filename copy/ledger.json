@@ -28560,7 +28560,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 89,
+          "line": 91,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -40066,7 +40066,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 100,
+          "line": 105,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
@@ -40696,7 +40696,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 126,
+          "line": 147,
           "kind": "markup",
           "raw": "Loading...",
           "quote": null
@@ -40952,7 +40952,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 131,
+          "line": 152,
           "kind": "markup",
           "raw": "None yet.",
           "quote": null
@@ -41171,7 +41171,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 143,
+          "line": 164,
           "kind": "markup",
           "raw": "Paused",
           "quote": null
@@ -41325,7 +41325,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 78,
+          "line": 80,
           "kind": "js-string",
           "raw": "Could not load more",
           "quote": "'"
@@ -41343,7 +41343,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 115,
+          "line": 136,
           "kind": "attr:label",
           "raw": "Volunteers",
           "quote": "\""
@@ -41369,7 +41369,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 128,
+          "line": 149,
           "kind": "markup",
           "raw": "Could not load this.",
           "quote": null
@@ -41394,7 +41394,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 144,
+          "line": 165,
           "kind": "markup",
           "raw": "Not taking new volunteers",
           "quote": null
@@ -41412,7 +41412,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 167,
+          "line": 188,
           "kind": "markup",
           "raw": "Declined before",
           "quote": null
@@ -41430,7 +41430,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 173,
+          "line": 194,
           "kind": "attr:label",
           "raw": "Approve",
           "quote": "\""
@@ -41455,7 +41455,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 187,
+          "line": 208,
           "kind": "attr:label",
           "raw": "Decline",
           "quote": "\""

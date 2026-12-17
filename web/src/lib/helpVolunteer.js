@@ -247,6 +247,21 @@ export function countsAfter(counts, item, answer) {
 }
 
 /**
+ * How many people a list's counts speak of. The server counts one row per
+ * area a person asked for; where it also sends a count of people
+ * (`pending_people`, `active_people`) that is the number to say, since a
+ * card is a person. Until it does, the row count stands in.
+ */
+export function peopleCounts(counts) {
+  const n = (people, rows) => (Number.isInteger(people) ? people : rows || 0);
+  return {
+    pending: n(counts?.pending_people, counts?.pending),
+    active: n(counts?.active_people, counts?.active),
+    exact: Number.isInteger(counts?.pending_people) && Number.isInteger(counts?.active_people),
+  };
+}
+
+/**
  * The coordinators' rows as one card per person and kind of help, in the
  * order the server sent them: the person and their answers once, and each
  * area they asked for as a row of its own to be answered, in the patch's

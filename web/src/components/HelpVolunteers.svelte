@@ -23,7 +23,7 @@
   import { showToast } from '../stores/toast.svelte.js';
   import ConfirmAction from './ConfirmAction.svelte';
   import SegmentedControl from './SegmentedControl.svelte';
-  import { answerConfirm, countsAfter, asksByPerson } from '../lib/helpVolunteer.js';
+  import { answerConfirm, countsAfter, asksByPerson, peopleCounts } from '../lib/helpVolunteer.js';
 
   let { slug = '', volunteering = null } = $props();
 
@@ -33,6 +33,8 @@
   let items = $state([]);
   let nextCursor = $state('');
   let counts = $state({ pending: 0, active: 0 });
+  // Whether the server said how many people the counts are, not only rows.
+  let countsArePeople = $state(false);
   let loading = $state(true);
   let loadingMore = $state(false);
   let failed = $state(false);
@@ -57,7 +59,7 @@
       if (which !== status) return;
       items = data?.items || [];
       nextCursor = data?.next_cursor || '';
-      counts = { pending: data?.counts?.pending || 0, active: data?.counts?.active || 0 };
+      readCounts(data);
     } catch {
       if (which === status) failed = true;
     } finally {
@@ -94,12 +96,31 @@
       items = items
         .filter((i) => i.id !== item.id)
         .map((i) => (verdict === 'approve' && i.user_id === item.user_id ? { ...i, is_member: true } : i));
-      counts = countsAfter(counts, item, verdict);
+      // A count of people cannot be worked out from one row's answer, so it
+      // is read again; a count of rows can.
+      if (countsArePeople) recount();
+      else counts = countsAfter(counts, item, verdict);
       showToast(verdict === 'approve' ? 'Approved' : 'Declined', 'success');
     } catch (e) {
       showToast(e.message || 'Could not save', 'error');
     } finally {
       answering = new Set([...answering].filter((id) => id !== item.id));
+    }
+  }
+
+  function readCounts(data) {
+    const people = peopleCounts(data?.counts);
+    countsArePeople = people.exact;
+    counts = { pending: people.pending, active: people.active };
+  }
+
+  // limit=1: only the counts are read, which the server makes across the
+  // whole list.
+  async function recount() {
+    try {
+      readCounts(await api(`nodes/${slug}/help/volunteers?status=${status}&limit=1`));
+    } catch {
+      // The counts stay as they were until the list is next read.
     }
   }
 
