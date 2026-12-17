@@ -29,6 +29,11 @@
    * An instance admin curates the vocabulary, so for them the field creates
    * the tag outright and picks it, rather than asking themselves and then
    * approving their own request.
+   *
+   * One field finds a tag and takes a new word. The vocabulary is found by
+   * typing (the Events filter's rule, lib/tagFind), and the whole list is
+   * behind "Show all tags" for somebody who would rather read it: sixty
+   * chips on the page were a wall to scroll past on a phone.
    */
   import { onMount } from 'svelte';
   import { getTagVocabulary, loadTags } from '../stores/quilt.svelte.js';
@@ -36,7 +41,8 @@
   import { api } from '../lib/api.js';
   import { colorForTag, textOnColor } from '../lib/quiltTheme.js';
   import { MOTIFS } from '../lib/patchIcons.js';
-  import { X, Plus } from 'phosphor-svelte';
+  import { X, Plus, MagnifyingGlass } from 'phosphor-svelte';
+  import { findTags } from '../lib/tagFind.js';
 
   let {
     selected = $bindable([]),
@@ -60,6 +66,17 @@
   let available = $derived(vocabulary.filter(t => !selected.includes(t.name)));
 
   let draft = $state('');
+  let showAll = $state(false);
+  let typed = $derived(normalize(draft));
+  // While somebody types, the list is the matches; otherwise it is the whole
+  // vocabulary, and only once asked for.
+  let shown = $derived.by(() => {
+    if (!draft.trim()) return showAll ? available : [];
+    const names = findTags(available.map(t => t.name), typed || draft);
+    return available.filter(t => names.includes(t.name));
+  });
+  // A word the vocabulary does not have, so the field can add or suggest it.
+  let isNewWord = $derived(!!typed && !vocabulary.some(t => t.name === typed));
   let draftError = $state('');
   let sending = $state(false);
 
@@ -83,6 +100,20 @@
   function add(name) {
     if (disabled || selected.includes(name)) return;
     selected = [...selected, name];
+    draft = '';
+    draftError = '';
+  }
+
+  // Enter takes the first match, as in the Events filter; with no match it
+  // is the new word's button.
+  function onFieldKeydown(e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (!draft.trim()) return;
+    const exact = available.find(t => t.name === typed);
+    if (exact) add(exact.name);
+    else if (shown.length) add(shown[0].name);
+    else if (showNewWord) addNewWord();
   }
 
   function remove(name) {
@@ -214,46 +245,36 @@
     </div>
   {/if}
 
-  {#if available.length > 0}
-    <div class="lt-chips" role="list" aria-label="Available tags">
-      {#each available as tag (tag.name)}
-        <button
-          type="button"
-          class="lt-chip"
-          role="listitem"
-          onclick={() => add(tag.name)}
-          {disabled}
-        >
-          {tag.name}
-        </button>
-      {/each}
-    </div>
-  {:else if vocabulary.length === 0}
-    <p class="lt-muted empty-hint">No tags yet. The instance admin curates the list.</p>
-  {/if}
-
-  {#if showNewWord}
-    <div class="suggest-row">
+  <div class="suggest-row">
+    <label class="find-field">
+      <MagnifyingGlass size={14} weight="bold" />
       <input
         class="lt-field"
         type="text"
-        placeholder={creates ? 'New tag' : 'Suggest a tag'}
+        placeholder={showNewWord ? 'Find or add a tag' : 'Find a tag'}
         bind:value={draft}
         disabled={disabled || sending}
         maxlength="32"
-        aria-label={creates ? 'Add a new tag to the quilt' : 'Suggest a tag that is not on the list'}
-        onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addNewWord(); } }}
+        aria-label={showNewWord ? 'Find or add a tag' : 'Find a tag'}
+        onkeydown={onFieldKeydown}
       />
-      <button
-        type="button"
-        class="lt-btn lt-btn-secondary lt-btn-sm"
-        onclick={addNewWord}
-        disabled={disabled || sending || !draft.trim()}
-      ><Plus size={12} weight="bold" /> {creates ? 'Add tag' : 'Suggest'}</button>
-    </div>
-    {#if draftError}
-      <p class="lt-muted suggest-hint error-hint">{draftError}</p>
-    {:else if creates}
+    </label>
+    {#if showNewWord}
+      {#if isNewWord}
+        <button
+          type="button"
+          class="lt-btn lt-btn-secondary lt-btn-sm"
+          onclick={addNewWord}
+          disabled={disabled || sending}
+        ><Plus size={12} weight="bold" /> {creates ? 'Add tag' : 'Suggest'}</button>
+      {/if}
+    {/if}
+  </div>
+
+  {#if draftError}
+    <p class="lt-muted suggest-hint error-hint">{draftError}</p>
+  {:else if showNewWord && isNewWord && shown.length === 0}
+    {#if creates}
       <p class="lt-muted suggest-hint">A tag added here joins the quilt's tags right away.</p>
     {:else if onSuggest}
       <p class="lt-muted suggest-hint">
@@ -266,6 +287,35 @@
         one to the quilt's tags, only this patch's admins see it.
       </p>
     {/if}
+  {:else if draft.trim() && shown.length === 0}
+    <p class="lt-muted suggest-hint">No tag matches “{draft.trim()}”.</p>
+  {/if}
+
+  {#if shown.length > 0}
+    <div class="lt-chips" role="list" aria-label="Available tags">
+      {#each shown as tag (tag.name)}
+        <button
+          type="button"
+          class="lt-chip"
+          role="listitem"
+          onclick={() => add(tag.name)}
+          {disabled}
+        >
+          {tag.name}
+        </button>
+      {/each}
+    </div>
+  {/if}
+
+  {#if vocabulary.length === 0}
+    <p class="lt-muted empty-hint">No tags yet. The instance admin curates the list.</p>
+  {:else if !draft.trim() && available.length > 0}
+    <button
+      type="button"
+      class="lt-btn lt-btn-link show-all"
+      aria-expanded={showAll}
+      onclick={() => (showAll = !showAll)}
+    >{#if showAll}Hide tags{:else}Show all {available.length} tags{/if}</button>
   {/if}
 </div>
 
@@ -280,11 +330,6 @@
     border-color: transparent;
     cursor: default;
     font-weight: 500;
-  }
-
-  .selected-chips {
-    padding-bottom: 0.35rem;
-    border-bottom: 1px dashed var(--color-border);
   }
 
   /* Dashed and unfilled, the same way an unconfirmed map marker is drawn:
@@ -306,9 +351,29 @@
     align-items: center;
   }
 
-  .suggest-row input {
+  .find-field {
+    position: relative;
+    display: flex;
+    align-items: center;
     flex: 1;
     min-width: 0;
+    color: var(--color-text-muted);
+  }
+
+  .find-field :global(svg) {
+    position: absolute;
+    left: 10px;
+    pointer-events: none;
+  }
+
+  .find-field input {
+    width: 100%;
+    padding-left: 30px;
+  }
+
+  .show-all {
+    align-self: flex-start;
+    font-size: 0.8rem;
   }
 
   .suggest-hint {
