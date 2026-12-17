@@ -60546,6 +60546,60 @@
       ]
     },
     {
+      "id": "5cbd3d0799e6",
+      "text": "Enter a web address that starts with https://.",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/quiltProbe.js",
+          "line": 69,
+          "kind": "js-string",
+          "raw": "Enter a web address that starts with https://.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "24099a258b81",
+      "text": "That address isn't a Patchwork quilt.",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/quiltProbe.js",
+          "line": 70,
+          "kind": "js-string",
+          "raw": "That address isn't a Patchwork quilt.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "d59eeeae5140",
+      "text": "Couldn't reach that address.",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/quiltProbe.js",
+          "line": 71,
+          "kind": "js-string",
+          "raw": "Couldn't reach that address.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
       "id": "c628e0968319",
       "text": "Adolescents",
       "words": 1,
@@ -67064,7 +67118,7 @@
         },
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 119,
+          "line": 110,
           "kind": "attr:placeholder",
           "raw": "https://other-patchwork.example.com",
           "quote": "\""
@@ -81924,7 +81978,7 @@
         },
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 105,
+          "line": 96,
           "kind": "attr:placeholder",
           "raw": "https://their-quilt.example.com/patches/riverside-arts-collective",
           "quote": "\""
@@ -86399,7 +86453,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 22,
+          "line": 23,
           "kind": "js-string",
           "raw": "That doesn't look like a patch link. Expected https://their-quilt/patches/patch-name.",
           "quote": "\""
@@ -86407,37 +86461,19 @@
       ]
     },
     {
-      "id": "71720d480b36",
-      "text": "Invalid instance response",
-      "words": 3,
+      "id": "40accf97da1c",
+      "text": "Couldn't save that quilt.",
+      "words": 4,
       "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 38,
-          "kind": "js-string",
-          "raw": "Invalid instance response",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "c9251bcc5836",
-      "text": "(this quilt doesn't allow browsing from other quilts, so it will open on their site)",
-      "words": 15,
-      "tier": "helper",
       "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 53,
+          "line": 51,
           "kind": "js-string",
-          "raw": " (this quilt doesn't allow browsing from other quilts, so it will open on their site)",
+          "raw": "Couldn't save that quilt.",
           "quote": "\""
         }
       ]
@@ -86453,7 +86489,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 68,
+          "line": 66,
           "kind": "js-string",
           "raw": "Failed to remove quilt.",
           "quote": "'"
@@ -86471,7 +86507,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 94,
+          "line": 85,
           "kind": "markup",
           "raw": "Connected Quilts",
           "quote": null
@@ -86489,7 +86525,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 95,
+          "line": 86,
           "kind": "markup",
           "raw": "Connect other Patchworks to reach them from the quilt switcher. Each opens on its own site. Your connections are part of your account, so they follow you to any device.",
           "quote": null
@@ -86507,7 +86543,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 98,
+          "line": 89,
           "kind": "markup",
           "raw": "Follow a patch from another quilt",
           "quote": null
@@ -86525,7 +86561,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 99,
+          "line": 90,
           "kind": "markup",
           "raw": "Found a patch while visiting another quilt? Paste its link (or drop it in the search bar) and it opens here, with a Follow button. Followed patches join your My Quilt.",
           "quote": null
@@ -86543,7 +86579,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 107,
+          "line": 98,
           "kind": "markup",
           "raw": "Open patch",
           "quote": null
@@ -86561,7 +86597,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 131,
+          "line": 122,
           "kind": "markup",
           "raw": "Added \"{validatedName}\"",
           "quote": null
@@ -86579,7 +86615,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 155,
+          "line": 146,
           "kind": "markup",
           "raw": "Testing...",
           "quote": null
@@ -86597,7 +86633,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 160,
+          "line": 152,
           "kind": "markup",
           "raw": "&middot; {testResults[quilt.url].stats.node_count || 0} patches",
           "quote": null
@@ -86605,19 +86641,19 @@
       ]
     },
     {
-      "id": "0c1a5e6e27fa",
-      "text": "Unreachable: {testResults[quilt.url].error}",
+      "id": "f94b5f3d3840",
+      "text": "Reachable",
       "words": 1,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 164,
+          "line": 155,
           "kind": "markup",
-          "raw": "Unreachable: {testResults[quilt.url].error}",
+          "raw": "Reachable",
           "quote": null
         }
       ]
@@ -86633,7 +86669,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 179,
+          "line": 174,
           "kind": "markup",
           "raw": "No quilts followed yet.",
           "quote": null
@@ -86651,7 +86687,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 180,
+          "line": 175,
           "kind": "markup",
           "raw": "Add a Patchwork instance URL above to start exploring.",
           "quote": null
@@ -101107,6 +101143,60 @@
           "line": 100,
           "kind": "markup",
           "raw": "to run",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "71720d480b36",
+      "text": "Invalid instance response",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/QuiltsSettings.svelte",
+          "line": 38,
+          "kind": "js-string",
+          "raw": "Invalid instance response",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "c9251bcc5836",
+      "text": "(this quilt doesn't allow browsing from other quilts, so it will open on their site)",
+      "words": 15,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/QuiltsSettings.svelte",
+          "line": 53,
+          "kind": "js-string",
+          "raw": " (this quilt doesn't allow browsing from other quilts, so it will open on their site)",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "0c1a5e6e27fa",
+      "text": "Unreachable: {testResults[quilt.url].error}",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/QuiltsSettings.svelte",
+          "line": 164,
+          "kind": "markup",
+          "raw": "Unreachable: {testResults[quilt.url].error}",
           "quote": null
         }
       ]
