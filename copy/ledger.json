@@ -29635,6 +29635,22 @@
           "at": "method"
         },
         {
+          "file": "web/src/components/PatchSettingsTags.svelte",
+          "line": 43,
+          "kind": "js-string",
+          "raw": "PATCH",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/components/PatchSettingsTags.svelte",
+          "line": 64,
+          "kind": "js-string",
+          "raw": "PATCH",
+          "quote": "'",
+          "at": "method"
+        },
+        {
           "file": "web/src/components/QuiltIconSettings.svelte",
           "line": 56,
           "kind": "js-string",
@@ -30052,7 +30068,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 111,
+          "line": 118,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30060,7 +30076,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 132,
+          "line": 149,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30068,7 +30084,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 184,
+          "line": 160,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30076,15 +30092,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 215,
-          "kind": "js-string",
-          "raw": "PATCH",
-          "quote": "'",
-          "at": "method"
-        },
-        {
-          "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 226,
+          "line": 175,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30100,7 +30108,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 307,
+          "line": 339,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30108,7 +30116,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 405,
+          "line": 373,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30116,15 +30124,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 439,
-          "kind": "js-string",
-          "raw": "PATCH",
-          "quote": "'",
-          "at": "method"
-        },
-        {
-          "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 456,
+          "line": 390,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30456,42 +30456,42 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 219,
+          "line": 153,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 251,
+          "line": 185,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 263,
+          "line": 197,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 363,
+          "line": 297,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 378,
+          "line": 312,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 462,
+          "line": 396,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
@@ -32388,6 +32388,14 @@
           "at": "method"
         },
         {
+          "file": "web/src/components/PatchSettingsTags.svelte",
+          "line": 73,
+          "kind": "js-string",
+          "raw": "DELETE",
+          "quote": "'",
+          "at": "method"
+        },
+        {
           "file": "web/src/components/ProposalStatusBanner.svelte",
           "line": 144,
           "kind": "js-string",
@@ -32598,14 +32606,6 @@
         {
           "file": "web/src/pages/PatchSettingsDanger.svelte",
           "line": 13,
-          "kind": "js-string",
-          "raw": "DELETE",
-          "quote": "'",
-          "at": "method"
-        },
-        {
-          "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 141,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -33564,7 +33564,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 748,
+          "line": 682,
           "kind": "markup",
           "raw": "Label",
           "quote": null
@@ -34649,15 +34649,15 @@
           "quote": "'"
         },
         {
-          "file": "web/src/components/ProposalStatusBanner.svelte",
-          "line": 148,
+          "file": "web/src/components/PatchSettingsTags.svelte",
+          "line": 77,
           "kind": "js-string",
           "raw": "Failed to withdraw",
           "quote": "'"
         },
         {
-          "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 145,
+          "file": "web/src/components/ProposalStatusBanner.svelte",
+          "line": 148,
           "kind": "js-string",
           "raw": "Failed to withdraw",
           "quote": "'"
@@ -36234,21 +36234,21 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 634,
+          "line": 568,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 709,
+          "line": 643,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 761,
+          "line": 695,
           "kind": "attr:placeholder",
           "raw": "https://...",
           "quote": "\""
@@ -36333,7 +36333,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 711,
+          "line": 645,
           "kind": "attr:placeholder",
           "raw": "Describe the image",
           "quote": "\""
@@ -36852,6 +36852,13 @@
           "quote": null
         },
         {
+          "file": "web/src/components/PatchSettingsTags.svelte",
+          "line": 109,
+          "kind": "markup",
+          "raw": "Cancel",
+          "quote": null
+        },
+        {
           "file": "web/src/components/ReviseProposal.svelte",
           "line": 89,
           "kind": "markup",
@@ -36916,14 +36923,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 769,
-          "kind": "markup",
-          "raw": "Cancel",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 876,
+          "line": 703,
           "kind": "markup",
           "raw": "Cancel",
           "quote": null
@@ -37005,7 +37005,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 547,
+          "line": 481,
           "kind": "markup",
           "raw": "Location",
           "quote": null
@@ -37274,7 +37274,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 566,
+          "line": 500,
           "kind": "attr:label",
           "raw": "Timezone",
           "quote": "\""
@@ -39886,7 +39886,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 520,
+          "line": 454,
           "kind": "attr:label",
           "raw": "Name",
           "quote": "\""
@@ -39953,7 +39953,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 528,
+          "line": 462,
           "kind": "attr:label",
           "raw": "Description",
           "quote": "\""
@@ -43696,7 +43696,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 756,
+          "line": 690,
           "kind": "markup",
           "raw": "Address",
           "quote": null
@@ -44503,7 +44503,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 630,
+          "line": 564,
           "kind": "attr:label",
           "raw": "Website",
           "quote": "\""
@@ -44541,6 +44541,13 @@
           "quote": "\""
         },
         {
+          "file": "web/src/components/PatchSettingsTags.svelte",
+          "line": 84,
+          "kind": "markup",
+          "raw": "Tags",
+          "quote": null
+        },
+        {
           "file": "web/src/lib/adminPanel.js",
           "line": 46,
           "kind": "js-string",
@@ -44566,13 +44573,6 @@
         {
           "file": "web/src/pages/AdminTags.svelte",
           "line": 83,
-          "kind": "markup",
-          "raw": "Tags",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 851,
           "kind": "markup",
           "raw": "Tags",
           "quote": null
@@ -44621,10 +44621,10 @@
           "quote": null
         },
         {
-          "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 858,
+          "file": "web/src/components/PatchSettingsTags.svelte",
+          "line": 91,
           "kind": "markup",
-          "raw": "Missing a word? Suggest it, and an admin decides whether it joins the\n        quilt's tags.",
+          "raw": "Missing a word? Suggest it, and an admin decides whether it joins the\n      quilt's tags.",
           "quote": null
         }
       ]
@@ -44647,7 +44647,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 685,
+          "line": 619,
           "kind": "markup",
           "raw": "This is a nonprofit organisation",
           "quote": null
@@ -45781,7 +45781,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 676,
+          "line": 610,
           "kind": "markup",
           "raw": "Nonprofit",
           "quote": null
@@ -46624,6 +46624,60 @@
           "line": 352,
           "kind": "markup",
           "raw": "Joining is a request a patch admin answers.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "c0eb2c23aa70",
+      "text": "Tags saved",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchSettingsTags.svelte",
+          "line": 44,
+          "kind": "js-string",
+          "raw": "Tags saved",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "dfffd175e6a4",
+      "text": "Failed to save tags",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchSettingsTags.svelte",
+          "line": 48,
+          "kind": "js-string",
+          "raw": "Failed to save tags",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "39390c4e13ed",
+      "text": "Tags help people find this patch, and the quilt places patches with shared tags near each other. The first tag decides the default motif.",
+      "words": 24,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchSettingsTags.svelte",
+          "line": 88,
+          "kind": "markup",
+          "raw": "Tags help people find this patch, and the quilt places patches with\n    shared tags near each other. The first tag decides the default motif.",
           "quote": null
         }
       ]
@@ -51399,7 +51453,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 774,
+          "line": 708,
           "kind": "attr:label",
           "raw": "Remove",
           "quote": "\""
@@ -61915,7 +61969,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 410,
+          "line": 344,
           "kind": "js-string",
           "raw": "Could not save that link",
           "quote": "'"
@@ -62194,7 +62248,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 734,
+          "line": 668,
           "kind": "markup",
           "raw": "Links",
           "quote": null
@@ -62269,7 +62323,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 829,
+          "line": 763,
           "kind": "markup",
           "raw": "Add link",
           "quote": null
@@ -78729,7 +78783,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 166,
+          "line": 100,
           "kind": "js-string",
           "raw": "That is not a place this quilt keeps time in. Try America/New_York.",
           "quote": "'"
@@ -81131,7 +81185,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 35,
+          "line": 33,
           "kind": "js-string",
           "raw": "Open. Anyone can join without approval.",
           "quote": "'"
@@ -81149,7 +81203,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 36,
+          "line": 34,
           "kind": "js-string",
           "raw": "Approval required. Anyone can ask; an admin answers each request.",
           "quote": "'"
@@ -81167,45 +81221,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 37,
+          "line": 35,
           "kind": "js-string",
           "raw": "Invite only. Only people an admin invites can join.",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "c0eb2c23aa70",
-      "text": "Tags saved",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 112,
-          "kind": "js-string",
-          "raw": "Tags saved",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "dfffd175e6a4",
-      "text": "Failed to save tags",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 116,
-          "kind": "js-string",
-          "raw": "Failed to save tags",
           "quote": "'"
         }
       ]
@@ -81221,14 +81239,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 176,
+          "line": 110,
           "kind": "js-string",
           "raw": "Failed to save the timezone",
           "quote": "'"
         },
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 198,
+          "line": 132,
           "kind": "js-string",
           "raw": "Failed to save the timezone",
           "quote": "'"
@@ -81246,7 +81264,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 318,
+          "line": 252,
           "kind": "js-string",
           "raw": "Could not save the image",
           "quote": "'"
@@ -81264,7 +81282,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 328,
+          "line": 262,
           "kind": "js-string",
           "raw": "public",
           "quote": "'",
@@ -81283,7 +81301,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 329,
+          "line": 263,
           "kind": "js-string",
           "raw": "Public",
           "quote": "'",
@@ -81302,7 +81320,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 331,
+          "line": 265,
           "kind": "js-string",
           "raw": "On the quilt. Anyone can find this patch through the quilt, search, the map, and public event feeds, and other quilts can follow it.",
           "quote": "'"
@@ -81320,7 +81338,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 334,
+          "line": 268,
           "kind": "js-string",
           "raw": "private",
           "quote": "'",
@@ -81339,7 +81357,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 335,
+          "line": 269,
           "kind": "js-string",
           "raw": "Private",
           "quote": "'",
@@ -81358,7 +81376,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 337,
+          "line": 271,
           "kind": "js-string",
           "raw": "Off the quilt. Kept out of the quilt, search, the map, and public feeds, and it does not federate.",
           "quote": "'"
@@ -81376,7 +81394,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 349,
+          "line": 283,
           "kind": "js-string",
           "raw": "Failed to save visibility",
           "quote": "'"
@@ -81394,7 +81412,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 444,
+          "line": 378,
           "kind": "js-string",
           "raw": "Could not save that date",
           "quote": "'"
@@ -81412,7 +81430,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 471,
+          "line": 405,
           "kind": "js-string",
           "raw": "Link removed",
           "quote": "'"
@@ -81430,7 +81448,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 514,
+          "line": 448,
           "kind": "js-string",
           "raw": "Link added",
           "quote": "'"
@@ -81448,7 +81466,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 524,
+          "line": 458,
           "kind": "attr:placeholder",
           "raw": "Patch name",
           "quote": "\""
@@ -81466,7 +81484,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 532,
+          "line": 466,
           "kind": "attr:placeholder",
           "raw": "Describe this patch",
           "quote": "\""
@@ -81484,7 +81502,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 573,
+          "line": 507,
           "kind": "markup",
           "raw": "An IANA place name. Leave it empty to follow the quilt{instanceTimezone\n        ? `, which keeps time in ${instanceTimezone.replace(/_/g, ' ')}`\n        : ''}.",
           "quote": null
@@ -81502,7 +81520,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 587,
+          "line": 521,
           "kind": "markup",
           "raw": "{zoneChoice.events_affected} event{zoneChoice.events_affected === 1 ? '' : 's'}\n          follow{zoneChoice.events_affected === 1 ? 's' : ''} this patch's timezone.\n          Moving from {zoneChoice.from.replace(/_/g, ' ')} to {zoneChoice.to.replace(/_/g, ' ')}\n          changes what time {zoneChoice.events_affected === 1 ? 'it reads' : 'they read'} as.",
           "quote": null
@@ -81520,7 +81538,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 621,
+          "line": 555,
           "kind": "markup",
           "raw": "Keeping listed times moves each event to the new zone, so 7pm stays 7pm.\n          Leaving them where they are keeps the exact moment and changes the clock time shown.\n          Events with a timezone of their own, and events from a calendar feed, are not touched.",
           "quote": null
@@ -81538,7 +81556,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 642,
+          "line": 576,
           "kind": "markup",
           "raw": "Founded",
           "quote": null
@@ -81556,7 +81574,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 652,
+          "line": 586,
           "kind": "markup",
           "raw": "When this group started, if it predates its patch. Voting tenure is never\n      required to be longer than the group has existed.",
           "quote": null
@@ -81574,7 +81592,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 688,
+          "line": 622,
           "kind": "markup",
           "raw": "Shown as a badge on this patch's page.",
           "quote": null
@@ -81595,7 +81613,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 708,
+          "line": 642,
           "kind": "markup",
           "raw": "Image",
           "quote": null
@@ -81613,7 +81631,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 715,
+          "line": 649,
           "kind": "markup",
           "raw": "Link a picture you already have online. Patchwork points at it and never\n      keeps a copy, so it stays yours.",
           "quote": null
@@ -81631,27 +81649,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 842,
+          "line": 776,
           "kind": "markup",
           "raw": "Events on your website",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "39390c4e13ed",
-      "text": "Tags help people find this patch, and the quilt places patches with shared tags near each other. The first tag decides the default motif.",
-      "words": 24,
-      "tier": "prose",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 855,
-          "kind": "markup",
-          "raw": "Tags help people find this patch, and the quilt places patches with\n      shared tags near each other. The first tag decides the default motif.",
           "quote": null
         }
       ]
@@ -81667,7 +81667,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 888,
+          "line": 791,
           "kind": "markup",
           "raw": "Visibility",
           "quote": null
@@ -81685,7 +81685,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 891,
+          "line": 794,
           "kind": "markup",
           "raw": "Patch specific configuration. Events, members, and documents carry their own visibility.",
           "quote": null
@@ -81707,7 +81707,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 912,
+          "line": 815,
           "kind": "markup",
           "raw": "Either way, anyone holding a direct link can open this patch's page. Private\n      keeps it from being found, not from being visited.",
           "quote": null
@@ -81725,7 +81725,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 923,
+          "line": 826,
           "kind": "markup",
           "raw": "Membership policy",
           "quote": null
@@ -81743,7 +81743,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 935,
+          "line": 838,
           "kind": "markup",
           "raw": "This is part of the patch's rules. Changing it applies immediately or\n        goes to a vote, depending on the patch's decision method.",
           "quote": null
@@ -81761,7 +81761,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 940,
+          "line": 843,
           "kind": "markup",
           "raw": "Changed in Governance, by an admin of this patch.",
           "quote": null
@@ -81779,7 +81779,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 948,
+          "line": 851,
           "kind": "markup",
           "raw": "Event suggestions",
           "quote": null
@@ -81797,7 +81797,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 957,
+          "line": 860,
           "kind": "markup",
           "raw": "Let non-members suggest events to this patch",
           "quote": null
@@ -81815,7 +81815,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 960,
+          "line": 863,
           "kind": "markup",
           "raw": "Suggestions wait in your events queue until an admin approves them.",
           "quote": null
@@ -81833,7 +81833,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 967,
+          "line": 870,
           "kind": "markup",
           "raw": "Who added this patch",
           "quote": null
@@ -81851,7 +81851,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 970,
+          "line": 873,
           "kind": "markup",
           "raw": "{addedBy.display_name || addedBy.username} added this patch to the quilt before it was claimed.",
           "quote": null
@@ -81869,7 +81869,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 979,
+          "line": 882,
           "kind": "markup",
           "raw": "Hide this patch from their profile",
           "quote": null
@@ -81887,7 +81887,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 988,
+          "line": 891,
           "kind": "markup",
           "raw": "We have moved",
           "quote": null
@@ -81905,7 +81905,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 991,
+          "line": 894,
           "kind": "markup",
           "raw": "Point this patch at its new home. The page here keeps working and stays\n      readable, with a banner saying where the patch went. New joins, new\n      follows and event suggestions from outside are turned away and sent to\n      the new address. Members and admins keep everything they had. Clear the\n      field to undo it.",
           "quote": null
@@ -81923,7 +81923,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 1002,
+          "line": 905,
           "kind": "attr:placeholder",
           "raw": "https://their-quilt.example.com/patches/riverside-arts-collective",
           "quote": "\""

@@ -16,7 +16,7 @@ import { resolve } from 'node:path';
 const read = (p) => readFileSync(resolve(process.cwd(), 'src', p), 'utf8');
 const picker = read('components/TagPicker.svelte');
 const link = read('components/TagReorderLink.svelte');
-const settings = read('pages/PatchSettingsInfo.svelte');
+const settings = read('components/PatchSettingsTags.svelte');
 const creation = read('components/PatchFormAbout.svelte');
 
 describe('TagPicker: reordering picked tags', () => {

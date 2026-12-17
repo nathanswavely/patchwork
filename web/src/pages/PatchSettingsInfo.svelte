@@ -3,11 +3,9 @@
   import { api } from '../lib/api.js';
   import { navigate } from '../stores/router.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
-  import { isAdmin as isInstanceAdmin } from '../stores/auth.svelte.js';
   import InlineEdit from '../components/InlineEdit.svelte';
   import ConfirmAction from '../components/ConfirmAction.svelte';
-  import TagPicker from '../components/TagPicker.svelte';
-  import TagReorderLink from '../components/TagReorderLink.svelte';
+  import PatchSettingsTags from '../components/PatchSettingsTags.svelte';
   import LocationsEditor from '../components/LocationsEditor.svelte';
   import { isPlaceZone } from '../lib/datetime.js';
   import AIUseQuestion from '../components/AIUseQuestion.svelte';
@@ -81,70 +79,6 @@
       links = [];
     }
   });
-
-  // Tags, in the stored priority order. Edits save on change; the last
-  // write wins, so an instance admin can seed tags and the patch admin's
-  // later edit simply replaces them (docs/adr/021).
-  let tags = $state([]);
-  let savingTags = $state(false);
-  let reorderingTags = $state(false);
-  let tagsSynced = false;
-  // Suggestions already waiting for review (docs/adr/114), sent only to this
-  // patch's admins.
-  let pendingTags = $derived(Array.isArray(node?.pending_tags) ? node.pending_tags : []);
-  $effect(() => {
-    if (node && !tagsSynced) {
-      tags = Array.isArray(node.tags) ? [...node.tags] : [];
-      tagsSynced = true;
-    }
-  });
-
-  let tagsDirty = $derived(
-    JSON.stringify(tags) !== JSON.stringify(Array.isArray(node?.tags) ? node.tags : [])
-  );
-
-  async function saveTags() {
-    savingTags = true;
-    try {
-      // The server's replace-all is scoped to approved tags, so this cannot
-      // delete a suggestion already waiting.
-      await api(`nodes/${slug}`, { method: 'PATCH', body: { tags } });
-      showToast('Tags saved', 'success');
-      tagsSynced = false;
-      patch.value.reload();
-    } catch (e) {
-      showToast(e.message || 'Failed to save tags', 'error');
-    } finally {
-      savingTags = false;
-    }
-  }
-
-  function resetTags() {
-    tags = Array.isArray(node?.tags) ? [...node.tags] : [];
-  }
-
-  // Suggesting is sent at once, like withdrawing. It used to ride on Save
-  // tags, and a suggestion made without saving never reached the queue
-  // although its chip already looked like it was waiting there. Only
-  // suggest_tags is sent, so unsaved picks stay unsaved. Errors go back to
-  // the picker, which shows them under the field.
-  async function suggestTag(name) {
-    await api(`nodes/${slug}`, { method: 'PATCH', body: { suggest_tags: [name] } });
-    showToast(`Suggested ${name}, sent for review`, 'success');
-    patch.value.reload();
-  }
-
-  // Taking a suggestion back is its own act, never a side effect of saving
-  // the form (docs/adr/114).
-  async function withdrawSuggestion(name) {
-    try {
-      await api(`nodes/${slug}/suggested-tags/${encodeURIComponent(name)}`, { method: 'DELETE' });
-      showToast(`Withdrew ${name}`, 'success');
-      patch.value.reload();
-    } catch (e) {
-      showToast(e.message || 'Failed to withdraw', 'error');
-    }
-  }
 
   // Changing this patch's zone changes what time its events say
   // (docs/adr/067: the stored instant and the wall clock it reads as are
@@ -845,39 +779,8 @@
     </div>
   {/if}
 
-  <!-- Tags section -->
-  <div class="links-section">
-    <div class="links-header links-header-row">
-      <span class="links-label">Tags</span>
-      <TagReorderLink bind:on={reorderingTags} count={tags.length} disabled={savingTags} />
-    </div>
-    <p class="lt-muted tags-hint">
-      Tags help people find this patch, and the quilt places patches with
-      shared tags near each other. The first tag decides the default motif.
-      {#if !isInstanceAdmin()}
-        Missing a word? Suggest it, and an admin decides whether it joins the
-        quilt's tags.
-      {/if}
-    </p>
-    <TagPicker
-      bind:selected={tags}
-      bind:reordering={reorderingTags}
-      onSuggest={suggestTag}
-      pending={pendingTags}
-      onWithdraw={withdrawSuggestion}
-      disabled={savingTags}
-    />
-    {#if tagsDirty}
-      <div class="lt-actions tags-actions">
-        <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={saveTags} disabled={savingTags}>
-          {savingTags ? 'Saving...' : 'Save tags'}
-        </button>
-        <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={resetTags} disabled={savingTags}>
-          Cancel
-        </button>
-      </div>
-    {/if}
-  </div>
+  <!-- Tags: picked, reordered, suggested and saved in their own component. -->
+  <PatchSettingsTags {slug} {node} reload={() => patch.value.reload()} />
 
   <!-- Visibility. The old control was a bare Public/Private select, which
        named a state without saying what it does — and said nothing about the
