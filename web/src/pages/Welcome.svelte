@@ -3,7 +3,7 @@
   import { getUser } from '../stores/auth.svelte.js';
   import { getInstanceName } from '../stores/quilt.svelte.js';
   import { dismissOnboarding, welcomeNext } from '../lib/onboarding.js';
-  import { getLabel, loadLabel, formatMoney } from '../stores/label.svelte.js';
+  import { getLabel, loadLabel } from '../stores/label.svelte.js';
   import { getHomePatch } from '../stores/quilt.svelte.js';
   import { getMembershipRoles } from '../stores/memberships.svelte.js';
 
@@ -96,8 +96,7 @@
       {#if label?.published}
         <div class="label-panel">
           <p class="label-panel-who">
-            This quilt is stewarded by <strong>{labelStewardLine}</strong>{#if label.total_monthly_minor > 0}&nbsp;and costs
-            about <strong>{formatMoney(label.total_monthly_minor, label.currency)}/month</strong> to run{/if}.
+            This quilt is stewarded by <strong>{labelStewardLine}</strong>.
           </p>
           {#if labelProseLine}
             <p class="label-panel-quote">&ldquo;{labelProseLine}&rdquo;</p>
