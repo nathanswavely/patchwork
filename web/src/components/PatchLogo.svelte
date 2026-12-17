@@ -1,10 +1,9 @@
 <script>
   /**
    * A patch's logo on a plate
-   * (docs/adr/2026-12-17-a-patch-may-wear-its-logo.md): the logo once, whole
-   * and in its own colours, on white so it reads over any fabric. Drawn only
-   * for a logo the reader was handed, which for anyone outside the patch's
-   * admins means an approved one.
+   * (docs/adr/2026-12-17-a-patch-may-wear-its-logo.md): the logo whole, on
+   * white, where it is managed and reviewed (Patch Settings and the
+   * stewards' queue). Everywhere else it is drawn in its block.
    */
   let { logo = null, name = '', size = 56 } = $props();
 </script>

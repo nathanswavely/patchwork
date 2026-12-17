@@ -276,6 +276,8 @@ func normalizeIconDesign(v interface{}) (string, error) {
 			if err != nil {
 				return "", err
 			}
+			// The quilt's icon has no logo to show in a square.
+			block.Logo = nil
 			d.Block = block
 		case "bundle":
 			arr, ok := val.([]interface{})

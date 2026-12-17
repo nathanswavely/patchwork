@@ -1,48 +1,31 @@
-// A patch's logo on its tile: a one-colour print laid over the fabric
-// (docs/adr/2026-12-17-a-patch-may-wear-its-logo.md). Not part of the
-// block, so it is never stretched onto the lattice with it, never repeated
-// on a cover, and comes off without touching the patch's appearance.
-import { paletteForPatch } from './quiltTheme.js';
-import { logoPrintURL, logoPrintBox, LOGO_BADGE_Y } from './logo.js';
-
-export { LOGO_BADGE_Y };
+// A patch's logo on its tile
+// (docs/adr/2026-12-17-a-patch-may-wear-its-logo.md): the picture, in the
+// square of the block its draft names. The square is carried through the
+// same warp as the block's pieces, so it sits where the fabric under it
+// does; the picture itself is one plain upright image.
+import { logoSquareBox } from './draftGeometry.js';
 
 /**
- * Give a tile its print, if its patch has an approved logo. It joins the
- * tile's slots beside the corner marks, so the pass that re-places those on
- * a zoom or a badge change places it too (placeLogoPrint).
- *
- * One plain image: the server answers the print already coloured, so there
- * is no filter or mask for the browser to composite on every frame.
- * A patch drawn from another quilt's snapshot wears none: its logo's
- * address is on that quilt, not this one.
+ * Draw a tile's logo into its fabric group. `warp` is the tile's own, the
+ * one its pieces were stretched through, so it already carries the block's
+ * rotation. A patch drawn from another quilt's snapshot wears none: its
+ * logo's address is on that quilt, not this one.
  */
-export function drawLogoPrint(entry) {
-  const data = entry.tile.data;
-  if (!data.logo?.url || data._source) return;
-  const slots = paletteForPatch(data.id, data.appearance).slots;
-  const g = entry.inner.append('g')
-    .attr('class', 'logo-print')
+export function drawTileLogo(fabricG, data, warp) {
+  if (!data?.logo?.url || data._source) return;
+  const box = logoSquareBox(data.appearance?.block);
+  if (!box) return;
+  const cu = box.x + box.side / 2;
+  const cv = box.y + box.side / 2;
+  const [cx, cy] = warp(cu, cv);
+  const [lx, ly] = warp(box.x, cv);
+  const [rx, ry] = warp(box.x + box.side, cv);
+  const side = Math.hypot(rx - lx, ry - ly);
+  fabricG.append('image')
+    .attr('class', 'block-logo')
+    .attr('href', data.logo.url)
+    .attr('x', cx - side / 2).attr('y', cy - side / 2)
+    .attr('width', side).attr('height', side)
+    .attr('preserveAspectRatio', 'xMidYMid meet')
     .style('pointer-events', 'none');
-  // Drawn one unit square; placeLogoPrint scales it to its place.
-  g.append('image')
-    .attr('href', logoPrintURL(data.logo, slots))
-    .attr('width', 1).attr('height', 1)
-    .attr('preserveAspectRatio', 'xMidYMid meet');
-  entry.slots.set('logo', { g, corner: null });
-}
-
-/**
- * Put a tile's print where it belongs at zoom `k`: the middle third, moved
- * up when the tile wears a name badge, and not drawn on a tile too small
- * for it to read.
- */
-export function placeLogoPrint(g, tile, k, badged) {
-  const box = logoPrintBox(tile.pxSize, k, badged);
-  if (!box) {
-    g.style('display', 'none');
-    return;
-  }
-  g.style('display', null)
-    .attr('transform', `translate(${box.x},${box.y}) scale(${box.side})`);
 }

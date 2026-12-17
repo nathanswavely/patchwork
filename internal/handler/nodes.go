@@ -97,6 +97,18 @@ type draftBlock struct {
 	Grid   int              `json:"grid"`
 	Seams  [][4]int         `json:"seams,omitempty"`
 	Colors map[string][]int `json:"colors,omitempty"`
+	// Logo is the one square of the block that shows the patch's logo
+	// (docs/adr/2026-12-17-a-patch-may-wear-its-logo.md), nil for none.
+	Logo *draftLogo `json:"logo,omitempty"`
+}
+
+// draftLogo is a square of whole cells: its top-left cell and how many
+// cells it spans each way. At most half the grid each way, so a logo is
+// never more than a quarter of its block.
+type draftLogo struct {
+	Col  int `json:"col"`
+	Row  int `json:"row"`
+	Span int `json:"span"`
 }
 
 // legalAnchor reports whether (x, y) is a seam anchor on a grid-n block:

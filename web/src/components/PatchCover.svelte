@@ -21,7 +21,7 @@
     svg.selectAll('*').remove();
     for (let i = 0; i < repeat; i++) {
       const g = svg.append('g').attr('transform', `translate(${i * size}, 0)`);
-      renderBlock(g, size, patch.id, palette, patch.appearance);
+      renderBlock(g, size, patch.id, palette, patch.appearance, patch.logo);
     }
   });
 </script>

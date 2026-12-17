@@ -7182,7 +7182,7 @@
         },
         {
           "file": "internal/handler/node_logo.go",
-          "line": 363,
+          "line": 306,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -13176,7 +13176,7 @@
         },
         {
           "file": "internal/handler/node_logo.go",
-          "line": 93,
+          "line": 83,
           "kind": "go-error-body",
           "raw": "patch not found",
           "quote": null
@@ -19246,7 +19246,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 97,
+          "line": 87,
           "kind": "go-error-body",
           "raw": "only this patch's admins can change its logo",
           "quote": null
@@ -19264,7 +19264,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 120,
+          "line": 109,
           "kind": "go-error-body",
           "raw": "only an active patch can have a logo",
           "quote": null
@@ -19282,7 +19282,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 131,
+          "line": 119,
           "kind": "go-error-body",
           "raw": "that file is too large for a logo",
           "quote": null
@@ -19290,9 +19290,9 @@
       ]
     },
     {
-      "id": "b49ff9565bec",
-      "text": "send png, print, or both",
-      "words": 5,
+      "id": "e8ba7bae63a1",
+      "text": "send png",
+      "words": 2,
       "tier": "label",
       "status": "unreviewed",
       "replacement": null,
@@ -19300,70 +19300,9 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 135,
+          "line": 123,
           "kind": "go-error-body",
-          "raw": "send png, print, or both",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "72e0bc45856b",
-      "text": "print is white, black, or a fabric of the bundle (0 to 5)",
-      "words": 13,
-      "tier": "helper",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/node_logo.go",
-          "line": 139,
-          "kind": "go-error-body",
-          "raw": "print is white, black, or a fabric of the bundle (0 to 5)",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "b04c0e261329",
-      "text": "failed to save the logo",
-      "words": 5,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/node_logo.go",
-          "line": 146,
-          "kind": "go-error-body",
-          "raw": "failed to save the logo",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/node_logo.go",
-          "line": 189,
-          "kind": "go-error-body",
-          "raw": "failed to save the logo",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "45abbdfafdcd",
-      "text": "this patch has no logo",
-      "words": 5,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/node_logo.go",
-          "line": 150,
-          "kind": "go-error-body",
-          "raw": "this patch has no logo",
+          "raw": "send png",
           "quote": null
         }
       ]
@@ -19379,9 +19318,27 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 159,
+          "line": 129,
           "kind": "go-error-body",
           "raw": "a logo has to be a PNG image",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b04c0e261329",
+      "text": "failed to save the logo",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 148,
+          "kind": "go-error-body",
+          "raw": "failed to save the logo",
           "quote": null
         }
       ]
@@ -19397,14 +19354,14 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 216,
+          "line": 175,
           "kind": "go-error-body",
           "raw": "failed to remove the logo",
           "quote": null
         },
         {
           "file": "internal/handler/node_logo.go",
-          "line": 393,
+          "line": 336,
           "kind": "go-error-body",
           "raw": "failed to remove the logo",
           "quote": null
@@ -19422,7 +19379,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 328,
+          "line": 271,
           "kind": "go-error-body",
           "raw": "failed to list logos",
           "quote": null
@@ -19440,7 +19397,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 370,
+          "line": 313,
           "kind": "go-error-body",
           "raw": "that patch has no logo",
           "quote": null
@@ -19458,7 +19415,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 373,
+          "line": 316,
           "kind": "go-error-body",
           "raw": "failed to read the logo",
           "quote": null
@@ -19476,7 +19433,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 380,
+          "line": 323,
           "kind": "go-error-body",
           "raw": "that logo is not waiting for review",
           "quote": null
@@ -19494,7 +19451,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 387,
+          "line": 330,
           "kind": "go-error-body",
           "raw": "failed to approve the logo",
           "quote": null
@@ -19512,7 +19469,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_logo.go",
-          "line": 399,
+          "line": 342,
           "kind": "go-error-body",
           "raw": "action is approve or remove",
           "quote": null
@@ -30342,7 +30299,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 120,
+          "line": 131,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30350,7 +30307,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 133,
+          "line": 144,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -31743,7 +31700,7 @@
         },
         {
           "file": "web/src/components/LogoSettings.svelte",
-          "line": 50,
+          "line": 31,
           "kind": "js-string",
           "raw": "PUT",
           "quote": "'",
@@ -31982,7 +31939,7 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 22,
+          "line": 24,
           "kind": "js-string",
           "raw": "at quilt size",
           "quote": "'",
@@ -32001,10 +31958,35 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 166,
+          "line": 202,
           "kind": "js-string",
           "raw": "Changing the grid clears your seams (colors of surviving cells stay). Continue?",
           "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "d707dc2f1936",
+      "text": "Logo",
+      "words": 1,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/BlockDrafter.svelte",
+          "line": 263,
+          "kind": "markup",
+          "raw": "Logo",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/LogoSettings.svelte",
+          "line": 72,
+          "kind": "markup",
+          "raw": "Logo",
+          "quote": null
         }
       ]
     },
@@ -32019,7 +32001,7 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 221,
+          "line": 272,
           "kind": "markup",
           "raw": "Grid",
           "quote": null
@@ -32037,7 +32019,7 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 229,
+          "line": 280,
           "kind": "attr:label",
           "raw": "Drafting tool",
           "quote": "\""
@@ -32055,7 +32037,7 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 239,
+          "line": 291,
           "kind": "markup",
           "raw": "{draft.seams.length} of {SEAM_BUDGET} seams",
           "quote": null
@@ -32073,7 +32055,7 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 245,
+          "line": 297,
           "kind": "markup",
           "raw": "Click two anchors to sew a seam. Seams split every piece they cross.",
           "quote": null
@@ -32095,7 +32077,7 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 247,
+          "line": 299,
           "kind": "markup",
           "raw": "Tap a piece to color it with fabric {selectedSlot + 1}.",
           "quote": null
@@ -32113,9 +32095,63 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 249,
+          "line": 301,
           "kind": "markup",
           "raw": "Tap a seam to unpick it. Pieces keep their fabric where they survive.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "af1760869fa0",
+      "text": "A logo needs a grid of 2×2 or larger.",
+      "words": 9,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/BlockDrafter.svelte",
+          "line": 303,
+          "kind": "markup",
+          "raw": "A logo needs a grid of 2×2 or larger.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "697324f4a696",
+      "text": "Tap a cell to put the logo there.",
+      "words": 8,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/BlockDrafter.svelte",
+          "line": 305,
+          "kind": "markup",
+          "raw": "Tap a cell to put the logo there.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1af851907331",
+      "text": "Size",
+      "words": 1,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/BlockDrafter.svelte",
+          "line": 312,
+          "kind": "markup",
+          "raw": "Size",
           "quote": null
         }
       ]
@@ -32131,7 +32167,7 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 264,
+          "line": 336,
           "kind": "attr:aria-label",
           "raw": "Block drafting canvas",
           "quote": "\""
@@ -32703,7 +32739,7 @@
         },
         {
           "file": "web/src/components/LogoSettings.svelte",
-          "line": 79,
+          "line": 60,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -35930,7 +35966,7 @@
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2812,
+          "line": 2811,
           "kind": "markup",
           "raw": "Try Again",
           "quote": null
@@ -38042,7 +38078,7 @@
         },
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 261,
+          "line": 259,
           "kind": "markup",
           "raw": "Settings",
           "quote": null
@@ -44148,82 +44184,6 @@
       ]
     },
     {
-      "id": "018fa96a4471",
-      "text": "white",
-      "words": 1,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/LogoSettings.svelte",
-          "line": 41,
-          "kind": "js-string",
-          "raw": "white",
-          "quote": "'",
-          "at": "value"
-        }
-      ]
-    },
-    {
-      "id": "3495e757855a",
-      "text": "White",
-      "words": 1,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/LogoSettings.svelte",
-          "line": 41,
-          "kind": "js-string",
-          "raw": "White",
-          "quote": "'",
-          "at": "name"
-        }
-      ]
-    },
-    {
-      "id": "c006c7e3ab14",
-      "text": "black",
-      "words": 1,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/LogoSettings.svelte",
-          "line": 42,
-          "kind": "js-string",
-          "raw": "black",
-          "quote": "'",
-          "at": "value"
-        }
-      ]
-    },
-    {
-      "id": "c6cfe6e4f129",
-      "text": "Black",
-      "words": 1,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/LogoSettings.svelte",
-          "line": 42,
-          "kind": "js-string",
-          "raw": "Black",
-          "quote": "'",
-          "at": "name"
-        }
-      ]
-    },
-    {
       "id": "310cd630f9f3",
       "text": "Could not save the logo",
       "words": 5,
@@ -44234,7 +44194,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LogoSettings.svelte",
-          "line": 54,
+          "line": 35,
           "kind": "js-string",
           "raw": "Could not save the logo",
           "quote": "'"
@@ -44252,14 +44212,14 @@
       "occurrences": [
         {
           "file": "web/src/components/LogoSettings.svelte",
-          "line": 69,
+          "line": 50,
           "kind": "js-string",
           "raw": "That image could not be read.",
           "quote": "'"
         },
         {
           "file": "web/src/lib/logo.js",
-          "line": 54,
+          "line": 40,
           "kind": "js-string",
           "raw": "That image could not be read.",
           "quote": "'"
@@ -44277,7 +44237,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LogoSettings.svelte",
-          "line": 72,
+          "line": 53,
           "kind": "js-string",
           "raw": "Logo sent for review",
           "quote": "'"
@@ -44295,7 +44255,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LogoSettings.svelte",
-          "line": 81,
+          "line": 62,
           "kind": "js-string",
           "raw": "Logo removed",
           "quote": "'"
@@ -44313,7 +44273,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LogoSettings.svelte",
-          "line": 83,
+          "line": 64,
           "kind": "js-string",
           "raw": "Could not remove the logo",
           "quote": "'"
@@ -44321,27 +44281,9 @@
       ]
     },
     {
-      "id": "d707dc2f1936",
-      "text": "Logo",
-      "words": 1,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/LogoSettings.svelte",
-          "line": 91,
-          "kind": "markup",
-          "raw": "Logo",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "7cc3d92318d4",
-      "text": "One square logo, shown on this patch's page and printed on its tile.",
-      "words": 13,
+      "id": "fb7cf0ec1715",
+      "text": "One square logo. Place it in a block you draft, with the Logo tool.",
+      "words": 14,
       "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
@@ -44349,9 +44291,9 @@
       "occurrences": [
         {
           "file": "web/src/components/LogoSettings.svelte",
-          "line": 93,
+          "line": 74,
           "kind": "markup",
-          "raw": "One square logo, shown on this patch's page and printed on its tile.",
+          "raw": "One square logo. Place it in a block you draft, with the Logo tool.",
           "quote": null
         }
       ]
@@ -44367,7 +44309,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LogoSettings.svelte",
-          "line": 108,
+          "line": 89,
           "kind": "markup",
           "raw": "Remove",
           "quote": null
@@ -44455,7 +44397,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LogoSettings.svelte",
-          "line": 115,
+          "line": 96,
           "kind": "attr:aria-label",
           "raw": "Logo image",
           "quote": "\""
@@ -44473,7 +44415,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LogoSettings.svelte",
-          "line": 119,
+          "line": 100,
           "kind": "markup",
           "raw": "PNG, JPEG or WebP. It is resized to 256 × 256 before it is sent.",
           "quote": null
@@ -44491,7 +44433,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LogoSettings.svelte",
-          "line": 122,
+          "line": 103,
           "kind": "markup",
           "raw": "Waiting for review",
           "quote": null
@@ -44509,63 +44451,9 @@
       "occurrences": [
         {
           "file": "web/src/components/LogoSettings.svelte",
-          "line": 123,
+          "line": 104,
           "kind": "markup",
           "raw": "Only this patch's admins see it until a steward approves it.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "2dc7afe669eb",
-      "text": "Tile with the logo printed on it",
-      "words": 7,
-      "tier": "helper",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/LogoSettings.svelte",
-          "line": 133,
-          "kind": "attr:label",
-          "raw": "Tile with the logo printed on it",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "eb05f6e35505",
-      "text": "Print on the tile in",
-      "words": 5,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/LogoSettings.svelte",
-          "line": 142,
-          "kind": "markup",
-          "raw": "Print on the tile in",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "ad575c1c1c9d",
-      "text": "A small tile shows the motif alone.",
-      "words": 7,
-      "tier": "helper",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/LogoSettings.svelte",
-          "line": 158,
-          "kind": "markup",
-          "raw": "A small tile shows the motif alone.",
           "quote": null
         }
       ]
@@ -45280,7 +45168,7 @@
         },
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 292,
+          "line": 290,
           "kind": "attr:aria-label",
           "raw": "Tags",
           "quote": "\""
@@ -46476,7 +46364,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 212,
+          "line": 211,
           "kind": "markup",
           "raw": "Back to Quilt",
           "quote": null
@@ -46494,14 +46382,14 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 235,
+          "line": 234,
           "kind": "attr:aria-label",
           "raw": "View design",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 236,
+          "line": 235,
           "kind": "attr:title",
           "raw": "View design",
           "quote": "\""
@@ -46519,7 +46407,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 316,
+          "line": 314,
           "kind": "markup",
           "raw": "Nonprofit",
           "quote": null
@@ -46544,7 +46432,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 328,
+          "line": 326,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
@@ -46583,7 +46471,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 329,
+          "line": 327,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
@@ -46622,7 +46510,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 350,
+          "line": 348,
           "kind": "markup",
           "raw": "Unclaimed",
           "quote": null
@@ -46647,7 +46535,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 352,
+          "line": 350,
           "kind": "markup",
           "raw": "Submitted by",
           "quote": null
@@ -46665,7 +46553,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 354,
+          "line": 352,
           "kind": "markup",
           "raw": "Submitted by the community.",
           "quote": null
@@ -46683,7 +46571,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 359,
+          "line": 357,
           "kind": "markup",
           "raw": "Your claim is in progress",
           "quote": null
@@ -46701,7 +46589,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 361,
+          "line": 359,
           "kind": "markup",
           "raw": "It's mine",
           "quote": null
@@ -46719,7 +46607,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 367,
+          "line": 365,
           "kind": "markup",
           "raw": "Review claims",
           "quote": null
@@ -46737,7 +46625,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 379,
+          "line": 377,
           "kind": "markup",
           "raw": "I post its events",
           "quote": null
@@ -46755,7 +46643,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 399,
+          "line": 397,
           "kind": "attr:title",
           "raw": "This patch changed the shared community standards every patch starts with. Read its version in Governance.",
           "quote": "\""
@@ -46773,7 +46661,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 401,
+          "line": 399,
           "kind": "markup",
           "raw": "Amended lining",
           "quote": null
@@ -48435,7 +48323,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1589,
+          "line": 1588,
           "kind": "js-string",
           "raw": " (Unclaimed)",
           "quote": "'"
@@ -48453,7 +48341,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1881,
+          "line": 1880,
           "kind": "js-string",
           "raw": "Find more patches",
           "quote": "'"
@@ -48478,7 +48366,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1903,
+          "line": 1902,
           "kind": "js-string",
           "raw": "Find more",
           "quote": "'"
@@ -48496,7 +48384,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2807,
+          "line": 2806,
           "kind": "markup",
           "raw": "Loading quilt...",
           "quote": null
@@ -48514,14 +48402,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2818,
+          "line": 2817,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2861,
+          "line": 2860,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
@@ -48542,14 +48430,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2825,
+          "line": 2824,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2868,
+          "line": 2867,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -48581,14 +48469,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2828,
+          "line": 2827,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2871,
+          "line": 2870,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
@@ -48613,7 +48501,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2839,
+          "line": 2838,
           "kind": "markup",
           "raw": "Your quilt is empty for now.",
           "quote": null
@@ -48631,7 +48519,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2840,
+          "line": 2839,
           "kind": "markup",
           "raw": "It fills in with the patches you follow and join.",
           "quote": null
@@ -48649,7 +48537,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2849,
+          "line": 2848,
           "kind": "markup",
           "raw": "This quilt is empty.",
           "quote": null
@@ -48667,7 +48555,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2850,
+          "line": 2849,
           "kind": "markup",
           "raw": "Create the first patch to get started.",
           "quote": null
@@ -52716,7 +52604,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 155,
+          "line": 166,
           "kind": "attr:title",
           "raw": "Rotate 90°",
           "quote": "\""
@@ -52756,7 +52644,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 197,
+          "line": 208,
           "kind": "markup",
           "raw": "Palette",
           "quote": null
@@ -52788,7 +52676,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 230,
+          "line": 241,
           "kind": "markup",
           "raw": "Block",
           "quote": null
@@ -52813,7 +52701,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 261,
+          "line": 272,
           "kind": "markup",
           "raw": "Motif",
           "quote": null
@@ -59543,7 +59431,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/logo.js",
-          "line": 50,
+          "line": 36,
           "kind": "js-string",
           "raw": "A logo is a PNG, JPEG or WebP image.",
           "quote": "'"
@@ -69335,7 +69223,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 173,
+          "line": 184,
           "kind": "markup",
           "raw": "Reset appearance",
           "quote": null
@@ -81647,7 +81535,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 121,
+          "line": 132,
           "kind": "js-string",
           "raw": "Appearance saved",
           "quote": "'"
@@ -81665,7 +81553,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 124,
+          "line": 135,
           "kind": "js-string",
           "raw": "Failed to save appearance",
           "quote": "'"
@@ -81683,7 +81571,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 134,
+          "line": 145,
           "kind": "js-string",
           "raw": "Appearance reset",
           "quote": "'"
@@ -81701,7 +81589,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 137,
+          "line": 148,
           "kind": "js-string",
           "raw": "Failed to reset appearance",
           "quote": "'"
@@ -81719,7 +81607,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 146,
+          "line": 157,
           "kind": "markup",
           "raw": "Choose how this patch appears on the quilt. The first fabric of the\n    bundle also becomes the patch's color on cards and labels.",
           "quote": null
@@ -81737,7 +81625,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 156,
+          "line": 167,
           "kind": "markup",
           "raw": "Rotate ({draft.rotation}°)",
           "quote": null
@@ -81755,7 +81643,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 162,
+          "line": 173,
           "kind": "markup",
           "raw": "This appearance is chosen by patch admins.",
           "quote": null
@@ -81773,7 +81661,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 164,
+          "line": 175,
           "kind": "markup",
           "raw": "This appearance was assigned automatically. Pick and save to make it yours.",
           "quote": null
@@ -81791,7 +81679,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 179,
+          "line": 190,
           "kind": "markup",
           "raw": "After a reset, the tile gets an automatically assigned look, which\n          may change as the quilt grows.",
           "quote": null
@@ -81809,7 +81697,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 186,
+          "line": 197,
           "kind": "attr:aria-label",
           "raw": "Block source",
           "quote": "\""
@@ -81827,7 +81715,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 188,
+          "line": 199,
           "kind": "markup",
           "raw": "Traditional blocks",
           "quote": null
@@ -81845,7 +81733,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 191,
+          "line": 202,
           "kind": "markup",
           "raw": "Draft your own",
           "quote": null
@@ -81863,7 +81751,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 199,
+          "line": 210,
           "kind": "markup",
           "raw": "Pre-cut bundles. Picking one fills your fabrics below.",
           "quote": null
@@ -81881,7 +81769,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 263,
+          "line": 274,
           "kind": "markup",
           "raw": "The mark beside this patch's name on the quilt and on cards.",
           "quote": null

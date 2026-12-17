@@ -67,7 +67,6 @@ func getLogoImage(t *testing.T, db *database.DB, slug, query, token string) *htt
 
 type nodeLogo struct {
 	URL    string `json:"url"`
-	Print  string `json:"print"`
 	Status string `json:"status"`
 }
 
@@ -124,7 +123,7 @@ func TestALogoWaitsForReviewBeforeAnyoneElseSeesIt(t *testing.T) {
 	}
 
 	own := nodeLogoAs(t, db, "print-co-op", adminToken)
-	if own == nil || own.Status != "pending" || own.Print != "white" {
+	if own == nil || own.Status != "pending" {
 		t.Fatalf("the patch's admin should see a pending logo, got %+v", own)
 	}
 	for name, token := range map[string]string{"anonymous": "", "member": memberToken} {
@@ -162,21 +161,15 @@ func TestALogoWaitsForReviewBeforeAnyoneElseSeesIt(t *testing.T) {
 		t.Errorf("an approved logo at its versioned address is cached for good, got %q", cc)
 	}
 
-	// A new picture is a new review; a new print colour is not.
-	if w := putLogo(t, db, "print-co-op", adminToken, map[string]interface{}{"print": "2"}); w.Code != http.StatusOK {
-		t.Fatalf("print change: %d %s", w.Code, w.Body.String())
-	}
-	if got := nodeLogoAs(t, db, "print-co-op", ""); got == nil || got.Print != "2" {
-		t.Fatalf("a print change should not send the logo back to review, got %+v", got)
-	}
+	// A new picture is a new review.
 	if w := putLogoPNG(t, db, "print-co-op", adminToken, testLogo(t, 64, true)); w.Code != http.StatusOK {
 		t.Fatalf("replace: %d %s", w.Code, w.Body.String())
 	}
 	if got := nodeLogoAs(t, db, "print-co-op", ""); got != nil {
 		t.Fatalf("a replaced logo is pending again and public to nobody, got %+v", got)
 	}
-	if got := nodeLogoAs(t, db, "print-co-op", adminToken); got == nil || got.Print != "2" {
-		t.Fatalf("a replaced logo keeps its print colour, got %+v", got)
+	if got := nodeLogoAs(t, db, "print-co-op", adminToken); got == nil || got.Status != "pending" {
+		t.Fatalf("a replaced logo waits again, got %+v", got)
 	}
 
 	// Removing takes the bytes with it.
@@ -281,42 +274,5 @@ func TestALogoIsHeldToItsLimitsAndStoredReencoded(t *testing.T) {
 	}
 	if len(stored) > 64<<10 {
 		t.Fatalf("stored logo is %d bytes, over the cap", len(stored))
-	}
-}
-
-// The tile's print is the logo's shape in one colour: its alpha where it has
-// a clear background, and whatever differs from its corners where it has not.
-func TestTheTilePrintIsTheLogosShapeInOneColour(t *testing.T) {
-	for name, opaque := range map[string]bool{"clear background": false, "white background": true} {
-		t.Run(name, func(t *testing.T) {
-			db := setupTestDB(t)
-			nodeID, adminToken := logoPatchFixture(t, db)
-			_, stewardToken := createTestUser(t, db, "logo-steward", "admin")
-			if w := putLogoPNG(t, db, "print-co-op", adminToken, testLogo(t, 96, opaque)); w.Code != http.StatusOK {
-				t.Fatalf("upload: %d %s", w.Code, w.Body.String())
-			}
-			if w := decideLogo(t, db, nodeID, stewardToken, "approve"); w.Code != http.StatusOK {
-				t.Fatalf("approve: %d", w.Code)
-			}
-			w := getLogoImage(t, db, "print-co-op", "?print=1a2b3c", "")
-			if w.Code != http.StatusOK {
-				t.Fatalf("print: %d %s", w.Code, w.Body.String())
-			}
-			img, err := png.Decode(w.Body)
-			if err != nil {
-				t.Fatal(err)
-			}
-			centre := color.NRGBAModel.Convert(img.At(48, 48)).(color.NRGBA)
-			corner := color.NRGBAModel.Convert(img.At(1, 1)).(color.NRGBA)
-			if centre != (color.NRGBA{0x1a, 0x2b, 0x3c, 255}) {
-				t.Errorf("the disc should print solid in the asked colour, got %+v", centre)
-			}
-			if corner.A != 0 {
-				t.Errorf("the background should not print, got alpha %d", corner.A)
-			}
-			if w := getLogoImage(t, db, "print-co-op", "?print=red", ""); w.Code != http.StatusBadRequest {
-				t.Errorf("a print colour that is not hex was accepted: %d", w.Code)
-			}
-		})
 	}
 }

@@ -20,7 +20,7 @@
   import { measureShapes } from '../lib/badgeMeasure.js';
   import { LABEL_MIN_PX, LABEL_KEEP_PX, LABEL_TEXT_EM, LABEL_MAX_LINES, LABEL_GAP, LABEL_KEEP_GAP, LABEL_ROOMY_PX, BASE_UNIT_DRIFT, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP, EDGE_STEPS, BEVEL_LAYERS } from '../lib/quiltTuning.js';
   import { MARK_PX, MARK_TILE_SHARE, MARK_MIN_PX, MARK_GLYPH_PX, MARK_SHADOW_ID, MARK_SHADOW_STOPS, MARK_MOTIF_FILL, MARK_CORNERS, drawCornerMark, roleMarkName } from '../lib/quiltMarks.js';
-  import { drawLogoPrint, placeLogoPrint, LOGO_BADGE_Y } from '../lib/quiltLogo.js';
+  import { drawTileLogo } from '../lib/quiltLogo.js';
   import { fitInsets, escapeHtml, touchById, touchDistance, isHoverPointer, qxTiles, computeBaseUnit, clampFitScale } from '../lib/quiltSupport.js';
   import { createScrollPan } from '../lib/quiltScrollPan.js';
   import { showsOpenSquare, OPEN_SQUARE_HREF } from '../lib/openSquare.js';
@@ -1001,7 +1001,6 @@
           // motif inside it instead (syncMotifMarks), so it wears one mark.
           syncMotifMark(entry);
           syncRoleMark(entry);
-          drawLogoPrint(entry);
         }
 
         // The scrim this tile takes while another tile is hovered
@@ -1723,7 +1722,7 @@
 
       // World coordinates (pre-zoom) — offset includes the centering transform.
       const worldX = canvasOffsetX + tile.px + tilePx / 2;
-      const worldY = canvasOffsetY + tile.py + tilePx * (tile.data.logo ? LOGO_BADGE_Y : 0.5);
+      const worldY = canvasOffsetY + tile.py + tilePx / 2;
 
       // Apply d3 zoom transform: screen = transform.x + world * transform.k
       const screenX = t.x + worldX * t.k;
@@ -2023,6 +2022,7 @@
         .attr('stroke-linejoin', 'round')
         .attr('vector-effect', 'non-scaling-stroke');
     }
+    if (!filler) drawTileLogo(blockG, tile.data, warp);
 
     if (qxInset) {
       const span = sz * lattice.bu;
@@ -2571,7 +2571,6 @@
     // is the noise this layout exists to remove.
     const badged = labelEls.has(tile.data.id);
     for (const [slot, { g, corner }] of slots) {
-      if (slot === 'logo') { placeLogoPrint(g, tile, k, badged); continue; }
       if (hidden || (badged && slot === 'motif')) {
         g.style('display', 'none');
         continue;

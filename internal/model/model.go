@@ -285,12 +285,11 @@ type Appearance struct {
 	Icon string `json:"icon,omitempty"`
 }
 
-// NodeLogo is a patch's logo as a reader is handed it: where the image is,
-// which colour the tile prints it in ("white", "black", or a bundle slot
-// "0" to "5"), and whether an instance admin has approved it.
+// NodeLogo is a patch's logo as a reader is handed it: where the image is
+// and whether an instance admin has approved it. Where it sits in the block
+// is the block's own data (appearance.block.logo).
 type NodeLogo struct {
 	URL    string `json:"url"`
-	Print  string `json:"print"`
 	Status string `json:"status"`
 }
 

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { fitLogo, logoPrintHex, logoPrintURL, logoPrintBox, LOGO_ACCEPT } from '../lib/logo.js';
+import { fitLogo, LOGO_ACCEPT } from '../lib/logo.js';
+import { isValidDraft, maxLogoSpan, placeLogoSquare, logoSquareBox } from '../lib/draftGeometry.js';
 
 describe('a logo before it is sent', () => {
   it('fits a wide image whole into the square, centred', () => {
@@ -16,36 +17,24 @@ describe('a logo before it is sent', () => {
   });
 });
 
-describe('the colour a print wears', () => {
-  const slots = ['#D90A5A', '#9fc3dc'];
-  it('is white or black by name', () => {
-    expect(logoPrintHex('white', slots)).toBe('ffffff');
-    expect(logoPrintHex('black', slots)).toBe('1b1b1b');
+describe('a logo square in a drafted block', () => {
+  it('spans at most half the grid, so never more than a quarter of the block', () => {
+    expect(maxLogoSpan(1)).toBe(0);
+    expect(maxLogoSpan(4)).toBe(2);
+    expect(isValidDraft({ grid: 4, logo: { col: 2, row: 0, span: 2 } })).toBe(true);
+    expect(isValidDraft({ grid: 3, logo: { col: 0, row: 0, span: 2 } })).toBe(false);
+    expect(isValidDraft({ grid: 1, logo: { col: 0, row: 0, span: 1 } })).toBe(false);
   });
-  it('is one of the patch\'s own fabrics by slot', () => {
-    expect(logoPrintHex('0', slots)).toBe('d90a5a');
-    expect(logoPrintHex('1', slots)).toBe('9fc3dc');
+  it('stays on the grid', () => {
+    expect(isValidDraft({ grid: 4, logo: { col: 3, row: 0, span: 2 } })).toBe(false);
+    expect(placeLogoSquare(4, 3, 3, 2)).toEqual({ col: 2, row: 2, span: 2 });
+    expect(placeLogoSquare(6, 0, 5, 9)).toEqual({ col: 0, row: 3, span: 3 });
   });
-  it('falls back to white for a slot the bundle no longer has', () => {
-    expect(logoPrintHex('4', slots)).toBe('ffffff');
-    expect(logoPrintHex('1', ['#fff', 'oklch(0.5 0.1 20)'])).toBe('ffffff');
+  it('has no place on a one-cell block', () => {
+    expect(placeLogoSquare(1, 0, 0, 1)).toBeNull();
   });
-  it('goes in the print\'s address', () => {
-    expect(logoPrintURL({ url: '/api/v1/nodes/a/logo?v=abc', print: '1' }, slots))
-      .toBe('/api/v1/nodes/a/logo?v=abc&print=9fc3dc');
-    expect(logoPrintURL(null, slots)).toBe('');
-  });
-});
-
-describe('a print on a tile', () => {
-  it('takes the middle third', () => {
-    expect(logoPrintBox(120, 1, false)).toEqual({ x: 40, y: 40, side: 40 });
-  });
-  it('moves up to leave room for a name badge', () => {
-    expect(logoPrintBox(120, 1, true)).toEqual({ x: 40, y: 28, side: 40 });
-  });
-  it('is not drawn where it would be under 20 pixels on screen', () => {
-    expect(logoPrintBox(57, 1, false)).toBeNull();
-    expect(logoPrintBox(57, 2, false)).not.toBeNull();
+  it('is placed as a share of the block', () => {
+    expect(logoSquareBox({ grid: 4, logo: { col: 2, row: 1, span: 2 } })).toEqual({ x: 0.5, y: 0.25, side: 0.5 });
+    expect(logoSquareBox({ grid: 4 })).toBeNull();
   });
 });

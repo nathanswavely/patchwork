@@ -28,7 +28,6 @@
   import { patchLoadError, archivedPatchName } from '../lib/patchError.js';
   import { navigate, followPatchSlug } from '../stores/router.svelte.js';
   import { isLoggedIn, isAdmin as isInstanceAdmin } from '../stores/auth.svelte.js';
-  import PatchLogo from './PatchLogo.svelte';
   import PatchCover from './PatchCover.svelte';
   import PatchDesign from './PatchDesign.svelte';
   import PatchRelationship from './PatchRelationship.svelte';
@@ -237,7 +236,6 @@
           onclick={() => { designOpen = true; }}
         ></button>
       {/if}
-      <div class="cover-logo"><PatchLogo logo={node.logo} name={node.name} size={layout === 'page' ? 56 : 44} /></div>
       <div class="cover-text">
         <h1 class="profile-name">{node.name}</h1>
         <!-- The stat row (PatchProfileStats): followers, members, upcoming
@@ -761,15 +759,5 @@
   .profile-head.sheet .profile-actions {
     order: -1;
     margin: 0 0 0.9rem;
-  }
-
-  /* The logo's plate, in the corner opposite Settings. Above the button
-     that opens the design, and letting a press through to it. */
-  .cover-logo {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 2;
-    pointer-events: none;
   }
 </style>
