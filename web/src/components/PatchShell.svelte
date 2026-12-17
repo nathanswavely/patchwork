@@ -218,13 +218,9 @@
     }))
   );
 
-  // Liquid Textile's bar holds five tabs at most, and an admin of a patch
-  // that takes volunteers has six. On a phone the bar is for what people
-  // come to do, and what is about the patch itself, how it runs and how it
-  // is set up, is a row in the sheet under its name (PatchBarMenu).
-  const IN_SHEET = new Set(['governance', 'settings']);
-  const barTabs = $derived(tabs.filter((t) => !IN_SHEET.has(t.id)));
-  const tabBar = $derived(barTabs.length >= 2 && barTabs.length <= 5);
+  // Liquid Textile's bar holds five tabs at most. An admin of a patch that
+  // takes volunteers has six, and keeps the scrolling tab row on a phone.
+  const tabBar = $derived(tabs.length >= 2 && tabs.length <= 5);
 
   let finderProvider = $derived(workspaceFinderProvider(slug));
   let finderSearch = $derived(workspaceFinderSearch(slug));
@@ -259,8 +255,6 @@
           {slug}
           {node}
           {isAdmin}
-          hasSettings={tabs.some((t) => t.id === 'settings')}
-          hasGovernance={tabs.some((t) => t.id === 'governance')}
           {isUnclaimed}
           {isBanned}
           {viewerTrusted}
@@ -273,7 +267,7 @@
         />
       </div>
       <div class="crumb-group">
-        <ContextCrumb label={node?.name || slug} href={`${basePath}/events`} />
+        <ContextCrumb label={node?.name || slug} href={`${basePath}/governance`} />
         <a
           href="/patches/{slug}"
           class="view-profile-action"
@@ -319,7 +313,7 @@
       <nav
         class="lt-tabs workspace-tabs"
         class:lt-tabbar={tabBar}
-        class:single={barTabs.length < 2}
+        class:single={tabs.length < 2}
         use:ltTabs={{ current: activeTab }}
       >
         {#each tabs as tab (tab.id)}
@@ -327,7 +321,6 @@
           <a
             href={tab.href}
             class="lt-tab workspace-tab"
-            class:in-sheet={IN_SHEET.has(tab.id)}
             aria-current={activeTab === tab.id ? 'page' : undefined}
             onclick={(e) => handleTabClick(e, tab.href)}
           >
@@ -528,10 +521,6 @@
 
     .patch-bar-slot {
       display: flex;
-    }
-
-    .workspace-tab.in-sheet {
-      display: none;
     }
   }
 </style>

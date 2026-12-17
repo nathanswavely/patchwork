@@ -15,7 +15,6 @@
    * already offers it in full.
    */
   import { navigate, getPath } from '../stores/router.svelte.js';
-  import { api } from '../lib/api.js';
   import { isLoggedIn, isAdmin as isInstanceAdmin } from '../stores/auth.svelte.js';
   import { getInstanceName, getSubmissionsEnabled } from '../stores/quilt.svelte.js';
   import { eventPostingRight } from '../lib/patchWorkspace.js';
@@ -25,16 +24,12 @@
   import ReportButton from './ReportButton.svelte';
   import SubscribeFeeds from './SubscribeFeeds.svelte';
   import { ltDialog } from '../lib/lt.js';
-  import { CaretLeft, CaretDown, Eye, Plus, CalendarBlank, Flag, GearSix, Scales } from 'phosphor-svelte';
+  import { CaretLeft, CaretDown, Eye, Plus, CalendarBlank, Flag } from 'phosphor-svelte';
 
   let {
     slug = '',
     node = null,
     isAdmin = false,
-    // Whether the workspace gives this viewer Settings (workspaceTabs).
-    hasSettings = false,
-    // Whether the workspace gives this viewer Governance.
-    hasGovernance = false,
     isUnclaimed = false,
     isBanned = false,
     viewerTrusted = false,
@@ -72,20 +67,6 @@
   $effect(() => {
     void path;
     sheetOpen = false;
-  });
-
-  // Votes this person still owes here, read when the sheet opens: the
-  // Governance row is the only place a phone shows it now that the tab has
-  // left the bar. limit=1 because only the count is read, and the server
-  // counts it across the whole patch.
-  let votesOwed = $state(0);
-  $effect(() => {
-    if (!sheetOpen || !hasGovernance) return;
-    if (membershipRole !== 'member' && membershipRole !== 'admin') return;
-    const asked = slug;
-    api(`nodes/${asked}/proposals?status=open&limit=1`)
-      .then((data) => { if (asked === slug) votesOwed = data?.awaiting_your_vote ?? 0; })
-      .catch(() => {});
   });
 
   function go(e, href) {
@@ -152,19 +133,6 @@
         <Eye size={18} weight="duotone" />
         View the public profile
       </a>
-      {#if hasGovernance}
-        <a href="/patches/{slug}/governance" class="lt-list-row patch-sheet-row" onclick={(e) => go(e, `/patches/${slug}/governance`)}>
-          <Scales size={18} weight="duotone" />
-          Governance
-          {#if votesOwed > 0}<span class="lt-tag votes-owed">{votesOwed} to vote on</span>{/if}
-        </a>
-      {/if}
-      {#if hasSettings}
-        <a href="/patches/{slug}/settings" class="lt-list-row patch-sheet-row" onclick={(e) => go(e, `/patches/${slug}/settings`)}>
-          <GearSix size={18} weight="duotone" />
-          Settings
-        </a>
-      {/if}
       {#if postingRight !== 'none'}
         <a href="/events/new?node={slug}" class="lt-list-row patch-sheet-row" onclick={(e) => go(e, `/events/new?node=${slug}`)}>
           <Plus size={18} weight="bold" />
@@ -302,6 +270,4 @@
     font-size: 1.1rem;
     margin-bottom: 0.75rem;
   }
-
-  .votes-owed { margin-left: auto; }
 </style>

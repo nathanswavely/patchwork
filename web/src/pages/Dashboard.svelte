@@ -270,7 +270,7 @@
                 {/if}
               </div>
               <div class="patch-card-actions">
-                <a href="/patches/{m.node_slug}/events" class="lt-btn lt-btn-sm lt-btn-secondary manage-btn" onclick={(e) => { e.preventDefault(); navigate(`/patches/${m.node_slug}/events`); }}>Manage</a>
+                <a href="/patches/{m.node_slug}/governance" class="lt-btn lt-btn-sm lt-btn-secondary manage-btn" onclick={(e) => { e.preventDefault(); navigate(`/patches/${m.node_slug}/governance`); }}>Manage</a>
                 <a href="/patches/{m.node_slug}/members" class="quick-link" onclick={(e) => { e.preventDefault(); navigate(`/patches/${m.node_slug}/members`); }}>Members</a>
                 <a href="/patches/{m.node_slug}/governance/proposals" class="quick-link" onclick={(e) => { e.preventDefault(); navigate(`/patches/${m.node_slug}/governance/proposals`); }}>Proposals</a>
               </div>

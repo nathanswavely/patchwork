@@ -461,7 +461,7 @@
 
   function goManage(e, patch) {
     e.stopPropagation();
-    navigate(`/patches/${patch.slug}/events`);
+    navigate(`/patches/${patch.slug}/governance`);
   }
 
   // A preview costs a gesture the device can spare (docs/adr/078). With a
