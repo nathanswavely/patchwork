@@ -110,7 +110,7 @@ describe('the section calls the six endpoints and no other', () => {
   it('says so quietly when the read is refused', () => {
     const src = shipped('components/HelpSettings.svelte');
     expect(src).toContain("trouble = e.status === 404 || e.status === 403 ? 'closed' : 'failed';");
-    expect(src).toContain("This patch's own admins keep its help settings.");
+    expect(src).toContain("Only this patch's admins can open this.");
     expect(src).toContain('{:else if !help.can_manage}');
   });
 });
@@ -132,7 +132,7 @@ describe('the lists are saved whole', () => {
 
   it('never makes "Not sure" a row', () => {
     const src = shipped('components/HelpAreasEditor.svelte');
-    expect(src).toContain('A person who cannot name their area is offered "{NOT_SURE}", and those requests go to the coordinators who cover every area.');
+    expect(src).toContain('People can also choose "{NOT_SURE}".');
     expect(src).not.toMatch(/name: NOT_SURE/);
     expect(shipped('lib/helpSettings.js')).toContain("export const NOT_SURE = 'Not sure';");
   });
@@ -211,7 +211,7 @@ describe('the words are the glossary\'s', () => {
     const src = shipped('components/HelpKindEditor.svelte');
     expect(src).toMatch(/Before you ask\s*<textarea[\s\S]{0,160}bind:value=\{draft\.guidelines_ask\}/);
     expect(src).toMatch(/Before you lend a hand\s*<textarea[\s\S]{0,160}bind:value=\{draft\.guidelines_volunteer\}/);
-    expect(src).toContain('Each says who the help is for, what will and will not be done, and what is not promised.');
+    expect(src).toContain("Who it is for, what you will and won't do, and what isn't promised.");
   });
 
   it('uses none of the words CONTEXT.md sets aside', () => {

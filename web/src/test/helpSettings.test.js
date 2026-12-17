@@ -72,7 +72,7 @@ describe('areas', () => {
 
   it('refuses a name over the limit and accepts one at it', () => {
     expect(areasProblem([{ id: '', name: 'x'.repeat(MAX_AREA_NAME) }])).toBe('');
-    expect(areasProblem([{ id: '', name: 'x'.repeat(MAX_AREA_NAME + 1) }])).toMatch(/at most 60/);
+    expect(areasProblem([{ id: '', name: 'x'.repeat(MAX_AREA_NAME + 1) }])).toMatch(/up to 60/);
   });
 
   it('refuses the same name twice, whatever the capitals', () => {
@@ -86,7 +86,7 @@ describe('areas', () => {
   it('refuses more than forty', () => {
     const many = Array.from({ length: MAX_AREAS + 1 }, (_, i) => ({ id: '', name: `Area ${i}` }));
     expect(areasProblem(many.slice(0, MAX_AREAS))).toBe('');
-    expect(areasProblem(many)).toMatch(/at most 40/);
+    expect(areasProblem(many)).toMatch(/Up to 40/);
   });
 
   it('tells a changed list from an unchanged one', () => {
@@ -125,7 +125,7 @@ describe('a kind of help', () => {
   it('wants a name, once in the patch', () => {
     expect(kindNameProblem('')).toMatch(/needs a name/);
     expect(kindNameProblem('x'.repeat(MAX_KIND_NAME + 1))).toMatch(/at most 60/);
-    expect(kindNameProblem('rides', [kind])).toMatch(/already has/);
+    expect(kindNameProblem('rides', [kind])).toMatch(/already exists/);
     expect(kindNameProblem('Meals', [kind])).toBe('');
   });
 
@@ -133,8 +133,8 @@ describe('a kind of help', () => {
     const draft = kindDraft(kind);
     expect(kindProblem(draft)).toBe('');
     expect(kindProblem({ ...draft, description: 'x'.repeat(MAX_KIND_DESCRIPTION + 1) })).toMatch(/at most 500/);
-    expect(kindProblem({ ...draft, guidelines_ask: 'x'.repeat(MAX_GUIDELINES + 1) })).toMatch(/at most 4000/);
-    expect(kindProblem({ ...draft, guidelines_volunteer: 'x'.repeat(MAX_GUIDELINES + 1) })).toMatch(/at most 4000/);
+    expect(kindProblem({ ...draft, guidelines_ask: 'x'.repeat(MAX_GUIDELINES + 1) })).toMatch(/up to 4000/);
+    expect(kindProblem({ ...draft, guidelines_volunteer: 'x'.repeat(MAX_GUIDELINES + 1) })).toMatch(/up to 4000/);
     expect(kindProblem({ ...draft, guidelines_volunteer: 'x'.repeat(MAX_GUIDELINES) })).toBe('');
   });
 
@@ -142,8 +142,8 @@ describe('a kind of help', () => {
     const draft = kindDraft(kind);
     const q = (prompt) => ({ id: '', prompt, required: false });
     expect(kindProblem({ ...draft, questions: Array.from({ length: MAX_QUESTIONS }, () => q('Why?')) })).toBe('');
-    expect(kindProblem({ ...draft, questions: Array.from({ length: MAX_QUESTIONS + 1 }, () => q('Why?')) })).toMatch(/at most 5/);
-    expect(kindProblem({ ...draft, questions: [q(' ')] })).toMatch(/needs its words/);
+    expect(kindProblem({ ...draft, questions: Array.from({ length: MAX_QUESTIONS + 1 }, () => q('Why?')) })).toMatch(/Up to 5/);
+    expect(kindProblem({ ...draft, questions: [q(' ')] })).toMatch(/needs text/);
     expect(kindProblem({ ...draft, questions: [q('x'.repeat(MAX_QUESTION_PROMPT + 1))] })).toMatch(/at most 200/);
   });
 
@@ -192,7 +192,7 @@ describe('coordinators', () => {
   it('refuses more than thirty', () => {
     const many = Array.from({ length: MAX_COORDINATORS + 1 }, (_, i) => ({ user_id: `u${i}`, all_areas: true, area_ids: [] }));
     expect(coordinatorsProblem(many.slice(0, MAX_COORDINATORS), areas)).toBe('');
-    expect(coordinatorsProblem(many, areas)).toMatch(/at most 30/);
+    expect(coordinatorsProblem(many, areas)).toMatch(/Up to 30/);
   });
 
   it('tells a changed set from an unchanged one', () => {

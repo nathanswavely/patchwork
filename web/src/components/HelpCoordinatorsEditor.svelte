@@ -123,7 +123,7 @@
 
 <div class="coords">
   <p class="lt-hint">
-    A coordinator handles this kind of help. It is held kind by kind and gives no say over this patch's settings.
+    The people who run this kind of help.
   </p>
 
   {#if rows.length > 0}
@@ -185,7 +185,7 @@
       {/each}
     </ul>
   {:else}
-    <p class="lt-muted coord-note">This kind of help has no coordinators yet.</p>
+    <p class="lt-muted coord-note">No coordinators yet.</p>
   {/if}
 
   {#if canAdd}
@@ -194,7 +194,7 @@
       <input
         type="search"
         class="lt-field"
-        placeholder="Search this patch's members by name"
+        placeholder="Search members"
         autocomplete="off"
         disabled={saving}
         bind:value={query}
@@ -221,18 +221,18 @@
           {/each}
         </ul>
       {:else if searched && !searching}
-        <p class="lt-muted coord-note">No member or admin of this patch by that name.</p>
+        <p class="lt-muted coord-note">No members found.</p>
       {/if}
     {/if}
   {:else}
-    <p class="lt-muted coord-note">A kind of help has at most {MAX_COORDINATORS} coordinators.</p>
+    <p class="lt-muted coord-note">Up to {MAX_COORDINATORS} coordinators.</p>
   {/if}
 
   {#if problem}
     <p class="lt-error-text coord-note">{problem}</p>
   {:else if stranded.length > 0}
     <p class="lt-muted coord-note">
-      {stranded.map(nameOf).join(', ')} covered areas this patch no longer keeps, and covers nothing now. Saving has each coordinator here cover everything.
+      No areas left for {stranded.map(nameOf).join(', ')}. Saving sets every area.
     </p>
   {/if}
   {#if changed}

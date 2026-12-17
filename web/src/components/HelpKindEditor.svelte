@@ -106,7 +106,7 @@
   <div class="lt-setting">
     <div class="setting-info">
       <span class="setting-label">On</span>
-      <span class="setting-desc lt-muted">Off keeps this kind and everything written for it, and puts it away until it is turned on again.</span>
+      <span class="setting-desc lt-muted">Turning it off deletes nothing.</span>
     </div>
     <ToggleSwitch
       checked={kind.active}
@@ -128,8 +128,7 @@
 
   <h5 class="part-title">Guidelines</h5>
   <p class="lt-hint">
-    Two texts, one for a person asking and one for a person lending a hand.
-    Each says who the help is for, what will and will not be done, and what is not promised.
+    Who it is for, what you will and won't do, and what isn't promised.
   </p>
 
   <label class="lt-label">
@@ -140,7 +139,7 @@
       maxlength={MAX_GUIDELINES}
       bind:value={draft.guidelines_ask}
     ></textarea>
-    <span class="lt-hint">{draft.guidelines_ask.length} of {MAX_GUIDELINES} characters</span>
+    <span class="lt-hint">{draft.guidelines_ask.length} / {MAX_GUIDELINES}</span>
   </label>
 
   <label class="lt-label">
@@ -151,12 +150,12 @@
       maxlength={MAX_GUIDELINES}
       bind:value={draft.guidelines_volunteer}
     ></textarea>
-    <span class="lt-hint">{draft.guidelines_volunteer.length} of {MAX_GUIDELINES} characters</span>
+    <span class="lt-hint">{draft.guidelines_volunteer.length} / {MAX_GUIDELINES}</span>
   </label>
 
   <h5 class="part-title">Questions</h5>
   <p class="lt-hint">
-    Asked of a person who wants to volunteer for this kind of help. Plain text, up to {MAX_QUESTIONS}.
+    Asked when someone volunteers. Up to {MAX_QUESTIONS}.
   </p>
 
   {#if draft.questions.length > 0}
@@ -167,7 +166,7 @@
             type="text"
             class="lt-field question-input"
             maxlength={MAX_QUESTION_PROMPT}
-            placeholder="e.g. Do you have a shovel of your own?"
+            placeholder="e.g. Do you have a shovel?"
             aria-label="Question {i + 1}"
             bind:value={question.prompt}
           />

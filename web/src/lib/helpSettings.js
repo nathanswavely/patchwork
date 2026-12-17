@@ -64,12 +64,12 @@ export function areasBody(list) {
 /** Why this list cannot be saved, or '' when it can. */
 export function areasProblem(list) {
   const areas = areasBody(list).areas;
-  if (areas.length > MAX_AREAS) return `A patch keeps at most ${MAX_AREAS} areas.`;
+  if (areas.length > MAX_AREAS) return `Up to ${MAX_AREAS} areas.`;
   const seen = new Set();
   for (const area of areas) {
     if (!area.name) return 'Every area needs a name.';
-    if (lengthOf(area.name) > MAX_AREA_NAME) return `An area's name is at most ${MAX_AREA_NAME} characters.`;
-    if (fold(area.name) === fold(NOT_SURE)) return `"${NOT_SURE}" is already the last choice on every list, so an area cannot take that name.`;
+    if (lengthOf(area.name) > MAX_AREA_NAME) return `Area names can be up to ${MAX_AREA_NAME} characters.`;
+    if (fold(area.name) === fold(NOT_SURE)) return `"${NOT_SURE}" is already on every list.`;
     if (seen.has(fold(area.name))) return `Two areas are named ${area.name}.`;
     seen.add(fold(area.name));
   }
@@ -135,7 +135,7 @@ export function kindNameProblem(name, others = []) {
   const trimmed = String(name || '').trim();
   if (!trimmed) return 'A kind of help needs a name.';
   if (lengthOf(trimmed) > MAX_KIND_NAME) return `The name is at most ${MAX_KIND_NAME} characters.`;
-  if (others.some((k) => fold(k.name) === fold(trimmed))) return `This patch already has a kind of help named ${trimmed}.`;
+  if (others.some((k) => fold(k.name) === fold(trimmed))) return `${trimmed} already exists.`;
   return '';
 }
 
@@ -146,11 +146,11 @@ export function kindProblem(draft, others = []) {
   if (name) return name;
   if (lengthOf(body.description) > MAX_KIND_DESCRIPTION) return `The description is at most ${MAX_KIND_DESCRIPTION} characters.`;
   if (lengthOf(body.guidelines_ask) > MAX_GUIDELINES || lengthOf(body.guidelines_volunteer) > MAX_GUIDELINES) {
-    return `Each of the two guidelines is at most ${MAX_GUIDELINES} characters.`;
+    return `Guidelines can be up to ${MAX_GUIDELINES} characters each.`;
   }
-  if (body.questions.length > MAX_QUESTIONS) return `A kind of help asks at most ${MAX_QUESTIONS} questions.`;
+  if (body.questions.length > MAX_QUESTIONS) return `Up to ${MAX_QUESTIONS} questions.`;
   for (const q of body.questions) {
-    if (!q.prompt) return 'Every question needs its words. Remove one you do not want.';
+    if (!q.prompt) return 'Every question needs text.';
     if (lengthOf(q.prompt) > MAX_QUESTION_PROMPT) return `A question is at most ${MAX_QUESTION_PROMPT} characters.`;
   }
   return '';
@@ -197,7 +197,7 @@ export function coordinatorsBody(rows, areas = []) {
 /** Why this set cannot be saved, or ''. */
 export function coordinatorsProblem(rows, areas = []) {
   const body = coordinatorsBody(rows, areas).coordinators;
-  if (body.length > MAX_COORDINATORS) return `A kind of help has at most ${MAX_COORDINATORS} coordinators.`;
+  if (body.length > MAX_COORDINATORS) return `Up to ${MAX_COORDINATORS} coordinators.`;
   for (let i = 0; i < body.length; i++) {
     if (!body[i].all_areas && body[i].area_ids.length === 0) {
       const who = rows[i].display_name || rows[i].username || 'each coordinator';

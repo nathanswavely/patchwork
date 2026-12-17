@@ -68,8 +68,7 @@
 
 <div class="areas">
   <p class="lt-muted area-note">
-    An area is a named part of the ground this patch serves, such as Southeast or West End.
-    It is a name on this list and nothing is worked out from an address. A patch that keeps no list has no areas.
+    Named parts of where this patch helps, like Southeast or West End.
   </p>
 
   {#if draft.length > 0}
@@ -110,7 +109,7 @@
       {/each}
     </ul>
     <p class="lt-muted area-note">
-      A person who cannot name their area is offered "{NOT_SURE}", and those requests go to the coordinators who cover every area.
+      People can also choose "{NOT_SURE}".
     </p>
   {/if}
 
@@ -119,14 +118,14 @@
       <Plus size={16} /> Add an area
     </button>
   {:else}
-    <p class="lt-muted area-note">A patch keeps at most {MAX_AREAS} areas.</p>
+    <p class="lt-muted area-note">Up to {MAX_AREAS} areas.</p>
   {/if}
 
   {#if changed}
     {#if problem}
       <p class="lt-error-text area-note">{problem}</p>
     {:else if draft.length < areas.length}
-      <p class="lt-muted area-note">A removed area is taken out of what each coordinator covers. A coordinator left with no area covers nothing until you choose again.</p>
+      <p class="lt-muted area-note">Removing an area also takes it from its coordinators.</p>
     {/if}
     <div class="lt-actions area-actions">
       <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" onclick={save} disabled={saving || !!problem}>

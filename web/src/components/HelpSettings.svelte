@@ -65,7 +65,7 @@
       openId = made.id;
       showToast('Kind of help added', 'success');
     } catch (e) {
-      showToast(e.message || 'Could not add the kind of help', 'error');
+      showToast(e.message || 'Could not add', 'error');
     } finally {
       creating = false;
     }
@@ -99,24 +99,22 @@
   {#if loading}
     <p class="lt-muted">Loading...</p>
   {:else if trouble === 'closed'}
-    <p class="lt-muted">This patch's own admins keep its help settings.</p>
+    <p class="lt-muted">Only this patch's admins can open this.</p>
   {:else if trouble === 'failed'}
     <p class="lt-error-text">Could not load the help settings.</p>
     <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={load}>Try again</button>
   {:else if !help.can_manage}
-    <p class="lt-muted">This patch's own admins keep its help settings.</p>
+    <p class="lt-muted">Only this patch's admins can open this.</p>
   {:else}
     <p class="lt-muted subtitle">
-      A kind of help is something this patch does for people who ask, such as rides, yard work or meals.
-      Each kind has its own guidelines, a few questions for a person who wants to lend a hand, and its own coordinators.
-      Nothing set up here is shown outside this page yet.
+      What this patch does for people who ask, like rides, yard work or meals.
     </p>
 
     <section class="help-part">
       <h3>Kinds of help</h3>
 
       {#if help.kinds.length === 0 && !adding}
-        <p class="lt-muted note">This patch has no kinds of help yet.</p>
+        <p class="lt-muted note">No kinds of help yet.</p>
       {/if}
 
       {#if help.kinds.length > 0}
@@ -174,7 +172,7 @@
               class="lt-field"
               rows="2"
               maxlength={MAX_KIND_DESCRIPTION}
-              placeholder="One or two sentences on what this is"
+              placeholder="A sentence or two"
               bind:value={fresh.description}
             ></textarea>
           </label>
@@ -195,7 +193,7 @@
           <Plus size={16} /> Add a kind of help
         </button>
       {:else}
-        <p class="lt-muted note">A patch keeps at most {MAX_KINDS} kinds of help.</p>
+        <p class="lt-muted note">Up to {MAX_KINDS} kinds of help.</p>
       {/if}
     </section>
 

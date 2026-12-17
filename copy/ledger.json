@@ -39431,10 +39431,10 @@
       ]
     },
     {
-      "id": "227f04e7af67",
-      "text": "An area is a named part of the ground this patch serves, such as Southeast or West End. It is a name on this list and nothing is worked out from an address. A patch that keeps no list has no areas.",
-      "words": 42,
-      "tier": "prose",
+      "id": "96bf3645bfbf",
+      "text": "Named parts of where this patch helps, like Southeast or West End.",
+      "words": 12,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -39443,7 +39443,7 @@
           "file": "web/src/components/HelpAreasEditor.svelte",
           "line": 71,
           "kind": "markup",
-          "raw": "An area is a named part of the ground this patch serves, such as Southeast or West End.\n    It is a name on this list and nothing is worked out from an address. A patch that keeps no list has no areas.",
+          "raw": "Named parts of where this patch helps, like Southeast or West End.",
           "quote": null
         }
       ]
@@ -39459,7 +39459,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpAreasEditor.svelte",
-          "line": 83,
+          "line": 82,
           "kind": "attr:placeholder",
           "raw": "Name of the area",
           "quote": "\""
@@ -39467,19 +39467,19 @@
       ]
     },
     {
-      "id": "5e2c3e33223e",
-      "text": "A person who cannot name their area is offered \"{NOT_SURE}\", and those requests go to the coordinators who cover every area.",
-      "words": 20,
-      "tier": "prose",
+      "id": "dc8abf3361d3",
+      "text": "People can also choose \"{NOT_SURE}\".",
+      "words": 4,
+      "tier": "label",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/components/HelpAreasEditor.svelte",
-          "line": 113,
+          "line": 112,
           "kind": "markup",
-          "raw": "A person who cannot name their area is offered \"{NOT_SURE}\", and those requests go to the coordinators who cover every area.",
+          "raw": "People can also choose \"{NOT_SURE}\".",
           "quote": null
         }
       ]
@@ -39495,7 +39495,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpAreasEditor.svelte",
-          "line": 119,
+          "line": 118,
           "kind": "markup",
           "raw": "Add an area",
           "quote": null
@@ -39503,9 +39503,27 @@
       ]
     },
     {
-      "id": "b38b05b2bed4",
-      "text": "A patch keeps at most {MAX_AREAS} areas.",
-      "words": 6,
+      "id": "e7557f923834",
+      "text": "Up to {MAX_AREAS} areas.",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpAreasEditor.svelte",
+          "line": 121,
+          "kind": "markup",
+          "raw": "Up to {MAX_AREAS} areas.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d164b34c2088",
+      "text": "Removing an area also takes it from its coordinators.",
+      "words": 9,
       "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
@@ -39513,27 +39531,9 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpAreasEditor.svelte",
-          "line": 122,
+          "line": 128,
           "kind": "markup",
-          "raw": "A patch keeps at most {MAX_AREAS} areas.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "8076c6048878",
-      "text": "A removed area is taken out of what each coordinator covers. A coordinator left with no area covers nothing until you choose again.",
-      "words": 23,
-      "tier": "prose",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HelpAreasEditor.svelte",
-          "line": 129,
-          "kind": "markup",
-          "raw": "A removed area is taken out of what each coordinator covers. A coordinator left with no area covers nothing until you choose again.",
+          "raw": "Removing an area also takes it from its coordinators.",
           "quote": null
         }
       ]
@@ -39549,7 +39549,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpAreasEditor.svelte",
-          "line": 136,
+          "line": 135,
           "kind": "markup",
           "raw": "Undo changes",
           "quote": null
@@ -39600,26 +39600,8 @@
       ]
     },
     {
-      "id": "4ae16de42463",
-      "text": "A coordinator handles this kind of help. It is held kind by kind and gives no say over this patch's settings.",
-      "words": 21,
-      "tier": "prose",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HelpCoordinatorsEditor.svelte",
-          "line": 126,
-          "kind": "markup",
-          "raw": "A coordinator handles this kind of help. It is held kind by kind and gives no say over this patch's settings.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "70b4743625ef",
-      "text": "This kind of help has no coordinators yet.",
+      "id": "c7131b23a1f4",
+      "text": "The people who run this kind of help.",
       "words": 8,
       "tier": "helper",
       "status": "unreviewed",
@@ -39628,9 +39610,27 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
+          "line": 126,
+          "kind": "markup",
+          "raw": "The people who run this kind of help.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8895643dce8b",
+      "text": "No coordinators yet.",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpCoordinatorsEditor.svelte",
           "line": 188,
           "kind": "markup",
-          "raw": "This kind of help has no coordinators yet.",
+          "raw": "No coordinators yet.",
           "quote": null
         }
       ]
@@ -39654,10 +39654,10 @@
       ]
     },
     {
-      "id": "086790bd4aa3",
-      "text": "Search this patch's members by name",
-      "words": 6,
-      "tier": "helper",
+      "id": "6497fc6f8400",
+      "text": "Search members",
+      "words": 2,
+      "tier": "label",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -39666,7 +39666,7 @@
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
           "line": 197,
           "kind": "attr:placeholder",
-          "raw": "Search this patch's members by name",
+          "raw": "Search members",
           "quote": "\""
         }
       ]
@@ -39690,10 +39690,10 @@
       ]
     },
     {
-      "id": "211c05c347cc",
-      "text": "No member or admin of this patch by that name.",
-      "words": 10,
-      "tier": "helper",
+      "id": "6f5c9c2a0c9f",
+      "text": "No members found.",
+      "words": 3,
+      "tier": "label",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -39702,16 +39702,16 @@
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
           "line": 224,
           "kind": "markup",
-          "raw": "No member or admin of this patch by that name.",
+          "raw": "No members found.",
           "quote": null
         }
       ]
     },
     {
-      "id": "a2a5973c6a99",
-      "text": "A kind of help has at most {MAX_COORDINATORS} coordinators.",
-      "words": 8,
-      "tier": "helper",
+      "id": "2f0d41cc54c4",
+      "text": "Up to {MAX_COORDINATORS} coordinators.",
+      "words": 3,
+      "tier": "label",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -39720,16 +39720,16 @@
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
           "line": 228,
           "kind": "markup",
-          "raw": "A kind of help has at most {MAX_COORDINATORS} coordinators.",
+          "raw": "Up to {MAX_COORDINATORS} coordinators.",
           "quote": null
         }
       ]
     },
     {
-      "id": "91d4245eece3",
-      "text": "{stranded.map(nameOf).join(', ')} covered areas this patch no longer keeps, and covers nothing now. Saving has each coordinator here cover everything.",
-      "words": 18,
-      "tier": "prose",
+      "id": "df194b2f7b8d",
+      "text": "No areas left for {stranded.map(nameOf).join(', ')}. Saving sets every area.",
+      "words": 8,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -39738,7 +39738,7 @@
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
           "line": 235,
           "kind": "markup",
-          "raw": "{stranded.map(nameOf).join(', ')} covered areas this patch no longer keeps, and covers nothing now. Saving has each coordinator here cover everything.",
+          "raw": "No areas left for {stranded.map(nameOf).join(', ')}. Saving sets every area.",
           "quote": null
         }
       ]
@@ -39826,10 +39826,10 @@
       ]
     },
     {
-      "id": "19d783e78ecd",
-      "text": "Off keeps this kind and everything written for it, and puts it away until it is turned on again.",
-      "words": 19,
-      "tier": "prose",
+      "id": "cdaa919cd24c",
+      "text": "Turning it off deletes nothing.",
+      "words": 5,
+      "tier": "label",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -39838,7 +39838,7 @@
           "file": "web/src/components/HelpKindEditor.svelte",
           "line": 109,
           "kind": "markup",
-          "raw": "Off keeps this kind and everything written for it, and puts it away until it is turned on again.",
+          "raw": "Turning it off deletes nothing.",
           "quote": null
         }
       ]
@@ -39861,7 +39861,7 @@
         },
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 162,
+          "line": 160,
           "kind": "markup",
           "raw": "Name",
           "quote": null
@@ -39921,7 +39921,7 @@
         },
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 172,
+          "line": 170,
           "kind": "markup",
           "raw": "Description",
           "quote": null
@@ -39996,10 +39996,10 @@
       ]
     },
     {
-      "id": "8dc432865825",
-      "text": "Two texts, one for a person asking and one for a person lending a hand. Each says who the help is for, what will and will not be done, and what is not promised.",
-      "words": 34,
-      "tier": "prose",
+      "id": "f201eb4ea31a",
+      "text": "Who it is for, what you will and won't do, and what isn't promised.",
+      "words": 14,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -40008,7 +40008,7 @@
           "file": "web/src/components/HelpKindEditor.svelte",
           "line": 131,
           "kind": "markup",
-          "raw": "Two texts, one for a person asking and one for a person lending a hand.\n    Each says who the help is for, what will and will not be done, and what is not promised.",
+          "raw": "Who it is for, what you will and won't do, and what isn't promised.",
           "quote": null
         }
       ]
@@ -40024,27 +40024,9 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 136,
+          "line": 135,
           "kind": "markup",
           "raw": "Before you ask",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "ee8d3544a004",
-      "text": "{draft.guidelines_ask.length} of {MAX_GUIDELINES} characters",
-      "words": 2,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 143,
-          "kind": "markup",
-          "raw": "{draft.guidelines_ask.length} of {MAX_GUIDELINES} characters",
           "quote": null
         }
       ]
@@ -40060,27 +40042,9 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 147,
+          "line": 146,
           "kind": "markup",
           "raw": "Before you lend a hand",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "0cce5b4e97f4",
-      "text": "{draft.guidelines_volunteer.length} of {MAX_GUIDELINES} characters",
-      "words": 2,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 154,
-          "kind": "markup",
-          "raw": "{draft.guidelines_volunteer.length} of {MAX_GUIDELINES} characters",
           "quote": null
         }
       ]
@@ -40096,7 +40060,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 157,
+          "line": 156,
           "kind": "markup",
           "raw": "Questions",
           "quote": null
@@ -40104,27 +40068,9 @@
       ]
     },
     {
-      "id": "37af861da79c",
-      "text": "Asked of a person who wants to volunteer for this kind of help. Plain text, up to {MAX_QUESTIONS}.",
-      "words": 17,
-      "tier": "prose",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 159,
-          "kind": "markup",
-          "raw": "Asked of a person who wants to volunteer for this kind of help. Plain text, up to {MAX_QUESTIONS}.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "e54d89c6d286",
-      "text": "e.g. Do you have a shovel of your own?",
-      "words": 9,
+      "id": "031e948199d0",
+      "text": "Asked when someone volunteers. Up to {MAX_QUESTIONS}.",
+      "words": 6,
       "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
@@ -40132,9 +40078,27 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 170,
+          "line": 158,
+          "kind": "markup",
+          "raw": "Asked when someone volunteers. Up to {MAX_QUESTIONS}.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "750a11aa2a26",
+      "text": "e.g. Do you have a shovel?",
+      "words": 6,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpKindEditor.svelte",
+          "line": 169,
           "kind": "attr:placeholder",
-          "raw": "e.g. Do you have a shovel of your own?",
+          "raw": "e.g. Do you have a shovel?",
           "quote": "\""
         }
       ]
@@ -40150,7 +40114,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 176,
+          "line": 175,
           "kind": "markup",
           "raw": "Required",
           "quote": null
@@ -40168,7 +40132,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 191,
+          "line": 190,
           "kind": "markup",
           "raw": "Add a question",
           "quote": null
@@ -40186,7 +40150,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 203,
+          "line": 202,
           "kind": "markup",
           "raw": "Not saved yet",
           "quote": null
@@ -40204,7 +40168,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 207,
+          "line": 206,
           "kind": "markup",
           "raw": "Coordinators",
           "quote": null
@@ -40222,7 +40186,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 217,
+          "line": 216,
           "kind": "attr:label",
           "raw": "Delete this kind of help",
           "quote": "\""
@@ -40248,10 +40212,10 @@
       ]
     },
     {
-      "id": "a3f39d737635",
-      "text": "Could not add the kind of help",
-      "words": 7,
-      "tier": "helper",
+      "id": "4c45a2e67fd9",
+      "text": "Could not add",
+      "words": 3,
+      "tier": "label",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -40260,7 +40224,7 @@
           "file": "web/src/components/HelpSettings.svelte",
           "line": 68,
           "kind": "js-string",
-          "raw": "Could not add the kind of help",
+          "raw": "Could not add",
           "quote": "'"
         }
       ]
@@ -40426,9 +40390,9 @@
       ]
     },
     {
-      "id": "7f251ff30f62",
-      "text": "This patch's own admins keep its help settings.",
-      "words": 8,
+      "id": "01d711deb6cd",
+      "text": "Only this patch's admins can open this.",
+      "words": 7,
       "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
@@ -40438,14 +40402,14 @@
           "file": "web/src/components/HelpSettings.svelte",
           "line": 102,
           "kind": "markup",
-          "raw": "This patch's own admins keep its help settings.",
+          "raw": "Only this patch's admins can open this.",
           "quote": null
         },
         {
           "file": "web/src/components/HelpSettings.svelte",
           "line": 107,
           "kind": "markup",
-          "raw": "This patch's own admins keep its help settings.",
+          "raw": "Only this patch's admins can open this.",
           "quote": null
         }
       ]
@@ -40494,10 +40458,10 @@
       ]
     },
     {
-      "id": "2149989b2b10",
-      "text": "A kind of help is something this patch does for people who ask, such as rides, yard work or meals. Each kind has its own guidelines, a few questions for a person who wants to lend a hand, and its own coordinators. Nothing set up here is shown outside this page yet.",
-      "words": 52,
-      "tier": "prose",
+      "id": "aec0506102b3",
+      "text": "What this patch does for people who ask, like rides, yard work or meals.",
+      "words": 14,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -40506,7 +40470,7 @@
           "file": "web/src/components/HelpSettings.svelte",
           "line": 110,
           "kind": "markup",
-          "raw": "A kind of help is something this patch does for people who ask, such as rides, yard work or meals.\n      Each kind has its own guidelines, a few questions for a person who wants to lend a hand, and its own coordinators.\n      Nothing set up here is shown outside this page yet.",
+          "raw": "What this patch does for people who ask, like rides, yard work or meals.",
           "quote": null
         }
       ]
@@ -40522,7 +40486,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 116,
+          "line": 114,
           "kind": "markup",
           "raw": "Kinds of help",
           "quote": null
@@ -40530,19 +40494,19 @@
       ]
     },
     {
-      "id": "a64b98ddce60",
-      "text": "This patch has no kinds of help yet.",
-      "words": 8,
-      "tier": "helper",
+      "id": "2d9630652b72",
+      "text": "No kinds of help yet.",
+      "words": 5,
+      "tier": "label",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 119,
+          "line": 117,
           "kind": "markup",
-          "raw": "This patch has no kinds of help yet.",
+          "raw": "No kinds of help yet.",
           "quote": null
         }
       ]
@@ -40558,7 +40522,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 145,
+          "line": 143,
           "kind": "markup",
           "raw": "Off",
           "quote": null
@@ -40576,7 +40540,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 167,
+          "line": 165,
           "kind": "attr:placeholder",
           "raw": "e.g. Rides",
           "quote": "\""
@@ -40584,19 +40548,19 @@
       ]
     },
     {
-      "id": "b97374e9a9ee",
-      "text": "One or two sentences on what this is",
-      "words": 8,
-      "tier": "helper",
+      "id": "93e785bf1adb",
+      "text": "A sentence or two",
+      "words": 4,
+      "tier": "label",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 177,
+          "line": 175,
           "kind": "attr:placeholder",
-          "raw": "One or two sentences on what this is",
+          "raw": "A sentence or two",
           "quote": "\""
         }
       ]
@@ -40612,7 +40576,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 195,
+          "line": 193,
           "kind": "markup",
           "raw": "Add a kind of help",
           "quote": null
@@ -40620,19 +40584,19 @@
       ]
     },
     {
-      "id": "9ac2b3816a88",
-      "text": "A patch keeps at most {MAX_KINDS} kinds of help.",
-      "words": 8,
-      "tier": "helper",
+      "id": "bba6c2a5b013",
+      "text": "Up to {MAX_KINDS} kinds of help.",
+      "words": 5,
+      "tier": "label",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 198,
+          "line": 196,
           "kind": "markup",
-          "raw": "A patch keeps at most {MAX_KINDS} kinds of help.",
+          "raw": "Up to {MAX_KINDS} kinds of help.",
           "quote": null
         }
       ]
@@ -40648,7 +40612,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 203,
+          "line": 201,
           "kind": "markup",
           "raw": "Areas",
           "quote": null
@@ -58658,10 +58622,10 @@
       ]
     },
     {
-      "id": "d09151b0fcab",
-      "text": "Every question needs its words. Remove one you do not want.",
-      "words": 11,
-      "tier": "helper",
+      "id": "1ecd94ab4a47",
+      "text": "Every question needs text.",
+      "words": 4,
+      "tier": "label",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -58670,7 +58634,7 @@
           "file": "web/src/lib/helpSettings.js",
           "line": 153,
           "kind": "js-string",
-          "raw": "Every question needs its words. Remove one you do not want.",
+          "raw": "Every question needs text.",
           "quote": "'"
         }
       ]
