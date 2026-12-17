@@ -84,3 +84,115 @@ func helpGrantable(q sqlExecutor, nodeID string) (map[string]bool, error) {
 		`SELECT user_id FROM memberships
 		  WHERE node_id = ? AND status = 'active' AND role IN ('member','admin')`, nodeID)
 }
+
+// The three questions the rest of help requests asks about one person and
+// one kind of help. They take an sqlExecutor so a handler can ask inside its
+// transaction, and they return the error rather than denying on it, so a
+// caller can tell a refusal from a failed read; a caller that cannot use the
+// error denies.
+//
+// Each asks for the membership as well as the grant, as helpCoordinatorOf
+// does: the triggers end a coordinator's grant and a volunteer's rows with
+// the membership, and these do not rely on them having run.
+
+// helpCoversArea reports whether the person may coordinate one area of one
+// kind of help: they are an active admin of the kind's patch, or they hold a
+// coordinator grant on the kind that covers every area or names this one. A
+// nil area ("Not sure", or a patch that keeps no areas) is covered only by an
+// admin or a grant on every area
+// (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
+// decisions 2 and 3).
+func helpCoversArea(q sqlExecutor, userID, kindID string, areaID *string) (bool, error) {
+	var area any
+	if areaID != nil {
+		area = *areaID
+	}
+	var covers bool
+	err := q.QueryRow(
+		`SELECT EXISTS (
+		          SELECT 1 FROM help_kinds k
+		            JOIN memberships m ON m.node_id = k.node_id
+		           WHERE k.id = ? AND m.user_id = ?
+		             AND m.status = 'active' AND m.role = 'admin')
+		     OR EXISTS (
+		          SELECT 1 FROM help_kind_coordinators c
+		            JOIN help_kinds k ON k.id = c.kind_id
+		            JOIN memberships m ON m.user_id = c.user_id AND m.node_id = k.node_id
+		           WHERE c.kind_id = ? AND c.user_id = ?
+		             AND m.status = 'active' AND m.role IN ('member','admin')
+		             AND (c.all_areas = 1 OR EXISTS (
+		                   SELECT 1 FROM help_coordinator_areas ca
+		                    WHERE ca.kind_id = c.kind_id AND ca.user_id = c.user_id
+		                      AND ca.area_id = ?)))`,
+		kindID, userID, kindID, userID, area,
+	).Scan(&covers)
+	return covers, err
+}
+
+// helpCoordinatedKinds returns the ids of the kinds of help the person may
+// coordinate in a patch, for a list query to filter by. An active admin of
+// the patch coordinates every kind, and the bool says so, so a caller can
+// skip the filter. A coordinator's kinds are returned whatever areas their
+// grant names; which requests of a kind they read is helpCoversArea's.
+func helpCoordinatedKinds(q sqlExecutor, userID, nodeID string) ([]string, bool, error) {
+	var admin bool
+	if err := q.QueryRow(
+		`SELECT EXISTS (SELECT 1 FROM memberships
+		                 WHERE user_id = ? AND node_id = ?
+		                   AND status = 'active' AND role = 'admin')`,
+		userID, nodeID,
+	).Scan(&admin); err != nil {
+		return nil, false, err
+	}
+	query := `SELECT c.kind_id FROM help_kind_coordinators c
+		   JOIN help_kinds k ON k.id = c.kind_id
+		   JOIN memberships m ON m.user_id = c.user_id AND m.node_id = k.node_id
+		  WHERE c.user_id = ? AND k.node_id = ?
+		    AND m.status = 'active' AND m.role IN ('member','admin')
+		  ORDER BY k.position, k.created_at`
+	args := []any{userID, nodeID}
+	if admin {
+		query = `SELECT id FROM help_kinds WHERE node_id = ? ORDER BY position, created_at`
+		args = []any{nodeID}
+	}
+	rows, err := q.Query(query, args...)
+	if err != nil {
+		return nil, false, err
+	}
+	defer rows.Close()
+	kinds := []string{}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, false, err
+		}
+		kinds = append(kinds, id)
+	}
+	return kinds, admin, rows.Err()
+}
+
+// helpIsActiveVolunteer reports whether the person volunteers for one kind
+// of help in one area now: an active member or admin of the patch, not
+// paused, and approved for that area (decision 4). A nil area matches the
+// approval of a volunteer in a patch that keeps no areas, which is the row
+// with no area, and nothing else.
+func helpIsActiveVolunteer(q sqlExecutor, userID, kindID string, areaID *string) (bool, error) {
+	var area any
+	if areaID != nil {
+		area = *areaID
+	}
+	var active bool
+	err := q.QueryRow(
+		`SELECT EXISTS (
+		          SELECT 1 FROM help_volunteers v
+		            JOIN help_kinds k ON k.id = v.kind_id
+		            JOIN memberships m ON m.user_id = v.user_id AND m.node_id = k.node_id
+		            JOIN help_volunteer_areas va ON va.volunteer_id = v.id
+		           WHERE v.kind_id = ? AND v.user_id = ? AND v.paused_at IS NULL
+		             AND m.status = 'active' AND m.role IN ('member','admin')
+		             AND va.status = 'active'
+		             AND va.area_id IS ?)`,
+		kindID, userID, area,
+	).Scan(&active)
+	return active, err
+}
