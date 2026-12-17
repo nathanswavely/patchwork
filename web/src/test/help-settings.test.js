@@ -173,7 +173,7 @@ describe('the kind form sends back every field', () => {
   });
 
   it('confirms before deleting', () => {
-    expect(src).toMatch(/<ConfirmAction\s+label="Delete this kind of help"\s+confirmLabel="Delete"\s+variant="danger"\s+onConfirm=\{remove\}/);
+    expect(src).toMatch(/<ConfirmAction\s+label="Delete"\s+confirmLabel="Delete"\s+variant="danger"\s+onConfirm=\{remove\}/);
     expect(src).toContain("api(`nodes/${slug}/help/kinds/${kind.id}`, { method: 'DELETE' })");
   });
 
@@ -193,8 +193,7 @@ describe('the kind form sends back every field', () => {
 describe('the words are the glossary\'s', () => {
   it('uses them', () => {
     for (const phrase of [
-      'Add a kind of help',
-      'Kinds of help',
+      'Help types',
       'Areas',
       'Coordinators',
       'Guidelines',

@@ -123,7 +123,7 @@
 
 <div class="coords">
   <p class="lt-hint">
-    The people who run this kind of help.
+    The people who run it.
   </p>
 
   {#if rows.length > 0}

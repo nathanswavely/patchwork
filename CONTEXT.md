@@ -1577,7 +1577,10 @@ ticket, task, job, order, errand, case
 
 **Kind of help**:
 A named thing a patch offers, defined by that patch: Rides, Yard work,
-Meals. Each kind carries three settings its patch chooses: the clearances a
+Meals. On a screen it is a "help type", said once in the heading "Help
+types" and left out of the controls under it ("Add", "None yet", "Delete");
+code and docs keep "kind", since "type" is a reserved and overloaded word
+there. Each kind carries three settings its patch chooses: the clearances a
 volunteer must hold, whether a coordinator reviews a request before
 volunteers see it, and how a request reaches a volunteer. A kind also names
 its coordinators, which is how a help request reaches the right people

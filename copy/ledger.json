@@ -39600,10 +39600,10 @@
       ]
     },
     {
-      "id": "c7131b23a1f4",
-      "text": "The people who run this kind of help.",
-      "words": 8,
-      "tier": "helper",
+      "id": "82ba258f540c",
+      "text": "The people who run it.",
+      "words": 5,
+      "tier": "label",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -39612,7 +39612,7 @@
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
           "line": 126,
           "kind": "markup",
-          "raw": "The people who run this kind of help.",
+          "raw": "The people who run it.",
           "quote": null
         }
       ]
@@ -39785,24 +39785,6 @@
           "line": 42,
           "kind": "js-string",
           "raw": "Could not save",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "92d441536e24",
-      "text": "Kind of help deleted",
-      "words": 4,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 92,
-          "kind": "js-string",
-          "raw": "Kind of help deleted",
           "quote": "'"
         }
       ]
@@ -40176,11 +40158,11 @@
       ]
     },
     {
-      "id": "f042ae6f3d9a",
-      "text": "Delete this kind of help",
-      "words": 5,
+      "id": "e2d0a54968ea",
+      "text": "Delete",
+      "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40188,26 +40170,15 @@
           "file": "web/src/components/HelpKindEditor.svelte",
           "line": 216,
           "kind": "attr:label",
-          "raw": "Delete this kind of help",
+          "raw": "Delete",
           "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "17bd6388a36d",
-      "text": "Kind of help added",
-      "words": 4,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
+        },
         {
-          "file": "web/src/components/HelpSettings.svelte",
-          "line": 66,
-          "kind": "js-string",
-          "raw": "Kind of help added",
-          "quote": "'"
+          "file": "web/src/pages/AdminTags.svelte",
+          "line": 142,
+          "kind": "attr:label",
+          "raw": "Delete",
+          "quote": "\""
         }
       ]
     },
@@ -40476,9 +40447,9 @@
       ]
     },
     {
-      "id": "6ef1b2393923",
-      "text": "Kinds of help",
-      "words": 3,
+      "id": "c4d3b2851c80",
+      "text": "Help types",
+      "words": 2,
       "tier": "label",
       "status": "unreviewed",
       "replacement": null,
@@ -40488,15 +40459,15 @@
           "file": "web/src/components/HelpSettings.svelte",
           "line": 114,
           "kind": "markup",
-          "raw": "Kinds of help",
+          "raw": "Help types",
           "quote": null
         }
       ]
     },
     {
-      "id": "2d9630652b72",
-      "text": "No kinds of help yet.",
-      "words": 5,
+      "id": "bd3ce633497f",
+      "text": "None yet.",
+      "words": 2,
       "tier": "label",
       "status": "unreviewed",
       "replacement": null,
@@ -40506,7 +40477,7 @@
           "file": "web/src/components/HelpSettings.svelte",
           "line": 117,
           "kind": "markup",
-          "raw": "No kinds of help yet.",
+          "raw": "None yet.",
           "quote": null
         }
       ]
@@ -40566,9 +40537,9 @@
       ]
     },
     {
-      "id": "a51e3829a258",
-      "text": "Add a kind of help",
-      "words": 5,
+      "id": "9fd728c66c9a",
+      "text": "Add",
+      "words": 1,
       "tier": "label",
       "status": "unreviewed",
       "replacement": null,
@@ -40578,15 +40549,15 @@
           "file": "web/src/components/HelpSettings.svelte",
           "line": 193,
           "kind": "markup",
-          "raw": "Add a kind of help",
+          "raw": "Add",
           "quote": null
         }
       ]
     },
     {
-      "id": "bba6c2a5b013",
-      "text": "Up to {MAX_KINDS} kinds of help.",
-      "words": 5,
+      "id": "c88551816e49",
+      "text": "Up to {MAX_KINDS} help types.",
+      "words": 4,
       "tier": "label",
       "status": "unreviewed",
       "replacement": null,
@@ -40596,7 +40567,7 @@
           "file": "web/src/components/HelpSettings.svelte",
           "line": 196,
           "kind": "markup",
-          "raw": "Up to {MAX_KINDS} kinds of help.",
+          "raw": "Up to {MAX_KINDS} help types.",
           "quote": null
         }
       ]
@@ -58604,10 +58575,10 @@
       ]
     },
     {
-      "id": "880490d4b69f",
-      "text": "A kind of help needs a name.",
-      "words": 7,
-      "tier": "helper",
+      "id": "f83a4bc1f3f4",
+      "text": "Name is required.",
+      "words": 3,
+      "tier": "label",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -58616,7 +58587,7 @@
           "file": "web/src/lib/helpSettings.js",
           "line": 136,
           "kind": "js-string",
-          "raw": "A kind of help needs a name.",
+          "raw": "Name is required.",
           "quote": "'"
         }
       ]
@@ -69227,24 +69198,6 @@
           "line": 126,
           "kind": "attr:title",
           "raw": "Change motif",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "e2d0a54968ea",
-      "text": "Delete",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/AdminTags.svelte",
-          "line": 142,
-          "kind": "attr:label",
-          "raw": "Delete",
           "quote": "\""
         }
       ]

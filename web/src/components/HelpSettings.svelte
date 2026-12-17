@@ -63,7 +63,7 @@
       help = { ...help, kinds: [...help.kinds, made] };
       adding = false;
       openId = made.id;
-      showToast('Kind of help added', 'success');
+      showToast('Added', 'success');
     } catch (e) {
       showToast(e.message || 'Could not add', 'error');
     } finally {
@@ -111,10 +111,10 @@
     </p>
 
     <section class="help-part">
-      <h3>Kinds of help</h3>
+      <h3>Help types</h3>
 
       {#if help.kinds.length === 0 && !adding}
-        <p class="lt-muted note">No kinds of help yet.</p>
+        <p class="lt-muted note">None yet.</p>
       {/if}
 
       {#if help.kinds.length > 0}
@@ -190,10 +190,10 @@
         </form>
       {:else if canAddKind}
         <button type="button" class="help-add" onclick={startAdding}>
-          <Plus size={16} /> Add a kind of help
+          <Plus size={16} /> Add
         </button>
       {:else}
-        <p class="lt-muted note">Up to {MAX_KINDS} kinds of help.</p>
+        <p class="lt-muted note">Up to {MAX_KINDS} help types.</p>
       {/if}
     </section>
 

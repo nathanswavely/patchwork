@@ -133,7 +133,7 @@ export function kindBody(draft, active) {
  */
 export function kindNameProblem(name, others = []) {
   const trimmed = String(name || '').trim();
-  if (!trimmed) return 'A kind of help needs a name.';
+  if (!trimmed) return 'Name is required.';
   if (lengthOf(trimmed) > MAX_KIND_NAME) return `The name is at most ${MAX_KIND_NAME} characters.`;
   if (others.some((k) => fold(k.name) === fold(trimmed))) return `${trimmed} already exists.`;
   return '';

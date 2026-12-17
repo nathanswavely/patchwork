@@ -89,7 +89,7 @@
   async function remove() {
     try {
       await api(`nodes/${slug}/help/kinds/${kind.id}`, { method: 'DELETE' });
-      showToast('Kind of help deleted', 'success');
+      showToast('Deleted', 'success');
       onDeleted(kind.id);
     } catch (e) {
       showToast(e.message || 'Could not delete', 'error');
@@ -213,7 +213,7 @@
 
   <div class="kind-end">
     <ConfirmAction
-      label="Delete this kind of help"
+      label="Delete"
       confirmLabel="Delete"
       variant="danger"
       onConfirm={remove}
