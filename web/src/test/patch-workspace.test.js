@@ -141,19 +141,28 @@ describe('the workspace tabs are a bottom bar on a narrow screen', () => {
   it('never has more than five tabs to fit, for any viewer', () => {
     const most = workspaceTabs({ isAdmin: true, membershipRole: 'admin' });
     expect(ids(most)).toEqual(['governance', 'members', 'events', 'noticeboard', 'settings']);
+    // On a phone Governance and Settings are rows in the patch name's
+    // sheet and leave the bar (barTabs below).
+    expect(shell).toContain("const IN_SHEET = new Set(['governance', 'settings']);");
+    expect(shell).toContain('const barTabs = $derived(tabs.filter((t) => !IN_SHEET.has(t.id)));');
+    expect(shell).toContain("class:in-sheet={IN_SHEET.has(tab.id)}");
+    expect(shell).toMatch(/\.workspace-tab\.in-sheet \{\s*display: none;/);
+    expect(shell).toContain("hasSettings={tabs.some((t) => t.id === 'settings')}");
+    expect(source('components/PatchBarMenu.svelte')).toContain('{#if hasSettings}');
   });
 
   it('pins the tabs to the foot at the quilt rail\'s breakpoint and height', () => {
     // Liquid Textile's tab bar: fixed to the foot at 768px, --lt-tabbar-h
     // tall, the height SocialShell's rail is given there.
-    expect(shell).toContain('class:lt-tabbar={tabs.length >= 2}');
+    expect(shell).toContain('class:lt-tabbar={tabBar}');
+    expect(shell).toContain('const tabBar = $derived(barTabs.length >= 2 && barTabs.length <= 5);');
     const lt = source('vendor/liquid-textile/foundation.css');
     expect(lt).toMatch(/@media \(max-width: 768px\) \{\s*\.lt-tabbar,[\s\S]*?position: fixed;[\s\S]*?height: calc\(var\(--lt-tabbar-h\)/);
   });
 
   it('draws no bar for a single tab, and clears the bar only when there is one', () => {
-    expect(shell).toContain('class:single={tabs.length < 2}');
-    expect(shell).toContain('class:over-tab-bar={tabs.length >= 2}');
+    expect(shell).toContain('class:single={barTabs.length < 2}');
+    expect(shell).toContain('class:over-tab-bar={tabBar}');
   });
 
   it('lifts the sticky vote bar above whichever tab bar is at the foot', () => {

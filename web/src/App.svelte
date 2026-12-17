@@ -303,7 +303,7 @@
   // canonical URL is what people copy and share. The setup flow is gone
   // entirely, so /governance-setup lands on the governance hub.
   const REDIRECTS = {
-    redirectManage: (p) => `/patches/${p.slug}/governance`,
+    redirectManage: (p) => `/patches/${p.slug}/events`,
     redirectManageDeep: (p) => `/patches/${p.slug}/${p.rest}`,
     redirectCharters: (p) => `/patches/${p.slug}/governance/docs`,
     redirectChartersDeep: (p) => `/patches/${p.slug}/governance/docs/${p.rest}`,

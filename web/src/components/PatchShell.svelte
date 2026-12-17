@@ -212,6 +212,14 @@
     }))
   );
 
+  // On a phone the bar is for what people come to do, and what is about the
+  // patch itself, how it runs and how it is set up, is a row in the sheet
+  // under its name (PatchBarMenu). Liquid Textile's bar holds five tabs at
+  // most; past that the row stays a scrolling row at the top.
+  const IN_SHEET = new Set(['governance', 'settings']);
+  const barTabs = $derived(tabs.filter((t) => !IN_SHEET.has(t.id)));
+  const tabBar = $derived(barTabs.length >= 2 && barTabs.length <= 5);
+
   let finderProvider = $derived(workspaceFinderProvider(slug));
   let finderSearch = $derived(workspaceFinderSearch(slug));
 
@@ -245,6 +253,8 @@
           {slug}
           {node}
           {isAdmin}
+          hasSettings={tabs.some((t) => t.id === 'settings')}
+          hasGovernance={tabs.some((t) => t.id === 'governance')}
           {isUnclaimed}
           {isBanned}
           {viewerTrusted}
@@ -257,7 +267,7 @@
         />
       </div>
       <div class="crumb-group">
-        <ContextCrumb label={node?.name || slug} href={`${basePath}/governance`} />
+        <ContextCrumb label={node?.name || slug} href={`${basePath}/events`} />
         <a
           href="/patches/{slug}"
           class="view-profile-action"
@@ -302,8 +312,8 @@
            (f2660b9). At or below 768px, two or more tabs are its tab bar. -->
       <nav
         class="lt-tabs workspace-tabs"
-        class:lt-tabbar={tabs.length >= 2}
-        class:single={tabs.length < 2}
+        class:lt-tabbar={tabBar}
+        class:single={barTabs.length < 2}
         use:ltTabs={{ current: activeTab }}
       >
         {#each tabs as tab (tab.id)}
@@ -311,6 +321,7 @@
           <a
             href={tab.href}
             class="lt-tab workspace-tab"
+            class:in-sheet={IN_SHEET.has(tab.id)}
             aria-current={activeTab === tab.id ? 'page' : undefined}
             onclick={(e) => handleTabClick(e, tab.href)}
           >
@@ -341,7 +352,7 @@
     </div>
 
     <!-- Tab content -->
-    <div class="workspace-body work-content" class:over-tab-bar={tabs.length >= 2}>
+    <div class="workspace-body work-content" class:over-tab-bar={tabBar}>
       {@render children()}
     </div>
   {/if}
@@ -511,6 +522,10 @@
 
     .patch-bar-slot {
       display: flex;
+    }
+
+    .workspace-tab.in-sheet {
+      display: none;
     }
   }
 </style>
