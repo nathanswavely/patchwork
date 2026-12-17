@@ -213,6 +213,12 @@ func (n *Notifier) NotifyCoalesced(events []Event, merge func(userEvents []Event
 // a block must not leave somebody counted for words they never saw. It is in
 // the company of ProposalNew, whose title is the author's as well.
 //
+// HelpVolunteerAsked and HelpVolunteerAnswered are absent too. The first
+// carries no words of the person who asked (a kind and an area), and it is a
+// queue the coordinator answers for the patch, which a block must not empty
+// behind the patch's back. The second is a fixed sentence about the person's
+// own ask and standing, the kind of notice the paragraph above keeps.
+//
 // ProposalOutcome and ProposalReviewDue are absent because they carry no
 // author's words (a fixed sentence, and a title), so there is nothing for a
 // block to silence.

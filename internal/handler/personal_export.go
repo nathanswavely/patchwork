@@ -354,6 +354,36 @@ func personalExportSections() []personalExportSection {
 				WHERE ca.user_id = ? ORDER BY k.position, ca.kind_id, a.position, a.id`,
 		},
 		{
+			// Their own asks to volunteer
+			// (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
+			// decision 4): the kind and the patch by name, and whether they
+			// paused it. Each area and how it was answered, and what they
+			// told the coordinators, follow. Not who answered: that is the
+			// coordinator's act.
+			Key: "help_volunteering", Args: 1,
+			Query: `SELECT v.kind_id, k.name AS kind_name, k.node_id, n.slug AS node_slug, n.name AS node_name,
+				v.paused_at
+				FROM help_volunteers v
+				JOIN help_kinds k ON k.id = v.kind_id JOIN nodes n ON n.id = k.node_id
+				WHERE v.user_id = ? ORDER BY n.name, k.position, v.kind_id`,
+		},
+		{
+			Key: "help_volunteer_areas", Args: 1,
+			Query: `SELECT v.kind_id, k.name AS kind_name, va.area_id, a.name AS area_name,
+				va.status, va.asked_at, va.answered_at
+				FROM help_volunteer_areas va
+				JOIN help_volunteers v ON v.id = va.volunteer_id JOIN help_kinds k ON k.id = v.kind_id
+				LEFT JOIN help_areas a ON a.id = va.area_id
+				WHERE v.user_id = ? ORDER BY k.position, v.kind_id, a.position, va.id`,
+		},
+		{
+			Key: "help_volunteer_answers", Args: 1,
+			Query: `SELECT v.kind_id, k.name AS kind_name, ans.prompt, ans.answer
+				FROM help_volunteer_answers ans
+				JOIN help_volunteers v ON v.id = ans.volunteer_id JOIN help_kinds k ON k.id = v.kind_id
+				WHERE v.user_id = ? ORDER BY k.position, v.kind_id, ans.position, ans.id`,
+		},
+		{
 			// In-app notifications they received. ADR 002 leaves these behind
 			// on a seamrip because a fork rebuilds them from what travels;
 			// here there is nothing to rebuild them from, and they are the

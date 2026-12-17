@@ -20,6 +20,7 @@
  * @param {string}  opts.membershipRole
  * @param {object|null} opts.followerPermissions
  * @param {string} opts.publicMemberList
+ * @param {boolean} opts.takesVolunteers the node payload's takes_volunteers
  * @returns {Array<{id: string, label: string}>}
  */
 export function workspaceTabs({
@@ -28,6 +29,7 @@ export function workspaceTabs({
   membershipRole = '',
   followerPermissions = null,
   publicMemberList = 'everyone',
+  takesVolunteers = false,
 } = {}) {
   if (isUnclaimed) {
     const t = [{ id: 'events', label: 'Events' }];
@@ -66,6 +68,13 @@ export function workspaceTabs({
   // an instance admin with no role here.
   if (membershipRole === 'member' || membershipRole === 'admin')
     t.push({ id: 'noticeboard', label: 'Noticeboard' });
+  // "Lend a hand" (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md):
+  // where a member volunteers and a coordinator answers, shown only while
+  // the patch takes volunteers. A coordinator is always a member or admin.
+  // Anybody else who can open the patch reaches the page from the door on
+  // its public page, not from a tab.
+  if ((membershipRole === 'member' || membershipRole === 'admin') && takesVolunteers)
+    t.push({ id: 'lend-a-hand', label: 'Lend a hand' });
   if (isAdmin)
     t.push({ id: 'settings', label: 'Settings' });
 

@@ -27,6 +27,8 @@ func TestPaths(t *testing.T) {
 		{"noticeboard", PatchNoticeboard("gallery-row"), "/patches/gallery-row/noticeboard"},
 		{"notice", Notice("gallery-row", "n-1"), "/patches/gallery-row/noticeboard/n-1"},
 		{"noticeboard reports", PatchNoticeboardReports("gallery-row"), "/patches/gallery-row/settings/noticeboard"},
+		{"lend a hand", LendAHand("gallery-row"), "/patches/gallery-row/lend-a-hand"},
+		{"lend a hand section", LendAHandSection("gallery-row", "volunteers"), "/patches/gallery-row/lend-a-hand/volunteers"},
 		{"admin reports", AdminReports(), "/admin/review/reports"},
 		{"admin report messages", AdminReportMessages(), "/admin/review/reports?tab=messages"},
 		{"feedback", Feedback(), "/feedback"},

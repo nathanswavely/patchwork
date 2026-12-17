@@ -1,0 +1,228 @@
+/**
+ * "Lend a hand" (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
+ * decision 4): the door on a patch's page, the page with its two sections,
+ * and the coordinators' paged list.
+ *
+ * There is no Svelte render library in this project, so the wiring is
+ * asserted against the source text. The rules (the whole ask, its limits,
+ * the statuses in words) are pure functions tested in helpVolunteer.test.js.
+ */
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+function source(relPath) {
+  return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
+}
+
+// Comments blanked, so a rule is held to what ships and not to its notes.
+function shipped(relPath) {
+  return source(relPath)
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^[ \t]*\/\/.*$/gm, '');
+}
+
+const FILES = [
+  'pages/PatchHelpDesk.svelte',
+  'lib/helpSections.js',
+  'components/HelpVolunteer.svelte',
+  'components/HelpVolunteerCard.svelte',
+  'components/HelpVolunteers.svelte',
+  'components/LendAHandDoor.svelte',
+  'lib/helpVolunteer.js',
+];
+
+function apiCalls() {
+  const calls = [];
+  for (const file of FILES) {
+    const src = shipped(file);
+    const re = /api\(`([^`]+)`(?:,\s*\{\s*method:\s*'([A-Z]+)')?/g;
+    let m;
+    while ((m = re.exec(src))) {
+      calls.push(`${m[2] || 'GET'} ${m[1].replace(/\?.*$/, '')}`);
+    }
+    // No call hides behind a string built somewhere else.
+    expect(src.match(/\bapi\(/g)?.length || 0, file).toBe((src.match(/\bapi\(`/g) || []).length);
+  }
+  return calls;
+}
+
+describe('the door', () => {
+  const head = shipped('components/PatchProfileHead.svelte');
+  const door = shipped('components/LendAHandDoor.svelte');
+
+  it('is drawn from takes_volunteers on the node payload', () => {
+    expect(head).toContain('takesVolunteers: data.takes_volunteers === true,');
+    expect(head).toMatch(/let lendAHand = \$derived\(\s*loaded\?\.takesVolunteers === true/);
+    expect(head).toContain('{#if lendAHand}<LendAHandDoor {slug} />{/if}');
+  });
+
+  it('sits beside the relationship row, and not for the room, a banned viewer or a moved patch', () => {
+    expect(head.indexOf('<LendAHandDoor')).toBeGreaterThan(head.indexOf('<PatchRelationship'));
+    expect(head).toContain("membershipRole !== 'member' && membershipRole !== 'admin'");
+    expect(head).toContain('!isBanned && !node?.moved_to');
+  });
+
+  it('leads to the page, and sends a signed-out person to sign in and back', () => {
+    expect(door).toContain('let href = $derived(`/patches/${slug}/lend-a-hand`);');
+    expect(door).toContain('navigate(isLoggedIn() ? href : `/login?redirect=${encodeURIComponent(href)}`);');
+    expect(door).toContain('Lend a hand');
+  });
+});
+
+describe('the route and the page', () => {
+  const routes = source('lib/appRoutes.js');
+  const app = source('App.svelte');
+  const page = shipped('pages/PatchHelpDesk.svelte');
+
+  it('is registered, a section path before the bare one', () => {
+    const section = routes.indexOf("addRoute('/patches/:slug/lend-a-hand/:section', 'patchHelpDeskSection')");
+    const bare = routes.indexOf("addRoute('/patches/:slug/lend-a-hand', 'patchHelpDesk')");
+    expect(section).toBeGreaterThan(-1);
+    expect(bare).toBeGreaterThan(section);
+  });
+
+  it('renders inside the patch shell, signed in, on its own tab', () => {
+    expect(app).toContain("import PatchHelpDesk from './pages/PatchHelpDesk.svelte'");
+    expect(app.match(/'patchHelpDesk', 'patchHelpDeskSection'/g)).toHaveLength(2); // shell routes and auth-guarded
+    expect(app).toContain("if (name.startsWith('patchHelpDesk')) return 'lend-a-hand';");
+    expect(app).toContain('<PatchHelpDesk />');
+  });
+
+  it('is titled Lend a hand and renders the registry', () => {
+    expect(page).toContain('<h1>Lend a hand</h1>');
+    expect(page).toContain("import { helpSections } from '../lib/helpSections.js'");
+    expect(page).toContain('<Section {slug} {node} {volunteering} {onVolunteering} />');
+  });
+
+  it('has the two sections, the second for coordinators', () => {
+    const sections = shipped('lib/helpSections.js');
+    expect(sections).toContain("{ id: 'volunteer', label: 'Volunteer', component: HelpVolunteer, forCoordinators: false }");
+    expect(sections).toContain("{ id: 'volunteers', label: 'Volunteers', component: HelpVolunteers, forCoordinators: true }");
+  });
+
+  it('learns who coordinates from viewer.coordinates, never from the admins\' setup read', () => {
+    expect(page).toContain('api(`nodes/${asked}/help/volunteering`)');
+    expect(page).toContain('let coordinates = $derived(volunteering?.viewer.coordinates === true);');
+    expect(page).toContain('helpSections.filter((s) => !s.forCoordinators || coordinates)');
+    for (const file of FILES) {
+      expect(shipped(file), file).not.toMatch(/nodes\/\$\{\w+\}\/help`/);
+    }
+  });
+
+  it('forgets the last patch when the slug changes', () => {
+    expect(page).toMatch(/if \(!slug \|\| slug === loadedFor\) return;\s*loadedFor = slug;[\s\S]*?volunteering = null;/);
+    expect(page).toContain('if (asked === slug) volunteering = data;');
+  });
+});
+
+describe('the page calls the five endpoints and no other', () => {
+  it('reads one, writes through three, and pages the list', () => {
+    expect(apiCalls().sort()).toEqual([
+      'DELETE nodes/${slug}/help/kinds/${kind.id}/volunteer',
+      'GET nodes/${asked}/help/volunteering',
+      // Twice: the first page, and "More".
+      'GET nodes/${slug}/help/volunteers',
+      'GET nodes/${slug}/help/volunteers',
+      'POST nodes/${slug}/help/volunteer-areas/${item.id}/answer',
+      'PUT nodes/${slug}/help/kinds/${kind.id}/volunteer',
+    ]);
+  });
+
+  it('shows the message the server sent', () => {
+    for (const file of ['components/HelpVolunteerCard.svelte', 'components/HelpVolunteers.svelte']) {
+      expect(shipped(file), file).toMatch(/showToast\(e\.message \|\| /);
+    }
+  });
+});
+
+describe('the ask is sent whole', () => {
+  const card = shipped('components/HelpVolunteerCard.svelte');
+  const lib = shipped('lib/helpVolunteer.js');
+
+  it('builds every PUT with volunteerBody', () => {
+    expect(card).toMatch(/method: 'PUT',\s*body,/);
+    expect(card).toContain('put(volunteerBody(kind, draft, areas, mine?.paused === true))');
+    // Pausing sends what is stored, never what is typed.
+    expect(card).toContain('put(volunteerBody(kind, volunteerDraft(kind, mine), areas, paused))');
+    expect(card.match(/put\(/g)).toHaveLength(3); // the function and its two callers
+  });
+
+  it('puts every area, every answer and paused in the body, unconditionally', () => {
+    const body = lib.slice(lib.indexOf('export function volunteerBody'), lib.indexOf('export function volunteerProblem'));
+    for (const key of ['area_ids:', 'answers:', 'question_id:', 'answer:', 'paused:']) {
+      expect(body).toContain(key);
+    }
+    expect(body).not.toMatch(/\bif \(/);
+  });
+
+  it('mirrors the answer limit in the field', () => {
+    expect(card).toContain('maxlength={MAX_ANSWER}');
+    expect(lib).toContain('export const MAX_ANSWER = 1000;');
+  });
+
+  it('confirms before stepping back', () => {
+    expect(card).toMatch(/<ConfirmAction\s+label="Step back"\s+confirmLabel="Step back"\s+variant="danger"/);
+    expect(card).toContain("api(`nodes/${slug}/help/kinds/${kind.id}/volunteer`, { method: 'DELETE' })");
+  });
+
+  it('renders stored text as text, never as HTML or an href', () => {
+    for (const file of FILES.filter((f) => f.endsWith('.svelte'))) {
+      expect(shipped(file), file).not.toContain('{@html');
+    }
+    expect(card).toContain('<p class="text">{kind.guidelines_volunteer}</p>');
+    expect(source('components/HelpVolunteerCard.svelte')).toContain('white-space: pre-line;');
+    // The one href on a row is the person's profile, built from the username.
+    expect(shipped('components/HelpVolunteers.svelte')).toContain('return `/users/${encodeURIComponent(item.username)}`;');
+  });
+
+  it('offers no form to a banned viewer or on a moved patch, and tells a non-member once', () => {
+    const section = shipped('components/HelpVolunteer.svelte');
+    expect(section).toMatch(/\{#if viewer\.banned\}[\s\S]*?\{:else if hasMoved\}[\s\S]*?\{:else if volunteering\.kinds\.length === 0\}/);
+    expect(section).toMatch(/\{#if !viewer\.member\}\s*<p[^>]*>Once approved, you're a member of/);
+  });
+
+  it('draws no area control where the patch keeps none', () => {
+    expect(card).toMatch(/\{#if areas\.length > 0\}\s*<fieldset class="areas">/);
+  });
+});
+
+describe('the coordinators\' list is paged', () => {
+  const list = shipped('components/HelpVolunteers.svelte');
+
+  it('reads next_cursor and carries it back', () => {
+    expect(list).toContain("if (after) q.set('after', after);");
+    expect(list).toContain("nextCursor = data?.next_cursor || '';");
+    expect(list).toContain('query(which, nextCursor)');
+  });
+
+  it('asks by status and states both counts', () => {
+    expect(list).toContain("const q = new URLSearchParams({ status: which, limit: String(PAGE) });");
+    expect(list).toContain('`Waiting (${counts.pending})`');
+    expect(list).toContain('`Approved (${counts.active})`');
+  });
+
+  it('confirms an approval that makes a member, and a decline that ends one', () => {
+    expect(list).toContain("answerConfirm(item, 'approve')");
+    expect(list).toContain("answerConfirm(item, 'decline')");
+    expect(list).toContain("body: { answer: verdict },");
+    expect(list).toContain("{item.is_member ? 'Member' : 'Not a member'}");
+  });
+});
+
+describe('the words are the glossary\'s', () => {
+  const all = FILES.map(shipped).join('\n');
+
+  it('uses them', () => {
+    for (const phrase of ['Lend a hand', 'Before you lend a hand', 'Areas', 'Volunteers', 'Waiting', 'Approved', 'Declined']) {
+      expect(all).toContain(phrase);
+    }
+  });
+
+  it('says "kind of help" in no visible string, and asks with no exclamation or em dash', () => {
+    expect(all).not.toMatch(/kinds? of help/i);
+    expect(all).not.toMatch(/—/);
+    expect(all).not.toMatch(/'[^'\n]*![^'\n]*'/);
+  });
+});

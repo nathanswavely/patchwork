@@ -86,6 +86,9 @@ var addressedToThePerson = map[NotificationType]bool{
 	ClaimSetupExpiring:      true,
 	TagSuggestionApproved:   true,
 	TagSuggestionRejected:   true,
+	// The answer to their own ask to volunteer, which may also say they are
+	// now a member (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md).
+	HelpVolunteerAnswered: true,
 	// The stewards' answer to a message the person sent the Label. It names
 	// no patch today, so no level reaches it; it is listed so that stays
 	// true if one ever does.

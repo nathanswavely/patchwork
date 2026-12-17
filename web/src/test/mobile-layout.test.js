@@ -73,7 +73,7 @@ describe('ConfirmAction fits the row it opens in', () => {
   });
 
   it('keeps the prompt for a screen reader while hiding it on a phone', () => {
-    expect(src).toContain("prompt: 'Are you sure?',");
+    expect(src).toContain("prompt = 'Are you sure?',");
     expect(lt).toMatch(/@media \(max-width: 640px\) \{\s*\.lt-confirm-prompt \{\s*position: absolute;/);
   });
 });
