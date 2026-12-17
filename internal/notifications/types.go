@@ -41,7 +41,7 @@ func AllCategories() []CategoryInfo {
 		{CategoryEvents, "Events", "Submissions, links, and program offers", true},
 		{CategoryAdmin, "Admin", "Claim requests, submissions, suggested tags", true},
 		{CategoryNoticeboard, "Noticeboard", "A notice whose author chose to tell members, replies on notices you're in, and reports for admins", true},
-		{CategoryHelp, "Lend a hand", "Asks to volunteer, for the people who answer them, and the answer to your own", true},
+		{CategoryHelp, "Lend a hand", "Volunteer submissions, needs, and follow-ups", true},
 		{CategoryQuilt, "The quilt", "A monthly note naming the patches that joined. Off unless you ask for it, and the one notification here that is not about you.", false},
 	}
 }
@@ -542,7 +542,7 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	HelpVolunteerAsked: {CategoryHelp, "Somebody asked to volunteer in an area you cover", AudienceSpecificUser, PriorityNormal},
 	// High, for the reason an approved event submission is: it answers
 	// something the person asked, and a yes may have made them a member.
-	HelpVolunteerAnswered: {CategoryHelp, "Your ask to volunteer was answered", AudienceSpecificUser, PriorityHigh},
+	HelpVolunteerAnswered: {CategoryHelp, "Your request to volunteer was answered", AudienceSpecificUser, PriorityHigh},
 
 	// Priority is not what gates this one — DefaultEnabled refuses it on
 	// every channel until a person turns it on, so the priority here only

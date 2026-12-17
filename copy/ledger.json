@@ -26135,7 +26135,7 @@
       "text": "Lend a hand",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -26177,11 +26177,11 @@
       ]
     },
     {
-      "id": "56162c40875d",
-      "text": "Asks to volunteer, for the people who answer them, and the answer to your own",
-      "words": 15,
-      "tier": "helper",
-      "status": "unreviewed",
+      "id": "a7e06a586863",
+      "text": "Volunteer submissions, needs, and follow-ups",
+      "words": 5,
+      "tier": "label",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -26189,10 +26189,14 @@
           "file": "internal/notifications/types.go",
           "line": 44,
           "kind": "go-string",
-          "raw": "Asks to volunteer, for the people who answer them, and the answer to your own",
+          "raw": "Volunteer submissions, needs, and follow-ups",
           "quote": "\""
         }
-      ]
+      ],
+      "previous_ai_text": "Asks to volunteer, for the people who answer them, and the answer to your own",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "93929034995d",
@@ -27477,7 +27481,7 @@
       "text": "Somebody asked to volunteer in an area you cover",
       "words": 9,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -27491,11 +27495,11 @@
       ]
     },
     {
-      "id": "c7a514de8d5f",
-      "text": "Your ask to volunteer was answered",
+      "id": "c7bc9a217e57",
+      "text": "Your request to volunteer was answered",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -27503,10 +27507,14 @@
           "file": "internal/notifications/types.go",
           "line": 545,
           "kind": "go-string",
-          "raw": "Your ask to volunteer was answered",
+          "raw": "Your request to volunteer was answered",
           "quote": "\""
         }
-      ]
+      ],
+      "previous_ai_text": "Your ask to volunteer was answered",
+      "authorship": {
+        "kind": "edited"
+      }
     },
     {
       "id": "56a6ec6f75d2",
@@ -40150,7 +40158,7 @@
       "text": "People can ask to volunteer",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40171,11 +40179,11 @@
       ]
     },
     {
-      "id": "de09131a9ccc",
-      "text": "Adds Lend a hand to this patch's page. A coordinator's yes makes them a member.",
+      "id": "5419a6599a96",
+      "text": "Adds \"Lend a Hand\" to this patch's page. A coordinator's yes makes them a member.",
       "words": 15,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40183,10 +40191,14 @@
           "file": "web/src/components/HelpKindEditor.svelte",
           "line": 145,
           "kind": "markup",
-          "raw": "Adds Lend a hand to this patch's page. A coordinator's yes makes them a member.",
+          "raw": "Adds \"Lend a Hand\" to this patch's page. A coordinator's yes makes them a member.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "Adds Lend a hand to this patch's page. A coordinator's yes makes them a member.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "dcd1d5223f73",
@@ -41001,7 +41013,7 @@
       "text": "You're banned from this patch, so you can't volunteer here.",
       "words": 10,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41019,7 +41031,7 @@
       "text": "This patch has moved.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41062,7 +41074,7 @@
       "text": "Once approved, you're a member of {node?.name || 'this patch'}.",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41080,7 +41092,7 @@
       "text": "Paused",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41105,7 +41117,7 @@
       "text": "Not taking volunteers now.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41123,7 +41135,7 @@
       "text": "Step back",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41148,7 +41160,7 @@
       "text": "(required)",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41205,7 +41217,7 @@
       "text": "{listingNote(publicMemberList)} Its admins and members see you either way.",
       "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41223,7 +41235,7 @@
       "text": "Ask again",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41241,7 +41253,7 @@
       "text": "Could not load more",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41259,7 +41271,7 @@
       "text": "Volunteers",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41285,7 +41297,7 @@
       "text": "Could not load this.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41310,7 +41322,7 @@
       "text": "Not taking new volunteers",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -59312,7 +59324,7 @@
       "text": "volunteer",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -59331,7 +59343,7 @@
       "text": "Volunteer",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -59350,7 +59362,7 @@
       "text": "volunteers",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -59445,7 +59457,7 @@
       "text": "Choose at least one area.",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -59463,7 +59475,7 @@
       "text": "Answer the required questions.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -59481,7 +59493,7 @@
       "text": "Approved before areas, not for any one area",
       "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -59499,7 +59511,7 @@
       "text": "This makes them a member.",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -59517,7 +59529,7 @@
       "text": "Make them a member",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -59535,7 +59547,7 @@
       "text": "They stay a member.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -59553,7 +59565,7 @@
       "text": "This ends their approval.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -59571,7 +59583,7 @@
       "text": "End their volunteering",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [

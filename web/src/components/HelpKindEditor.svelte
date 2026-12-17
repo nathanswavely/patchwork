@@ -142,7 +142,7 @@
   <div class="lt-setting">
     <div class="setting-info">
       <span class="setting-label">People can ask to volunteer</span>
-      <span class="setting-desc lt-muted">Adds Lend a hand to this patch's page. A coordinator's yes makes them a member.</span>
+      <span class="setting-desc lt-muted">Adds "Lend a Hand" to this patch's page. A coordinator's yes makes them a member.</span>
     </div>
     <ToggleSwitch
       checked={kind.volunteers_ask}
