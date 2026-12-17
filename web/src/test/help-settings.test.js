@@ -70,7 +70,17 @@ describe('the Help section is in Patch Settings', () => {
   });
 
   it('is a component of its own, handed the patch by the page', () => {
-    expect(shipped('pages/PatchSettingsHelp.svelte')).toContain('<HelpSettings {slug} />');
+    expect(shipped('pages/PatchSettingsHelp.svelte')).toContain('<HelpSettings {slug} {kindId} />');
+  });
+
+  it('gives a help type a page of its own under the section', () => {
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/patches/:slug/settings/help/:kind', 'patchSettingsHelpKind');");
+    expect(source('App.svelte')).toContain("'patchSettingsHelpKind'");
+    expect(source('pages/PatchSettings.svelte')).toContain("if (currentPath.includes('/settings/help/')) return 'help';");
+    expect(shipped('pages/PatchSettingsHelp.svelte')).toContain("let kindId = $derived(getParams().kind || '');");
+    const list = shipped('components/HelpSettings.svelte');
+    expect(list).toContain('href="{base}/{kind.id}"');
+    expect(list).toContain('navigate(`${base}/${made.id}`);');
   });
 
   it('keeps every file well under the size ceiling', () => {
@@ -102,7 +112,7 @@ describe('the section calls the six endpoints and no other', () => {
   });
 
   it('shows the message the server sent', () => {
-    for (const file of ['components/HelpSettings.svelte', 'components/HelpAreasEditor.svelte', 'components/HelpKindEditor.svelte', 'components/HelpCoordinatorsEditor.svelte']) {
+    for (const file of ['components/HelpSettings.svelte', 'components/HelpAreasEditor.svelte', 'components/HelpKindEditor.svelte']) {
       expect(shipped(file), file).toMatch(/showToast\(e\.message \|\| /);
     }
   });
@@ -118,16 +128,34 @@ describe('the section calls the six endpoints and no other', () => {
 describe('the lists are saved whole', () => {
   it('puts the whole list of areas, built by the one function', () => {
     const src = shipped('components/HelpAreasEditor.svelte');
-    expect(src).toContain("api(`nodes/${slug}/help/areas`, { method: 'PUT', body: areasBody(draft) })");
-    // One save for the draft: no row writes on its own.
+    // Saved as they are changed, and every save is the whole list: a row
+    // not yet named is left out, and no row writes on its own.
+    expect(src).toContain("api(`nodes/${slug}/help/areas`, { method: 'PUT', body: areasBody(named) })");
     expect(src.match(/\bapi\(/g)).toHaveLength(1);
-    expect(src).toContain('disabled={saving || !!problem}');
+    expect(src).toContain('if (saving || problem || sameAreas(named, stored)) return;');
+    expect(src).toContain('onchange={save}');
+  });
+
+  it('asks before removing an area the patch keeps', () => {
+    const src = shipped('components/HelpAreasEditor.svelte');
+    expect(src).toContain("onclick={() => { if (area.id) removing = area.key; else remove(area); }}");
+    expect(src).toContain('{#if removing === area.key}');
   });
 
   it('puts the whole set of coordinators, built by the one function', () => {
-    const src = shipped('components/HelpCoordinatorsEditor.svelte');
+    // The kind's page saves them with the rest of the kind; the editor
+    // only edits the page's draft and writes nothing itself.
+    const src = shipped('components/HelpKindEditor.svelte');
     expect(src).toMatch(/api\(`nodes\/\$\{slug\}\/help\/kinds\/\$\{kind\.id\}\/coordinators`, \{\s*method: 'PUT',\s*body: coordinatorsBody\(rows, areas\),/);
-    expect(src.match(/method: '/g)).toHaveLength(1);
+    expect(src).toContain('bind:rows');
+    expect(shipped('components/HelpCoordinatorsEditor.svelte')).not.toMatch(/method: '/);
+  });
+
+  it('asks before leaving a help type with something unsaved', () => {
+    const src = shipped('components/HelpKindEditor.svelte');
+    expect(src).toContain('setLeaveGuard((path) => {');
+    expect(src).toContain("window.addEventListener('beforeunload', ask);");
+    expect(shipped('stores/router.svelte.js')).toContain('if (leaveGuard && pathname !== currentPath && !leaveGuard(path)) return;');
   });
 
   it('never makes "Not sure" a row', () => {

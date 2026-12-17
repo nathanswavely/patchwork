@@ -28558,7 +28558,7 @@
         },
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 62,
+          "line": 64,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -29837,7 +29837,7 @@
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 55,
+          "line": 99,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -29845,7 +29845,7 @@
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 74,
+          "line": 136,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -31646,15 +31646,15 @@
         },
         {
           "file": "web/src/components/HelpAreasEditor.svelte",
-          "line": 57,
+          "line": 64,
           "kind": "js-string",
           "raw": "PUT",
           "quote": "'",
           "at": "method"
         },
         {
-          "file": "web/src/components/HelpCoordinatorsEditor.svelte",
-          "line": 109,
+          "file": "web/src/components/HelpKindEditor.svelte",
+          "line": 113,
           "kind": "js-string",
           "raw": "PUT",
           "quote": "'",
@@ -32606,7 +32606,7 @@
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 91,
+          "line": 153,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -37113,6 +37113,13 @@
           "quote": null
         },
         {
+          "file": "web/src/components/HelpCoordinatorsEditor.svelte",
+          "line": 209,
+          "kind": "markup",
+          "raw": "Cancel",
+          "quote": null
+        },
+        {
           "file": "web/src/components/JoinSheet.svelte",
           "line": 171,
           "kind": "markup",
@@ -37864,13 +37871,6 @@
           "kind": "attr:title",
           "raw": "Close",
           "quote": "\""
-        },
-        {
-          "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 103,
-          "kind": "markup",
-          "raw": "Close",
-          "quote": null
         },
         {
           "file": "web/src/components/Modal.svelte",
@@ -39687,7 +39687,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpAreasEditor.svelte",
-          "line": 59,
+          "line": 68,
           "kind": "js-string",
           "raw": "Areas saved",
           "quote": "'"
@@ -39705,7 +39705,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpAreasEditor.svelte",
-          "line": 62,
+          "line": 71,
           "kind": "js-string",
           "raw": "Could not save the areas",
           "quote": "'"
@@ -39723,7 +39723,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpAreasEditor.svelte",
-          "line": 71,
+          "line": 80,
           "kind": "markup",
           "raw": "A label that marks a patch as serving a specific geographic area, like Southeast or West End. No logic/mapping data accesses it.",
           "quote": null
@@ -39744,12 +39744,34 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpAreasEditor.svelte",
-          "line": 82,
+          "line": 91,
           "kind": "attr:placeholder",
           "raw": "Name of the area",
           "quote": "\""
         }
       ]
+    },
+    {
+      "id": "322ace90d06b",
+      "text": "A removed area is removed from coordinator coverage. A coordinator left with no area covers nothing until you choose again.",
+      "words": 20,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpAreasEditor.svelte",
+          "line": 129,
+          "kind": "markup",
+          "raw": "A removed area is removed from coordinator coverage. A coordinator left with no area covers nothing until you choose again.",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": "A removed area is taken out of what each coordinator covers. A coordinator left with no area covers nothing until you choose again.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "f6e96a9b6be6",
@@ -39762,7 +39784,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpAreasEditor.svelte",
-          "line": 112,
+          "line": 132,
           "kind": "markup",
           "raw": "A person may provide \"{NOT_SURE}\" as their area, and those requests go to the overarching coordinators.",
           "quote": null
@@ -39784,7 +39806,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpAreasEditor.svelte",
-          "line": 118,
+          "line": 138,
           "kind": "markup",
           "raw": "Add an area",
           "quote": null
@@ -39802,7 +39824,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpAreasEditor.svelte",
-          "line": 121,
+          "line": 141,
           "kind": "markup",
           "raw": "Up to {MAX_AREAS} areas.",
           "quote": null
@@ -39810,84 +39832,37 @@
       ]
     },
     {
-      "id": "322ace90d06b",
-      "text": "A removed area is removed from coordinator coverage. A coordinator left with no area covers nothing until you choose again.",
-      "words": 20,
-      "tier": "prose",
-      "status": "human",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HelpAreasEditor.svelte",
-          "line": 128,
-          "kind": "markup",
-          "raw": "A removed area is removed from coordinator coverage. A coordinator left with no area covers nothing until you choose again.",
-          "quote": null
-        }
-      ],
-      "previous_ai_text": "A removed area is taken out of what each coordinator covers. A coordinator left with no area covers nothing until you choose again.",
-      "authorship": {
-        "kind": "written"
-      }
-    },
-    {
-      "id": "ba06242948bf",
-      "text": "Undo changes",
+      "id": "03228399aa15",
+      "text": "Every area",
       "words": 2,
       "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HelpAreasEditor.svelte",
-          "line": 135,
-          "kind": "markup",
-          "raw": "Undo changes",
-          "quote": null
-        },
-        {
-          "file": "web/src/components/HelpCoordinatorsEditor.svelte",
-          "line": 244,
-          "kind": "markup",
-          "raw": "Undo changes",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "30ed5c0fb5fa",
-      "text": "Coordinators saved",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
-          "line": 115,
+          "line": 43,
           "kind": "js-string",
-          "raw": "Coordinators saved",
+          "raw": "Every area",
           "quote": "'"
         }
       ]
     },
     {
-      "id": "5305d60ff717",
-      "text": "Could not save the coordinators",
-      "words": 5,
+      "id": "bbb50cdf20b9",
+      "text": "No areas",
+      "words": 2,
       "tier": "label",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
-          "line": 117,
+          "line": 45,
           "kind": "js-string",
-          "raw": "Could not save the coordinators",
+          "raw": "No areas",
           "quote": "'"
         }
       ]
@@ -39903,7 +39878,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
-          "line": 126,
+          "line": 131,
           "kind": "markup",
           "raw": "The people who administrate this help-type.",
           "quote": null
@@ -39925,7 +39900,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
-          "line": 188,
+          "line": 160,
           "kind": "markup",
           "raw": "No coordinators yet.",
           "quote": null
@@ -39943,63 +39918,16 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
-          "line": 193,
+          "line": 165,
           "kind": "markup",
           "raw": "Add a coordinator",
           "quote": null
-        }
-      ]
-    },
-    {
-      "id": "6497fc6f8400",
-      "text": "Search members",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
+        },
         {
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
-          "line": 197,
-          "kind": "attr:placeholder",
-          "raw": "Search members",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "feee25f9d0dc",
-      "text": "already a coordinator",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HelpCoordinatorsEditor.svelte",
-          "line": 217,
+          "line": 213,
           "kind": "markup",
-          "raw": "already a coordinator",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "6f5c9c2a0c9f",
-      "text": "No members found.",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HelpCoordinatorsEditor.svelte",
-          "line": 224,
-          "kind": "markup",
-          "raw": "No members found.",
+          "raw": "Add a coordinator",
           "quote": null
         }
       ]
@@ -40015,7 +39943,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
-          "line": 228,
+          "line": 168,
           "kind": "markup",
           "raw": "Up to {MAX_COORDINATORS} coordinators.",
           "quote": null
@@ -40033,9 +39961,63 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpCoordinatorsEditor.svelte",
-          "line": 235,
+          "line": 173,
           "kind": "markup",
           "raw": "No areas left for {stranded.map(nameOf).join(', ')}. Saving sets every area.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "6497fc6f8400",
+      "text": "Search members",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpCoordinatorsEditor.svelte",
+          "line": 217,
+          "kind": "attr:placeholder",
+          "raw": "Search members",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "feee25f9d0dc",
+      "text": "already a coordinator",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpCoordinatorsEditor.svelte",
+          "line": 236,
+          "kind": "markup",
+          "raw": "already a coordinator",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "6f5c9c2a0c9f",
+      "text": "No members found.",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpCoordinatorsEditor.svelte",
+          "line": 243,
+          "kind": "markup",
+          "raw": "No members found.",
           "quote": null
         }
       ]
@@ -40051,14 +40033,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 62,
+          "line": 106,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 83,
+          "line": 145,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
@@ -40108,6 +40090,24 @@
       ]
     },
     {
+      "id": "5305d60ff717",
+      "text": "Could not save the coordinators",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpKindEditor.svelte",
+          "line": 124,
+          "kind": "js-string",
+          "raw": "Could not save the coordinators",
+          "quote": "'"
+        }
+      ]
+    },
+    {
       "id": "00035f6765ba",
       "text": "Could not delete",
       "words": 3,
@@ -40118,7 +40118,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 95,
+          "line": 158,
           "kind": "js-string",
           "raw": "Could not delete",
           "quote": "'"
@@ -40136,7 +40136,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 109,
+          "line": 169,
           "kind": "markup",
           "raw": "Turning it off deletes nothing.",
           "quote": null
@@ -40154,14 +40154,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 120,
+          "line": 180,
           "kind": "markup",
           "raw": "Name",
           "quote": null
         },
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 160,
+          "line": 170,
           "kind": "markup",
           "raw": "Name",
           "quote": null
@@ -40214,14 +40214,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 125,
+          "line": 185,
           "kind": "markup",
           "raw": "Description",
           "quote": null
         },
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 170,
+          "line": 180,
           "kind": "markup",
           "raw": "Description",
           "quote": null
@@ -40288,7 +40288,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 129,
+          "line": 189,
           "kind": "markup",
           "raw": "Guidelines",
           "quote": null
@@ -40306,7 +40306,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 131,
+          "line": 191,
           "kind": "markup",
           "raw": "Who it is for and what you'll do",
           "quote": null
@@ -40328,7 +40328,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 135,
+          "line": 195,
           "kind": "markup",
           "raw": "Before you ask",
           "quote": null
@@ -40346,7 +40346,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 146,
+          "line": 206,
           "kind": "markup",
           "raw": "Before you lend a hand",
           "quote": null
@@ -40371,7 +40371,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 156,
+          "line": 216,
           "kind": "markup",
           "raw": "Questions",
           "quote": null
@@ -40389,7 +40389,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 158,
+          "line": 218,
           "kind": "markup",
           "raw": "Asked when someone volunteers. Up to {MAX_QUESTIONS}.",
           "quote": null
@@ -40407,7 +40407,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 169,
+          "line": 229,
           "kind": "attr:placeholder",
           "raw": "e.g. Do you have a shovel?",
           "quote": "\""
@@ -40425,7 +40425,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 175,
+          "line": 235,
           "kind": "markup",
           "raw": "Required",
           "quote": null
@@ -40443,27 +40443,9 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 190,
+          "line": 250,
           "kind": "markup",
           "raw": "Add a question",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "35c5fe43950d",
-      "text": "Not saved yet",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 202,
-          "kind": "markup",
-          "raw": "Not saved yet",
           "quote": null
         }
       ]
@@ -40479,9 +40461,27 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 206,
+          "line": 254,
           "kind": "markup",
           "raw": "Coordinators",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "35c5fe43950d",
+      "text": "Not saved yet",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpKindEditor.svelte",
+          "line": 265,
+          "kind": "markup",
+          "raw": "Not saved yet",
           "quote": null
         }
       ]
@@ -40497,7 +40497,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 216,
+          "line": 271,
           "kind": "attr:label",
           "raw": "Delete",
           "quote": "\""
@@ -40512,6 +40512,56 @@
       ]
     },
     {
+      "id": "85bcf41666a5",
+      "text": "Discard changes?",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpKindEditor.svelte",
+          "line": 279,
+          "kind": "attr:label",
+          "raw": "Discard changes?",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/HelpKindEditor.svelte",
+          "line": 280,
+          "kind": "markup",
+          "raw": "Discard changes?",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "eb1a70e39274",
+      "text": "Discard",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpKindEditor.svelte",
+          "line": 282,
+          "kind": "markup",
+          "raw": "Discard",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/RulesProposalEditor.svelte",
+          "line": 287,
+          "kind": "markup",
+          "raw": "Discard",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "4c45a2e67fd9",
       "text": "Could not add",
       "words": 3,
@@ -40522,7 +40572,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 68,
+          "line": 70,
           "kind": "js-string",
           "raw": "Could not add",
           "quote": "'"
@@ -40540,7 +40590,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 91,
+          "line": 93,
           "kind": "js-string",
           "raw": "No coordinators yet",
           "quote": "'"
@@ -40558,7 +40608,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 97,
+          "line": 100,
+          "kind": "markup",
+          "raw": "Help",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/HelpSettings.svelte",
+          "line": 114,
           "kind": "markup",
           "raw": "Help",
           "quote": null
@@ -40584,7 +40641,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 100,
+          "line": 104,
           "kind": "markup",
           "raw": "Loading...",
           "quote": null
@@ -40714,14 +40771,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 102,
+          "line": 106,
           "kind": "markup",
           "raw": "Only this patch's admins can open this.",
           "quote": null
         },
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 107,
+          "line": 111,
           "kind": "markup",
           "raw": "Only this patch's admins can open this.",
           "quote": null
@@ -40739,7 +40796,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 104,
+          "line": 108,
           "kind": "markup",
           "raw": "Could not load the help settings.",
           "quote": null
@@ -40757,7 +40814,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 105,
+          "line": 109,
           "kind": "markup",
           "raw": "Try again",
           "quote": null
@@ -40767,6 +40824,24 @@
           "line": 159,
           "kind": "markup",
           "raw": "Try again",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "0802559db137",
+      "text": "Not found.",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpSettings.svelte",
+          "line": 128,
+          "kind": "markup",
+          "raw": "Not found.",
           "quote": null
         }
       ]
@@ -40782,7 +40857,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 110,
+          "line": 132,
           "kind": "markup",
           "raw": "What kind of help this patch offers, like rides, yard work or meals.",
           "quote": null
@@ -40804,7 +40879,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 114,
+          "line": 136,
           "kind": "markup",
           "raw": "Help types",
           "quote": null
@@ -40822,7 +40897,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 117,
+          "line": 139,
           "kind": "markup",
           "raw": "None yet.",
           "quote": null
@@ -40847,7 +40922,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 143,
+          "line": 154,
           "kind": "markup",
           "raw": "Off",
           "quote": null
@@ -40865,7 +40940,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 165,
+          "line": 175,
           "kind": "attr:placeholder",
           "raw": "e.g. Rides",
           "quote": "\""
@@ -40883,7 +40958,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 175,
+          "line": 185,
           "kind": "attr:placeholder",
           "raw": "A sentence or two",
           "quote": "\""
@@ -40901,7 +40976,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 193,
+          "line": 203,
           "kind": "markup",
           "raw": "Add",
           "quote": null
@@ -40919,7 +40994,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 196,
+          "line": 206,
           "kind": "markup",
           "raw": "Up to {MAX_KINDS} help types.",
           "quote": null
@@ -40937,7 +41012,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 201,
+          "line": 211,
           "kind": "markup",
           "raw": "Areas",
           "quote": null
@@ -81505,7 +81580,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettings.svelte",
-          "line": 109,
+          "line": 110,
           "kind": "markup",
           "raw": "You do not have permission to view settings.",
           "quote": null
@@ -81523,7 +81598,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettings.svelte",
-          "line": 116,
+          "line": 117,
           "kind": "markup",
           "raw": "You are here as an admin of this quilt, not as an admin of this patch.\n      Changes you save are this patch's.",
           "quote": null
@@ -81541,7 +81616,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettings.svelte",
-          "line": 120,
+          "line": 121,
           "kind": "attr:title",
           "raw": "Patch Settings",
           "quote": "\""
@@ -87700,24 +87775,6 @@
           "line": 286,
           "kind": "markup",
           "raw": "Restored unsaved changes from {draftTimestamp ? new Date(draftTimestamp).toLocaleTimeString() : 'earlier'}",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "eb1a70e39274",
-      "text": "Discard",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/RulesProposalEditor.svelte",
-          "line": 287,
-          "kind": "markup",
-          "raw": "Discard",
           "quote": null
         }
       ]
@@ -101780,6 +101837,49 @@
           "kind": "attr:label",
           "raw": "Delete",
           "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "ba06242948bf",
+      "text": "Undo changes",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpAreasEditor.svelte",
+          "line": 135,
+          "kind": "markup",
+          "raw": "Undo changes",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/HelpCoordinatorsEditor.svelte",
+          "line": 244,
+          "kind": "markup",
+          "raw": "Undo changes",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "30ed5c0fb5fa",
+      "text": "Coordinators saved",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpCoordinatorsEditor.svelte",
+          "line": 115,
+          "kind": "js-string",
+          "raw": "Coordinators saved",
+          "quote": "'"
         }
       ]
     }

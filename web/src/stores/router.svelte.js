@@ -126,9 +126,23 @@ function moreSpecific(a, b) {
  * The same path (a forced reload of it) keeps its place, and back/forward
  * is handlePopState's, which leaves the browser to restore the position.
  */
+// A page holding unsaved work may ask to be consulted before the app
+// navigates away from it: the guard is handed the path and answers whether
+// to go. One at a time, and the page that set it takes it away.
+let leaveGuard = null;
+
+/** Set the leave guard; the function returned removes it. */
+export function setLeaveGuard(guard) {
+  leaveGuard = guard;
+  return () => {
+    if (leaveGuard === guard) leaveGuard = null;
+  };
+}
+
 export function navigate(path, options = {}) {
   const [pathname, search] = path.split('?');
   if (pathname === currentPath && !options.force) return;
+  if (leaveGuard && pathname !== currentPath && !leaveGuard(path)) return;
   window.history.pushState({}, '', path);
   if (pathname !== currentPath) window.scrollTo(0, 0);
   currentPath = pathname;
