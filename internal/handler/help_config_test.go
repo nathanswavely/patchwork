@@ -28,12 +28,12 @@ const (
 func (rm *room) helpCall(t *testing.T, method, pattern, slug, kindID string, body interface{}, token string) *httptest.ResponseRecorder {
 	t.Helper()
 	handlers := map[string]http.HandlerFunc{
-		"GET " + helpPath:     handler.GetHelp(rm.db),
-		"PUT " + helpAreas:    handler.SetHelpAreas(rm.db),
-		"POST " + helpKinds:   handler.CreateHelpKind(rm.db),
-		"PATCH " + helpKind:   handler.UpdateHelpKind(rm.db),
-		"DELETE " + helpKind:  handler.DeleteHelpKind(rm.db),
-		"PUT " + helpCoords:   handler.SetHelpCoordinators(rm.db),
+		"GET " + helpPath:    handler.GetHelp(rm.db),
+		"PUT " + helpAreas:   handler.SetHelpAreas(rm.db),
+		"POST " + helpKinds:  handler.CreateHelpKind(rm.db),
+		"PATCH " + helpKind:  handler.UpdateHelpKind(rm.db),
+		"DELETE " + helpKind: handler.DeleteHelpKind(rm.db),
+		"PUT " + helpCoords:  handler.SetHelpCoordinators(rm.db),
 	}
 	h, ok := handlers[method+" "+pattern]
 	if !ok {
@@ -263,16 +263,16 @@ func TestAreasRefuseWhatTheListCannotHold(t *testing.T) {
 		tooMany = append(tooMany, helpBody{"name": "Area " + strings.Repeat("i", i+1)})
 	}
 	cases := map[string][]helpBody{
-		"a duplicate name":                   {{"name": "West End"}, {"name": "West End"}},
-		"a duplicate that differs by case":   {{"name": "ÉMILE Street"}, {"name": "émile street"}},
-		"the reserved name":                  {{"name": "Not sure"}},
-		"the reserved name in another case":  {{"name": "  NOT   SURE "}},
-		"an empty name":                      {{"name": "  "}},
-		"a name of 61 characters":            {{"name": strings.Repeat("a", 61)}},
-		"an id that is another patch's":      {{"id": elsewhereArea, "name": "Mine now"}},
-		"an id that is nobody's":             {{"id": "no-such-area", "name": "Somewhere"}},
-		"an id repeated":                     {{"id": ids[0], "name": "Southeast"}, {"id": ids[0], "name": "Southeast again"}},
-		"more than forty":                    tooMany,
+		"a duplicate name":                  {{"name": "West End"}, {"name": "West End"}},
+		"a duplicate that differs by case":  {{"name": "ÉMILE Street"}, {"name": "émile street"}},
+		"the reserved name":                 {{"name": "Not sure"}},
+		"the reserved name in another case": {{"name": "  NOT   SURE "}},
+		"an empty name":                     {{"name": "  "}},
+		"a name of 61 characters":           {{"name": strings.Repeat("a", 61)}},
+		"an id that is another patch's":     {{"id": elsewhereArea, "name": "Mine now"}},
+		"an id that is nobody's":            {{"id": "no-such-area", "name": "Somewhere"}},
+		"an id repeated":                    {{"id": ids[0], "name": "Southeast"}, {"id": ids[0], "name": "Southeast again"}},
+		"more than forty":                   tooMany,
 	}
 	for name, areas := range cases {
 		if w := rm.help(t, "PUT", helpAreas, "", helpBody{"areas": areas}, rm.adminTok); w.Code != http.StatusBadRequest {
@@ -422,18 +422,18 @@ func TestPatchingAKindRefusesWhatItCannotHold(t *testing.T) {
 		six = append(six, helpBody{"prompt": "Question " + strings.Repeat("?", i+1)})
 	}
 	bad := map[string]helpBody{
-		"another kind's name":              {"name": "rides"},
-		"an empty name":                    {"name": " "},
-		"a name of 61 characters":          {"name": strings.Repeat("n", 61)},
-		"a description of 501":             {"description": strings.Repeat("d", 501)},
-		"guidelines for asking of 4001":    {"guidelines_ask": strings.Repeat("g", 4001)},
-		"guidelines for volunteers, 4001":  {"guidelines_volunteer": strings.Repeat("g", 4001)},
-		"six questions":                    {"questions": six},
-		"an empty question":                {"questions": []helpBody{{"prompt": ""}}},
-		"a question of 201 characters":     {"questions": []helpBody{{"prompt": strings.Repeat("q", 201)}}},
-		"a question id of another kind":    {"questions": []helpBody{{"id": otherQuestion, "prompt": "Mine now?"}}},
-		"a question id that is nobody's":   {"questions": []helpBody{{"id": "no-such", "prompt": "Whose?"}}},
-		"a body that is not the shape":     {"questions": "five"},
+		"another kind's name":             {"name": "rides"},
+		"an empty name":                   {"name": " "},
+		"a name of 61 characters":         {"name": strings.Repeat("n", 61)},
+		"a description of 501":            {"description": strings.Repeat("d", 501)},
+		"guidelines for asking of 4001":   {"guidelines_ask": strings.Repeat("g", 4001)},
+		"guidelines for volunteers, 4001": {"guidelines_volunteer": strings.Repeat("g", 4001)},
+		"six questions":                   {"questions": six},
+		"an empty question":               {"questions": []helpBody{{"prompt": ""}}},
+		"a question of 201 characters":    {"questions": []helpBody{{"prompt": strings.Repeat("q", 201)}}},
+		"a question id of another kind":   {"questions": []helpBody{{"id": otherQuestion, "prompt": "Mine now?"}}},
+		"a question id that is nobody's":  {"questions": []helpBody{{"id": "no-such", "prompt": "Whose?"}}},
+		"a body that is not the shape":    {"questions": "five"},
 	}
 	for name, body := range bad {
 		if w := rm.help(t, "PATCH", helpKind, kindID, body, rm.adminTok); w.Code != http.StatusBadRequest {
