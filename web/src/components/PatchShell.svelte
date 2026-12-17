@@ -218,9 +218,13 @@
     }))
   );
 
-  // Liquid Textile's bar holds five tabs at most. An admin of a patch that
-  // takes volunteers has six, and keeps the scrolling tab row on a phone.
-  const tabBar = $derived(tabs.length >= 2 && tabs.length <= 5);
+  // Liquid Textile's bar holds five tabs at most, and an admin of a patch
+  // that takes volunteers has six. Settings is the one tab only admins
+  // have, so on a phone it leaves the bar for a gear in the header and
+  // everybody in a patch finds the same bar at the foot.
+  const settingsTab = $derived(tabs.find((t) => t.id === 'settings') || null);
+  const barTabs = $derived(tabs.filter((t) => t.id !== 'settings'));
+  const tabBar = $derived(barTabs.length >= 2 && barTabs.length <= 5);
 
   let finderProvider = $derived(workspaceFinderProvider(slug));
   let finderSearch = $derived(workspaceFinderSearch(slug));
@@ -266,6 +270,17 @@
           onChanged={reloadStanding}
         />
       </div>
+      {#if settingsTab}
+        <a
+          href={settingsTab.href}
+          class="bar-settings"
+          aria-label="Settings"
+          aria-current={activeTab === 'settings' ? 'page' : undefined}
+          onclick={(e) => handleTabClick(e, settingsTab.href)}
+        >
+          <GearSix size={22} weight="duotone" />
+        </a>
+      {/if}
       <div class="crumb-group">
         <ContextCrumb label={node?.name || slug} href={`${basePath}/governance`} />
         <a
@@ -313,7 +328,7 @@
       <nav
         class="lt-tabs workspace-tabs"
         class:lt-tabbar={tabBar}
-        class:single={tabs.length < 2}
+        class:single={barTabs.length < 2}
         use:ltTabs={{ current: activeTab }}
       >
         {#each tabs as tab (tab.id)}
@@ -321,6 +336,7 @@
           <a
             href={tab.href}
             class="lt-tab workspace-tab"
+            class:in-header={tab.id === 'settings'}
             aria-current={activeTab === tab.id ? 'page' : undefined}
             onclick={(e) => handleTabClick(e, tab.href)}
           >
@@ -502,6 +518,22 @@
     transition: background 150ms ease, color 150ms ease;
   }
 
+  /* The phone's way to Settings, beside the bell. */
+  .bar-settings {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: var(--radius);
+    color: var(--color-text-muted);
+  }
+
+  .bar-settings[aria-current="page"] {
+    color: var(--color-primary);
+  }
+
   .view-profile-action:hover {
     color: var(--color-text);
     background: var(--color-overlay);
@@ -519,8 +551,13 @@
       display: none;
     }
 
-    .patch-bar-slot {
+    .patch-bar-slot,
+    .bar-settings {
       display: flex;
+    }
+
+    .workspace-tab.in-header {
+      display: none;
     }
   }
 </style>

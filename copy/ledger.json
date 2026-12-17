@@ -19415,7 +19415,7 @@
         },
         {
           "file": "internal/handler/node_read.go",
-          "line": 333,
+          "line": 345,
           "kind": "go-error-body",
           "raw": "failed to read node",
           "quote": null
@@ -21406,7 +21406,7 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 473,
+          "line": 503,
           "kind": "go-error-body",
           "raw": "you have downloaded your data several times just now — try again in a few minutes",
           "quote": null
@@ -21424,14 +21424,14 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 487,
+          "line": 517,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
         },
         {
           "file": "internal/handler/personal_export.go",
-          "line": 499,
+          "line": 529,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
@@ -38002,6 +38002,13 @@
           "at": "label"
         },
         {
+          "file": "web/src/components/PatchShell.svelte",
+          "line": 277,
+          "kind": "attr:aria-label",
+          "raw": "Settings",
+          "quote": "\""
+        },
+        {
           "file": "web/src/components/SettingsShell.svelte",
           "line": 17,
           "kind": "js-string",
@@ -44937,14 +44944,14 @@
         },
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 275,
+          "line": 290,
           "kind": "attr:title",
           "raw": "View the public profile",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 276,
+          "line": 291,
           "kind": "attr:aria-label",
           "raw": "View the public profile",
           "quote": "\""
@@ -47247,7 +47254,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 283,
+          "line": 298,
           "kind": "attr:placeholder",
           "raw": "Search this patch…",
           "quote": "\""
@@ -47265,7 +47272,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 301,
+          "line": 316,
           "kind": "markup",
           "raw": "Retry",
           "quote": null

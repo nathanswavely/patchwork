@@ -173,22 +173,26 @@ describe('the workspace tabs are a bottom bar on a narrow screen', () => {
   it('never has more than five tabs to fit unless the patch takes volunteers', () => {
     const most = workspaceTabs({ isAdmin: true, membershipRole: 'admin' });
     expect(ids(most)).toEqual(['governance', 'members', 'events', 'noticeboard', 'settings']);
-    // An admin of a patch that takes volunteers has six: the bar holds five,
-    // so that row stays a scrolling row of tabs (tabBar below).
+    // An admin of a patch that takes volunteers has six and the bar holds
+    // five, so on a phone Settings is a gear in the header (barTabs below).
     expect(workspaceTabs({ isAdmin: true, membershipRole: 'admin', takesVolunteers: true })).toHaveLength(6);
+    expect(shell).toContain("const barTabs = $derived(tabs.filter((t) => t.id !== 'settings'));");
+    expect(shell).toContain("class:in-header={tab.id === 'settings'}");
+    expect(shell).toMatch(/\.workspace-tab\.in-header \{\s*display: none;/);
+    expect(shell).toContain('class="bar-settings"');
   });
 
   it('pins the tabs to the foot at the quilt rail\'s breakpoint and height', () => {
     // Liquid Textile's tab bar: fixed to the foot at 768px, --lt-tabbar-h
     // tall, the height SocialShell's rail is given there.
     expect(shell).toContain('class:lt-tabbar={tabBar}');
-    expect(shell).toContain('const tabBar = $derived(tabs.length >= 2 && tabs.length <= 5);');
+    expect(shell).toContain('const tabBar = $derived(barTabs.length >= 2 && barTabs.length <= 5);');
     const lt = source('vendor/liquid-textile/foundation.css');
     expect(lt).toMatch(/@media \(max-width: 768px\) \{\s*\.lt-tabbar,[\s\S]*?position: fixed;[\s\S]*?height: calc\(var\(--lt-tabbar-h\)/);
   });
 
   it('draws no bar for a single tab, and clears the bar only when there is one', () => {
-    expect(shell).toContain('class:single={tabs.length < 2}');
+    expect(shell).toContain('class:single={barTabs.length < 2}');
     expect(shell).toContain('class:over-tab-bar={tabBar}');
   });
 
