@@ -59463,9 +59463,9 @@
       ]
     },
     {
-      "id": "ef4683c3dc77",
-      "text": "Volunteer",
-      "words": 1,
+      "id": "5e2b8e96503d",
+      "text": "Sign up",
+      "words": 2,
       "tier": "label",
       "status": "unreviewed",
       "replacement": null,
@@ -59475,7 +59475,7 @@
           "file": "web/src/lib/helpSections.js",
           "line": 29,
           "kind": "js-string",
-          "raw": "Volunteer",
+          "raw": "Sign up",
           "quote": "'",
           "at": "label"
         }

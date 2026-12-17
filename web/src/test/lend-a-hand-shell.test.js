@@ -96,9 +96,9 @@ describe('the route and the page', () => {
     expect(page).toContain('<Section {slug} {node} {volunteering} {onVolunteering} />');
   });
 
-  it('has the two sections, the second for coordinators', () => {
+  it('has the two sections, the coordinators' first', () => {
     const sections = shipped('lib/helpSections.js');
-    expect(sections).toContain("{ id: 'volunteer', label: 'Volunteer', component: HelpVolunteer, forCoordinators: false }");
+    expect(sections).toContain("{ id: 'volunteer', label: 'Sign up', component: HelpVolunteer, forCoordinators: false }");
     expect(sections).toContain("{ id: 'volunteers', label: 'Volunteers', component: HelpVolunteers, forCoordinators: true }");
   });
 

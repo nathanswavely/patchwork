@@ -26,5 +26,5 @@ export const helpSections = [
   // First, so a person who coordinates lands on who is waiting on them;
   // everybody else has only the one section and lands on that.
   { id: 'volunteers', label: 'Volunteers', component: HelpVolunteers, forCoordinators: true },
-  { id: 'volunteer', label: 'Volunteer', component: HelpVolunteer, forCoordinators: false },
+  { id: 'volunteer', label: 'Sign up', component: HelpVolunteer, forCoordinators: false },
 ];
