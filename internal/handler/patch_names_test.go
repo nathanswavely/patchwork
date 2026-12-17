@@ -193,7 +193,7 @@ func TestPatchScopedSurfacesNameMembersThroughThePatchHelper(t *testing.T) {
 		"notices.go", "comments.go", "proposals.go", "proposal_create.go", "proposal_resolve.go", "proposal_get.go",
 		"proposal_vote.go", "proposal_withdraw.go", "proposal_update.go", "revisions.go", "governance_record.go",
 		"seats.go", "election_view.go", "attestations.go", "amendment_attestations.go", "activity.go",
-		"mentions.go", "moderation_log.go",
+		"mentions.go", "moderation_log.go", "help_config_read.go",
 	} {
 		src, err := os.ReadFile(f)
 		if err != nil {

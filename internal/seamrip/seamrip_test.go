@@ -622,6 +622,8 @@ func TestEveryTableHasABoundaryDecision(t *testing.T) {
 		"native_apps":                 "a fork answers at a different domain, so it publishes different association files; the apps it vouches for are its own to list (docs/adr/2026-09-20-an-instance-vouches-for-an-app.md)",
 		"neighbor_quilts":             "the fork curates its own neighbors",
 		"node_trusted_contributors":   "a per-patch trusted-contributor grant is one instance's judgement about a person, the same reason users.trusted_contributor stays behind (docs/adr/026); the fork's steward grants it again. A row an active patch's own admins gave (source 'patch', docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md) stays behind with the rest: nothing on a calendar depends on it the way dueness depends on seats, the events and series it let somebody post travel as events, and the fork's patch admins give it again from the same review card",
+		"help_kind_coordinators":      "a grant a patch's admins gave one person by hand, like the per-patch trust grant; a fork's admins give it again, and a patch's admins read every request without it (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md)",
+		"help_coordinator_areas":      "the areas one of those grants named",
 		"trust_requests":              "an ask of this instance's admin, answered by them or not at all — a fork inherits no queue of other people's asks",
 		"trust_request_nodes":         "the patches one of those asks named",
 		"node_slug_history":           "an old address is kept so links printed for this domain keep working; a fork answers at another domain, where nothing was ever printed (docs/adr/2026-12-07-a-patch-can-change-its-address.md)",
