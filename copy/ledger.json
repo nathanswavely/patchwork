@@ -28541,7 +28541,7 @@
         },
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 115,
+          "line": 129,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -51260,7 +51260,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 98,
+          "line": 112,
           "kind": "js-string",
           "raw": "Enter a tag name.",
           "quote": "'"
@@ -51278,7 +51278,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 98,
+          "line": 112,
           "kind": "js-string",
           "raw": "Enter a word to suggest.",
           "quote": "'"
@@ -51296,7 +51296,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 120,
+          "line": 134,
           "kind": "js-string",
           "raw": "Failed to add tag",
           "quote": "'"
@@ -51314,7 +51314,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 136,
+          "line": 150,
           "kind": "js-string",
           "raw": "Failed to suggest tag",
           "quote": "'"
@@ -51332,7 +51332,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 159,
+          "line": 174,
           "kind": "attr:aria-label",
           "raw": "Selected tags, in priority order",
           "quote": "\""
@@ -51350,14 +51350,14 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 174,
+          "line": 209,
           "kind": "attr:title",
           "raw": "Remove",
           "quote": "\""
         },
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 209,
+          "line": 257,
           "kind": "attr:title",
           "raw": "Remove",
           "quote": "\""
@@ -51431,7 +51431,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 183,
+          "line": 231,
           "kind": "attr:aria-label",
           "raw": "Suggested tags awaiting review",
           "quote": "\""
@@ -51449,7 +51449,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 187,
+          "line": 235,
           "kind": "markup",
           "raw": "waiting",
           "quote": null
@@ -51467,7 +51467,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 194,
+          "line": 242,
           "kind": "attr:title",
           "raw": "Withdraw",
           "quote": "\""
@@ -51492,7 +51492,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 203,
+          "line": 251,
           "kind": "markup",
           "raw": "to suggest",
           "quote": null
@@ -51510,7 +51510,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 218,
+          "line": 266,
           "kind": "attr:aria-label",
           "raw": "Available tags",
           "quote": "\""
@@ -51528,7 +51528,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 232,
+          "line": 280,
           "kind": "markup",
           "raw": "No tags yet. The instance admin curates the list.",
           "quote": null
@@ -51546,7 +51546,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 257,
+          "line": 305,
           "kind": "markup",
           "raw": "A tag added here joins the quilt's tags right away.",
           "quote": null
@@ -51564,7 +51564,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 260,
+          "line": 308,
           "kind": "markup",
           "raw": "A suggestion is sent for review right away. Until an admin adds it to\n        the quilt's tags, only this patch's admins see it.",
           "quote": null
@@ -51582,7 +51582,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 265,
+          "line": 313,
           "kind": "markup",
           "raw": "Suggestions are sent for review with this form. Until an admin adds\n        one to the quilt's tags, only this patch's admins see it.",
           "quote": null
