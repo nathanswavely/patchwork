@@ -31662,7 +31662,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 43,
+          "line": 47,
           "kind": "js-string",
           "raw": "PUT",
           "quote": "'",
@@ -32614,7 +32614,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 76,
+          "line": 80,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -40047,14 +40047,14 @@
         },
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 51,
+          "line": 55,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
         },
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 82,
+          "line": 86,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
@@ -40353,7 +40353,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 97,
+          "line": 101,
           "kind": "markup",
           "raw": "Before you lend a hand",
           "quote": null
@@ -41019,7 +41019,7 @@
         },
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 112,
+          "line": 116,
           "kind": "markup",
           "raw": "Areas",
           "quote": null
@@ -41116,7 +41116,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 89,
+          "line": 93,
           "kind": "markup",
           "raw": "Paused",
           "quote": null
@@ -41141,7 +41141,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 128,
+          "line": 132,
           "kind": "markup",
           "raw": "(required)",
           "quote": null
@@ -41159,7 +41159,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteerCard.svelte",
-          "line": 151,
+          "line": 155,
           "kind": "attr:label",
           "raw": "Step back",
           "quote": "\""

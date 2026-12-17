@@ -17,7 +17,7 @@
   import { showToast } from '../stores/toast.svelte.js';
   import ConfirmAction from './ConfirmAction.svelte';
   import {
-    mineFromPayload, volunteerDraft, volunteerBody, volunteerProblem, sameAsk, standing,
+    mineFromPayload, volunteerDraft, volunteerBody, volunteerProblem, sameAsk, standing, statusWord,
     MAX_ANSWER,
   } from '../lib/helpVolunteer.js';
 
@@ -30,7 +30,11 @@
 
   let problem = $derived(volunteerProblem(kind, draft, areas));
   let changed = $derived(!mine || !sameAsk(kind, draft, mine, areas));
-  let rows = $derived(mine ? standing(mine, areas) : []);
+  // Where the patch keeps areas, each area's standing is said on its own
+  // row beside its tick, so an area reads as one line. A patch with none
+  // has one answer and it is said above the form.
+  let rows = $derived(mine && areas.length === 0 ? standing(mine, areas) : []);
+  let statusByArea = $derived(new Map((mine?.areas || []).map((a) => [a.area_id, a.status])));
 
   function toggleArea(id, on) {
     draft.area_ids = on ? [...draft.area_ids, id] : draft.area_ids.filter((a) => a !== id);
@@ -117,7 +121,7 @@
               checked={draft.area_ids.includes(area.id)}
               onchange={(e) => toggleArea(area.id, e.currentTarget.checked)}
             />
-            {area.name}
+            {area.name}{#if statusByArea.has(area.id)}{' '}<span class="lt-muted area-status">{statusWord(statusByArea.get(area.id))}</span>{/if}
           </label>
         {/each}
       </fieldset>
@@ -187,6 +191,7 @@
   }
 
   .area-name { font-weight: 500; }
+  .area-status { font-size: 0.9rem; }
 
   .ask {
     display: flex;
