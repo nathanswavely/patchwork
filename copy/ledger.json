@@ -28541,7 +28541,7 @@
         },
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 146,
+          "line": 126,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -37374,14 +37374,14 @@
         },
         {
           "file": "web/src/components/TagFinder.svelte",
-          "line": 51,
+          "line": 92,
           "kind": "attr:placeholder",
           "raw": "Find a tag",
           "quote": "\""
         },
         {
           "file": "web/src/components/TagFinder.svelte",
-          "line": 52,
+          "line": 93,
           "kind": "attr:aria-label",
           "raw": "Find a tag",
           "quote": "\""
@@ -37438,7 +37438,7 @@
         },
         {
           "file": "web/src/components/TagFinder.svelte",
-          "line": 77,
+          "line": 138,
           "kind": "markup",
           "raw": "Clear",
           "quote": null
@@ -37506,7 +37506,7 @@
         },
         {
           "file": "web/src/components/TagFinder.svelte",
-          "line": 72,
+          "line": 133,
           "kind": "markup",
           "raw": "No tag matches “{find.trim()}”.",
           "quote": null
@@ -51232,6 +51232,31 @@
       ]
     },
     {
+      "id": "11a6767d5674",
+      "text": "Done",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/TagFinder.svelte",
+          "line": 103,
+          "kind": "markup",
+          "raw": "Done",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/YouInPatchSheet.svelte",
+          "line": 400,
+          "kind": "markup",
+          "raw": "Done",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "7c39c16dce73",
       "text": "All tags",
       "words": 2,
@@ -51242,7 +51267,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagFinder.svelte",
-          "line": 60,
+          "line": 109,
           "kind": "attr:aria-label",
           "raw": "All tags",
           "quote": "\""
@@ -51260,7 +51285,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 129,
+          "line": 109,
           "kind": "js-string",
           "raw": "Enter a tag name.",
           "quote": "'"
@@ -51278,7 +51303,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 129,
+          "line": 109,
           "kind": "js-string",
           "raw": "Enter a word to suggest.",
           "quote": "'"
@@ -51296,7 +51321,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 151,
+          "line": 131,
           "kind": "js-string",
           "raw": "Failed to add tag",
           "quote": "'"
@@ -51314,7 +51339,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 167,
+          "line": 147,
           "kind": "js-string",
           "raw": "Failed to suggest tag",
           "quote": "'"
@@ -51332,7 +51357,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 190,
+          "line": 170,
           "kind": "attr:aria-label",
           "raw": "Selected tags, in priority order",
           "quote": "\""
@@ -51350,14 +51375,14 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 205,
+          "line": 185,
           "kind": "attr:title",
           "raw": "Remove",
           "quote": "\""
         },
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 240,
+          "line": 220,
           "kind": "attr:title",
           "raw": "Remove",
           "quote": "\""
@@ -51431,7 +51456,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 214,
+          "line": 194,
           "kind": "attr:aria-label",
           "raw": "Suggested tags awaiting review",
           "quote": "\""
@@ -51449,7 +51474,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 218,
+          "line": 198,
           "kind": "markup",
           "raw": "waiting",
           "quote": null
@@ -51467,7 +51492,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 225,
+          "line": 205,
           "kind": "attr:title",
           "raw": "Withdraw",
           "quote": "\""
@@ -51492,9 +51517,27 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 234,
+          "line": 214,
           "kind": "markup",
           "raw": "to suggest",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "ae28d4b11849",
+      "text": "No tags yet. The instance admin curates the list.",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/TagPicker.svelte",
+          "line": 242,
+          "kind": "markup",
+          "raw": "No tags yet. The instance admin curates the list.",
           "quote": null
         }
       ]
@@ -51510,7 +51553,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 278,
+          "line": 260,
           "kind": "markup",
           "raw": "A tag added here joins the quilt's tags right away.",
           "quote": null
@@ -51528,7 +51571,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 281,
+          "line": 263,
           "kind": "markup",
           "raw": "A suggestion is sent for review right away. Until an admin adds it to\n        the quilt's tags, only this patch's admins see it.",
           "quote": null
@@ -51546,99 +51589,9 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 286,
+          "line": 268,
           "kind": "markup",
           "raw": "Suggestions are sent for review with this form. Until an admin adds\n        one to the quilt's tags, only this patch's admins see it.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "7b2ebca92742",
-      "text": "No tag matches “{draft.trim()}”.",
-      "words": 3,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/TagPicker.svelte",
-          "line": 291,
-          "kind": "markup",
-          "raw": "No tag matches “{draft.trim()}”.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "0bb840b90edb",
-      "text": "Available tags",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/TagPicker.svelte",
-          "line": 295,
-          "kind": "attr:aria-label",
-          "raw": "Available tags",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "ae28d4b11849",
-      "text": "No tags yet. The instance admin curates the list.",
-      "words": 9,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/TagPicker.svelte",
-          "line": 311,
-          "kind": "markup",
-          "raw": "No tags yet. The instance admin curates the list.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "e3d34ad31f47",
-      "text": "Hide tags",
-      "words": 2,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/TagPicker.svelte",
-          "line": 318,
-          "kind": "markup",
-          "raw": "Hide tags",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "26bc16a89fee",
-      "text": "Show all {available.length} tags",
-      "words": 3,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/TagPicker.svelte",
-          "line": 318,
-          "kind": "markup",
-          "raw": "Show all {available.length} tags",
           "quote": null
         }
       ]
@@ -54498,24 +54451,6 @@
           "line": 388,
           "kind": "markup",
           "raw": "Allow a title",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "11a6767d5674",
-      "text": "Done",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/YouInPatchSheet.svelte",
-          "line": 400,
-          "kind": "markup",
-          "raw": "Done",
           "quote": null
         }
       ]
@@ -101135,6 +101070,24 @@
           "line": 142,
           "kind": "attr:label",
           "raw": "Delete",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "0bb840b90edb",
+      "text": "Available tags",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/TagPicker.svelte",
+          "line": 295,
+          "kind": "attr:aria-label",
+          "raw": "Available tags",
           "quote": "\""
         }
       ]

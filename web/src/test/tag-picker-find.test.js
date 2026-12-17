@@ -1,6 +1,7 @@
 /**
- * The tag picker finds a tag by typing and keeps the whole vocabulary
- * behind "Show all tags": sixty chips on the page had become a wall.
+ * The tag picker lists tags with the quilt's own tag finder, in its picking
+ * mode: the most-worn tags, then "N more", which opens the field and the
+ * whole list in place. Sixty chips on the page had become a wall.
  *
  * Asserted against source text, since nothing here renders.
  */
@@ -8,31 +9,42 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const picker = readFileSync(resolve(process.cwd(), 'src', 'components/TagPicker.svelte'), 'utf8');
+const source = (rel) => readFileSync(resolve(process.cwd(), 'src', rel), 'utf8');
+const picker = source('components/TagPicker.svelte');
+const finder = source('components/TagFinder.svelte');
 
-describe('TagPicker: one field finds a tag', () => {
-  it('uses the Events filter\'s find rule', () => {
-    expect(picker).toContain("import { findTags } from '../lib/tagFind.js'");
-    expect(picker).toMatch(/findTags\(available\.map\(t => t\.name\)/);
+describe('TagPicker: the list is the quilt\'s tag finder', () => {
+  it('hands the finder its own tags and takes each pick', () => {
+    expect(picker).toMatch(/<TagFinder[\s\S]*?tags=\{availableNames\}[\s\S]*?onPick=\{add\}[\s\S]*?limit=\{UP_FRONT\}/);
+    expect(picker).not.toMatch(/<input/);
   });
 
-  it('shows no list until somebody types or asks for all of it', () => {
-    expect(picker).toMatch(/if \(!draft\.trim\(\)\) return showAll \? available : \[\];/);
-    expect(picker).toMatch(/let showAll = \$state\(false\)/);
-  });
-
-  it('has one text field, which also takes the new word', () => {
-    expect(picker.match(/<input/g)).toHaveLength(1);
-    expect(picker).toContain("placeholder={showNewWord ? 'Find or add a tag' : 'Find a tag'}");
+  it('lists what is not picked yet, in the quilt\'s usage order', () => {
+    expect(picker).toContain('getRankedTags().filter(t => !selected.includes(t))');
   });
 
   it('offers the new-word button only for a word the vocabulary lacks', () => {
     expect(picker).toMatch(/\{#if showNewWord\}\s*\{#if isNewWord\}\s*<button/);
+    expect(picker).toContain('onNoMatch={showNewWord ? addNewWord : null}');
+  });
+});
+
+describe('TagFinder: picking mode', () => {
+  it('never touches the quilt\'s filter while picking', () => {
+    expect(finder).toMatch(/if \(picking\) onPick\(tag\);\s*else toggleTag\(tag\);/);
+    expect(finder).toContain('picking ? 0 : getActiveFilterCount()');
+    expect(finder).toContain('!picking && getSelectedTags().includes(tag)');
   });
 
-  it('takes the first match on Enter before it adds a word', () => {
-    const fn = picker.slice(picker.indexOf('function onFieldKeydown'), picker.indexOf('async function addNewWord'));
-    expect(fn.indexOf('add(shown[0].name)')).toBeGreaterThan(-1);
-    expect(fn.indexOf('add(shown[0].name)')).toBeLessThan(fn.indexOf('addNewWord()'));
+  it('starts with a few tags and opens into the field and the whole list', () => {
+    expect(finder).toContain('open ? findTags(all, find) : all.slice(0, limit)');
+    expect(finder).toMatch(/\{all\.length - limit\} more/);
+  });
+
+  it('is always open as a filter, which passes no limit', () => {
+    expect(finder).toContain('!limit || opened || all.length <= limit');
+    for (const f of ['components/FilterChips.svelte', 'components/FilterFunnel.svelte']) {
+      expect(source(f)).toContain('<TagFinder />');
+    }
   });
 });
