@@ -59,7 +59,7 @@ func TestASwitchedOffKindAdmitsNobodyAndTheAskerCanStillLeave(t *testing.T) {
 		if items := decodeJSON(t, v.vol(t, "GET", helpVolunteers, "", "", nil, v.memberTok))["items"].([]interface{}); len(items) != 0 {
 			t.Errorf("%v: the queue shows an ask nobody may answer: %v", off, items)
 		}
-		if code, _ := v.answer(t, row, "approve", v.memberTok); code != http.StatusNotFound {
+		if code, _ := v.answer(t, row, "approve", v.memberTok); code != http.StatusConflict {
 			t.Errorf("%v: approving on a closed kind: %d", off, code)
 		}
 		if role, status := v.membership(t, stranger); role != "" || status != "" {
@@ -193,7 +193,7 @@ func TestADeclinedAreaIsKeptAndWaitsBeforeItIsAskedAgain(t *testing.T) {
 	}
 
 	// A month later it waits again.
-	mustExec(t, v.db, `UPDATE help_volunteer_areas SET answered_at = '2026-01-01T00:00:00Z' WHERE id = ?`, we)
+	mustExec(t, v.db, `UPDATE help_volunteer_declines SET declined_at = '2026-01-01T00:00:00Z' WHERE (kind_id, user_id, area_key) IN (SELECT v.kind_id, v.user_id, COALESCE(va.area_id, '') FROM help_volunteer_areas va JOIN help_volunteers v ON v.id = va.volunteer_id WHERE va.id = ?)`, we)
 	v.askOK(t, v.strangerTok, v.ask(v.westEnd))
 	if s := v.areaStatus(t, we); s != "pending" {
 		t.Errorf("asked again after the wait: %q", s)
@@ -264,7 +264,7 @@ func TestAnAskRingsEachCoordinatorOnceADay(t *testing.T) {
 	// Declined and asked again inside the day: it waits, and rings nobody.
 	row := v.areaRow(t, stranger, v.westEnd)
 	v.answer(t, row, "decline", v.otherTok)
-	mustExec(t, v.db, `UPDATE help_volunteer_areas SET answered_at = '2026-01-01T00:00:00Z' WHERE id = ?`, row)
+	mustExec(t, v.db, `UPDATE help_volunteer_declines SET declined_at = '2026-01-01T00:00:00Z' WHERE (kind_id, user_id, area_key) IN (SELECT v.kind_id, v.user_id, COALESCE(va.area_id, '') FROM help_volunteer_areas va JOIN help_volunteers v ON v.id = va.volunteer_id WHERE va.id = ?)`, row)
 	v.askOK(t, v.strangerTok, v.ask(v.southeast, v.westEnd))
 	if s := v.areaStatus(t, row); s != "pending" {
 		t.Errorf("asked again: %q", s)
@@ -276,7 +276,7 @@ func TestAnAskRingsEachCoordinatorOnceADay(t *testing.T) {
 	// A day on, it rings again.
 	mustExec(t, v.db, `UPDATE help_volunteer_rings SET rung_at = '2026-01-01T00:00:00Z'`)
 	v.answer(t, row, "decline", v.otherTok)
-	mustExec(t, v.db, `UPDATE help_volunteer_areas SET answered_at = '2026-01-01T00:00:00Z' WHERE id = ?`, row)
+	mustExec(t, v.db, `UPDATE help_volunteer_declines SET declined_at = '2026-01-01T00:00:00Z' WHERE (kind_id, user_id, area_key) IN (SELECT v.kind_id, v.user_id, COALESCE(va.area_id, '') FROM help_volunteer_areas va JOIN help_volunteers v ON v.id = va.volunteer_id WHERE va.id = ?)`, row)
 	v.askOK(t, v.strangerTok, v.ask(v.southeast, v.westEnd))
 	if got := countNotifications(t, v.db, v.otherID, notifications.HelpVolunteerAsked, 2); got != 2 {
 		t.Errorf("a day later: %d", got)
@@ -288,8 +288,12 @@ func TestSavingAnAskIsRationed(t *testing.T) {
 	v := newVolRig(t)
 	_, tok := createTestUser(t, v.db, "nbrationed", "member")
 	codes := []int{}
+	// Each save changes an answer: a save that changes nothing spends
+	// nothing (TestASaveThatChangesNothingAsksNothing).
 	for i := 0; i < 11; i++ {
-		codes = append(codes, v.vol(t, "PUT", helpVolunteer, v.kindID, "", v.ask(v.southeast), tok).Code)
+		body := helpBody{"area_ids": []string{v.southeast}, "answers": []helpBody{
+			{"question_id": v.q2, "answer": fmt.Sprintf("Mornings, week %d", i+1)}}}
+		codes = append(codes, v.vol(t, "PUT", helpVolunteer, v.kindID, "", body, tok).Code)
 	}
 	for i, c := range codes[:10] {
 		if c != http.StatusOK {
@@ -421,7 +425,8 @@ func TestABanEndsAnAskAndAClosedAccountIsNotAdmitted(t *testing.T) {
 		t.Errorf("a demotion kept %d asks", n)
 	}
 
-	// Suspended and deleted accounts: left out of the list, and a yes is a 409.
+	// Suspended and deleted accounts: left out of the list, and their rows
+	// are the 404 the list's filter makes them.
 	for _, col := range []string{"suspended_at", "deleted_at"} {
 		u, tok := createTestUser(t, v.db, "nbclosed-"+strings.ReplaceAll(col, "_", ""), "member")
 		v.askOK(t, tok, v.ask(v.southeast))
@@ -431,7 +436,7 @@ func TestABanEndsAnAskAndAClosedAccountIsNotAdmitted(t *testing.T) {
 				t.Errorf("%s: listed", col)
 			}
 		}
-		if code, body := v.answer(t, v.areaRow(t, u.ID, v.southeast), "approve", v.adminTok); code != http.StatusConflict || !strings.Contains(body["error"].(string), "suspended or deleted") {
+		if code, body := v.answer(t, v.areaRow(t, u.ID, v.southeast), "approve", v.adminTok); code != http.StatusNotFound {
 			t.Errorf("%s: approve: %d %v", col, code, body)
 		}
 		if _, status := v.membership(t, u.ID); status != "" {
@@ -585,7 +590,7 @@ func TestAnAskIsTakenOnAnActivePatchAndJoinsTheBackOfTheQueue(t *testing.T) {
 	}
 	// The first is declined, and asked for again a month later.
 	v.answer(t, rows[0], "decline", v.memberTok)
-	mustExec(t, v.db, `UPDATE help_volunteer_areas SET answered_at = '2026-01-01T00:00:00Z' WHERE id = ?`, rows[0])
+	mustExec(t, v.db, `UPDATE help_volunteer_declines SET declined_at = '2026-01-01T00:00:00Z' WHERE (kind_id, user_id, area_key) IN (SELECT v.kind_id, v.user_id, COALESCE(va.area_id, '') FROM help_volunteer_areas va JOIN help_volunteers v ON v.id = va.volunteer_id WHERE va.id = ?)`, rows[0])
 	v.askOK(t, toks[0], v.ask(v.southeast))
 	if got := strings.Join(order(), ","); got != strings.Join([]string{rows[1], rows[2], rows[0]}, ",") {
 		t.Errorf("an area asked for again goes to the back: %s", got)

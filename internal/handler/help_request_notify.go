@@ -146,7 +146,11 @@ func helpRequestCoordinators(db *database.DB, f helpRequestFacts, requestID, act
 		}
 		return a.mayCoordinate()
 	}
-	return helpRingOrAdmins(db, f.NodeID, helpAskRecipients(db, f.NodeID, f.KindID, f.AreaID), mayAct, actorID, actorKnows, t)
+	covering, err := helpAskRecipients(db, f.NodeID, f.KindID, f.AreaID)
+	if err != nil {
+		log.Printf("help request %s: who covers it: %v", requestID, err)
+	}
+	return helpRingOrAdmins(db, f.NodeID, covering, mayAct, actorID, actorKnows, t)
 }
 
 // notifyHelpRequestReceived tells whoever may coordinate a new request

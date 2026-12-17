@@ -196,8 +196,14 @@ func helpCoordinatedKinds(q sqlExecutor, userID, nodeID string) ([]string, bool,
 // helpIsActiveVolunteer reports whether the person volunteers for one kind
 // of help in one area now: an active member or admin of the patch, not
 // paused, and approved for that area (decision 4). A nil area matches the
-// approval of a volunteer in a patch that keeps no areas, which is the row
-// with no area, and nothing else.
+// row with no area, an approval given while the patch kept no areas, and
+// nothing else; a named area never matches that row, because the person was
+// never approved for that area.
+//
+// It does not ask whether the kind takes asks. Switching asking off, or the
+// kind off, closes the door and not the roster: an approved volunteer of a
+// kind that no longer takes asks is still a volunteer for it, and the
+// volunteers list says the same (helpQueueShowsSQL lists them as approved).
 func helpIsActiveVolunteer(q sqlExecutor, userID, kindID string, areaID *string) (bool, error) {
 	var area any
 	if areaID != nil {
@@ -258,12 +264,16 @@ func helpAskerReachableSQL(userAlias, nodeExpr string) string {
 }
 
 // helpQueueShowsSQL is which areas of which asks the volunteers list shows a
-// person: the ones they cover (helpCoversSQL), of a kind that takes asks,
-// from somebody a yes could reach. The surrounding query names the ask's
-// rows va, v, k and u, as helpVolunteerFrom does; userExpr is bound twice.
+// person: the ones they cover (helpCoversSQL), from somebody a yes could
+// reach, and either of a kind that takes asks or already approved. A kind
+// that stops taking asks keeps its approved volunteers in the list, as
+// helpIsActiveVolunteer keeps them volunteers, and its waiting asks leave
+// it, since nobody may say yes to them. The surrounding query names the
+// ask's rows va, v, k and u, as helpVolunteerFrom does; userExpr is bound
+// twice.
 func helpQueueShowsSQL(userExpr string) string {
 	return helpCoversSQL(userExpr, "v.kind_id", "va.area_id") +
-		` AND ` + helpKindTakesAsksSQL("k") +
+		` AND (` + helpKindTakesAsksSQL("k") + ` OR va.status = 'active')` +
 		` AND ` + helpAskerReachableSQL("u", "k.node_id")
 }
 

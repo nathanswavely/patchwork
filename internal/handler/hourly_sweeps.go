@@ -32,4 +32,7 @@ func RunHourlySweeps(db *database.DB) {
 	// closes (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
 	// decision 17).
 	SweepHelpRequests(db)
+	// A ring that paced an ask to volunteer, once it paces nothing
+	// (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md).
+	SweepHelpVolunteerRings(db)
 }

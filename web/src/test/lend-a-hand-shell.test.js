@@ -145,7 +145,10 @@ describe('the ask is sent whole', () => {
   it('builds every PUT with volunteerBody', () => {
     expect(card).toMatch(/method: 'PUT',\s*body,/);
     expect(card).toContain('put(volunteerBody(kind, draft, areas, member ? null : listed))');
-    expect(card.match(/put\(/g)).toHaveLength(2); // the function and its one caller
+    expect(card).toContain('put(volunteerBody(kind, draft, areas, member ? null : listed, true))');
+    // The function, the save and asking again.
+    expect(card.match(/put\(/g)).toHaveLength(3);
+    expect(card.match(/put\(volunteerBody\(/g)).toHaveLength(2);
   });
 
   it('pauses by its own request, sending nothing of the ask', () => {
@@ -168,10 +171,22 @@ describe('the ask is sent whole', () => {
     expect(card).toContain('{listingNote(publicMemberList)} Its admins and members see you either way.');
   });
 
-  it('shows a declined area that waits as a line, and a closed ask with only Step back', () => {
+  it('shows a declined area that waits as a line, and a closed or moved ask with only Pause and Step back', () => {
     expect(card).toContain('let offered = $derived(areas.filter((a) => !waitingToAskAgain(mine, a.id)));');
     expect(card).toContain("{', ask again after '}{row.again}");
-    expect(card).toMatch(/\{#if closed\}\s*<p class="lt-muted note">Not taking volunteers now\.<\/p>/);
+    expect(card).toContain('let frozen = $derived(closed || moved);');
+    const frozen = card.slice(card.indexOf('{#if frozen}'), card.indexOf('{:else}', card.indexOf('{#if frozen}\n    {#if closed}')));
+    expect(frozen).toMatch(/\{#if closed\}\s*<p class="lt-muted note">Not taking volunteers now\.<\/p>/);
+    expect(frozen).toContain("{mine.paused ? 'Resume' : 'Pause'}");
+    expect(frozen).toContain('label="Step back"');
+    expect(frozen).not.toContain('<form');
+    expect(frozen).not.toContain('type="submit"');
+  });
+
+  it('asks again on a patch with no areas only when the person says so', () => {
+    expect(card).toContain('let offerAskAgain = $derived(!frozen && askAgainOffered(mine, areas));');
+    expect(card).toContain('put(volunteerBody(kind, draft, areas, member ? null : listed, true))');
+    expect(card).toMatch(/\{#if offerAskAgain\}\s*<button[^>]*onclick=\{askAgain\}>\s*Ask again/);
   });
 
   it('mirrors the answer limit in the field', () => {
@@ -192,6 +207,15 @@ describe('the ask is sent whole', () => {
     expect(source('components/HelpVolunteerCard.svelte')).toContain('white-space: pre-line;');
     // The one href on a row is the person's profile, built from the username.
     expect(shipped('components/HelpVolunteers.svelte')).toContain('return `/users/${encodeURIComponent(item.username)}`;');
+  });
+
+  it('shows a moved patch\'s own asks frozen, with no way to ask anew', () => {
+    const section = shipped('components/HelpVolunteer.svelte');
+    const moved = section.slice(section.indexOf('{:else if hasMoved}'), section.indexOf('{:else if volunteering.kinds.length === 0'));
+    expect(moved).toContain('<p class="lt-muted">This patch has moved.</p>');
+    expect(moved).toContain('{#each volunteering.mine as m (m.kind_id)}');
+    expect(moved).toMatch(/<HelpVolunteerCard[\s\S]*?\bmoved\b[\s\S]*?\/>/);
+    expect(moved).not.toContain('volunteering.kinds as kind');
   });
 
   it('offers no form to a banned viewer or on a moved patch, and tells a non-member once', () => {

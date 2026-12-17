@@ -91,7 +91,8 @@ func deletionRules() map[string]deletionRule {
 			"(docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md)."},
 		"help_volunteer_areas": {purged, "the areas one of those asks named, and how each was answered. Only the rows of the person's own ask: a row they answered as a coordinator stays, and answered_by names the tombstone."},
 		"help_volunteer_answers": {purged, "what the person told one patch's coordinators about themselves when asking to volunteer; it is theirs alone."},
-		"help_volunteer_rings": {purged, "when the coordinators were last told this person was waiting; it paces asks a deleted account will not make."},
+		"help_volunteer_declines": {purged, "when the person was last declined for an area of a kind of help, which paces asks a deleted account will not make. Only the rows about the person: a decline they gave as a coordinator stays, and declined_by names the tombstone."},
+		"help_volunteer_rings": {purged, "when a coordinator was last told this person was waiting; it paces asks a deleted account will not make, and a ring the person received paces asks to somebody who will not hear them. Both sides go."},
 		"help_request_helpers": {purged, "a volunteer's place on somebody's request for help, which a deleted account cannot honour; the coordinators see one fewer on it. Only rows on help not yet given: " +
 			"a row on help already given is the record of who went and stays, naming the tombstone, as do the rows where the person assigned somebody else " +
 			"(docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md)."},
@@ -217,7 +218,9 @@ func deletionPurges() []string {
 		`DELETE FROM help_volunteer_areas WHERE volunteer_id IN (SELECT id FROM help_volunteers WHERE user_id = ?)`,
 		`DELETE FROM help_volunteer_answers WHERE volunteer_id IN (SELECT id FROM help_volunteers WHERE user_id = ?)`,
 		`DELETE FROM help_volunteers WHERE user_id = ?`,
-		`DELETE FROM help_volunteer_rings WHERE user_id = ?`,
+		`DELETE FROM help_volunteer_declines WHERE user_id = ?`,
+		`DELETE FROM help_volunteer_rings WHERE asker_id = ?`,
+		`DELETE FROM help_volunteer_rings WHERE recipient_id = ?`,
 		// Their place on other people's requests for help, where the help
 		// is not given yet. Deleting the memberships above already took the
 		// rows on requests of a patch they were in, by the trigger that ends

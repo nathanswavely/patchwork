@@ -447,6 +447,8 @@ func TestPersonalExport_SectionsBindOnlyTheCaller(t *testing.T) {
 	exec(`INSERT INTO help_volunteers (id, kind_id, user_id) VALUES (?, ?, ?)`, helpVolunteerID, helpKindID, bystander.ID)
 	exec(`INSERT INTO help_volunteer_areas (id, volunteer_id, area_id, status, asked_at) VALUES (?, ?, ?, 'pending', ?)`, auth.NewUUIDv7(), helpVolunteerID, helpAreaID, stamp)
 	exec(`INSERT INTO help_volunteer_answers (id, volunteer_id, prompt, answer) VALUES (?, ?, 'Shovel?', 'Two')`, auth.NewUUIDv7(), helpVolunteerID)
+	// help_volunteer_declines
+	exec(`INSERT INTO help_volunteer_declines (kind_id, user_id, area_key, declined_at, declined_by) VALUES (?, ?, ?, ?, ?)`, helpKindID, bystander.ID, helpAreaID, stamp, third.ID)
 
 	// help_requests_asked + help_requests_helped
 	helpRecipientID, helpRequestID := auth.NewUUIDv7(), auth.NewUUIDv7()
