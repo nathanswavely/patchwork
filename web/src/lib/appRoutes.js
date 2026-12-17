@@ -170,6 +170,7 @@ export function registerAppRoutes() {
   addRoute('/admin/review/event-submissions', 'adminEventSubmissions');
   addRoute('/admin/review/claims', 'adminClaims');
   addRoute('/admin/review/tags', 'adminTagSuggestions');
+  addRoute('/admin/review/logos', 'adminLogos');
   addRoute('/admin/users', 'adminUsers');
   addRoute('/admin/settings', 'adminSettingsIndex');
   addRoute('/admin/settings/quilt', 'adminQuilt');

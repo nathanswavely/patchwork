@@ -152,6 +152,9 @@ func AdminOverview(db *database.DB, cfg *config.Config) http.HandlerFunc {
 				WHERE status = 'pending'`},
 			{"tag_suggestions", `SELECT COUNT(*), MIN(created_at) FROM tags
 				WHERE status = 'pending'`},
+			{"logos", `SELECT COUNT(*), MIN(l.created_at) FROM node_logos l
+				JOIN nodes n ON n.id = l.node_id
+				WHERE l.status = 'pending' AND n.removed_at IS NULL AND n.status = 'active'`},
 		}
 		resp.Inbox = make([]overviewQueue, 0, len(queues))
 		for _, q := range queues {

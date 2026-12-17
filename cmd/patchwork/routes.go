@@ -212,6 +212,12 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("PATCH /api/v1/nodes/{slug}", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.UpdateNode(d.db))))
 	t.handleFunc("DELETE /api/v1/nodes/{slug}", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.DeleteNode(d.db))))
 	t.handleFunc("PUT /api/v1/nodes/{slug}/locations", middleware.AuthRequired(d.db, handler.SetNodeLocations(d.db)))
+	// A patch's logo (docs/adr/2026-12-17-a-patch-may-wear-its-logo.md). The
+	// read is AuthOptional because a logo waiting for review is served to
+	// the patch's own admins and to nobody signed out.
+	t.handleFunc("GET /api/v1/nodes/{slug}/logo", middleware.AuthOptional(d.db, handler.GetNodeLogo(d.db)))
+	t.handleFunc("PUT /api/v1/nodes/{slug}/logo", middleware.AuthRequired(d.db, handler.SetNodeLogo(d.db)))
+	t.handleFunc("DELETE /api/v1/nodes/{slug}/logo", middleware.AuthRequired(d.db, handler.DeleteNodeLogo(d.db)))
 	// A patch's help setup: areas, kinds of help, coordinators. The room is
 	// checked in the handler (helpRoom), a 404 to everyone outside it.
 	t.handleFunc("GET /api/v1/nodes/{slug}/help", middleware.AuthRequired(d.db, handler.GetHelp(d.db)))
@@ -554,6 +560,9 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// every attachment.
 	t.handleFunc("GET /api/v1/admin/tag-suggestions", middleware.AdminRequired(d.db, handler.ListTagSuggestions(d.db)))
 	t.handleFunc("PATCH /api/v1/admin/tag-suggestions/{id}", middleware.AdminRequired(d.db, handler.DecideTagSuggestion(d.db)))
+	t.handleFunc("GET /api/v1/admin/logos", middleware.AdminRequired(d.db, handler.ListPendingLogos(d.db)))
+	t.handleFunc("GET /api/v1/admin/logos/{nodeId}/image", middleware.AdminRequired(d.db, handler.GetPendingLogoImage(d.db)))
+	t.handleFunc("PATCH /api/v1/admin/logos/{nodeId}", middleware.AdminRequired(d.db, handler.DecideLogo(d.db)))
 	t.handleFunc("DELETE /api/v1/nodes/{slug}/suggested-tags/{name}", middleware.AuthRequired(d.db, handler.WithdrawSuggestedTag(d.db)))
 	t.handleFunc("GET /api/v1/admin/reports", middleware.AdminRequired(d.db, handler.ListReports(d.db)))
 	t.handleFunc("PATCH /api/v1/admin/reports/{id}", middleware.AdminRequired(d.db, handler.UpdateReport(d.db)))

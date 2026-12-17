@@ -156,6 +156,7 @@ export function adminFinderProvider() {
       { label: 'Event submissions', sublabel: 'events proposed on unclaimed patches', href: '/admin/review/event-submissions' },
       { label: 'Claims', sublabel: 'people claiming an unclaimed patch', href: '/admin/review/claims' },
       { label: 'Suggested tags', sublabel: 'words patch admins asked for', href: '/admin/review/tags' },
+      { label: 'Logos', sublabel: 'logos patch admins uploaded', href: '/admin/review/logos' },
     ];
     for (const s of review) items.push({ type: 'Review', ...s });
     const settings = [

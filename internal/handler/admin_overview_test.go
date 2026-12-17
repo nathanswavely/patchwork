@@ -90,8 +90,8 @@ func TestOverviewQuietOnFreshQuilt(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("overview: %d", code)
 	}
-	if len(p.Inbox) != 5 {
-		t.Fatalf("inbox has %d queues, want 5 (reports, submissions, event_submissions, claims, tag_suggestions)", len(p.Inbox))
+	if len(p.Inbox) != 6 {
+		t.Fatalf("inbox has %d queues, want 6 (reports, submissions, event_submissions, claims, tag_suggestions, logos)", len(p.Inbox))
 	}
 	for _, q := range p.Inbox {
 		if q.Count != 0 || q.OldestAt != "" {

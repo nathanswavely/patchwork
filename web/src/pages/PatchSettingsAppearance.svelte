@@ -10,6 +10,7 @@
   import BundlePicker from '../components/BundlePicker.svelte';
   import BlockDrafter from '../components/BlockDrafter.svelte';
   import TilePreview from '../components/TilePreview.svelte';
+  import LogoSettings from '../components/LogoSettings.svelte';
   import { isNarrow } from '../stores/viewport.svelte.js';
 
   const patch = getContext('patch');
@@ -248,6 +249,12 @@
     <div class="picker-group">
       <BlockDrafter bind:draft={draft.draftBlock} bind:bundle={draft.bundle} />
     </div>
+  {/if}
+
+  <!-- Nobody runs an unclaimed patch, so nobody there can say what its
+       logo is (docs/adr/2026-12-17-a-patch-may-wear-its-logo.md). -->
+  {#if node?.status === 'active'}
+    <LogoSettings {slug} {node} block={previewBlock} palette={draftPalette} rotation={draft.rotation} />
   {/if}
 
   <div class="picker-group">

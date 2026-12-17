@@ -32,6 +32,7 @@ export const ADMIN_TABS = [
       { id: 'event-submissions', label: 'Event submissions', queue: 'event_submissions' },
       { id: 'claims', label: 'Claims', queue: 'claims' },
       { id: 'tags', label: 'Suggested tags', queue: 'tag_suggestions' },
+      { id: 'logos', label: 'Logos', queue: 'logos' },
     ],
   },
   { id: 'users', label: 'Users', href: '/admin/users' },

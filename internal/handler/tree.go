@@ -19,6 +19,9 @@ type TreeNode struct {
 	Description string          `json:"description,omitempty"`
 	Tags        []string        `json:"tags"`
 	Appearance  json.RawMessage `json:"appearance,omitempty"`
+	// Logo is the patch's approved logo, absent for none
+	// (docs/adr/2026-12-17-a-patch-may-wear-its-logo.md).
+	Logo *model.NodeLogo `json:"logo,omitempty"`
 	Latitude    *float64        `json:"latitude,omitempty"`
 	Longitude   *float64        `json:"longitude,omitempty"`
 	// Locations are every place a patch is, in its admins' order
@@ -459,6 +462,7 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 		// Build tree nodes (keep API order — frontend handles placement).
 		children := make([]TreeNode, 0, len(flat))
 		locations := allLocations(db)
+		logos := approvedLogos(db)
 		for _, fn := range flat {
 			tags := tagMap[fn.ID]
 			if tags == nil {
@@ -477,6 +481,7 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 				Description:        fn.Description,
 				Tags:               tags,
 				Appearance:         appearance,
+				Logo:               logos[fn.ID],
 				Latitude:           fn.Latitude,
 				Longitude:          fn.Longitude,
 				Locations:          append([]model.NodeLocation{}, locations[fn.ID]...),

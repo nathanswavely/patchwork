@@ -57,6 +57,7 @@
     event_submissions: { one: 'event submission', many: 'event submissions', href: '/admin/review/event-submissions' },
     claims: { one: 'claim', many: 'claims', href: '/admin/review/claims' },
     tag_suggestions: { one: 'suggested tag', many: 'suggested tags', href: '/admin/review/tags' },
+    logos: { one: 'logo', many: 'logos', href: '/admin/review/logos' },
   };
 
   function plural(n, one, many) {

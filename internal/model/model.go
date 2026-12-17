@@ -285,6 +285,15 @@ type Appearance struct {
 	Icon string `json:"icon,omitempty"`
 }
 
+// NodeLogo is a patch's logo as a reader is handed it: where the image is,
+// which colour the tile prints it in ("white", "black", or a bundle slot
+// "0" to "5"), and whether an instance admin has approved it.
+type NodeLogo struct {
+	URL    string `json:"url"`
+	Print  string `json:"print"`
+	Status string `json:"status"`
+}
+
 type Node struct {
 	ID          string   `json:"id"`
 	OwnerID     string   `json:"owner_id"`
@@ -323,7 +332,11 @@ type Node struct {
 	Visibility       string      `json:"visibility"`
 	MembershipPolicy string      `json:"membership_policy"`
 	Appearance       *Appearance `json:"appearance,omitempty"`
-	Tags             []string    `json:"tags,omitempty"`
+	// Logo is the patch's logo
+	// (docs/adr/2026-12-17-a-patch-may-wear-its-logo.md), nil for none. A
+	// logo still waiting for review is sent only to the patch's own admins.
+	Logo *NodeLogo `json:"logo,omitempty"`
+	Tags []string  `json:"tags,omitempty"`
 	// ViewerStanding is the caller's own relationship to the patch on a
 	// list read (GET /nodes): admin, member, follower, pending or invited,
 	// omitted for none. Set only by ListNodes; see
