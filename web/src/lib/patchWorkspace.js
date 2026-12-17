@@ -1,3 +1,5 @@
+import { helpSections as registeredHelpSections } from './helpSections.js';
+
 /**
  * Which workspace surfaces a patch exposes, given the viewer's relationship
  * and the patch's claim state. Kept as pure functions so the tab/section
@@ -20,6 +22,8 @@
  * @param {string}  opts.membershipRole
  * @param {object|null} opts.followerPermissions
  * @param {string} opts.publicMemberList
+ * @param {Array} [opts.helpSections] the "Lend a hand" sections, defaulting
+ *   to the registry; a parameter only so the tab's rule can be tested
  * @returns {Array<{id: string, label: string}>}
  */
 export function workspaceTabs({
@@ -28,6 +32,7 @@ export function workspaceTabs({
   membershipRole = '',
   followerPermissions = null,
   publicMemberList = 'everyone',
+  helpSections = registeredHelpSections,
 } = {}) {
   if (isUnclaimed) {
     const t = [{ id: 'events', label: 'Events' }];
@@ -66,6 +71,11 @@ export function workspaceTabs({
   // an instance admin with no role here.
   if (membershipRole === 'member' || membershipRole === 'admin')
     t.push({ id: 'noticeboard', label: 'Noticeboard' });
+  // Help requests (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md):
+  // where volunteers and coordinators work. The room's, like the
+  // noticeboard, and only once a section exists to put in it.
+  if ((membershipRole === 'member' || membershipRole === 'admin') && helpSections.length > 0)
+    t.push({ id: 'lend-a-hand', label: 'Lend a hand' });
   if (isAdmin)
     t.push({ id: 'settings', label: 'Settings' });
 

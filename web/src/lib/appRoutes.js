@@ -102,6 +102,9 @@ export function registerAppRoutes() {
   addRoute('/patches/:slug/noticeboard/:id', 'patchNotice');
   addRoute('/patches/:slug/noticeboard', 'patchNoticeboard');
   addRoute('/patches/:slug/moderation', 'patchModerationLog');
+  // Help requests' workspace page; its sections come from lib/helpSections.js.
+  addRoute('/patches/:slug/lend-a-hand/:section', 'patchHelpDeskSection');
+  addRoute('/patches/:slug/lend-a-hand', 'patchHelpDesk');
   addRoute('/patches/:slug/settings/info', 'patchSettingsInfo');
   addRoute('/patches/:slug/settings/appearance', 'patchSettingsAppearance');
   addRoute('/patches/:slug/settings/members', 'patchSettingsMembers');

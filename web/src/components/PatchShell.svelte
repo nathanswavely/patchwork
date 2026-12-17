@@ -30,7 +30,7 @@
   import PatchRelationship from './PatchRelationship.svelte';
   import PatchBarMenu from './PatchBarMenu.svelte';
   import { getPendingMembershipSlugs, getInvitedMembershipSlugs, loadMemberships } from '../stores/memberships.svelte.js';
-  import { Scales, UsersThree, CalendarBlank, GearSix, Eye, Chalkboard } from 'phosphor-svelte';
+  import { Scales, UsersThree, CalendarBlank, GearSix, Eye, Chalkboard, HandHeart } from 'phosphor-svelte';
 
   // up: where this route's "up" goes when it has no section list on screen
   // (lib/patchWorkspace.js workspaceUpLink), or null.
@@ -195,6 +195,7 @@
     members: UsersThree,
     events: CalendarBlank,
     noticeboard: Chalkboard,
+    'lend-a-hand': HandHeart,
     settings: GearSix,
   };
 

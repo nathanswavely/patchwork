@@ -550,7 +550,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 38,
+          "line": 43,
           "kind": "js-string",
           "raw": "Governance",
           "quote": "'",
@@ -1616,7 +1616,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 99,
+          "line": 109,
           "kind": "js-string",
           "raw": "Proposals",
           "quote": "'",
@@ -6860,7 +6860,7 @@
       "occurrences": [
         {
           "file": "internal/handler/account_deletion.go",
-          "line": 123,
+          "line": 124,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7466,7 +7466,7 @@
       "occurrences": [
         {
           "file": "internal/handler/account_deletion.go",
-          "line": 127,
+          "line": 128,
           "kind": "go-error-body",
           "raw": "type your username exactly to confirm",
           "quote": null
@@ -7484,21 +7484,21 @@
       "occurrences": [
         {
           "file": "internal/handler/account_deletion.go",
-          "line": 137,
+          "line": 138,
           "kind": "go-error-body",
           "raw": "failed to delete your account",
           "quote": null
         },
         {
           "file": "internal/handler/account_deletion.go",
-          "line": 217,
+          "line": 218,
           "kind": "go-error-body",
           "raw": "failed to delete your account",
           "quote": null
         },
         {
           "file": "internal/handler/account_deletion.go",
-          "line": 222,
+          "line": 223,
           "kind": "go-error-body",
           "raw": "failed to delete your account",
           "quote": null
@@ -7516,21 +7516,21 @@
       "occurrences": [
         {
           "file": "internal/handler/account_deletion.go",
-          "line": 144,
+          "line": 145,
           "kind": "go-error-body",
           "raw": "failed to check your patches",
           "quote": null
         },
         {
           "file": "internal/handler/account_deletion.go",
-          "line": 159,
+          "line": 160,
           "kind": "go-error-body",
           "raw": "failed to check your patches",
           "quote": null
         },
         {
           "file": "internal/handler/account_deletion.go",
-          "line": 194,
+          "line": 195,
           "kind": "go-error-body",
           "raw": "failed to check your patches",
           "quote": null
@@ -7548,7 +7548,7 @@
       "occurrences": [
         {
           "file": "internal/handler/account_deletion.go",
-          "line": 182,
+          "line": 183,
           "kind": "go-error-body",
           "raw": "failed to load your account",
           "quote": null
@@ -27975,21 +27975,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 461,
+          "line": 465,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 517,
+          "line": 521,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 584,
+          "line": 590,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
@@ -28007,21 +28007,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 462,
+          "line": 466,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 518,
+          "line": 522,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 585,
+          "line": 591,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
@@ -28039,7 +28039,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 699,
+          "line": 705,
           "kind": "markup",
           "raw": "Page not found",
           "quote": null
@@ -28064,7 +28064,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 700,
+          "line": 706,
           "kind": "markup",
           "raw": "The page you're looking for doesn't exist.",
           "quote": null
@@ -28082,7 +28082,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 713,
+          "line": 719,
           "kind": "markup",
           "raw": "You are seeing this patch as a visitor sees it. Nothing you do here changes anything.",
           "quote": null
@@ -28100,7 +28100,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 714,
+          "line": 720,
           "kind": "markup",
           "raw": "Leave preview",
           "quote": null
@@ -37766,7 +37766,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 34,
+          "line": 39,
           "kind": "js-string",
           "raw": "Settings",
           "quote": "'",
@@ -37774,7 +37774,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 70,
+          "line": 80,
           "kind": "js-string",
           "raw": "Settings",
           "quote": "'",
@@ -39320,7 +39320,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 96,
+          "line": 106,
           "kind": "js-string",
           "raw": "Documents",
           "quote": "'",
@@ -40255,7 +40255,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 206,
+          "line": 216,
           "kind": "js-string",
           "raw": "Help",
           "quote": "'",
@@ -44096,7 +44096,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 207,
+          "line": 217,
           "kind": "js-string",
           "raw": "Notifications",
           "quote": "'",
@@ -44299,14 +44299,14 @@
         },
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 265,
+          "line": 266,
           "kind": "attr:title",
           "raw": "View the public profile",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 266,
+          "line": 267,
           "kind": "attr:aria-label",
           "raw": "View the public profile",
           "quote": "\""
@@ -45543,7 +45543,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 33,
+          "line": 38,
           "kind": "js-string",
           "raw": "Events",
           "quote": "'",
@@ -45551,7 +45551,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 61,
+          "line": 66,
           "kind": "js-string",
           "raw": "Events",
           "quote": "'",
@@ -46655,7 +46655,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 38,
+          "line": 43,
           "kind": "js-string",
           "raw": "governance",
           "quote": "'",
@@ -46674,7 +46674,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 273,
+          "line": 274,
           "kind": "attr:placeholder",
           "raw": "Search this patch…",
           "quote": "\""
@@ -46692,7 +46692,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 291,
+          "line": 292,
           "kind": "markup",
           "raw": "Retry",
           "quote": null
@@ -49736,7 +49736,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 33,
+          "line": 38,
           "kind": "js-string",
           "raw": "events",
           "quote": "'",
@@ -49744,7 +49744,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 61,
+          "line": 66,
           "kind": "js-string",
           "raw": "events",
           "quote": "'",
@@ -54847,7 +54847,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 34,
+          "line": 39,
           "kind": "js-string",
           "raw": "settings",
           "quote": "'",
@@ -54855,7 +54855,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 70,
+          "line": 80,
           "kind": "js-string",
           "raw": "settings",
           "quote": "'",
@@ -59447,7 +59447,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 53,
+          "line": 58,
           "kind": "js-string",
           "raw": "members",
           "quote": "'",
@@ -59455,7 +59455,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 200,
+          "line": 210,
           "kind": "js-string",
           "raw": "members",
           "quote": "'",
@@ -59474,7 +59474,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 68,
+          "line": 73,
           "kind": "js-string",
           "raw": "noticeboard",
           "quote": "'",
@@ -59482,7 +59482,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 202,
+          "line": 212,
           "kind": "js-string",
           "raw": "noticeboard",
           "quote": "'",
@@ -59501,7 +59501,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 68,
+          "line": 73,
           "kind": "js-string",
           "raw": "Noticeboard",
           "quote": "'",
@@ -59509,7 +59509,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 103,
+          "line": 113,
           "kind": "js-string",
           "raw": "Noticeboard",
           "quote": "'",
@@ -59517,7 +59517,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 202,
+          "line": 212,
           "kind": "js-string",
           "raw": "Noticeboard",
           "quote": "'",
@@ -59533,6 +59533,38 @@
       ]
     },
     {
+      "id": "2b00a90f1adc",
+      "text": "Lend a hand",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/patchWorkspace.js",
+          "line": 78,
+          "kind": "js-string",
+          "raw": "Lend a hand",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/PatchHelpDesk.svelte",
+          "line": 64,
+          "kind": "markup",
+          "raw": "Lend a hand",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpDesk.svelte",
+          "line": 68,
+          "kind": "attr:aria-label",
+          "raw": "Lend a hand",
+          "quote": "\""
+        }
+      ]
+    },
+    {
       "id": "902847d9b7c8",
       "text": "Patch Info",
       "words": 2,
@@ -59543,14 +59575,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 185,
+          "line": 195,
           "kind": "js-string",
           "raw": "Patch Info",
           "quote": "'"
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 198,
+          "line": 208,
           "kind": "js-string",
           "raw": "Patch Info",
           "quote": "'"
@@ -59568,7 +59600,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 185,
+          "line": 195,
           "kind": "js-string",
           "raw": "info",
           "quote": "'",
@@ -59576,7 +59608,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 198,
+          "line": 208,
           "kind": "js-string",
           "raw": "info",
           "quote": "'",
@@ -59603,7 +59635,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 186,
+          "line": 196,
           "kind": "js-string",
           "raw": "appearance",
           "quote": "'",
@@ -59611,7 +59643,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 199,
+          "line": 209,
           "kind": "js-string",
           "raw": "appearance",
           "quote": "'",
@@ -59630,7 +59662,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 186,
+          "line": 196,
           "kind": "js-string",
           "raw": "Appearance",
           "quote": "'",
@@ -59638,7 +59670,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 199,
+          "line": 209,
           "kind": "js-string",
           "raw": "Appearance",
           "quote": "'",
@@ -59657,14 +59689,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 187,
+          "line": 197,
           "kind": "js-string",
           "raw": "Event Sources",
           "quote": "'"
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 201,
+          "line": 211,
           "kind": "js-string",
           "raw": "Event Sources",
           "quote": "'"
@@ -59696,7 +59728,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 187,
+          "line": 197,
           "kind": "js-string",
           "raw": "sources",
           "quote": "'",
@@ -59704,7 +59736,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 201,
+          "line": 211,
           "kind": "js-string",
           "raw": "sources",
           "quote": "'",
@@ -59731,7 +59763,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 188,
+          "line": 198,
           "kind": "js-string",
           "raw": "verification",
           "quote": "'",
@@ -59750,7 +59782,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 188,
+          "line": 198,
           "kind": "js-string",
           "raw": "Verification",
           "quote": "'",
@@ -59769,7 +59801,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 192,
+          "line": 202,
           "kind": "js-string",
           "raw": "intro",
           "quote": "'",
@@ -59796,7 +59828,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 192,
+          "line": 202,
           "kind": "js-string",
           "raw": "Intro",
           "quote": "'",
@@ -59837,14 +59869,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 193,
+          "line": 203,
           "kind": "js-string",
           "raw": "Danger Zone",
           "quote": "'"
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 208,
+          "line": 218,
           "kind": "js-string",
           "raw": "Danger Zone",
           "quote": "'"
@@ -59876,7 +59908,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 193,
+          "line": 203,
           "kind": "js-string",
           "raw": "danger",
           "quote": "'",
@@ -59884,7 +59916,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 208,
+          "line": 218,
           "kind": "js-string",
           "raw": "danger",
           "quote": "'",
@@ -59903,7 +59935,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 200,
+          "line": 210,
           "kind": "js-string",
           "raw": "Roles and requests",
           "quote": "'"
@@ -59924,7 +59956,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 206,
+          "line": 216,
           "kind": "js-string",
           "raw": "help",
           "quote": "'",
@@ -59943,7 +59975,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 207,
+          "line": 217,
           "kind": "js-string",
           "raw": "notifications",
           "quote": "'",
