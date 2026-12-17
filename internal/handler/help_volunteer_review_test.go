@@ -198,6 +198,40 @@ func TestADeclinedAreaIsKeptAndWaitsBeforeItIsAskedAgain(t *testing.T) {
 	if s := v.areaStatus(t, we); s != "pending" {
 		t.Errorf("asked again after the wait: %q", s)
 	}
+	// Whoever answers the new ask is told it was declined before.
+	if !v.declinedBefore(t, we) {
+		t.Error("the waiting ask does not say its area was declined before")
+	}
+}
+
+// declinedBefore reads one row's declined_before from the coordinators'
+// list, as the patch's admin.
+func (v *volRig) declinedBefore(t *testing.T, rowID string) bool {
+	t.Helper()
+	w := v.vol(t, "GET", helpVolunteers, "", "", nil, v.adminTok)
+	if w.Code != http.StatusOK {
+		t.Fatalf("list: %d %s", w.Code, w.Body.String())
+	}
+	for _, it := range decodeJSON(t, w)["items"].([]interface{}) {
+		if row := it.(map[string]interface{}); row["id"] == rowID {
+			return row["declined_before"] == true
+		}
+	}
+	t.Fatalf("row %s is not in the waiting list", rowID)
+	return false
+}
+
+// A first ask is not marked as declined before.
+func TestAFirstAskIsNotMarkedDeclinedBefore(t *testing.T) {
+	v := newVolRig(t)
+	v.askOK(t, v.strangerTok, v.ask(v.southeast))
+	var strangerID string
+	if err := v.db.QueryRow(`SELECT v.user_id FROM help_volunteers v WHERE v.kind_id = ?`, v.kindID).Scan(&strangerID); err != nil {
+		t.Fatal(err)
+	}
+	if v.declinedBefore(t, v.areaRow(t, strangerID, v.southeast)) {
+		t.Error("a first ask says its area was declined before")
+	}
 }
 
 // Probe P3: an asker could ring a coordinator who blocked them, and anybody

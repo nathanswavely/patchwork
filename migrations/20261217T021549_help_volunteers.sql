@@ -51,7 +51,11 @@ CREATE TABLE help_volunteer_areas (
                   CHECK (status IN ('pending', 'active', 'declined')),
     asked_at      TEXT NOT NULL,
     answered_by   TEXT REFERENCES users(id),
-    answered_at   TEXT
+    answered_at   TEXT,
+    -- When this area was last declined. Asking again clears answered_at and
+    -- returns the row to pending; this stays, so the coordinator answering
+    -- the new ask is told it was declined before.
+    declined_at   TEXT
 );
 
 CREATE UNIQUE INDEX idx_help_volunteer_areas_one

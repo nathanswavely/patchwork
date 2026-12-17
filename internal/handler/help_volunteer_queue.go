@@ -33,20 +33,23 @@ type helpVolunteerAnswerOut struct {
 
 // helpVolunteerItem is one area of one person's ask to volunteer.
 type helpVolunteerItem struct {
-	ID          string                   `json:"id"`
-	KindID      string                   `json:"kind_id"`
-	KindName    string                   `json:"kind_name"`
-	AreaID      *string                  `json:"area_id"`
-	AreaName    *string                  `json:"area_name"`
-	Status      string                   `json:"status"`
-	AskedAt     string                   `json:"asked_at"`
-	UserID      string                   `json:"user_id"`
-	Username    string                   `json:"username"`
-	DisplayName string                   `json:"display_name"`
-	IsMember    bool                     `json:"is_member"`
-	Paused      bool                     `json:"paused"`
-	Answers     []helpVolunteerAnswerOut `json:"answers"`
-	volunteerID string
+	ID          string  `json:"id"`
+	KindID      string  `json:"kind_id"`
+	KindName    string  `json:"kind_name"`
+	AreaID      *string `json:"area_id"`
+	AreaName    *string `json:"area_name"`
+	Status      string  `json:"status"`
+	AskedAt     string  `json:"asked_at"`
+	UserID      string  `json:"user_id"`
+	Username    string  `json:"username"`
+	DisplayName string  `json:"display_name"`
+	IsMember    bool    `json:"is_member"`
+	Paused      bool    `json:"paused"`
+	// A waiting ask for an area this person was declined for before. The
+	// decline is kept so that whoever answers the new ask knows of it.
+	DeclinedBefore bool                     `json:"declined_before"`
+	Answers        []helpVolunteerAnswerOut `json:"answers"`
+	volunteerID    string
 }
 
 // helpVolunteerFrom is the FROM and the patch condition every read of these
@@ -64,7 +67,7 @@ func helpVolunteerSelect() string {
 		usernameExpr("u") + `, ` + patchNameExpr("u", "k.node_id") + `,
 		EXISTS (SELECT 1 FROM memberships mm WHERE mm.user_id = v.user_id AND mm.node_id = k.node_id
 		         AND mm.status = 'active' AND mm.role IN ('member','admin')),
-		v.paused_at IS NOT NULL, v.id` + helpVolunteerFrom
+		v.paused_at IS NOT NULL, va.status = 'pending' AND va.declined_at IS NOT NULL, v.id` + helpVolunteerFrom
 }
 
 func scanHelpVolunteerItems(q sqlExecutor, query string, args ...any) ([]helpVolunteerItem, error) {
@@ -77,7 +80,7 @@ func scanHelpVolunteerItems(q sqlExecutor, query string, args ...any) ([]helpVol
 		it := helpVolunteerItem{Answers: []helpVolunteerAnswerOut{}}
 		var areaID, areaName sql.NullString
 		if err := rows.Scan(&it.ID, &it.KindID, &it.KindName, &areaID, &areaName, &it.Status, &it.AskedAt,
-			&it.UserID, &it.Username, &it.DisplayName, &it.IsMember, &it.Paused, &it.volunteerID); err != nil {
+			&it.UserID, &it.Username, &it.DisplayName, &it.IsMember, &it.Paused, &it.DeclinedBefore, &it.volunteerID); err != nil {
 			_ = rows.Close()
 			return out, err
 		}
@@ -259,9 +262,12 @@ func AnswerHelpVolunteer(db *database.DB) http.HandlerFunc {
 					}
 				}
 			}
+			answeredAt := time.Now().UTC().Format(time.RFC3339)
 			res, err := tx.Exec(
-				`UPDATE help_volunteer_areas SET status = ?, answered_by = ?, answered_at = ? WHERE id = ? AND status = ?`,
-				next, user.ID, time.Now().UTC().Format(time.RFC3339), it.ID, it.Status)
+				`UPDATE help_volunteer_areas SET status = ?, answered_by = ?, answered_at = ?,
+				        declined_at = CASE WHEN ? = 'declined' THEN ? ELSE declined_at END
+				  WHERE id = ? AND status = ?`,
+				next, user.ID, answeredAt, next, answeredAt, it.ID, it.Status)
 			if err != nil {
 				return err
 			}
