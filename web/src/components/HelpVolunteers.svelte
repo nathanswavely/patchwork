@@ -158,7 +158,10 @@
             {@const confirmDecline = answerConfirm(item, 'decline')}
             {@const busy = answering.has(item.id)}
             <li class="area">
-              {#if item.area_name}<span class="area-name">{item.area_name}</span>{/if}
+              <span class="area-said">
+                {#if item.area_name}<span class="area-name">{item.area_name}</span>{/if}
+                {#if item.declined_before}<span class="lt-tag">Declined before</span>{/if}
+              </span>
               <div class="lt-actions">
                 {#if item.status === 'pending'}
                   {#if confirmApprove}
@@ -253,6 +256,7 @@
   }
 
   .area-name { font-weight: 500; overflow-wrap: anywhere; }
+  .area-said { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 
   .more { margin-top: 0.75rem; }
 </style>

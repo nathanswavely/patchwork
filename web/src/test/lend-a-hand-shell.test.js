@@ -237,6 +237,10 @@ describe('the coordinators\' list is paged', () => {
     expect(list).toContain('{#each cards as card (card.key)}');
     expect(list).toContain('{#each card.rows as item (item.id)}');
   });
+
+  it('says on a waiting row that it was declined before', () => {
+    expect(list).toContain('{#if item.declined_before}<span class="lt-tag">Declined before</span>{/if}');
+  });
 });
 
 describe('the words are the glossary\'s', () => {

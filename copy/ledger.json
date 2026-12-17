@@ -7105,7 +7105,7 @@
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 222,
+          "line": 225,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -9943,14 +9943,14 @@
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 235,
+          "line": 238,
           "kind": "go-error-body",
           "raw": "failed to save",
           "quote": null
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 295,
+          "line": 301,
           "kind": "go-error-body",
           "raw": "failed to save",
           "quote": null
@@ -15289,35 +15289,35 @@
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 140,
+          "line": 143,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 159,
+          "line": 162,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 195,
+          "line": 198,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 211,
+          "line": 214,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 310,
+          "line": 316,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
@@ -15370,14 +15370,14 @@
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 199,
+          "line": 202,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 214,
+          "line": 217,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
@@ -41405,6 +41405,24 @@
       ]
     },
     {
+      "id": "f1abbda967f4",
+      "text": "Declined before",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpVolunteers.svelte",
+          "line": 163,
+          "kind": "markup",
+          "raw": "Declined before",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "6007acbe30b2",
       "text": "Approve",
       "words": 1,
@@ -41415,7 +41433,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 166,
+          "line": 169,
           "kind": "attr:label",
           "raw": "Approve",
           "quote": "\""
@@ -41440,7 +41458,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 180,
+          "line": 183,
           "kind": "attr:label",
           "raw": "Decline",
           "quote": "\""
