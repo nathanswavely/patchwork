@@ -4,6 +4,7 @@
   import { navigate, getQuery } from '../stores/router.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
   import Skeleton from '../components/Skeleton.svelte';
+  import ClaimChooser from '../components/ClaimChooser.svelte';
 
   const patch = getContext('patch');
   let node = $derived(patch.value.node);
@@ -42,35 +43,20 @@
   let methods = $state({ dns: false, meta_tag: false, did: false, email: false, admin: true });
   let verificationDomain = $state('');
 
-  // Form state. No preselection: the method choice is consequential, and a
-  // silent default is how people end up in a claim they didn't want.
-  let selectedMethod = $state('');
-  let evidence = $state('');
-  let email = $state('');
   let claiming = $state(false);
   let withdrawing = $state(false);
   let resending = $state(false);
   let verifying = $state(false);
   let error = $state('');
 
-  const methodInfo = [
-    { id: 'dns', label: 'DNS Verification', desc: 'Add a TXT record to your domain' },
-    { id: 'meta_tag', label: 'Website Meta Tag', desc: 'Add a meta tag to your homepage' },
-    { id: 'did', label: 'atproto Handle', desc: 'Prove the did:web identity behind your domain' },
-    { id: 'email', label: 'Email Verification', desc: 'Get a link at your organization email' },
-    { id: 'admin', label: 'Admin Review', desc: 'Submit evidence for manual review' },
-  ];
-
-  // Name the actual missing prerequisite, not a catch-all: email can be
-  // unavailable because the domain is missing OR because the quilt can't
-  // send email — a combined message misleads whichever half is fine.
-  function unavailableReason(id) {
-    if (!verificationDomain) return 'Requires a verified domain on this listing';
-    if (id === 'email') return "This quilt can't send email";
-    return 'Unavailable on this listing';
-  }
-
-  const methodLabels = Object.fromEntries(methodInfo.map((m) => [m.id, m.label]));
+  // The pill on an open claim. The choosing itself is ClaimChooser's.
+  const methodLabels = {
+    dns: 'DNS record',
+    meta_tag: 'Meta tag',
+    did: 'atproto handle',
+    email: 'Email',
+    admin: 'Admin review',
+  };
 
   $effect(() => {
     if (slug) loadClaimState();
@@ -91,17 +77,12 @@
     }
   }
 
-  async function handleClaim() {
-    if (!selectedMethod) return;
+  async function handleClaim(body) {
     claiming = true;
     error = '';
     try {
-      const body = { method: selectedMethod };
-      if (selectedMethod === 'admin') body.evidence = evidence.trim();
-      if (selectedMethod === 'email') body.email = email.trim();
-      const result = await api(`nodes/${slug}/claim`, { method: 'POST', body });
-      claim = result;
-      if (selectedMethod === 'admin') {
+      claim = await api(`nodes/${slug}/claim`, { method: 'POST', body });
+      if (body.method === 'admin') {
         showToast('Claim submitted for review', 'success');
       }
     } catch (e) {
@@ -146,9 +127,6 @@
       await api(`claims/${claim.id}/withdraw`, { method: 'POST' });
       showToast('Claim withdrawn', 'success');
       claim = null;
-      selectedMethod = '';
-      evidence = '';
-      email = '';
     } catch (e) {
       error = e.message || 'Failed to withdraw claim';
     } finally {
@@ -169,17 +147,11 @@
       resending = false;
     }
   }
-
-  let submitDisabled = $derived(
-    claiming
-    || !selectedMethod
-    || (selectedMethod === 'email' && !email.includes('@'))
-  );
 </script>
 
 <div class="claim-page lt-fade-in">
   <h1>Claim {node?.name || 'this patch'}</h1>
-  <p class="lt-muted">Prove you represent this organization to take ownership.</p>
+  <p class="lt-muted">Show this is yours.</p>
 
   {#if loading}
     <Skeleton lines={4} height="1rem" />
@@ -278,45 +250,7 @@
     </div>
 
   {:else}
-    <!-- Method selection -->
-    <div class="methods">
-      {#each methodInfo as method}
-        {@const available = methods[method.id]}
-        <label class="method-card" class:selected={selectedMethod === method.id} class:disabled={!available}>
-          <input type="radio" name="method" value={method.id} bind:group={selectedMethod} disabled={!available} />
-          <div>
-            <strong>{method.label}</strong>
-            <span class="lt-muted">{available ? method.desc : unavailableReason(method.id)}</span>
-          </div>
-        </label>
-      {/each}
-    </div>
-
-    {#if selectedMethod === 'admin'}
-      <div class="field">
-        <label class="lt-label" for="evidence">Tell us why you should own this patch</label>
-        <textarea class="lt-field" id="evidence" bind:value={evidence} rows="4" placeholder="I'm the owner of this venue / I run this organization / etc."></textarea>
-      </div>
-    {/if}
-
-    {#if selectedMethod === 'email'}
-      <div class="field">
-        <label class="lt-label" for="claim-email">Your email at @{verificationDomain}</label>
-        <input class="lt-field" id="claim-email" type="email" bind:value={email} placeholder={'you@' + verificationDomain} />
-        <span class="lt-hint field-hint">The address must be at the organization's verified domain.</span>
-      </div>
-    {/if}
-
-    {#if error}
-      <p class="lt-error-text">{error}</p>
-    {/if}
-
-    <div class="lt-actions form-actions">
-      <button class="lt-btn lt-btn-primary" onclick={handleClaim} disabled={submitDisabled}>
-        {claiming ? 'Submitting...' : 'Submit Claim'}
-      </button>
-      <button class="lt-btn lt-btn-secondary" onclick={() => navigate(`/patches/${slug}`)}>Back</button>
-    </div>
+    <ClaimChooser {methods} {verificationDomain} {claiming} {error} onsubmit={handleClaim} />
   {/if}
 </div>
 
@@ -333,67 +267,6 @@
   h1 + .lt-muted {
     margin-bottom: 1.5rem;
     font-size: 0.88rem;
-  }
-
-  .methods {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .method-card {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: border-color 150ms ease, background 150ms ease;
-  }
-
-  .method-card:hover {
-    border-color: var(--color-primary);
-  }
-
-  .method-card.selected {
-    border-color: var(--color-primary);
-    background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
-  }
-
-  .method-card.disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-
-  .method-card.disabled:hover {
-    border-color: var(--color-border);
-  }
-
-  .method-card input[type="radio"] {
-    margin: 0;
-  }
-
-  .method-card div {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-  }
-
-  .method-card strong {
-    font-size: 0.9rem;
-  }
-
-  .method-card .lt-muted {
-    font-size: 0.78rem;
-  }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    margin-bottom: 1.25rem;
   }
 
   .verify-card {

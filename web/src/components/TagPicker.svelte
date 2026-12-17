@@ -32,14 +32,21 @@
    * An instance admin curates the vocabulary, so for them the field creates
    * the tag outright and picks it, rather than asking themselves and then
    * approving their own request.
+   *
+   * The list is the quilt's own tag finder (TagFinder) in its picking mode:
+   * the most-worn tags and "N more", which opens the field and the whole
+   * list in place. Sixty chips on the page were a wall to scroll past on a
+   * phone. The same field takes the new word.
    */
   import { onMount } from 'svelte';
-  import { getTagVocabulary, loadTags } from '../stores/quilt.svelte.js';
+  import { getTagVocabulary, getRankedTags, loadTags } from '../stores/quilt.svelte.js';
   import { isAdmin } from '../stores/auth.svelte.js';
   import { api } from '../lib/api.js';
   import { colorForTag, textOnColor } from '../lib/quiltTheme.js';
   import { MOTIFS } from '../lib/patchIcons.js';
   import { X, Plus, ArrowLeft, ArrowRight } from 'phosphor-svelte';
+  import TagFinder from './TagFinder.svelte';
+  import { findTags } from '../lib/tagFind.js';
 
   let {
     selected = $bindable([]),
@@ -61,9 +68,16 @@
   });
 
   let vocabulary = $derived(getTagVocabulary());
-  let available = $derived(vocabulary.filter(t => !selected.includes(t.name)));
 
   let draft = $state('');
+  let typed = $derived(normalize(draft));
+  // In the quilt's usage order, as its filter row is.
+  let availableNames = $derived(getRankedTags().filter(t => !selected.includes(t)));
+  // A word the vocabulary does not have, so the field can add or suggest it.
+  let isNewWord = $derived(!!typed && !vocabulary.some(t => t.name === typed));
+  let noMatch = $derived(!!draft.trim() && findTags(availableNames, draft).length === 0);
+  // How many tags show before "N more".
+  const UP_FRONT = 8;
   let draftError = $state('');
   let sending = $state(false);
 
@@ -87,6 +101,8 @@
   function add(name) {
     if (disabled || selected.includes(name)) return;
     selected = [...selected, name];
+    draft = '';
+    draftError = '';
   }
 
   function remove(name) {
@@ -255,46 +271,38 @@
     </div>
   {/if}
 
-  {#if available.length > 0}
-    <div class="lt-chips" role="list" aria-label="Available tags">
-      {#each available as tag (tag.name)}
+  {#snippet newWord()}
+    {#if showNewWord}
+      {#if isNewWord}
         <button
           type="button"
-          class="lt-chip"
-          role="listitem"
-          onclick={() => add(tag.name)}
-          {disabled}
-        >
-          {tag.name}
-        </button>
-      {/each}
-    </div>
-  {:else if vocabulary.length === 0}
+          class="lt-btn lt-btn-secondary lt-btn-sm"
+          onclick={addNewWord}
+          disabled={disabled || sending}
+        ><Plus size={12} weight="bold" /> {creates ? 'Add tag' : 'Suggest'}</button>
+      {/if}
+    {/if}
+  {/snippet}
+
+  {#if vocabulary.length === 0}
     <p class="lt-muted empty-hint">No tags yet. The instance admin curates the list.</p>
   {/if}
+  {#if vocabulary.length > 0 || showNewWord}
+    <TagFinder
+      bind:find={draft}
+      tags={availableNames}
+      onPick={add}
+      limit={UP_FRONT}
+      disabled={disabled || sending}
+      beside={newWord}
+      onNoMatch={showNewWord ? addNewWord : null}
+    />
+  {/if}
 
-  {#if showNewWord}
-    <div class="suggest-row">
-      <input
-        class="lt-field"
-        type="text"
-        placeholder={creates ? 'New tag' : 'Suggest a tag'}
-        bind:value={draft}
-        disabled={disabled || sending}
-        maxlength="32"
-        aria-label={creates ? 'Add a new tag to the quilt' : 'Suggest a tag that is not on the list'}
-        onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addNewWord(); } }}
-      />
-      <button
-        type="button"
-        class="lt-btn lt-btn-secondary lt-btn-sm"
-        onclick={addNewWord}
-        disabled={disabled || sending || !draft.trim()}
-      ><Plus size={12} weight="bold" /> {creates ? 'Add tag' : 'Suggest'}</button>
-    </div>
-    {#if draftError}
-      <p class="lt-muted suggest-hint error-hint">{draftError}</p>
-    {:else if creates}
+  {#if draftError}
+    <p class="lt-muted suggest-hint error-hint">{draftError}</p>
+  {:else if showNewWord && isNewWord && noMatch}
+    {#if creates}
       <p class="lt-muted suggest-hint">A tag added here joins the quilt's tags right away.</p>
     {:else if onSuggest}
       <p class="lt-muted suggest-hint">
@@ -384,11 +392,6 @@
     outline-offset: 2px;
   }
 
-  .selected-chips {
-    padding-bottom: 0.35rem;
-    border-bottom: 1px dashed var(--color-border);
-  }
-
   /* Dashed and unfilled, the same way an unconfirmed map marker is drawn:
      provisional, not yet a fact about the patch. */
 
@@ -400,17 +403,6 @@
 
   .empty-hint {
     font-size: 0.8rem;
-  }
-
-  .suggest-row {
-    display: flex;
-    gap: 0.4rem;
-    align-items: center;
-  }
-
-  .suggest-row input {
-    flex: 1;
-    min-width: 0;
   }
 
   .suggest-hint {

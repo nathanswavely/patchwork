@@ -28541,7 +28541,7 @@
         },
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 135,
+          "line": 151,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28749,7 +28749,7 @@
         },
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 27,
+          "line": 28,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28757,7 +28757,7 @@
         },
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 102,
+          "line": 84,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28765,7 +28765,7 @@
         },
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 119,
+          "line": 100,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28773,7 +28773,7 @@
         },
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 146,
+          "line": 127,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28781,7 +28781,7 @@
         },
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 164,
+          "line": 142,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -31965,6 +31965,420 @@
       ]
     },
     {
+      "id": "82244417f956",
+      "text": "email",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 53,
+          "kind": "js-string",
+          "raw": "email",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/components/ContactCard.svelte",
+          "line": 13,
+          "kind": "js-string",
+          "raw": "email",
+          "quote": "'",
+          "at": "value"
+        },
+        {
+          "file": "web/src/components/InviteDialog.svelte",
+          "line": 41,
+          "kind": "js-string",
+          "raw": "email",
+          "quote": "'",
+          "at": "value"
+        }
+      ]
+    },
+    {
+      "id": "8c6976e5b541",
+      "text": "admin",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 54,
+          "kind": "js-string",
+          "raw": "admin",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/lib/governanceRules.js",
+          "line": 17,
+          "kind": "js-string",
+          "raw": "admin",
+          "quote": "'",
+          "at": "value"
+        },
+        {
+          "file": "web/src/pages/UserProfile.svelte",
+          "line": 229,
+          "kind": "markup",
+          "raw": "admin",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/UserSettingsPatches.svelte",
+          "line": 330,
+          "kind": "markup",
+          "raw": "admin",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1fbb18994c8a",
+      "text": "Your email at {verificationDomain}",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 62,
+          "kind": "markup",
+          "raw": "Your email at {verificationDomain}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "55fbff9dbb4b",
+      "text": "How are you connected?",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 67,
+          "kind": "markup",
+          "raw": "How are you connected?",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "157d2ca76f83",
+      "text": "I run the venue.",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 68,
+          "kind": "attr:placeholder",
+          "raw": "I run the venue.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "512e46512a03",
+      "text": "Verify with the website",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 72,
+          "kind": "markup",
+          "raw": "Verify with the website",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "ebda700dd30b",
+      "text": "DNS record",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 76,
+          "kind": "markup",
+          "raw": "DNS record",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 54,
+          "kind": "js-string",
+          "raw": "DNS record",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "d759a4ca44aa",
+      "text": "Add a TXT record to {verificationDomain}.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 76,
+          "kind": "markup",
+          "raw": "Add a TXT record to {verificationDomain}.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f27b520838a7",
+      "text": "Meta tag",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 82,
+          "kind": "markup",
+          "raw": "Meta tag",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 55,
+          "kind": "js-string",
+          "raw": "Meta tag",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "6a62ef79d0bd",
+      "text": "Add a tag to the homepage.",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 82,
+          "kind": "markup",
+          "raw": "Add a tag to the homepage.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8712f70da635",
+      "text": "atproto handle",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 88,
+          "kind": "markup",
+          "raw": "atproto handle",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "0e1b0a49b8a7",
+      "text": "Use the did:web identity on {verificationDomain}.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 88,
+          "kind": "markup",
+          "raw": "Use the did:web identity on {verificationDomain}.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b8ed5279e897",
+      "text": "Sending…",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 100,
+          "kind": "markup",
+          "raw": "Sending…",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b386634c8b43",
+      "text": "Send link",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 100,
+          "kind": "markup",
+          "raw": "Send link",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f7cb7531a9bf",
+      "text": "Send for review",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 100,
+          "kind": "markup",
+          "raw": "Send for review",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "31fbef162594",
+      "text": "Continue",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 100,
+          "kind": "markup",
+          "raw": "Continue",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "2709a3771091",
+      "text": "Have an address at {verificationDomain}? Use email.",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 106,
+          "kind": "markup",
+          "raw": "Have an address at {verificationDomain}? Use email.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a27cd0b3f643",
+      "text": "No address there? Ask the quilt admins.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 109,
+          "kind": "markup",
+          "raw": "No address there? Ask the quilt admins.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "9e18bb1e0418",
+      "text": "Ask the quilt admins.",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 111,
+          "kind": "markup",
+          "raw": "Ask the quilt admins.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "2afb77217d3e",
+      "text": "Run the website? Verify with it.",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/ClaimChooser.svelte",
+          "line": 114,
+          "kind": "markup",
+          "raw": "Run the website? Verify with it.",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "0ae02d50a0b8",
       "text": "Unclaimed patches",
       "words": 2,
@@ -32979,41 +33393,6 @@
       ]
     },
     {
-      "id": "82244417f956",
-      "text": "email",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/ContactCard.svelte",
-          "line": 13,
-          "kind": "js-string",
-          "raw": "email",
-          "quote": "'",
-          "at": "value"
-        },
-        {
-          "file": "web/src/components/InviteDialog.svelte",
-          "line": 41,
-          "kind": "js-string",
-          "raw": "email",
-          "quote": "'",
-          "at": "value"
-        },
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 60,
-          "kind": "js-string",
-          "raw": "email",
-          "quote": "'",
-          "at": "id"
-        }
-      ]
-    },
-    {
       "id": "969ccbd3cf63",
       "text": "Email",
       "words": 1,
@@ -33058,6 +33437,14 @@
           "kind": "markup",
           "raw": "Email",
           "quote": null
+        },
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 57,
+          "kind": "js-string",
+          "raw": "Email",
+          "quote": "'",
+          "at": "email"
         },
         {
           "file": "web/src/pages/InviteLanding.svelte",
@@ -37374,14 +37761,14 @@
         },
         {
           "file": "web/src/components/TagFinder.svelte",
-          "line": 51,
+          "line": 92,
           "kind": "attr:placeholder",
           "raw": "Find a tag",
           "quote": "\""
         },
         {
           "file": "web/src/components/TagFinder.svelte",
-          "line": 52,
+          "line": 93,
           "kind": "attr:aria-label",
           "raw": "Find a tag",
           "quote": "\""
@@ -37438,7 +37825,7 @@
         },
         {
           "file": "web/src/components/TagFinder.svelte",
-          "line": 77,
+          "line": 138,
           "kind": "markup",
           "raw": "Clear",
           "quote": null
@@ -37506,7 +37893,7 @@
         },
         {
           "file": "web/src/components/TagFinder.svelte",
-          "line": 72,
+          "line": 133,
           "kind": "markup",
           "raw": "No tag matches “{find.trim()}”.",
           "quote": null
@@ -42517,7 +42904,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelGist.svelte",
-          "line": 34,
+          "line": 35,
           "kind": "markup",
           "raw": "Who runs this",
           "quote": null
@@ -42535,41 +42922,9 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelGist.svelte",
-          "line": 35,
+          "line": 36,
           "kind": "markup",
           "raw": "Stewarded by {stewardLine}",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "d9b345761dec",
-      "text": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/LabelGist.svelte",
-          "line": 38,
-          "kind": "markup",
-          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
-          "quote": null
-        },
-        {
-          "file": "web/src/components/ShellSheets.svelte",
-          "line": 105,
-          "kind": "markup",
-          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 136,
-          "kind": "markup",
-          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
           "quote": null
         }
       ]
@@ -42585,14 +42940,14 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelGist.svelte",
-          "line": 41,
+          "line": 37,
           "kind": "markup",
           "raw": "Read the Label &rarr;",
           "quote": null
         },
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 106,
+          "line": 105,
           "kind": "markup",
           "raw": "Read the Label &rarr;",
           "quote": null
@@ -51286,6 +51641,31 @@
       ]
     },
     {
+      "id": "11a6767d5674",
+      "text": "Done",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/TagFinder.svelte",
+          "line": 103,
+          "kind": "markup",
+          "raw": "Done",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/YouInPatchSheet.svelte",
+          "line": 400,
+          "kind": "markup",
+          "raw": "Done",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "7c39c16dce73",
       "text": "All tags",
       "words": 2,
@@ -51296,7 +51676,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagFinder.svelte",
-          "line": 60,
+          "line": 109,
           "kind": "attr:aria-label",
           "raw": "All tags",
           "quote": "\""
@@ -51314,7 +51694,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 118,
+          "line": 134,
           "kind": "js-string",
           "raw": "Enter a tag name.",
           "quote": "'"
@@ -51332,7 +51712,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 118,
+          "line": 134,
           "kind": "js-string",
           "raw": "Enter a word to suggest.",
           "quote": "'"
@@ -51350,7 +51730,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 140,
+          "line": 156,
           "kind": "js-string",
           "raw": "Failed to add tag",
           "quote": "'"
@@ -51368,7 +51748,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 156,
+          "line": 172,
           "kind": "js-string",
           "raw": "Failed to suggest tag",
           "quote": "'"
@@ -51386,7 +51766,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 179,
+          "line": 195,
           "kind": "attr:aria-label",
           "raw": "Selected tags, in priority order",
           "quote": "\""
@@ -51404,14 +51784,14 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 214,
+          "line": 230,
           "kind": "attr:title",
           "raw": "Remove",
           "quote": "\""
         },
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 250,
+          "line": 266,
           "kind": "attr:title",
           "raw": "Remove",
           "quote": "\""
@@ -51485,7 +51865,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 224,
+          "line": 240,
           "kind": "attr:aria-label",
           "raw": "Suggested tags awaiting review",
           "quote": "\""
@@ -51503,7 +51883,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 228,
+          "line": 244,
           "kind": "markup",
           "raw": "waiting",
           "quote": null
@@ -51521,7 +51901,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 235,
+          "line": 251,
           "kind": "attr:title",
           "raw": "Withdraw",
           "quote": "\""
@@ -51546,28 +51926,10 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 244,
+          "line": 260,
           "kind": "markup",
           "raw": "to suggest",
           "quote": null
-        }
-      ]
-    },
-    {
-      "id": "0bb840b90edb",
-      "text": "Available tags",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/TagPicker.svelte",
-          "line": 259,
-          "kind": "attr:aria-label",
-          "raw": "Available tags",
-          "quote": "\""
         }
       ]
     },
@@ -51582,7 +51944,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 273,
+          "line": 288,
           "kind": "markup",
           "raw": "No tags yet. The instance admin curates the list.",
           "quote": null
@@ -51600,7 +51962,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 298,
+          "line": 306,
           "kind": "markup",
           "raw": "A tag added here joins the quilt's tags right away.",
           "quote": null
@@ -51618,7 +51980,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 301,
+          "line": 309,
           "kind": "markup",
           "raw": "A suggestion is sent for review right away. Until an admin adds it to\n        the quilt's tags, only this patch's admins see it.",
           "quote": null
@@ -51636,7 +51998,7 @@
       "occurrences": [
         {
           "file": "web/src/components/TagPicker.svelte",
-          "line": 306,
+          "line": 314,
           "kind": "markup",
           "raw": "Suggestions are sent for review with this form. Until an admin adds\n        one to the quilt's tags, only this patch's admins see it.",
           "quote": null
@@ -54503,24 +54865,6 @@
       ]
     },
     {
-      "id": "11a6767d5674",
-      "text": "Done",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/YouInPatchSheet.svelte",
-          "line": 400,
-          "kind": "markup",
-          "raw": "Done",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "bd445c462b7e",
       "text": "overview",
       "words": 1,
@@ -55585,6 +55929,13 @@
         {
           "file": "web/src/lib/auditSummary.js",
           "line": 26,
+          "kind": "js-string",
+          "raw": "Admin review",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 58,
           "kind": "js-string",
           "raw": "Admin review",
           "quote": "'"
@@ -57365,47 +57716,6 @@
           "kind": "js-string",
           "raw": "Admin decides",
           "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "8c6976e5b541",
-      "text": "admin",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/lib/governanceRules.js",
-          "line": 17,
-          "kind": "js-string",
-          "raw": "admin",
-          "quote": "'",
-          "at": "value"
-        },
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 61,
-          "kind": "js-string",
-          "raw": "admin",
-          "quote": "'",
-          "at": "id"
-        },
-        {
-          "file": "web/src/pages/UserProfile.svelte",
-          "line": 229,
-          "kind": "markup",
-          "raw": "admin",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/UserSettingsPatches.svelte",
-          "line": 330,
-          "kind": "markup",
-          "raw": "admin",
-          "quote": null
         }
       ]
     },
@@ -60279,6 +60589,60 @@
       ]
     },
     {
+      "id": "5cbd3d0799e6",
+      "text": "Enter a web address that starts with https://.",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/quiltProbe.js",
+          "line": 69,
+          "kind": "js-string",
+          "raw": "Enter a web address that starts with https://.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "24099a258b81",
+      "text": "That address isn't a Patchwork quilt.",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/quiltProbe.js",
+          "line": 70,
+          "kind": "js-string",
+          "raw": "That address isn't a Patchwork quilt.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "d59eeeae5140",
+      "text": "Couldn't reach that address.",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/quiltProbe.js",
+          "line": 71,
+          "kind": "js-string",
+          "raw": "Couldn't reach that address.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
       "id": "c628e0968319",
       "text": "Adolescents",
       "words": 1,
@@ -61526,7 +61890,7 @@
         },
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 120,
+          "line": 119,
           "kind": "markup",
           "raw": "the lining",
           "quote": null
@@ -66797,7 +67161,7 @@
         },
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 119,
+          "line": 110,
           "kind": "attr:placeholder",
           "raw": "https://other-patchwork.example.com",
           "quote": "\""
@@ -70958,7 +71322,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 29,
+          "line": 30,
           "kind": "js-string",
           "raw": "Claim approved. Finish setup to activate this patch.",
           "quote": "'"
@@ -70976,282 +71340,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 32,
+          "line": 33,
           "kind": "js-string",
           "raw": "This intro link did not work",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "e984f37f1f80",
-      "text": "DNS Verification",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 57,
-          "kind": "js-string",
-          "raw": "DNS Verification",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "2033b561d600",
-      "text": "Add a TXT record to your domain",
-      "words": 7,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 57,
-          "kind": "js-string",
-          "raw": "Add a TXT record to your domain",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "dd75a9d6fb30",
-      "text": "dns",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 57,
-          "kind": "js-string",
-          "raw": "dns",
-          "quote": "'",
-          "at": "id"
-        }
-      ]
-    },
-    {
-      "id": "0ec009a6ae48",
-      "text": "Website Meta Tag",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 58,
-          "kind": "js-string",
-          "raw": "Website Meta Tag",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "382c83cadba6",
-      "text": "Add a meta tag to your homepage",
-      "words": 7,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 58,
-          "kind": "js-string",
-          "raw": "Add a meta tag to your homepage",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "f6f12b2a0b60",
-      "text": "Prove the did:web identity behind your domain",
-      "words": 7,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 59,
-          "kind": "js-string",
-          "raw": "Prove the did:web identity behind your domain",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "75ca3ca2ece2",
-      "text": "did",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 59,
-          "kind": "js-string",
-          "raw": "did",
-          "quote": "'",
-          "at": "id"
-        }
-      ]
-    },
-    {
-      "id": "13b517732b67",
-      "text": "atproto Handle",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 59,
-          "kind": "js-string",
-          "raw": "atproto Handle",
-          "quote": "'",
-          "at": "label"
-        }
-      ]
-    },
-    {
-      "id": "36575d819a4c",
-      "text": "Email Verification",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 60,
-          "kind": "js-string",
-          "raw": "Email Verification",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "14df2dffdf90",
-      "text": "Get a link at your organization email",
-      "words": 7,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 60,
-          "kind": "js-string",
-          "raw": "Get a link at your organization email",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "1fe3375645a2",
-      "text": "Admin Review",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 61,
-          "kind": "js-string",
-          "raw": "Admin Review",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "1cc3fd9a6511",
-      "text": "Submit evidence for manual review",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 61,
-          "kind": "js-string",
-          "raw": "Submit evidence for manual review",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "955025605450",
-      "text": "Requires a verified domain on this listing",
-      "words": 7,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 68,
-          "kind": "js-string",
-          "raw": "Requires a verified domain on this listing",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "57bfb7a4eed2",
-      "text": "This quilt can't send email",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 69,
-          "kind": "js-string",
-          "raw": "This quilt can't send email",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "fc75366c2f78",
-      "text": "Unavailable on this listing",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 70,
-          "kind": "js-string",
-          "raw": "Unavailable on this listing",
           "quote": "'"
         }
       ]
@@ -71267,7 +71358,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 88,
+          "line": 74,
           "kind": "js-string",
           "raw": "Failed to load claim status",
           "quote": "'"
@@ -71285,7 +71376,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 105,
+          "line": 86,
           "kind": "js-string",
           "raw": "Claim submitted for review",
           "quote": "'"
@@ -71303,7 +71394,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 108,
+          "line": 89,
           "kind": "js-string",
           "raw": "Failed to submit claim",
           "quote": "'"
@@ -71321,7 +71412,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 124,
+          "line": 105,
           "kind": "js-string",
           "raw": "Claim verified. Finish setup to activate this patch.",
           "quote": "'"
@@ -71346,7 +71437,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 127,
+          "line": 108,
           "kind": "js-string",
           "raw": "Verification failed. Please try again.",
           "quote": "'"
@@ -71364,7 +71455,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 130,
+          "line": 111,
           "kind": "js-string",
           "raw": "Verification failed",
           "quote": "'"
@@ -71389,7 +71480,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 147,
+          "line": 128,
           "kind": "js-string",
           "raw": "Claim withdrawn",
           "quote": "'"
@@ -71407,7 +71498,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 153,
+          "line": 131,
           "kind": "js-string",
           "raw": "Failed to withdraw claim",
           "quote": "'"
@@ -71425,7 +71516,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 165,
+          "line": 143,
           "kind": "js-string",
           "raw": "Verification email sent",
           "quote": "'"
@@ -71443,7 +71534,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 167,
+          "line": 145,
           "kind": "js-string",
           "raw": "Failed to resend email",
           "quote": "'"
@@ -71461,7 +71552,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 181,
+          "line": 153,
           "kind": "markup",
           "raw": "Claim {node?.name || 'this patch'}",
           "quote": null
@@ -71469,19 +71560,19 @@
       ]
     },
     {
-      "id": "2feb0edb3a62",
-      "text": "Prove you represent this organization to take ownership.",
-      "words": 8,
-      "tier": "helper",
+      "id": "e160dd75bc83",
+      "text": "Show this is yours.",
+      "words": 4,
+      "tier": "label",
       "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 182,
+          "line": 154,
           "kind": "markup",
-          "raw": "Prove you represent this organization to take ownership.",
+          "raw": "Show this is yours.",
           "quote": null
         }
       ]
@@ -71497,7 +71588,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 190,
+          "line": 162,
           "kind": "markup",
           "raw": "Claim with your intro link",
           "quote": null
@@ -71515,7 +71606,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 192,
+          "line": 164,
           "kind": "markup",
           "raw": "This link came in an email to {node?.name || 'this patch'}'s address. Following it stands in for proving that address, so there is nothing else to verify: the page becomes yours to set up.",
           "quote": null
@@ -71533,7 +71624,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 210,
+          "line": 182,
           "kind": "markup",
           "raw": "Claim approved",
           "quote": null
@@ -71551,7 +71642,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 212,
+          "line": 184,
           "kind": "markup",
           "raw": "Complete the setup process to activate the patch. It will read as unclaimed until done.",
           "quote": null
@@ -71573,7 +71664,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 214,
+          "line": 186,
           "kind": "markup",
           "raw": "Approval expires {formatExpiry(claim.setup_expires_at)}.",
           "quote": null
@@ -71591,7 +71682,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 229,
+          "line": 201,
           "kind": "markup",
           "raw": "Your claim is open",
           "quote": null
@@ -71609,7 +71700,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 234,
+          "line": 206,
           "kind": "markup",
           "raw": "Add a",
           "quote": null
@@ -71627,14 +71718,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 234,
+          "line": 206,
           "kind": "markup",
           "raw": "TXT record",
           "quote": null
         },
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 246,
+          "line": 218,
           "kind": "markup",
           "raw": "TXT record",
           "quote": null
@@ -71652,7 +71743,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 236,
+          "line": 208,
           "kind": "markup",
           "raw": "DNS changes can take a few minutes to propagate.",
           "quote": null
@@ -71670,7 +71761,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 239,
+          "line": 211,
           "kind": "markup",
           "raw": "Add this tag to the",
           "quote": null
@@ -71688,7 +71779,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 239,
+          "line": 211,
           "kind": "markup",
           "raw": "&lt;head&gt;",
           "quote": null
@@ -71706,7 +71797,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 239,
+          "line": 211,
           "kind": "markup",
           "raw": "https://{verificationDomain}",
           "quote": null
@@ -71724,7 +71815,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 246,
+          "line": 218,
           "kind": "markup",
           "raw": "Point the atproto handle",
           "quote": null
@@ -71742,7 +71833,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 246,
+          "line": 218,
           "kind": "markup",
           "raw": "at a",
           "quote": null
@@ -71760,7 +71851,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 246,
+          "line": 218,
           "kind": "markup",
           "raw": "did:web",
           "quote": null
@@ -71778,7 +71869,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 246,
+          "line": 218,
           "kind": "markup",
           "raw": "identity. Add a",
           "quote": null
@@ -71796,7 +71887,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 246,
+          "line": 218,
           "kind": "markup",
           "raw": "_atproto.{verificationDomain}",
           "quote": null
@@ -71814,7 +71905,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 247,
+          "line": 219,
           "kind": "markup",
           "raw": "did=did:web:{verificationDomain}",
           "quote": null
@@ -71832,7 +71923,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 248,
+          "line": 220,
           "kind": "markup",
           "raw": "Then make sure that DID document lists the handle back:",
           "quote": null
@@ -71850,7 +71941,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 249,
+          "line": 221,
           "kind": "markup",
           "raw": "\"alsoKnownAs\": [\"at://{verificationDomain}\"]",
           "quote": null
@@ -71868,7 +71959,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 250,
+          "line": 222,
           "kind": "markup",
           "raw": "A did:plc handle won't work here. Only did:web is accepted, because its document lives on your own domain rather than in a registry someone else runs.",
           "quote": null
@@ -71886,7 +71977,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 253,
+          "line": 225,
           "kind": "markup",
           "raw": "We sent a verification link to",
           "quote": null
@@ -71904,7 +71995,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 253,
+          "line": 225,
           "kind": "markup",
           "raw": ". Open it to finish claiming. The link expires 24 hours after it's sent.",
           "quote": null
@@ -71922,7 +72013,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 256,
+          "line": 228,
           "kind": "markup",
           "raw": "Your claim is with the quilt admins for review. You'll be notified when it's resolved.",
           "quote": null
@@ -71940,81 +72031,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 273,
+          "line": 245,
           "kind": "markup",
           "raw": "Withdrawing lets you start over with a different method.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "2fec621f7886",
-      "text": "Tell us why you should own this patch",
-      "words": 8,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 297,
-          "kind": "markup",
-          "raw": "Tell us why you should own this patch",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "0edb03cc05a4",
-      "text": "I'm the owner of this venue / I run this organization / etc.",
-      "words": 13,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 298,
-          "kind": "attr:placeholder",
-          "raw": "I'm the owner of this venue / I run this organization / etc.",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "c43c974553c0",
-      "text": "Your email at @{verificationDomain}",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 304,
-          "kind": "markup",
-          "raw": "Your email at @{verificationDomain}",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "6629f73d2742",
-      "text": "The address must be at the organization's verified domain.",
-      "words": 9,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/ClaimPatch.svelte",
-          "line": 306,
-          "kind": "markup",
-          "raw": "The address must be at the organization's verified domain.",
           "quote": null
         }
       ]
@@ -76908,6 +76927,24 @@
           "line": 116,
           "kind": "markup",
           "raw": "These figures haven't been reviewed since {label.stated_on}.\n              They may be out of date.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "99e23a6f0dfd",
+      "text": "The people who run this quilt pay about {formatMoney(label.total_monthly_minor, label.currency)} a month in all",
+      "words": 12,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 136,
+          "kind": "markup",
+          "raw": "The people who run this quilt pay about {formatMoney(label.total_monthly_minor, label.currency)} a month in all",
           "quote": null
         }
       ]
@@ -81930,7 +81967,7 @@
         },
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 105,
+          "line": 96,
           "kind": "attr:placeholder",
           "raw": "https://their-quilt.example.com/patches/riverside-arts-collective",
           "quote": "\""
@@ -86405,7 +86442,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 22,
+          "line": 23,
           "kind": "js-string",
           "raw": "That doesn't look like a patch link. Expected https://their-quilt/patches/patch-name.",
           "quote": "\""
@@ -86413,37 +86450,19 @@
       ]
     },
     {
-      "id": "71720d480b36",
-      "text": "Invalid instance response",
-      "words": 3,
+      "id": "40accf97da1c",
+      "text": "Couldn't save that quilt.",
+      "words": 4,
       "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 38,
-          "kind": "js-string",
-          "raw": "Invalid instance response",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "c9251bcc5836",
-      "text": "(this quilt doesn't allow browsing from other quilts, so it will open on their site)",
-      "words": 15,
-      "tier": "helper",
       "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 53,
+          "line": 51,
           "kind": "js-string",
-          "raw": " (this quilt doesn't allow browsing from other quilts, so it will open on their site)",
+          "raw": "Couldn't save that quilt.",
           "quote": "\""
         }
       ]
@@ -86459,7 +86478,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 68,
+          "line": 66,
           "kind": "js-string",
           "raw": "Failed to remove quilt.",
           "quote": "'"
@@ -86477,7 +86496,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 94,
+          "line": 85,
           "kind": "markup",
           "raw": "Connected Quilts",
           "quote": null
@@ -86495,7 +86514,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 95,
+          "line": 86,
           "kind": "markup",
           "raw": "Connect other Patchworks to reach them from the quilt switcher. Each opens on its own site. Your connections are part of your account, so they follow you to any device.",
           "quote": null
@@ -86513,7 +86532,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 98,
+          "line": 89,
           "kind": "markup",
           "raw": "Follow a patch from another quilt",
           "quote": null
@@ -86531,7 +86550,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 99,
+          "line": 90,
           "kind": "markup",
           "raw": "Found a patch while visiting another quilt? Paste its link (or drop it in the search bar) and it opens here, with a Follow button. Followed patches join your My Quilt.",
           "quote": null
@@ -86549,7 +86568,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 107,
+          "line": 98,
           "kind": "markup",
           "raw": "Open patch",
           "quote": null
@@ -86567,7 +86586,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 131,
+          "line": 122,
           "kind": "markup",
           "raw": "Added \"{validatedName}\"",
           "quote": null
@@ -86585,7 +86604,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 155,
+          "line": 146,
           "kind": "markup",
           "raw": "Testing...",
           "quote": null
@@ -86603,7 +86622,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 160,
+          "line": 152,
           "kind": "markup",
           "raw": "&middot; {testResults[quilt.url].stats.node_count || 0} patches",
           "quote": null
@@ -86611,19 +86630,19 @@
       ]
     },
     {
-      "id": "0c1a5e6e27fa",
-      "text": "Unreachable: {testResults[quilt.url].error}",
+      "id": "f94b5f3d3840",
+      "text": "Reachable",
       "words": 1,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 164,
+          "line": 155,
           "kind": "markup",
-          "raw": "Unreachable: {testResults[quilt.url].error}",
+          "raw": "Reachable",
           "quote": null
         }
       ]
@@ -86639,7 +86658,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 179,
+          "line": 174,
           "kind": "markup",
           "raw": "No quilts followed yet.",
           "quote": null
@@ -86657,7 +86676,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/QuiltsSettings.svelte",
-          "line": 180,
+          "line": 175,
           "kind": "markup",
           "raw": "Add a Patchwork instance URL above to start exploring.",
           "quote": null
@@ -88816,7 +88835,7 @@
         },
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 120,
+          "line": 119,
           "kind": "markup",
           "raw": "Every patch starts from",
           "quote": null
@@ -90184,60 +90203,6 @@
       ]
     },
     {
-      "id": "3adcab0714a5",
-      "text": " and costs about",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/Welcome.svelte",
-          "line": 99,
-          "kind": "markup",
-          "raw": "&nbsp;and costs\n            about",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "8ab28d06f9a6",
-      "text": "{formatMoney(label.total_monthly_minor, label.currency)}/month",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/Welcome.svelte",
-          "line": 100,
-          "kind": "markup",
-          "raw": "{formatMoney(label.total_monthly_minor, label.currency)}/month",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "a3d78ca02f8b",
-      "text": "to run",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/Welcome.svelte",
-          "line": 100,
-          "kind": "markup",
-          "raw": "to run",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "530f6637af2d",
       "text": "What's expected here",
       "words": 3,
@@ -90248,7 +90213,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 112,
+          "line": 111,
           "kind": "markup",
           "raw": "What's expected here",
           "quote": null
@@ -90266,7 +90231,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 113,
+          "line": 112,
           "kind": "markup",
           "raw": "The heart of the",
           "quote": null
@@ -90284,7 +90249,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 113,
+          "line": 112,
           "kind": "markup",
           "raw": "agreement",
           "quote": null
@@ -90302,7 +90267,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 113,
+          "line": 112,
           "kind": "markup",
           "raw": "you accepted when you created your account:",
           "quote": null
@@ -90320,7 +90285,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 115,
+          "line": 114,
           "kind": "markup",
           "raw": "Treat every person with dignity and respect",
           "quote": null
@@ -90338,7 +90303,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 116,
+          "line": 115,
           "kind": "markup",
           "raw": "Participate in good faith",
           "quote": null
@@ -90356,7 +90321,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 117,
+          "line": 116,
           "kind": "markup",
           "raw": "Support the communities you join",
           "quote": null
@@ -90374,7 +90339,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 118,
+          "line": 117,
           "kind": "markup",
           "raw": "Report harmful behavior instead of ignoring it",
           "quote": null
@@ -90392,7 +90357,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 120,
+          "line": 119,
           "kind": "markup",
           "raw": ", the shared baseline behind these.",
           "quote": null
@@ -90410,7 +90375,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 125,
+          "line": 124,
           "kind": "markup",
           "raw": "Continue &rarr;",
           "quote": null
@@ -90428,7 +90393,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 128,
+          "line": 127,
           "kind": "markup",
           "raw": "Build your quilt instead",
           "quote": null
@@ -90446,7 +90411,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 132,
+          "line": 131,
           "kind": "markup",
           "raw": "Build your quilt &rarr;",
           "quote": null
@@ -90464,7 +90429,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 135,
+          "line": 134,
           "kind": "markup",
           "raw": "Here to create a patch?",
           "quote": null
@@ -90482,7 +90447,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
-          "line": 141,
+          "line": 140,
           "kind": "markup",
           "raw": "I'll explore on my own",
           "quote": null
@@ -101081,6 +101046,527 @@
           "line": 142,
           "kind": "attr:label",
           "raw": "Delete",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "d9b345761dec",
+      "text": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LabelGist.svelte",
+          "line": 38,
+          "kind": "markup",
+          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/ShellSheets.svelte",
+          "line": 105,
+          "kind": "markup",
+          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 136,
+          "kind": "markup",
+          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3adcab0714a5",
+      "text": " and costs about",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Welcome.svelte",
+          "line": 99,
+          "kind": "markup",
+          "raw": "&nbsp;and costs\n            about",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8ab28d06f9a6",
+      "text": "{formatMoney(label.total_monthly_minor, label.currency)}/month",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Welcome.svelte",
+          "line": 100,
+          "kind": "markup",
+          "raw": "{formatMoney(label.total_monthly_minor, label.currency)}/month",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a3d78ca02f8b",
+      "text": "to run",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Welcome.svelte",
+          "line": 100,
+          "kind": "markup",
+          "raw": "to run",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "71720d480b36",
+      "text": "Invalid instance response",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/QuiltsSettings.svelte",
+          "line": 38,
+          "kind": "js-string",
+          "raw": "Invalid instance response",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "c9251bcc5836",
+      "text": "(this quilt doesn't allow browsing from other quilts, so it will open on their site)",
+      "words": 15,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/QuiltsSettings.svelte",
+          "line": 53,
+          "kind": "js-string",
+          "raw": " (this quilt doesn't allow browsing from other quilts, so it will open on their site)",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "0c1a5e6e27fa",
+      "text": "Unreachable: {testResults[quilt.url].error}",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/QuiltsSettings.svelte",
+          "line": 164,
+          "kind": "markup",
+          "raw": "Unreachable: {testResults[quilt.url].error}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e984f37f1f80",
+      "text": "DNS Verification",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 57,
+          "kind": "js-string",
+          "raw": "DNS Verification",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "2033b561d600",
+      "text": "Add a TXT record to your domain",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 57,
+          "kind": "js-string",
+          "raw": "Add a TXT record to your domain",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "dd75a9d6fb30",
+      "text": "dns",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 57,
+          "kind": "js-string",
+          "raw": "dns",
+          "quote": "'",
+          "at": "id"
+        }
+      ]
+    },
+    {
+      "id": "0ec009a6ae48",
+      "text": "Website Meta Tag",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 58,
+          "kind": "js-string",
+          "raw": "Website Meta Tag",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "382c83cadba6",
+      "text": "Add a meta tag to your homepage",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 58,
+          "kind": "js-string",
+          "raw": "Add a meta tag to your homepage",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "f6f12b2a0b60",
+      "text": "Prove the did:web identity behind your domain",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 59,
+          "kind": "js-string",
+          "raw": "Prove the did:web identity behind your domain",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "75ca3ca2ece2",
+      "text": "did",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 59,
+          "kind": "js-string",
+          "raw": "did",
+          "quote": "'",
+          "at": "id"
+        }
+      ]
+    },
+    {
+      "id": "13b517732b67",
+      "text": "atproto Handle",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 59,
+          "kind": "js-string",
+          "raw": "atproto Handle",
+          "quote": "'",
+          "at": "label"
+        }
+      ]
+    },
+    {
+      "id": "36575d819a4c",
+      "text": "Email Verification",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 60,
+          "kind": "js-string",
+          "raw": "Email Verification",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "14df2dffdf90",
+      "text": "Get a link at your organization email",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 60,
+          "kind": "js-string",
+          "raw": "Get a link at your organization email",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "1fe3375645a2",
+      "text": "Admin Review",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 61,
+          "kind": "js-string",
+          "raw": "Admin Review",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "1cc3fd9a6511",
+      "text": "Submit evidence for manual review",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 61,
+          "kind": "js-string",
+          "raw": "Submit evidence for manual review",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "955025605450",
+      "text": "Requires a verified domain on this listing",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 68,
+          "kind": "js-string",
+          "raw": "Requires a verified domain on this listing",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "57bfb7a4eed2",
+      "text": "This quilt can't send email",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 69,
+          "kind": "js-string",
+          "raw": "This quilt can't send email",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "fc75366c2f78",
+      "text": "Unavailable on this listing",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 70,
+          "kind": "js-string",
+          "raw": "Unavailable on this listing",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "2feb0edb3a62",
+      "text": "Prove you represent this organization to take ownership.",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 182,
+          "kind": "markup",
+          "raw": "Prove you represent this organization to take ownership.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "2fec621f7886",
+      "text": "Tell us why you should own this patch",
+      "words": 8,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 297,
+          "kind": "markup",
+          "raw": "Tell us why you should own this patch",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "0edb03cc05a4",
+      "text": "I'm the owner of this venue / I run this organization / etc.",
+      "words": 13,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 298,
+          "kind": "attr:placeholder",
+          "raw": "I'm the owner of this venue / I run this organization / etc.",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "c43c974553c0",
+      "text": "Your email at @{verificationDomain}",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 304,
+          "kind": "markup",
+          "raw": "Your email at @{verificationDomain}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "6629f73d2742",
+      "text": "The address must be at the organization's verified domain.",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/ClaimPatch.svelte",
+          "line": 306,
+          "kind": "markup",
+          "raw": "The address must be at the organization's verified domain.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "0bb840b90edb",
+      "text": "Available tags",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/TagPicker.svelte",
+          "line": 218,
+          "kind": "attr:aria-label",
+          "raw": "Available tags",
           "quote": "\""
         }
       ]

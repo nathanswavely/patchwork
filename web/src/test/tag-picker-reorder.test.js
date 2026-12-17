@@ -61,4 +61,11 @@ describe('TagPicker: reordering picked tags', () => {
   it('shows the arrows in place of the remove mark, never beside it', () => {
     expect(picker).toMatch(/chip-half-later[\s\S]{0,300}\{:else\}\s*<button[\s\S]{0,80}lt-chip-remove/);
   });
+
+  // The finder's merge dropped remove() while the mark still called it, so
+  // the mark threw and a picked tag could not be taken off.
+  it('still has the function its remove mark calls', () => {
+    expect(picker).toContain('onclick={() => remove(name)}');
+    expect(picker).toMatch(/function remove\(name\) \{/);
+  });
 });
