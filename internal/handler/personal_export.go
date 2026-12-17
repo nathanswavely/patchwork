@@ -359,10 +359,12 @@ func personalExportSections() []personalExportSection {
 			// decision 4): the kind and the patch by name, and whether they
 			// paused it. Each area and how it was answered, and what they
 			// told the coordinators, follow. Not who answered: that is the
-			// coordinator's act.
+			// coordinator's act. visible is the listing choice they made
+			// for the membership a yes would make (1 listed, 0 not), null
+			// if never stated.
 			Key: "help_volunteering", Args: 1,
 			Query: `SELECT v.kind_id, k.name AS kind_name, k.node_id, n.slug AS node_slug, n.name AS node_name,
-				v.paused_at
+				v.paused_at, v.visible
 				FROM help_volunteers v
 				JOIN help_kinds k ON k.id = v.kind_id JOIN nodes n ON n.id = k.node_id
 				WHERE v.user_id = ? ORDER BY n.name, k.position, v.kind_id`,
@@ -375,6 +377,17 @@ func personalExportSections() []personalExportSection {
 				JOIN help_volunteers v ON v.id = va.volunteer_id JOIN help_kinds k ON k.id = v.kind_id
 				LEFT JOIN help_areas a ON a.id = va.area_id
 				WHERE v.user_id = ? ORDER BY k.position, v.kind_id, a.position, va.id`,
+		},
+		{
+			// When they were last declined for an area of a kind, which stays
+			// when they step back. Not who declined.
+			Key: "help_volunteer_declines", Args: 1,
+			Query: `SELECT d.kind_id, k.name AS kind_name, k.node_id, n.slug AS node_slug, n.name AS node_name,
+				NULLIF(d.area_key, '') AS area_id, a.name AS area_name, d.declined_at
+				FROM help_volunteer_declines d
+				JOIN help_kinds k ON k.id = d.kind_id JOIN nodes n ON n.id = k.node_id
+				LEFT JOIN help_areas a ON a.id = d.area_key
+				WHERE d.user_id = ? ORDER BY n.name, k.position, d.kind_id, a.position, d.area_key`,
 		},
 		{
 			Key: "help_volunteer_answers", Args: 1,

@@ -3,17 +3,13 @@ package handler
 import (
 	"database/sql"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log"
 	"net/http"
-	"strings"
 	"time"
 
-	"github.com/patchwork-toolkit/patchwork/internal/auth"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
-	"github.com/patchwork-toolkit/patchwork/internal/model"
 )
 
 // A person asks to volunteer for a kind of help: they name the areas they
@@ -55,12 +51,16 @@ type helpVolunteeringQ struct {
 }
 
 // helpMineArea is one area of a person's own ask. ID is the area row's id,
-// AreaID the patch's area (nil where the patch keeps no areas).
-// AskAgainAfter is set on a declined area while it may not be asked for
-// again: the instant the wait ends.
+// AreaID the patch's area: nil where the patch kept no areas when the person
+// asked, which on a patch that keeps areas now is an approval given before
+// it had any. AskAgainAfter is set on a declined area while it may not be
+// asked for again: the instant the wait ends, read from the person's last
+// decline there (help_volunteer_declines). AreaName is the area's name, so
+// the person can read their own ask where the page lists no areas.
 type helpMineArea struct {
 	ID            string  `json:"id"`
 	AreaID        *string `json:"area_id"`
+	AreaName      *string `json:"area_name"`
 	Status        string  `json:"status"`
 	AskAgainAfter *string `json:"ask_again_after"`
 }
@@ -69,10 +69,10 @@ type helpMineArea struct {
 // for again, as for a declined trust request (trustRequestCooldown).
 const helpDeclinedWait = 30 * 24 * time.Hour
 
-// helpAskAgainAt is when an area declined at answeredAt may be asked for
+// helpAskAgainAt is when an area declined at declinedAt may be asked for
 // again, or "" if it may be now.
-func helpAskAgainAt(answeredAt string, now time.Time) string {
-	at, err := time.Parse(time.RFC3339, answeredAt)
+func helpAskAgainAt(declinedAt string, now time.Time) string {
+	at, err := time.Parse(time.RFC3339, declinedAt)
 	if err != nil {
 		return ""
 	}
@@ -212,8 +212,11 @@ func helpMineOf(q sqlExecutor, userID, nodeID, kindID string) ([]helpMine, error
 func helpMineAreasOf(q sqlExecutor, volunteerID string) ([]helpMineArea, error) {
 	out := []helpMineArea{}
 	rows, err := q.Query(
-		`SELECT va.id, va.area_id, va.status, COALESCE(va.answered_at, va.asked_at) FROM help_volunteer_areas va
+		`SELECT va.id, va.area_id, a.name, va.status, COALESCE(d.declined_at, '') FROM help_volunteer_areas va
+		   JOIN help_volunteers v ON v.id = va.volunteer_id
 		   LEFT JOIN help_areas a ON a.id = va.area_id
+		   LEFT JOIN help_volunteer_declines d
+		          ON d.kind_id = v.kind_id AND d.user_id = v.user_id AND d.area_key = COALESCE(va.area_id, '')
 		  WHERE va.volunteer_id = ? ORDER BY a.position, va.id`, volunteerID)
 	if err != nil {
 		return out, err
@@ -222,16 +225,16 @@ func helpMineAreasOf(q sqlExecutor, volunteerID string) ([]helpMineArea, error) 
 	now := time.Now().UTC()
 	for rows.Next() {
 		var a helpMineArea
-		var area sql.NullString
-		var answeredAt string
-		if err := rows.Scan(&a.ID, &area, &a.Status, &answeredAt); err != nil {
+		var area, name sql.NullString
+		var declinedAt string
+		if err := rows.Scan(&a.ID, &area, &name, &a.Status, &declinedAt); err != nil {
 			return out, err
 		}
 		if area.Valid {
-			a.AreaID = &area.String
+			a.AreaID, a.AreaName = &area.String, &name.String
 		}
 		if a.Status == "declined" {
-			if again := helpAskAgainAt(answeredAt, now); again != "" {
+			if again := helpAskAgainAt(declinedAt, now); again != "" {
 				a.AskAgainAfter = &again
 			}
 		}
@@ -291,7 +294,9 @@ func GetHelpVolunteering(db *database.DB) http.HandlerFunc {
 		// An unclaimed patch has nobody to answer an ask, and no kinds.
 		if p.Status == "active" {
 			var err error
-			if kinds, err = helpVolunteeringKindsOf(db, p.ID); err == nil {
+			// The areas belong to the door: a patch none of whose kinds
+			// takes asks publishes none of them.
+			if kinds, err = helpVolunteeringKindsOf(db, p.ID); err == nil && len(kinds) > 0 {
 				areas, err = helpAreasOut(db, p.ID)
 			}
 			if viewer != nil {
@@ -353,28 +358,24 @@ func helpAskRefused(db *database.DB, w http.ResponseWriter, userID string, p hel
 	return false
 }
 
-// helpNewlyAsked is an area an ask put waiting, for the coordinators who
-// cover it to hear about.
-type helpNewlyAsked struct {
-	AreaID   *string
-	AreaName string
-}
-
-// helpRingEvery is how often one person waiting in one area of one kind may
-// ring the coordinators who cover it, however the area came to be waiting
-// again.
-const helpRingEvery = 24 * time.Hour
-
 // SetHelpVolunteer handles PUT /api/v1/nodes/{slug}/help/kinds/{id}/volunteer:
 // the caller's own ask for one kind of help, whole. An area newly named
 // waits; one already waiting or approved stays as it is; one left out is
 // taken off the ask. A declined area is the coordinator's answer and stays
-// declined whether it is named or not; named again once
-// helpDeclinedWait has passed, it waits again, and sooner it is a 409.
+// declined whether it is named or not. Named again once helpDeclinedWait has
+// passed since the last decline there (help_volunteer_declines, which
+// stepping back does not clear), it waits again, and sooner it is a 409.
+//
+// Where the patch keeps no areas every save names the ask's one row, so
+// naming it asks nothing: a declined row is asked for again only with
+// "ask_again": true, and sooner than the wait that too is a 409. An approval
+// given before the patch kept areas is kept through every save
+// (helpSetAskAreas).
 //
 // visible is the listing choice a membership made by a yes will carry
 // (admitHelpVolunteerTx); absent keeps what the ask holds. Pausing is its
-// own request (PauseHelpVolunteer).
+// own request (PauseHelpVolunteer). A save that changes nothing writes
+// nothing and spends no allowance.
 func SetHelpVolunteer(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
@@ -393,7 +394,8 @@ func SetHelpVolunteer(db *database.DB) http.HandlerFunc {
 				QuestionID string `json:"question_id"`
 				Answer     string `json:"answer"`
 			} `json:"answers"`
-			Visible *bool `json:"visible"`
+			Visible  *bool `json:"visible"`
+			AskAgain bool  `json:"ask_again"`
 		}
 		decodeErr := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&req)
 
@@ -448,22 +450,24 @@ func SetHelpVolunteer(db *database.DB) http.HandlerFunc {
 			}
 
 			now := time.Now().UTC()
-			volunteerID, err := helpVolunteerRow(tx, kindID, user.ID, req.Visible)
-			if err != nil {
+			ask := helpAsk{KindID: kindID, UserID: user.ID, Keys: keys, Names: names, AskAgain: req.AskAgain}
+			var rowChanged, areasChanged, answersChanged bool
+			if ask.VolunteerID, rowChanged, err = helpVolunteerRow(tx, kindID, user.ID, req.Visible); err != nil {
 				return err
 			}
-			if newly, err = helpSetAskAreas(tx, volunteerID, keys, names, now); err != nil {
+			if newly, areasChanged, err = helpSetAskAreas(tx, ask, now); err != nil {
 				return err
 			}
-			if err := helpSetAnswers(tx, volunteerID, questions, cleaned); err != nil {
+			if answersChanged, err = helpSetAnswers(tx, ask.VolunteerID, questions, cleaned); err != nil {
 				return err
 			}
 			// Last, so only a save that would stand spends an allowance,
-			// as for a trust request: one refused above costs nothing.
-			if !middleware.HelpVolunteerRateLimit(r) {
+			// as for a trust request: one refused above costs nothing, and
+			// one that changes nothing writes nothing to be rationed.
+			if (rowChanged || areasChanged || answersChanged) && !middleware.HelpVolunteerRateLimit(r) {
 				return errHelpRefused{http.StatusTooManyRequests, "You have saved this several times just now. Try again in a few minutes."}
 			}
-			if newly, err = helpRingsDue(tx, user.ID, kindID, newly, now); err != nil {
+			if newly, err = helpRingsDue(tx, user.ID, p.ID, kindID, newly, now); err != nil {
 				return err
 			}
 			mine, err = helpMineOf(tx, user.ID, p.ID, kindID)
@@ -472,7 +476,7 @@ func SetHelpVolunteer(db *database.DB) http.HandlerFunc {
 			return
 		}
 		if len(newly) > 0 {
-			notifyHelpVolunteerAsked(db, p, kindID, kindName, user.ID, personNameIn(db, user, p.ID), newly)
+			notifyHelpVolunteerAsked(p, kindID, kindName, user.ID, personNameIn(db, user, p.ID), newly)
 		}
 		if len(mine) != 1 {
 			log.Printf("ask to volunteer for %s: read back %d asks", kindID, len(mine))
@@ -481,232 +485,4 @@ func SetHelpVolunteer(db *database.DB) http.HandlerFunc {
 		}
 		writeHelpJSON(w, http.StatusOK, mine[0])
 	}
-}
-
-// helpAskAreas checks the areas an ask names against the patch's list and
-// returns them as row keys, in the order named, each once. Where the patch
-// keeps no areas the ask names none and is kept as one row with no area (a
-// nil key). Whether an ask names enough is helpSetAskAreas's, which knows
-// what the ask already holds.
-func helpAskAreas(tx *sql.Tx, nodeID string, ids []string) ([]*string, map[string]string, error) {
-	areas, err := helpAreasOf(tx, nodeID)
-	if err != nil {
-		return nil, nil, err
-	}
-	names := map[string]string{}
-	for _, a := range areas {
-		names[a.ID] = a.Name
-	}
-	if len(areas) == 0 {
-		if len(ids) > 0 {
-			return nil, nil, helpBad("this patch keeps no areas, so an ask to volunteer names none")
-		}
-		return []*string{nil}, names, nil
-	}
-	seen := map[string]bool{}
-	keys := []*string{}
-	for _, id := range ids {
-		id = strings.TrimSpace(id)
-		if _, ok := names[id]; !ok {
-			return nil, nil, helpBad("that area is not one of this patch's")
-		}
-		if !seen[id] {
-			seen[id] = true
-			id := id
-			keys = append(keys, &id)
-		}
-	}
-	return keys, names, nil
-}
-
-// helpVolunteerRow returns the id of the person's ask for the kind, making it
-// if there is none, and stores their listing choice when the request states
-// one.
-func helpVolunteerRow(tx *sql.Tx, kindID, userID string, visible *bool) (string, error) {
-	var id string
-	err := tx.QueryRow(`SELECT id FROM help_volunteers WHERE kind_id = ? AND user_id = ?`, kindID, userID).Scan(&id)
-	if errors.Is(err, sql.ErrNoRows) {
-		id = auth.NewUUIDv7()
-		_, err = tx.Exec(`INSERT INTO help_volunteers (id, kind_id, user_id, visible) VALUES (?, ?, ?, ?)`,
-			id, kindID, userID, visible)
-		return id, err
-	}
-	if err != nil {
-		return "", err
-	}
-	if visible != nil {
-		_, err = tx.Exec(`UPDATE help_volunteers SET visible = ? WHERE id = ?`, *visible, id)
-	}
-	return id, err
-}
-
-// helpSetAskAreas makes the ask's area rows the ones named, and returns the
-// areas that are newly waiting. A declined row is kept whether named or not
-// (SetHelpVolunteer), and counts toward the one area an ask must hold where
-// the patch keeps areas, so a person whose every area was declined can still
-// change their answers.
-func helpSetAskAreas(tx *sql.Tx, volunteerID string, keys []*string, names map[string]string, now time.Time) ([]helpNewlyAsked, error) {
-	type row struct{ id, status, answeredAt string }
-	existing := map[string]row{}
-	rows, err := tx.Query(
-		`SELECT id, COALESCE(area_id, ''), status, COALESCE(answered_at, asked_at) FROM help_volunteer_areas WHERE volunteer_id = ?`,
-		volunteerID)
-	if err != nil {
-		return nil, err
-	}
-	for rows.Next() {
-		var r row
-		var key string
-		if err := rows.Scan(&r.id, &key, &r.status, &r.answeredAt); err != nil {
-			_ = rows.Close()
-			return nil, err
-		}
-		existing[key] = r
-	}
-	if err := rows.Err(); err != nil {
-		_ = rows.Close()
-		return nil, err
-	}
-	_ = rows.Close()
-
-	at := now.Format(time.RFC3339)
-	newly := []helpNewlyAsked{}
-	named := map[string]bool{}
-	held := 0
-	for _, area := range keys {
-		key, name := "", ""
-		if area != nil {
-			key, name = *area, names[*area]
-		}
-		named[key] = true
-		held++
-		was, had := existing[key]
-		switch {
-		case !had:
-			var areaID any
-			if area != nil {
-				areaID = *area
-			}
-			if _, err := tx.Exec(
-				`INSERT INTO help_volunteer_areas (id, volunteer_id, area_id, status, asked_at) VALUES (?, ?, ?, 'pending', ?)`,
-				auth.NewUUIDv7(), volunteerID, areaID, at); err != nil {
-				return nil, err
-			}
-		case was.status == "declined":
-			if again := helpAskAgainAt(was.answeredAt, now); again != "" {
-				if area == nil {
-					// A patch that keeps no areas names its one row on
-					// every save, so naming it is no ask to be answered
-					// again: it stays declined until the wait is over.
-					continue
-				}
-				return nil, errHelpRefused{http.StatusConflict, "You can ask again for that area after " + again[:10] + "."}
-			}
-			// Asked again: it waits from today, and the earlier answer is
-			// not this one's.
-			if _, err := tx.Exec(
-				`UPDATE help_volunteer_areas SET status = 'pending', asked_at = ?, answered_by = NULL, answered_at = NULL WHERE id = ?`,
-				at, was.id); err != nil {
-				return nil, err
-			}
-		default:
-			continue
-		}
-		newly = append(newly, helpNewlyAsked{AreaID: area, AreaName: name})
-	}
-	for key, r := range existing {
-		if named[key] {
-			continue
-		}
-		if r.status == "declined" {
-			held++
-			continue
-		}
-		if _, err := tx.Exec(`DELETE FROM help_volunteer_areas WHERE id = ?`, r.id); err != nil {
-			return nil, err
-		}
-	}
-	if held == 0 {
-		return nil, helpBad("name at least one area you would cover")
-	}
-	return newly, nil
-}
-
-// helpSetAnswers replaces the ask's answers with the ones given, one per
-// question answered. An answer keeps the question it answered: where the
-// question and the answer are both unchanged, the wording stored with it
-// stays, so an edit to another field never re-binds an old answer to a
-// question the patch has since rewritten. A changed answer takes the
-// question as it is asked now.
-func helpSetAnswers(tx *sql.Tx, volunteerID string, questions []model.HelpQuestion, cleaned []string) error {
-	type stored struct{ prompt, answer string }
-	before := map[string]stored{}
-	rows, err := tx.Query(`SELECT question_id, prompt, answer FROM help_volunteer_answers
-		WHERE volunteer_id = ? AND question_id IS NOT NULL`, volunteerID)
-	if err != nil {
-		return err
-	}
-	for rows.Next() {
-		var qid string
-		var st stored
-		if err := rows.Scan(&qid, &st.prompt, &st.answer); err != nil {
-			_ = rows.Close()
-			return err
-		}
-		before[qid] = st
-	}
-	if err := rows.Err(); err != nil {
-		_ = rows.Close()
-		return err
-	}
-	_ = rows.Close()
-	if _, err := tx.Exec(`DELETE FROM help_volunteer_answers WHERE volunteer_id = ?`, volunteerID); err != nil {
-		return err
-	}
-	for i, hq := range questions {
-		if cleaned[i] == "" {
-			continue
-		}
-		prompt := hq.Prompt
-		if st, ok := before[hq.ID]; ok && st.answer == cleaned[i] {
-			prompt = st.prompt
-		}
-		if _, err := tx.Exec(
-			`INSERT INTO help_volunteer_answers (id, volunteer_id, question_id, prompt, answer, position)
-			 VALUES (?, ?, ?, ?, ?, ?)`,
-			auth.NewUUIDv7(), volunteerID, hq.ID, prompt, cleaned[i], i); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// helpRingsDue keeps, of the areas newly waiting, the ones whose
-// coordinators have not been told about this person in the last
-// helpRingEvery, and records that they are being told now. An area taken
-// off and named again, or an ask stepped back from and made again, waits
-// in the list as before and rings nobody twice in a day.
-func helpRingsDue(tx *sql.Tx, userID, kindID string, newly []helpNewlyAsked, now time.Time) ([]helpNewlyAsked, error) {
-	due := []helpNewlyAsked{}
-	cutoff := now.Add(-helpRingEvery).Format(time.RFC3339)
-	for _, n := range newly {
-		key := ""
-		if n.AreaID != nil {
-			key = *n.AreaID
-		}
-		res, err := tx.Exec(
-			`INSERT INTO help_volunteer_rings (user_id, kind_id, area_key, rung_at) VALUES (?, ?, ?, ?)
-			 ON CONFLICT (user_id, kind_id, area_key) DO UPDATE SET rung_at = excluded.rung_at
-			 WHERE help_volunteer_rings.rung_at <= ?`,
-			userID, kindID, key, now.Format(time.RFC3339), cutoff)
-		if err != nil {
-			return nil, err
-		}
-		if n2, err := res.RowsAffected(); err != nil {
-			return nil, err
-		} else if n2 > 0 {
-			due = append(due, n)
-		}
-	}
-	return due, nil
 }

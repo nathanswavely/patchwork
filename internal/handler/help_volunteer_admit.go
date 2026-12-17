@@ -91,8 +91,11 @@ func admitHelpVolunteerTx(tx *sql.Tx, userID, nodeID string, visible *bool) (hel
 	if a.VisibilityChanged, err = setJoinVisibilityTx(tx, a.MembershipID, visible); err != nil {
 		return a, err
 	}
+	// role_since is cleared as for a fresh join, so it reads as joined_at,
+	// which is now: a row that left as an admin years ago starts its role
+	// today, not on the day of its old promotion (roleSinceNow, succession.go).
 	res, err := tx.Exec(
-		"UPDATE memberships SET status = 'active', role = 'member', join_message = NULL, requested_at = NULL, invited_by = NULL, invited_at = NULL, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = ?",
+		"UPDATE memberships SET status = 'active', role = 'member', join_message = NULL, requested_at = NULL, invited_by = NULL, invited_at = NULL, role_since = NULL, joined_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = ?",
 		a.MembershipID, status,
 	)
 	if err != nil {
