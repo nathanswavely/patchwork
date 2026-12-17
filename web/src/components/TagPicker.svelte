@@ -3,7 +3,8 @@
    * Tag picker — a patch admin picks tags from the instance-curated
    * vocabulary (docs/adr/021). Order matters: the list order is the stored
    * priority order, and the first motif-bearing tag derives the patch's
-   * motif when no explicit motif is chosen. Reorder swaps each picked
+   * motif when no explicit motif is chosen. Reorder (TagReorderLink, which
+   * the page puts in its Tags heading) swaps each picked
    * chip's remove mark for two arrows, and each half of the chip is the
    * target for its arrow, so a thumb never has to find the arrow itself.
    *
@@ -47,6 +48,7 @@
     onWithdraw = null,
     onSuggest = null,
     deferSuggestions = false,
+    reordering = $bindable(false),
     disabled = false,
   } = $props();
 
@@ -92,9 +94,13 @@
     selected = selected.filter(t => t !== name);
   }
 
-  // Order needs two tags, so the mode ends itself when fewer are left.
-  let reordering = $state(false);
+  // The switch is TagReorderLink, in the page's Tags heading, bound to
+  // `reordering`. Order needs two tags, so the mode ends itself when fewer
+  // are left, and does not come back on its own when one is added.
   let moving = $derived(reordering && selected.length > 1);
+  $effect(() => {
+    if (reordering && selected.length < 2) reordering = false;
+  });
 
   function move(i, by) {
     const to = i + by;
@@ -170,18 +176,6 @@
 
 <div class="tag-picker">
   {#if selected.length > 0}
-    <div class="selected-row">
-      {#if selected.length > 1}
-        <button
-          type="button"
-          class="lt-btn lt-btn-sm reorder-toggle"
-          class:lt-btn-secondary={!moving}
-          class:lt-btn-primary={moving}
-          aria-pressed={moving}
-          onclick={() => { reordering = !moving; }}
-          {disabled}
-        >{moving ? 'Done' : 'Reorder'}</button>
-      {/if}
     <div class="lt-chips selected-chips" role="list" aria-label="Selected tags, in priority order">
       {#each selected as name, i (name)}
         {@const color = colorForTag(name)}
@@ -223,7 +217,6 @@
           {/if}
         </span>
       {/each}
-    </div>
     </div>
   {/if}
 
@@ -391,16 +384,7 @@
     outline-offset: 2px;
   }
 
-  /* On its own line above the chips, at the right, where the Links and
-     Locations editors keep theirs. */
-  .reorder-toggle {
-    align-self: flex-end;
-  }
-
-  .selected-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+  .selected-chips {
     padding-bottom: 0.35rem;
     border-bottom: 1px dashed var(--color-border);
   }

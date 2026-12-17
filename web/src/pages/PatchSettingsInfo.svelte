@@ -7,6 +7,7 @@
   import InlineEdit from '../components/InlineEdit.svelte';
   import ConfirmAction from '../components/ConfirmAction.svelte';
   import TagPicker from '../components/TagPicker.svelte';
+  import TagReorderLink from '../components/TagReorderLink.svelte';
   import LocationsEditor from '../components/LocationsEditor.svelte';
   import { isPlaceZone } from '../lib/datetime.js';
   import AIUseQuestion from '../components/AIUseQuestion.svelte';
@@ -86,6 +87,7 @@
   // later edit simply replaces them (docs/adr/021).
   let tags = $state([]);
   let savingTags = $state(false);
+  let reorderingTags = $state(false);
   let tagsSynced = false;
   // Suggestions already waiting for review (docs/adr/114), sent only to this
   // patch's admins.
@@ -845,8 +847,9 @@
 
   <!-- Tags section -->
   <div class="links-section">
-    <div class="links-header">
+    <div class="links-header links-header-row">
       <span class="links-label">Tags</span>
+      <TagReorderLink bind:on={reorderingTags} count={tags.length} disabled={savingTags} />
     </div>
     <p class="lt-muted tags-hint">
       Tags help people find this patch, and the quilt places patches with
@@ -858,6 +861,7 @@
     </p>
     <TagPicker
       bind:selected={tags}
+      bind:reordering={reorderingTags}
       onSuggest={suggestTag}
       pending={pendingTags}
       onWithdraw={withdrawSuggestion}

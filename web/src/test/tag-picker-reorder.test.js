@@ -3,8 +3,9 @@
  *
  * The order was always stored (node_tags.position, docs/adr/021) and read by
  * the patch page, the list cards and the default motif, but the only way to
- * change it was to remove tags and add them back. Reorder puts two arrows in
- * each picked chip, and each half of the chip is the target for its arrow.
+ * change it was to remove tags and add them back. Reorder, a text link in the
+ * Tags heading, puts two arrows in each picked chip, and each half of the
+ * chip is the target for its arrow.
  *
  * Asserted against source text, since nothing here renders.
  */
@@ -12,12 +13,29 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const picker = readFileSync(resolve(process.cwd(), 'src', 'components/TagPicker.svelte'), 'utf8');
+const read = (p) => readFileSync(resolve(process.cwd(), 'src', p), 'utf8');
+const picker = read('components/TagPicker.svelte');
+const link = read('components/TagReorderLink.svelte');
+const settings = read('pages/PatchSettingsInfo.svelte');
+const creation = read('components/PatchFormAbout.svelte');
 
 describe('TagPicker: reordering picked tags', () => {
   it('offers Reorder only when there is an order to change', () => {
     expect(picker).toMatch(/moving = \$derived\(reordering && selected\.length > 1\)/);
-    expect(picker).toMatch(/\{#if selected\.length > 1\}\s*<button[\s\S]{0,300}\{moving \? 'Done' : 'Reorder'\}/);
+    expect(link).toMatch(/\{#if count > 1\}\s*<button[\s\S]{0,200}\{on \? 'Done' : 'Reorder'\}/);
+    // Dropping to one tag ends the mode, so adding a second does not start it again.
+    expect(picker).toMatch(/if \(reordering && selected\.length < 2\) reordering = false;/);
+  });
+
+  it('is switched from a text link in the Tags heading, on settings and at creation', () => {
+    expect(picker).toContain('reordering = $bindable(false)');
+    expect(picker).not.toContain("'Reorder'");
+    expect(link).toContain('class="lt-btn-link"');
+    for (const page of [settings, creation]) {
+      expect(page).toMatch(/<TagReorderLink bind:on=\{reorderingTags\} count=\{tags\.length\}/);
+      expect(page).toMatch(/<TagPicker[\s\S]{0,120}bind:reordering=\{reorderingTags\}/);
+    }
+    expect(settings).toMatch(/links-header-row">\s*<span class="links-label">Tags<\/span>\s*<TagReorderLink/);
   });
 
   it('swaps two neighbours and never moves a tag off either end', () => {
