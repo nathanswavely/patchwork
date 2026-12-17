@@ -37987,6 +37987,13 @@
           "quote": null
         },
         {
+          "file": "web/src/components/PatchBarMenu.svelte",
+          "line": 141,
+          "kind": "markup",
+          "raw": "Settings",
+          "quote": null
+        },
+        {
           "file": "web/src/components/PatchProfileHead.svelte",
           "line": 266,
           "kind": "markup",
@@ -38000,13 +38007,6 @@
           "raw": "Settings",
           "quote": "'",
           "at": "label"
-        },
-        {
-          "file": "web/src/components/PatchShell.svelte",
-          "line": 277,
-          "kind": "attr:aria-label",
-          "raw": "Settings",
-          "quote": "\""
         },
         {
           "file": "web/src/components/SettingsShell.svelte",
@@ -44937,21 +44937,21 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchBarMenu.svelte",
-          "line": 134,
+          "line": 136,
           "kind": "markup",
           "raw": "View the public profile",
           "quote": null
         },
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 290,
+          "line": 280,
           "kind": "attr:title",
           "raw": "View the public profile",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 291,
+          "line": 281,
           "kind": "attr:aria-label",
           "raw": "View the public profile",
           "quote": "\""
@@ -44969,14 +44969,14 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchBarMenu.svelte",
-          "line": 145,
+          "line": 153,
           "kind": "markup",
           "raw": "Subscribe",
           "quote": null
         },
         {
           "file": "web/src/components/PatchBarMenu.svelte",
-          "line": 172,
+          "line": 180,
           "kind": "markup",
           "raw": "Subscribe",
           "quote": null
@@ -45001,7 +45001,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchBarMenu.svelte",
-          "line": 151,
+          "line": 159,
           "kind": "markup",
           "raw": "Report",
           "quote": null
@@ -47254,7 +47254,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 298,
+          "line": 288,
           "kind": "attr:placeholder",
           "raw": "Search this patch…",
           "quote": "\""
@@ -47272,7 +47272,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 316,
+          "line": 306,
           "kind": "markup",
           "raw": "Retry",
           "quote": null

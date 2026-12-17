@@ -24,12 +24,14 @@
   import ReportButton from './ReportButton.svelte';
   import SubscribeFeeds from './SubscribeFeeds.svelte';
   import { ltDialog } from '../lib/lt.js';
-  import { CaretLeft, CaretDown, Eye, Plus, CalendarBlank, Flag } from 'phosphor-svelte';
+  import { CaretLeft, CaretDown, Eye, Plus, CalendarBlank, Flag, GearSix } from 'phosphor-svelte';
 
   let {
     slug = '',
     node = null,
     isAdmin = false,
+    // Whether the workspace gives this viewer Settings (workspaceTabs).
+    hasSettings = false,
     isUnclaimed = false,
     isBanned = false,
     viewerTrusted = false,
@@ -133,6 +135,12 @@
         <Eye size={18} weight="duotone" />
         View the public profile
       </a>
+      {#if hasSettings}
+        <a href="/patches/{slug}/settings" class="lt-list-row patch-sheet-row" onclick={(e) => go(e, `/patches/${slug}/settings`)}>
+          <GearSix size={18} weight="duotone" />
+          Settings
+        </a>
+      {/if}
       {#if postingRight !== 'none'}
         <a href="/events/new?node={slug}" class="lt-list-row patch-sheet-row" onclick={(e) => go(e, `/events/new?node=${slug}`)}>
           <Plus size={18} weight="bold" />

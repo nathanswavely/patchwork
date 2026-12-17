@@ -174,12 +174,13 @@ describe('the workspace tabs are a bottom bar on a narrow screen', () => {
     const most = workspaceTabs({ isAdmin: true, membershipRole: 'admin' });
     expect(ids(most)).toEqual(['governance', 'members', 'events', 'noticeboard', 'settings']);
     // An admin of a patch that takes volunteers has six and the bar holds
-    // five, so on a phone Settings is a gear in the header (barTabs below).
+    // five, so on a phone Settings is a row in the patch name's sheet (barTabs below).
     expect(workspaceTabs({ isAdmin: true, membershipRole: 'admin', takesVolunteers: true })).toHaveLength(6);
     expect(shell).toContain("const barTabs = $derived(tabs.filter((t) => t.id !== 'settings'));");
-    expect(shell).toContain("class:in-header={tab.id === 'settings'}");
-    expect(shell).toMatch(/\.workspace-tab\.in-header \{\s*display: none;/);
-    expect(shell).toContain('class="bar-settings"');
+    expect(shell).toContain("class:in-sheet={tab.id === 'settings'}");
+    expect(shell).toMatch(/\.workspace-tab\.in-sheet \{\s*display: none;/);
+    expect(shell).toContain("hasSettings={tabs.some((t) => t.id === 'settings')}");
+    expect(source('components/PatchBarMenu.svelte')).toContain('{#if hasSettings}');
   });
 
   it('pins the tabs to the foot at the quilt rail\'s breakpoint and height', () => {
