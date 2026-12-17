@@ -111,7 +111,7 @@
     <ToggleSwitch
       checked={kind.active}
       disabled={switching}
-      label="{kind.name} is on"
+      label={kind.name}
       onchange={(e) => setActive(e.currentTarget)}
     />
   </div>
@@ -265,6 +265,13 @@
   .question-input { flex: 1 1 14rem; min-width: 0; }
   .question-required { flex: none; font-size: 0.85rem; }
   .question-remove { flex: none; padding-left: 0.7rem; padding-right: 0.7rem; }
+
+  /* On a phone the box takes its own line, so Required and the remove
+     button sit together under it and never leave the button alone. */
+  @media (max-width: 520px) {
+    .question-input { flex-basis: 100%; }
+    .question-remove { margin-left: auto; }
+  }
   .question-add { align-self: flex-start; }
 
   .form-note { font-size: 0.82rem; margin: 0; }
