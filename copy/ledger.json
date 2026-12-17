@@ -7133,7 +7133,7 @@
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 57,
+          "line": 56,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7238,7 +7238,7 @@
         },
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 287,
+          "line": 288,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7364,7 +7364,7 @@
         },
         {
           "file": "internal/handler/suspension.go",
-          "line": 97,
+          "line": 99,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7893,14 +7893,14 @@
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 28,
+          "line": 27,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 91,
+          "line": 90,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -9901,14 +9901,14 @@
         },
         {
           "file": "internal/handler/node_locations.go",
-          "line": 264,
+          "line": 258,
           "kind": "go-error-body",
           "raw": "failed to save",
           "quote": null
         },
         {
           "file": "internal/handler/node_locations.go",
-          "line": 270,
+          "line": 264,
           "kind": "go-error-body",
           "raw": "failed to save",
           "quote": null
@@ -11711,6 +11711,13 @@
           "kind": "go-error-body",
           "raw": "rate limit exceeded",
           "quote": null
+        },
+        {
+          "file": "internal/handler/suspension.go",
+          "line": 131,
+          "kind": "go-error-body",
+          "raw": "rate limit exceeded",
+          "quote": null
         }
       ]
     },
@@ -12641,7 +12648,7 @@
         },
         {
           "file": "internal/handler/suspension.go",
-          "line": 102,
+          "line": 104,
           "kind": "go-error-body",
           "raw": "body is required",
           "quote": null
@@ -15691,21 +15698,21 @@
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 162,
+          "line": 161,
           "kind": "go-error-body",
           "raw": "failed to accept invitation",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 167,
+          "line": 166,
           "kind": "go-error-body",
           "raw": "failed to accept invitation",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 171,
+          "line": 170,
           "kind": "go-error-body",
           "raw": "failed to accept invitation",
           "quote": null
@@ -15827,7 +15834,7 @@
         },
         {
           "file": "internal/handler/suspension.go",
-          "line": 106,
+          "line": 108,
           "kind": "go-error-body",
           "raw": "body must be 4000 characters or fewer",
           "quote": null
@@ -18592,7 +18599,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 74,
+          "line": 73,
           "kind": "go-error-body",
           "raw": "message must be 500 characters or fewer",
           "quote": null
@@ -18617,35 +18624,35 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 83,
+          "line": 82,
           "kind": "go-error-body",
           "raw": "failed to join node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 94,
+          "line": 93,
           "kind": "go-error-body",
           "raw": "failed to join node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 120,
+          "line": 119,
           "kind": "go-error-body",
           "raw": "failed to join node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 459,
+          "line": 458,
           "kind": "go-error-body",
           "raw": "failed to join node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 463,
+          "line": 462,
           "kind": "go-error-body",
           "raw": "failed to join node",
           "quote": null
@@ -18663,7 +18670,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 100,
+          "line": 99,
           "kind": "go-error-body",
           "raw": "can only follow public patches",
           "quote": null
@@ -18681,7 +18688,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 110,
+          "line": 109,
           "kind": "go-error-body",
           "raw": "Patch must be claimed to accept members",
           "quote": null
@@ -18703,42 +18710,42 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 144,
+          "line": 143,
           "kind": "go-error-body",
           "raw": "failed to follow",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 148,
+          "line": 147,
           "kind": "go-error-body",
           "raw": "failed to follow",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 152,
+          "line": 151,
           "kind": "go-error-body",
           "raw": "failed to follow",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 329,
+          "line": 328,
           "kind": "go-error-body",
           "raw": "failed to follow",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 333,
+          "line": 332,
           "kind": "go-error-body",
           "raw": "failed to follow",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 337,
+          "line": 336,
           "kind": "go-error-body",
           "raw": "failed to follow",
           "quote": null
@@ -18756,7 +18763,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 183,
+          "line": 182,
           "kind": "go-error-body",
           "raw": "this node is invite only",
           "quote": null
@@ -18774,7 +18781,7 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 200,
+          "line": 199,
           "kind": "go-error-body",
           "raw": "already following",
           "quote": null
@@ -18792,14 +18799,14 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 205,
+          "line": 204,
           "kind": "go-error-body",
           "raw": "already a member",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 313,
+          "line": 312,
           "kind": "go-error-body",
           "raw": "already a member",
           "quote": null
@@ -18817,14 +18824,14 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 210,
+          "line": 209,
           "kind": "go-error-body",
           "raw": "membership request already pending",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 345,
+          "line": 344,
           "kind": "go-error-body",
           "raw": "membership request already pending",
           "quote": null
@@ -18842,28 +18849,28 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 227,
+          "line": 226,
           "kind": "go-error-body",
           "raw": "failed to request membership",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 235,
+          "line": 234,
           "kind": "go-error-body",
           "raw": "failed to request membership",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 239,
+          "line": 238,
           "kind": "go-error-body",
           "raw": "failed to request membership",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 243,
+          "line": 242,
           "kind": "go-error-body",
           "raw": "failed to request membership",
           "quote": null
@@ -18881,28 +18888,28 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 267,
+          "line": 266,
           "kind": "go-error-body",
           "raw": "failed to upgrade membership",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 275,
+          "line": 274,
           "kind": "go-error-body",
           "raw": "failed to upgrade membership",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 279,
+          "line": 278,
           "kind": "go-error-body",
           "raw": "failed to upgrade membership",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 283,
+          "line": 282,
           "kind": "go-error-body",
           "raw": "failed to upgrade membership",
           "quote": null
@@ -18920,35 +18927,35 @@
       "occurrences": [
         {
           "file": "internal/handler/memberships.go",
-          "line": 349,
+          "line": 348,
           "kind": "go-error-body",
           "raw": "failed to rejoin node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 370,
+          "line": 369,
           "kind": "go-error-body",
           "raw": "failed to rejoin node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 380,
+          "line": 379,
           "kind": "go-error-body",
           "raw": "failed to rejoin node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 384,
+          "line": 383,
           "kind": "go-error-body",
           "raw": "failed to rejoin node",
           "quote": null
         },
         {
           "file": "internal/handler/memberships.go",
-          "line": 388,
+          "line": 387,
           "kind": "go-error-body",
           "raw": "failed to rejoin node",
           "quote": null
@@ -19233,7 +19240,7 @@
       "occurrences": [
         {
           "file": "internal/handler/node_slug.go",
-          "line": 174,
+          "line": 193,
           "kind": "go-error-body",
           "raw": "failed to change the address",
           "quote": null
@@ -20742,7 +20749,7 @@
       "occurrences": [
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 146,
+          "line": 147,
           "kind": "go-error-body",
           "raw": "this patch cannot invite members",
           "quote": null
@@ -20760,7 +20767,7 @@
       "occurrences": [
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 195,
+          "line": 196,
           "kind": "go-error-body",
           "raw": "days must be 1, 7 or 30",
           "quote": null
@@ -20778,35 +20785,35 @@
       "occurrences": [
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 200,
+          "line": 201,
           "kind": "go-error-body",
           "raw": "failed to make the link",
           "quote": null
         },
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 205,
+          "line": 206,
           "kind": "go-error-body",
           "raw": "failed to make the link",
           "quote": null
         },
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 211,
+          "line": 212,
           "kind": "go-error-body",
           "raw": "failed to make the link",
           "quote": null
         },
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 220,
+          "line": 221,
           "kind": "go-error-body",
           "raw": "failed to make the link",
           "quote": null
         },
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 224,
+          "line": 225,
           "kind": "go-error-body",
           "raw": "failed to make the link",
           "quote": null
@@ -20824,7 +20831,7 @@
       "occurrences": [
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 246,
+          "line": 247,
           "kind": "go-error-body",
           "raw": "failed to turn the link off",
           "quote": null
@@ -20842,7 +20849,7 @@
       "occurrences": [
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 277,
+          "line": 278,
           "kind": "go-error-body",
           "raw": "this quilt cannot send email: share the invite link instead",
           "quote": null
@@ -20860,7 +20867,7 @@
       "occurrences": [
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 307,
+          "line": 308,
           "kind": "go-error-body",
           "raw": "at least one email address is required",
           "quote": null
@@ -20878,7 +20885,7 @@
       "occurrences": [
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 311,
+          "line": 312,
           "kind": "go-error-body",
           "raw": "at most 10 addresses at a time",
           "quote": null
@@ -20896,7 +20903,7 @@
       "occurrences": [
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 336,
+          "line": 337,
           "kind": "go-error-body",
           "raw": "this patch has too many unanswered email invitations: take some back first",
           "quote": null
@@ -20914,7 +20921,7 @@
       "occurrences": [
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 342,
+          "line": 343,
           "kind": "go-error-body",
           "raw": "too many invitations sent: try again later",
           "quote": null
@@ -20932,7 +20939,7 @@
       "occurrences": [
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 383,
+          "line": 384,
           "kind": "go-error-body",
           "raw": "the email could not be sent",
           "quote": null
@@ -20950,7 +20957,7 @@
       "occurrences": [
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 424,
+          "line": 425,
           "kind": "go-error-body",
           "raw": "failed to take the invitation back",
           "quote": null
@@ -20968,7 +20975,7 @@
       "occurrences": [
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 428,
+          "line": 429,
           "kind": "go-error-body",
           "raw": "no invitation to take back",
           "quote": null
@@ -20986,21 +20993,28 @@
       "occurrences": [
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 490,
+          "line": 493,
           "kind": "go-error-body",
           "raw": "this invite link no longer works",
           "quote": null
         },
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 536,
+          "line": 551,
           "kind": "go-error-body",
           "raw": "this invite link no longer works",
           "quote": null
         },
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 600,
+          "line": 626,
+          "kind": "go-error-body",
+          "raw": "this invite link no longer works",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/patch_invites.go",
+          "line": 639,
           "kind": "go-error-body",
           "raw": "this invite link no longer works",
           "quote": null
@@ -21018,21 +21032,70 @@
       "occurrences": [
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 589,
+          "line": 544,
           "kind": "go-error-body",
           "raw": "failed to join",
           "quote": null
         },
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 609,
+          "line": 556,
           "kind": "go-error-body",
           "raw": "failed to join",
           "quote": null
         },
         {
           "file": "internal/handler/patch_invites.go",
-          "line": 613,
+          "line": 607,
+          "kind": "go-error-body",
+          "raw": "failed to join",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/patch_invites.go",
+          "line": 617,
+          "kind": "go-error-body",
+          "raw": "failed to join",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/patch_invites.go",
+          "line": 622,
+          "kind": "go-error-body",
+          "raw": "failed to join",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/patch_invites.go",
+          "line": 632,
+          "kind": "go-error-body",
+          "raw": "failed to join",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/patch_invites.go",
+          "line": 636,
+          "kind": "go-error-body",
+          "raw": "failed to join",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/patch_invites.go",
+          "line": 647,
+          "kind": "go-error-body",
+          "raw": "failed to join",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/patch_invites.go",
+          "line": 652,
+          "kind": "go-error-body",
+          "raw": "failed to join",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/patch_invites.go",
+          "line": 656,
           "kind": "go-error-body",
           "raw": "failed to join",
           "quote": null
@@ -23920,7 +23983,7 @@
       "occurrences": [
         {
           "file": "internal/handler/suspension.go",
-          "line": 67,
+          "line": 69,
           "kind": "go-error-body",
           "raw": "failed to read the suspension",
           "quote": null
@@ -23938,7 +24001,7 @@
       "occurrences": [
         {
           "file": "internal/handler/suspension.go",
-          "line": 88,
+          "line": 90,
           "kind": "go-error-body",
           "raw": "this account is not suspended",
           "quote": null
@@ -23956,14 +24019,28 @@
       "occurrences": [
         {
           "file": "internal/handler/suspension.go",
-          "line": 112,
+          "line": 116,
           "kind": "go-error-body",
           "raw": "failed to send the appeal",
           "quote": null
         },
         {
           "file": "internal/handler/suspension.go",
-          "line": 125,
+          "line": 123,
+          "kind": "go-error-body",
+          "raw": "failed to send the appeal",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/suspension.go",
+          "line": 140,
+          "kind": "go-error-body",
+          "raw": "failed to send the appeal",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/suspension.go",
+          "line": 149,
           "kind": "go-error-body",
           "raw": "failed to send the appeal",
           "quote": null
@@ -23981,7 +24058,7 @@
       "occurrences": [
         {
           "file": "internal/handler/suspension.go",
-          "line": 116,
+          "line": 127,
           "kind": "go-error-body",
           "raw": "your appeal is already waiting for an answer",
           "quote": null
@@ -23999,7 +24076,7 @@
       "occurrences": [
         {
           "file": "internal/handler/suspension.go",
-          "line": 139,
+          "line": 145,
           "kind": "go-error-body",
           "raw": "failed to read the appeal",
           "quote": null
@@ -25235,7 +25312,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/email.go",
-          "line": 85,
+          "line": 113,
           "kind": "go-raw-string",
           "raw": "<!DOCTYPE html><html><body style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 20px;\">",
           "quote": null
@@ -25253,7 +25330,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/email.go",
-          "line": 88,
+          "line": 116,
           "kind": "go-raw-string",
           "raw": "<p style=\"color: #666; font-size: 13px; margin: 0 0 4px;\">%s</p>",
           "quote": null
@@ -25271,7 +25348,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/email.go",
-          "line": 91,
+          "line": 119,
           "kind": "go-raw-string",
           "raw": "<h2 style=\"margin: 0 0 12px; font-size: 18px; color: #1a1a1a;\">%s</h2>",
           "quote": null
@@ -25289,7 +25366,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/email.go",
-          "line": 94,
+          "line": 122,
           "kind": "go-raw-string",
           "raw": "<p style=\"color: #444; font-size: 14px; line-height: 1.5; margin: 0 0 16px;\">%s</p>",
           "quote": null
@@ -25307,7 +25384,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/email.go",
-          "line": 99,
+          "line": 127,
           "kind": "go-raw-string",
           "raw": "<p><a href=\"%s\" style=\"display: inline-block; padding: 10px 20px; background: #5B21B6; color: #fff; text-decoration: none; border-radius: 4px; font-size: 14px;\">View in Patchwork</a></p>",
           "quote": null
@@ -25328,7 +25405,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/email.go",
-          "line": 104,
+          "line": 132,
           "kind": "go-raw-string",
           "raw": "<hr style=\"border: none; border-top: 1px solid #eee; margin: 24px 0;\">",
           "quote": null
@@ -25346,7 +25423,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/email.go",
-          "line": 106,
+          "line": 134,
           "kind": "go-raw-string",
           "raw": "<p style=\"font-size: 12px; color: #999;\">You received this because you're a member of %s on %s. <a href=\"%s\" style=\"color: #999;\">Manage notification preferences</a></p>",
           "quote": null
@@ -25367,7 +25444,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 330,
+          "line": 372,
           "kind": "go-string",
           "raw": "A reminder about your admin role in ",
           "quote": "\""
@@ -25385,7 +25462,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 331,
+          "line": 373,
           "kind": "go-string",
           "raw": "You have not voted, proposed, or commented here since this proposal was raised ",
           "quote": "\""
@@ -25403,7 +25480,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 371,
+          "line": 433,
           "kind": "go-string",
           "raw": "It ended for inactivity. You stay on as a member and can take part again at any time.",
           "quote": "\""
@@ -25421,7 +25498,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 373,
+          "line": 435,
           "kind": "go-string",
           "raw": "It ended for inactivity, and your seat on the council is open. You stay on as a member and can take part again at any time.",
           "quote": "\""
@@ -25439,7 +25516,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 378,
+          "line": 440,
           "kind": "go-string",
           "raw": "Your admin role in ",
           "quote": "\""
@@ -25457,7 +25534,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 431,
+          "line": 498,
           "kind": "go-string",
           "raw": "This patch records its leadership decisions elsewhere, so Patchwork has appointed nobody. When the community decides who runs it, an admin records that decision here.",
           "quote": "\""
@@ -25475,7 +25552,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 433,
+          "line": 500,
           "kind": "go-string",
           "raw": "Every admin's role ended for inactivity, and this patch decides its leadership elsewhere, so Patchwork appointed nobody.",
           "quote": "\""
@@ -25493,7 +25570,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 459,
+          "line": 526,
           "kind": "go-string",
           "raw": "Every seat was vacated for inactivity, so this patch has no admins. It elects its council, and that election is now due: it opens shortly, and any member of this patch may stand.",
           "quote": "\""
@@ -25511,7 +25588,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 463,
+          "line": 530,
           "kind": "go-string",
           "raw": "Every seat was vacated for inactivity, so this patch has no admins. It elects its council, and no election can be scheduled — its seats carry no term end. An instance admin has been told.",
           "quote": "\""
@@ -25529,7 +25606,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 465,
+          "line": 532,
           "kind": "go-string",
           "raw": "Its seats were vacated for inactivity. It elects its council and no election can be scheduled, so nothing will refill it on its own.",
           "quote": "\""
@@ -25547,7 +25624,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 472,
+          "line": 539,
           "kind": "go-string",
           "raw": "Every admin's role ended for inactivity, so this patch has no admins. Here a new admin is nominated by an admin and ratified by the members, so an instance admin has been told.",
           "quote": "\""
@@ -25565,7 +25642,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 474,
+          "line": 541,
           "kind": "go-string",
           "raw": "Every admin's role ended for inactivity. Here admins are nominated by an admin and ratified by the members, so with none left nobody can start one.",
           "quote": "\""
@@ -25583,7 +25660,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 567,
+          "line": 638,
           "kind": "go-string",
           "raw": "You now run ",
           "quote": "\""
@@ -25601,7 +25678,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 568,
+          "line": 639,
           "kind": "go-string",
           "raw": "Its last admin's role ended for inactivity, and you were named as the successor. You can hand the patch on, or step down, from Settings.",
           "quote": "\""
@@ -25619,7 +25696,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 583,
+          "line": 654,
           "kind": "go-string",
           "raw": "Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks an instance admin to step in, and one has been told.",
           "quote": "\""
@@ -25637,7 +25714,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 585,
+          "line": 656,
           "kind": "go-string",
           "raw": "Every admin's role ended for inactivity, and its succession policy asks an instance admin to step in.",
           "quote": "\""
@@ -25655,7 +25732,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 590,
+          "line": 661,
           "kind": "go-string",
           "raw": "Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy is to stop rather than hand the patch to somebody else, so nobody has been appointed.",
           "quote": "\""
@@ -25673,7 +25750,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 601,
+          "line": 672,
           "kind": "go-string",
           "raw": "Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and they have been asked.",
           "quote": "\""
@@ -25691,7 +25768,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 605,
+          "line": 676,
           "kind": "go-string",
           "raw": "Every admin's role here ended for inactivity, so this patch has no admins. Its succession policy asks its longest-standing active members to step in, and nobody here has taken part recently enough to be asked. An instance admin has been told.",
           "quote": "\""
@@ -25709,7 +25786,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/inactivity.go",
-          "line": 607,
+          "line": 678,
           "kind": "go-string",
           "raw": "Every admin's role ended for inactivity, and nobody in the patch has taken part recently enough to be asked to step in.",
           "quote": "\""
@@ -25727,7 +25804,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/reminders.go",
-          "line": 128,
+          "line": 131,
           "kind": "go-string",
           "raw": "Your approved claim on ",
           "quote": "\""
@@ -25745,7 +25822,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/reminders.go",
-          "line": 142,
+          "line": 145,
           "kind": "go-string",
           "raw": "January 2, 2006",
           "quote": "\""
@@ -27817,21 +27894,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 459,
+          "line": 461,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 515,
+          "line": 517,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 582,
+          "line": 584,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
@@ -27849,21 +27926,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 460,
+          "line": 462,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 516,
+          "line": 518,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 583,
+          "line": 585,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
@@ -27881,7 +27958,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 697,
+          "line": 699,
           "kind": "markup",
           "raw": "Page not found",
           "quote": null
@@ -27906,7 +27983,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 698,
+          "line": 700,
           "kind": "markup",
           "raw": "The page you're looking for doesn't exist.",
           "quote": null
@@ -27924,7 +28001,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 711,
+          "line": 713,
           "kind": "markup",
           "raw": "You are seeing this patch as a visitor sees it. Nothing you do here changes anything.",
           "quote": null
@@ -27942,7 +28019,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 712,
+          "line": 714,
           "kind": "markup",
           "raw": "Leave preview",
           "quote": null
@@ -28415,7 +28492,7 @@
         },
         {
           "file": "web/src/lib/emailLink.svelte.js",
-          "line": 42,
+          "line": 43,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28423,7 +28500,7 @@
         },
         {
           "file": "web/src/lib/emailLink.svelte.js",
-          "line": 59,
+          "line": 61,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -41238,11 +41315,11 @@
       ]
     },
     {
-      "id": "d9b345761dec",
-      "text": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
+      "id": "59f3c8150084",
+      "text": "Running it costs them about {formatMoney(label.total_monthly_minor, label.currency)} a month",
+      "words": 7,
+      "tier": "helper",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41250,21 +41327,14 @@
           "file": "web/src/components/LabelGist.svelte",
           "line": 38,
           "kind": "markup",
-          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
+          "raw": "Running it costs them about {formatMoney(label.total_monthly_minor, label.currency)} a month",
           "quote": null
         },
         {
           "file": "web/src/components/ShellSheets.svelte",
           "line": 105,
           "kind": "markup",
-          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/Label.svelte",
-          "line": 136,
-          "kind": "markup",
-          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
+          "raw": "Running it costs them about {formatMoney(label.total_monthly_minor, label.currency)} a month",
           "quote": null
         }
       ]
@@ -54399,7 +54469,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/emailLink.svelte.js",
-          "line": 47,
+          "line": 48,
           "kind": "js-string",
           "raw": "Failed to send link",
           "quote": "'"
@@ -54417,7 +54487,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/emailLink.svelte.js",
-          "line": 78,
+          "line": 80,
           "kind": "js-string",
           "raw": "That code did not work",
           "quote": "'"
@@ -75615,6 +75685,24 @@
       ]
     },
     {
+      "id": "99e23a6f0dfd",
+      "text": "The people who run this quilt pay about {formatMoney(label.total_monthly_minor, label.currency)} a month in all",
+      "words": 12,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 136,
+          "kind": "markup",
+          "raw": "The people who run this quilt pay about {formatMoney(label.total_monthly_minor, label.currency)} a month in all",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "dc86bdce4422",
       "text": "The stewards typed these numbers in themselves. Nobody audits this.",
       "words": 10,
@@ -88940,55 +89028,37 @@
       ]
     },
     {
-      "id": "3adcab0714a5",
-      "text": " and costs about",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
+      "id": "800d740fd574",
+      "text": ", and running it costs them about",
+      "words": 7,
+      "tier": "helper",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
           "line": 99,
           "kind": "markup",
-          "raw": "&nbsp;and costs\n            about",
+          "raw": ", and running it costs them\n            about",
           "quote": null
         }
       ]
     },
     {
-      "id": "8ab28d06f9a6",
-      "text": "{formatMoney(label.total_monthly_minor, label.currency)}/month",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/Welcome.svelte",
-          "line": 100,
-          "kind": "markup",
-          "raw": "{formatMoney(label.total_monthly_minor, label.currency)}/month",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "a3d78ca02f8b",
-      "text": "to run",
+      "id": "bb68ddd7043b",
+      "text": "{formatMoney(label.total_monthly_minor, label.currency)} a month",
       "words": 2,
       "tier": "label",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Welcome.svelte",
           "line": 100,
           "kind": "markup",
-          "raw": "to run",
+          "raw": "{formatMoney(label.total_monthly_minor, label.currency)} a month",
           "quote": null
         }
       ]
@@ -99725,6 +99795,92 @@
           "line": 61,
           "kind": "md-block",
           "raw": "Requirements: Go 1.25+, Node 20+ (to build the frontend), or just Docker.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d9b345761dec",
+      "text": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LabelGist.svelte",
+          "line": 38,
+          "kind": "markup",
+          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/ShellSheets.svelte",
+          "line": 105,
+          "kind": "markup",
+          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/Label.svelte",
+          "line": 136,
+          "kind": "markup",
+          "raw": "About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3adcab0714a5",
+      "text": " and costs about",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Welcome.svelte",
+          "line": 99,
+          "kind": "markup",
+          "raw": "&nbsp;and costs\n            about",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8ab28d06f9a6",
+      "text": "{formatMoney(label.total_monthly_minor, label.currency)}/month",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Welcome.svelte",
+          "line": 100,
+          "kind": "markup",
+          "raw": "{formatMoney(label.total_monthly_minor, label.currency)}/month",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a3d78ca02f8b",
+      "text": "to run",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/pages/Welcome.svelte",
+          "line": 100,
+          "kind": "markup",
+          "raw": "to run",
           "quote": null
         }
       ]

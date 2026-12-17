@@ -102,7 +102,7 @@
     </p>
     {#if label.total_monthly_minor > 0}
       <p class="label-sheet-line">
-        About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running
+        Running it costs them about {formatMoney(label.total_monthly_minor, label.currency)} a month
       </p>
     {/if}
     <!-- Two ways onward, About first: what this is, then who runs it.

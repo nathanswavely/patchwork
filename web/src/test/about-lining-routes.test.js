@@ -91,7 +91,7 @@ describe('The Label sheet on the mobile quilt links to /about before the Label',
   it('keeps the name, the stewards and the cost, and drops the old closing sentence', () => {
     expect(sheet).toContain('<strong>{getInstanceName()}</strong>');
     expect(sheet).toContain('Stewarded by');
-    expect(sheet).toContain('/month to keep running');
+    expect(sheet).toContain('Running it costs them about');
     expect(shell).not.toContain('Run by real people and open source');
   });
 

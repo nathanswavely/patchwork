@@ -96,8 +96,8 @@
       {#if label?.published}
         <div class="label-panel">
           <p class="label-panel-who">
-            This quilt is stewarded by <strong>{labelStewardLine}</strong>{#if label.total_monthly_minor > 0}&nbsp;and costs
-            about <strong>{formatMoney(label.total_monthly_minor, label.currency)}/month</strong> to run{/if}.
+            This quilt is stewarded by <strong>{labelStewardLine}</strong>{#if label.total_monthly_minor > 0}, and running it costs them
+            about <strong>{formatMoney(label.total_monthly_minor, label.currency)} a month</strong>{/if}.
           </p>
           {#if labelProseLine}
             <p class="label-panel-quote">&ldquo;{labelProseLine}&rdquo;</p>

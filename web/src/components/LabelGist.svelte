@@ -35,7 +35,7 @@
     <p class="gist-line">Stewarded by {stewardLine}</p>
     {#if label.total_monthly_minor > 0}
       <p class="gist-line">
-        About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running
+        Running it costs them about {formatMoney(label.total_monthly_minor, label.currency)} a month
       </p>
     {/if}
     <a href="/label" class="gist-link" onclick={goLabel}>Read the Label &rarr;</a>
