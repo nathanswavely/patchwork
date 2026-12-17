@@ -373,6 +373,24 @@ func ReportRateLimit(r *http.Request) bool {
 	return reportLimiter.Allow("ip:" + ClientIP(r))
 }
 
+// helpVolunteerLimiter throttles saving an ask to volunteer
+// (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
+// decision 4). An area newly named rings the coordinators who cover it, and
+// the handler rings each at most once a day for one person and area; this
+// is the brake on the saves themselves, so a script cannot rewrite an ask
+// all day. Ten up front and one back every six minutes, as for reports:
+// somebody correcting their answers a few times never meets it.
+var helpVolunteerLimiter = NewRateLimiterStore(rate.Every(6*time.Minute), 10)
+
+// HelpVolunteerRateLimit reports whether this caller may save another ask to
+// volunteer. Keyed on the account, like the report limiter.
+func HelpVolunteerRateLimit(r *http.Request) bool {
+	if user := UserFromContext(r.Context()); user != nil {
+		return helpVolunteerLimiter.Allow("user:" + user.ID)
+	}
+	return helpVolunteerLimiter.Allow("ip:" + ClientIP(r))
+}
+
 // trustRequestLimiter throttles asking to be a trusted contributor
 // (docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md,
 // decision 12). Each ask rings every instance admin. One open request per

@@ -7,6 +7,12 @@
 -- Help requests, matches and occasions are not here: each arrives with the
 -- code that reads it (docs/adr/049).
 
+-- Whether a kind of help takes volunteers by asking (decision 4: "a kind
+-- may be set so that"). Off until a patch's admins turn it on, because a
+-- yes to an ask carries membership, and a patch has to choose to open that
+-- door before anybody can knock on it.
+ALTER TABLE help_kinds ADD COLUMN volunteers_ask INTEGER NOT NULL DEFAULT 0;
+
 -- One person's ask to volunteer for one kind of help. It carries no status
 -- of its own: a volunteer is answered area by area (decision 4), so whether
 -- they are approved, and where, is help_volunteer_areas. paused_at is the
@@ -15,12 +21,16 @@
 --
 -- The person need not be a member when they ask. A follower or somebody
 -- with no standing in the patch may ask, and a yes makes them a member by
--- the same answer.
+-- the same answer. visible is the join sheet's listing choice, made when
+-- they asked (docs/adr/2026-12-07-joining-says-where-you-are-listed.md) and
+-- applied to the membership a yes makes; NULL is never stated, which is
+-- what a join that did not say gets.
 CREATE TABLE help_volunteers (
     id         TEXT PRIMARY KEY,
     kind_id    TEXT NOT NULL REFERENCES help_kinds(id) ON DELETE CASCADE,
     user_id    TEXT NOT NULL REFERENCES users(id),
     paused_at  TEXT,
+    visible    INTEGER,
     UNIQUE (kind_id, user_id)
 );
 
@@ -63,6 +73,19 @@ CREATE TABLE help_volunteer_answers (
 
 CREATE INDEX idx_help_volunteer_answers_volunteer ON help_volunteer_answers(volunteer_id, position);
 
+-- When the coordinators were last told that a person was waiting in an area
+-- of a kind, so an area taken off an ask and named again, or stepped back
+-- from and asked again, rings them at most once a day. Kept apart from the
+-- ask because those are exactly the rows that come and go. area_key is the
+-- area's id, or '' where the patch keeps no areas.
+CREATE TABLE help_volunteer_rings (
+    user_id   TEXT NOT NULL REFERENCES users(id),
+    kind_id   TEXT NOT NULL REFERENCES help_kinds(id) ON DELETE CASCADE,
+    area_key  TEXT NOT NULL,
+    rung_at   TEXT NOT NULL,
+    PRIMARY KEY (user_id, kind_id, area_key)
+);
+
 -- A volunteer is a member or admin of the patch (CONTEXT.md "Volunteer"), so
 -- their volunteering ends with the membership, by triggers and not a line in
 -- each handler, for the reason memberships_help_coordinator_ends gives: many
@@ -88,16 +111,27 @@ CREATE INDEX idx_help_volunteer_answers_volunteer ON help_volunteer_answers(volu
 -- carries, the proposal has already left 'open' by the time the ban or
 -- removal is written, and this fires then. That write can leave the row
 -- 'banned' as it was, which is why OLD.status may be 'banned'.
+--
+-- A ban is the one change that ends an ask whoever holds it: a follower
+-- banned, or a person whose request or invitation was turned into a ban,
+-- has an ask nobody may say yes to, and keeping it would only let it come
+-- back to life the day the ban is lifted. The interim ban is the exception
+-- here too.
 CREATE TRIGGER memberships_help_volunteer_ends
 AFTER UPDATE OF status, role ON memberships
 FOR EACH ROW
-WHEN OLD.role IN ('member', 'admin') AND OLD.status IN ('active', 'banned')
-  AND (NEW.role NOT IN ('member', 'admin')
-       OR (NEW.status <> 'active'
-           AND NOT (NEW.status = 'banned' AND EXISTS (
-                 SELECT 1 FROM proposals p
-                  WHERE p.node_id = NEW.node_id AND p.target_user_id = NEW.user_id
-                    AND p.removal IS NOT NULL AND p.interim_ban = 1 AND p.status = 'open'))))
+WHEN (OLD.role IN ('member', 'admin') AND OLD.status IN ('active', 'banned')
+      AND (NEW.role NOT IN ('member', 'admin')
+           OR (NEW.status <> 'active'
+               AND NOT (NEW.status = 'banned' AND EXISTS (
+                     SELECT 1 FROM proposals p
+                      WHERE p.node_id = NEW.node_id AND p.target_user_id = NEW.user_id
+                        AND p.removal IS NOT NULL AND p.interim_ban = 1 AND p.status = 'open')))))
+  OR (NEW.status = 'banned' AND OLD.status <> 'banned'
+      AND NOT EXISTS (
+            SELECT 1 FROM proposals p
+             WHERE p.node_id = NEW.node_id AND p.target_user_id = NEW.user_id
+               AND p.removal IS NOT NULL AND p.interim_ban = 1 AND p.status = 'open'))
 BEGIN
   DELETE FROM help_volunteers
    WHERE user_id = NEW.user_id

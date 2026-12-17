@@ -20,6 +20,7 @@ const (
 	helpVolunteer    = helpKind + "/volunteer"
 	helpVolunteers   = helpPath + "/volunteers"
 	helpVolAnswer    = helpPath + "/volunteer-areas/{id}/answer"
+	helpVolPause     = helpVolunteer + "/pause"
 )
 
 // vol sends one request to one of the volunteer routes on the room's patch.
@@ -45,6 +46,7 @@ func (rm *room) volOn(t *testing.T, method, pattern, slug, id, query string, bod
 	handlers := map[string]http.HandlerFunc{
 		"PUT " + helpVolunteer:    handler.SetHelpVolunteer(rm.db),
 		"DELETE " + helpVolunteer: handler.StepBackHelpVolunteer(rm.db),
+		"POST " + helpVolPause:    handler.PauseHelpVolunteer(rm.db),
 		"GET " + helpVolunteers:   handler.ListHelpVolunteers(rm.db),
 		"POST " + helpVolAnswer:   handler.AnswerHelpVolunteer(rm.db),
 	}
@@ -70,6 +72,7 @@ func newVolRig(t *testing.T) *volRig {
 	areas := rm.setAreas(t, "Southeast", "West End")
 	kindID := rm.newKind(t, "Snow")
 	k := rm.helpOK(t, "PATCH", helpKind, kindID, helpBody{
+		"volunteers_ask":       true,
 		"guidelines_ask":       "For people who cannot shovel.",
 		"guidelines_volunteer": "Bring a shovel.",
 		"questions": []helpBody{
@@ -83,6 +86,14 @@ func newVolRig(t *testing.T) *volRig {
 		helpBody{"user_id": rm.otherID, "all_areas": false, "area_ids": []string{areas[1]}})
 	return &volRig{room: rm, southeast: areas[0], westEnd: areas[1], kindID: kindID,
 		q1: qs[0].(map[string]interface{})["id"].(string), q2: qs[1].(map[string]interface{})["id"].(string)}
+}
+
+// askingKind is a new kind of help set to take asks to volunteer.
+func (rm *room) askingKind(t *testing.T, name string) string {
+	t.Helper()
+	id := rm.newKind(t, name)
+	rm.helpOK(t, "PATCH", helpKind, id, helpBody{"volunteers_ask": true}, http.StatusOK)
+	return id
 }
 
 // ask is a valid ask for the given areas.
@@ -125,8 +136,10 @@ func (v *volRig) areaStatus(t *testing.T, rowID string) string {
 
 func TestVolunteeringIsReadByWhoeverMayOpenThePatch(t *testing.T) {
 	v := newVolRig(t)
-	off := v.newKind(t, "Rides")
+	off := v.askingKind(t, "Rides")
 	v.helpOK(t, "PATCH", helpKind, off, helpBody{"active": false}, http.StatusOK)
+	// On, and not set to take asks: no door.
+	v.newKind(t, "Meals")
 
 	w := v.vol(t, "GET", helpVolunteering, "", "", nil, "")
 	if w.Code != http.StatusOK {
@@ -186,7 +199,7 @@ func TestVolunteeringIsReadByWhoeverMayOpenThePatch(t *testing.T) {
 
 	// Who the page is talking to.
 	for name, c := range map[string]struct {
-		tok                  string
+		tok                 string
 		member, coordinates bool
 	}{
 		"a member":            {v.otherTok, true, true},
@@ -235,8 +248,12 @@ func TestThePatchSaysWhetherItTakesVolunteers(t *testing.T) {
 		t.Errorf("no kinds: %v", got)
 	}
 	kindID := rm.newKind(t, "Snow")
+	if got := takes(); got != false {
+		t.Errorf("a kind not set to take asks: %v", got)
+	}
+	rm.helpOK(t, "PATCH", helpKind, kindID, helpBody{"volunteers_ask": true}, http.StatusOK)
 	if got := takes(); got != true {
-		t.Errorf("an active kind: %v", got)
+		t.Errorf("an active kind taking asks: %v", got)
 	}
 	rm.helpOK(t, "PATCH", helpKind, kindID, helpBody{"active": false}, http.StatusOK)
 	if got := takes(); got != false {
@@ -249,6 +266,9 @@ func TestWhoMayDoWhatWithAsksToVolunteer(t *testing.T) {
 	v := newVolRig(t)
 	v.askOK(t, v.followerTok, v.ask(v.southeast))
 	row := v.areaRow(t, v.followerID, v.southeast)
+	// Asks and steps back go to a second kind, so the follower's ask above
+	// stays put for the routes that read and answer it.
+	meals := v.askingKind(t, "Meals")
 
 	callers := []struct {
 		name string
@@ -280,8 +300,8 @@ func TestWhoMayDoWhatWithAsksToVolunteer(t *testing.T) {
 	for i, c := range callers {
 		got := map[string]int{
 			"GET volunteering": v.vol(t, "GET", helpVolunteering, "", "", nil, c.tok).Code,
-			"PUT volunteer":    v.vol(t, "PUT", helpVolunteer, v.kindID, "", v.ask(v.westEnd), c.tok).Code,
-			"DELETE volunteer": v.vol(t, "DELETE", helpVolunteer, v.kindID, "", nil, c.tok).Code,
+			"PUT volunteer":    v.vol(t, "PUT", helpVolunteer, meals, "", helpBody{"area_ids": []string{v.westEnd}}, c.tok).Code,
+			"DELETE volunteer": v.vol(t, "DELETE", helpVolunteer, meals, "", nil, c.tok).Code,
 		}
 		w := v.vol(t, "GET", helpVolunteers, "", "", nil, c.tok)
 		got["GET volunteers"] = w.Code
@@ -298,6 +318,7 @@ func TestWhoMayDoWhatWithAsksToVolunteer(t *testing.T) {
 		}
 		// Declining moves nobody in and can be asked twice.
 		got["POST answer"] = v.vol(t, "POST", helpVolAnswer, row, "", helpBody{"answer": "decline"}, c.tok).Code
+		mustExec(t, v.db, `UPDATE help_volunteer_areas SET status = 'pending' WHERE id = ?`, row)
 		for route, codes := range want {
 			if got[route] != codes[i] {
 				t.Errorf("%s, %s: got %d, want %d", c.name, route, got[route], codes[i])
@@ -309,12 +330,8 @@ func TestWhoMayDoWhatWithAsksToVolunteer(t *testing.T) {
 func TestAnAskIsRefusedWhatItCannotHold(t *testing.T) {
 	v := newVolRig(t)
 	other := v.newKind(t, "Meals")
-	elsewhereArea := ""
-	if err := v.db.QueryRow(`SELECT 'x'`).Scan(&elsewhereArea); err != nil {
-		t.Fatal(err)
-	}
 	mustExec(t, v.db, `INSERT INTO help_areas (id, node_id, name, created_at, updated_at) VALUES ('ea', ?, 'Elsewhere', 'x', 'x')`, v.elsewhereNodeID)
-	mustExec(t, v.db, `INSERT INTO help_kinds (id, node_id, name, created_at, updated_at) VALUES ('ek', ?, 'Theirs', 'x', 'x')`, v.elsewhereNodeID)
+	mustExec(t, v.db, `INSERT INTO help_kinds (id, node_id, name, volunteers_ask, created_at, updated_at) VALUES ('ek', ?, 'Theirs', 1, 'x', 'x')`, v.elsewhereNodeID)
 
 	long := strings.Repeat("a", 1001)
 	cases := []struct {
@@ -418,7 +435,9 @@ func TestAnAskIsTheWholeOfIt(t *testing.T) {
 		t.Fatalf("decline: %d %s", w.Code, w.Body.String())
 	}
 
-	// Asked again for both: the approval stands, the declined one waits again.
+	// Asked again for both a month later: the approval stands, the
+	// declined one waits again.
+	mustExec(t, v.db, `UPDATE help_volunteer_areas SET answered_at = '2026-01-01T00:00:00Z' WHERE id = ?`, we)
 	v.askOK(t, v.strangerTok, v.ask(v.southeast, v.westEnd))
 	if s := v.areaStatus(t, se); s != "active" {
 		t.Errorf("an approved area named again stays approved: %s", s)
@@ -457,16 +476,23 @@ func TestAnAskIsTheWholeOfIt(t *testing.T) {
 		t.Errorf("an answer outlives its question as asked: %v", ans)
 	}
 
-	// Paused, and back, without losing anything.
-	body := helpBody{"area_ids": []string{v.westEnd}, "paused": true}
-	if got := v.askOK(t, v.strangerTok, body); got["paused"] != true {
+	// Paused, and back, without losing anything. The PUT says nothing of
+	// pausing, whatever it is sent.
+	pause := func(paused bool) map[string]interface{} {
+		t.Helper()
+		w := v.vol(t, "POST", helpVolPause, v.kindID, "", helpBody{"paused": paused}, v.strangerTok)
+		if w.Code != http.StatusOK {
+			t.Fatalf("pause %v: %d %s", paused, w.Code, w.Body.String())
+		}
+		return decodeJSON(t, w)
+	}
+	if got := pause(true); got["paused"] != true || got["kind_id"] != v.kindID {
 		t.Errorf("paused: %v", got)
 	}
-	if got := v.askOK(t, v.strangerTok, helpBody{"area_ids": []string{v.westEnd}}); got["paused"] != true {
-		t.Errorf("an ask that says nothing of pausing keeps it: %v", got)
+	if got := v.askOK(t, v.strangerTok, helpBody{"area_ids": []string{v.westEnd}, "paused": false}); got["paused"] != true {
+		t.Errorf("a PUT does not unpause: %v", got)
 	}
-	body["paused"] = false
-	if got := v.askOK(t, v.strangerTok, body); got["paused"] != false {
+	if got := pause(false); got["paused"] != false {
 		t.Errorf("unpaused: %v", got)
 	}
 

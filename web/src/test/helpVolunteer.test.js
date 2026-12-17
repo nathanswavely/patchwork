@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   volunteeringFromPayload, mineFromPayload, withMine,
   volunteerDraft, volunteerBody, volunteerProblem, sameAsk,
-  statusWord, standing, answerConfirm, countsAfter, MAX_ANSWER,
+  statusWord, standing, answerConfirm, countsAfter, waitingToAskAgain, listingNote, MAX_ANSWER,
 } from '../lib/helpVolunteer.js';
 
 const areas = [{ id: 'a1', name: 'Southeast' }, { id: 'a2', name: 'West End' }, { id: 'a3', name: 'Cabbage Hill' }];
@@ -51,6 +51,19 @@ describe('the payload', () => {
     expect(entry.answers).toEqual([]);
   });
 
+  it('reads closed, the kind name, the listing choice and a declined area\'s wait', () => {
+    const entry = mineFromPayload({
+      kind_id: 'k1', kind_name: 'Snow', closed: true, visible: false,
+      areas: [{ id: 'v', area_id: 'a2', status: 'declined', ask_again_after: '2027-01-16T10:00:00Z' }],
+    });
+    expect(entry.closed).toBe(true);
+    expect(entry.kind_name).toBe('Snow');
+    expect(entry.visible).toBe(false);
+    expect(entry.areas[0].ask_again_after).toBe('2027-01-16T10:00:00Z');
+    const bare = mineFromPayload({ kind_id: 'k1' });
+    expect([bare.closed, bare.visible]).toEqual([false, null]);
+  });
+
   it('replaces or removes one kind\'s entry', () => {
     const data = { mine: [mine, { ...mine, kind_id: 'k2' }] };
     expect(withMine(data, 'k1', null).mine.map((m) => m.kind_id)).toEqual(['k2']);
@@ -67,20 +80,22 @@ describe('the ask', () => {
     expect(volunteerDraft(kind, mine)).toEqual({ area_ids: ['a1', 'a3'], answers: { q1: 'Two', q2: '' } });
   });
 
-  it('sends the whole ask: every area ticked in the patch order, every answer, and paused', () => {
+  it('sends the whole ask: every area ticked in the patch order, every answer, and the listing choice', () => {
     const draft = { area_ids: ['a3', 'a1', 'gone'], answers: { q1: '  Two  ' } };
-    expect(volunteerBody(kind, draft, areas, true)).toEqual({
+    expect(volunteerBody(kind, draft, areas, false)).toEqual({
       area_ids: ['a1', 'a3'],
       answers: [
         { question_id: 'q1', answer: 'Two' },
         { question_id: 'q2', answer: '' },
       ],
-      paused: true,
+      visible: false,
     });
   });
 
-  it('sends paused as false unless it is true', () => {
-    expect(volunteerBody(kind, volunteerDraft(kind, null), areas).paused).toBe(false);
+  it('sends visible as null unless a choice is made, and never paused', () => {
+    const body = volunteerBody(kind, volunteerDraft(kind, null), areas);
+    expect(body.visible).toBeNull();
+    expect('paused' in body).toBe(false);
   });
 
   it('sends no areas where the patch keeps none', () => {
@@ -98,6 +113,21 @@ describe('what stops an ask', () => {
   it('needs an area where the patch keeps areas, and none where it does not', () => {
     expect(volunteerProblem(kind, { ...ok, area_ids: [] }, areas)).toBe('Choose at least one area.');
     expect(volunteerProblem(kind, { ...ok, area_ids: [] }, [])).toBe('');
+  });
+
+  it('counts a declined area the ask already holds', () => {
+    const allDeclined = { areas: [{ id: 'v', area_id: 'a2', status: 'declined', ask_again_after: '2027-01-16T10:00:00Z' }] };
+    expect(volunteerProblem(kind, { ...ok, area_ids: [] }, areas, allDeclined)).toBe('');
+  });
+
+  it('holds back a declined area until its wait is over', () => {
+    const m = { areas: [
+      { area_id: 'a1', status: 'declined', ask_again_after: '2027-01-16T10:00:00Z' },
+      { area_id: 'a2', status: 'declined', ask_again_after: '' },
+    ] };
+    expect(waitingToAskAgain(m, 'a1')).toBe(true);
+    expect(waitingToAskAgain(m, 'a2')).toBe(false);
+    expect(waitingToAskAgain(m, 'a3')).toBe(false);
   });
 
   it('needs an answer to a required question', () => {
@@ -125,14 +155,28 @@ describe('where an ask stands', () => {
 
   it('lists each area in the patch order', () => {
     expect(standing(mine, areas)).toEqual([
-      { name: 'Southeast', word: 'Approved' },
-      { name: 'West End', word: 'Declined' },
-      { name: 'Cabbage Hill', word: 'Waiting' },
+      { name: 'Southeast', word: 'Approved', again: '' },
+      { name: 'West End', word: 'Declined', again: '' },
+      { name: 'Cabbage Hill', word: 'Waiting', again: '' },
     ]);
   });
 
+  it('says until when a declined area waits', () => {
+    const m = { areas: [{ area_id: 'a2', status: 'declined', ask_again_after: '2027-01-16T10:00:00Z' }] };
+    expect(standing(m, areas)[0].again).toBe('Jan 16, 2027');
+  });
+
   it('has one unnamed row where the patch keeps no areas', () => {
-    expect(standing({ areas: [{ id: 'v', area_id: null, status: 'pending' }] }, [])).toEqual([{ name: '', word: 'Waiting' }]);
+    expect(standing({ areas: [{ id: 'v', area_id: null, status: 'pending' }] }, [])).toEqual([{ name: '', word: 'Waiting', again: '' }]);
+  });
+
+  it('says the join sheet\'s three sentences', () => {
+    expect(['everyone', 'admins', 'nobody', ''].map(listingNote)).toEqual([
+      "On your profile and on this patch's public member list.",
+      'On your profile. This patch publishes only its admins.',
+      'On your profile. This patch does not publish its member list.',
+      'On your profile.',
+    ]);
   });
 });
 
@@ -145,8 +189,18 @@ describe('answering a volunteer', () => {
 
   it('asks first before a no ends an approval, and not for a waiting row', () => {
     expect(answerConfirm({ status: 'active', is_member: true }, 'decline'))
-      .toEqual({ prompt: 'This ends their approval.', confirmLabel: 'End it' });
+      .toEqual({ prompt: 'They stay a member.', confirmLabel: 'End their volunteering' });
     expect(answerConfirm({ status: 'pending', is_member: false }, 'decline')).toBeNull();
+  });
+
+  it('names the act on every confirm button, since a phone hides the prompt', () => {
+    for (const c of [
+      answerConfirm({ is_member: false, status: 'pending' }, 'approve'),
+      answerConfirm({ is_member: true, status: 'active' }, 'decline'),
+      answerConfirm({ is_member: false, status: 'active' }, 'decline'),
+    ]) {
+      expect(c.confirmLabel.split(' ').length).toBeGreaterThan(2);
+    }
   });
 
   it('moves the counts', () => {

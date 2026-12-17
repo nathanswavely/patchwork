@@ -117,14 +117,15 @@ describe('the route and the page', () => {
   });
 });
 
-describe('the page calls the five endpoints and no other', () => {
-  it('reads one, writes through three, and pages the list', () => {
+describe('the page calls the six endpoints and no other', () => {
+  it('reads one, writes through four, and pages the list', () => {
     expect(apiCalls().sort()).toEqual([
       'DELETE nodes/${slug}/help/kinds/${kind.id}/volunteer',
       'GET nodes/${asked}/help/volunteering',
       // Twice: the first page, and "More".
       'GET nodes/${slug}/help/volunteers',
       'GET nodes/${slug}/help/volunteers',
+      'POST nodes/${slug}/help/kinds/${kind.id}/volunteer/pause',
       'POST nodes/${slug}/help/volunteer-areas/${item.id}/answer',
       'PUT nodes/${slug}/help/kinds/${kind.id}/volunteer',
     ]);
@@ -143,18 +144,38 @@ describe('the ask is sent whole', () => {
 
   it('builds every PUT with volunteerBody', () => {
     expect(card).toMatch(/method: 'PUT',\s*body,/);
-    expect(card).toContain('put(volunteerBody(kind, draft, areas, mine?.paused === true))');
-    // Pausing sends what is stored, never what is typed.
-    expect(card).toContain('put(volunteerBody(kind, volunteerDraft(kind, mine), areas, paused))');
-    expect(card.match(/put\(/g)).toHaveLength(3); // the function and its two callers
+    expect(card).toContain('put(volunteerBody(kind, draft, areas, member ? null : listed))');
+    expect(card.match(/put\(/g)).toHaveLength(2); // the function and its one caller
   });
 
-  it('puts every area, every answer and paused in the body, unconditionally', () => {
-    const body = lib.slice(lib.indexOf('export function volunteerBody'), lib.indexOf('export function volunteerProblem'));
-    for (const key of ['area_ids:', 'answers:', 'question_id:', 'answer:', 'paused:']) {
+  it('pauses by its own request, sending nothing of the ask', () => {
+    expect(card).toContain("api(`nodes/${slug}/help/kinds/${kind.id}/volunteer/pause`, {");
+    expect(card).toMatch(/method: 'POST',\s*body: \{ paused \},/);
+  });
+
+  it('puts every area, every answer and the listing choice in the body, unconditionally', () => {
+    const body = lib.slice(lib.indexOf('export function volunteerBody'), lib.indexOf('export function waitingToAskAgain'));
+    for (const key of ['area_ids:', 'answers:', 'question_id:', 'answer:', 'visible:']) {
       expect(body).toContain(key);
     }
+    expect(body).not.toContain('paused');
     expect(body).not.toMatch(/\bif \(/);
+  });
+
+  it('offers a non-member the join sheet\'s listing choice, in its words', () => {
+    expect(card).toMatch(/\{#if !member\}\s*<label class="lt-check">/);
+    expect(card).toContain('List me publicly as a member');
+    expect(card).toContain('{listingNote(publicMemberList)} Its admins and members see you either way.');
+  });
+
+  it('shows a declined area that waits as a line, and a closed ask with only Step back', () => {
+    // Each area is one line: a declined one that waits is its name, the
+    // word and the day, where the others have a tick and their standing.
+    expect(card).toMatch(/\{#if waitingToAskAgain\(mine, area\.id\)\}\s*<p class="area-line">/);
+    expect(card).toContain("{', ask again after '}{stands.again}");
+    expect(card).toContain("{', ask again after '}{row.again}");
+    expect(card).toContain('let rows = $derived(mine && (closed || areas.length === 0) ? standing(mine, areas) : []);');
+    expect(card).toMatch(/\{#if closed\}\s*<p class="lt-muted note">Not taking volunteers now\.<\/p>/);
   });
 
   it('mirrors the answer limit in the field', () => {
@@ -179,8 +200,9 @@ describe('the ask is sent whole', () => {
 
   it('offers no form to a banned viewer or on a moved patch, and tells a non-member once', () => {
     const section = shipped('components/HelpVolunteer.svelte');
-    expect(section).toMatch(/\{#if viewer\.banned\}[\s\S]*?\{:else if hasMoved\}[\s\S]*?\{:else if volunteering\.kinds\.length === 0\}/);
-    expect(section).toMatch(/\{#if !viewer\.member\}\s*<p[^>]*>Once approved, you're a member of/);
+    expect(section).toMatch(/\{#if viewer\.banned\}[\s\S]*?\{:else if hasMoved\}[\s\S]*?\{:else if volunteering\.kinds\.length === 0 && closedAsks\.length === 0\}/);
+    expect(section).toMatch(/\{#if !viewer\.member && volunteering\.kinds\.length > 0\}\s*<p[^>]*>Once approved, you're a member of/);
+    expect(section).toContain("You're banned from this patch, so you can't volunteer here.");
   });
 
   it('draws no area control where the patch keeps none', () => {

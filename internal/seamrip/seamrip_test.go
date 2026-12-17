@@ -627,6 +627,7 @@ func TestEveryTableHasABoundaryDecision(t *testing.T) {
 		"help_volunteers":             "a person's own ask to volunteer for one patch's kind of help, and a coordinator's approval of it: a standing given by hand, like the coordinator grant, which the fork's coordinators give again (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md)",
 		"help_volunteer_areas":        "the areas one of those asks named and how a coordinator answered each, which is the approval itself",
 		"help_volunteer_answers":      "what a person told one patch's coordinators about themselves when asking to volunteer, given to those coordinators and not to a fork",
+		"help_volunteer_rings":        "when the coordinators were last told a person was waiting, so an ask rings them at most once a day; the asks it paces stay behind with it",
 		"trust_requests":              "an ask of this instance's admin, answered by them or not at all — a fork inherits no queue of other people's asks",
 		"trust_request_nodes":         "the patches one of those asks named",
 		"node_slug_history":           "an old address is kept so links printed for this domain keep working; a fork answers at another domain, where nothing was ever printed (docs/adr/2026-12-07-a-patch-can-change-its-address.md)",

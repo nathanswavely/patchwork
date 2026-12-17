@@ -15,6 +15,7 @@ const kind = {
   name: 'Rides',
   description: 'A lift to an appointment',
   active: false,
+  volunteers_ask: true,
   guidelines_ask: 'For anyone in the city.',
   guidelines_volunteer: 'Adults with a car.',
   questions: [{ id: 'q1', prompt: 'Do you have a car?', required: true }],
@@ -102,14 +103,15 @@ describe('a kind of help', () => {
   });
 
   it('sends back every field the kind carries, and coordinators by their own door', () => {
-    const body = kindBody(kindDraft(kind), kind.active);
+    const body = kindBody(kindDraft(kind), kind.active, kind.volunteers_ask);
     expect(Object.keys(body).sort()).toEqual(
-      ['active', 'description', 'guidelines_ask', 'guidelines_volunteer', 'name', 'questions'],
+      ['active', 'description', 'guidelines_ask', 'guidelines_volunteer', 'name', 'questions', 'volunteers_ask'],
     );
     expect(body).toEqual({
       name: 'Rides',
       description: 'A lift to an appointment',
       active: false,
+      volunteers_ask: true,
       guidelines_ask: 'For anyone in the city.',
       guidelines_volunteer: 'Adults with a car.',
       questions: [{ id: 'q1', prompt: 'Do you have a car?', required: true }],

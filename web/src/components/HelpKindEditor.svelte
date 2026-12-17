@@ -6,10 +6,12 @@
   //
   // A page of its own with one Save. The API keeps a kind and its
   // coordinators behind two doors, so Save sends the PATCH that carries
-  // every field the kind has (`active` as it stands, so nothing is left to
-  // a default) and then the PUT of the whole set of coordinators, each only
-  // if it changed. The switch is its own PATCH of `active` alone and leaves
-  // an unsaved form as it was.
+  // every field the kind has (its two switches as they stand, so nothing
+  // is left to a default) and then the PUT of the whole set of
+  // coordinators, each only if it changed. Each switch is its own PATCH of
+  // that field alone and leaves an unsaved form as it was. "People can ask
+  // to volunteer" is the one place the consequence of a coordinator's yes
+  // is said to the admins who open it.
   //
   // Leaving with something unsaved asks first: the router's leave guard for
   // a move inside the app, beforeunload for the tab.
@@ -97,7 +99,7 @@
       if (kindChanged) {
         const saved = kindFromPayload(await api(`nodes/${slug}/help/kinds/${kind.id}`, {
           method: 'PATCH',
-          body: kindBody(draft, kind.active),
+          body: kindBody(draft, kind.active, kind.volunteers_ask),
         }));
         stored = { ...saved, coordinators: kind.coordinators };
         draft = kindDraft(stored);
@@ -148,6 +150,27 @@
     }
   }
 
+  let switchingAsks = $state(false);
+
+  async function setVolunteersAsk(box) {
+    const volunteers_ask = box.checked;
+    if (switchingAsks) return;
+    switchingAsks = true;
+    try {
+      const saved = kindFromPayload(await api(`nodes/${slug}/help/kinds/${kind.id}`, {
+        method: 'PATCH',
+        body: { volunteers_ask },
+      }));
+      onChanged({ ...kind, volunteers_ask: saved.volunteers_ask });
+      showToast('Saved', 'success');
+    } catch (e) {
+      box.checked = kind.volunteers_ask;
+      showToast(e.message || 'Could not save', 'error');
+    } finally {
+      switchingAsks = false;
+    }
+  }
+
   async function remove() {
     try {
       await api(`nodes/${slug}/help/kinds/${kind.id}`, { method: 'DELETE' });
@@ -173,6 +196,19 @@
       disabled={switching}
       label={kind.name}
       onchange={(e) => setActive(e.currentTarget)}
+    />
+  </div>
+
+  <div class="lt-setting">
+    <div class="setting-info">
+      <span class="setting-label">People can ask to volunteer</span>
+      <span class="setting-desc lt-muted">Adds Lend a hand to this patch's page. A coordinator's yes makes them a member.</span>
+    </div>
+    <ToggleSwitch
+      checked={kind.volunteers_ask}
+      disabled={switchingAsks}
+      label="People can ask to volunteer"
+      onchange={(e) => setVolunteersAsk(e.currentTarget)}
     />
   </div>
 

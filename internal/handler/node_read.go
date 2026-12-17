@@ -302,13 +302,14 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			"locations":      locationsOf(db, n.ID),
 		}
 		// Whether a person can ask to volunteer here: one kind of help that
-		// is taking volunteers (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
+		// takes asks, by helpKindTakesAsksSQL
+		// (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
 		// decision 4). Stated to every reader, as the kinds themselves are on
 		// GET .../help/volunteering, so the page knows whether to offer
 		// "Lend a hand" without a second request.
 		var takesVolunteers bool
 		if err := db.QueryRow(
-			`SELECT EXISTS (SELECT 1 FROM help_kinds WHERE node_id = ? AND active = 1)`, n.ID,
+			`SELECT EXISTS (SELECT 1 FROM help_kinds k WHERE k.node_id = ? AND `+helpKindTakesAsksSQL("k")+`)`, n.ID,
 		).Scan(&takesVolunteers); err != nil {
 			log.Printf("get node: does %s take volunteers: %v", n.ID, err)
 		}

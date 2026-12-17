@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"errors"
 	"log"
 	"net/http"
 
@@ -215,4 +216,137 @@ func helpIsActiveVolunteer(q sqlExecutor, userID, kindID string, areaID *string)
 		kindID, userID, area,
 	).Scan(&active)
 	return active, err
+}
+
+// Who answers an ask to volunteer, and what a yes does
+// (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
+// decision 4). The queue (help_volunteer_queue.go) asks these and decides
+// nothing itself, so a change to who may say yes, or to what a yes admits,
+// is made here, in a file a person reads before it merges.
+
+var (
+	// errHelpOwnAsk refuses a coordinator answering their own ask.
+	errHelpOwnAsk = errors.New("answering your own ask")
+	// errHelpKindClosed refuses a yes on a kind that is switched off or no
+	// longer takes asks, or on a patch that is not active.
+	errHelpKindClosed = errors.New("kind not taking volunteers")
+	// errHelpAccountClosed refuses a yes to a suspended or deleted account.
+	errHelpAccountClosed = errors.New("account suspended or deleted")
+	// errHelpPatchMoved refuses an admission on a patch that has moved.
+	errHelpPatchMoved = errors.New("patch has moved")
+)
+
+// helpKindTakesAsksSQL is the one statement of whether a kind of help takes
+// asks to volunteer: switched on, and set to take them. alias names
+// help_kinds in the surrounding query. The door on the patch's page, the
+// kinds a person may ask for, the PUT, the queue and a yes all read it.
+func helpKindTakesAsksSQL(alias string) string {
+	return "(" + alias + ".active = 1 AND " + alias + ".volunteers_ask = 1)"
+}
+
+// helpAskerReachableSQL is whether the person who asked is one a yes could
+// reach: an account that is neither suspended nor deleted, and not banned
+// from the patch. userAlias names their users row and nodeExpr the patch.
+// An interim ban keeps the ask (the migration's trigger) and hides it here
+// until the vote settles.
+func helpAskerReachableSQL(userAlias, nodeExpr string) string {
+	return `(` + userAlias + `.deleted_at IS NULL AND ` + userAlias + `.suspended_at IS NULL
+		AND NOT EXISTS (SELECT 1 FROM memberships hbm
+		                 WHERE hbm.user_id = ` + userAlias + `.id AND hbm.node_id = ` + nodeExpr + `
+		                   AND hbm.status = 'banned'))`
+}
+
+// helpQueueShowsSQL is which areas of which asks the volunteers list shows a
+// person: the ones they cover (helpCoversSQL), of a kind that takes asks,
+// from somebody a yes could reach. The surrounding query names the ask's
+// rows va, v, k and u, as helpVolunteerFrom does; userExpr is bound twice.
+func helpQueueShowsSQL(userExpr string) string {
+	return helpCoversSQL(userExpr, "v.kind_id", "va.area_id") +
+		` AND ` + helpKindTakesAsksSQL("k") +
+		` AND ` + helpAskerReachableSQL("u", "k.node_id")
+}
+
+// helpAnswerTarget is one area of one ask, as the gate needs it.
+type helpAnswerTarget struct {
+	NodeID, KindID, AskerID string
+	AreaID                  *string
+}
+
+// helpMayAnswer reports whether the person may answer this area of this
+// ask: they cover it (helpCoversArea). An area they do not cover is false,
+// which the caller makes the same 404 as a row that does not exist. Covering
+// it, they may still not answer their own ask unless they are an admin of
+// the patch: that is errHelpOwnAsk, with covers true, so the caller can say
+// why.
+func helpMayAnswer(q sqlExecutor, userID string, t helpAnswerTarget) (bool, error) {
+	covers, err := helpCoversArea(q, userID, t.KindID, t.AreaID)
+	if err != nil || !covers {
+		return false, err
+	}
+	if t.AskerID != userID {
+		return true, nil
+	}
+	var admin bool
+	if err := q.QueryRow(
+		`SELECT EXISTS (SELECT 1 FROM memberships WHERE user_id = ? AND node_id = ?
+		                   AND status = 'active' AND role = 'admin')`,
+		userID, t.NodeID,
+	).Scan(&admin); err != nil {
+		return false, err
+	}
+	if !admin {
+		return true, errHelpOwnAsk
+	}
+	return true, nil
+}
+
+// helpApprovalAdmits decides, inside the answer's transaction, whether a yes
+// may be given to this area, and whether giving it makes the person a
+// member. It is the one place that says what a coordinator's yes admits: a
+// person who is not an active member or admin is admitted by it, with no
+// admin asked (decision 4, "the yes carries membership"). Making that need a
+// patch admin is a change to this function alone.
+//
+// A yes is refused on a kind that no longer takes asks or a patch that is
+// not active (errHelpKindClosed), to an account that is suspended or deleted
+// (errHelpAccountClosed), and, where it would admit, on a patch that has
+// moved (errHelpPatchMoved). A ban is refused by admitHelpVolunteerTx, which
+// reads the row it writes.
+func helpApprovalAdmits(q sqlExecutor, t helpAnswerTarget) (bool, error) {
+	var open bool
+	var status, moved string
+	if err := q.QueryRow(
+		`SELECT `+helpKindTakesAsksSQL("k")+`, n.status, COALESCE(n.moved_to, '')
+		   FROM help_kinds k JOIN nodes n ON n.id = k.node_id
+		  WHERE k.id = ? AND k.node_id = ?`, t.KindID, t.NodeID,
+	).Scan(&open, &status, &moved); err != nil {
+		return false, err
+	}
+	if !open || status != "active" {
+		return false, errHelpKindClosed
+	}
+	var gone bool
+	if err := q.QueryRow(
+		`SELECT deleted_at IS NOT NULL OR suspended_at IS NOT NULL FROM users WHERE id = ?`, t.AskerID,
+	).Scan(&gone); err != nil {
+		return false, err
+	}
+	if gone {
+		return false, errHelpAccountClosed
+	}
+	var member bool
+	if err := q.QueryRow(
+		`SELECT EXISTS (SELECT 1 FROM memberships WHERE user_id = ? AND node_id = ?
+		                   AND status = 'active' AND role IN ('member','admin'))`,
+		t.AskerID, t.NodeID,
+	).Scan(&member); err != nil {
+		return false, err
+	}
+	if member {
+		return false, nil
+	}
+	if moved != "" {
+		return false, errHelpPatchMoved
+	}
+	return true, nil
 }
