@@ -28324,7 +28324,7 @@
         },
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 310,
+          "line": 309,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28924,7 +28924,7 @@
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 212,
+          "line": 213,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -29595,7 +29595,7 @@
         },
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 268,
+          "line": 267,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30316,7 +30316,7 @@
         },
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 393,
+          "line": 392,
           "kind": "js-string",
           "raw": "Failed to save",
           "quote": "'"
@@ -31396,7 +31396,7 @@
         },
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 296,
+          "line": 295,
           "kind": "js-string",
           "raw": "PUT",
           "quote": "'",
@@ -31404,7 +31404,7 @@
         },
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 384,
+          "line": 383,
           "kind": "js-string",
           "raw": "PUT",
           "quote": "'",
@@ -32348,7 +32348,7 @@
         },
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 324,
+          "line": 323,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -32356,7 +32356,7 @@
         },
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 386,
+          "line": 385,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -34568,7 +34568,7 @@
         },
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 185,
+          "line": 186,
           "kind": "attr:aria-label",
           "raw": "Dismiss",
           "quote": "\""
@@ -37005,7 +37005,7 @@
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 365,
+          "line": 369,
           "kind": "markup",
           "raw": "Location",
           "quote": null
@@ -38054,7 +38054,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 124,
+          "line": 123,
           "kind": "js-string",
           "raw": "In the election running now. Whoever the members approve takes it.",
           "quote": "'"
@@ -38072,7 +38072,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 131,
+          "line": 130,
           "kind": "js-string",
           "raw": "Filled by nomination: a member stands, or an admin puts one forward, and the members ratify it. That can happen today.",
           "quote": "'"
@@ -38090,7 +38090,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 145,
+          "line": 144,
           "kind": "js-string",
           "raw": "Vacant, and this patch has no admins to put a name forward.",
           "quote": "'"
@@ -38108,7 +38108,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 158,
+          "line": 157,
           "kind": "js-string",
           "raw": "No term end, so nothing brings this seat up for election.",
           "quote": "'"
@@ -38126,7 +38126,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 167,
+          "line": 166,
           "kind": "js-string",
           "raw": "Nominations are open. You can stand, or put another member forward.",
           "quote": "'"
@@ -38144,7 +38144,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 168,
+          "line": 167,
           "kind": "js-string",
           "raw": "Nominations are open. Members of this patch can stand for a seat.",
           "quote": "'"
@@ -38162,7 +38162,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 171,
+          "line": 170,
           "kind": "js-string",
           "raw": "The ballot is open. The members are choosing between the candidates.",
           "quote": "'"
@@ -38180,7 +38180,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 188,
+          "line": 187,
           "kind": "js-string",
           "raw": "You can nominate someone for a vacant seat. Members ratify it, and the appointee will serve out that seat’s term.",
           "quote": "'"
@@ -38201,7 +38201,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 194,
+          "line": 193,
           "kind": "js-string",
           "raw": "You can stand for a vacant seat. The members ratify it, and you serve out that seat\\u2019s term.",
           "quote": "'"
@@ -38219,7 +38219,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 195,
+          "line": 194,
           "kind": "js-string",
           "raw": "A vacant seat is filled by nomination, and only this patch\\u2019s members can be nominated for one.",
           "quote": "'"
@@ -38240,7 +38240,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 198,
+          "line": 197,
           "kind": "js-string",
           "raw": "Every seat is held and no election is scheduled. Nothing changes on this council until a seat is added or a term end is set.",
           "quote": "'"
@@ -38258,7 +38258,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 201,
+          "line": 200,
           "kind": "js-string",
           "raw": "Every seat is held and the next election is due now. It opens shortly, and any member may stand.",
           "quote": "'"
@@ -38276,7 +38276,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 237,
+          "line": 236,
           "kind": "js-string",
           "raw": "Nobody holds the admin role here. Its longest-standing active members have been asked to step in as interim admins.",
           "quote": "'"
@@ -38294,7 +38294,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 239,
+          "line": 238,
           "kind": "js-string",
           "raw": "Nobody holds the admin role here. This patch records its leadership decisions elsewhere, so a decision made there is what puts somebody back.",
           "quote": "'"
@@ -38312,7 +38312,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 240,
+          "line": 239,
           "kind": "js-string",
           "raw": "Nobody holds the admin role here. This council is filled by election.",
           "quote": "'"
@@ -38330,7 +38330,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 242,
+          "line": 241,
           "kind": "js-string",
           "raw": "Nobody holds the admin role here. An admin is nominated by an admin and ratified by the members, so this patch cannot start one on its own until an instance admin puts somebody back.",
           "quote": "'"
@@ -38348,7 +38348,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 243,
+          "line": 242,
           "kind": "js-string",
           "raw": "Nobody holds the admin role here, so nobody can manage this patch until an instance admin puts somebody back.",
           "quote": "'"
@@ -38366,7 +38366,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 273,
+          "line": 272,
           "kind": "js-string",
           "raw": "Could not set the term end",
           "quote": "'"
@@ -38384,7 +38384,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 300,
+          "line": 299,
           "kind": "js-string",
           "raw": "Could not save the title",
           "quote": "'"
@@ -38402,7 +38402,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 314,
+          "line": 313,
           "kind": "js-string",
           "raw": "Could not add a seat",
           "quote": "'"
@@ -38420,7 +38420,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 328,
+          "line": 327,
           "kind": "js-string",
           "raw": "Could not remove the seat",
           "quote": "'"
@@ -38438,7 +38438,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 392,
+          "line": 391,
           "kind": "js-string",
           "raw": "Naming a successor needs a passkey. Enroll one in Security settings first.",
           "quote": "'"
@@ -38456,7 +38456,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 410,
+          "line": 409,
           "kind": "js-string",
           "raw": "The maintainer makes all decisions for this patch, and may ask the members before deciding.",
           "quote": "'"
@@ -38474,7 +38474,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 411,
+          "line": 410,
           "kind": "js-string",
           "raw": "Your patch decides things by majority vote. More than half must agree.",
           "quote": "'"
@@ -38492,7 +38492,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 412,
+          "line": 411,
           "kind": "js-string",
           "raw": "Decisions require a supermajority: at least 2 out of 3 voters must agree.",
           "quote": "'"
@@ -38510,7 +38510,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 418,
+          "line": 417,
           "kind": "js-string",
           "raw": "Decisions are by consensus: one reject blocks a proposal, and a proposal nobody rejects carries.",
           "quote": "'"
@@ -38528,7 +38528,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 425,
+          "line": 424,
           "kind": "js-string",
           "raw": " Any number of votes counts. No minimum participation required.",
           "quote": "'"
@@ -38546,7 +38546,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 444,
+          "line": 443,
           "kind": "js-string",
           "raw": "One person maintains this patch. They handle day-to-day decisions and can designate a successor.",
           "quote": "'"
@@ -38564,7 +38564,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 445,
+          "line": 444,
           "kind": "js-string",
           "raw": "Admins earn their role through sustained contribution. When a seat opens, existing admins nominate from active members and the community ratifies.",
           "quote": "'"
@@ -38585,7 +38585,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 446,
+          "line": 445,
           "kind": "js-string",
           "raw": "The community elects admins for fixed terms. Regular elections ensure power rotates.",
           "quote": "'"
@@ -38603,7 +38603,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 490,
+          "line": 488,
           "kind": "markup",
           "raw": "Failed to load governance overview.",
           "quote": null
@@ -38621,7 +38621,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 504,
+          "line": 502,
           "kind": "markup",
           "raw": "{overview.needs_vote} proposal{overview.needs_vote > 1 ? 's' : ''} need{overview.needs_vote === 1 ? 's' : ''} your vote",
           "quote": null
@@ -38642,7 +38642,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 523,
+          "line": 521,
           "kind": "markup",
           "raw": "Nominations are open for {election.seats} seat{election.seats === 1 ? '' : 's'}",
           "quote": null
@@ -38660,7 +38660,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 530,
+          "line": 528,
           "kind": "markup",
           "raw": "Closing {formatDay(election.nominations_close_at)}.",
           "quote": null
@@ -38678,7 +38678,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 542,
+          "line": 540,
           "kind": "markup",
           "raw": "How decisions are made",
           "quote": null
@@ -38696,7 +38696,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 551,
+          "line": 549,
           "kind": "markup",
           "raw": "Proposals are decided where this patch meets: {venuePlace} They stay open here for discussion, and adoption is recorded on the charter.",
           "quote": null
@@ -38714,7 +38714,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 553,
+          "line": 551,
           "kind": "markup",
           "raw": "Proposals are decided outside Patchwork. They stay open here for discussion, and adoption is recorded on the charter.",
           "quote": null
@@ -38736,7 +38736,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 561,
+          "line": 559,
           "kind": "markup",
           "raw": "An admin changes these rules directly.",
           "quote": null
@@ -38754,7 +38754,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 585,
+          "line": 583,
           "kind": "markup",
           "raw": "Leadership: {leadershipLabel(rules?.leadership_model)}",
           "quote": null
@@ -38772,7 +38772,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 603,
+          "line": 601,
           "kind": "markup",
           "raw": "This patch does not list its admins publicly.",
           "quote": null
@@ -38790,7 +38790,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 628,
+          "line": 626,
           "kind": "markup",
           "raw": "Member since {formatDate(admin.joined_at)}",
           "quote": null
@@ -38808,7 +38808,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 649,
+          "line": 647,
           "kind": "markup",
           "raw": "This council has no seats yet. Until a seat exists there is nothing to elect and nothing to nominate anyone into.",
           "quote": null
@@ -38826,7 +38826,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 651,
+          "line": 649,
           "kind": "markup",
           "raw": "{seats.length} seat{seats.length === 1 ? '' : 's'} on the council,\n              {vacantSeats.length === 0\n                ? 'all held'\n                : `${seats.length - vacantSeats.length} held and ${vacantSeats.length} vacant`}.",
           "quote": null
@@ -38844,7 +38844,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 674,
+          "line": 672,
           "kind": "markup",
           "raw": "Vacant",
           "quote": null
@@ -38862,7 +38862,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 674,
+          "line": 672,
           "kind": "markup",
           "raw": "Held",
           "quote": null
@@ -38880,7 +38880,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 701,
+          "line": 699,
           "kind": "attr:placeholder",
           "raw": "Treasurer",
           "quote": "\""
@@ -38905,7 +38905,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 701,
+          "line": 699,
           "kind": "attr:aria-label",
           "raw": "Seat title",
           "quote": "\""
@@ -38923,7 +38923,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 707,
+          "line": 705,
           "kind": "attr:aria-label",
           "raw": "Term end",
           "quote": "\""
@@ -38941,7 +38941,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 719,
+          "line": 717,
           "kind": "attr:title",
           "raw": "A label for this seat, like Treasurer. It stays with the seat and carries no powers.",
           "quote": "\""
@@ -38959,7 +38959,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 766,
+          "line": 764,
           "kind": "markup",
           "raw": "Add a seat",
           "quote": null
@@ -38977,7 +38977,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 768,
+          "line": 766,
           "kind": "markup",
           "raw": "Adding a seat does not make anybody an admin. The community fills it.",
           "quote": null
@@ -38995,7 +38995,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 772,
+          "line": 770,
           "kind": "markup",
           "raw": "A seat's term end is this patch's election calendar. A vacant seat takes any future date; a held one can only be brought\n              forward, because pushing it back would extend a term nobody voted for. A term ending takes nobody's seat away: the\n              holder serves until a successor is elected.",
           "quote": null
@@ -39013,7 +39013,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 774,
+          "line": 772,
           "kind": "markup",
           "raw": "{' '}Inactivity is the only thing that empties a held\n              seat early, and it is the reminder in the bell rather than anything on this calendar.",
           "quote": null
@@ -39031,7 +39031,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 792,
+          "line": 790,
           "kind": "markup",
           "raw": "This council's term ended {formatDay(nextTermEnd)}. It serves until a successor is elected.",
           "quote": null
@@ -39049,7 +39049,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 794,
+          "line": 792,
           "kind": "markup",
           "raw": "Next seat comes up {formatDay(nextTermEnd)}.",
           "quote": null
@@ -39067,7 +39067,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 805,
+          "line": 803,
           "kind": "markup",
           "raw": "A ballot is open for {election.seats} seat{election.seats === 1 ? '' : 's'}.",
           "quote": null
@@ -39085,7 +39085,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 820,
+          "line": 818,
           "kind": "markup",
           "raw": "Admins are chosen where this patch meets: {venuePlace} Who the community put in place\n            is recorded below. Minutes and other decisions go in",
           "quote": null
@@ -39103,7 +39103,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 824,
+          "line": 822,
           "kind": "markup",
           "raw": "Admins are chosen at the same meetings. Who the community put in place\n            is recorded below. Minutes and other decisions go in",
           "quote": null
@@ -39121,7 +39121,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 828,
+          "line": 826,
           "kind": "markup",
           "raw": "Admins are chosen outside Patchwork. Who the community put in place\n            is recorded below. Minutes and other decisions go in",
           "quote": null
@@ -39139,7 +39139,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 844,
+          "line": 842,
           "kind": "markup",
           "raw": "Successor:",
           "quote": null
@@ -39157,7 +39157,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 844,
+          "line": 842,
           "kind": "markup",
           "raw": ". If the current admin steps away, the patch passes to them.",
           "quote": null
@@ -39179,7 +39179,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 847,
+          "line": 845,
           "kind": "markup",
           "raw": "No successor named.",
           "quote": null
@@ -39197,7 +39197,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 853,
+          "line": 851,
           "kind": "markup",
           "raw": "Nobody",
           "quote": null
@@ -39215,7 +39215,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 867,
+          "line": 865,
           "kind": "markup",
           "raw": "Naming a successor is also what lets you leave a patch you run alone.",
           "quote": null
@@ -39233,7 +39233,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 886,
+          "line": 884,
           "kind": "markup",
           "raw": "Proposals are members-only",
           "quote": null
@@ -39251,7 +39251,7 @@
       "occurrences": [
         {
           "file": "web/src/components/GovernanceOverview.svelte",
-          "line": 899,
+          "line": 897,
           "kind": "markup",
           "raw": "{overview.member_count} member{overview.member_count !== 1 ? 's' : ''}",
           "quote": null
@@ -45659,7 +45659,7 @@
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 429,
+          "line": 433,
           "kind": "markup",
           "raw": "No upcoming events.",
           "quote": null
@@ -46679,7 +46679,7 @@
         },
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 135,
+          "line": 136,
           "kind": "js-string",
           "raw": "governance",
           "quote": "'",
@@ -48747,7 +48747,7 @@
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 365,
+          "line": 369,
           "kind": "markup",
           "raw": "Title",
           "quote": null
@@ -49199,7 +49199,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 103,
+          "line": 104,
           "kind": "js-string",
           "raw": "tile",
           "quote": "'",
@@ -49218,7 +49218,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 104,
+          "line": 105,
           "kind": "js-string",
           "raw": "Design your tile",
           "quote": "'"
@@ -49236,7 +49236,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 109,
+          "line": 110,
           "kind": "js-string",
           "raw": "tags",
           "quote": "'",
@@ -49271,7 +49271,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 110,
+          "line": 111,
           "kind": "js-string",
           "raw": "Tag your patch",
           "quote": "'"
@@ -49289,7 +49289,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 115,
+          "line": 116,
           "kind": "js-string",
           "raw": "whereabouts",
           "quote": "'",
@@ -49308,7 +49308,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 116,
+          "line": 117,
           "kind": "js-string",
           "raw": "Say where you are",
           "quote": "'"
@@ -49326,7 +49326,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 117,
+          "line": 118,
           "kind": "js-string",
           "raw": "not every patch is a place",
           "quote": "'",
@@ -49345,7 +49345,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 123,
+          "line": 124,
           "kind": "js-string",
           "raw": "event",
           "quote": "'",
@@ -49364,7 +49364,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 124,
+          "line": 125,
           "kind": "js-string",
           "raw": "Post your first event",
           "quote": "'"
@@ -49382,7 +49382,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 129,
+          "line": 130,
           "kind": "js-string",
           "raw": "share",
           "quote": "'",
@@ -49390,7 +49390,7 @@
         },
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 132,
+          "line": 133,
           "kind": "js-string",
           "raw": "share",
           "quote": "'",
@@ -49409,7 +49409,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 130,
+          "line": 131,
           "kind": "js-string",
           "raw": "Share your patch",
           "quote": "'"
@@ -49427,7 +49427,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 136,
+          "line": 137,
           "kind": "js-string",
           "raw": "Decide how you govern",
           "quote": "'"
@@ -49445,7 +49445,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 137,
+          "line": 138,
           "kind": "js-string",
           "raw": "a band never needs this",
           "quote": "'",
@@ -49464,7 +49464,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 173,
+          "line": 174,
           "kind": "js-string",
           "raw": "Copy failed. The address is selected for you to copy.",
           "quote": "'"
@@ -49496,7 +49496,7 @@
       "occurrences": [
         {
           "file": "web/src/components/SetupChecklist.svelte",
-          "line": 184,
+          "line": 185,
           "kind": "markup",
           "raw": "Getting set up",
           "quote": null
@@ -73021,7 +73021,7 @@
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 340,
+          "line": 344,
           "kind": "markup",
           "raw": "Add events here often?",
           "quote": null
@@ -73897,7 +73897,7 @@
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 423,
+          "line": 427,
           "kind": "markup",
           "raw": "Loading events...",
           "quote": null
@@ -78441,7 +78441,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 134,
+          "line": 135,
           "kind": "js-string",
           "raw": "Could not load more events",
           "quote": "'"
@@ -78459,7 +78459,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 224,
+          "line": 225,
           "kind": "js-string",
           "raw": "Upload failed",
           "quote": "'"
@@ -78477,7 +78477,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 279,
+          "line": 283,
           "kind": "attr:label",
           "raw": "Which events",
           "quote": "\""
@@ -78495,14 +78495,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 299,
+          "line": 303,
           "kind": "attr:aria-label",
           "raw": "More event actions",
           "quote": "\""
         },
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 300,
+          "line": 304,
           "kind": "attr:title",
           "raw": "More event actions",
           "quote": "\""
@@ -78520,7 +78520,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 349,
+          "line": 353,
           "kind": "markup",
           "raw": "Download template",
           "quote": null
@@ -78538,7 +78538,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 365,
+          "line": 369,
           "kind": "markup",
           "raw": "When",
           "quote": null
@@ -78556,7 +78556,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 366,
+          "line": 370,
           "kind": "markup",
           "raw": "Link",
           "quote": null
@@ -78574,7 +78574,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 381,
+          "line": 385,
           "kind": "markup",
           "raw": "…and {uploadEvents.length - 8} more",
           "quote": null
@@ -78592,7 +78592,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 392,
+          "line": 396,
           "kind": "markup",
           "raw": "Fix the rows above and re-pick the file.",
           "quote": null
@@ -78610,7 +78610,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 396,
+          "line": 400,
           "kind": "markup",
           "raw": "No events found in {uploadFileName}.",
           "quote": null
@@ -78628,7 +78628,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 400,
+          "line": 404,
           "kind": "markup",
           "raw": "Times are read in your timezone. Rows matching an event already on the\n        calendar are skipped, so re-uploading a corrected file is safe.",
           "quote": null
@@ -78646,7 +78646,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 418,
+          "line": 422,
           "kind": "markup",
           "raw": "Patch unclaimed, so events are community-submitted.",
           "quote": null
@@ -78668,7 +78668,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchEvents.svelte",
-          "line": 427,
+          "line": 431,
           "kind": "markup",
           "raw": "No past events.",
           "quote": null

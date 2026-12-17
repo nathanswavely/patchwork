@@ -259,15 +259,21 @@ describe('RulesProposalEditor marks the governance-decided fallback', () => {
   });
 });
 
-describe('GovernanceOverview hosts the unlock panel and setup checklist', () => {
+describe('the unlock panel is on the governance overview and the setup checklist where the workspace opens', () => {
   const src = source('components/GovernanceOverview.svelte');
   const shellSrc = source('components/PatchShell.svelte');
 
-  it('imports and renders both inside the overview pane', () => {
+  it('renders the unlock panel inside the overview pane', () => {
     expect(src).toContain("import UnlockPanel from './UnlockPanel.svelte'");
-    expect(src).toContain("import SetupChecklist from './SetupChecklist.svelte'");
     expect(src).toContain('<UnlockPanel');
-    expect(src).toContain('<SetupChecklist');
+    expect(src).not.toContain('<SetupChecklist');
+  });
+
+  it('renders the setup checklist at the top of the Events tab, where the crumb lands', () => {
+    const events = source('pages/PatchEvents.svelte');
+    expect(events).toContain("import SetupChecklist from '../components/SetupChecklist.svelte'");
+    expect(events).toMatch(/<div class="events-page">[\s\S]{0,300}<SetupChecklist \/>/);
+    expect(shellSrc).toContain('href={`${basePath}/events`}');
   });
 
   it('PatchShell no longer mounts them shell-wide', () => {

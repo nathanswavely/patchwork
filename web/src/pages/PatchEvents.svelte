@@ -22,6 +22,7 @@
   import { listAiValue } from '../lib/aiUse.js';
   import EventRowFacts from '../components/EventRowFacts.svelte';
   import SuggestedEvents from '../components/SuggestedEvents.svelte';
+  import SetupChecklist from '../components/SetupChecklist.svelte';
 
   const patch = getContext('patch');
   let slug = $derived(patch.value.slug);
@@ -274,6 +275,9 @@
 </script>
 
 <div class="events-page">
+  <!-- The setup checklist (docs/adr/040) is here because the workspace
+       opens here. It gates itself: admins only, and nothing once done. -->
+  <SetupChecklist />
   <div class="events-header">
     <SegmentedControl
       label="Which events"

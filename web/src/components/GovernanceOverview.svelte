@@ -14,7 +14,6 @@
   import AttestationRecords from './AttestationRecords.svelte';
   import Skeleton from './Skeleton.svelte';
   import UnlockPanel from './UnlockPanel.svelte';
-  import SetupChecklist from './SetupChecklist.svelte';
   import AIWorkPrompt from './AIWorkPrompt.svelte';
   import InterimOffer from './InterimOffer.svelte';
 
@@ -478,11 +477,10 @@
 </script>
 
 <div class="governance-overview">
-  <!-- Onboarding panels (docs/adr/040) live inside the overview pane, the
-       workspace's landing view — self-gating, each renders nothing when it
-       doesn't apply. -->
+  <!-- Onboarding panels (docs/adr/040), self-gating: each renders nothing
+       when it doesn't apply. The setup checklist is on the Events tab,
+       where the workspace opens (PatchEvents.svelte). -->
   <UnlockPanel />
-  <SetupChecklist />
   <AIWorkPrompt />
   {#if loading}
     <Skeleton lines={6} height="1rem" />

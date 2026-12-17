@@ -5,7 +5,8 @@
    * footing. State, not stored progress — every item (except the two noted
    * below) is computed from the patch payload or a cheap existing
    * endpoint, so it can never lie about or nag over already-done work.
-   * Mounted once in PatchShell, above the tab content, admins only.
+   * Mounted at the top of the Events tab, where the workspace opens
+   * (PatchEvents.svelte), admins only.
    *
    * Two items have no derivable state and fall back to a per-user,
    * per-patch localStorage flag (lib/onboarding.js): "Share your patch"

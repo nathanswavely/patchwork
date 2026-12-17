@@ -284,8 +284,8 @@ describe('AIWorkPrompt: the one-time question for admins', () => {
     expect(src).toMatch(/body: \{ ai_work: value \}/);
   });
 
-  it('is mounted beside the setup checklist', () => {
-    expect(source('components/GovernanceOverview.svelte')).toMatch(/<SetupChecklist \/>\s+<AIWorkPrompt \/>/);
+  it('is mounted on the governance overview', () => {
+    expect(source('components/GovernanceOverview.svelte')).toMatch(/<UnlockPanel \/>\s+<AIWorkPrompt \/>/);
   });
 });
 
