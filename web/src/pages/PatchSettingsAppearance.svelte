@@ -10,6 +10,7 @@
   import BundlePicker from '../components/BundlePicker.svelte';
   import BlockDrafter from '../components/BlockDrafter.svelte';
   import TilePreview from '../components/TilePreview.svelte';
+  import LogoSettings from '../components/LogoSettings.svelte';
   import { isNarrow } from '../stores/viewport.svelte.js';
 
   const patch = getContext('patch');
@@ -32,6 +33,17 @@
   });
   let seeded = $state('');
   let saving = $state(false);
+
+  // The patch's logo, kept beside the draft so replacing it never re-seeds
+  // what has not been saved (LogoSettings).
+  let logo = $state(null);
+  let logoFor = '';
+  $effect(() => {
+    if (node?.id && logoFor !== node.id) {
+      logo = node.logo || null;
+      logoFor = node.id;
+    }
+  });
 
   let stored = $derived(node?.appearance || null);
   let isPinned = $derived(stored != null);
@@ -149,7 +161,7 @@
   <div class="preview-row">
     <div class="preview-frame">
       <div class="preview-tile">
-        <TilePreview block={previewBlock} palette={draftPalette} rotation={draft.rotation} size={PREVIEW_SIZE} />
+        <TilePreview block={previewBlock} palette={draftPalette} rotation={draft.rotation} size={PREVIEW_SIZE} {logo} />
       </div>
       <button class="lt-btn lt-btn-secondary lt-btn-sm rotate-btn" onclick={rotate} title="Rotate 90°">
         Rotate ({draft.rotation}°)
@@ -246,8 +258,14 @@
     </div>
   {:else}
     <div class="picker-group">
-      <BlockDrafter bind:draft={draft.draftBlock} bind:bundle={draft.bundle} />
+      <BlockDrafter bind:draft={draft.draftBlock} bind:bundle={draft.bundle} logoTool={node?.status === 'active'} {logo} />
     </div>
+  {/if}
+
+  <!-- Nobody runs an unclaimed patch, so nobody there can say what its
+       logo is (docs/adr/2026-12-17-a-patch-may-wear-its-logo.md). -->
+  {#if node?.status === 'active'}
+    <LogoSettings {slug} {node} bind:logo />
   {/if}
 
   <div class="picker-group">
@@ -281,7 +299,7 @@
   {#if showSaveBar}
     <div class="save-bar">
       <div class="save-bar-tile">
-        <TilePreview block={previewBlock} palette={draftPalette} rotation={draft.rotation} size={MINI_SIZE} />
+        <TilePreview block={previewBlock} palette={draftPalette} rotation={draft.rotation} size={MINI_SIZE} {logo} />
       </div>
       <button class="lt-btn lt-btn-primary" onclick={save} disabled={saving || !dirty}>
         {saving ? 'Saving...' : 'Save appearance'}

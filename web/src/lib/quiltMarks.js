@@ -132,3 +132,34 @@ export function roleMarkName(role) {
   if (role === 'follower') return 'You follow this patch';
   return '';
 }
+
+/**
+ * Draw one corner mark into a tile's group and record it in the tile's
+ * slots. Moved here from QuiltCanvas.svelte with the rest of the marks'
+ * rules; it reads nothing but the entry it is handed.
+ */
+export function drawCornerMark(entry, slot, corner, glyph) {
+  const { sx, sy } = MARK_CORNERS[corner];
+  const g = entry.inner.append('g')
+    .attr('class', `corner-mark corner-mark-${slot}`)
+    .style('pointer-events', 'none');
+  const cx = sx * (MARK_INSET + MARK_PX / 2);
+  const cy = sy * (MARK_INSET + MARK_PX / 2);
+
+  // The shadow is a gradient-filled circle rather than a CSS or SVG blur
+  // filter: these transforms are rewritten on every zoom tick, up to three
+  // per tile across the whole quilt, and a gradient fill is a plain paint
+  // where a filter would be an offscreen pass per mark.
+  if (markNeedsShadow(glyph.getAttribute('fill'), fabricsUnderCorner(entry, corner))) {
+    g.append('circle')
+      .attr('cx', cx).attr('cy', cy).attr('r', MARK_SHADOW_R)
+      .attr('fill', `url(#${MARK_SHADOW_ID})`);
+  }
+
+  glyph.setAttribute('transform',
+    `translate(${cx - MARK_GLYPH_PX / 2},${cy - MARK_GLYPH_PX / 2}) ` +
+    glyph.getAttribute('transform'));
+  g.node().appendChild(glyph);
+
+  entry.slots.set(slot, { g, corner });
+}

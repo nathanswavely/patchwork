@@ -225,9 +225,13 @@ func GetNode(db *database.DB) http.HandlerFunc {
 		// not to members, not to followers, and not to an instance admin
 		// holding no role here. A pending word is a request one of its admins
 		// filed, not a fact about the patch.
-		if viewer != nil && userHasNodeRole(db, viewer.ID, n.ID, "admin") {
+		isPatchAdmin := viewer != nil && userHasNodeRole(db, viewer.ID, n.ID, "admin")
+		if isPatchAdmin {
 			n.PendingTags = nodePendingTagNames(db, n.ID)
 		}
+		// A logo waiting for review goes to the same people and no further
+		// (docs/adr/2026-12-17-a-patch-may-wear-its-logo.md).
+		n.Logo = nodeLogoFor(db, n.ID, n.Slug, isPatchAdmin)
 
 		// Same counts the tree endpoint and ListMembers report, so the quilt
 		// tile, the card, the profile head and the members page all state one

@@ -62,6 +62,7 @@
   import AdminReports from './pages/AdminReports.svelte';
   import AdminTags from './pages/AdminTags.svelte';
   import AdminTagSuggestions from './pages/AdminTagSuggestions.svelte';
+  import AdminLogos from './pages/AdminLogos.svelte';
   import { adminTabLanding, legacyAdminPath } from './lib/adminPanel.js';
   import { workspaceUpLink } from './lib/patchWorkspace.js';
   import { isNarrow } from './stores/viewport.svelte.js';
@@ -174,7 +175,7 @@
   let isPatchShellRoute = $derived(patchShellRoutes.has(routeName));
 
   const settingsRoutes = new Set(['settings', 'settingsNotifications', 'settingsSecurity', 'settingsBlocked', 'settingsPatches', 'quilts']);
-  const adminRoutes = new Set(['adminDashboard', 'adminReviewIndex', 'adminReports', 'adminTags', 'adminTagSuggestions', 'adminUsers', 'adminAudit', 'adminSubmissions', 'adminEventSubmissions', 'adminClaims', 'adminSettingsIndex', 'adminArchived', 'adminQuilt', 'adminNeighbors', 'adminAggregators', 'adminOutreach', 'adminUsage', 'adminLabel', 'adminLegal', 'adminAttestation', 'adminApps']);
+  const adminRoutes = new Set(['adminDashboard', 'adminReviewIndex', 'adminReports', 'adminTags', 'adminTagSuggestions', 'adminLogos', 'adminUsers', 'adminAudit', 'adminSubmissions', 'adminEventSubmissions', 'adminClaims', 'adminSettingsIndex', 'adminArchived', 'adminQuilt', 'adminNeighbors', 'adminAggregators', 'adminOutreach', 'adminUsage', 'adminLabel', 'adminLegal', 'adminAttestation', 'adminApps']);
   let isSettingsRoute = $derived(settingsRoutes.has(routeName));
   let isAdminRoute = $derived(adminRoutes.has(routeName));
 
@@ -213,7 +214,7 @@
     ['settings', 'settingsNotifications', 'settingsSecurity', 'settingsBlocked', 'settingsPatches', 'notifications', 'activity', 'dashboard', 'submitPatch', 'claimPatch', 'patchSetup', 'patchNew', 'eventNew', 'eventEdit',
      'governanceProposalNew', 'governanceDocNew',
      'patchNoticeboard', 'patchNoticeNew', 'patchNotice', 'patchModerationLog',
-     'adminDashboard', 'adminReviewIndex', 'adminReports', 'adminTags', 'adminTagSuggestions', 'adminUsers', 'adminAudit', 'adminSubmissions', 'adminEventSubmissions', 'adminClaims', 'adminSettingsIndex', 'adminArchived', 'adminQuilt', 'adminNeighbors', 'adminAggregators', 'adminOutreach', 'adminUsage', 'adminLabel', 'adminLegal', 'adminAttestation', 'adminApps'].includes(routeName)
+     'adminDashboard', 'adminReviewIndex', 'adminReports', 'adminTags', 'adminTagSuggestions', 'adminLogos', 'adminUsers', 'adminAudit', 'adminSubmissions', 'adminEventSubmissions', 'adminClaims', 'adminSettingsIndex', 'adminArchived', 'adminQuilt', 'adminNeighbors', 'adminAggregators', 'adminOutreach', 'adminUsage', 'adminLabel', 'adminLegal', 'adminAttestation', 'adminApps'].includes(routeName)
   );
 
   // The gate is a detour, not a destination, so it carries where the person
@@ -474,6 +475,8 @@
           <AdminTags />
         {:else if routeName === 'adminTagSuggestions'}
           <AdminTagSuggestions />
+        {:else if routeName === 'adminLogos'}
+          <AdminLogos />
         {:else if routeName === 'adminUsers'}
           <AdminUsers />
         {:else if routeName === 'adminAudit'}

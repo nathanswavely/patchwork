@@ -7181,6 +7181,13 @@
           "quote": null
         },
         {
+          "file": "internal/handler/node_logo.go",
+          "line": 306,
+          "kind": "go-error-body",
+          "raw": "invalid request body",
+          "quote": null
+        },
+        {
           "file": "internal/handler/node_update.go",
           "line": 40,
           "kind": "go-error-body",
@@ -13163,6 +13170,13 @@
         {
           "file": "internal/handler/event_links.go",
           "line": 203,
+          "kind": "go-error-body",
+          "raw": "patch not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 83,
           "kind": "go-error-body",
           "raw": "patch not found",
           "quote": null
@@ -19222,6 +19236,247 @@
       ]
     },
     {
+      "id": "f0d79a07cc83",
+      "text": "only this patch's admins can change its logo",
+      "words": 8,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 87,
+          "kind": "go-error-body",
+          "raw": "only this patch's admins can change its logo",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "ab9113b3caef",
+      "text": "only an active patch can have a logo",
+      "words": 8,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 109,
+          "kind": "go-error-body",
+          "raw": "only an active patch can have a logo",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d1e096f1722e",
+      "text": "that file is too large for a logo",
+      "words": 8,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 119,
+          "kind": "go-error-body",
+          "raw": "that file is too large for a logo",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e8ba7bae63a1",
+      "text": "send png",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 123,
+          "kind": "go-error-body",
+          "raw": "send png",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1d17f409fcdb",
+      "text": "a logo has to be a PNG image",
+      "words": 8,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 129,
+          "kind": "go-error-body",
+          "raw": "a logo has to be a PNG image",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "b04c0e261329",
+      "text": "failed to save the logo",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 148,
+          "kind": "go-error-body",
+          "raw": "failed to save the logo",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1669f3218ab0",
+      "text": "failed to remove the logo",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 175,
+          "kind": "go-error-body",
+          "raw": "failed to remove the logo",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 336,
+          "kind": "go-error-body",
+          "raw": "failed to remove the logo",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "0920d0409371",
+      "text": "failed to list logos",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 271,
+          "kind": "go-error-body",
+          "raw": "failed to list logos",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f011c998a6b6",
+      "text": "that patch has no logo",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 313,
+          "kind": "go-error-body",
+          "raw": "that patch has no logo",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "43ada804b8d7",
+      "text": "failed to read the logo",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 316,
+          "kind": "go-error-body",
+          "raw": "failed to read the logo",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "77565ab5c9ed",
+      "text": "that logo is not waiting for review",
+      "words": 7,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 323,
+          "kind": "go-error-body",
+          "raw": "that logo is not waiting for review",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3b446e1d55cd",
+      "text": "failed to approve the logo",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 330,
+          "kind": "go-error-body",
+          "raw": "failed to approve the logo",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "40a8cc5a208b",
+      "text": "action is approve or remove",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/node_logo.go",
+          "line": 342,
+          "kind": "go-error-body",
+          "raw": "action is approve or remove",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "a9766f827400",
       "text": "status must be active or unclaimed",
       "words": 6,
@@ -19268,28 +19523,28 @@
       "occurrences": [
         {
           "file": "internal/handler/node_read.go",
-          "line": 243,
+          "line": 247,
           "kind": "go-error-body",
           "raw": "failed to read node",
           "quote": null
         },
         {
           "file": "internal/handler/node_read.go",
-          "line": 250,
+          "line": 254,
           "kind": "go-error-body",
           "raw": "failed to read node",
           "quote": null
         },
         {
           "file": "internal/handler/node_read.go",
-          "line": 289,
+          "line": 293,
           "kind": "go-error-body",
           "raw": "failed to read node",
           "quote": null
         },
         {
           "file": "internal/handler/node_read.go",
-          "line": 333,
+          "line": 337,
           "kind": "go-error-body",
           "raw": "failed to read node",
           "quote": null
@@ -24653,7 +24908,7 @@
       "occurrences": [
         {
           "file": "internal/handler/tree.go",
-          "line": 151,
+          "line": 154,
           "kind": "go-error-body",
           "raw": "failed to query nodes",
           "quote": null
@@ -27975,21 +28230,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 461,
+          "line": 462,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 517,
+          "line": 520,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 584,
+          "line": 587,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
@@ -28007,21 +28262,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 462,
+          "line": 463,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 518,
+          "line": 521,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 585,
+          "line": 588,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
@@ -28039,7 +28294,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 699,
+          "line": 702,
           "kind": "markup",
           "raw": "Page not found",
           "quote": null
@@ -28064,7 +28319,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 700,
+          "line": 703,
           "kind": "markup",
           "raw": "The page you're looking for doesn't exist.",
           "quote": null
@@ -28082,7 +28337,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 713,
+          "line": 716,
           "kind": "markup",
           "raw": "You are seeing this patch as a visitor sees it. Nothing you do here changes anything.",
           "quote": null
@@ -28100,7 +28355,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 714,
+          "line": 717,
           "kind": "markup",
           "raw": "Leave preview",
           "quote": null
@@ -29828,7 +30083,7 @@
         },
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 78,
+          "line": 79,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -29853,6 +30108,14 @@
         {
           "file": "web/src/pages/AdminLabel.svelte",
           "line": 158,
+          "kind": "js-string",
+          "raw": "PATCH",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/pages/AdminLogos.svelte",
+          "line": 37,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30036,7 +30299,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 119,
+          "line": 131,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30044,7 +30307,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 132,
+          "line": 144,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -31436,6 +31699,14 @@
           "at": "method"
         },
         {
+          "file": "web/src/components/LogoSettings.svelte",
+          "line": 31,
+          "kind": "js-string",
+          "raw": "PUT",
+          "quote": "'",
+          "at": "method"
+        },
+        {
           "file": "web/src/components/PatchNotificationLevel.svelte",
           "line": 50,
           "kind": "js-string",
@@ -31668,7 +31939,7 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 22,
+          "line": 24,
           "kind": "js-string",
           "raw": "at quilt size",
           "quote": "'",
@@ -31687,10 +31958,35 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 166,
+          "line": 202,
           "kind": "js-string",
           "raw": "Changing the grid clears your seams (colors of surviving cells stay). Continue?",
           "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "d707dc2f1936",
+      "text": "Logo",
+      "words": 1,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/BlockDrafter.svelte",
+          "line": 263,
+          "kind": "markup",
+          "raw": "Logo",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/LogoSettings.svelte",
+          "line": 72,
+          "kind": "markup",
+          "raw": "Logo",
+          "quote": null
         }
       ]
     },
@@ -31705,7 +32001,7 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 221,
+          "line": 272,
           "kind": "markup",
           "raw": "Grid",
           "quote": null
@@ -31723,7 +32019,7 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 229,
+          "line": 280,
           "kind": "attr:label",
           "raw": "Drafting tool",
           "quote": "\""
@@ -31741,7 +32037,7 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 239,
+          "line": 291,
           "kind": "markup",
           "raw": "{draft.seams.length} of {SEAM_BUDGET} seams",
           "quote": null
@@ -31759,7 +32055,7 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 245,
+          "line": 297,
           "kind": "markup",
           "raw": "Click two anchors to sew a seam. Seams split every piece they cross.",
           "quote": null
@@ -31781,7 +32077,7 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 247,
+          "line": 299,
           "kind": "markup",
           "raw": "Tap a piece to color it with fabric {selectedSlot + 1}.",
           "quote": null
@@ -31799,9 +32095,63 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 249,
+          "line": 301,
           "kind": "markup",
           "raw": "Tap a seam to unpick it. Pieces keep their fabric where they survive.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "af1760869fa0",
+      "text": "A logo needs a grid of 2×2 or larger.",
+      "words": 9,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/BlockDrafter.svelte",
+          "line": 303,
+          "kind": "markup",
+          "raw": "A logo needs a grid of 2×2 or larger.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "697324f4a696",
+      "text": "Tap a cell to put the logo there.",
+      "words": 8,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/BlockDrafter.svelte",
+          "line": 305,
+          "kind": "markup",
+          "raw": "Tap a cell to put the logo there.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1af851907331",
+      "text": "Size",
+      "words": 1,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/BlockDrafter.svelte",
+          "line": 312,
+          "kind": "markup",
+          "raw": "Size",
           "quote": null
         }
       ]
@@ -31817,7 +32167,7 @@
       "occurrences": [
         {
           "file": "web/src/components/BlockDrafter.svelte",
-          "line": 264,
+          "line": 336,
           "kind": "attr:aria-label",
           "raw": "Block drafting canvas",
           "quote": "\""
@@ -32382,6 +32732,14 @@
         {
           "file": "web/src/components/ListingCalendars.svelte",
           "line": 117,
+          "kind": "js-string",
+          "raw": "DELETE",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/components/LogoSettings.svelte",
+          "line": 60,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -33534,7 +33892,7 @@
         },
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 44,
+          "line": 45,
           "kind": "js-string",
           "raw": "Label",
           "quote": "'",
@@ -33542,7 +33900,7 @@
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 163,
+          "line": 164,
           "kind": "js-string",
           "raw": "Label",
           "quote": "'",
@@ -35608,7 +35966,7 @@
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2837,
+          "line": 2811,
           "kind": "markup",
           "raw": "Try Again",
           "quote": null
@@ -37750,7 +38108,7 @@
         },
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 40,
+          "line": 41,
           "kind": "js-string",
           "raw": "Settings",
           "quote": "'",
@@ -37758,7 +38116,7 @@
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 174,
+          "line": 175,
           "kind": "js-string",
           "raw": "Settings",
           "quote": "'",
@@ -39271,7 +39629,7 @@
         },
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 99,
+          "line": 100,
           "kind": "markup",
           "raw": "Overview",
           "quote": null
@@ -43826,6 +44184,281 @@
       ]
     },
     {
+      "id": "310cd630f9f3",
+      "text": "Could not save the logo",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LogoSettings.svelte",
+          "line": 35,
+          "kind": "js-string",
+          "raw": "Could not save the logo",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "473b21eba44f",
+      "text": "That image could not be read.",
+      "words": 6,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LogoSettings.svelte",
+          "line": 50,
+          "kind": "js-string",
+          "raw": "That image could not be read.",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/lib/logo.js",
+          "line": 40,
+          "kind": "js-string",
+          "raw": "That image could not be read.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "4f50f6d632ec",
+      "text": "Logo sent for review",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LogoSettings.svelte",
+          "line": 53,
+          "kind": "js-string",
+          "raw": "Logo sent for review",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "78fb407257dc",
+      "text": "Logo removed",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LogoSettings.svelte",
+          "line": 62,
+          "kind": "js-string",
+          "raw": "Logo removed",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "5862842ad4fb",
+      "text": "Could not remove the logo",
+      "words": 5,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LogoSettings.svelte",
+          "line": 64,
+          "kind": "js-string",
+          "raw": "Could not remove the logo",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "fb7cf0ec1715",
+      "text": "One square logo. Place it in a block you draft, with the Logo tool.",
+      "words": 14,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LogoSettings.svelte",
+          "line": 74,
+          "kind": "markup",
+          "raw": "One square logo. Place it in a block you draft, with the Logo tool.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "c3812fc4acb8",
+      "text": "Remove",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/LogoSettings.svelte",
+          "line": 89,
+          "kind": "markup",
+          "raw": "Remove",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/TagPicker.svelte",
+          "line": 174,
+          "kind": "attr:title",
+          "raw": "Remove",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/TagPicker.svelte",
+          "line": 209,
+          "kind": "attr:title",
+          "raw": "Remove",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/YouInPatchSheet.svelte",
+          "line": 380,
+          "kind": "attr:label",
+          "raw": "Remove",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/AdminAggregators.svelte",
+          "line": 371,
+          "kind": "attr:label",
+          "raw": "Remove",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/AdminLabel.svelte",
+          "line": 221,
+          "kind": "attr:title",
+          "raw": "Remove",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/AdminLabel.svelte",
+          "line": 307,
+          "kind": "attr:title",
+          "raw": "Remove",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/PatchForm.svelte",
+          "line": 519,
+          "kind": "markup",
+          "raw": "Remove",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchSettingsInfo.svelte",
+          "line": 772,
+          "kind": "attr:label",
+          "raw": "Remove",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/PatchSettingsMembers.svelte",
+          "line": 734,
+          "kind": "attr:label",
+          "raw": "Remove",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/PatchSettingsSources.svelte",
+          "line": 271,
+          "kind": "attr:label",
+          "raw": "Remove",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "07fd2a3adb98",
+      "text": "Logo image",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LogoSettings.svelte",
+          "line": 96,
+          "kind": "attr:aria-label",
+          "raw": "Logo image",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "524fbbf377e0",
+      "text": "PNG, JPEG or WebP. It is resized to 256 × 256 before it is sent.",
+      "words": 15,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LogoSettings.svelte",
+          "line": 100,
+          "kind": "markup",
+          "raw": "PNG, JPEG or WebP. It is resized to 256 × 256 before it is sent.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a61935d6be7b",
+      "text": "Waiting for review",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LogoSettings.svelte",
+          "line": 103,
+          "kind": "markup",
+          "raw": "Waiting for review",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a883ae21da55",
+      "text": "Only this patch's admins see it until a steward approves it.",
+      "words": 11,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LogoSettings.svelte",
+          "line": 104,
+          "kind": "markup",
+          "raw": "Only this patch's admins see it until a steward approves it.",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "14e393ebb080",
       "text": "Suggested from the address:",
       "words": 4,
@@ -44542,7 +45175,7 @@
         },
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 46,
+          "line": 47,
           "kind": "js-string",
           "raw": "Tags",
           "quote": "'",
@@ -44550,7 +45183,7 @@
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 165,
+          "line": 166,
           "kind": "js-string",
           "raw": "Tags",
           "quote": "'",
@@ -45535,7 +46168,7 @@
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 240,
+          "line": 241,
           "kind": "js-string",
           "raw": "Events",
           "quote": "'",
@@ -46541,6 +47174,13 @@
           "quote": null
         },
         {
+          "file": "web/src/pages/AdminLogos.svelte",
+          "line": 89,
+          "kind": "attr:label",
+          "raw": "Decline",
+          "quote": "\""
+        },
+        {
           "file": "web/src/pages/AdminTagSuggestions.svelte",
           "line": 113,
           "kind": "attr:label",
@@ -47122,6 +47762,13 @@
           "quote": "'"
         },
         {
+          "file": "web/src/pages/AdminLogos.svelte",
+          "line": 42,
+          "kind": "js-string",
+          "raw": "Failed to decide",
+          "quote": "'"
+        },
+        {
           "file": "web/src/pages/AdminTagSuggestions.svelte",
           "line": 51,
           "kind": "js-string",
@@ -47640,7 +48287,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 517,
+          "line": 518,
           "kind": "js-string",
           "raw": "This quilt",
           "quote": "'"
@@ -47658,7 +48305,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 931,
+          "line": 932,
           "kind": "js-string",
           "raw": "'Space Grotesk Variable', system-ui, sans-serif",
           "quote": "\""
@@ -47676,7 +48323,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1587,
+          "line": 1588,
           "kind": "js-string",
           "raw": " (Unclaimed)",
           "quote": "'"
@@ -47694,7 +48341,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1879,
+          "line": 1880,
           "kind": "js-string",
           "raw": "Find more patches",
           "quote": "'"
@@ -47719,7 +48366,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1901,
+          "line": 1902,
           "kind": "js-string",
           "raw": "Find more",
           "quote": "'"
@@ -47737,7 +48384,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2832,
+          "line": 2806,
           "kind": "markup",
           "raw": "Loading quilt...",
           "quote": null
@@ -47755,14 +48402,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2843,
+          "line": 2817,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2886,
+          "line": 2860,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
@@ -47783,14 +48430,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2850,
+          "line": 2824,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2893,
+          "line": 2867,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -47822,14 +48469,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2853,
+          "line": 2827,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2896,
+          "line": 2870,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
@@ -47854,7 +48501,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2864,
+          "line": 2838,
           "kind": "markup",
           "raw": "Your quilt is empty for now.",
           "quote": null
@@ -47872,7 +48519,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2865,
+          "line": 2839,
           "kind": "markup",
           "raw": "It fills in with the patches you follow and join.",
           "quote": null
@@ -47890,7 +48537,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2874,
+          "line": 2848,
           "kind": "markup",
           "raw": "This quilt is empty.",
           "quote": null
@@ -47908,7 +48555,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2875,
+          "line": 2849,
           "kind": "markup",
           "raw": "Create the first patch to get started.",
           "quote": null
@@ -49220,7 +49867,7 @@
         },
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 46,
+          "line": 47,
           "kind": "js-string",
           "raw": "tags",
           "quote": "'",
@@ -49687,7 +50334,7 @@
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 202,
+          "line": 203,
           "kind": "js-string",
           "raw": "Patches",
           "quote": "'",
@@ -49695,7 +50342,7 @@
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 213,
+          "line": 214,
           "kind": "js-string",
           "raw": "Patches",
           "quote": "'",
@@ -51340,87 +51987,6 @@
       ]
     },
     {
-      "id": "c3812fc4acb8",
-      "text": "Remove",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/TagPicker.svelte",
-          "line": 174,
-          "kind": "attr:title",
-          "raw": "Remove",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/components/TagPicker.svelte",
-          "line": 209,
-          "kind": "attr:title",
-          "raw": "Remove",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/components/YouInPatchSheet.svelte",
-          "line": 380,
-          "kind": "attr:label",
-          "raw": "Remove",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/pages/AdminAggregators.svelte",
-          "line": 371,
-          "kind": "attr:label",
-          "raw": "Remove",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/pages/AdminLabel.svelte",
-          "line": 221,
-          "kind": "attr:title",
-          "raw": "Remove",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/pages/AdminLabel.svelte",
-          "line": 307,
-          "kind": "attr:title",
-          "raw": "Remove",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/pages/PatchForm.svelte",
-          "line": 519,
-          "kind": "markup",
-          "raw": "Remove",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 772,
-          "kind": "attr:label",
-          "raw": "Remove",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/pages/PatchSettingsMembers.svelte",
-          "line": 734,
-          "kind": "attr:label",
-          "raw": "Remove",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/pages/PatchSettingsSources.svelte",
-          "line": 271,
-          "kind": "attr:label",
-          "raw": "Remove",
-          "quote": "\""
-        }
-      ]
-    },
-    {
       "id": "0522936be707",
       "text": "Suggested tags awaiting review",
       "words": 4,
@@ -52038,7 +52604,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 154,
+          "line": 166,
           "kind": "attr:title",
           "raw": "Rotate 90°",
           "quote": "\""
@@ -52078,7 +52644,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 196,
+          "line": 208,
           "kind": "markup",
           "raw": "Palette",
           "quote": null
@@ -52110,7 +52676,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 229,
+          "line": 241,
           "kind": "markup",
           "raw": "Block",
           "quote": null
@@ -52135,7 +52701,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 254,
+          "line": 272,
           "kind": "markup",
           "raw": "Motif",
           "quote": null
@@ -54531,7 +55097,7 @@
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 160,
+          "line": 161,
           "kind": "js-string",
           "raw": "Review",
           "quote": "'",
@@ -54776,6 +55342,59 @@
       ]
     },
     {
+      "id": "64330525d6aa",
+      "text": "logos",
+      "words": 1,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/adminPanel.js",
+          "line": 35,
+          "kind": "js-string",
+          "raw": "logos",
+          "quote": "'",
+          "at": "id"
+        }
+      ]
+    },
+    {
+      "id": "2b0709236ba2",
+      "text": "Logos",
+      "words": 1,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/adminPanel.js",
+          "line": 35,
+          "kind": "js-string",
+          "raw": "Logos",
+          "quote": "'",
+          "at": "label"
+        },
+        {
+          "file": "web/src/lib/finderProviders.js",
+          "line": 159,
+          "kind": "js-string",
+          "raw": "Logos",
+          "quote": "'",
+          "at": "label"
+        },
+        {
+          "file": "web/src/pages/AdminLogos.svelte",
+          "line": 61,
+          "kind": "markup",
+          "raw": "Logos",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "7dfb4cf67742",
       "text": "users",
       "words": 1,
@@ -54786,7 +55405,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 37,
+          "line": 38,
           "kind": "js-string",
           "raw": "users",
           "quote": "'",
@@ -54805,7 +55424,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 37,
+          "line": 38,
           "kind": "js-string",
           "raw": "Users",
           "quote": "'",
@@ -54839,7 +55458,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 39,
+          "line": 40,
           "kind": "js-string",
           "raw": "settings",
           "quote": "'",
@@ -54874,7 +55493,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 43,
+          "line": 44,
           "kind": "js-string",
           "raw": "quilt",
           "quote": "'",
@@ -54893,7 +55512,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 43,
+          "line": 44,
           "kind": "js-string",
           "raw": "Quilt",
           "quote": "'",
@@ -54912,7 +55531,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 44,
+          "line": 45,
           "kind": "js-string",
           "raw": "label",
           "quote": "'",
@@ -54931,7 +55550,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 45,
+          "line": 46,
           "kind": "js-string",
           "raw": "legal",
           "quote": "'",
@@ -54950,7 +55569,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 45,
+          "line": 46,
           "kind": "js-string",
           "raw": "Legal",
           "quote": "'",
@@ -54958,7 +55577,7 @@
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 164,
+          "line": 165,
           "kind": "js-string",
           "raw": "Legal",
           "quote": "'",
@@ -54977,7 +55596,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 47,
+          "line": 48,
           "kind": "js-string",
           "raw": "neighbors",
           "quote": "'",
@@ -54996,7 +55615,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 47,
+          "line": 48,
           "kind": "js-string",
           "raw": "Neighbors",
           "quote": "'",
@@ -55004,7 +55623,7 @@
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 166,
+          "line": 167,
           "kind": "js-string",
           "raw": "Neighbors",
           "quote": "'",
@@ -55023,7 +55642,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 48,
+          "line": 49,
           "kind": "js-string",
           "raw": "aggregators",
           "quote": "'",
@@ -55042,7 +55661,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 48,
+          "line": 49,
           "kind": "js-string",
           "raw": "Aggregators",
           "quote": "'",
@@ -55050,7 +55669,7 @@
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 167,
+          "line": 168,
           "kind": "js-string",
           "raw": "Aggregators",
           "quote": "'",
@@ -55076,7 +55695,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 51,
+          "line": 52,
           "kind": "js-string",
           "raw": "outreach",
           "quote": "'",
@@ -55095,7 +55714,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 51,
+          "line": 52,
           "kind": "js-string",
           "raw": "Outreach",
           "quote": "'",
@@ -55103,7 +55722,7 @@
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 168,
+          "line": 169,
           "kind": "js-string",
           "raw": "Outreach",
           "quote": "'",
@@ -55136,7 +55755,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 54,
+          "line": 55,
           "kind": "js-string",
           "raw": "usage",
           "quote": "'",
@@ -55155,7 +55774,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 54,
+          "line": 55,
           "kind": "js-string",
           "raw": "Usage",
           "quote": "'",
@@ -55163,7 +55782,7 @@
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 169,
+          "line": 170,
           "kind": "js-string",
           "raw": "Usage",
           "quote": "'",
@@ -55189,14 +55808,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 55,
+          "line": 56,
           "kind": "js-string",
           "raw": "Archived patches",
           "quote": "'"
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 170,
+          "line": 171,
           "kind": "js-string",
           "raw": "Archived patches",
           "quote": "'"
@@ -55214,7 +55833,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 55,
+          "line": 56,
           "kind": "js-string",
           "raw": "archived",
           "quote": "'",
@@ -55240,14 +55859,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 56,
+          "line": 57,
           "kind": "js-string",
           "raw": "Prove admin",
           "quote": "'"
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 171,
+          "line": 172,
           "kind": "js-string",
           "raw": "Prove admin",
           "quote": "'"
@@ -55265,7 +55884,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 56,
+          "line": 57,
           "kind": "js-string",
           "raw": "attestation",
           "quote": "'",
@@ -55284,7 +55903,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 61,
+          "line": 62,
           "kind": "js-string",
           "raw": "apps",
           "quote": "'",
@@ -55303,7 +55922,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 61,
+          "line": 62,
           "kind": "js-string",
           "raw": "Apps",
           "quote": "'",
@@ -55311,7 +55930,7 @@
         },
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 172,
+          "line": 173,
           "kind": "js-string",
           "raw": "Apps",
           "quote": "'",
@@ -55330,7 +55949,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 64,
+          "line": 65,
           "kind": "js-string",
           "raw": "Audit log",
           "quote": "'"
@@ -55355,7 +55974,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/adminPanel.js",
-          "line": 64,
+          "line": 65,
           "kind": "js-string",
           "raw": "audit",
           "quote": "'",
@@ -57056,6 +57675,25 @@
       ]
     },
     {
+      "id": "01c4c713d20e",
+      "text": "logos patch admins uploaded",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/finderProviders.js",
+          "line": 159,
+          "kind": "js-string",
+          "raw": "logos patch admins uploaded",
+          "quote": "'",
+          "at": "sublabel"
+        }
+      ]
+    },
+    {
       "id": "2621ab8b67b6",
       "text": "Quilt Settings",
       "words": 2,
@@ -57066,7 +57704,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 162,
+          "line": 163,
           "kind": "js-string",
           "raw": "Quilt Settings",
           "quote": "'"
@@ -57091,7 +57729,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 162,
+          "line": 163,
           "kind": "js-string",
           "raw": "rename, icon, export, danger zone",
           "quote": "'",
@@ -57110,7 +57748,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 163,
+          "line": 164,
           "kind": "js-string",
           "raw": "who runs this quilt and what it costs",
           "quote": "'",
@@ -57129,7 +57767,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 164,
+          "line": 165,
           "kind": "js-string",
           "raw": "privacy policy and terms",
           "quote": "'",
@@ -57148,7 +57786,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 165,
+          "line": 166,
           "kind": "js-string",
           "raw": "the tag vocabulary and per-tag motifs",
           "quote": "'",
@@ -57167,7 +57805,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 166,
+          "line": 167,
           "kind": "js-string",
           "raw": "quilts listed beside this one",
           "quote": "'",
@@ -57186,7 +57824,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 167,
+          "line": 168,
           "kind": "js-string",
           "raw": "calendar feeds routed onto patches",
           "quote": "'",
@@ -57205,7 +57843,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 168,
+          "line": 169,
           "kind": "js-string",
           "raw": "intro emails to unclaimed patches’ owners",
           "quote": "'",
@@ -57224,7 +57862,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 169,
+          "line": 170,
           "kind": "js-string",
           "raw": "daily page views and visitors, counted on the server",
           "quote": "'",
@@ -57243,7 +57881,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 170,
+          "line": 171,
           "kind": "js-string",
           "raw": "restore a patch that was archived",
           "quote": "'",
@@ -57262,7 +57900,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 171,
+          "line": 172,
           "kind": "js-string",
           "raw": "sign an outside party’s nonce as this quilt",
           "quote": "'",
@@ -57281,7 +57919,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/finderProviders.js",
-          "line": 172,
+          "line": 173,
           "kind": "js-string",
           "raw": "native apps this quilt vouches for",
           "quote": "'",
@@ -58779,6 +59417,24 @@
           "raw": "other",
           "quote": "'",
           "at": "value"
+        }
+      ]
+    },
+    {
+      "id": "951291d595be",
+      "text": "A logo is a PNG, JPEG or WebP image.",
+      "words": 9,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/logo.js",
+          "line": 36,
+          "kind": "js-string",
+          "raw": "A logo is a PNG, JPEG or WebP image.",
+          "quote": "'"
         }
       ]
     },
@@ -64739,7 +65395,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 81,
+          "line": 82,
           "kind": "js-string",
           "raw": "Could not change the setting",
           "quote": "'"
@@ -64757,7 +65413,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 108,
+          "line": 109,
           "kind": "markup",
           "raw": "Waiting on you",
           "quote": null
@@ -64775,7 +65431,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 110,
+          "line": 111,
           "kind": "markup",
           "raw": "Nothing is waiting on you.",
           "quote": null
@@ -64793,7 +65449,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 118,
+          "line": 119,
           "kind": "markup",
           "raw": "oldest {formatRelative(q.oldest_at)}",
           "quote": null
@@ -64811,7 +65467,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 131,
+          "line": 132,
           "kind": "markup",
           "raw": "{' '}across {plural(overview.unrouted_names.aggregators, 'aggregator', 'aggregators')}. Nobody is waiting on these.",
           "quote": null
@@ -64829,7 +65485,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 138,
+          "line": 139,
           "kind": "markup",
           "raw": "Needs attention",
           "quote": null
@@ -64847,7 +65503,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 143,
+          "line": 144,
           "kind": "markup",
           "raw": "{p.name} has no admin.",
           "quote": null
@@ -64865,7 +65521,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 145,
+          "line": 146,
           "kind": "markup",
           "raw": "{plural(p.member_count, 'member', 'members')} to hand it to.",
           "quote": null
@@ -64883,7 +65539,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 147,
+          "line": 148,
           "kind": "markup",
           "raw": "No members to hand it to.",
           "quote": null
@@ -64901,7 +65557,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 155,
+          "line": 156,
           "kind": "markup",
           "raw": "{a.name} is not syncing.",
           "quote": null
@@ -64919,7 +65575,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 156,
+          "line": 157,
           "kind": "markup",
           "raw": "{' · '}last synced {formatRelative(a.last_success_at)}",
           "quote": null
@@ -64937,7 +65593,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 163,
+          "line": 164,
           "kind": "markup",
           "raw": "{s.node_name}'s feed is not syncing.",
           "quote": null
@@ -64955,7 +65611,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 164,
+          "line": 165,
           "kind": "markup",
           "raw": "{' · '}last synced {formatRelative(s.last_success_at)}",
           "quote": null
@@ -64973,7 +65629,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 171,
+          "line": 172,
           "kind": "markup",
           "raw": "{plural(care.failed_deliveries, 'federated activity', 'federated activities')} could not be delivered.",
           "quote": null
@@ -64991,7 +65647,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 172,
+          "line": 173,
           "kind": "markup",
           "raw": "The delivery worker has given up on these.",
           "quote": null
@@ -65009,7 +65665,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 184,
+          "line": 185,
           "kind": "markup",
           "raw": "Mail is off. Sign-in is by invite link and passkey, and magic links print to the server log.",
           "quote": null
@@ -65027,7 +65683,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 188,
+          "line": 189,
           "kind": "markup",
           "raw": "You have no passkey. Export, wipe, setting a person's email and proving admin each need one.",
           "quote": null
@@ -65045,7 +65701,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 198,
+          "line": 199,
           "kind": "markup",
           "raw": "Version",
           "quote": null
@@ -65063,7 +65719,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 201,
+          "line": 202,
           "kind": "markup",
           "raw": "{available.version} is available. You run {update.running}.",
           "quote": null
@@ -65081,7 +65737,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 207,
+          "line": 208,
           "kind": "markup",
           "raw": "Its migrations cannot be undone. Take a backup first.",
           "quote": null
@@ -65099,7 +65755,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 209,
+          "line": 210,
           "kind": "markup",
           "raw": "Its migrations can be undone.",
           "quote": null
@@ -65117,7 +65773,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 212,
+          "line": 213,
           "kind": "markup",
           "raw": "It is marked breaking. Read the notes before updating.",
           "quote": null
@@ -65135,7 +65791,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 214,
+          "line": 215,
           "kind": "markup",
           "raw": "It is not marked breaking.",
           "quote": null
@@ -65153,7 +65809,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 217,
+          "line": 218,
           "kind": "markup",
           "raw": "The release does not say everything about itself. Read the notes before updating.",
           "quote": null
@@ -65171,7 +65827,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 221,
+          "line": 222,
           "kind": "markup",
           "raw": "Nothing updates by itself.",
           "quote": null
@@ -65189,7 +65845,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 223,
+          "line": 224,
           "kind": "markup",
           "raw": "Read the release notes",
           "quote": null
@@ -65207,7 +65863,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 229,
+          "line": 230,
           "kind": "markup",
           "raw": "This quilt runs {update.running}.",
           "quote": null
@@ -65225,7 +65881,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 229,
+          "line": 230,
           "kind": "markup",
           "raw": "{' '}No newer release was found.",
           "quote": null
@@ -65243,7 +65899,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 234,
+          "line": 235,
           "kind": "markup",
           "raw": "The last check could not reach the release source. It will try again tomorrow.",
           "quote": null
@@ -65261,7 +65917,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 244,
+          "line": 245,
           "kind": "markup",
           "raw": "Check for a newer release once a day",
           "quote": null
@@ -65279,7 +65935,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 248,
+          "line": 249,
           "kind": "markup",
           "raw": "Once a day this server fetches one file from where Patchwork's releases are published. The request says nothing about this quilt.",
           "quote": null
@@ -65297,7 +65953,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 248,
+          "line": 249,
           "kind": "markup",
           "raw": "{' '}Last checked {formatRelative(update.checked_at)}.",
           "quote": null
@@ -65315,7 +65971,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 250,
+          "line": 251,
           "kind": "markup",
           "raw": "Off. This server contacts nobody about updates. Turned on, it fetches one file a day and sends nothing about this quilt.",
           "quote": null
@@ -65333,7 +65989,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/AdminDashboard.svelte",
-          "line": 253,
+          "line": 254,
           "kind": "markup",
           "raw": "See all releases",
           "quote": null
@@ -66592,6 +67248,78 @@
           "line": 299,
           "kind": "markup",
           "raw": "Markdown. The page is signed by the quilt and names no author.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1eaf82eee802",
+      "text": "Logo approved",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminLogos.svelte",
+          "line": 39,
+          "kind": "js-string",
+          "raw": "Logo approved",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "3e27c5b1245a",
+      "text": "Logo declined",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminLogos.svelte",
+          "line": 39,
+          "kind": "js-string",
+          "raw": "Logo declined",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "bb5bd5c978e7",
+      "text": "Logos patch admins uploaded. Each shows only to its patch's admins until you approve it. Declining removes it.",
+      "words": 18,
+      "tier": "prose",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminLogos.svelte",
+          "line": 63,
+          "kind": "markup",
+          "raw": "Logos patch admins uploaded. Each shows only to its patch's admins until\n    you approve it. Declining removes it.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "8f855a49c20b",
+      "text": "No logos waiting.",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/AdminLogos.svelte",
+          "line": 72,
+          "kind": "markup",
+          "raw": "No logos waiting.",
           "quote": null
         }
       ]
@@ -68495,7 +69223,7 @@
         },
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 172,
+          "line": 184,
           "kind": "markup",
           "raw": "Reset appearance",
           "quote": null
@@ -80807,7 +81535,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 120,
+          "line": 132,
           "kind": "js-string",
           "raw": "Appearance saved",
           "quote": "'"
@@ -80825,7 +81553,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 123,
+          "line": 135,
           "kind": "js-string",
           "raw": "Failed to save appearance",
           "quote": "'"
@@ -80843,7 +81571,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 133,
+          "line": 145,
           "kind": "js-string",
           "raw": "Appearance reset",
           "quote": "'"
@@ -80861,7 +81589,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 136,
+          "line": 148,
           "kind": "js-string",
           "raw": "Failed to reset appearance",
           "quote": "'"
@@ -80879,7 +81607,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 145,
+          "line": 157,
           "kind": "markup",
           "raw": "Choose how this patch appears on the quilt. The first fabric of the\n    bundle also becomes the patch's color on cards and labels.",
           "quote": null
@@ -80897,7 +81625,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 155,
+          "line": 167,
           "kind": "markup",
           "raw": "Rotate ({draft.rotation}°)",
           "quote": null
@@ -80915,7 +81643,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 161,
+          "line": 173,
           "kind": "markup",
           "raw": "This appearance is chosen by patch admins.",
           "quote": null
@@ -80933,7 +81661,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 163,
+          "line": 175,
           "kind": "markup",
           "raw": "This appearance was assigned automatically. Pick and save to make it yours.",
           "quote": null
@@ -80951,7 +81679,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 178,
+          "line": 190,
           "kind": "markup",
           "raw": "After a reset, the tile gets an automatically assigned look, which\n          may change as the quilt grows.",
           "quote": null
@@ -80969,7 +81697,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 185,
+          "line": 197,
           "kind": "attr:aria-label",
           "raw": "Block source",
           "quote": "\""
@@ -80987,7 +81715,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 187,
+          "line": 199,
           "kind": "markup",
           "raw": "Traditional blocks",
           "quote": null
@@ -81005,7 +81733,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 190,
+          "line": 202,
           "kind": "markup",
           "raw": "Draft your own",
           "quote": null
@@ -81023,7 +81751,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 198,
+          "line": 210,
           "kind": "markup",
           "raw": "Pre-cut bundles. Picking one fills your fabrics below.",
           "quote": null
@@ -81041,7 +81769,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsAppearance.svelte",
-          "line": 256,
+          "line": 274,
           "kind": "markup",
           "raw": "The mark beside this patch's name on the quilt and on cards.",
           "quote": null

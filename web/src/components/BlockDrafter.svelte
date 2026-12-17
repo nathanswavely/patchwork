@@ -8,6 +8,8 @@
     pointInPolygon,
     SEAM_BUDGET,
     MAX_GRID,
+    maxLogoSpan,
+    placeLogoSquare,
   } from '../lib/draftGeometry.js';
   import BundlePicker from './BundlePicker.svelte';
   import SegmentedControl from './SegmentedControl.svelte';
@@ -20,11 +22,17 @@
     draft = $bindable(),
     bundle = $bindable(),
     previewLabel = 'at quilt size',
+    // logoTool: offer the Logo tool, which places the one square of the
+    // block that shows the patch's logo
+    // (docs/adr/2026-12-17-a-patch-may-wear-its-logo.md). logo: that logo
+    // ({url}), or null while the patch has none and the square is empty.
+    logoTool = false,
+    logo = null,
   } = $props();
 
   const CANVAS = 336;
 
-  let tool = $state('sew'); // 'sew' | 'color' | 'unpick'
+  let tool = $state('sew'); // 'sew' | 'color' | 'unpick' | 'logo'
   let selectedSlot = $state(0);
   let pendingAnchor = $state(null); // first anchor of a seam being sewn
 
@@ -121,7 +129,35 @@
     return bestDist <= reach ? best : null;
   }
 
+  let logoSpans = $derived(Array.from({ length: maxLogoSpan(draft.grid) }, (_, i) => i + 1));
+  let logoBox = $derived(draft.logo
+    ? { x: draft.logo.col * 4 * unit, y: draft.logo.row * 4 * unit, side: draft.logo.span * 4 * unit }
+    : null);
+
+  // The Logo tool puts the square's top-left cell under the tap, moved in
+  // where the square would otherwise hang off the block.
+  function placeLogo(e) {
+    const svg = e.currentTarget;
+    const rect = svg.getBoundingClientRect();
+    const width = svg.clientWidth || rect.width;
+    if (!width) return;
+    const cell = width / draft.grid;
+    const col = Math.floor((e.clientX - rect.left - svg.clientLeft) / cell);
+    const row = Math.floor((e.clientY - rect.top - svg.clientTop) / cell);
+    const sq = placeLogoSquare(draft.grid, col, row, draft.logo?.span ?? 1);
+    if (sq) draft.logo = sq;
+  }
+
+  function resizeLogo(e) {
+    if (!draft.logo) return;
+    draft.logo = placeLogoSquare(draft.grid, draft.logo.col, draft.logo.row, +e.target.value);
+  }
+
   function canvasClick(e) {
+    if (tool === 'logo') {
+      placeLogo(e);
+      return;
+    }
     if (tool !== 'sew') return;
     const a = nearestAnchor(e);
     if (a) clickAnchor(a);
@@ -175,7 +211,8 @@
       if (r < g && c < g && slots[0]) colors[key] = [slots[0]];
     }
     pendingAnchor = null;
-    draft = { grid: g, seams: [], colors };
+    const kept = draft.logo && placeLogoSquare(g, draft.logo.col, draft.logo.row, draft.logo.span);
+    draft = kept ? { grid: g, seams: [], colors, logo: kept } : { grid: g, seams: [], colors };
   }
 
 </script>
@@ -215,6 +252,20 @@
   {/each}
 {/snippet}
 
+{#snippet logoSquare(outlined)}
+  {#if logoBox}
+    {#if logo?.url}
+      <image href={logo.url} x={logoBox.x} y={logoBox.y} width={logoBox.side} height={logoBox.side} class="logo-image" />
+    {/if}
+    {#if outlined}
+      <rect x={logoBox.x} y={logoBox.y} width={logoBox.side} height={logoBox.side} class="logo-square" class:empty={!logo?.url} />
+      {#if !logo?.url}
+        <text x={logoBox.x + logoBox.side / 2} y={logoBox.y + logoBox.side / 2} class="logo-square-label">Logo</text>
+      {/if}
+    {/if}
+  {/if}
+{/snippet}
+
 <div class="drafter">
   <div class="drafter-toolbar">
     <label class="grid-select">
@@ -231,6 +282,7 @@
         { value: 'sew', label: 'Sew', title: 'Sew a seam between two anchors' },
         { value: 'color', label: 'Color', title: 'Color pieces with the selected fabric' },
         { value: 'unpick', label: 'Unpick', title: 'Remove a seam' },
+        ...(logoTool ? [{ value: 'logo', label: 'Logo', title: 'Place the logo square' }] : []),
       ]}
       value={tool}
       onchange={(v) => { tool = v; if (v !== 'sew') pendingAnchor = null; }}
@@ -245,10 +297,30 @@
       Click two anchors to sew a seam. Seams split every piece they cross.
     {:else if tool === 'color'}
       Tap a piece to color it with fabric {selectedSlot + 1}.
-    {:else}
+    {:else if tool === 'unpick'}
       Tap a seam to unpick it. Pieces keep their fabric where they survive.
+    {:else if !logoSpans.length}
+      A logo needs a grid of 2×2 or larger.
+    {:else}
+      Tap a cell to put the logo there.
     {/if}
   </p>
+
+  {#if tool === 'logo' && draft.logo}
+    <div class="logo-tool">
+      <label class="grid-select">
+        Size
+        <select value={draft.logo.span} onchange={resizeLogo}>
+          {#each logoSpans as n}
+            <option value={n}>{n}×{n}</option>
+          {/each}
+        </select>
+      </label>
+      <button type="button" class="lt-btn lt-btn-ghost lt-btn-sm" onclick={() => { delete draft.logo; }}>
+        Remove square
+      </button>
+    </div>
+  {/if}
 
   <div class="drafter-body">
     <!-- The canvas takes a pointer and snaps it to an anchor. Drafting has
@@ -263,11 +335,13 @@
       role="img"
       aria-label="Block drafting canvas"
       class:sewing={tool === 'sew'}
+      class:placing={tool === 'logo'}
       onclick={canvasClick}
       onpointermove={canvasMove}
       onpointerleave={() => { hoverAnchor = null; }}
     >
       {@render pieces(true)}
+      {@render logoSquare(true)}
 
       <!-- Cell walls, for orientation -->
       {#each Array.from({ length: draft.grid + 1 }, (_, i) => i) as i}
@@ -313,6 +387,7 @@
       <div class="mini-preview">
         <svg viewBox="0 0 {CANVAS} {CANVAS}" width="40" height="40" role="img" aria-label="Block {previewLabel}">
           {@render pieces(false)}
+          {@render logoSquare(false)}
         </svg>
         <span class="lt-muted">{previewLabel}</span>
       </div>
@@ -328,6 +403,43 @@
 </div>
 
 <style>
+  .logo-tool {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .logo-image,
+  .logo-square,
+  .logo-square-label {
+    pointer-events: none;
+  }
+
+  .logo-square {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+  }
+
+  .logo-square.empty {
+    fill: color-mix(in srgb, var(--color-bg) 70%, transparent);
+  }
+
+  .logo-square-label {
+    font-size: 12px;
+    font-weight: 600;
+    fill: var(--color-text);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .drafter-canvas.placing {
+    cursor: crosshair;
+  }
+
   .drafter-toolbar {
     display: flex;
     align-items: center;

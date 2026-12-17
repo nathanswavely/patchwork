@@ -7,7 +7,7 @@
  * Blocks are rendered as SVG elements inside a square tile.
  */
 
-import { facesForDraft, isValidDraft } from './draftGeometry.js';
+import { facesForDraft, isValidDraft, logoSquareBox } from './draftGeometry.js';
 
 // --- BLOCK RENDERERS ---
 // Each takes (g, s, p) where g=SVG group, s=square size, p={primary, secondary, bg}
@@ -237,8 +237,12 @@ export function getRotation(patchId, appearance) {
  * @param {number} size — square size in pixels
  * @param {object} draft — {grid, seams, colors} in quarter-cell units
  * @param {object} palette — paletteForPatch result ({primary, secondary, bg, slots})
+ * @param {object|null} logo — the patch's logo ({url}); drawn in the block's
+ *   logo square where the draft names one
+ * @param {number} rotation — the turn the caller has put on `group`, undone
+ *   for the logo so it stays upright
  */
-export function renderDraftBlock(group, size, draft, palette) {
+export function renderDraftBlock(group, size, draft, palette, logo = null, rotation = 0) {
   const slots = palette.slots?.length
     ? palette.slots
     : [palette.primary, palette.secondary, palette.bg];
@@ -269,6 +273,7 @@ export function renderDraftBlock(group, size, draft, palette) {
     group.append('path').attr('d', cuts.join('')).attr('fill', color);
   }
   sealSeams(group);
+  drawBlockLogo(group, size, draft, logo, rotation);
 }
 
 /**
@@ -289,6 +294,26 @@ function sealSeams(group) {
 }
 
 /**
+ * The patch's logo, in the square of the block its draft names
+ * (docs/adr/2026-12-17-a-patch-may-wear-its-logo.md). The square turns with
+ * the block; the picture in it stays upright.
+ */
+function drawBlockLogo(group, size, draft, logo, rotation) {
+  const box = logo?.url ? logoSquareBox(draft) : null;
+  if (!box) return;
+  const side = box.side * size;
+  const x = box.x * size;
+  const y = box.y * size;
+  const img = group.append('image')
+    .attr('class', 'block-logo')
+    .attr('href', logo.url)
+    .attr('x', x).attr('y', y)
+    .attr('width', side).attr('height', side)
+    .attr('preserveAspectRatio', 'xMidYMid meet');
+  if (rotation) img.attr('transform', `rotate(${-rotation}, ${x + side / 2}, ${y + side / 2})`);
+}
+
+/**
  * Render a quilt block pattern into an SVG group.
  * @param {d3.Selection} group — the <g> element to draw into
  * @param {number} size — square size in pixels
@@ -297,8 +322,10 @@ function sealSeams(group) {
  * @param {object|null} appearance — node.appearance; a pinned curated
  *   block/rotation wins over the hash, a valid draft object renders via
  *   renderDraftBlock, unknown keys fall back to the hash
+ * @param {object|null} logo — the patch's logo, for a drafted block with a
+ *   logo square
  */
-export function renderBlock(group, size, patchId, palette, appearance = null) {
+export function renderBlock(group, size, patchId, palette, appearance = null, logo = null) {
   const rotation = getRotation(patchId, appearance);
 
   // Create a sub-group for rotation.
@@ -312,7 +339,7 @@ export function renderBlock(group, size, patchId, palette, appearance = null) {
 
   const block = appearance?.block;
   if (block && typeof block === 'object' && isValidDraft(block)) {
-    renderDraftBlock(blockG, size, block, palette); // seals its own seams
+    renderDraftBlock(blockG, size, block, palette, logo, rotation); // seals its own seams
     return;
   }
 

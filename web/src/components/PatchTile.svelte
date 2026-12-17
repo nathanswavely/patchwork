@@ -19,7 +19,7 @@
     const palette = paletteForPatch(patch.id, patch.appearance);
     const svg = d3.select(svgEl);
     svg.selectAll('*').remove();
-    renderBlock(svg.append('g'), size, patch.id, palette, patch.appearance);
+    renderBlock(svg.append('g'), size, patch.id, palette, patch.appearance, patch.logo);
   });
 </script>
 

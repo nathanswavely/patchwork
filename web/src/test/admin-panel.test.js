@@ -28,8 +28,8 @@ describe('docs/adr/2026-09-17-an-admin-tab-answers-one-question.md: the tab row'
 
   it('puts every decision queue under Review, each tied to an inbox line', () => {
     const review = adminTabs().find((t) => t.id === 'review');
-    expect(review.sections.map((s) => s.id)).toEqual(['reports', 'submissions', 'event-submissions', 'claims', 'tags']);
-    expect(review.sections.map((s) => s.queue)).toEqual(['reports', 'submissions', 'event_submissions', 'claims', 'tag_suggestions']);
+    expect(review.sections.map((s) => s.id)).toEqual(['reports', 'submissions', 'event-submissions', 'claims', 'tags', 'logos']);
+    expect(review.sections.map((s) => s.queue)).toEqual(['reports', 'submissions', 'event_submissions', 'claims', 'tag_suggestions', 'logos']);
   });
 
   it('puts every configuration page under Settings, with the two rare step-up tools last', () => {
@@ -143,6 +143,7 @@ describe('docs/adr/2026-09-17-an-admin-tab-answers-one-question.md: the shell', 
       'event-submissions': 'AdminEventSubmissions',
       claims: 'AdminClaims',
       tags: 'AdminTagSuggestions',
+      logos: 'AdminLogos',
     };
     const queued = ADMIN_TABS.find((t) => t.id === 'review').sections.filter((s) => s.queue);
     expect(queued.map((s) => s.id).sort()).toEqual(Object.keys(pages).sort());
@@ -166,6 +167,7 @@ describe('docs/adr/2026-09-17-an-admin-tab-answers-one-question.md: every route 
     ['/admin/review/event-submissions', 'adminEventSubmissions'],
     ['/admin/review/claims', 'adminClaims'],
     ['/admin/review/tags', 'adminTagSuggestions'],
+    ['/admin/review/logos', 'adminLogos'],
     ['/admin/users', 'adminUsers'],
     ['/admin/settings', 'adminSettingsIndex'],
     ['/admin/settings/quilt', 'adminQuilt'],

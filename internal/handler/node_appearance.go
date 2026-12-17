@@ -13,7 +13,7 @@ import (
 func normalizeDraftBlock(m map[string]interface{}) (*draftBlock, error) {
 	for k := range m {
 		switch k {
-		case "grid", "seams", "colors":
+		case "grid", "seams", "colors", "logo":
 		default:
 			return nil, fmt.Errorf("unknown appearance.block field %q", k)
 		}
@@ -88,6 +88,29 @@ func normalizeDraftBlock(m map[string]interface{}) (*draftBlock, error) {
 			}
 			d.Colors[key] = out
 		}
+	}
+	if lv, present := m["logo"]; present && lv != nil {
+		lm, ok := lv.(map[string]interface{})
+		if !ok {
+			return nil, fmt.Errorf("appearance.block.logo must be an object")
+		}
+		var at [3]int
+		for i, key := range []string{"col", "row", "span"} {
+			f, ok := lm[key].(float64)
+			n := int(f)
+			if !ok || float64(n) != f {
+				return nil, fmt.Errorf("appearance.block.logo needs integer col, row and span")
+			}
+			at[i] = n
+		}
+		col, row, span := at[0], at[1], at[2]
+		if span < 1 || span*2 > g {
+			return nil, fmt.Errorf("a logo square spans at most half the grid each way")
+		}
+		if col < 0 || row < 0 || col+span > g || row+span > g {
+			return nil, fmt.Errorf("the logo square is outside the %dx%d grid", g, g)
+		}
+		d.Logo = &draftLogo{Col: col, Row: row, Span: span}
 	}
 	return d, nil
 }

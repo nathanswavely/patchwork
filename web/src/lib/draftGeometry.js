@@ -86,7 +86,47 @@ export function isValidDraft(draft) {
       if (!Number.isInteger(v) || v < 0 || v >= BUNDLE_SLOTS) return false;
     }
   }
+  if (draft.logo != null && !isValidLogoSquare(grid, draft.logo)) return false;
   return true;
+}
+
+/**
+ * The most cells a logo square spans each way on a grid: half of it, so a
+ * logo is never more than a quarter of its block
+ * (docs/adr/2026-12-17-a-patch-may-wear-its-logo.md). Zero on a 1×1 grid.
+ */
+export function maxLogoSpan(grid) {
+  return Math.floor(grid / 2);
+}
+
+function isValidLogoSquare(grid, sq) {
+  if (!sq || typeof sq !== 'object' || Array.isArray(sq)) return false;
+  const { col, row, span } = sq;
+  if (![col, row, span].every(Number.isInteger)) return false;
+  if (span < 1 || span > maxLogoSpan(grid)) return false;
+  return col >= 0 && row >= 0 && col + span <= grid && row + span <= grid;
+}
+
+/**
+ * A logo square of `span` cells with its top-left cell as near (col, row)
+ * as the grid allows, or null where the grid has no room for one.
+ */
+export function placeLogoSquare(grid, col, row, span = 1) {
+  const max = maxLogoSpan(grid);
+  if (max < 1) return null;
+  const n = Math.min(Math.max(1, span), max);
+  const clamp = (v) => Math.min(Math.max(0, v), grid - n);
+  return { col: clamp(col), row: clamp(row), span: n };
+}
+
+/**
+ * Where a draft's logo square sits, as fractions of the block:
+ * {x, y, side}. Null for a draft with none.
+ */
+export function logoSquareBox(draft) {
+  const sq = draft?.logo;
+  if (!sq || !isValidLogoSquare(draft.grid, sq)) return null;
+  return { x: sq.col / draft.grid, y: sq.row / draft.grid, side: sq.span / draft.grid };
 }
 
 // --- POLYGON HELPERS ---

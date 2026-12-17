@@ -54,6 +54,11 @@ func TestNormalizeAppearanceDraftValid(t *testing.T) {
 			`{"block":{"grid":1}}`,
 		},
 		{
+			"a logo square, a quarter of the block",
+			`{"block":{"grid":4,"logo":{"col":2,"row":0,"span":2}}}`,
+			`{"block":{"grid":4,"logo":{"col":2,"row":0,"span":2}}}`,
+		},
+		{
 			"hourglass draft with colors and bundle",
 			`{"block":{"grid":1,"seams":[[0,0,4,4],[4,0,0,4]],"colors":{"0,0":[0,1,2,1]}},"bundle":["#C02624","#D89E13","#261922"]}`,
 			`{"block":{"grid":1,"seams":[[0,0,4,4],[4,0,0,4]],"colors":{"0,0":[0,1,2,1]}},"bundle":["#C02624","#D89E13","#261922"]}`,
@@ -93,6 +98,10 @@ func TestNormalizeAppearanceDraftInvalid(t *testing.T) {
 		in   string
 	}{
 		{"grid zero", `{"block":{"grid":0}}`},
+		{"logo over a quarter of the block", `{"block":{"grid":3,"logo":{"col":0,"row":0,"span":2}}}`},
+		{"logo on a one-cell block", `{"block":{"grid":1,"logo":{"col":0,"row":0,"span":1}}}`},
+		{"logo off the grid", `{"block":{"grid":4,"logo":{"col":3,"row":0,"span":2}}}`},
+		{"logo without a span", `{"block":{"grid":4,"logo":{"col":0,"row":0}}}`},
 		{"grid too large", `{"block":{"grid":11}}`},
 		{"grid missing", `{"block":{"seams":[[0,0,4,4]]}}`},
 		{"grid non-integer", `{"block":{"grid":2.5}}`},

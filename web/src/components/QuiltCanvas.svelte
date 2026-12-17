@@ -19,7 +19,8 @@
   import { colorForTag } from '../lib/quiltTheme.js';
   import { measureShapes } from '../lib/badgeMeasure.js';
   import { LABEL_MIN_PX, LABEL_KEEP_PX, LABEL_TEXT_EM, LABEL_MAX_LINES, LABEL_GAP, LABEL_KEEP_GAP, LABEL_ROOMY_PX, BASE_UNIT_DRIFT, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP, EDGE_STEPS, BEVEL_LAYERS } from '../lib/quiltTuning.js';
-  import { MARK_PX, MARK_INSET, MARK_TILE_SHARE, MARK_MIN_PX, MARK_GLYPH_PX, MARK_SHADOW_ID, MARK_SHADOW_R, MARK_SHADOW_STOPS, MARK_MOTIF_FILL, MARK_CORNERS, markNeedsShadow, fabricsUnderCorner, roleMarkName } from '../lib/quiltMarks.js';
+  import { MARK_PX, MARK_TILE_SHARE, MARK_MIN_PX, MARK_GLYPH_PX, MARK_SHADOW_ID, MARK_SHADOW_STOPS, MARK_MOTIF_FILL, MARK_CORNERS, drawCornerMark, roleMarkName } from '../lib/quiltMarks.js';
+  import { drawTileLogo } from '../lib/quiltLogo.js';
   import { fitInsets, escapeHtml, touchById, touchDistance, isHoverPointer, qxTiles, computeBaseUnit, clampFitScale } from '../lib/quiltSupport.js';
   import { createScrollPan } from '../lib/quiltScrollPan.js';
   import { showsOpenSquare, OPEN_SQUARE_HREF } from '../lib/openSquare.js';
@@ -2021,6 +2022,7 @@
         .attr('stroke-linejoin', 'round')
         .attr('vector-effect', 'non-scaling-stroke');
     }
+    if (!filler) drawTileLogo(blockG, tile.data, warp);
 
     if (qxInset) {
       const span = sz * lattice.bu;
@@ -2491,34 +2493,6 @@
     const o = (CLOTH.ridge / (currentTransform.k || 1)).toFixed(3);
     clothG.selectAll('[data-ridge]').attr('transform', `translate(${o},${o})`);
   }
-
-  function drawCornerMark(entry, slot, corner, glyph) {
-    const { sx, sy } = MARK_CORNERS[corner];
-    const g = entry.inner.append('g')
-      .attr('class', `corner-mark corner-mark-${slot}`)
-      .style('pointer-events', 'none');
-    const cx = sx * (MARK_INSET + MARK_PX / 2);
-    const cy = sy * (MARK_INSET + MARK_PX / 2);
-
-    // The shadow is a gradient-filled circle rather than a CSS or SVG blur
-    // filter: these transforms are rewritten on every zoom tick, up to three
-    // per tile across the whole quilt, and a gradient fill is a plain paint
-    // where a filter would be an offscreen pass per mark.
-    if (markNeedsShadow(glyph.getAttribute('fill'), fabricsUnderCorner(entry, corner))) {
-      g.append('circle')
-        .attr('cx', cx).attr('cy', cy).attr('r', MARK_SHADOW_R)
-        .attr('fill', `url(#${MARK_SHADOW_ID})`);
-    }
-
-    glyph.setAttribute('transform',
-      `translate(${cx - MARK_GLYPH_PX / 2},${cy - MARK_GLYPH_PX / 2}) ` +
-      glyph.getAttribute('transform'));
-    g.node().appendChild(glyph);
-
-    entry.slots.set(slot, { g, corner });
-  }
-
-
 
   /**
    * Bring a tile's motif slot in line with the patch's current motif. The

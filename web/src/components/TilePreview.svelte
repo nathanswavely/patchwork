@@ -11,7 +11,7 @@
   import * as d3 from 'd3';
   import { BLOCKS, renderDraftBlock } from '../lib/quiltBlocks.js';
 
-  let { block, palette, rotation = 0, size = 84, label = 'Tile preview' } = $props();
+  let { block, palette, rotation = 0, size = 84, label = 'Tile preview', logo = null } = $props();
 
   let el = $state(null);
 
@@ -25,7 +25,7 @@
     const g = svg.append('g');
     if (rotation) g.attr('transform', `rotate(${rotation}, ${size / 2}, ${size / 2})`);
     if (b && typeof b === 'object') {
-      renderDraftBlock(g, size, b, p);
+      renderDraftBlock(g, size, b, p, logo, rotation);
       return;
     }
     const curated = BLOCKS.find((x) => x.key === b) || BLOCKS[0];
