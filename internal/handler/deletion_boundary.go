@@ -61,11 +61,11 @@ type deletionRule struct {
 func deletionRules() map[string]deletionRule {
 	return map[string]deletionRule{
 		// Credentials and delivery state: the person is the only referent.
-		"sessions":                 {purged, "a session is the person signed in; there is nobody left to be signed in as."},
-		"credentials":              {purged, "a passkey authenticates one person and authenticates nobody once they are gone."},
-		"recovery_codes":           {purged, "a way back into an account that no longer opens."},
-		"notifications":            {purged, "delivery state for a reader who will not read."},
-		"notification_preferences": {purged, "how to reach somebody who has asked not to be reached at all."},
+		"sessions":                  {purged, "a session is the person signed in; there is nobody left to be signed in as."},
+		"credentials":               {purged, "a passkey authenticates one person and authenticates nobody once they are gone."},
+		"recovery_codes":            {purged, "a way back into an account that no longer opens."},
+		"notifications":             {purged, "delivery state for a reader who will not read."},
+		"notification_preferences":  {purged, "how to reach somebody who has asked not to be reached at all."},
 		"patch_notification_levels": {purged, "how loudly one patch may reach somebody who will not be reached at all (issue #557)."},
 
 		// Relationships that end when the person does.
@@ -87,7 +87,18 @@ func deletionRules() map[string]deletionRule {
 			"Only the rows where this person is the coordinator: a grant they gave as an admin stays, attributed to the tombstone " +
 			"(docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md)."},
 		"help_coordinator_areas": {purged, "the areas one of those grants named; the schema cascades them and this list says so out loud."},
-		"trust_request_nodes": {purged, "the patches one of those asks named; the schema cascades them and this list says so out loud."},
+		"help_volunteers": {purged, "a person's standing as a volunteer for one kind of help, which an absent person cannot honour, like a coordinator's grant. Its matches are ended as the volunteer stepping back, and the recipients wait for a new one " +
+			"(docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md)."},
+		"help_volunteer_areas":   {purged, "the areas one of those volunteers asked for, and how each was answered. Only the rows of the person's own volunteering: a row they answered as a coordinator stays, attributed to the tombstone."},
+		"help_volunteer_answers": {purged, "what the person told one patch's coordinators about themselves when asking to volunteer; it is theirs alone."},
+		"help_recipients": {emptied, "a recipient who asked from their own account keeps a row, because the patch's record of what it did for somebody points at it, but the name, the way to reach them and the account are emptied, " +
+			"and so is every request of theirs, through the one rule the sweep also runs (helpErase). A recipient a coordinator entered for somebody else is that other person's, and stays; entered_by names the tombstone."},
+		"help_requests": {kept, "a request is the patch's record of what was asked and done. Where the person is the coordinator who entered, reviewed or assigned it, or the volunteer who took it, the row stays and names the tombstone (docs/adr/086). " +
+			"Where they asked for it, it is emptied through their recipient row above, its standing match ends as the recipient stepping back, and an open one is withdrawn: nobody is left to help."},
+		"help_matches":          {kept, "a match is an arrangement a coordinator made, and its record outlives either side. One the person stood in as volunteer is ended (ended_reason 'volunteer'); made_by and ended_by stay, naming the tombstone."},
+		"help_occasions":        {kept, "an occasion is a coordinator's statement that help was needed; declared_by is provenance."},
+		"help_occasion_matches": {kept, "where each match stood on an occasion; marked_by is who marked it, and the mark is part of that occasion's record."},
+		"trust_request_nodes":   {purged, "the patches one of those asks named; the schema cascades them and this list says so out loud."},
 
 		// Curation and provenance: the row is an instance or patch record
 		// and the person is who did it, which is exactly what a record is
@@ -195,6 +206,14 @@ func deletionPurges() []string {
 		// Areas before grants, as trust_request_nodes is before its requests.
 		`DELETE FROM help_coordinator_areas WHERE user_id = ?`,
 		`DELETE FROM help_kind_coordinators WHERE user_id = ?`,
+		// A volunteer's rows. Deleting the memberships above already took
+		// them, by the trigger that ends volunteering with its membership;
+		// listed for the reason the shares are. Areas and answers first.
+		// Only the person's own volunteering: an area row they answered as a
+		// coordinator stays, attributed to the tombstone.
+		`DELETE FROM help_volunteer_areas WHERE volunteer_id IN (SELECT id FROM help_volunteers WHERE user_id = ?)`,
+		`DELETE FROM help_volunteer_answers WHERE volunteer_id IN (SELECT id FROM help_volunteers WHERE user_id = ?)`,
+		`DELETE FROM help_volunteers WHERE user_id = ?`,
 	}
 }
 

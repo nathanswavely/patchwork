@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/patchwork-toolkit/patchwork/internal/ap"
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
@@ -420,6 +421,10 @@ func eraseAccount(tx *sql.Tx, userID string) error {
 		}
 	}
 
+	if err := eraseHelpOf(tx, userID); err != nil {
+		return err
+	}
+
 	// The tombstone. `username` is deliberately left in place: it is the
 	// UNIQUE constraint that retires the handle, so nobody can register it
 	// later and inherit the links pointing at somebody else's old profile.
@@ -511,4 +516,62 @@ func sendDeletionConfirmation(db *database.DB, cfg *config.Config, displayName, 
 			log.Printf("account deletion: confirmation to %s failed: %v", to, err)
 		}
 	}(email, []byte(msg))
+}
+
+// eraseHelpOf carries out deletionRules for help requests: a person who
+// volunteered stops, and a person who asked is erased.
+//
+// As a volunteer: every standing match they hold ends as the volunteer
+// stepping back. The trigger on memberships already did this for every patch
+// they were still in when the purge took their memberships; this covers a
+// match the trigger could not reach, and the recipient waits for a new one.
+//
+// As a recipient: each request they asked from their own account loses its
+// standing match (the recipient stepping back), is withdrawn if it was still
+// being worked on, and is erased through helpErase, the rule the sweep runs.
+// Their recipient rows are then emptied whether or not any request remains.
+// A recipient a coordinator entered for somebody who phoned has no user_id
+// and is not this person, so it is untouched.
+func eraseHelpOf(tx *sql.Tx, userID string) error {
+	now := time.Now().UTC().Format(time.RFC3339)
+	if _, err := tx.Exec(
+		`UPDATE help_matches SET ended_at = ?, ended_reason = 'volunteer'
+		  WHERE volunteer_id = ? AND ended_at IS NULL`, now, userID); err != nil {
+		return fmt.Errorf("end help matches: %w", err)
+	}
+
+	recipients, err := idsOf(tx, `SELECT id FROM help_recipients WHERE user_id = ?`, userID)
+	if err != nil {
+		return fmt.Errorf("help recipients: %w", err)
+	}
+	for recipientID := range recipients {
+		if _, err := tx.Exec(
+			`UPDATE help_matches SET ended_at = ?, ended_reason = 'recipient'
+			  WHERE ended_at IS NULL
+			    AND request_id IN (SELECT id FROM help_requests WHERE recipient_id = ?)`,
+			now, recipientID); err != nil {
+			return fmt.Errorf("end recipient's help matches: %w", err)
+		}
+		if _, err := tx.Exec(
+			`UPDATE help_requests SET state = 'withdrawn', closed_at = ?, updated_at = ?
+			  WHERE recipient_id = ?
+			    AND state IN ('received', 'open', 'accepted', 'matched')`,
+			now, now, recipientID); err != nil {
+			return fmt.Errorf("withdraw recipient's help requests: %w", err)
+		}
+		requests, err := idsOf(tx,
+			`SELECT id FROM help_requests WHERE recipient_id = ? AND erased_at IS NULL`, recipientID)
+		if err != nil {
+			return fmt.Errorf("recipient's help requests: %w", err)
+		}
+		for requestID := range requests {
+			if err := helpErase(tx, requestID); err != nil {
+				return err
+			}
+		}
+		if err := helpEraseRecipient(tx, recipientID, now); err != nil {
+			return err
+		}
+	}
+	return nil
 }
