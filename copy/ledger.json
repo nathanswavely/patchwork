@@ -41371,7 +41371,7 @@
         },
         {
           "file": "web/src/lib/helpSections.js",
-          "line": 27,
+          "line": 28,
           "kind": "js-string",
           "raw": "Volunteers",
           "quote": "'",
@@ -59425,6 +59425,25 @@
       ]
     },
     {
+      "id": "51877e1d8701",
+      "text": "volunteers",
+      "words": 1,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/helpSections.js",
+          "line": 28,
+          "kind": "js-string",
+          "raw": "volunteers",
+          "quote": "'",
+          "at": "id"
+        }
+      ]
+    },
+    {
       "id": "dcbb0f3cafb3",
       "text": "volunteer",
       "words": 1,
@@ -59435,7 +59454,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpSections.js",
-          "line": 26,
+          "line": 29,
           "kind": "js-string",
           "raw": "volunteer",
           "quote": "'",
@@ -59454,30 +59473,11 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpSections.js",
-          "line": 26,
+          "line": 29,
           "kind": "js-string",
           "raw": "Volunteer",
           "quote": "'",
           "at": "label"
-        }
-      ]
-    },
-    {
-      "id": "51877e1d8701",
-      "text": "volunteers",
-      "words": 1,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/lib/helpSections.js",
-          "line": 27,
-          "kind": "js-string",
-          "raw": "volunteers",
-          "quote": "'",
-          "at": "id"
         }
       ]
     },
