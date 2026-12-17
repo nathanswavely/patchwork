@@ -225,6 +225,25 @@ for now.** Two moments, two answers.
   one on a timer: it shows on the coordinator's page until a person opens
   it. A closed door changes nothing for a recipient who is matched.
 
+**13. On a request, a block keeps two people apart.** Where a recipient
+has blocked a volunteer, or the volunteer the recipient, that volunteer is
+never offered to a coordinator as someone to put on that request and cannot
+be put on it. The coordinator is told nothing about why: the person is
+simply not on the list. This narrows
+docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md, which holds
+that a block changes only what the blocker reads and never what the room
+does. It is narrowed here, and only here, because what a request releases
+to a volunteer is where somebody lives.
+
+**14. A request always ends, and a volunteer holds its details only while
+they are needed.** A request marked done closes after fourteen days if
+nobody says otherwise, and until then the recipient may say it was not
+done, which opens it again. A request whose recipient is banned, suspended
+or gone, or whose patch is, is withdrawn and its volunteers told. A
+volunteer stops being sent the name, the contact and the address once they
+have marked their help done. A coordinator confirms only for a person with
+no account, and never help they gave themselves.
+
 ## Words
 
 Match and occasion were chosen over pairing and turnout. "Match" is what the

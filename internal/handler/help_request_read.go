@@ -2,6 +2,8 @@ package handler
 
 import (
 	"database/sql"
+
+	"github.com/patchwork-toolkit/patchwork/internal/notifications"
 )
 
 // A help request as each person who may read it reads it
@@ -14,8 +16,8 @@ import (
 
 // helpRecipientOut is the person a request is for, as a volunteer who
 // accepted and a coordinator read them. A member is named as the patch knows
-// them and has no contact stored; a person with no account is the name and
-// contact a coordinator took down.
+// them, with the way to reach them they gave when asking, if any; a person
+// with no account is the name and contact a coordinator took down.
 type helpRecipientOut struct {
 	Name     string  `json:"name"`
 	Contact  string  `json:"contact"`
@@ -31,6 +33,10 @@ type helpHelperOut struct {
 	DisplayName string `json:"display_name"`
 	Accepted    bool   `json:"accepted"`
 	Given       bool   `json:"given"`
+	// Quieted, on a coordinator's read only: this person set the patch to
+	// "nothing", so being put on a request or taken off it does not ring
+	// them (PatchLevelQuiets). The coordinator reaches them another way.
+	Quieted bool `json:"quieted,omitempty"`
 }
 
 // helpMyHelp is the viewer's own place on a request they were put on.
@@ -64,7 +70,8 @@ type helpRequestOut struct {
 	// Can says which acts this viewer may take on the request as it stands.
 	Can map[string]bool `json:"can"`
 
-	// own, helping and coordinating.
+	// own, helping and coordinating. Never helped: a volunteer who said the
+	// help was given, or whose request closed, no longer holds it.
 	Address *string `json:"address,omitempty"`
 	// own and coordinating: the patch's message on a declined request.
 	DeclinedMessage *string `json:"declined_message,omitempty"`
@@ -80,7 +87,7 @@ type helpRequestOut struct {
 	// coordinating, on GET /api/v1/help/requests/{id} of an open request:
 	// who may be put on it now (helpMayHelpSQL).
 	Candidates *[]helpHelperOut `json:"candidates,omitempty"`
-	// offered and helping.
+	// offered, helped and helping.
 	MyHelp *helpMyHelp `json:"my_help,omitempty"`
 }
 
@@ -197,9 +204,11 @@ func helpHelpersOf(q sqlExecutor, requestID, nodeID string, acceptedOnly bool) (
 }
 
 // helpCandidatesOf returns who may be put on an open request now, by
-// helpMayHelpSQL, leaving out the person it is for, named as the patch knows
-// them. Accepted and Given are false: nobody here is on it yet, or they are
-// listed under helpers.
+// helpMayHelpSQL, leaving out the person it is for and anybody they and the
+// volunteer have blocked between them (helpBlockedApartSQL), named as the
+// patch knows them. Accepted and Given are false: nobody here is on it yet,
+// or they are listed under helpers. It is helpMayHelpOn asked of every
+// volunteer of the kind, so the list and the PUT cannot disagree.
 func helpCandidatesOf(q sqlExecutor, requestID string) ([]helpHelperOut, error) {
 	out := []helpHelperOut{}
 	rows, err := q.Query(
@@ -210,6 +219,7 @@ func helpCandidatesOf(q sqlExecutor, requestID string) ([]helpHelperOut, error) 
 		  WHERE r.id = ? AND COALESCE(hr.user_id <> u.id, 1)
 		    AND NOT EXISTS (SELECT 1 FROM help_request_helpers h WHERE h.request_id = r.id AND h.user_id = u.id)
 		    AND `+helpMayHelpSQL("u.id", "r.kind_id", "r.area_id", "r.node_id")+`
+		    AND NOT `+helpBlockedApartSQL("hr.user_id", "u.id")+`
 		  ORDER BY 3, u.id`, requestID)
 	if err != nil {
 		return out, err
@@ -247,7 +257,7 @@ func helpShape(q sqlExecutor, r helpRequestRow, asView string, candidates bool) 
 		o.Address = str(r.address)
 		o.DeclinedMessage = str(r.declined)
 		o.Helpers = &accepted
-	case helpViewOffered:
+	case helpViewOffered, helpViewHelped:
 		o.MyHelp = &helpMyHelp{Accepted: r.accepted, Given: r.given}
 	case helpViewHelping, helpViewCoordinating:
 		o.Address = str(r.address)
@@ -267,6 +277,7 @@ func helpShape(q sqlExecutor, r helpRequestRow, asView string, candidates bool) 
 		if err != nil {
 			return o, err
 		}
+		helpMarkQuieted(q, r.nodeID, all)
 		o.Helpers = &all
 		o.DeclinedMessage = str(r.declined)
 		o.EnteredByName = nullStringPtr(r.enteredBy)
@@ -283,11 +294,21 @@ func helpShape(q sqlExecutor, r helpRequestRow, asView string, candidates bool) 
 			if err != nil {
 				return o, err
 			}
+			helpMarkQuieted(q, r.nodeID, c)
 			o.Candidates = &c
 		}
 	}
 	o.Can = helpCan(o.View, o.State, r)
 	return o, nil
+}
+
+// helpMarkQuieted marks, on a coordinator's read, the people whom being put
+// on a request or taken off it would not ring, because they set the patch to
+// "nothing" (notifications.PatchLevelQuiets).
+func helpMarkQuieted(q sqlExecutor, nodeID string, people []helpHelperOut) {
+	for i := range people {
+		people[i].Quieted = notifications.PatchLevelQuiets(q, people[i].UserID, nodeID, notifications.HelpRequestAssigned)
+	}
 }
 
 // helpCan is which acts the viewer may take now, by the gate's rules and
@@ -304,6 +325,7 @@ func helpCan(view, state string, r helpRequestRow) map[string]bool {
 		"decline_offer": a.mayAnswerOffer() && open,
 		"mark_given":    a.mayMarkGiven() && (open || state == "given"),
 		"confirm":       a.mayConfirm() && state == "given",
+		"not_done":      a.mayConfirm() && state == "given",
 		"withdraw":      a.mayWithdraw() && (state == "received" || open),
 	}
 }

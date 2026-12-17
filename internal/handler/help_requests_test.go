@@ -28,6 +28,7 @@ const (
 	reqGiven    = reqOne + "/given"
 	reqConfirm  = reqOne + "/confirm"
 	reqWithdraw = reqOne + "/withdraw"
+	reqNotDone  = reqOne + "/not-done"
 )
 
 // reqRig is a volRig whose kind takes requests from members, with a member
@@ -96,6 +97,7 @@ func (q *reqRig) call(t *testing.T, method, pattern, id, query string, body inte
 		"POST " + reqGiven:    handler.MarkHelpRequestGiven(q.db),
 		"POST " + reqConfirm:  handler.ConfirmHelpRequest(q.db),
 		"POST " + reqWithdraw: handler.WithdrawHelpRequest(q.db),
+		"POST " + reqNotDone:  handler.NotDoneHelpRequest(q.db),
 	}
 	h, ok := handlers[method+" "+pattern]
 	if !ok {
@@ -192,7 +194,8 @@ func TestWhoMayDoWhatWithAHelpRequest(t *testing.T) {
 		"POST " + reqAccept:   {"offered": 200, "helping": 409},
 		"POST " + reqDecline:  {"offered": 200, "helping": 200},
 		"POST " + reqGiven:    {"helping": 200},
-		"POST " + reqConfirm:  {"own": 409, "coordinating": 409},
+		"POST " + reqConfirm:  {"own": 409},
+		"POST " + reqNotDone:  {"own": 409},
 		"POST " + reqWithdraw: {"own": 200},
 	}
 	bodies := map[string]interface{}{

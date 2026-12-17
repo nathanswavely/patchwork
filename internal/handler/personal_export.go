@@ -386,13 +386,14 @@ func personalExportSections() []personalExportSection {
 		{
 			// The requests for help they asked for themselves
 			// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md):
-			// what they wrote and where it stands. Not who coordinated it or
+			// what they wrote, how they said to reach them, and where it
+			// stands. Not who coordinated it or
 			// who helped: those are other people's acts, and a volunteer's
 			// name is the volunteer's.
 			Key: "help_requests_asked", Args: 1,
 			Query: `SELECT r.id, r.kind_id, k.name AS kind_name, r.node_id, n.slug AS node_slug, n.name AS node_name,
 				a.name AS area_name, r.state, r.description, r.address, r.wanted_at, r.wanted_until, r.hands_wanted,
-				r.declined_message, r.created_at, r.closed_at, r.erased_at
+				r.declined_message, hr.contact AS contact, r.created_at, r.closed_at, r.erased_at
 				FROM help_requests r JOIN help_recipients hr ON hr.id = r.recipient_id
 				JOIN help_kinds k ON k.id = r.kind_id JOIN nodes n ON n.id = r.node_id
 				LEFT JOIN help_areas a ON a.id = r.area_id

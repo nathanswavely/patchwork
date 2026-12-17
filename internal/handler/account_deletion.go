@@ -212,6 +212,15 @@ func DeleteMyAccount(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			}
 		}
 
+		// The requests for help the person asked for themselves end here,
+		// in the deletion's transaction, so the volunteers who had accepted
+		// can be told once it commits; eraseAccount then erases them.
+		helpWithdrawn, err := helpWithdrawRecipientTx(tx, "", user.ID)
+		if err != nil {
+			log.Printf("account deletion: help requests of %s: %v", user.ID, err)
+			http.Error(w, `{"error":"failed to delete your account"}`, http.StatusInternalServerError)
+			return
+		}
 		if err := eraseAccount(tx, user.ID); err != nil {
 			log.Printf("account deletion: erase %s: %v", user.ID, err)
 			http.Error(w, `{"error":"failed to delete your account"}`, http.StatusInternalServerError)
@@ -226,6 +235,7 @@ func DeleteMyAccount(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		for _, h := range completed {
 			recordSuccessionSideEffects(db, r, h.nodeID, h.slug, user.ID, h.successorID)
 		}
+		notifyHelpRequestsWithdrawn(db, helpWithdrawn)
 
 		// Send confirmation only after erasure has committed (using the
 		// address captured before erasure).

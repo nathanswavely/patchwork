@@ -16,35 +16,100 @@ import (
 // (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
 // decisions 13 and 17, and docs/adr/086).
 
-// One file writes a request's state. Anything else that UPDATEs or INSERTs
-// help_requests fails here, so a state cannot be set around helpTransition.
-func TestOnlyTheStateFileWritesARequestsState(t *testing.T) {
-	writes := regexp.MustCompile(`(?i)(UPDATE\s+help_requests\b|INSERT\s+(OR\s+\w+\s+)?INTO\s+help_requests\b)`)
-	files, err := filepath.Glob("*.go")
+// One file writes help_requests: its state and every other column
+// (help_request_state.go). Anything else in the repository that writes the
+// table fails here, so a state cannot be set, nor a request made or
+// changed, around helpTransition and helpInsertRequest.
+func TestOnlyTheStateFileWritesHelpRequests(t *testing.T) {
+	// The guard's own reach first: each of these is a write it must see,
+	// including the ways round a plain pattern a review found.
+	for _, src := range []string{
+		"`UPDATE help_requests SET state = 'open'`",
+		"`update\n  help_requests set state = ?`",
+		"`UPDATE \"help_requests\" SET state = 'open'`",
+		"`UPDATE [help_requests] SET state = 'open'`",
+		"`INSERT INTO help_requests (id) VALUES (?)`",
+		"`INSERT OR REPLACE INTO help_requests (id) VALUES (?)`",
+		"`INSERT OR IGNORE INTO \"help_requests\" (id) VALUES (?)`",
+		"`REPLACE INTO help_requests (id) VALUES (?)`",
+		"`DELETE FROM help_requests WHERE id = ?`",
+		"\"UPDATE help_\" + \"requests SET state = 'given'\"",
+		"`UPDATE help_` +\n\t\t`requests SET state = ?`",
+		"\"INSERT INTO \" + \"help_requests (id) VALUES (?)\"",
+	} {
+		if !writesHelpRequests(src) {
+			t.Errorf("the guard does not see a write in %s", src)
+		}
+	}
+	for _, src := range []string{
+		"`SELECT id FROM help_requests WHERE state = 'open'`",
+		"`UPDATE help_request_helpers SET given_at = ?`",
+		"`INSERT INTO help_request_rings (request_id) VALUES (?)`",
+	} {
+		if writesHelpRequests(src) {
+			t.Errorf("the guard calls %s a write to help_requests", src)
+		}
+	}
+
+	root, err := filepath.Abs(filepath.Join("..", ".."))
 	if err != nil {
 		t.Fatal(err)
 	}
+	if _, err := os.Stat(filepath.Join(root, "go.mod")); err != nil {
+		t.Fatalf("not the repository root: %s", root)
+	}
 	found := false
-	for _, f := range files {
-		if strings.HasSuffix(f, "_test.go") {
-			continue
-		}
-		src, err := os.ReadFile(f)
+	err = filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
-			t.Fatal(err)
+			return err
 		}
-		if !writes.Match(src) {
-			continue
+		if d.IsDir() {
+			switch d.Name() {
+			case ".git", "node_modules", "web", "dist":
+				return filepath.SkipDir
+			}
+			return nil
 		}
-		if f != "help_request_state.go" {
-			t.Errorf("%s writes help_requests; a request's state and fields are written by help_request_state.go alone", f)
+		if !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+			return nil
+		}
+		src, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if !writesHelpRequests(string(src)) {
+			return nil
+		}
+		rel, _ := filepath.Rel(root, path)
+		if filepath.ToSlash(rel) != "internal/handler/help_request_state.go" {
+			t.Errorf("%s writes help_requests; a request is written by internal/handler/help_request_state.go alone", rel)
 		}
 		found = true
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 	if !found {
 		t.Error("the state file no longer writes help_requests, so this test is looking at the wrong thing")
 	}
 }
+
+// writesHelpRequests reports whether Go source writes help_requests. String
+// literals joined with + are joined first, so a table name split across
+// two literals is one name again, and the name may be quoted or bracketed
+// as SQLite allows. A name built from a variable is not caught; nothing in
+// the repository builds a table name that way for this table, and a review
+// would ask why one did.
+func writesHelpRequests(src string) bool {
+	joined := helpLiteralJoin.ReplaceAllString(src, "")
+	return helpRequestsWrite.MatchString(joined)
+}
+
+var (
+	helpLiteralJoin   = regexp.MustCompile("[\"`]\\s*\\+\\s*[\"`]")
+	helpRequestsWrite = regexp.MustCompile("(?is)\\b(UPDATE(\\s+OR\\s+\\w+)?|INTO|DELETE\\s+FROM)\\s+[\"'`\\[]?help_requests\\b")
+)
 
 // Every way out of a membership takes the person off the requests they have
 // not helped on yet, and keeps them on the ones they have.

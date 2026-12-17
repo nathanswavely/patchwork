@@ -151,6 +151,11 @@ const (
 	// somebody with no account that the help was marked given, so one of them
 	// can confirm it on that person's behalf.
 	HelpRequestGiven NotificationType = "help.request_given"
+	// HelpRequestNotDone tells the coordinators of a request, and the
+	// volunteers who had said they gave it, that the person it was for (or a
+	// coordinator, for somebody with no account) said it was not done, so it
+	// is open again.
+	HelpRequestNotDone NotificationType = "help.request_not_done"
 	// ProposalTurnout is the mid-window notice, sent once, only to someone
 	// who still owes a ballot and only while the vote is short of quorum —
 	// which is to say, only while turning up would change the outcome. The
@@ -586,6 +591,7 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	HelpRequestAnswered:       {CategoryHelp, "News about your request for help", AudienceSpecificUser, PriorityHigh},
 	HelpRequestHelperDeclined: {CategoryHelp, "A volunteer can't help with a request", AudienceSpecificUser, PriorityHigh},
 	HelpRequestGiven:          {CategoryHelp, "Help was given and needs confirming", AudienceSpecificUser, PriorityNormal},
+	HelpRequestNotDone:        {CategoryHelp, "Help marked done was not done", AudienceSpecificUser, PriorityHigh},
 
 	// Priority is not what gates this one — DefaultEnabled refuses it on
 	// every channel until a person turns it on, so the priority here only
@@ -671,7 +677,7 @@ func TypesForCategory(cat Category) []NotificationType {
 		AdminUpdateAvailable,
 		HelpVolunteerAsked, HelpVolunteerAnswered,
 		HelpRequestReceived, HelpRequestAssigned, HelpRequestUnassigned, HelpRequestAnswered,
-		HelpRequestHelperDeclined, HelpRequestGiven,
+		HelpRequestHelperDeclined, HelpRequestGiven, HelpRequestNotDone,
 	}
 	for _, t := range allTypes {
 		if TypeRegistry[t].Category == cat {

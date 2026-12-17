@@ -31,6 +31,8 @@ const (
 	maxHelpRecipientContact   = 200
 	maxHelpDeclineMessage     = 1000
 	maxHelpHandsWanted        = 20
+	// How many dated requests one ask may make together (dates).
+	maxHelpRequestDates = 31
 	// How many of a person's own requests, and of the ones they help on,
 	// GET .../help/requests/mine returns, newest first.
 	maxHelpMine = 100
@@ -66,10 +68,51 @@ type helpRequestBody struct {
 	WantedUntil *string `json:"wanted_until"`
 	HandsWanted *int    `json:"hands_wanted"`
 	GroupID     *string `json:"group_id"`
-	For         *struct {
+	// Dates is several dated asks made as one: a request per date, sharing
+	// a group_id the server makes. Each is a wanted_at.
+	Dates []string `json:"dates"`
+	// Contact is how a member asking for themselves may be reached, if they
+	// want to say. Absent keeps what they said last time; "" clears it.
+	Contact *string `json:"contact"`
+	For     *struct {
 		Name    string `json:"name"`
 		Contact string `json:"contact"`
 	} `json:"for"`
+}
+
+// helpRequestDates checks the dates of an ask made for several, and returns
+// each as a wanted_at. A list of dates goes alone: not with a wanted_at, a
+// wanted_until or a group_id of the client's, since the dates are the times
+// and the group is the server's.
+func helpRequestDates(req helpRequestBody) ([]*string, error) {
+	if req.Dates == nil {
+		return []*string{req.WantedAt}, nil
+	}
+	if len(req.Dates) == 0 || len(req.Dates) > maxHelpRequestDates {
+		return nil, helpBad("dates is from 1 to %d dates or times", maxHelpRequestDates)
+	}
+	if (req.WantedAt != nil && *req.WantedAt != "") || (req.WantedUntil != nil && *req.WantedUntil != "") ||
+		(req.GroupID != nil && *req.GroupID != "") {
+		return nil, helpBad("dates goes alone, without wanted_at, wanted_until or group_id")
+	}
+	seen := map[string]bool{}
+	out := make([]*string, 0, len(req.Dates))
+	for _, d := range req.Dates {
+		d := d
+		when, _, err := helpWhen(&d, "each of dates")
+		if err != nil {
+			return nil, err
+		}
+		if when == nil {
+			return nil, helpBad("each of dates is a date like 2026-12-20 or a time like 2026-12-20T09:00:00Z")
+		}
+		if seen[*when] {
+			return nil, helpBad("dates names %s twice", *when)
+		}
+		seen[*when] = true
+		out = append(out, when)
+	}
+	return out, nil
 }
 
 // helpRequestFields checks and cleans what a request says, into the row to
@@ -127,8 +170,10 @@ func helpRequestFields(tx *sql.Tx, nodeID string, req helpRequestBody) (helpNewR
 }
 
 // helpMemberRecipient returns the id of the recipient row for a member of
-// the patch, making it if there is none. One row per member per patch.
-func helpMemberRecipient(tx *sql.Tx, nodeID, userID string) (string, error) {
+// the patch, making it if there is none. One row per member per patch. A
+// contact, where given, is how they said to reach them, kept on that row and
+// erased with it (helpErase).
+func helpMemberRecipient(tx *sql.Tx, nodeID, userID string, contact *string) (string, error) {
 	now := time.Now().UTC().Format(time.RFC3339)
 	if _, err := tx.Exec(
 		`INSERT INTO help_recipients (id, node_id, user_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?)
@@ -138,8 +183,15 @@ func helpMemberRecipient(tx *sql.Tx, nodeID, userID string) (string, error) {
 		return "", err
 	}
 	var id string
-	err := tx.QueryRow(`SELECT id FROM help_recipients WHERE node_id = ? AND user_id = ?`, nodeID, userID).Scan(&id)
-	return id, err
+	if err := tx.QueryRow(`SELECT id FROM help_recipients WHERE node_id = ? AND user_id = ?`, nodeID, userID).Scan(&id); err != nil {
+		return "", err
+	}
+	if contact != nil {
+		if _, err := tx.Exec(`UPDATE help_recipients SET contact = ?, updated_at = ? WHERE id = ?`, *contact, now, id); err != nil {
+			return "", err
+		}
+	}
+	return id, nil
 }
 
 // helpRequestOf reads one request as the viewer may see it, or reports it
@@ -156,6 +208,14 @@ func helpRequestOf(q sqlExecutor, viewerID, requestID string, candidates bool) (
 
 // CreateHelpRequest handles POST /api/v1/nodes/{slug}/help/requests.
 //
+// With dates (up to 31 dates or times), one ask makes a request per date,
+// all sharing a group_id the server makes, in one transaction: one recipient
+// row, one notice to the coordinators, one use of the asker's allowance. The
+// answer is then 201 {"group_id": ..., "requests": [...]}, each request as
+// the caller reads it. Without dates it is one request, answered as itself.
+//
+// A member asking for themselves may say how to reach them (contact, at most
+// 200 characters), kept for the coordinators and the volunteer who accepts.
 // Without "for", the caller asks for themselves: the kind must take requests
 // from members (a 404 where it takes none) and the caller must be an active
 // member or admin (a 403). The request is born received. With "for", the
@@ -236,17 +296,28 @@ func CreateHelpRequest(db *database.DB) http.HandlerFunc {
 			}
 		}
 
-		id := auth.NewUUIDv7()
-		var areaID *string
+		var ids []string
+		var areaID, groupID *string
 		if !helpWrite(db, w, "create help request in "+p.ID, func(tx *sql.Tx) error {
 			if decodeErr != nil {
 				return helpBad("invalid request body")
+			}
+			dates, err := helpRequestDates(req)
+			if err != nil {
+				return err
+			}
+			if req.Dates != nil {
+				req.WantedAt = dates[0]
 			}
 			n, err := helpRequestFields(tx, p.ID, req)
 			if err != nil {
 				return err
 			}
-			n.ID, areaID = id, n.AreaID
+			areaID = n.AreaID
+			if req.Dates != nil {
+				g := auth.NewUUIDv7()
+				n.GroupID, groupID = &g, &g
+			}
 			if entered {
 				name, err := cleanHelpLine(req.For.Name, "The name of the person it is for", 1, maxHelpRecipientName)
 				if err != nil {
@@ -273,11 +344,29 @@ func CreateHelpRequest(db *database.DB) http.HandlerFunc {
 				}
 				by := user.ID
 				n.EnteredBy, n.Entered = &by, true
-			} else if n.RecipientID, err = helpMemberRecipient(tx, p.ID, user.ID); err != nil {
-				return err
+			} else {
+				var contact *string
+				if req.Contact != nil {
+					c, err := cleanHelpLine(*req.Contact, "A way to reach you", 0, maxHelpRecipientContact)
+					if err != nil {
+						return err
+					}
+					contact = &c
+				}
+				if n.RecipientID, err = helpMemberRecipient(tx, p.ID, user.ID, contact); err != nil {
+					return err
+				}
 			}
-			if err := helpInsertRequest(tx, n); err != nil {
-				return err
+			for _, when := range dates {
+				one := n
+				one.ID = auth.NewUUIDv7()
+				if req.Dates != nil {
+					one.WantedAt = when
+				}
+				if err := helpInsertRequest(tx, one); err != nil {
+					return err
+				}
+				ids = append(ids, one.ID)
 			}
 			// Last, so only a request that would stand spends an allowance.
 			if !entered && !middleware.HelpRequestRateLimit(r) {
@@ -287,17 +376,28 @@ func CreateHelpRequest(db *database.DB) http.HandlerFunc {
 		}) {
 			return
 		}
-		auth.LogAuditEventJSON(db, user.ID, "help.request_create", "help_request", id,
-			map[string]any{"node_id": p.ID, "kind_id": req.KindID, "area_id": areaID, "entered": entered}, clientIP(r))
-		notifyHelpRequestReceived(db, p, id, req.KindID, kindName, areaID, user.ID, entered)
+		audit := map[string]any{"node_id": p.ID, "kind_id": req.KindID, "area_id": areaID, "entered": entered}
+		if groupID != nil {
+			audit["group_id"], audit["count"] = *groupID, len(ids)
+		}
+		auth.LogAuditEventJSON(db, user.ID, "help.request_create", "help_request", ids[0], audit, clientIP(r))
+		notifyHelpRequestReceived(db, p, ids[0], user.ID, entered, len(ids))
 
-		out, found, err := helpRequestOf(db, user.ID, id, false)
-		if err != nil || !found {
-			log.Printf("help request %s: read back: %v", id, err)
-			http.Error(w, `{"error":"failed to load"}`, http.StatusInternalServerError)
+		outs := make([]helpRequestOut, 0, len(ids))
+		for _, id := range ids {
+			out, found, err := helpRequestOf(db, user.ID, id, false)
+			if err != nil || !found {
+				log.Printf("help request %s: read back: %v", id, err)
+				http.Error(w, `{"error":"failed to load"}`, http.StatusInternalServerError)
+				return
+			}
+			outs = append(outs, out)
+		}
+		if groupID != nil {
+			writeHelpJSON(w, http.StatusCreated, map[string]any{"group_id": *groupID, "requests": outs})
 			return
 		}
-		writeHelpJSON(w, http.StatusCreated, out)
+		writeHelpJSON(w, http.StatusCreated, outs[0])
 	}
 }
 
@@ -417,7 +517,8 @@ func ListHelpRequests(db *database.DB) http.HandlerFunc {
 // ListMyHelpRequests handles GET /api/v1/nodes/{slug}/help/requests/mine:
 // for an active member or admin of the patch, the requests they asked for
 // themselves (asked, each read as their own) and the ones they were put on
-// (helping, each read as offered until they accept and as helping after).
+// (helping, each read as offered until they accept, as helping after, and
+// as helped once they gave it or it closed).
 // Not paged: each list is the newest maxHelpMine, and *_truncated says
 // whether there were more.
 func ListMyHelpRequests(db *database.DB) http.HandlerFunc {
@@ -459,10 +560,17 @@ func ListMyHelpRequests(db *database.DB) http.HandlerFunc {
 			helping, helpingMore, err = read(
 				`EXISTS (SELECT 1 FROM help_request_helpers mh WHERE mh.request_id = r.id AND mh.user_id = hme.id)`,
 				func(row helpRequestRow) string {
-					if row.accepted {
-						return helpViewHelping
+					// The gate's helper view stands. A coordinator who is
+					// also on it reads it here as a volunteer would.
+					switch {
+					case row.out.View != helpViewCoordinating:
+						return ""
+					case !row.accepted:
+						return helpViewOffered
+					case row.given || helpClosedStates[row.out.State]:
+						return helpViewHelped
 					}
-					return helpViewOffered
+					return helpViewHelping
 				})
 		}
 		if err != nil {

@@ -630,6 +630,7 @@ func TestEveryTableHasABoundaryDecision(t *testing.T) {
 		"help_recipients":             "the names and the ways to reach people who asked a patch for help, many of whom have no account and never agreed to follow a fork (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md)",
 		"help_requests":               "what those people asked for and where they live; they stay with the recipients they belong to",
 		"help_request_helpers":        "who was put on one of those requests, which travels no further than the request",
+		"help_request_rings":          "when a volunteer was last told they were put on one of those requests or taken off it; the requests it paces stay behind with it",
 		"help_volunteer_rings":        "when the coordinators were last told a person was waiting, so an ask rings them at most once a day; the asks it paces stay behind with it",
 		"trust_requests":              "an ask of this instance's admin, answered by them or not at all — a fork inherits no queue of other people's asks",
 		"trust_request_nodes":         "the patches one of those asks named",

@@ -246,6 +246,7 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("POST /api/v1/help/requests/{id}/given", middleware.AuthRequired(d.db, handler.MarkHelpRequestGiven(d.db)))
 	t.handleFunc("POST /api/v1/help/requests/{id}/confirm", middleware.AuthRequired(d.db, handler.ConfirmHelpRequest(d.db)))
 	t.handleFunc("POST /api/v1/help/requests/{id}/withdraw", middleware.AuthRequired(d.db, handler.WithdrawHelpRequest(d.db)))
+	t.handleFunc("POST /api/v1/help/requests/{id}/not-done", middleware.AuthRequired(d.db, handler.NotDoneHelpRequest(d.db)))
 
 	// Membership routes — auth required.
 	// Outbound calendar feeds (docs/adr/031): every public patch is

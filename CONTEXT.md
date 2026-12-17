@@ -1572,8 +1572,12 @@ Two words in code and in prose; the UI says "request" where the surface
 already says which kind. Read by the coordinators of its kind, the patch's admins
 and the volunteer who accepted it, and by nobody else; it never federates
 and never appears on a public surface. It moves from received to open to
-accepted to given to confirmed, or ends declined or withdrawn, and it is
-never left with nobody responsible for it.
+given to confirmed, or ends declined or withdrawn; a given request the person
+says was not done is open again, one nobody answers for fourteen days is
+confirmed, and one the patch can no longer serve is withdrawn. So it always
+ends, is never left with nobody responsible for it, and its personal details
+are erased thirty days after it does. Whether a volunteer has accepted is a
+fact about the volunteer, never a state of the request.
 _Avoid_: request (alone: there are trust requests and membership requests),
 ticket, task, job, order, errand, case
 
@@ -1593,9 +1597,11 @@ an event source's), committee (a kind may be handled by one; it is not one)
 **Recipient**:
 The person a help request is for. May have no account: the patch then holds
 a record of their name and one way to reach them, entered by themselves on
-the patch's help page or by a coordinator for somebody who phoned. Follows
-their request on a private link. Their address is shown only to coordinators
-and to the volunteer who accepted, and is erased after the request closes.
+the patch's help page or by a coordinator for somebody who phoned; a member
+may give a way to reach them too. Follows their request on a private link.
+Their name, contact and address are shown only to coordinators and to the
+volunteer who accepted, only until that volunteer has given the help, and are
+erased after the request closes.
 _Avoid_: requester (a person who asked to join a patch), client, customer,
 user, beneficiary, neighbor (as a term; fine in prose)
 

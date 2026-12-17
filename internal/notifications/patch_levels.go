@@ -1,6 +1,8 @@
 package notifications
 
 import (
+	"database/sql"
+
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 )
@@ -90,13 +92,18 @@ var addressedToThePerson = map[NotificationType]bool{
 	// now a member (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md).
 	HelpVolunteerAnswered: true,
 	// A help request of theirs: the person it is for hearing where it
-	// stands, and a volunteer put on one or taken off it. Each is addressed
-	// to this one person about something they asked for or took on, and a
-	// volunteer who quieted the patch still has to know they are expected
-	// somewhere, or no longer are.
-	HelpRequestAnswered:   true,
-	HelpRequestAssigned:   true,
-	HelpRequestUnassigned: true,
+	// stands. It is an answer to something they asked for.
+	//
+	// HelpRequestAssigned and HelpRequestUnassigned are deliberately absent.
+	// A coordinator chooses when to put somebody on a request and take them
+	// off it, so a volunteer who set the patch to "nothing" must be able to
+	// mean it, or an assignment would be a way to ring them. They are not
+	// silenced by a block either (blockSilenced): an assignment its volunteer
+	// never hears of is a request going quiet. What keeps that request from
+	// going quiet instead is that the coordinator sees it: a volunteer who
+	// quieted the patch is marked quiet on the request's candidates and
+	// helpers (PatchLevelQuiets), and the rings are paced per request.
+	HelpRequestAnswered: true,
 	// The stewards' answer to a message the person sent the Label. It names
 	// no patch today, so no level reaches it; it is listed so that stays
 	// true if one ever does.
@@ -113,9 +120,15 @@ var ringsThroughImportant = map[NotificationType]bool{
 	ProposalMention: true,
 }
 
+// rowQuerier is the one method the level reads need, so a caller inside a
+// transaction can ask too.
+type rowQuerier interface {
+	QueryRow(query string, args ...any) *sql.Row
+}
+
 // GetPatchLevel returns userID's level for nodeID: everything when there is
 // no row.
-func GetPatchLevel(db *database.DB, userID, nodeID string) PatchLevel {
+func GetPatchLevel(db rowQuerier, userID, nodeID string) PatchLevel {
 	var level string
 	if err := db.QueryRow(
 		`SELECT level FROM patch_notification_levels WHERE user_id = ? AND node_id = ?`,
@@ -142,10 +155,26 @@ func SetPatchLevel(db *database.DB, userID, nodeID string, level PatchLevel) err
 	return err
 }
 
+// PatchLevelQuiets reports whether userID's own level for nodeID would drop
+// a notification of type t, by the same rule Notify applies
+// (quietedByPatchLevel). A caller that must know whether somebody will be
+// rung at all, before deciding who else to ring, asks this.
+func PatchLevelQuiets(db rowQuerier, userID, nodeID string, t NotificationType) bool {
+	meta, ok := TypeRegistry[t]
+	if !ok {
+		return false
+	}
+	return quietedByLevel(db, userID, Event{Type: t, NodeID: nodeID}, meta)
+}
+
 // quietedByPatchLevel reports whether the recipient's own level for the
 // event's patch drops it. It runs beside the block check and before any
 // channel, so it holds for the bell and for email alike.
 func (n *Notifier) quietedByPatchLevel(recipientID string, event Event, meta TypeMeta) bool {
+	return quietedByLevel(n.DB, recipientID, event, meta)
+}
+
+func quietedByLevel(db rowQuerier, recipientID string, event Event, meta TypeMeta) bool {
 	if event.NodeID == "" {
 		return false
 	}
@@ -158,7 +187,7 @@ func (n *Notifier) quietedByPatchLevel(recipientID string, event Event, meta Typ
 	if addressedToThePerson[event.Type] {
 		return false
 	}
-	switch GetPatchLevel(n.DB, recipientID, event.NodeID) {
+	switch GetPatchLevel(db, recipientID, event.NodeID) {
 	case PatchLevelNothing:
 		return true
 	case PatchLevelImportant:

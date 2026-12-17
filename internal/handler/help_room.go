@@ -402,8 +402,15 @@ const (
 	// kind, the time, the description, the area's name and how many hands,
 	// and never the recipient's name, contact or address (decision 9).
 	helpViewOffered = "offered"
-	// helpViewHelping: a volunteer who accepted. Everything.
+	// helpViewHelping: a volunteer who accepted and has not yet said the
+	// help was given, on a request still open or waiting to be confirmed.
+	// Everything they need to go: the address, and who it is for.
 	helpViewHelping = "helping"
+	// helpViewHelped: a volunteer who said they gave the help, or who is on
+	// a request that has closed. What offered reads, and their own place on
+	// it: they need the address and the person's name no longer, so they
+	// are not held by them (decision 9, decision 17).
+	helpViewHelped = "helped"
 	// helpViewCoordinating: an admin of the patch, or a coordinator whose
 	// grant covers the request's kind and area. Everything.
 	helpViewCoordinating = "coordinating"
@@ -431,10 +438,50 @@ func helpActiveIn(userExpr, nodeExpr string) string {
 // helpRecipientReachableSQL is whether the person a request is for is one
 // the patch may still be shown: nobody with no account, or an account that is
 // neither suspended nor deleted and not banned from the patch. A request for
-// somebody who is not is shown to nobody but, where they may read it, them.
+// somebody who is not is shown to nobody but, where they may read it, them,
+// and the hourly sweep withdraws it unless an interim ban is all that hides
+// it (helpUnservableSQL).
 func helpRecipientReachableSQL() string {
 	return `(hr.user_id IS NULL OR EXISTS (SELECT 1 FROM users hru WHERE hru.id = hr.user_id AND ` +
 		helpAskerReachableSQL("hru", "r.node_id") + `))`
+}
+
+// helpUnservableSQL is the one statement of a request the patch can no
+// longer serve, which the hourly sweep withdraws (SweepHelpRequests): its
+// patch is removed or no longer open, or the person it is for has an account
+// that is deleted or suspended, or is banned from the patch. A ban held while
+// the members vote on a removal (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md)
+// hides the request (helpRecipientReachableSQL) and does not end it, since a
+// vote that fails puts the person back as they were. The surrounding query
+// names the request r, its recipient hr and its patch hn.
+func helpUnservableSQL() string {
+	return `(hn.removed_at IS NOT NULL OR hn.status NOT IN ('active','unclaimed')
+		OR EXISTS (SELECT 1 FROM users hsu WHERE hsu.id = hr.user_id
+		            AND (hsu.deleted_at IS NOT NULL OR hsu.suspended_at IS NOT NULL))
+		OR EXISTS (SELECT 1 FROM memberships hsm
+		            WHERE hsm.user_id = hr.user_id AND hsm.node_id = r.node_id AND hsm.status = 'banned'
+		              AND NOT EXISTS (SELECT 1 FROM proposals hsp
+		                               WHERE hsp.node_id = r.node_id AND hsp.target_user_id = hr.user_id
+		                                 AND hsp.removal IS NOT NULL AND hsp.interim_ban = 1 AND hsp.status = 'open')))`
+}
+
+// helpBlockedApartSQL is whether the person a request is for and a volunteer
+// have blocked one another, either way. Such a volunteer is never a candidate
+// for that request and cannot be put on it or accept it, and the coordinator
+// is told nothing about why: they are simply not listed, and naming them is
+// refused in the sentence every other ineligible person gets.
+//
+// This narrows docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md,
+// which holds that a block changes the blocker's own page and never the
+// room, for this one surface: what a request releases to the volunteer who
+// accepts it is a person's name, how to reach them and where they live, and
+// a block is the plainest thing a person can say about who should not have
+// those. It still changes nothing anywhere else, and nobody is told of it.
+// recipientExpr and userExpr are SQL for the two people's ids.
+func helpBlockedApartSQL(recipientExpr, userExpr string) string {
+	return `(EXISTS (SELECT 1 FROM blocked_people hbp
+		         WHERE (hbp.blocker_id = ` + recipientExpr + ` AND hbp.blocked_id = ` + userExpr + `)
+		            OR (hbp.blocker_id = ` + userExpr + ` AND hbp.blocked_id = ` + recipientExpr + `)))`
 }
 
 // helpRequestViewSQL is the one statement of how much of a request the
@@ -447,11 +494,15 @@ func helpRecipientReachableSQL() string {
 //     the patch, and that comes before a coordinator's grant: nobody
 //     coordinates their own request but a patch admin;
 //   - a coordinator whose grant covers the kind and the area (helpCoversSQL);
+//   - a volunteer on it who said they gave the help, or whose request has
+//     closed, reads it as helped: no address and no name;
 //   - a volunteer on it who accepted, then one assigned who has not, each
 //     only while an active member or admin.
 //
-// Every leg but the recipient's own asks for an active membership, and the
-// two coordinating legs ask that the recipient is still reachable.
+// Every leg but the recipient's own asks for an active membership, and every
+// leg but the recipient's own asks that the recipient is still reachable: a
+// request for somebody banned or suspended is read by nobody, an accepted
+// volunteer included, until the sweep withdraws it.
 func helpRequestViewSQL() string {
 	return `(CASE
 		WHEN hn.removed_at IS NOT NULL OR hn.status NOT IN ('active','unclaimed') THEN 'none'
@@ -463,11 +514,13 @@ func helpRequestViewSQL() string {
 		          AND hob.status = 'banned') THEN 'own'
 		WHEN ` + helpCoversSQL("hme.id", "r.kind_id", "r.area_id") + `
 		     AND ` + helpRecipientReachableSQL() + ` THEN 'coordinating'
+		WHEN NOT ` + helpActiveIn("hme.id", "r.node_id") + ` OR NOT ` + helpRecipientReachableSQL() + ` THEN 'none'
 		WHEN EXISTS (SELECT 1 FROM help_request_helpers hvh WHERE hvh.request_id = r.id AND hvh.user_id = hme.id
-		               AND hvh.accepted_at IS NOT NULL)
-		     AND ` + helpActiveIn("hme.id", "r.node_id") + ` THEN 'helping'
-		WHEN EXISTS (SELECT 1 FROM help_request_helpers hvh WHERE hvh.request_id = r.id AND hvh.user_id = hme.id)
-		     AND ` + helpActiveIn("hme.id", "r.node_id") + ` THEN 'offered'
+		               AND hvh.accepted_at IS NOT NULL
+		               AND (hvh.given_at IS NOT NULL OR r.state IN ('confirmed','declined','withdrawn'))) THEN 'helped'
+		WHEN EXISTS (SELECT 1 FROM help_request_helpers hvh WHERE hvh.request_id = r.id AND hvh.user_id = hme.id
+		               AND hvh.accepted_at IS NOT NULL) THEN 'helping'
+		WHEN EXISTS (SELECT 1 FROM help_request_helpers hvh WHERE hvh.request_id = r.id AND hvh.user_id = hme.id) THEN 'offered'
 		ELSE 'none' END)`
 }
 
@@ -537,10 +590,18 @@ func (a helpRequestAccess) mayMarkGiven() bool {
 	return a.Level != helpViewNone && a.Assigned && a.Accepted && !a.Given
 }
 
-// mayConfirm: saying the help arrived, by the person it was for or by
-// whoever coordinates it on their behalf.
+// mayConfirm: saying the help was done, or that it was not, by the person
+// it was for, or by whoever coordinates it where that person has no account
+// to say it with. A coordinator never says it for a member, who can say it
+// themselves, and nobody who is on the request as a volunteer says it about
+// help they were part of: one coordinator must not be able to take a request
+// down, help on it and close it on their own word. A request nobody confirms
+// closes by itself after helpGivenConfirmAfter.
 func (a helpRequestAccess) mayConfirm() bool {
-	return a.Level == helpViewOwn || a.Level == helpViewCoordinating
+	if a.Level == helpViewNone || a.Assigned {
+		return false
+	}
+	return a.Recipient || (a.Level == helpViewCoordinating && !a.RecipientHasAccount)
 }
 
 // mayWithdraw: taking a request back, by the person it is for, or by whoever
@@ -574,15 +635,33 @@ func helpMayHelpSQL(userExpr, kindExpr, areaExpr, nodeExpr string) string {
 		                  OR (` + areaExpr + ` IS NULL AND hpa.area_id IS NOT NULL))))`
 }
 
+// helpStillApprovedSQL is whether a volunteer on a request is still
+// approved for its kind in its area, the half of helpMayHelpSQL that a
+// volunteer's own pause does not touch: a request with no area takes an
+// approval for any area, as there. A volunteer for whom it no longer holds
+// is taken off the request (helpDropUnapprovedTx). userExpr, kindExpr and
+// areaExpr are SQL as the surrounding query names them.
+func helpStillApprovedSQL(userExpr, kindExpr, areaExpr string) string {
+	return `(EXISTS (
+		          SELECT 1 FROM help_volunteers hsv
+		            JOIN help_volunteer_areas hsa ON hsa.volunteer_id = hsv.id
+		           WHERE hsv.kind_id = ` + kindExpr + ` AND hsv.user_id = ` + userExpr + `
+		             AND hsa.status = 'active'
+		             AND (hsa.area_id IS ` + areaExpr + `
+		                  OR (` + areaExpr + ` IS NULL AND hsa.area_id IS NOT NULL))))`
+}
+
 // helpMayHelpOn reports whether the person may be put on this request, or
-// accept it, by helpMayHelpSQL, and is not the person it is for.
+// accept it, by helpMayHelpSQL, is not the person it is for, and has not
+// blocked them or been blocked by them (helpBlockedApartSQL).
 func helpMayHelpOn(q sqlExecutor, userID, requestID string) (bool, error) {
 	var may bool
 	err := q.QueryRow(
 		`SELECT `+helpMayHelpSQL("?", "r.kind_id", "r.area_id", "r.node_id")+`
 		        AND COALESCE(hr.user_id <> ?, 1)
+		        AND NOT `+helpBlockedApartSQL("hr.user_id", "?")+`
 		   FROM help_requests r JOIN help_recipients hr ON hr.id = r.recipient_id
-		  WHERE r.id = ?`, userID, userID, requestID,
+		  WHERE r.id = ?`, userID, userID, userID, userID, requestID,
 	).Scan(&may)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil

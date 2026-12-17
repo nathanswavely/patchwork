@@ -20,10 +20,10 @@ ALTER TABLE help_kinds ADD COLUMN asks_from TEXT NOT NULL DEFAULT 'nobody';
 CREATE UNIQUE INDEX idx_help_kinds_id_node ON help_kinds(id, node_id);
 
 -- The person a request is for. A member asking for themselves is a row with
--- their user_id and nothing else, since their name is their account's. A
--- person with no account who phoned or walked in is a row with a name and
--- one way to reach them, entered_by the coordinator or admin who took the
--- call. erased_at is set when the name and contact were emptied
+-- their user_id, since their name is their account's, and the way to reach
+-- them they gave when asking, if they gave one. A person with no account who
+-- phoned or walked in is a row with a name and one way to reach them,
+-- entered_by the coordinator or admin who took the call. erased_at is set when the name and contact were emptied
 -- (decision 17), or when the account behind the row was deleted.
 CREATE TABLE help_recipients (
     id          TEXT PRIMARY KEY,
@@ -49,8 +49,10 @@ CREATE UNIQUE INDEX idx_help_recipients_member ON help_recipients(node_id, user_
 -- empty: a phone call or a meal left at a door needs no visit. wanted_at and
 -- wanted_until are an instant or a date, when the help is wanted. group_id
 -- ties requests made together (a meal train's dated asks) and points at
--- nothing. confirmed_by is who said the help arrived: the recipient, or a
--- coordinator on their behalf.
+-- nothing. confirmed_by is who said the help was done: the recipient, or a
+-- coordinator for somebody with no account. NULL on a confirmed request means
+-- nobody said otherwise within the wait after it was marked given, and the
+-- sweep closed it (helpGivenConfirmAfter).
 CREATE TABLE help_requests (
     id                TEXT PRIMARY KEY,
     node_id           TEXT NOT NULL,
@@ -86,6 +88,11 @@ CREATE INDEX idx_help_requests_closed ON help_requests(closed_at) WHERE erased_a
 -- given. One row per person per request, so more than one can help, and
 -- declining or being taken off deletes the row. The address and contact
 -- reach a volunteer only once accepted_at is set (decision 9).
+--
+-- told_at is when this volunteer was told they were put on it, for this
+-- assignment. A volunteer taken off is told so only where told_at is set,
+-- so a person never hears they are no longer needed on something they never
+-- heard of.
 CREATE TABLE help_request_helpers (
     request_id   TEXT NOT NULL REFERENCES help_requests(id) ON DELETE CASCADE,
     user_id      TEXT NOT NULL REFERENCES users(id),
@@ -93,10 +100,23 @@ CREATE TABLE help_request_helpers (
     assigned_at  TEXT NOT NULL,
     accepted_at  TEXT,
     given_at     TEXT,
+    told_at      TEXT,
     PRIMARY KEY (request_id, user_id)
 );
 
 CREATE INDEX idx_help_request_helpers_user ON help_request_helpers(user_id);
+
+-- When a volunteer was last told they were put on a request, and last told
+-- they were taken off it, so putting somebody on and taking them off again
+-- rings them at most once each a day. Kept apart from the helper row because
+-- that is exactly the row that comes and goes, as help_volunteer_rings is.
+CREATE TABLE help_request_rings (
+    request_id       TEXT NOT NULL REFERENCES help_requests(id) ON DELETE CASCADE,
+    user_id          TEXT NOT NULL REFERENCES users(id),
+    assigned_at      TEXT,
+    unassigned_at    TEXT,
+    PRIMARY KEY (request_id, user_id)
+);
 
 -- A volunteer is a member or admin of the patch, so being on a request ends
 -- with the membership, by triggers and not a line in each handler, for the

@@ -12,6 +12,7 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
+	"github.com/patchwork-toolkit/patchwork/internal/model"
 	"github.com/patchwork-toolkit/patchwork/internal/notifications"
 	"github.com/patchwork-toolkit/patchwork/internal/weblink"
 )
@@ -232,6 +233,7 @@ func AnswerHelpVolunteer(db *database.DB) http.HandlerFunc {
 		}
 
 		var admission helpAdmission
+		var dropped []helpDropped
 		changed := false
 		tx, err := db.Begin()
 		if err != nil {
@@ -278,6 +280,13 @@ func AnswerHelpVolunteer(db *database.DB) http.HandlerFunc {
 				return sql.ErrNoRows
 			}
 			changed = true
+			// A volunteer whose approval for an area is declined is taken off
+			// the requests there they have not given yet.
+			if next == "declined" {
+				if dropped, err = helpDropUnapprovedTx(tx, nodeID, it.UserID, it.KindID); err != nil {
+					return err
+				}
+			}
 			return tx.Commit()
 		}()
 		switch {
@@ -308,6 +317,7 @@ func AnswerHelpVolunteer(db *database.DB) http.HandlerFunc {
 				map[string]any{"node_id": nodeID, "kind_id": it.KindID, "area_id": it.AreaID,
 					"answer": req.Answer, "admitted": admission.MembershipID != ""}, clientIP(r))
 			notifyHelpVolunteerAnswered(db, nodeID, it, user.ID, it.Status, next, admission.MembershipID != "")
+			notifyHelpDropped(db, &model.User{ID: it.UserID}, user.ID, dropped, true)
 		}
 
 		items, err = scanHelpVolunteerItems(db, helpVolunteerSelect()+` AND va.id = ?`, nodeID, rowID)
@@ -343,7 +353,7 @@ func helpAskRecipients(db *database.DB, nodeID, kindID string, areaID *string) [
 	return ids
 }
 
-func idsList(db *database.DB, query string, args ...any) ([]string, error) {
+func idsList(db sqlExecutor, query string, args ...any) ([]string, error) {
 	var out []string
 	rows, err := db.Query(query, args...)
 	if err != nil {
@@ -368,8 +378,18 @@ func notifyHelpVolunteerAsked(db *database.DB, p helpPatch, kindID, kindName, vo
 		return
 	}
 	events := []notifications.Event{}
+	// Whoever covers the area and can answer the ask, which leaves out the
+	// person asking unless they are an admin (helpMayAnswer), or the
+	// patch's admins where none of those would be rung (helpRingOrAdmins).
+	mayAct := func(uid string) bool {
+		if uid != volunteerID {
+			return true
+		}
+		return userHasNodeRole(db, uid, p.ID, "admin")
+	}
 	for _, n := range newly {
-		recipients := helpAskRecipients(db, p.ID, kindID, n.AreaID)
+		recipients := helpRingOrAdmins(db, p.ID, helpAskRecipients(db, p.ID, kindID, n.AreaID), mayAct,
+			volunteerID, false, notifications.HelpVolunteerAsked)
 		if len(recipients) == 0 {
 			continue
 		}

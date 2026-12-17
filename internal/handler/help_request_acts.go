@@ -133,11 +133,16 @@ func ReviewHelpRequest(db *database.DB) http.HandlerFunc {
 
 // SetHelpRequestHelpers handles PUT /api/v1/help/requests/{id}/helpers:
 // {"user_ids": [...]}, the whole set of people on an open request.
-// Coordinating only. Each must be someone helpMayHelpSQL lets on it, never
-// the person it is for, and no more than hands_wanted. Somebody already on
-// it and named again keeps their place, accepted or not; somebody left out
-// is taken off and told; somebody new is told they were asked. A person on
-// it who is held out by an interim ban is not shown and is left alone.
+// Coordinating only. Each must be someone helpMayHelpOn lets on it: never
+// the person it is for, nor anybody they and the volunteer have blocked
+// between them, and every such refusal is the same one sentence, so the PUT
+// cannot be asked who blocked whom. No more than hands_wanted may be on it,
+// counting a person who is on it and not shown (held out by an interim ban,
+// or suspended): they still fill their place. Somebody already on it and
+// named again keeps their place, accepted or not; somebody left out is taken
+// off; somebody new is put on. Who of them is told is helpRingAssigned's and
+// helpRingUnassigned's (help_request_rings.go). A person on it who is not
+// shown is left alone.
 func SetHelpRequestHelpers(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
@@ -154,7 +159,7 @@ func SetHelpRequestHelpers(db *database.DB) http.HandlerFunc {
 			UserIDs []string `json:"user_ids"`
 		}
 		decodeErr := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&req)
-		var added, removed []string
+		var added, removed, tellAdded, tellRemoved []string
 		if !helpWrite(db, w, "set helpers on "+id, func(tx *sql.Tx) error {
 			if decodeErr != nil {
 				return helpBad("invalid request body")
@@ -179,14 +184,23 @@ func SetHelpRequestHelpers(db *database.DB) http.HandlerFunc {
 					order = append(order, uid)
 				}
 			}
-			if len(order) > hands {
-				return helpBad("This request wants %d, so at most %d can be on it.", hands, hands)
-			}
 			// Who is on it and shown: the rows the page could have listed.
 			shown, err := idsOf(tx, `SELECT h.user_id FROM help_request_helpers h
 				WHERE h.request_id = ? AND `+helpActiveIn("h.user_id", "?"), id, a.NodeID)
 			if err != nil {
 				return err
+			}
+			// Everybody on it fills a place, shown or not.
+			var hidden int
+			if err := tx.QueryRow(`SELECT COUNT(*) FROM help_request_helpers h
+				WHERE h.request_id = ? AND NOT `+helpActiveIn("h.user_id", "?"), id, a.NodeID).Scan(&hidden); err != nil {
+				return err
+			}
+			if len(order)+hidden > hands {
+				if hidden > 0 {
+					return helpBad("This request wants %d and %d of its places are taken, so at most %d more can be on it.", hands, hidden, max(hands-hidden, 0))
+				}
+				return helpBad("This request wants %d, so at most %d can be on it.", hands, hands)
 			}
 			for _, uid := range order {
 				if shown[uid] {
@@ -200,15 +214,32 @@ func SetHelpRequestHelpers(db *database.DB) http.HandlerFunc {
 					return helpBad("Everyone put on a request has to volunteer for this kind of help in its area.")
 				}
 			}
-			now := time.Now().UTC().Format(time.RFC3339)
+			at := time.Now().UTC()
+			now := at.Format(time.RFC3339)
 			for uid := range shown {
 				if want[uid] {
 					continue
 				}
-				if _, err := tx.Exec(`DELETE FROM help_request_helpers WHERE request_id = ? AND user_id = ? AND given_at IS NULL`, id, uid); err != nil {
+				var told bool
+				if err := tx.QueryRow(`SELECT told_at IS NOT NULL FROM help_request_helpers WHERE request_id = ? AND user_id = ?`,
+					id, uid).Scan(&told); err != nil {
 					return err
 				}
+				res, err := tx.Exec(`DELETE FROM help_request_helpers WHERE request_id = ? AND user_id = ? AND given_at IS NULL`, id, uid)
+				if err != nil {
+					return err
+				}
+				if n, err := res.RowsAffected(); err != nil {
+					return err
+				} else if n == 0 {
+					continue
+				}
 				removed = append(removed, uid)
+				if tell, err := helpRingUnassigned(tx, a.NodeID, id, uid, told, at); err != nil {
+					return err
+				} else if tell {
+					tellRemoved = append(tellRemoved, uid)
+				}
 			}
 			for _, uid := range order {
 				if shown[uid] {
@@ -220,6 +251,11 @@ func SetHelpRequestHelpers(db *database.DB) http.HandlerFunc {
 					return err
 				}
 				added = append(added, uid)
+				if tell, err := helpRingAssigned(tx, a.NodeID, id, uid, at); err != nil {
+					return err
+				} else if tell {
+					tellAdded = append(tellAdded, uid)
+				}
 			}
 			return nil
 		}) {
@@ -229,8 +265,8 @@ func SetHelpRequestHelpers(db *database.DB) http.HandlerFunc {
 			auth.LogAuditEventJSON(db, user.ID, "help.request_helpers", "help_request", id,
 				map[string]any{"node_id": a.NodeID, "kind_id": a.KindID, "added": added, "removed": removed}, clientIP(r))
 		}
-		notifyHelpRequestAssigned(db, id, user.ID, added)
-		notifyHelpRequestUnassigned(db, id, user.ID, removed, "taken_off")
+		notifyHelpRequestAssigned(db, id, user.ID, tellAdded)
+		notifyHelpRequestUnassigned(db, id, user.ID, tellRemoved, "taken_off")
 		helpAnswerWith(db, w, user.ID, id)
 	}
 }
@@ -325,7 +361,7 @@ func DeclineHelpRequestOffer(db *database.DB) http.HandlerFunc {
 		}
 		auth.LogAuditEventJSON(db, user.ID, "help.request_decline_offer", "help_request", id,
 			map[string]any{"node_id": a.NodeID, "kind_id": a.KindID, "had_accepted": a.Accepted}, clientIP(r))
-		notifyHelpRequestHelperDeclined(db, id, user, a)
+		notifyHelpRequestHelperDeclined(db, id, user, a.Accepted)
 		writeHelpJSON(w, http.StatusOK, map[string]string{"status": "declined"})
 	}
 }
@@ -393,8 +429,9 @@ func MarkHelpRequestGiven(db *database.DB) http.HandlerFunc {
 }
 
 // ConfirmHelpRequest handles POST /api/v1/help/requests/{id}/confirm: the
-// person a request was for says the help arrived, or a coordinator says so
-// on their behalf, and is recorded as who did (confirmed_by).
+// person a request was for says the help was done, or, for somebody with no
+// account, a coordinator who was not one of its volunteers says so for them
+// (mayConfirm), and is recorded as who did (confirmed_by).
 func ConfirmHelpRequest(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
@@ -404,7 +441,7 @@ func ConfirmHelpRequest(db *database.DB) http.HandlerFunc {
 			return
 		}
 		if !a.mayConfirm() {
-			helpForbidden(w, "Only the person this was for, or a coordinator, can confirm it.")
+			helpForbidden(w, "Only the person this was for can confirm it, or a coordinator who wasn't one of its volunteers when that person has no account.")
 			return
 		}
 		if !helpWrite(db, w, "confirm help request "+id, func(tx *sql.Tx) error {
@@ -446,6 +483,43 @@ func WithdrawHelpRequest(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEventJSON(db, user.ID, "help.request_withdraw", "help_request", id,
 			map[string]any{"node_id": a.NodeID, "kind_id": a.KindID, "by_recipient": a.Recipient}, clientIP(r))
 		notifyHelpRequestUnassigned(db, id, user.ID, dropped, "withdrawn")
+		helpAnswerWith(db, w, user.ID, id)
+	}
+}
+
+// NotDoneHelpRequest handles POST /api/v1/help/requests/{id}/not-done: the
+// person a request was for says the help marked given was not done, or a
+// coordinator says so for somebody with no account (mayConfirm, the same
+// people who may confirm it). The request goes back to open with its
+// volunteers on it, none of them having given it, and the coordinators and
+// those volunteers are told. It may be said until the request is confirmed,
+// by them or by the sweep after helpGivenConfirmAfter.
+func NotDoneHelpRequest(db *database.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		user := middleware.UserFromContext(r.Context())
+		id := r.PathValue("id")
+		a, ok := helpAct(db, w, user, id)
+		if !ok {
+			return
+		}
+		if !a.mayConfirm() {
+			helpForbidden(w, "Only the person this was for can say it wasn't done, or a coordinator who wasn't one of its volunteers when that person has no account.")
+			return
+		}
+		var helpers []string
+		if !helpWrite(db, w, "help request not done "+id, func(tx *sql.Tx) error {
+			var err error
+			if helpers, err = idsList(tx,
+				`SELECT user_id FROM help_request_helpers WHERE request_id = ? AND given_at IS NOT NULL ORDER BY user_id`, id); err != nil {
+				return err
+			}
+			return helpTransition(tx, id, []string{"given"}, "open", helpTransitionBy{By: user.ID})
+		}) {
+			return
+		}
+		auth.LogAuditEventJSON(db, user.ID, "help.request_not_done", "help_request", id,
+			map[string]any{"node_id": a.NodeID, "kind_id": a.KindID, "by_recipient": a.Recipient}, clientIP(r))
+		notifyHelpRequestNotDone(db, id, user.ID, helpers)
 		helpAnswerWith(db, w, user.ID, id)
 	}
 }

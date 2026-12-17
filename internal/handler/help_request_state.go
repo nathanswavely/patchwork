@@ -15,27 +15,35 @@ import (
 // (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
 // decisions 10, 13 and 17).
 //
-// help_requests.state is written by this file and no other:
-// TestOnlyTheStateFileWritesARequestsState fails the build on an UPDATE or
-// an INSERT of help_requests anywhere else in the package. A request moves
+// help_requests is written by this file and no other:
+// TestOnlyTheStateFileWritesHelpRequests fails the build on any write to
+// help_requests in any other Go file of the repository. A request moves
 //
 //	received -> open                  a coordinator read it
 //	received, open -> declined        the patch will not serve it
 //	received, open -> withdrawn       the person it is for took it back
+//	received, open, given -> withdrawn
+//	                                  the patch can no longer serve the person
+//	                                  it is for (helpUnservableSQL)
 //	open -> given                     the first volunteer on it said it was done
-//	given -> confirmed                the person it was for, or a coordinator
-//	                                  for them, said it arrived
+//	given -> open                     the person it was for, or a coordinator
+//	                                  for somebody with no account, said it
+//	                                  was not done
+//	given -> confirmed                they said it was done, or nobody said
+//	                                  otherwise for helpGivenConfirmAfter
 //
-// and nothing else. Whether anybody is helping is never a state: it is read
-// from help_request_helpers, so a request whose volunteers all drop away
-// stays open, with nobody on it, on its coordinators' list (decision 13).
+// and nothing else. Every request therefore ends, and once it has ended its
+// personal details are erased (decision 17). Whether anybody is helping is
+// never a state: it is read from help_request_helpers, so a request whose
+// volunteers all drop away stays open, with nobody on it, on its
+// coordinators' list (decision 13).
 
 // helpTransitions names, for each state a request may move to, the states
 // it may move from.
 var helpTransitions = map[string][]string{
-	"open":      {"received"},
+	"open":      {"received", "given"},
 	"declined":  {"received", "open"},
-	"withdrawn": {"received", "open"},
+	"withdrawn": {"received", "open", "given"},
 	"given":     {"open"},
 	"confirmed": {"given"},
 }
@@ -45,7 +53,14 @@ var helpTransitions = map[string][]string{
 var helpClosedStates = map[string]bool{"confirmed": true, "declined": true, "withdrawn": true}
 
 // helpEraseAfter is how long a closed request keeps its personal details.
+// The shipped privacy policy states it (TestThePrivacyPolicySaysWhatHelpHolds).
 const helpEraseAfter = 30 * 24 * time.Hour
+
+// helpGivenConfirmAfter is how long a request marked given waits for the
+// person it was for to say whether it was done. Past it, nobody having said
+// otherwise, the sweep confirms it with nobody recorded as confirming, and
+// the thirty days to erasure begin. The privacy policy states it too.
+const helpGivenConfirmAfter = 14 * 24 * time.Hour
 
 // errHelpRequestMoved is the 409 for an act on a request that is not where
 // the act needs it: answered by somebody else a moment ago, or already past
@@ -53,8 +68,9 @@ const helpEraseAfter = 30 * 24 * time.Hour
 var errHelpRequestMoved = errHelpRefused{http.StatusConflict, "This request has moved on. Reload to see where it stands."}
 
 // helpTransitionBy is who moves a request, and what they say with it. By is
-// stamped as the reviewer on open and declined, and as who confirmed on
-// confirmed. Message is a decline's message to the person it was for.
+// stamped as the reviewer on open (from received) and declined, and as who
+// confirmed on confirmed, where empty is nobody: the sweep. Message is a
+// decline's message to the person it was for.
 type helpTransitionBy struct {
 	By      string
 	Message string
@@ -80,16 +96,33 @@ func helpTransition(tx *sql.Tx, requestID string, from []string, to string, by h
 	now := time.Now().UTC().Format(time.RFC3339)
 	sets := []string{"state = ?", "updated_at = ?"}
 	args := []any{to, now}
-	switch to {
-	case "open":
+	notDone := to == "open" && len(from) == 1 && from[0] == "given"
+	switch {
+	case to == "open" && notDone:
+		// Back to open with its volunteers on it, none of them having
+		// given it yet: they read the address again, since they are
+		// needed again.
+		if _, err := tx.Exec(`UPDATE help_request_helpers SET given_at = NULL WHERE request_id = ?`, requestID); err != nil {
+			return err
+		}
+	case to == "open":
+		for _, s := range from {
+			if s != "received" {
+				return fmt.Errorf("help transition to open from %v mixes a review with a not-done", from)
+			}
+		}
 		sets = append(sets, "reviewed_by = ?", "reviewed_at = ?")
 		args = append(args, by.By, now)
-	case "declined":
+	case to == "declined":
 		sets = append(sets, "reviewed_by = ?", "reviewed_at = ?", "declined_message = ?")
 		args = append(args, by.By, now, by.Message)
-	case "confirmed":
+	case to == "confirmed":
+		var confirmedBy any
+		if by.By != "" {
+			confirmedBy = by.By
+		}
 		sets = append(sets, "confirmed_by = ?")
-		args = append(args, by.By)
+		args = append(args, confirmedBy)
 	}
 	if helpClosedStates[to] {
 		sets = append(sets, "closed_at = ?")
@@ -174,32 +207,130 @@ func helpErase(tx *sql.Tx, requestID string) error {
 	return err
 }
 
-// SweepHelpRequests erases the requests that closed more than thirty days
-// ago (decision 17). Each in its own transaction, so one that fails is tried
-// again on the next pass and holds up none of the others.
+// SweepHelpRequests is the hourly pass that makes every request end, and
+// then erases it (decisions 13 and 17):
+//
+//  1. a request the patch can no longer serve (helpUnservableSQL) is
+//     withdrawn, its volunteers taken off, and those who had accepted told;
+//  2. a request marked given that nobody has said was or was not done, for
+//     helpGivenConfirmAfter since it was first marked, is confirmed with
+//     nobody recorded as confirming;
+//  3. a request closed for helpEraseAfter is erased.
+//
+// Each request in its own transaction, so one that fails is tried again on
+// the next pass and holds up none of the others.
 func SweepHelpRequests(db *database.DB) {
-	cutoff := time.Now().UTC().Add(-helpEraseAfter).Format(time.RFC3339)
-	ids, err := idsList(db,
-		`SELECT id FROM help_requests WHERE erased_at IS NULL AND closed_at IS NOT NULL AND closed_at < ? ORDER BY closed_at`, cutoff)
-	if err != nil {
-		log.Printf("help requests sweep: %v", err)
-		return
-	}
-	for _, id := range ids {
-		tx, err := db.Begin()
+	now := time.Now().UTC()
+	each := func(what, query string, act func(tx *sql.Tx, id string) error, args ...any) {
+		ids, err := idsList(db, query, args...)
 		if err != nil {
-			log.Printf("help requests sweep: %v", err)
+			log.Printf("help requests sweep: %s: %v", what, err)
 			return
 		}
-		if err := helpErase(tx, id); err != nil {
-			_ = tx.Rollback()
-			log.Printf("help requests sweep: erase %s: %v", id, err)
-			continue
-		}
-		if err := tx.Commit(); err != nil {
-			log.Printf("help requests sweep: commit %s: %v", id, err)
+		for _, id := range ids {
+			tx, err := db.Begin()
+			if err != nil {
+				log.Printf("help requests sweep: %v", err)
+				return
+			}
+			if err := act(tx, id); err != nil {
+				_ = tx.Rollback()
+				log.Printf("help requests sweep: %s %s: %v", what, id, err)
+				continue
+			}
+			if err := tx.Commit(); err != nil {
+				log.Printf("help requests sweep: commit %s %s: %v", what, id, err)
+			}
 		}
 	}
+
+	var withdrawn []helpWithdrawal
+	each("withdraw",
+		`SELECT r.id FROM help_requests r JOIN help_recipients hr ON hr.id = r.recipient_id JOIN nodes hn ON hn.id = r.node_id
+		  WHERE r.erased_at IS NULL AND r.state IN ('received','open','given') AND `+helpUnservableSQL()+`
+		  ORDER BY r.created_at, r.id`,
+		func(tx *sql.Tx, id string) error {
+			w, err := helpWithdrawTx(tx, id)
+			if err == nil {
+				withdrawn = append(withdrawn, w)
+			}
+			return err
+		})
+	notifyHelpRequestsWithdrawn(db, withdrawn)
+
+	each("confirm",
+		`SELECT r.id FROM help_requests r
+		  WHERE r.erased_at IS NULL AND r.state = 'given'
+		    AND (SELECT MIN(h.given_at) FROM help_request_helpers h WHERE h.request_id = r.id) < ?
+		  ORDER BY r.created_at, r.id`,
+		func(tx *sql.Tx, id string) error {
+			return helpTransition(tx, id, []string{"given"}, "confirmed", helpTransitionBy{})
+		}, now.Add(-helpGivenConfirmAfter).Format(time.RFC3339))
+
+	each("erase",
+		`SELECT id FROM help_requests WHERE erased_at IS NULL AND closed_at IS NOT NULL AND closed_at < ? ORDER BY closed_at`,
+		helpErase, now.Add(-helpEraseAfter).Format(time.RFC3339))
+}
+
+// helpWithdrawal is one request withdrawn because the patch can no longer
+// serve it, and the volunteers who had accepted it and are to be told.
+type helpWithdrawal struct {
+	RequestID string
+	Accepted  []string
+}
+
+// helpWithdrawTx withdraws one request that is not yet closed, whatever
+// state it is in, taking off everybody on it who has not given the help.
+// It is how a request ends when the patch can no longer serve the person it
+// is for. It returns who had accepted, for the caller to tell after commit.
+func helpWithdrawTx(tx *sql.Tx, requestID string) (helpWithdrawal, error) {
+	w := helpWithdrawal{RequestID: requestID}
+	var state string
+	if err := tx.QueryRow(`SELECT state FROM help_requests WHERE id = ?`, requestID).Scan(&state); err != nil {
+		return w, err
+	}
+	if helpClosedStates[state] {
+		return w, nil
+	}
+	accepted, err := idsList(tx,
+		`SELECT user_id FROM help_request_helpers WHERE request_id = ? AND accepted_at IS NOT NULL AND given_at IS NULL ORDER BY user_id`, requestID)
+	if err != nil {
+		return w, err
+	}
+	if _, err := tx.Exec(`DELETE FROM help_request_helpers WHERE request_id = ? AND given_at IS NULL`, requestID); err != nil {
+		return w, err
+	}
+	w.Accepted = accepted
+	return w, helpTransition(tx, requestID, []string{state}, "withdrawn", helpTransitionBy{})
+}
+
+// helpWithdrawRecipientTx withdraws every request not yet closed that a
+// member asked for themselves, in one patch, or in every patch where nodeID
+// is empty. A ban that is not held for a vote calls it in the ban's own
+// transaction, and account deletion in the deletion's, so a request never
+// outlives the person's place in the patch; the sweep catches anything
+// written another way (helpUnservableSQL).
+func helpWithdrawRecipientTx(tx *sql.Tx, nodeID, userID string) ([]helpWithdrawal, error) {
+	query := `SELECT r.id FROM help_requests r JOIN help_recipients hr ON hr.id = r.recipient_id
+		  WHERE hr.user_id = ? AND r.state IN ('received','open','given')`
+	args := []any{userID}
+	if nodeID != "" {
+		query += ` AND r.node_id = ?`
+		args = append(args, nodeID)
+	}
+	ids, err := idsList(tx, query+` ORDER BY r.created_at, r.id`, args...)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]helpWithdrawal, 0, len(ids))
+	for _, id := range ids {
+		w, err := helpWithdrawTx(tx, id)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, w)
+	}
+	return out, nil
 }
 
 // eraseHelpRecipientOf carries out account deletion for the requests a
@@ -235,13 +366,10 @@ func eraseHelpRecipientOf(tx *sql.Tx, userID string) error {
 	}
 	_ = rows.Close()
 	for _, r := range reqs {
-		if r.state == "received" || r.state == "open" {
-			if _, err := tx.Exec(`DELETE FROM help_request_helpers WHERE request_id = ?`, r.id); err != nil {
-				return err
-			}
-			if err := helpTransition(tx, r.id, []string{r.state}, "withdrawn", helpTransitionBy{By: userID}); err != nil {
-				return err
-			}
+		// DeleteMyAccount has withdrawn these already, so it can tell the
+		// volunteers who had accepted; this holds for any other caller.
+		if _, err := helpWithdrawTx(tx, r.id); err != nil {
+			return err
 		}
 		if err := helpErase(tx, r.id); err != nil {
 			return err

@@ -189,6 +189,10 @@ func SetHelpAreas(db *database.DB) http.HandlerFunc {
 
 		var areas []model.HelpArea
 		var added, removed int
+		// Requests still waiting in an area removed now sit under "Not
+		// sure" (the schema's ON DELETE SET NULL), and whoever covers that
+		// is told: one notice per kind, a request of it and how many.
+		moved, movedCount := map[string]string{}, map[string]int{}
 		if !helpWrite(db, w, "set help areas for "+nodeID, func(tx *sql.Tx) error {
 			if len(req.Areas) > maxHelpAreas {
 				return helpBad("a patch can keep at most %d areas", maxHelpAreas)
@@ -228,6 +232,9 @@ func SetHelpAreas(db *database.DB) http.HandlerFunc {
 				if kept[id] {
 					continue
 				}
+				if err := helpRequestsInArea(tx, id, moved, movedCount); err != nil {
+					return err
+				}
 				if _, err := tx.Exec(`DELETE FROM help_areas WHERE id = ? AND node_id = ?`, id, nodeID); err != nil {
 					return err
 				}
@@ -259,6 +266,7 @@ func SetHelpAreas(db *database.DB) http.HandlerFunc {
 		}
 		auth.LogAuditEventJSON(db, user.ID, "help.areas_set", "node", nodeID,
 			map[string]any{"node_id": nodeID, "count": len(areas), "added": added, "removed": removed}, clientIP(r))
+		notifyHelpRequestsMovedToNotSure(db, user.ID, moved, movedCount)
 		writeHelpJSON(w, http.StatusOK, map[string]any{"areas": areas})
 	}
 }
