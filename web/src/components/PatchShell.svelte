@@ -219,11 +219,11 @@
   );
 
   // Liquid Textile's bar holds five tabs at most, and an admin of a patch
-  // that takes volunteers has six. Settings is the one tab only admins
-  // have, so on a phone it leaves the bar for a row in the sheet under the
-  // patch's name (PatchBarMenu) and everybody in a patch finds the same bar
-  // at the foot.
-  const barTabs = $derived(tabs.filter((t) => t.id !== 'settings'));
+  // that takes volunteers has six. On a phone the bar is for what people
+  // come to do, and what is about the patch itself, how it runs and how it
+  // is set up, is a row in the sheet under its name (PatchBarMenu).
+  const IN_SHEET = new Set(['governance', 'settings']);
+  const barTabs = $derived(tabs.filter((t) => !IN_SHEET.has(t.id)));
   const tabBar = $derived(barTabs.length >= 2 && barTabs.length <= 5);
 
   let finderProvider = $derived(workspaceFinderProvider(slug));
@@ -260,6 +260,7 @@
           {node}
           {isAdmin}
           hasSettings={tabs.some((t) => t.id === 'settings')}
+          hasGovernance={tabs.some((t) => t.id === 'governance')}
           {isUnclaimed}
           {isBanned}
           {viewerTrusted}
@@ -272,7 +273,7 @@
         />
       </div>
       <div class="crumb-group">
-        <ContextCrumb label={node?.name || slug} href={`${basePath}/governance`} />
+        <ContextCrumb label={node?.name || slug} href={`${basePath}/events`} />
         <a
           href="/patches/{slug}"
           class="view-profile-action"
@@ -326,7 +327,7 @@
           <a
             href={tab.href}
             class="lt-tab workspace-tab"
-            class:in-sheet={tab.id === 'settings'}
+            class:in-sheet={IN_SHEET.has(tab.id)}
             aria-current={activeTab === tab.id ? 'page' : undefined}
             onclick={(e) => handleTabClick(e, tab.href)}
           >

@@ -542,6 +542,13 @@
           "quote": "\""
         },
         {
+          "file": "web/src/components/PatchBarMenu.svelte",
+          "line": 158,
+          "kind": "markup",
+          "raw": "Governance",
+          "quote": null
+        },
+        {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
           "line": 450,
           "kind": "markup",
@@ -37988,7 +37995,7 @@
         },
         {
           "file": "web/src/components/PatchBarMenu.svelte",
-          "line": 141,
+          "line": 165,
           "kind": "markup",
           "raw": "Settings",
           "quote": null
@@ -44937,24 +44944,42 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchBarMenu.svelte",
-          "line": 136,
+          "line": 153,
           "kind": "markup",
           "raw": "View the public profile",
           "quote": null
         },
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 280,
+          "line": 281,
           "kind": "attr:title",
           "raw": "View the public profile",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 281,
+          "line": 282,
           "kind": "attr:aria-label",
           "raw": "View the public profile",
           "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "da8b12f11feb",
+      "text": "{votesOwed} to vote on",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchBarMenu.svelte",
+          "line": 159,
+          "kind": "markup",
+          "raw": "{votesOwed} to vote on",
+          "quote": null
         }
       ]
     },
@@ -44969,14 +44994,14 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchBarMenu.svelte",
-          "line": 153,
+          "line": 177,
           "kind": "markup",
           "raw": "Subscribe",
           "quote": null
         },
         {
           "file": "web/src/components/PatchBarMenu.svelte",
-          "line": 180,
+          "line": 204,
           "kind": "markup",
           "raw": "Subscribe",
           "quote": null
@@ -45001,7 +45026,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchBarMenu.svelte",
-          "line": 159,
+          "line": 183,
           "kind": "markup",
           "raw": "Report",
           "quote": null
@@ -47254,7 +47279,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 288,
+          "line": 289,
           "kind": "attr:placeholder",
           "raw": "Search this patch…",
           "quote": "\""
@@ -47272,7 +47297,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 306,
+          "line": 307,
           "kind": "markup",
           "raw": "Retry",
           "quote": null

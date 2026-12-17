@@ -176,8 +176,9 @@ describe('the workspace tabs are a bottom bar on a narrow screen', () => {
     // An admin of a patch that takes volunteers has six and the bar holds
     // five, so on a phone Settings is a row in the patch name's sheet (barTabs below).
     expect(workspaceTabs({ isAdmin: true, membershipRole: 'admin', takesVolunteers: true })).toHaveLength(6);
-    expect(shell).toContain("const barTabs = $derived(tabs.filter((t) => t.id !== 'settings'));");
-    expect(shell).toContain("class:in-sheet={tab.id === 'settings'}");
+    expect(shell).toContain("const IN_SHEET = new Set(['governance', 'settings']);");
+    expect(shell).toContain('const barTabs = $derived(tabs.filter((t) => !IN_SHEET.has(t.id)));');
+    expect(shell).toContain("class:in-sheet={IN_SHEET.has(tab.id)}");
     expect(shell).toMatch(/\.workspace-tab\.in-sheet \{\s*display: none;/);
     expect(shell).toContain("hasSettings={tabs.some((t) => t.id === 'settings')}");
     expect(source('components/PatchBarMenu.svelte')).toContain('{#if hasSettings}');
