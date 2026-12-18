@@ -141,9 +141,9 @@ describe('the pages ask the server and offer only what it allows', () => {
     expect(list).toContain('api(`nodes/${slug}/help/requests?${query(which, nextCursor)}`)');
   });
 
-  it('puts the coordinators\' requests first and keeps a volunteer\'s own list to members', () => {
+  it('puts the coordinators\' requests first and keeps a volunteer\'s own list to volunteers', () => {
     const sections = shipped('lib/helpSections.js');
     expect(sections.indexOf("id: 'requests'")).toBeLessThan(sections.indexOf("id: 'volunteers'"));
-    expect(sections).toContain("{ id: 'yours', label: 'Your help', component: HelpYours, forCoordinators: false, forMembers: true }");
+    expect(sections).toContain("{ id: 'yours', label: 'Your help', component: HelpYours, forCoordinators: false, forVolunteers: true }");
   });
 });

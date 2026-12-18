@@ -26367,7 +26367,7 @@
         },
         {
           "file": "web/src/pages/PatchHelpDesk.svelte",
-          "line": 85,
+          "line": 91,
           "kind": "attr:aria-label",
           "raw": "Lend a hand",
           "quote": "\""
@@ -41523,10 +41523,11 @@
         },
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 107,
-          "kind": "markup",
+          "line": 94,
+          "kind": "js-string",
           "raw": "Requests",
-          "quote": null
+          "quote": "'",
+          "at": "label"
         },
         {
           "file": "web/src/pages/PatchHelpRequestNew.svelte",
@@ -41594,14 +41595,14 @@
         },
         {
           "file": "web/src/pages/PatchHelpDesk.svelte",
-          "line": 79,
+          "line": 85,
           "kind": "markup",
           "raw": "Could not load this.",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 101,
+          "line": 105,
           "kind": "markup",
           "raw": "Could not load this.",
           "quote": null
@@ -41717,14 +41718,14 @@
         },
         {
           "file": "web/src/pages/PatchHelpDesk.svelte",
-          "line": 82,
+          "line": 88,
           "kind": "markup",
           "raw": "Loading...",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 104,
+          "line": 108,
           "kind": "markup",
           "raw": "Loading...",
           "quote": null
@@ -41946,7 +41947,7 @@
         },
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 99,
+          "line": 103,
           "kind": "markup",
           "raw": "Not found.",
           "quote": null
@@ -45570,7 +45571,7 @@
         },
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 134,
+          "line": 138,
           "kind": "markup",
           "raw": "Address",
           "quote": null
@@ -48684,21 +48685,21 @@
         },
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 255,
+          "line": 259,
           "kind": "attr:label",
           "raw": "Decline",
           "quote": "\""
         },
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 256,
+          "line": 260,
           "kind": "markup",
           "raw": "Decline",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 262,
+          "line": 266,
           "kind": "markup",
           "raw": "Decline",
           "quote": null
@@ -53709,7 +53710,7 @@
         },
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 242,
+          "line": 246,
           "kind": "attr:label",
           "raw": "Withdraw",
           "quote": "\""
@@ -53867,7 +53868,7 @@
         },
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 258,
+          "line": 262,
           "kind": "markup",
           "raw": "Message",
           "quote": null
@@ -60869,6 +60870,13 @@
         {
           "file": "web/src/lib/helpSections.js",
           "line": 34,
+          "kind": "js-string",
+          "raw": "Your help",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 97,
           "kind": "js-string",
           "raw": "Your help",
           "quote": "'"
@@ -80741,7 +80749,7 @@
         },
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 128,
+          "line": 132,
           "kind": "markup",
           "raw": "When",
           "quote": null
@@ -81823,7 +81831,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 117,
+          "line": 121,
           "kind": "markup",
           "raw": "The details were removed.",
           "quote": null
@@ -81841,7 +81849,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 121,
+          "line": 125,
           "kind": "markup",
           "raw": "For",
           "quote": null
@@ -81859,7 +81867,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 131,
+          "line": 135,
           "kind": "markup",
           "raw": "Area",
           "quote": null
@@ -81884,7 +81892,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 138,
+          "line": 142,
           "kind": "markup",
           "raw": "People needed",
           "quote": null
@@ -81909,7 +81917,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 148,
+          "line": 152,
           "kind": "markup",
           "raw": "Declined:",
           "quote": null
@@ -81927,14 +81935,14 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 153,
+          "line": 157,
           "kind": "markup",
           "raw": "Who helps",
           "quote": null
         },
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 189,
+          "line": 193,
           "kind": "markup",
           "raw": "Who helps",
           "quote": null
@@ -81952,7 +81960,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 155,
+          "line": 159,
           "kind": "markup",
           "raw": "No approved volunteers for this.",
           "quote": null
@@ -81970,7 +81978,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 157,
+          "line": 161,
           "kind": "markup",
           "raw": "{placesTaken(request)} of {request.hands_wanted} accepted",
           "quote": null
@@ -81988,7 +81996,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 172,
+          "line": 176,
           "kind": "markup",
           "raw": "Notifications off",
           "quote": null

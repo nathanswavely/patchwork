@@ -90,7 +90,11 @@
   // Where "back" leads: a coordinator to the list, anybody else to the
   // requests that are theirs.
   let back = $derived(
-    request?.view === 'coordinating' ? `/patches/${slug}/lend-a-hand/requests` : `/patches/${slug}/lend-a-hand/yours`
+    request?.view === 'coordinating'
+      ? { href: `/patches/${slug}/lend-a-hand/requests`, label: 'Requests' }
+      : request?.view === 'own'
+        ? { href: `/patches/${slug}`, label: node?.name || 'Back' }
+        : { href: `/patches/${slug}/lend-a-hand/yours`, label: 'Your help' }
   );
 </script>
 
@@ -103,8 +107,8 @@
   {:else if !request}
     <p class="lt-muted">Loading...</p>
   {:else}
-    <a href={back} class="lt-btn lt-btn-ghost lt-btn-sm back" onclick={(e) => { e.preventDefault(); navigate(back); }}>
-      <CaretLeft size={14} weight="bold" /> Requests
+    <a href={back.href} class="lt-btn lt-btn-ghost lt-btn-sm back" onclick={(e) => { e.preventDefault(); navigate(back.href); }}>
+      <CaretLeft size={14} weight="bold" /> {back.label}
     </a>
 
     <div class="lt-card card">

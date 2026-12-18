@@ -16,8 +16,8 @@
  *   with the function that replaces it after a write.
  * - `forCoordinators` shows it only to a person that read says coordinates
  *   a kind of help in the patch or is its admin (`viewer.coordinates`).
- * - `forMembers` shows it only to the patch's members and admins
- *   (`viewer.member`), whose read it is.
+ * - `forVolunteers` shows it only to a member the patch has approved as a
+ *   volunteer for something, since only they are put on a request.
  *   Otherwise everyone who can open the page sees it.
  */
 import HelpVolunteer from '../components/HelpVolunteer.svelte';
@@ -31,6 +31,6 @@ export const helpSections = [
   // everybody else has only the one section and lands on that.
   { id: 'requests', label: 'Requests', component: HelpRequests, forCoordinators: true },
   { id: 'volunteers', label: 'Volunteers', component: HelpVolunteers, forCoordinators: true },
-  { id: 'yours', label: 'Your help', component: HelpYours, forCoordinators: false, forMembers: true },
+  { id: 'yours', label: 'Your help', component: HelpYours, forCoordinators: false, forVolunteers: true },
   { id: 'volunteer', label: 'Sign up', component: HelpVolunteer, forCoordinators: false },
 ];
