@@ -26230,14 +26230,7 @@
         },
         {
           "file": "web/src/pages/PatchHelpDesk.svelte",
-          "line": 77,
-          "kind": "markup",
-          "raw": "Lend a hand",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchHelpDesk.svelte",
-          "line": 87,
+          "line": 83,
           "kind": "attr:aria-label",
           "raw": "Lend a hand",
           "quote": "\""
@@ -41260,7 +41253,7 @@
         },
         {
           "file": "web/src/pages/PatchHelpDesk.svelte",
-          "line": 84,
+          "line": 80,
           "kind": "markup",
           "raw": "Loading...",
           "quote": null
@@ -41870,7 +41863,7 @@
         },
         {
           "file": "web/src/pages/PatchHelpDesk.svelte",
-          "line": 81,
+          "line": 77,
           "kind": "markup",
           "raw": "Could not load this.",
           "quote": null

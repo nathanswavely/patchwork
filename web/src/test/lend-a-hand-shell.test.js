@@ -90,8 +90,8 @@ describe('the route and the page', () => {
     expect(app).toContain('<PatchHelpDesk />');
   });
 
-  it('is titled Lend a hand and renders the registry', () => {
-    expect(page).toContain('<h1>Lend a hand</h1>');
+  it('leaves its name to the tab and renders the registry', () => {
+    expect(page).not.toContain('<h1>');
     expect(page).toContain("import { helpSections } from '../lib/helpSections.js'");
     expect(page).toContain('<Section {slug} {node} {volunteering} {onVolunteering} />');
   });

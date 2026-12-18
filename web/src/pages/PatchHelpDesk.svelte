@@ -73,10 +73,6 @@
 </script>
 
 <div class="lt-fade-in">
-  <div class="page-header">
-    <h1>Lend a hand</h1>
-  </div>
-
   {#if failed}
     <p class="lt-error-text">Could not load this.</p>
     <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { failed = false; load(slug); }}>Try again</button>
