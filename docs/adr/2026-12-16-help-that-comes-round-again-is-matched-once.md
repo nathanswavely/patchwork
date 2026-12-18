@@ -249,6 +249,13 @@ volunteer stops being sent the name, the contact and the address once they
 have marked their help done. A coordinator confirms only for a person with
 no account, and never help they gave themselves.
 
+- A patch that has moved still takes requests. Only its own members and
+  coordinators can make one, and a moved patch's members keep every act
+  they had (docs/adr/090). Asking to volunteer is refused there because a
+  yes makes a new member, and a request makes nobody anything. The public
+  help page, which lets people outside the patch ask, has to decide this
+  again for them.
+
 **15. Standing help is kept apart from single requests, and is built in one
 piece.** A match, and a person waiting for one, are not single requests with
 a flag on them. They have tables of their own.
