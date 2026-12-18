@@ -112,6 +112,7 @@ export function registerAppRoutes() {
   addRoute('/patches/:slug/settings/notifications', 'patchSettingsNotifications');
   addRoute('/patches/:slug/settings/noticeboard', 'patchSettingsNoticeboard');
   addRoute('/patches/:slug/settings/help', 'patchSettingsHelp');
+  addRoute('/patches/:slug/settings/help/:kind', 'patchSettingsHelpKind');
   addRoute('/patches/:slug/settings/verification', 'patchSettingsVerification');
   addRoute('/patches/:slug/settings/intro', 'patchSettingsIntro');
   addRoute('/patches/:slug/settings/danger', 'patchSettingsDanger');

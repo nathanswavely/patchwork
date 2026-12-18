@@ -90,15 +90,15 @@ describe('the route and the page', () => {
     expect(app).toContain('<PatchHelpDesk />');
   });
 
-  it('is titled Lend a hand and renders the registry', () => {
-    expect(page).toContain('<h1>Lend a hand</h1>');
+  it('leaves its name to the tab and renders the registry', () => {
+    expect(page).not.toContain('<h1>');
     expect(page).toContain("import { helpSections } from '../lib/helpSections.js'");
     expect(page).toContain('<Section {slug} {node} {volunteering} {onVolunteering} />');
   });
 
-  it('has the two sections, the second for coordinators', () => {
+  it('has the two sections, the one for coordinators first', () => {
     const sections = shipped('lib/helpSections.js');
-    expect(sections).toContain("{ id: 'volunteer', label: 'Volunteer', component: HelpVolunteer, forCoordinators: false }");
+    expect(sections).toContain("{ id: 'volunteer', label: 'Sign up', component: HelpVolunteer, forCoordinators: false }");
     expect(sections).toContain("{ id: 'volunteers', label: 'Volunteers', component: HelpVolunteers, forCoordinators: true }");
   });
 
@@ -122,7 +122,9 @@ describe('the page calls the six endpoints and no other', () => {
     expect(apiCalls().sort()).toEqual([
       'DELETE nodes/${slug}/help/kinds/${kind.id}/volunteer',
       'GET nodes/${asked}/help/volunteering',
-      // Twice: the first page, and "More".
+      // Three times: the first page, "More", and the counts read again
+      // after an answer where the server counts people.
+      'GET nodes/${slug}/help/volunteers',
       'GET nodes/${slug}/help/volunteers',
       'GET nodes/${slug}/help/volunteers',
       'POST nodes/${slug}/help/kinds/${kind.id}/volunteer/pause',
@@ -172,7 +174,11 @@ describe('the ask is sent whole', () => {
   });
 
   it('shows a declined area that waits as a line, and a closed or moved ask with only Pause and Step back', () => {
-    expect(card).toContain('let offered = $derived(areas.filter((a) => !waitingToAskAgain(mine, a.id)));');
+    // Each area is one line: a declined one that waits is its name, the
+    // word and the day, where the others have a tick and their standing.
+    expect(card).toMatch(/\{#if waitingToAskAgain\(mine, area\.id\)\}\s*<p class="area-line">/);
+    expect(card).toContain("{', ask again after '}{stands.again}");
+    expect(card).toContain('let rows = $derived(frozen || areas.length === 0 ? all : all.filter((r) => !listedNames.has(r.name)));');
     expect(card).toContain("{', ask again after '}{row.again}");
     expect(card).toContain('let frozen = $derived(closed || moved);');
     const frozen = card.slice(card.indexOf('{#if frozen}'), card.indexOf('{:else}', card.indexOf('{#if frozen}\n    {#if closed}')));
@@ -226,7 +232,7 @@ describe('the ask is sent whole', () => {
   });
 
   it('draws no area control where the patch keeps none', () => {
-    expect(card).toMatch(/\{#if areas\.length > 0 && offered\.length > 0\}\s*<fieldset class="areas">/);
+    expect(card).toMatch(/\{#if areas\.length > 0\}\s*<fieldset class="areas">/);
   });
 });
 
@@ -249,7 +255,17 @@ describe('the coordinators\' list is paged', () => {
     expect(list).toContain("answerConfirm(item, 'approve')");
     expect(list).toContain("answerConfirm(item, 'decline')");
     expect(list).toContain("body: { answer: verdict },");
-    expect(list).toContain("{item.is_member ? 'Member' : 'Not a member'}");
+    expect(list).toContain("{card.is_member ? 'Member' : 'Not a member'}");
+  });
+
+  it('draws one card per person and help type, each area a row to answer', () => {
+    expect(list).toContain('let cards = $derived(asksByPerson(items, volunteering?.areas));');
+    expect(list).toContain('{#each cards as card (card.key)}');
+    expect(list).toContain('{#each card.rows as item (item.id)}');
+  });
+
+  it('says on a waiting row that it was declined before', () => {
+    expect(list).toContain('{#if item.declined_before}<span class="lt-tag">Declined before</span>{/if}');
   });
 });
 

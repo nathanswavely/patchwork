@@ -10,6 +10,12 @@
    *
    * Two roots, so the page can stand the button on the date filter's line
    * and give the row its own.
+   *
+   * On the whole-quilt list the panel also lists the patches whose events
+   * the reader muted, each with Unmute, at its foot
+   * (docs/adr/2026-12-17-a-reader-can-mute-a-patchs-events-in-the-events-list.md).
+   * A mute is not a filter: it is not counted on the button, and Clear
+   * leaves it alone.
    */
   import { X } from 'phosphor-svelte';
   import {
@@ -25,7 +31,25 @@
   import FunnelButton from './FunnelButton.svelte';
   import TagFinder from './TagFinder.svelte';
 
-  let open = $state(false);
+  let {
+    // [{ node_id, name }] — empty everywhere but the whole-quilt list.
+    muted = [],
+    onUnmute = null,
+    open = $bindable(false),
+  } = $props();
+
+  let unmuting = $state('');
+
+  async function unmute(p) {
+    if (unmuting || !onUnmute) return;
+    unmuting = p.node_id;
+    try {
+      await onUnmute(p);
+    } finally {
+      unmuting = '';
+    }
+  }
+
   let wrapEl = $state(null);
   let count = $derived(getActiveFilterCount());
   let query = $derived(getSearchQuery());
@@ -41,7 +65,7 @@
 
 <svelte:window onclick={onWindowClick} onkeydown={onWindowKeydown} />
 
-{#if getAllTags().length > 0 || query.trim()}
+{#if getAllTags().length > 0 || query.trim() || muted.length > 0}
   <div class="funnel" bind:this={wrapEl}>
     <FunnelButton
       label="Filter"
@@ -52,7 +76,26 @@
     />
     {#if open}
       <div class="funnel-panel" role="dialog" aria-label="Filter by tag">
-        <TagFinder />
+        {#if getAllTags().length > 0}
+          <TagFinder />
+        {/if}
+        {#if muted.length > 0}
+          <div class="muted-patches">
+            <h3 class="muted-head">Muted patches</h3>
+            <ul class="muted-list">
+              {#each muted as p (p.node_id)}
+                <li class="muted-row">
+                  <span class="muted-name">{p.name}</span>
+                  <button
+                    class="lt-btn lt-btn-link lt-btn-sm"
+                    disabled={unmuting === p.node_id}
+                    onclick={() => unmute(p)}
+                  >Unmute</button>
+                </li>
+              {/each}
+            </ul>
+          </div>
+        {/if}
       </div>
     {/if}
   </div>
@@ -117,6 +160,46 @@
       right: 0;
       width: calc(100vw - 1.5rem);
     }
+  }
+
+  /* At the foot of the panel, under the tags, which scroll above it. */
+  .muted-patches {
+    flex: 0 0 auto;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .muted-head {
+    margin: 0 0 4px;
+    color: var(--color-text-muted);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .muted-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: 9rem;
+    overflow-y: auto;
+  }
+
+  .muted-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: var(--lt-target);
+  }
+
+  .muted-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .funnel-active {

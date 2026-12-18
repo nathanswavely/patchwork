@@ -298,8 +298,9 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			"is_unclaimed": isUnclaimed,
 			// Always stated, so a client never has to read an absent key as
 			// "no". Set for real below when there is a viewer to ask about.
-			"viewer_trusted": false,
-			"locations":      locationsOf(db, n.ID),
+			"viewer_trusted":      false,
+			"viewer_muted_events": false,
+			"locations":           locationsOf(db, n.ID),
 		}
 		// Whether a person can ask to volunteer here: one kind of help that
 		// takes asks, by helpKindTakesAsksSQL
@@ -441,6 +442,7 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			// folding the two together would make a UI that says "you are
 			// trusted here" to somebody who is not.
 			resp["viewer_trusted"] = viewerTrustedOn(db, user, n.ID, n.Status)
+			resp["viewer_muted_events"] = viewerMutedEvents(db, user.ID, n.ID)
 		}
 
 		w.Header().Set("Content-Type", "application/json")

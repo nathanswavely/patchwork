@@ -38,7 +38,8 @@ describe('TagPicker: the new-word field', () => {
 });
 
 describe('Patch Settings sends a suggestion when it is made', () => {
-  const settings = source('pages/PatchSettingsInfo.svelte');
+  // The Tags section is its own component now; the page only mounts it.
+  const settings = source('components/PatchSettingsTags.svelte');
 
   it('wires onSuggest rather than collecting chips for Save tags', () => {
     expect(settings).toContain('onSuggest={suggestTag}');
@@ -62,7 +63,7 @@ describe('the other pickers', () => {
   it('tells only people who suggest that an admin decides', () => {
     // An instance admin's field adds the tag outright, so the hint about an
     // admin deciding would describe a step that never happens for them.
-    for (const page of ['components/PatchFormAbout.svelte', 'pages/PatchSettingsInfo.svelte']) {
+    for (const page of ['components/PatchFormAbout.svelte', 'components/PatchSettingsTags.svelte']) {
       const src = source(page);
       expect(src).toMatch(/\{#if !isInstanceAdmin\(\)\}\s*Missing a word\? Suggest it/);
     }

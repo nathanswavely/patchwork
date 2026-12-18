@@ -5,21 +5,21 @@
   // grant on this kind, and not a role. Where the patch keeps areas the
   // grant covers every area or names the ones it covers.
   //
-  // Chosen from the patch's members, searched on the server, and saved as
-  // one PUT of the whole set.
-  import { untrack } from 'svelte';
+  // This edits `rows`, the page's draft of the whole set; the page saves it
+  // with the rest of the kind (HelpKindEditor). A person is added and their
+  // areas are changed in one small dialog: chosen from the patch's members,
+  // searched on the server, then what they cover.
+  import Modal from './Modal.svelte';
   import { api } from '../lib/api.js';
-  import { showToast } from '../stores/toast.svelte.js';
-  import { X } from 'phosphor-svelte';
-  import {
-    coordinatorRows, coordinatorsBody, coordinatorsProblem, sameCoordinators, coveringNothing,
-    MAX_COORDINATORS,
-  } from '../lib/helpSettings.js';
+  import { Plus, X } from 'phosphor-svelte';
+  import { coveringNothing, MAX_COORDINATORS } from '../lib/helpSettings.js';
 
-  let { slug = '', kind, areas = [], onSaved = () => {} } = $props();
+  let { slug = '', kind, areas = [], rows = $bindable([]), disabled = false } = $props();
 
-  let rows = $state(coordinatorRows(untrack(() => kind)));
-  let saving = $state(false);
+  // The dialog: closed, searching for somebody to add, or on one person's
+  // areas (`pick`), who is new or already a row.
+  let open = $state(false);
+  let pick = $state(null);
 
   let query = $state('');
   let found = $state([]);
@@ -29,8 +29,6 @@
   let timer = null;
 
   let chosen = $derived(new Set(rows.map((r) => r.user_id)));
-  let problem = $derived(coordinatorsProblem(rows, areas));
-  let changed = $derived(!sameCoordinators(rows, kind, areas));
   let canAdd = $derived(rows.length < MAX_COORDINATORS);
   // In a patch that keeps no areas there is nothing to choose, so a stored
   // grant that covers nothing is said in a line and mended by saving.
@@ -38,6 +36,31 @@
 
   function nameOf(person) {
     return person.display_name || person.username;
+  }
+
+  // What a row covers, in the patch's order.
+  function covers(row) {
+    if (areas.length === 0 || row.all_areas) return 'Every area';
+    const named = areas.filter((a) => row.area_ids.includes(a.id)).map((a) => a.name);
+    return named.length > 0 ? named.join(', ') : 'No areas';
+  }
+
+  function startAdding() {
+    query = '';
+    found = [];
+    searched = false;
+    pick = null;
+    open = true;
+  }
+
+  function startChanging(row) {
+    pick = { ...row, area_ids: row.area_ids.slice(), isNew: false };
+    open = true;
+  }
+
+  function close() {
+    open = false;
+    pick = null;
   }
 
   function typed() {
@@ -70,117 +93,66 @@
     }
   }
 
-  function add(person) {
+  function choose(person) {
     if (!canAdd || chosen.has(person.user_id)) return;
-    rows = [...rows, {
+    pick = {
       user_id: person.user_id,
       username: person.username || '',
       display_name: person.display_name || '',
       all_areas: true,
       area_ids: [],
-    }];
-    query = '';
-    found = [];
-    searched = false;
+      isNew: true,
+    };
+    // With no areas there is nothing more to ask.
+    if (areas.length === 0) done();
+  }
+
+  function toggleArea(areaId, on) {
+    const without = pick.area_ids.filter((id) => id !== areaId);
+    pick.area_ids = on ? [...without, areaId] : without;
+  }
+
+  let pickProblem = $derived(!!pick && !pick.all_areas && pick.area_ids.length === 0);
+
+  function done() {
+    if (!pick || pickProblem) return;
+    const { isNew, ...row } = pick;
+    rows = isNew ? [...rows, row] : rows.map((r) => (r.user_id === row.user_id ? row : r));
+    close();
   }
 
   function remove(userId) {
     rows = rows.filter((r) => r.user_id !== userId);
   }
-
-  function setEverywhere(row, everywhere) {
-    row.all_areas = everywhere;
-  }
-
-  function toggleArea(row, areaId, on) {
-    const without = row.area_ids.filter((id) => id !== areaId);
-    row.area_ids = on ? [...without, areaId] : without;
-  }
-
-  function undo() {
-    rows = coordinatorRows(kind);
-  }
-
-  async function save() {
-    if (saving || problem || !changed) return;
-    saving = true;
-    try {
-      const data = await api(`nodes/${slug}/help/kinds/${kind.id}/coordinators`, {
-        method: 'PUT',
-        body: coordinatorsBody(rows, areas),
-      });
-      const saved = Array.isArray(data?.coordinators) ? data.coordinators : [];
-      rows = coordinatorRows({ coordinators: saved });
-      onSaved(saved);
-      showToast('Coordinators saved', 'success');
-    } catch (e) {
-      showToast(e.message || 'Could not save the coordinators', 'error');
-    } finally {
-      saving = false;
-    }
-  }
 </script>
 
 <div class="coords">
   <p class="lt-hint">
-    The people who administrate this help-type.
+    The people who administrate this help type.
   </p>
 
   {#if rows.length > 0}
     <ul class="coord-list">
       {#each rows as row (row.user_id)}
         <li class="coord-item">
-          <div class="coord-head">
+          <div class="coord-text">
             <span class="coord-name">
               {nameOf(row)}{#if row.username && row.display_name && row.display_name !== row.username}{' '}<span class="lt-muted coord-handle">@{row.username}</span>{/if}
             </span>
-            <button
-              type="button"
-              class="lt-btn lt-btn-secondary coord-remove"
-              aria-label="Remove {nameOf(row)}"
-              disabled={saving}
-              onclick={() => remove(row.user_id)}
-            ><X size={16} /></button>
+            <span class="lt-muted coord-covers">{covers(row)}</span>
           </div>
           {#if areas.length > 0}
-            <div class="coord-cover" role="group" aria-label="What {nameOf(row)} covers">
-              <label class="lt-check">
-                <input
-                  type="radio"
-                  name="cover-{kind.id}-{row.user_id}"
-                  checked={row.all_areas}
-                  disabled={saving}
-                  onchange={() => setEverywhere(row, true)}
-                />
-                Every area
-              </label>
-              <label class="lt-check">
-                <input
-                  type="radio"
-                  name="cover-{kind.id}-{row.user_id}"
-                  checked={!row.all_areas}
-                  disabled={saving}
-                  onchange={() => setEverywhere(row, false)}
-                />
-                Named areas
-              </label>
-            </div>
-            {#if !row.all_areas}
-              <div class="coord-areas">
-                {#each areas as area (area.id)}
-                  <label class="lt-check">
-                    <input
-                      type="checkbox"
-                      checked={row.area_ids.includes(area.id)}
-                      disabled={saving}
-                      onchange={(e) => toggleArea(row, area.id, e.currentTarget.checked)}
-                    />
-                    {area.name}
-                  </label>
-                {/each}
-              </div>
-            {/if}
+            <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" {disabled} onclick={() => startChanging(row)}>
+              Change
+            </button>
           {/if}
+          <button
+            type="button"
+            class="lt-btn lt-btn-secondary coord-remove"
+            aria-label="Remove {nameOf(row)}"
+            {disabled}
+            onclick={() => remove(row.user_id)}
+          ><X size={16} /></button>
         </li>
       {/each}
     </ul>
@@ -189,6 +161,54 @@
   {/if}
 
   {#if canAdd}
+    <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm coord-add" {disabled} onclick={startAdding}>
+      <Plus size={14} /> Add a coordinator
+    </button>
+  {:else}
+    <p class="lt-muted coord-note">Up to {MAX_COORDINATORS} coordinators.</p>
+  {/if}
+
+  {#if stranded.length > 0}
+    <p class="lt-muted coord-note">
+      No areas left for {stranded.map(nameOf).join(', ')}. Saving sets every area.
+    </p>
+  {/if}
+</div>
+
+<Modal {open} label={pick ? nameOf(pick) : 'Add a coordinator'} onClose={close}>
+  {#if pick}
+    <h3 class="dialog-title">{nameOf(pick)}</h3>
+    <div class="coord-cover" role="group" aria-label="What {nameOf(pick)} covers">
+      <label class="lt-check">
+        <input type="radio" name="cover-{kind.id}" checked={pick.all_areas} onchange={() => { pick.all_areas = true; }} />
+        Every area
+      </label>
+      <label class="lt-check">
+        <input type="radio" name="cover-{kind.id}" checked={!pick.all_areas} onchange={() => { pick.all_areas = false; }} />
+        Named areas
+      </label>
+    </div>
+    {#if !pick.all_areas}
+      <div class="coord-areas">
+        {#each areas as area (area.id)}
+          <label class="lt-check">
+            <input
+              type="checkbox"
+              checked={pick.area_ids.includes(area.id)}
+              onchange={(e) => toggleArea(area.id, e.currentTarget.checked)}
+            />
+            {area.name}
+          </label>
+        {/each}
+      </div>
+    {/if}
+    <div class="lt-actions dialog-actions">
+      <button type="button" class="lt-btn lt-btn-primary" disabled={pickProblem} onclick={done}>
+        {pick.isNew ? 'Add' : 'Done'}
+      </button>
+      <button type="button" class="lt-btn lt-btn-secondary" onclick={close}>Cancel</button>
+    </div>
+  {:else}
     <label class="lt-label">
       Add a coordinator
       <input
@@ -196,7 +216,6 @@
         class="lt-field"
         placeholder="Search members"
         autocomplete="off"
-        disabled={saving}
         bind:value={query}
         oninput={typed}
       />
@@ -210,7 +229,7 @@
                 type="button"
                 class="found-row"
                 disabled={chosen.has(person.user_id)}
-                onclick={() => add(person)}
+                onclick={() => choose(person)}
               >
                 <span>{nameOf(person)}</span>
                 <span class="lt-muted found-detail">
@@ -224,28 +243,8 @@
         <p class="lt-muted coord-note">No members found.</p>
       {/if}
     {/if}
-  {:else}
-    <p class="lt-muted coord-note">Up to {MAX_COORDINATORS} coordinators.</p>
   {/if}
-
-  {#if problem}
-    <p class="lt-error-text coord-note">{problem}</p>
-  {:else if stranded.length > 0}
-    <p class="lt-muted coord-note">
-      No areas left for {stranded.map(nameOf).join(', ')}. Saving sets every area.
-    </p>
-  {/if}
-  {#if changed}
-    <div class="lt-actions">
-      <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" onclick={save} disabled={saving || !!problem}>
-        {saving ? 'Saving...' : 'Save coordinators'}
-      </button>
-      <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={undo} disabled={saving}>
-        Undo changes
-      </button>
-    </div>
-  {/if}
-</div>
+</Modal>
 
 <style>
   .coords { display: flex; flex-direction: column; gap: 0.6rem; }
@@ -261,17 +260,27 @@
   }
 
   .coord-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     padding: 0.5rem 0.75rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
   }
 
-  .coord-head {
+  .coord-text {
+    flex: 1;
+    min-width: 0;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
+    flex-direction: column;
+    gap: 0.1rem;
   }
+
+  .coord-covers { font-size: 0.82rem; overflow-wrap: anywhere; }
+  .coord-add { align-self: flex-start; }
+  .dialog-title { font-size: 1.05rem; margin: 0 0 0.75rem; overflow-wrap: anywhere; }
+  .dialog-actions { margin-top: 1rem; }
+  .found-list { margin-top: 0.5rem; }
 
   .coord-name { font-weight: 600; overflow-wrap: anywhere; }
   .coord-handle { font-weight: 400; font-size: 0.85rem; }

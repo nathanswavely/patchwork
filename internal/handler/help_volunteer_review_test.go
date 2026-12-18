@@ -596,3 +596,47 @@ func TestAnAskIsTakenOnAnActivePatchAndJoinsTheBackOfTheQueue(t *testing.T) {
 		t.Errorf("an area asked for again goes to the back: %s", got)
 	}
 }
+
+// The list counts people as well as area rows, under the same filters: one
+// person asking for two areas is two rows and one person, and a coordinator
+// of one area counts only what they cover.
+func TestTheVolunteersListCountsPeopleAsWellAsRows(t *testing.T) {
+	v := newVolRig(t)
+	v.askOK(t, v.strangerTok, v.ask(v.southeast, v.westEnd))
+	v.askOK(t, v.followerTok, v.ask(v.southeast))
+	counts := func(token, query string) map[string]interface{} {
+		t.Helper()
+		w := v.vol(t, "GET", helpVolunteers, "", query, nil, token)
+		if w.Code != http.StatusOK {
+			t.Fatalf("list: %d %s", w.Code, w.Body.String())
+		}
+		return decodeJSON(t, w)["counts"].(map[string]interface{})
+	}
+	want := func(got map[string]interface{}, who string, pending, pendingPeople, active, activePeople float64) {
+		t.Helper()
+		if got["pending"] != pending || got["pending_people"] != pendingPeople ||
+			got["active"] != active || got["active_people"] != activePeople {
+			t.Errorf("%s: counts %v, want pending %v of %v people, active %v of %v people",
+				who, got, pending, pendingPeople, active, activePeople)
+		}
+	}
+	// The admin covers every area: three rows from two people.
+	want(counts(v.adminTok, ""), "admin", 3, 2, 0, 0)
+	// The Southeast coordinator covers two of those rows, from two people;
+	// the West End coordinator one row from one.
+	want(counts(v.memberTok, ""), "Southeast coordinator", 2, 2, 0, 0)
+	want(counts(v.otherTok, ""), "West End coordinator", 1, 1, 0, 0)
+
+	// Approving one of the stranger's two areas: they are one person in
+	// each count.
+	var strangerID string
+	if err := v.db.QueryRow(`SELECT v.user_id FROM help_volunteers v JOIN help_volunteer_areas va ON va.volunteer_id = v.id
+		WHERE v.kind_id = ? AND va.area_id = ?`, v.kindID, v.westEnd).Scan(&strangerID); err != nil {
+		t.Fatal(err)
+	}
+	if code, body := v.answer(t, v.areaRow(t, strangerID, v.westEnd), "approve", v.adminTok); code != http.StatusOK {
+		t.Fatalf("approve: %d %v", code, body)
+	}
+	want(counts(v.adminTok, ""), "admin after one approval", 2, 2, 1, 1)
+	want(counts(v.adminTok, "?status=active"), "admin, approved list", 2, 2, 1, 1)
+}
