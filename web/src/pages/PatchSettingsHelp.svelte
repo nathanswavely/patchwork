@@ -8,4 +8,9 @@
   let slug = $derived(patch.value.slug);
 </script>
 
-<HelpSettings {slug} />
+<!-- Keyed on the patch: going straight from one patch's Help settings to
+     another's starts the section again, so no draft made for the first can
+     be saved onto the second. -->
+{#key slug}
+  <HelpSettings {slug} />
+{/key}

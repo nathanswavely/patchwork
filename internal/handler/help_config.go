@@ -98,6 +98,12 @@ func cleanHelpLine(raw, what string, min, max int) (string, error) {
 	return s, nil
 }
 
+// helpLineEndings turns every way of ending a line into a newline. The
+// Unicode line and paragraph separators are among them: neither is a control
+// character, so left alone they would be stored and break a line wherever
+// the text is later put inside a script or a feed.
+var helpLineEndings = strings.NewReplacer("\r\n", "\n", "\r", "\n", "\u2028", "\n", "\u2029", "\n")
+
 // cleanHelpText returns a text that keeps its line breaks ready to store: a
 // kind's description, or one of its two guidelines. Plain text, so it is not
 // passed through cleanShownText, which folds every space into one. Line
@@ -111,7 +117,7 @@ func cleanHelpText(raw, what string, max int) (string, error) {
 		return "", helpBad("%s must be valid text", what)
 	}
 	var b strings.Builder
-	for _, r := range strings.ReplaceAll(strings.ReplaceAll(raw, "\r\n", "\n"), "\r", "\n") {
+	for _, r := range helpLineEndings.Replace(raw) {
 		switch {
 		case r == '\n' || r == '\t':
 			b.WriteRune(r)

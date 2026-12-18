@@ -48,7 +48,8 @@
   }
 
   async function save() {
-    if (saving || problem || !changed) return;
+    // Not while the switch is saving: this sends `active` as it stood.
+    if (saving || switching || problem || !changed) return;
     saving = true;
     try {
       const saved = kindFromPayload(await api(`nodes/${slug}/help/kinds/${kind.id}`, {
@@ -67,7 +68,10 @@
 
   async function setActive(box) {
     const active = box.checked;
-    if (switching) return;
+    if (switching || saving) {
+      box.checked = kind.active;
+      return;
+    }
     switching = true;
     try {
       const saved = kindFromPayload(await api(`nodes/${slug}/help/kinds/${kind.id}`, {
@@ -110,7 +114,7 @@
     </div>
     <ToggleSwitch
       checked={kind.active}
-      disabled={switching}
+      disabled={switching || saving}
       label={kind.name}
       onchange={(e) => setActive(e.currentTarget)}
     />
@@ -166,7 +170,7 @@
             type="text"
             class="lt-field question-input"
             maxlength={MAX_QUESTION_PROMPT}
-            placeholder="e.g. Do you have a shovel?"
+            placeholder="e.g. Which days are you free?"
             aria-label="Question {i + 1}"
             bind:value={question.prompt}
           />
@@ -195,7 +199,7 @@
     <p class="lt-error-text form-note">{problem}</p>
   {/if}
   <div class="lt-actions form-actions">
-    <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" onclick={save} disabled={saving || !changed || !!problem}>
+    <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" onclick={save} disabled={saving || switching || !changed || !!problem}>
       {saving ? 'Saving...' : 'Save'}
     </button>
     {#if changed}
