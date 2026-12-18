@@ -165,6 +165,7 @@
         liningStatus: data.lining_status || '',
         isBanned: data.is_banned || false,
         takesVolunteers: data.takes_volunteers === true,
+        takesRequests: data.takes_requests === true,
         followerPermissions: (data.node || data).follower_permissions || null,
       };
       // The glimpses need the standing facts this fetch carries, and one

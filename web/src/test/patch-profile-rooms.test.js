@@ -30,7 +30,7 @@ describe('the profile glimpses the noticeboard and Lend a hand', () => {
     expect(notices).toContain(gate);
     expect(help).toContain(gate);
     expect(notices).toContain('if (slug && active && inRoom) load(slug);');
-    expect(help).toContain('if (slug && active && inRoom) load(slug);');
+    expect(help).toContain('if (slug && active && inRoom) load(slug, takesRequests);');
   });
 
   it('leaves out a notice whose text a block withheld, and offers New notice only to who may post', () => {
@@ -38,14 +38,20 @@ describe('the profile glimpses the noticeboard and Lend a hand', () => {
     expect(notices).toContain("action={mayPost ? { label: 'New notice', href: `/patches/${slug}/noticeboard/new` } : null}");
   });
 
-  it('draws no Lend a hand section for a patch that takes no volunteers', () => {
-    expect(help).toContain('{#if inRoom && volunteering && volunteering.kinds.length > 0}');
+  it('draws no Lend a hand section where there is nothing to say', () => {
+    expect(help).toContain('{#if inRoom && volunteering && (takesVolunteers || theirs.length > 0 || toReview > 0)}');
+  });
+
+  it('counts the requests a coordinator has not reviewed, and reads a member their own', () => {
+    expect(help).toContain('api(`nodes/${asked}/help/requests?state=received&limit=2`)');
+    expect(help).toContain('if (asks || data.mine.length > 0) readTheirs(asked);');
+    expect(help).toContain("if (toReview > 0) return { label: `${toReview} asking for a hand`, href: `${base}/requests`, waiting: true };");
   });
 
   it('shows a coordinator who is waiting, and everybody else their own standing', () => {
-    expect(help).toContain('if (!data.viewer.coordinates || data.kinds.length === 0) return;');
+    expect(help).toContain('if (!data.viewer.coordinates) return;');
     expect(help).toContain("if (waiting > 0) return { label: `${waiting} asking to volunteer`, href: `${base}/volunteers`, waiting: true };");
-    expect(help).toContain("if (mine.length === 0) return { label: 'Sign up', href: `${base}/volunteer` };");
+    expect(help).toContain("if (takesVolunteers && mine.length === 0) return { label: 'Sign up', href: `${base}/volunteer` };");
   });
 
   it('says beside Members how many are asking to join, to the admins who answer', () => {
@@ -56,7 +62,7 @@ describe('the profile glimpses the noticeboard and Lend a hand', () => {
   });
 
   it('sums what is waiting in one line at the head of the sections, from what the rooms reported', () => {
-    expect(profile).toContain('<PatchWaiting {slug} {helpAsks} {joinAsks} {votesOwed} />');
+    expect(profile).toContain('<PatchWaiting {slug} {helpRequests} {helpAsks} {joinAsks} {votesOwed} />');
     expect(profile.indexOf('<PatchWaiting')).toBeLessThan(profile.indexOf('showAbout}'));
     expect(source('components/PatchWaiting.svelte')).toContain('{#if parts.length > 0}');
   });

@@ -110,6 +110,8 @@ export function datesOf(draft) {
 export function requestProblem(draft) {
   if (!draft?.kind_id) return 'Choose a help type.';
   if (draft.for === 'person' && !trimmed(draft.name)) return 'Say who it is for.';
+  // The server takes no request for a person nobody can reach.
+  if (draft.for === 'person' && !trimmed(draft.contact)) return 'Say how to reach them.';
   if (!trimmed(draft.description)) return 'Say what is needed.';
   const hands = Number(draft.hands_wanted);
   if (!Number.isInteger(hands) || hands < 1 || hands > MAX_HANDS) return `People needed is from 1 to ${MAX_HANDS}.`;
@@ -178,4 +180,41 @@ export function helperWord(helper) {
   if (helper?.given) return 'Gave it';
   if (helper?.accepted) return 'Accepted';
   return 'Asked';
+}
+
+const UNFINISHED = new Set(['received', 'open', 'given']);
+const GLIMPSE_ROWS = 3;
+
+/**
+ * The few rows a patch's page shows a member from their own requests read
+ * (`help/requests/mine`): first what they were asked to help with and have
+ * not answered, then what they are helping with, then what they asked for
+ * themselves, each only while it is not finished.
+ */
+export function glimpseOfRequests(mine, tz) {
+  const line = (word, item) => {
+    const rest = rowDetail(item, tz);
+    return rest ? `${word} · ${rest}` : word;
+  };
+  const rows = [];
+  for (const item of mine?.helping || []) {
+    if (item.state !== 'open' || item.my_help?.given) continue;
+    const accepted = item.my_help?.accepted === true;
+    rows.push({
+      id: item.id,
+      title: item.kind_name,
+      detail: line(accepted ? 'You are helping' : 'Waiting for your answer', item),
+      rank: accepted ? 1 : 0,
+    });
+  }
+  for (const item of mine?.asked || []) {
+    if (!UNFINISHED.has(item.state)) continue;
+    rows.push({
+      id: item.id,
+      title: item.kind_name,
+      detail: line(item.state === 'given' ? 'Given, was it done?' : `You asked · ${stateWord(item.state)}`, item),
+      rank: item.state === 'given' ? 0 : 2,
+    });
+  }
+  return rows.sort((a, b) => a.rank - b.rank).slice(0, GLIMPSE_ROWS).map(({ rank, ...row }) => row);
 }

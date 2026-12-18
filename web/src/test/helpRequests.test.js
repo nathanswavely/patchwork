@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
-  createdRequests, datesOf, emptyRequest, helperWord, kindsToEnter, listLabel, peopleToChoose, placesTaken,
+  createdRequests, datesOf, glimpseOfRequests, emptyRequest, helperWord, kindsToEnter, listLabel, peopleToChoose, placesTaken,
   requestBody, requestProblem, rowDetail, sameIds, stateWord, whenWords, whoFor,
 } from '../lib/helpRequests.js';
 
@@ -49,17 +49,18 @@ describe('what a request says', () => {
 });
 
 describe('a request a coordinator takes down', () => {
-  const ok = { ...emptyRequest(), kind_id: 'k', name: 'Ruth', description: 'A lift on Tuesday' };
+  const ok = { ...emptyRequest(), kind_id: 'k', name: 'Ruth', contact: '555 0100', description: 'A lift on Tuesday' };
 
   it('needs a help type, a person and what is needed', () => {
     expect(requestProblem(emptyRequest())).toBe('Choose a help type.');
     expect(requestProblem({ ...ok, name: ' ' })).toBe('Say who it is for.');
+    expect(requestProblem({ ...ok, contact: '' })).toBe('Say how to reach them.');
     expect(requestProblem({ ...ok, description: '' })).toBe('Say what is needed.');
     expect(requestProblem(ok)).toBe('');
   });
 
   it('needs no name when it is the patch\'s own', () => {
-    expect(requestProblem({ ...ok, for: 'patch', name: '' })).toBe('');
+    expect(requestProblem({ ...ok, for: 'patch', name: '', contact: '' })).toBe('');
   });
 
   it('holds the people needed to what the server takes, and a date to once', () => {
@@ -145,5 +146,33 @@ describe('the pages ask the server and offer only what it allows', () => {
     const sections = shipped('lib/helpSections.js');
     expect(sections.indexOf("id: 'requests'")).toBeLessThan(sections.indexOf("id: 'volunteers'"));
     expect(sections).toContain("{ id: 'yours', label: 'Your help', component: HelpYours, forCoordinators: false, forVolunteers: true }");
+  });
+});
+
+describe('a member\'s requests on the patch page', () => {
+  const mine = {
+    helping: [
+      { id: 'h1', kind_name: 'Rides', state: 'open', my_help: { accepted: true } },
+      { id: 'h2', kind_name: 'Meals', state: 'open', my_help: { accepted: false }, area_name: 'West End' },
+      { id: 'h3', kind_name: 'Rides', state: 'confirmed', my_help: { accepted: true, given: true } },
+    ],
+    asked: [
+      { id: 'a1', kind_name: 'Yard work', state: 'received' },
+      { id: 'a2', kind_name: 'Rides', state: 'given' },
+      { id: 'a3', kind_name: 'Rides', state: 'declined' },
+    ],
+  };
+
+  it('leads with what is theirs to answer and leaves out what is finished', () => {
+    const rows = glimpseOfRequests(mine);
+    expect(rows.map((r) => r.id)).toEqual(['h2', 'a2', 'h1']);
+    expect(rows[0].detail).toBe('Waiting for your answer · West End');
+    expect(rows[1].detail).toBe('Given, was it done?');
+    expect(rows[2].detail).toBe('You are helping');
+  });
+
+  it('says where an ask of their own stands', () => {
+    expect(glimpseOfRequests({ asked: [mine.asked[0]] })[0].detail).toBe('You asked · New');
+    expect(glimpseOfRequests(null)).toEqual([]);
   });
 });

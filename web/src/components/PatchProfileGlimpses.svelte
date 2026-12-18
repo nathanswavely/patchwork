@@ -69,6 +69,9 @@
     // `node.lining_status` is always undefined and silently dropped the row
     // for a diverged patch too, which is the one case it must not.
     liningStatus = '',
+    // The node payload's takes_requests: whether members may ask this
+    // patch for a hand, which is when the help glimpse reads their asks.
+    takesRequests = false,
     // Whether to go and ask the rooms. A sheet at rest mounts these so the
     // first section shows under the fold — the cut is what says there is
     // more — but a tap on the quilt must stay one request (docs/adr/094
@@ -87,6 +90,7 @@
   // What the rooms drawn by their own components say is waiting on the viewer.
   let joinAsks = $state(0);
   let helpAsks = $state(0);
+  let helpRequests = $state(0);
   let governanceDocs = $state([]);
   // Whether the governance list this viewer got held only what the patch
   // published. Read off the listing that applied the rule, so the empty
@@ -279,7 +283,7 @@
 </script>
 
 {#if node}
-  <PatchWaiting {slug} {helpAsks} {joinAsks} {votesOwed} />
+  <PatchWaiting {slug} {helpRequests} {helpAsks} {joinAsks} {votesOwed} />
   <!-- Glimpses: one per room, each its own door.
        About sits first: it says what this patch *is*, and the events
        under it read differently once you know. ADR 042 originally led
@@ -400,7 +404,11 @@
   {/if}
 
   <PatchGlimpseNotices {slug} {membershipRole} {isUnclaimed} {active} />
-  <PatchGlimpseHelp {slug} {membershipRole} {isUnclaimed} {active} onWaiting={(n) => { helpAsks = n; }} />
+  <PatchGlimpseHelp
+    {slug} {node} {membershipRole} {isUnclaimed} {active} {takesRequests}
+    onWaiting={(n) => { helpAsks = n; }}
+    onRequests={(n) => { helpRequests = n; }}
+  />
   <PatchGlimpseMembers {slug} {node} {isAdmin} {isUnclaimed} {membershipRole} {active} onWaiting={(n) => { joinAsks = n; }} />
 
   {#if showGovernance}
