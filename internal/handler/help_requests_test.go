@@ -252,7 +252,7 @@ func TestEachViewIsSentOnlyWhatItMayHave(t *testing.T) {
 	q := newReqRig(t)
 	id := q.seed(t)
 	always := []string{"id", "view", "kind_id", "kind_name", "area_id", "area_name", "state", "description",
-		"wanted_at", "wanted_until", "hands_wanted", "group_id", "created_at", "updated_at", "closed_at", "erased", "unfilled", "can"}
+		"wanted_at", "wanted_until", "hands_wanted", "group_id", "created_at", "updated_at", "closed_at", "erased", "for_patch", "unfilled", "can"}
 	shapes := map[string][]string{
 		"own":          {"address", "declined_message", "helpers"},
 		"offered":      {"my_help"},

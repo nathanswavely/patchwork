@@ -2,6 +2,7 @@ package handler
 
 import (
 	"database/sql"
+	"encoding/json"
 
 	"github.com/patchwork-toolkit/patchwork/internal/notifications"
 )
@@ -25,6 +26,18 @@ type helpRecipientOut struct {
 	UserID   *string `json:"user_id"`
 	Username *string `json:"username"`
 }
+
+// helpRecipientSlot is the recipient field of a request as one view reads
+// it: absent from a view that may not have it, an object where the request
+// is for a person, and null where it is the patch's own and is for nobody.
+type helpRecipientSlot struct {
+	sent bool
+	who  *helpRecipientOut
+}
+
+func (s helpRecipientSlot) IsZero() bool { return !s.sent }
+
+func (s helpRecipientSlot) MarshalJSON() ([]byte, error) { return json.Marshal(s.who) }
 
 // helpHelperOut is one volunteer on a request.
 type helpHelperOut struct {
@@ -65,6 +78,9 @@ type helpRequestOut struct {
 	ClosedAt    *string `json:"closed_at"`
 	// Erased is a request whose personal details were emptied (decision 17).
 	Erased bool `json:"erased"`
+	// ForPatch is a request for nobody in particular, the patch's own. Its
+	// recipient, where a view reads one, is null.
+	ForPatch bool `json:"for_patch"`
 	// Unfilled: fewer volunteers have accepted than hands are wanted.
 	Unfilled bool `json:"unfilled"`
 	// Can says which acts this viewer may take on the request as it stands.
@@ -77,8 +93,9 @@ type helpRequestOut struct {
 	DeclinedMessage *string `json:"declined_message,omitempty"`
 	// own, helping (who accepted) and coordinating (everybody on it).
 	Helpers *[]helpHelperOut `json:"helpers,omitempty"`
-	// helping and coordinating.
-	Recipient *helpRecipientOut `json:"recipient,omitempty"`
+	// helping and coordinating: the person it is for, or null for the
+	// patch's own request.
+	Recipient helpRecipientSlot `json:"recipient,omitzero"`
 	// coordinating.
 	EnteredByName   *string `json:"entered_by_name,omitempty"`
 	ReviewedByName  *string `json:"reviewed_by_name,omitempty"`
@@ -112,8 +129,9 @@ type helpRequestRow struct {
 func helpRequestSelect() string {
 	return `SELECT ` + helpRequestViewSQL() + `, r.id, r.node_id, r.kind_id, k.name, r.area_id, a.name, r.state,
 		r.description, r.address, r.wanted_at, r.wanted_until, r.hands_wanted, r.group_id,
-		r.created_at, r.updated_at, r.closed_at, r.erased_at IS NOT NULL, r.declined_message, COALESCE(r.reviewed_at, ''),
-		hr.name, hr.contact, hr.user_id, CASE WHEN ru.id IS NULL THEN NULL ELSE ` + usernameExpr("ru") + ` END,
+		r.created_at, r.updated_at, r.closed_at, r.erased_at IS NOT NULL, r.recipient_id IS NULL,
+		r.declined_message, COALESCE(r.reviewed_at, ''),
+		COALESCE(hr.name, ''), COALESCE(hr.contact, ''), hr.user_id, CASE WHEN ru.id IS NULL THEN NULL ELSE ` + usernameExpr("ru") + ` END,
 		CASE WHEN ru.id IS NULL THEN '' ELSE ` + patchNameExpr("ru", "r.node_id") + ` END,
 		EXISTS (SELECT 1 FROM memberships rm WHERE rm.user_id = hr.user_id AND rm.node_id = r.node_id
 		         AND rm.status = 'active' AND rm.role IN ('member','admin')),
@@ -145,7 +163,7 @@ func scanHelpRequests(q sqlExecutor, query string, args ...any) ([]helpRequestRo
 		var areaID, areaName, wantedAt, wantedUntil, groupID, closedAt sql.NullString
 		if err := rows.Scan(&r.out.View, &r.out.ID, &r.nodeID, &r.out.KindID, &r.out.KindName, &areaID, &areaName,
 			&r.out.State, &r.out.Description, &r.address, &wantedAt, &wantedUntil, &r.out.HandsWanted, &groupID,
-			&r.out.CreatedAt, &r.out.UpdatedAt, &closedAt, &r.out.Erased, &r.declined, &r.reviewedAt,
+			&r.out.CreatedAt, &r.out.UpdatedAt, &closedAt, &r.out.Erased, &r.out.ForPatch, &r.declined, &r.reviewedAt,
 			&r.recipName, &r.recipContact, &r.recipUserID, &r.recipUsername, &r.recipShown, &r.recipMember,
 			&r.enteredBy, &r.reviewedBy, &r.confirmedBy,
 			&r.assigned, &r.accepted, &r.given, &r.recipient); err != nil {
@@ -205,7 +223,8 @@ func helpHelpersOf(q sqlExecutor, requestID, nodeID string, acceptedOnly bool) (
 
 // helpCandidatesOf returns who may be put on an open request now, by
 // helpMayHelpSQL, leaving out the person it is for and anybody they and the
-// volunteer have blocked between them (helpBlockedApartSQL), named as the
+// volunteer have blocked between them (helpBlockedApartSQL), neither of which
+// leaves anybody out of the patch's own request, named as the
 // patch knows them. Accepted and Given are false: nobody here is on it yet,
 // or they are listed under helpers. It is helpMayHelpOn asked of every
 // volunteer of the kind, so the list and the PUT cannot disagree.
@@ -213,7 +232,7 @@ func helpCandidatesOf(q sqlExecutor, requestID string) ([]helpHelperOut, error) 
 	out := []helpHelperOut{}
 	rows, err := q.Query(
 		`SELECT u.id, `+usernameExpr("u")+`, `+patchNameExpr("u", "r.node_id")+`
-		   FROM help_requests r JOIN help_recipients hr ON hr.id = r.recipient_id
+		   FROM help_requests r LEFT JOIN help_recipients hr ON hr.id = r.recipient_id
 		   JOIN help_volunteers hv ON hv.kind_id = r.kind_id
 		   JOIN users u ON u.id = hv.user_id
 		  WHERE r.id = ? AND COALESCE(hr.user_id <> u.id, 1)
@@ -261,13 +280,16 @@ func helpShape(q sqlExecutor, r helpRequestRow, asView string, candidates bool) 
 		o.MyHelp = &helpMyHelp{Accepted: r.accepted, Given: r.given}
 	case helpViewHelping, helpViewCoordinating:
 		o.Address = str(r.address)
-		rec := &helpRecipientOut{Name: r.recipName, Contact: r.recipContact, IsMember: r.recipMember}
-		if r.recipUserID.Valid {
-			rec.Name = r.recipShown
-			rec.UserID = &r.recipUserID.String
-			rec.Username = nullStringPtr(r.recipUsername)
+		o.Recipient.sent = true
+		if !o.ForPatch {
+			rec := &helpRecipientOut{Name: r.recipName, Contact: r.recipContact, IsMember: r.recipMember}
+			if r.recipUserID.Valid {
+				rec.Name = r.recipShown
+				rec.UserID = &r.recipUserID.String
+				rec.Username = nullStringPtr(r.recipUsername)
+			}
+			o.Recipient.who = rec
 		}
-		o.Recipient = rec
 		if o.View == helpViewHelping {
 			o.Helpers = &accepted
 			o.MyHelp = &helpMyHelp{Accepted: r.accepted, Given: r.given}

@@ -148,7 +148,8 @@ func helpTransition(tx *sql.Tx, requestID string, from []string, to string, by h
 	return nil
 }
 
-// helpNewRequest is a request as it is created.
+// helpNewRequest is a request as it is created. RecipientID empty is the
+// patch's own request, for nobody in particular.
 type helpNewRequest struct {
 	ID, NodeID, KindID, RecipientID string
 	AreaID                          *string
@@ -171,12 +172,16 @@ func helpInsertRequest(tx *sql.Tx, r helpNewRequest) error {
 	if r.Entered {
 		state, reviewedBy, reviewedAt = "open", r.EnteredBy, now
 	}
+	var recipient any
+	if r.RecipientID != "" {
+		recipient = r.RecipientID
+	}
 	_, err := tx.Exec(
 		`INSERT INTO help_requests (id, node_id, kind_id, area_id, recipient_id, description, address,
 		        wanted_at, wanted_until, hands_wanted, group_id, state, entered_by, reviewed_by, reviewed_at,
 		        created_at, updated_at)
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		r.ID, r.NodeID, r.KindID, r.AreaID, r.RecipientID, r.Description, r.Address,
+		r.ID, r.NodeID, r.KindID, r.AreaID, recipient, r.Description, r.Address,
 		r.WantedAt, r.WantedUntil, r.HandsWanted, r.GroupID, state, r.EnteredBy, reviewedBy, reviewedAt,
 		now, now)
 	return err
@@ -186,10 +191,11 @@ func helpInsertRequest(tx *sql.Tx, r helpNewRequest) error {
 // the kind, the area, the dates, who coordinated, who went and how it ended
 // (decision 17). The person's name and contact go too, once no other request
 // of theirs still holds its details. A member asking for themselves has
-// neither stored, since both are their account's.
+// neither stored, since both are their account's. The patch's own request
+// has no person, so only the request is emptied.
 func helpErase(tx *sql.Tx, requestID string) error {
 	now := time.Now().UTC().Format(time.RFC3339)
-	var recipientID string
+	var recipientID sql.NullString
 	if err := tx.QueryRow(`SELECT recipient_id FROM help_requests WHERE id = ?`, requestID).Scan(&recipientID); err != nil {
 		return err
 	}
@@ -199,11 +205,14 @@ func helpErase(tx *sql.Tx, requestID string) error {
 		  WHERE id = ?`, now, now, requestID); err != nil {
 		return err
 	}
+	if !recipientID.Valid {
+		return nil
+	}
 	_, err := tx.Exec(
 		`UPDATE help_recipients SET name = '', contact = '', erased_at = COALESCE(erased_at, ?), updated_at = ?
 		  WHERE id = ? AND NOT EXISTS (
 		        SELECT 1 FROM help_requests WHERE recipient_id = help_recipients.id AND erased_at IS NULL)`,
-		now, now, recipientID)
+		now, now, recipientID.String)
 	return err
 }
 
@@ -246,7 +255,7 @@ func SweepHelpRequests(db *database.DB) {
 
 	var withdrawn []helpWithdrawal
 	each("withdraw",
-		`SELECT r.id FROM help_requests r JOIN help_recipients hr ON hr.id = r.recipient_id JOIN nodes hn ON hn.id = r.node_id
+		`SELECT r.id FROM help_requests r LEFT JOIN help_recipients hr ON hr.id = r.recipient_id JOIN nodes hn ON hn.id = r.node_id
 		  WHERE r.erased_at IS NULL AND r.state IN ('received','open','given') AND `+helpUnservableSQL()+`
 		  ORDER BY r.created_at, r.id`,
 		func(tx *sql.Tx, id string) error {

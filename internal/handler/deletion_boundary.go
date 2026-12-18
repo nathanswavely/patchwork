@@ -100,7 +100,7 @@ func deletionRules() map[string]deletionRule {
 		"help_request_rings": {purged, "when a volunteer was last told they were put on a request or taken off it; it paces rings a deleted account will not receive."},
 		"help_recipients": {emptied, "the person a request for help was for. A row tied to the account loses its name, its contact and the tie itself, and the requests it asked are withdrawn if still open and erased " +
 			"(eraseHelpRecipientOf); a row a person entered for somebody who phoned stays, entered_by naming the tombstone, since that is an act and the name in it is not theirs."},
-		"help_requests": {kept, "a request for help is the community's record of what it was asked and how it answered; entered_by, reviewed_by and confirmed_by name the tombstone, and the requests the person asked for themselves are erased by eraseHelpRecipientOf."},
+		"help_requests": {kept, "a request for help is the community's record of what it was asked and how it answered; entered_by, reviewed_by and confirmed_by name the tombstone, and the requests the person asked for themselves are erased by eraseHelpRecipientOf. A patch's own request has no recipient and nothing of the person in it but those acts."},
 		"trust_request_nodes": {purged, "the patches one of those asks named; the schema cascades them and this list says so out loud."},
 
 		// Curation and provenance: the row is an instance or patch record

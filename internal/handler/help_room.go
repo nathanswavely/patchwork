@@ -430,10 +430,12 @@ const (
 // the aliases helpRequestViewSQL names: the request r, its recipient hr, its
 // patch hn, and hme, a one-row table holding the viewer's id, which is the
 // first parameter the query binds. Binding the viewer once, there, keeps the
-// many places the view asks for them from drifting apart.
+// many places the view asks for them from drifting apart. The recipient is a
+// LEFT JOIN: the patch's own request has none, and every column of hr is
+// then NULL, which each leg reads as a person with no account.
 const helpRequestFromSQL = ` FROM help_requests r
 	   CROSS JOIN (SELECT ? AS id) hme
-	   JOIN help_recipients hr ON hr.id = r.recipient_id
+	   LEFT JOIN help_recipients hr ON hr.id = r.recipient_id
 	   JOIN nodes hn ON hn.id = r.node_id`
 
 // helpActiveIn is whether the person is an active member or admin of the
@@ -670,7 +672,7 @@ func helpMayHelpOn(q sqlExecutor, userID, requestID string) (bool, error) {
 		`SELECT `+helpMayHelpSQL("?", "r.kind_id", "r.area_id", "r.node_id")+`
 		        AND COALESCE(hr.user_id <> ?, 1)
 		        AND NOT `+helpBlockedApartSQL("hr.user_id", "?")+`
-		   FROM help_requests r JOIN help_recipients hr ON hr.id = r.recipient_id
+		   FROM help_requests r LEFT JOIN help_recipients hr ON hr.id = r.recipient_id
 		  WHERE r.id = ?`, userID, userID, userID, userID, requestID,
 	).Scan(&may)
 	if errors.Is(err, sql.ErrNoRows) {

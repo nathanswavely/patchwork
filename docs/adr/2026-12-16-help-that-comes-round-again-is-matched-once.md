@@ -181,6 +181,11 @@ about a task and not about belonging.
   admin who read it to them records that they agreed, with their own name
   and the date on it. A recorded acceptance says who recorded it and is
   never shown as the recipient's own tap.
+- **A request may be for nobody in particular.** Six people to staff an
+  event, or a clean-up of a shared lot, is the patch's own request and names
+  no person. Only those who may enter a request for somebody who phoned may
+  enter one, and whoever coordinates it says whether it was done, as for a
+  person with no account.
 
 **9. A volunteer is an adult.** A kind's volunteer text says so. Anyone who
 comes with a volunteer, their own teenager or a troop, is that adult's

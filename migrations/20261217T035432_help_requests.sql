@@ -45,20 +45,25 @@ CREATE UNIQUE INDEX idx_help_recipients_member ON help_recipients(node_id, user_
 -- whether enough are, is not stored here: it is read from
 -- help_request_helpers, the one place that says who is on a request.
 --
+-- recipient_id NULL is a request for nobody in particular: the patch's own,
+-- such as hands to staff an event or a clean-up of a shared lot. Only a
+-- coordinator or admin enters one, it names no person and holds no contact,
+-- and whoever coordinates it says whether it was done.
+--
 -- area_id NULL is "Not sure", or a patch that keeps no areas. address may be
 -- empty: a phone call or a meal left at a door needs no visit. wanted_at and
 -- wanted_until are an instant or a date, when the help is wanted. group_id
 -- ties requests made together (a meal train's dated asks) and points at
 -- nothing. confirmed_by is who said the help was done: the recipient, or a
--- coordinator for somebody with no account. NULL on a confirmed request means
--- nobody said otherwise within the wait after it was marked given, and the
--- sweep closed it (helpGivenConfirmAfter).
+-- coordinator for somebody with no account or for the patch's own request.
+-- NULL on a confirmed request means nobody said otherwise within the wait
+-- after it was marked given, and the sweep closed it (helpGivenConfirmAfter).
 CREATE TABLE help_requests (
     id                TEXT PRIMARY KEY,
     node_id           TEXT NOT NULL,
     kind_id           TEXT NOT NULL,
     area_id           TEXT REFERENCES help_areas(id) ON DELETE SET NULL,
-    recipient_id      TEXT NOT NULL REFERENCES help_recipients(id) ON DELETE RESTRICT,
+    recipient_id      TEXT REFERENCES help_recipients(id) ON DELETE RESTRICT,
     description       TEXT NOT NULL DEFAULT '',
     address           TEXT NOT NULL DEFAULT '',
     wanted_at         TEXT,

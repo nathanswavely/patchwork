@@ -78,6 +78,10 @@ type helpRequestBody struct {
 		Name    string `json:"name"`
 		Contact string `json:"contact"`
 	} `json:"for"`
+	// ForPatch is a request for nobody in particular, the patch's own: hands
+	// to staff an event, a clean-up of a shared lot. It is entered as one
+	// for somebody else is, by the same people, and goes without "for".
+	ForPatch bool `json:"for_patch"`
 }
 
 // helpRequestDates checks the dates of an ask made for several, and returns
@@ -222,7 +226,10 @@ func helpRequestOf(q sqlExecutor, viewerID, requestID string, candidates bool) (
 // caller takes one down for somebody else: they must be in the patch's help
 // room (a 404) and cover the kind and the area (a 403), the kind must be
 // switched on (a 409), and a name and one way to reach the person are
-// required. That request is born open, read by whoever entered it.
+// required. That request is born open, read by whoever entered it. With
+// "for_patch": true instead, the request is the patch's own and for nobody:
+// the same people may enter it on the same terms, it names no person, and
+// sending "for" with it is a 400.
 func CreateHelpRequest(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
@@ -233,7 +240,7 @@ func CreateHelpRequest(db *database.DB) http.HandlerFunc {
 		}
 		var req helpRequestBody
 		decodeErr := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&req)
-		entered := decodeErr == nil && req.For != nil
+		entered := decodeErr == nil && (req.For != nil || req.ForPatch)
 
 		var kindName string
 		var kindActive bool
@@ -302,6 +309,9 @@ func CreateHelpRequest(db *database.DB) http.HandlerFunc {
 			if decodeErr != nil {
 				return helpBad("invalid request body")
 			}
+			if req.For != nil && req.ForPatch {
+				return helpBad("A request is for a person or for the patch, not both.")
+			}
 			dates, err := helpRequestDates(req)
 			if err != nil {
 				return err
@@ -319,14 +329,6 @@ func CreateHelpRequest(db *database.DB) http.HandlerFunc {
 				n.GroupID, groupID = &g, &g
 			}
 			if entered {
-				name, err := cleanHelpLine(req.For.Name, "The name of the person it is for", 1, maxHelpRecipientName)
-				if err != nil {
-					return err
-				}
-				contact, err := cleanHelpLine(req.For.Contact, "A way to reach them", 1, maxHelpRecipientContact)
-				if err != nil {
-					return err
-				}
 				// The area is checked against the patch above, and covering
 				// it is checked again here, in case it named one this person
 				// does not coordinate once cleaned.
@@ -335,6 +337,18 @@ func CreateHelpRequest(db *database.DB) http.HandlerFunc {
 				} else if !covers {
 					return errHelpRefused{http.StatusForbidden, "You don't coordinate this kind of help in that area."}
 				}
+				by := user.ID
+				n.EnteredBy, n.Entered = &by, true
+			}
+			if req.For != nil {
+				name, err := cleanHelpLine(req.For.Name, "The name of the person it is for", 1, maxHelpRecipientName)
+				if err != nil {
+					return err
+				}
+				contact, err := cleanHelpLine(req.For.Contact, "A way to reach them", 1, maxHelpRecipientContact)
+				if err != nil {
+					return err
+				}
 				n.RecipientID = auth.NewUUIDv7()
 				now := time.Now().UTC().Format(time.RFC3339)
 				if _, err := tx.Exec(
@@ -342,9 +356,7 @@ func CreateHelpRequest(db *database.DB) http.HandlerFunc {
 					 VALUES (?, ?, ?, ?, ?, ?, ?)`, n.RecipientID, p.ID, name, contact, user.ID, now, now); err != nil {
 					return err
 				}
-				by := user.ID
-				n.EnteredBy, n.Entered = &by, true
-			} else {
+			} else if !req.ForPatch {
 				var contact *string
 				if req.Contact != nil {
 					c, err := cleanHelpLine(*req.Contact, "A way to reach you", 0, maxHelpRecipientContact)
@@ -376,7 +388,7 @@ func CreateHelpRequest(db *database.DB) http.HandlerFunc {
 		}) {
 			return
 		}
-		audit := map[string]any{"node_id": p.ID, "kind_id": req.KindID, "area_id": areaID, "entered": entered}
+		audit := map[string]any{"node_id": p.ID, "kind_id": req.KindID, "area_id": areaID, "entered": entered, "for_patch": req.ForPatch}
 		if groupID != nil {
 			audit["group_id"], audit["count"] = *groupID, len(ids)
 		}

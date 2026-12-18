@@ -27,19 +27,22 @@ type helpRequestFacts struct {
 	KindID, KindName        string
 	AreaID                  *string
 	AreaName                string
-	RecipientID             string
+	// RecipientID is the person it is for, where they have an account.
+	// ForPatch is the patch's own request, for nobody in particular.
+	RecipientID string
+	ForPatch    bool
 }
 
 func helpFactsOf(db *database.DB, requestID string) (helpRequestFacts, bool) {
 	var f helpRequestFacts
 	var areaID, areaName, recipient *string
 	if err := db.QueryRow(
-		`SELECT r.node_id, n.slug, n.name, r.kind_id, k.name, r.area_id, a.name, hr.user_id
+		`SELECT r.node_id, n.slug, n.name, r.kind_id, k.name, r.area_id, a.name, hr.user_id, r.recipient_id IS NULL
 		   FROM help_requests r JOIN nodes n ON n.id = r.node_id JOIN help_kinds k ON k.id = r.kind_id
-		   JOIN help_recipients hr ON hr.id = r.recipient_id
+		   LEFT JOIN help_recipients hr ON hr.id = r.recipient_id
 		   LEFT JOIN help_areas a ON a.id = r.area_id
 		  WHERE r.id = ?`, requestID,
-	).Scan(&f.NodeID, &f.Slug, &f.PatchName, &f.KindID, &f.KindName, &areaID, &areaName, &recipient); err != nil {
+	).Scan(&f.NodeID, &f.Slug, &f.PatchName, &f.KindID, &f.KindName, &areaID, &areaName, &recipient, &f.ForPatch); err != nil {
 		log.Printf("help request %s: facts: %v", requestID, err)
 		return f, false
 	}
@@ -340,8 +343,8 @@ func notifyHelpRequestHelperDeclined(db *database.DB, requestID string, helper *
 }
 
 // notifyHelpRequestGiven tells whoever covers a request for somebody with no
-// account that the help was marked given, so one of them can confirm it for
-// that person.
+// account, or the patch's own request, that the help was marked given, so
+// one of them can confirm it.
 func notifyHelpRequestGiven(db *database.DB, requestID, actorID string) {
 	f, ok := helpFactsOf(db, requestID)
 	if !ok {
@@ -351,9 +354,11 @@ func notifyHelpRequestGiven(db *database.DB, requestID, actorID string) {
 	if len(recipients) == 0 {
 		return
 	}
-	e := f.event(notifications.HelpRequestGiven, actorID, requestID,
-		"Help with "+f.where()+" was given",
-		"A volunteer said a request for "+f.where()+" in "+f.PatchName+" was done. Confirm it with the person it was for.",
+	body := "A volunteer said a request for " + f.where() + " in " + f.PatchName + " was done. Confirm it with the person it was for."
+	if f.ForPatch {
+		body = "A volunteer said a request for " + f.where() + " in " + f.PatchName + " was done. Confirm it, or say it wasn't."
+	}
+	e := f.event(notifications.HelpRequestGiven, actorID, requestID, "Help with "+f.where()+" was given", body,
 		helpRequestsLink(f.Slug))
 	e.Recipients = recipients
 	notify(e)

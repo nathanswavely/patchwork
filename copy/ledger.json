@@ -15296,63 +15296,63 @@
         },
         {
           "file": "internal/handler/help_requests.go",
-          "line": 245,
+          "line": 252,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
         },
         {
           "file": "internal/handler/help_requests.go",
-          "line": 263,
+          "line": 270,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
         },
         {
           "file": "internal/handler/help_requests.go",
-          "line": 290,
+          "line": 297,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
         },
         {
           "file": "internal/handler/help_requests.go",
-          "line": 391,
+          "line": 403,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
         },
         {
           "file": "internal/handler/help_requests.go",
-          "line": 467,
+          "line": 479,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
         },
         {
           "file": "internal/handler/help_requests.go",
-          "line": 491,
+          "line": 503,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
         },
         {
           "file": "internal/handler/help_requests.go",
-          "line": 504,
+          "line": 516,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
         },
         {
           "file": "internal/handler/help_requests.go",
-          "line": 578,
+          "line": 590,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
         },
         {
           "file": "internal/handler/help_requests.go",
-          "line": 600,
+          "line": 612,
           "kind": "go-error-body",
           "raw": "failed to load",
           "quote": null
@@ -15426,35 +15426,35 @@
         },
         {
           "file": "internal/handler/help_requests.go",
-          "line": 231,
+          "line": 238,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
         },
         {
           "file": "internal/handler/help_requests.go",
-          "line": 253,
+          "line": 260,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
         },
         {
           "file": "internal/handler/help_requests.go",
-          "line": 284,
+          "line": 291,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
         },
         {
           "file": "internal/handler/help_requests.go",
-          "line": 529,
+          "line": 541,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
         },
         {
           "file": "internal/handler/help_requests.go",
-          "line": 604,
+          "line": 616,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
