@@ -7070,21 +7070,21 @@
         },
         {
           "file": "internal/handler/help_config.go",
-          "line": 180,
+          "line": 186,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/help_config.go",
-          "line": 310,
+          "line": 316,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/help_config.go",
-          "line": 442,
+          "line": 448,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -28869,7 +28869,7 @@
         },
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 64,
+          "line": 71,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -30156,7 +30156,7 @@
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 101,
+          "line": 102,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30164,7 +30164,7 @@
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 138,
+          "line": 142,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30172,7 +30172,7 @@
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 161,
+          "line": 168,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -31981,7 +31981,7 @@
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 115,
+          "line": 116,
           "kind": "js-string",
           "raw": "PUT",
           "quote": "'",
@@ -33355,7 +33355,7 @@
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 176,
+          "line": 183,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -40770,21 +40770,21 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 108,
+          "line": 109,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 147,
+          "line": 151,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 168,
+          "line": 175,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
@@ -40851,7 +40851,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 126,
+          "line": 127,
           "kind": "js-string",
           "raw": "Could not save the coordinators",
           "quote": "'"
@@ -40869,7 +40869,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 181,
+          "line": 188,
           "kind": "js-string",
           "raw": "Could not delete",
           "quote": "'"
@@ -40887,7 +40887,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 192,
+          "line": 199,
           "kind": "markup",
           "raw": "Turning it off deletes nothing.",
           "quote": null
@@ -40905,14 +40905,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 204,
+          "line": 211,
           "kind": "markup",
           "raw": "People can ask to volunteer",
           "quote": null
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 210,
+          "line": 217,
           "kind": "attr:label",
           "raw": "People can ask to volunteer",
           "quote": "\""
@@ -40930,7 +40930,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 205,
+          "line": 212,
           "kind": "markup",
           "raw": "Adds \"Lend a Hand\" to this patch's page. A coordinator's yes makes them a member.",
           "quote": null
@@ -40952,14 +40952,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 216,
+          "line": 223,
           "kind": "markup",
           "raw": "Name",
           "quote": null
         },
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 170,
+          "line": 177,
           "kind": "markup",
           "raw": "Name",
           "quote": null
@@ -41012,14 +41012,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 221,
+          "line": 228,
           "kind": "markup",
           "raw": "Description",
           "quote": null
         },
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 180,
+          "line": 187,
           "kind": "markup",
           "raw": "Description",
           "quote": null
@@ -41086,7 +41086,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 225,
+          "line": 232,
           "kind": "markup",
           "raw": "Guidelines",
           "quote": null
@@ -41104,7 +41104,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 227,
+          "line": 234,
           "kind": "markup",
           "raw": "Who it is for and what you'll do",
           "quote": null
@@ -41126,7 +41126,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 231,
+          "line": 238,
           "kind": "markup",
           "raw": "Before you ask",
           "quote": null
@@ -41144,7 +41144,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 242,
+          "line": 249,
           "kind": "markup",
           "raw": "Before you lend a hand",
           "quote": null
@@ -41169,7 +41169,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 252,
+          "line": 259,
           "kind": "markup",
           "raw": "Questions",
           "quote": null
@@ -41187,7 +41187,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 254,
+          "line": 261,
           "kind": "markup",
           "raw": "Asked when someone volunteers. Up to {MAX_QUESTIONS}.",
           "quote": null
@@ -41205,7 +41205,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 265,
+          "line": 272,
           "kind": "attr:placeholder",
           "raw": "e.g. Which days are you free?",
           "quote": "\""
@@ -41223,7 +41223,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 271,
+          "line": 278,
           "kind": "markup",
           "raw": "Required",
           "quote": null
@@ -41241,7 +41241,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 286,
+          "line": 293,
           "kind": "markup",
           "raw": "Add a question",
           "quote": null
@@ -41259,7 +41259,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 290,
+          "line": 297,
           "kind": "markup",
           "raw": "Coordinators",
           "quote": null
@@ -41277,7 +41277,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 301,
+          "line": 308,
           "kind": "markup",
           "raw": "Not saved yet",
           "quote": null
@@ -41295,7 +41295,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 307,
+          "line": 314,
           "kind": "attr:label",
           "raw": "Delete",
           "quote": "\""
@@ -41320,14 +41320,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 315,
+          "line": 322,
           "kind": "attr:label",
           "raw": "Discard changes?",
           "quote": "\""
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 316,
+          "line": 323,
           "kind": "markup",
           "raw": "Discard changes?",
           "quote": null
@@ -41345,7 +41345,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 318,
+          "line": 325,
           "kind": "markup",
           "raw": "Discard",
           "quote": null
@@ -41370,7 +41370,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 70,
+          "line": 77,
           "kind": "js-string",
           "raw": "Could not add",
           "quote": "'"
@@ -41388,7 +41388,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 93,
+          "line": 100,
           "kind": "js-string",
           "raw": "No coordinators yet",
           "quote": "'"
@@ -41406,14 +41406,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 100,
+          "line": 107,
           "kind": "markup",
           "raw": "Help",
           "quote": null
         },
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 114,
+          "line": 121,
           "kind": "markup",
           "raw": "Help",
           "quote": null
@@ -41439,7 +41439,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 104,
+          "line": 111,
           "kind": "markup",
           "raw": "Loading...",
           "quote": null
@@ -41569,14 +41569,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 106,
+          "line": 113,
           "kind": "markup",
           "raw": "Only this patch's admins can open this.",
           "quote": null
         },
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 111,
+          "line": 118,
           "kind": "markup",
           "raw": "Only this patch's admins can open this.",
           "quote": null
@@ -41594,7 +41594,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 108,
+          "line": 115,
           "kind": "markup",
           "raw": "Could not load the help settings.",
           "quote": null
@@ -41612,7 +41612,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 109,
+          "line": 116,
           "kind": "markup",
           "raw": "Try again",
           "quote": null
@@ -41637,7 +41637,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 128,
+          "line": 135,
           "kind": "markup",
           "raw": "Not found.",
           "quote": null
@@ -41655,7 +41655,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 132,
+          "line": 139,
           "kind": "markup",
           "raw": "What kind of help this patch offers, like rides, yard work or meals.",
           "quote": null
@@ -41677,7 +41677,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 136,
+          "line": 143,
           "kind": "markup",
           "raw": "Help types",
           "quote": null
@@ -41695,7 +41695,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 139,
+          "line": 146,
           "kind": "markup",
           "raw": "None yet.",
           "quote": null
@@ -41720,7 +41720,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 154,
+          "line": 161,
           "kind": "markup",
           "raw": "Off",
           "quote": null
@@ -41738,7 +41738,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 175,
+          "line": 182,
           "kind": "attr:placeholder",
           "raw": "e.g. Rides",
           "quote": "\""
@@ -41756,7 +41756,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 185,
+          "line": 192,
           "kind": "attr:placeholder",
           "raw": "A sentence or two",
           "quote": "\""
@@ -41774,7 +41774,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 203,
+          "line": 210,
           "kind": "markup",
           "raw": "Add",
           "quote": null
@@ -41792,7 +41792,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 206,
+          "line": 213,
           "kind": "markup",
           "raw": "Up to {MAX_KINDS} help types.",
           "quote": null
@@ -41810,7 +41810,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpSettings.svelte",
-          "line": 211,
+          "line": 218,
           "kind": "markup",
           "raw": "Areas",
           "quote": null
