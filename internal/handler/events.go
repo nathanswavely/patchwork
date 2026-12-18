@@ -303,6 +303,11 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 					SELECT 1 FROM memberships hm WHERE hm.node_id = e.node_id AND hm.user_id = ? AND hm.status = 'active'))`)
 				args = append(args, viewer.ID)
 			}
+			// Patches this person muted (muted_event_patches.go).
+			if cond, condArgs := mutedEventPatchesSQL("e", viewer); cond != "" {
+				conditions = append(conditions, cond)
+				args = append(args, condArgs...)
+			}
 		}
 
 		if nodeID != "" {

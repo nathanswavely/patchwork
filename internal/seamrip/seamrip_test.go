@@ -602,6 +602,7 @@ func TestEveryTableHasABoundaryDecision(t *testing.T) {
 		"ap_following":                "same, outbound",
 		"event_going":                 "who said they are going to what; no surface lists it here and a fork has no use for where the old quilt's people meant to be (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md)",
 		"blocked_people":              "a person's private preference about another account on this instance (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md)",
+		"muted_event_patches":         "a person's private choice about their own Events list on this instance (docs/adr/2026-12-17-a-reader-can-mute-a-patchs-events-in-the-events-list.md)",
 		"ap_outbox_queue":             "delivery state, not a record of anything",
 		"audit_log":                   "instance operations, not community data",
 		"content_reports":             "moderation history is about the old instance's handling — a reported notice arrives on the fork as an ordinary notice for its admins to judge fresh (docs/adr/081)",
