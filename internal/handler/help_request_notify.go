@@ -237,7 +237,8 @@ func notifyHelpRequestsMovedToNotSure(db *database.DB, actorID string, requests 
 }
 
 // notifyHelpRequestAssigned tells each volunteer newly put on a request whom
-// helpRingAssigned chose to tell.
+// helpRingAssigned chose to tell. It promises only "the details", since the
+// patch's own request has no person to see.
 func notifyHelpRequestAssigned(db *database.DB, requestID, actorID string, userIDs []string) {
 	if len(userIDs) == 0 {
 		return
@@ -249,7 +250,7 @@ func notifyHelpRequestAssigned(db *database.DB, requestID, actorID string, userI
 	for _, uid := range userIDs {
 		e := f.event(notifications.HelpRequestAssigned, actorID, requestID,
 			"Can you lend a hand with "+f.where()+"?",
-			"A coordinator in "+f.PatchName+" asked you to help with a request for "+f.where()+". Accept it to see who it is for and how to reach them.",
+			"A coordinator in "+f.PatchName+" asked you to help with a request for "+f.where()+". Accept it to see the details.",
 			helpMineLink(f.Slug))
 		e.TargetID = uid
 		notify(e)
