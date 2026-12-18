@@ -118,7 +118,10 @@ func scanHelpVolunteerItems(q sqlExecutor, query string, args ...any) ([]helpVol
 // ListHelpVolunteers handles GET /api/v1/nodes/{slug}/help/volunteers: the
 // asks to volunteer in the areas the caller covers, one item per area,
 // paged. status is pending (the default) or active; kind narrows it to one
-// kind. counts says how many of each the caller covers under the same kind.
+// kind. counts says how many of each the caller covers under the same kind:
+// pending and active count area rows, so a person asking for three areas is
+// three, and pending_people and active_people count the people behind them,
+// under the same filters, for a page that draws one card a person.
 // The waiting list holds only kinds that take asks; the approved list holds
 // every kind's volunteers, a closed kind's marked kind_closed
 // (helpQueueShowsSQL).
@@ -146,11 +149,13 @@ func ListHelpVolunteers(db *database.DB) http.HandlerFunc {
 			args = append(args, kind)
 		}
 
-		var pending, active int
+		var pending, active, pendingPeople, activePeople int
 		if err := db.QueryRow(
-			`SELECT COALESCE(SUM(va.status = 'pending'), 0), COALESCE(SUM(va.status = 'active'), 0)`+helpVolunteerFrom+where,
+			`SELECT COALESCE(SUM(va.status = 'pending'), 0), COALESCE(SUM(va.status = 'active'), 0),
+			        COUNT(DISTINCT CASE WHEN va.status = 'pending' THEN v.user_id END),
+			        COUNT(DISTINCT CASE WHEN va.status = 'active' THEN v.user_id END)`+helpVolunteerFrom+where,
 			args...,
-		).Scan(&pending, &active); err != nil {
+		).Scan(&pending, &active, &pendingPeople, &activePeople); err != nil {
 			log.Printf("help volunteers of %s: count: %v", nodeID, err)
 			http.Error(w, `{"error":"failed to load"}`, http.StatusInternalServerError)
 			return
@@ -182,7 +187,10 @@ func ListHelpVolunteers(db *database.DB) http.HandlerFunc {
 		writeHelpJSON(w, http.StatusOK, map[string]any{
 			"items":       items,
 			"next_cursor": next,
-			"counts":      map[string]int{"pending": pending, "active": active},
+			"counts": map[string]int{
+				"pending": pending, "active": active,
+				"pending_people": pendingPeople, "active_people": activePeople,
+			},
 		})
 	}
 }
