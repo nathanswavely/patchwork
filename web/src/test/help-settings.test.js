@@ -87,7 +87,8 @@ describe('the section calls the six endpoints and no other', () => {
       'GET nodes/${slug}/help',
       // The members list, for choosing a coordinator. Not one of the six.
       'GET nodes/${slug}/members',
-      // Twice: the form, and the switch.
+      // Three times: the form, and each of the two switches.
+      'PATCH nodes/${slug}/help/kinds/${kind.id}',
       'PATCH nodes/${slug}/help/kinds/${kind.id}',
       'PATCH nodes/${slug}/help/kinds/${kind.id}',
       'POST nodes/${slug}/help/kinds',
@@ -141,8 +142,8 @@ describe('the lists are saved whole', () => {
 describe('the kind form sends back every field', () => {
   const src = shipped('components/HelpKindEditor.svelte');
 
-  it('saves through kindBody, with the stored switch', () => {
-    expect(src).toMatch(/method: 'PATCH',\s*body: kindBody\(draft, kind\.active\),/);
+  it('saves through kindBody, with the stored switches', () => {
+    expect(src).toMatch(/method: 'PATCH',\s*body: kindBody\(draft, kind\.active, kind\.volunteers_ask\),/);
   });
 
   it('binds every field the body carries', () => {
@@ -158,10 +159,10 @@ describe('the kind form sends back every field', () => {
     }
   });
 
-  it('builds a body with all six keys and nothing conditional', () => {
+  it('builds a body with all seven keys and nothing conditional', () => {
     const lib = shipped('lib/helpSettings.js');
     const body = lib.slice(lib.indexOf('export function kindBody'), lib.indexOf('export function kindNameProblem'));
-    for (const key of ['name:', 'description:', 'active:', 'guidelines_ask:', 'guidelines_volunteer:', 'questions:']) {
+    for (const key of ['name:', 'description:', 'active:', 'volunteers_ask:', 'guidelines_ask:', 'guidelines_volunteer:', 'questions:']) {
       expect(body).toContain(key);
     }
     expect(body).not.toMatch(/\bif \(/);
@@ -170,6 +171,13 @@ describe('the kind form sends back every field', () => {
   it('moves the switch alone and leaves the form as typed', () => {
     expect(src).toMatch(/method: 'PATCH',\s*body: \{ active \},/);
     expect(src).toContain('onChanged({ ...kind, active: saved.active });');
+  });
+
+  it('moves the asking switch alone, and says once what it opens', () => {
+    expect(src).toMatch(/method: 'PATCH',\s*body: \{ volunteers_ask \},/);
+    expect(src).toContain('onChanged({ ...kind, volunteers_ask: saved.volunteers_ask });');
+    expect(src).toContain('People can ask to volunteer');
+    expect(src).toContain('Adds "Lend a Hand" to this patch\'s page. A coordinator\'s yes makes them a member.');
   });
 
   it('confirms before deleting', () => {

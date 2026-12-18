@@ -28,4 +28,7 @@ func RunHourlySweeps(db *database.DB) {
 	SweepVoteNotices(db)
 	// A note's review date, once (docs/adr/2026-12-06-a-decision-says-what-happens-next.md).
 	SweepOutcomeReviews(db)
+	// A ring that paced an ask to volunteer, once it paces nothing
+	// (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md).
+	SweepHelpVolunteerRings(db)
 }

@@ -302,6 +302,19 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			"viewer_muted_events": false,
 			"locations":           locationsOf(db, n.ID),
 		}
+		// Whether a person can ask to volunteer here: one kind of help that
+		// takes asks, by helpKindTakesAsksSQL
+		// (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
+		// decision 4). Stated to every reader, as the kinds themselves are on
+		// GET .../help/volunteering, so the page knows whether to offer
+		// "Lend a hand" without a second request.
+		var takesVolunteers bool
+		if err := db.QueryRow(
+			`SELECT EXISTS (SELECT 1 FROM help_kinds k WHERE k.node_id = ? AND `+helpKindTakesAsksSQL("k")+`)`, n.ID,
+		).Scan(&takesVolunteers); err != nil {
+			log.Printf("get node: does %s take volunteers: %v", n.ID, err)
+		}
+		resp["takes_volunteers"] = takesVolunteers
 		// Who added this patch, when they asked to be named for it
 		// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md).
 		// Every reader sees it on an unclaimed listing. Once the owner has

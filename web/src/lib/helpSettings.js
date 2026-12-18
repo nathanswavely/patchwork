@@ -45,6 +45,7 @@ export function kindFromPayload(kind) {
     name: kind?.name || '',
     description: kind?.description || '',
     active: kind?.active !== false,
+    volunteers_ask: kind?.volunteers_ask === true,
     guidelines_ask: kind?.guidelines_ask || '',
     guidelines_volunteer: kind?.guidelines_volunteer || '',
     questions: Array.isArray(kind?.questions) ? kind.questions : [],
@@ -108,15 +109,16 @@ export function newKindBody(draft) {
 /**
  * PATCH nodes/{slug}/help/kinds/{id}, from the kind form.
  *
- * Every field the kind carries goes back, `active` included as it stands,
- * so a save says the whole of what the form showed and nothing is left to
- * a default.
+ * Every field the kind carries goes back, its two switches included as they
+ * stand, so a save says the whole of what the form showed and nothing is
+ * left to a default.
  */
-export function kindBody(draft, active) {
+export function kindBody(draft, active, volunteersAsk) {
   return {
     name: String(draft?.name || '').trim(),
     description: String(draft?.description || '').trim(),
     active: active !== false,
+    volunteers_ask: volunteersAsk === true,
     guidelines_ask: String(draft?.guidelines_ask || '').trim(),
     guidelines_volunteer: String(draft?.guidelines_volunteer || '').trim(),
     questions: (draft?.questions || []).map((q) => ({
