@@ -40573,7 +40573,7 @@
       "text": "e.g. Which days are you free?",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
