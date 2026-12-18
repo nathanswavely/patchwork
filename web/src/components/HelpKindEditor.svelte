@@ -150,6 +150,27 @@
     }
   }
 
+  let switchingRequests = $state(false);
+
+  async function setAsksFrom(box) {
+    const asks_from = box.checked ? 'members' : 'nobody';
+    if (switchingRequests) return;
+    switchingRequests = true;
+    try {
+      const saved = kindFromPayload(await api(`nodes/${slug}/help/kinds/${kind.id}`, {
+        method: 'PATCH',
+        body: { asks_from },
+      }));
+      onChanged({ ...kind, asks_from: saved.asks_from });
+      showToast('Saved', 'success');
+    } catch (e) {
+      box.checked = kind.asks_from === 'members';
+      showToast(e.message || 'Could not save', 'error');
+    } finally {
+      switchingRequests = false;
+    }
+  }
+
   let switchingAsks = $state(false);
 
   async function setVolunteersAsk(box) {
@@ -209,6 +230,19 @@
       disabled={switchingAsks}
       label="People can ask to volunteer"
       onchange={(e) => setVolunteersAsk(e.currentTarget)}
+    />
+  </div>
+
+  <div class="lt-setting">
+    <div class="setting-info">
+      <span class="setting-label">Members can ask for this</span>
+      <span class="setting-desc lt-muted">A coordinator reviews each request.</span>
+    </div>
+    <ToggleSwitch
+      checked={kind.asks_from === 'members'}
+      disabled={switchingRequests}
+      label="Members can ask for this"
+      onchange={(e) => setAsksFrom(e.currentTarget)}
     />
   </div>
 

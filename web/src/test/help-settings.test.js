@@ -97,7 +97,8 @@ describe('the section calls the six endpoints and no other', () => {
       'GET nodes/${slug}/help',
       // The members list, for choosing a coordinator. Not one of the six.
       'GET nodes/${slug}/members',
-      // Three times: the form, and each of the two switches.
+      // Four times: the form, and each of the three switches.
+      'PATCH nodes/${slug}/help/kinds/${kind.id}',
       'PATCH nodes/${slug}/help/kinds/${kind.id}',
       'PATCH nodes/${slug}/help/kinds/${kind.id}',
       'PATCH nodes/${slug}/help/kinds/${kind.id}',

@@ -54,7 +54,9 @@
   let coordinates = $derived(volunteering?.viewer.coordinates === true);
 
   let sections = $derived(
-    volunteering ? helpSections.filter((s) => !s.forCoordinators || coordinates) : []
+    volunteering
+      ? helpSections.filter((s) => (!s.forCoordinators || coordinates) && (!s.forMembers || volunteering.viewer.member))
+      : []
   );
 
   let requested = $derived(getParams().section || '');

@@ -21,6 +21,7 @@
  * @param {object|null} opts.followerPermissions
  * @param {string} opts.publicMemberList
  * @param {boolean} opts.takesVolunteers the node payload's takes_volunteers
+ * @param {boolean} opts.takesRequests the node payload's takes_requests
  * @returns {Array<{id: string, label: string}>}
  */
 export function workspaceTabs({
@@ -30,6 +31,7 @@ export function workspaceTabs({
   followerPermissions = null,
   publicMemberList = 'everyone',
   takesVolunteers = false,
+  takesRequests = false,
 } = {}) {
   if (isUnclaimed) {
     const t = [{ id: 'events', label: 'Events' }];
@@ -73,7 +75,8 @@ export function workspaceTabs({
   // the patch takes volunteers. A coordinator is always a member or admin.
   // Anybody else who can open the patch reaches the page from the door on
   // its public page, not from a tab.
-  if ((membershipRole === 'member' || membershipRole === 'admin') && takesVolunteers)
+  if (((membershipRole === 'member' || membershipRole === 'admin') && takesVolunteers) ||
+      (membershipRole === 'admin' && takesRequests))
     t.push({ id: 'lend-a-hand', label: 'Lend a hand' });
   if (isAdmin)
     t.push({ id: 'settings', label: 'Settings' });
