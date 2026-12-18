@@ -91,7 +91,8 @@
   }
 
   async function save() {
-    if (saving || problem || !changed) return;
+    // Not while a switch is saving: this sends both switches as they stood.
+    if (saving || switching || switchingAsks || problem || !changed) return;
     saving = true;
     // What is stored now, as far as this save has got.
     let stored = kind;
@@ -131,7 +132,10 @@
 
   async function setActive(box) {
     const active = box.checked;
-    if (switching) return;
+    if (switching || saving) {
+      box.checked = kind.active;
+      return;
+    }
     switching = true;
     try {
       const saved = kindFromPayload(await api(`nodes/${slug}/help/kinds/${kind.id}`, {
@@ -154,7 +158,10 @@
 
   async function setVolunteersAsk(box) {
     const volunteers_ask = box.checked;
-    if (switchingAsks) return;
+    if (switchingAsks || saving) {
+      box.checked = kind.volunteers_ask;
+      return;
+    }
     switchingAsks = true;
     try {
       const saved = kindFromPayload(await api(`nodes/${slug}/help/kinds/${kind.id}`, {
@@ -193,7 +200,7 @@
     </div>
     <ToggleSwitch
       checked={kind.active}
-      disabled={switching}
+      disabled={switching || saving}
       label={kind.name}
       onchange={(e) => setActive(e.currentTarget)}
     />
@@ -206,7 +213,7 @@
     </div>
     <ToggleSwitch
       checked={kind.volunteers_ask}
-      disabled={switchingAsks}
+      disabled={switchingAsks || saving}
       label="People can ask to volunteer"
       onchange={(e) => setVolunteersAsk(e.currentTarget)}
     />
@@ -294,7 +301,7 @@
     <p class="lt-error-text form-note">{problem}</p>
   {/if}
   <div class="lt-actions form-actions">
-    <button type="button" class="lt-btn lt-btn-primary" onclick={save} disabled={saving || !changed || !!problem}>
+    <button type="button" class="lt-btn lt-btn-primary" onclick={save} disabled={saving || switching || switchingAsks || !changed || !!problem}>
       {saving ? 'Saving...' : 'Save'}
     </button>
     {#if changed}

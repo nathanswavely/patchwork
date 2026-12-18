@@ -70,7 +70,7 @@ describe('the Help section is in Patch Settings', () => {
   });
 
   it('is a component of its own, handed the patch by the page', () => {
-    expect(shipped('pages/PatchSettingsHelp.svelte')).toContain('<HelpSettings {slug} {kindId} />');
+    expect(shipped('pages/PatchSettingsHelp.svelte')).toMatch(/\{#key slug\}\s*<HelpSettings \{slug\} \{kindId\} \/>\s*\{\/key\}/);
   });
 
   it('gives a help type a page of its own under the section', () => {
@@ -290,5 +290,20 @@ describe('the words are the glossary\'s', () => {
       // files is a negation in code.
       expect(src.replace(/!==?|!!|!\w|!\(/g, ''), file).not.toContain('!');
     }
+  });
+});
+
+describe('saves that could cross', () => {
+  it('keeps only the latest read of the setup', () => {
+    const settings = shipped('components/HelpSettings.svelte');
+    expect(settings).toContain('const mine = ++asked;');
+    expect(settings).toContain('if (mine !== asked) return;');
+  });
+
+  it('holds Save while the switch is saving, and the switch while Save is', () => {
+    const editor = shipped('components/HelpKindEditor.svelte');
+    expect(editor).toContain('disabled={saving || switching || switchingAsks || !changed || !!problem}');
+    expect(editor).toContain('disabled={switching || saving}');
+    expect(editor).toContain('disabled={switchingAsks || saving}');
   });
 });
