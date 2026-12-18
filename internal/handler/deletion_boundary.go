@@ -88,6 +88,12 @@ func deletionRules() map[string]deletionRule {
 			"Only the rows where this person is the coordinator: a grant they gave as an admin stays, attributed to the tombstone " +
 			"(docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md)."},
 		"help_coordinator_areas": {purged, "the areas one of those grants named; the schema cascades them and this list says so out loud."},
+		"help_volunteers": {purged, "a person's own ask to volunteer for one kind of help, and their standing as a volunteer once answered; like a coordinator's grant, a standing an absent person cannot honour " +
+			"(docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md)."},
+		"help_volunteer_areas": {purged, "the areas one of those asks named, and how each was answered. Only the rows of the person's own ask: a row they answered as a coordinator stays, and answered_by names the tombstone."},
+		"help_volunteer_answers": {purged, "what the person told one patch's coordinators about themselves when asking to volunteer; it is theirs alone."},
+		"help_volunteer_declines": {purged, "when the person was last declined for an area of a kind of help, which paces asks a deleted account will not make. Only the rows about the person: a decline they gave as a coordinator stays, and declined_by names the tombstone."},
+		"help_volunteer_rings": {purged, "when a coordinator was last told this person was waiting; it paces asks a deleted account will not make, and a ring the person received paces asks to somebody who will not hear them. Both sides go."},
 		"trust_request_nodes": {purged, "the patches one of those asks named; the schema cascades them and this list says so out loud."},
 
 		// Curation and provenance: the row is an instance or patch record
@@ -197,6 +203,19 @@ func deletionPurges() []string {
 		// Areas before grants, as trust_request_nodes is before its requests.
 		`DELETE FROM help_coordinator_areas WHERE user_id = ?`,
 		`DELETE FROM help_kind_coordinators WHERE user_id = ?`,
+		// A person's own asks to volunteer. Deleting the memberships above
+		// already took those of a patch they were a member of, by the
+		// trigger that ends volunteering with its membership; an ask made
+		// from outside a patch has no membership to end and goes here.
+		// Areas and answers first, as the shares are above their items. Only
+		// the person's own: an area row they answered as a coordinator
+		// stays.
+		`DELETE FROM help_volunteer_areas WHERE volunteer_id IN (SELECT id FROM help_volunteers WHERE user_id = ?)`,
+		`DELETE FROM help_volunteer_answers WHERE volunteer_id IN (SELECT id FROM help_volunteers WHERE user_id = ?)`,
+		`DELETE FROM help_volunteers WHERE user_id = ?`,
+		`DELETE FROM help_volunteer_declines WHERE user_id = ?`,
+		`DELETE FROM help_volunteer_rings WHERE asker_id = ?`,
+		`DELETE FROM help_volunteer_rings WHERE recipient_id = ?`,
 	}
 }
 

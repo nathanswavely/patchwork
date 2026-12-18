@@ -220,6 +220,17 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("PATCH /api/v1/nodes/{slug}/help/kinds/{id}", middleware.AuthRequired(d.db, handler.UpdateHelpKind(d.db)))
 	t.handleFunc("DELETE /api/v1/nodes/{slug}/help/kinds/{id}", middleware.AuthRequired(d.db, handler.DeleteHelpKind(d.db)))
 	t.handleFunc("PUT /api/v1/nodes/{slug}/help/kinds/{id}/coordinators", middleware.AuthRequired(d.db, handler.SetHelpCoordinators(d.db)))
+	// Asking to volunteer (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
+	// decision 4). What the patch takes volunteers for, and the caller's own
+	// asks, is read by whoever may open the patch's page; an ask is the
+	// caller's own; the asks are read and answered by helpRoom, each by
+	// whoever covers its area.
+	t.handleFunc("GET /api/v1/nodes/{slug}/help/volunteering", middleware.AuthOptional(d.db, handler.GetHelpVolunteering(d.db)))
+	t.handleFunc("PUT /api/v1/nodes/{slug}/help/kinds/{id}/volunteer", middleware.AuthRequired(d.db, handler.SetHelpVolunteer(d.db)))
+	t.handleFunc("DELETE /api/v1/nodes/{slug}/help/kinds/{id}/volunteer", middleware.AuthRequired(d.db, handler.StepBackHelpVolunteer(d.db)))
+	t.handleFunc("POST /api/v1/nodes/{slug}/help/kinds/{id}/volunteer/pause", middleware.AuthRequired(d.db, handler.PauseHelpVolunteer(d.db)))
+	t.handleFunc("GET /api/v1/nodes/{slug}/help/volunteers", middleware.AuthRequired(d.db, handler.ListHelpVolunteers(d.db)))
+	t.handleFunc("POST /api/v1/nodes/{slug}/help/volunteer-areas/{id}/answer", middleware.AuthRequired(d.db, handler.AnswerHelpVolunteer(d.db)))
 
 	// Membership routes — auth required.
 	// Outbound calendar feeds (docs/adr/031): every public patch is

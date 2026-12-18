@@ -442,6 +442,14 @@ func TestPersonalExport_SectionsBindOnlyTheCaller(t *testing.T) {
 	exec(`INSERT INTO help_kind_coordinators (kind_id, user_id, all_areas, granted_by, granted_at) VALUES (?, ?, 0, ?, ?)`, helpKindID, bystander.ID, third.ID, stamp)
 	exec(`INSERT INTO help_coordinator_areas (kind_id, user_id, area_id) VALUES (?, ?, ?)`, helpKindID, bystander.ID, helpAreaID)
 
+	// help_volunteering + help_volunteer_areas + help_volunteer_answers
+	helpVolunteerID := auth.NewUUIDv7()
+	exec(`INSERT INTO help_volunteers (id, kind_id, user_id) VALUES (?, ?, ?)`, helpVolunteerID, helpKindID, bystander.ID)
+	exec(`INSERT INTO help_volunteer_areas (id, volunteer_id, area_id, status, asked_at) VALUES (?, ?, ?, 'pending', ?)`, auth.NewUUIDv7(), helpVolunteerID, helpAreaID, stamp)
+	exec(`INSERT INTO help_volunteer_answers (id, volunteer_id, prompt, answer) VALUES (?, ?, 'Shovel?', 'Two')`, auth.NewUUIDv7(), helpVolunteerID)
+	// help_volunteer_declines
+	exec(`INSERT INTO help_volunteer_declines (kind_id, user_id, area_key, declined_at, declined_by) VALUES (?, ?, ?, ?, ?)`, helpKindID, bystander.ID, helpAreaID, stamp, third.ID)
+
 	// connected_quilts + remote_follows
 	exec(`INSERT INTO user_quilts (id, user_id, url, name) VALUES (?, ?, 'https://other.example', 'Other Quilt')`, auth.NewUUIDv7(), bystander.ID)
 	exec(`INSERT INTO remote_follows (id, user_id, quilt_url, node_ap_id, node_slug, node_name) VALUES (?, ?, 'https://other.example', 'https://other.example/ap/nodes/1', 'remote', 'Remote')`,

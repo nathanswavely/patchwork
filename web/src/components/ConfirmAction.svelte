@@ -11,6 +11,8 @@
 
   let {
     label = 'Action',
+    // The question beside the confirm. On a phone it is read aloud only.
+    prompt = 'Are you sure?',
     confirmLabel = 'Confirm',
     variant = 'default', // 'danger' | 'warning' | 'default'
     onConfirm = async () => {},
@@ -30,7 +32,7 @@
   {disabled}
   use:ltConfirm={{
     onConfirm,
-    prompt: 'Are you sure?',
+    prompt,
     confirmLabel,
     cancelLabel: 'Cancel',
     tone,

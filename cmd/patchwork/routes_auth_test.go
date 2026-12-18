@@ -117,6 +117,8 @@ var openToAnySignedInUser = map[string]string{
 	"POST /api/v1/reports":                         "reporting content, and a reader who holds nothing is the most likely reporter",
 	"POST /api/v1/nodes/{slug}/claim":              "claiming an unclaimed patch (docs/adr/030); the claimant holds nothing yet, that is the point",
 	"DELETE /api/v1/proposals/{id}/candidates/me":  "withdrawing your own candidacy (docs/adr/107); scoped to the caller's row",
+	"PUT /api/v1/nodes/{slug}/help/kinds/{id}/volunteer":    "asking to volunteer is a person who holds nothing reaching for a rung: a coordinator's yes carries membership, and the handler refuses a ban and a moved patch (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md, decision 4)",
+	"DELETE /api/v1/nodes/{slug}/help/kinds/{id}/volunteer": "stepping back from your own ask; scoped to the caller's own rows, same answer whether there was one",
 }
 
 // ---------------------------------------------------------------------------
@@ -263,6 +265,8 @@ var bodyFields = map[string]map[string]any{
 	"PATCH /api/v1/events/{id}/review":          {"action": "approve"},
 	"POST /api/v1/events/{id}/links":            {"target": "the-selvage"},
 	"PATCH /api/v1/events/{id}/links/{nodeId}":  {"can_edit": true},
+	"POST /api/v1/nodes/{slug}/help/volunteer-areas/{id}/answer": {"answer": "approve"},
+	"POST /api/v1/nodes/{slug}/help/kinds/{id}/volunteer/pause":  {"paused": true},
 }
 
 // routeBody is a body plausible enough to get past a handler's own decoder.
@@ -491,8 +495,14 @@ func (f *routeFixture) seed(t *testing.T) {
 	// A kind of help on that patch, so the help routes that name one are
 	// asked about a real row. An {id} after "kinds" resolves to it
 	// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md).
-	f.exec(t, `INSERT INTO help_kinds (id, node_id, name, created_at, updated_at) VALUES (?, ?, 'Snow', ?, ?)`,
+	f.exec(t, `INSERT INTO help_kinds (id, node_id, name, volunteers_ask, created_at, updated_at) VALUES (?, ?, 'Snow', 1, ?, ?)`,
 		id("kinds"), node, past, past)
+	// Somebody's ask to volunteer for it, so the answer route is asked about
+	// a real area row (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md).
+	volunteer := auth.NewUUIDv7()
+	f.exec(t, `INSERT INTO help_volunteers (id, kind_id, user_id) VALUES (?, ?, ?)`, volunteer, f.ids["kinds"], owner)
+	f.exec(t, `INSERT INTO help_volunteer_areas (id, volunteer_id, status, asked_at) VALUES (?, ?, 'pending', ?)`,
+		id("volunteer-areas"), volunteer, past)
 
 	f.ids["/api/v1/proposals/{id}/candidates {id}"] = nominating
 	voting := auth.NewUUIDv7()
