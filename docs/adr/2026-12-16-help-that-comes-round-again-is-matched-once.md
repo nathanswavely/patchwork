@@ -137,12 +137,12 @@ for the time a matched volunteer cannot come.
 
 **7. A person says it snowed.** An occasion is one time a kind of help with
 matches is needed. Any coordinator declares one for the areas their grant
-names, with a time to be done by. Nothing else declares one: no weather
+names, and may give a time to be done by. Nothing else declares one: no weather
 service is read.
 
-- Each match in those areas is then waiting, cleared (marked by the
+- Each match in those areas is then waiting, done (marked by the
   volunteer, and the recipient may confirm), handed back by a volunteer who
-  cannot come, or marked by the recipient as nobody having come.
+  cannot come, or missed (marked by the recipient when nobody came).
 - Whatever is not cleared by the time is with the area's coordinator, who
   sends it to another volunteer as a single request. This is the first
   record's rule that a request never goes quiet.
@@ -249,6 +249,26 @@ volunteer stops being sent the name, the contact and the address once they
 have marked their help done. A coordinator confirms only for a person with
 no account, and never help they gave themselves.
 
+**15. Standing help is kept apart from single requests, and is built in one
+piece.** A match, and a person waiting for one, are not single requests with
+a flag on them. They have tables of their own.
+
+- The two end differently. A single request closes and is erased thirty days
+  later. A match stands for a season and its erasure runs from the day it
+  ends. One table holding both would need every query over requests to say
+  which it meant, which is what a sense check costs the proposals table
+  (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+- When a match is handed back or missed, the coordinator sends it on as a
+  single request. That is a new single request, made and ended by the same
+  code as any other, and the match only records that it was sent on.
+- Matches and occasions are built and merged together. A match with no
+  occasion does nothing, and building them apart would leave two pieces of
+  code each half owning the request that a missed match becomes.
+- The words for where a match stands on an occasion are waiting, done,
+  handed back and missed. They say nothing about snow, so a round of
+  wellness calls in a heat wave reads the same, and such a round may have
+  no time to be done by.
+
 ## Words
 
 Match and occasion were chosen over pairing and turnout. "Match" is what the
@@ -277,6 +297,12 @@ is mostly not about what is expected of the reader.
 
 ## Not decided here
 
+- **Help that comes round on a calendar**, such as weekly tutoring, a meal
+  train or a Saturday pantry route. It is not an occasion, which a person
+  declares when the need arises. It wants a rule that makes dated requests,
+  as a repeating event is a rule that makes events
+  (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md),
+  and is designed when it is needed.
 - **Passing a request to another patch** is designed in
   docs/adr/2026-12-16-a-request-is-passed-to-another-patch-only-with-three-yeses.md.
 - **Questions on a request to join a patch** are designed in

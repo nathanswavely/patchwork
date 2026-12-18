@@ -1659,10 +1659,10 @@ patch), adoption, buddy, assignment (that is how one request is dispatched)
 
 **Occasion**:
 One time a kind of help with matches is needed: a snowfall. Declared by a
-person, any coordinator for the areas their grant names, with a time to be
-done by. Each match in those areas is then waiting, cleared, handed back by
-a volunteer who cannot come, or marked by the recipient as nobody having
-come, and whatever is not cleared by the time is with the coordinator.
+person, any coordinator for the areas their grant names, who may give a
+time to be done by. Each match in those areas is then waiting, done, handed
+back by a volunteer who cannot come, or missed (the recipient says nobody
+came), and whatever is not done by the time is with the coordinator.
 Nothing but a person declares one. A working word for code and docs that
 never has to appear on a screen, which says "It snowed" and "Tuesday's
 snow".
