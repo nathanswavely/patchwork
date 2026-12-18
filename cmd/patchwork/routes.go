@@ -371,6 +371,11 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/users/me/blocked", middleware.AuthRequired(d.db, handler.ListMyBlockedPeople(d.db)))
 	t.handleFunc("PUT /api/v1/users/me/blocked/{userId}", middleware.AuthRequired(d.db, handler.BlockPerson(d.db)))
 	t.handleFunc("DELETE /api/v1/users/me/blocked/{userId}", middleware.AuthRequired(d.db, handler.UnblockPerson(d.db)))
+	// Muting a patch's events in the whole-quilt Events list
+	// (docs/adr/2026-12-17-a-reader-can-mute-a-patchs-events-in-the-events-list.md).
+	t.handleFunc("GET /api/v1/users/me/muted-patches", middleware.AuthRequired(d.db, handler.ListMyMutedPatches(d.db)))
+	t.handleFunc("PUT /api/v1/users/me/muted-patches/{nodeId}", middleware.AuthRequired(d.db, handler.MutePatchEvents(d.db)))
+	t.handleFunc("DELETE /api/v1/users/me/muted-patches/{nodeId}", middleware.AuthRequired(d.db, handler.UnmutePatchEvents(d.db)))
 	t.handleFunc("GET /api/v1/nodes/{slug}/contact-shares", middleware.AuthRequired(d.db, handler.GetMyContactSharesForNode(d.db)))
 	t.handleFunc("PUT /api/v1/nodes/{slug}/contact-shares", middleware.AuthRequired(d.db, handler.PutMyContactSharesForNode(d.db)))
 

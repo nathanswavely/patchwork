@@ -205,7 +205,7 @@ describe('the kind form sends back every field', () => {
     expect(src).toMatch(/method: 'PATCH',\s*body: \{ volunteers_ask \},/);
     expect(src).toContain('onChanged({ ...kind, volunteers_ask: saved.volunteers_ask });');
     expect(src).toContain('People can ask to volunteer');
-    expect(src).toContain("Adds Lend a hand to this patch's page. A coordinator's yes makes them a member.");
+    expect(src).toContain('Adds "Lend a Hand" to this patch\'s page. A coordinator\'s yes makes them a member.');
   });
 
   it('confirms before deleting', () => {

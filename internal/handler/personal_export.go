@@ -456,6 +456,14 @@ func personalExportSections() []personalExportSection {
 				WHERE b.blocker_id = ? ORDER BY b.created_at, b.blocked_id`,
 		},
 		{
+			// The patches whose events they muted in the Events list, and
+			// when (docs/adr/2026-12-17-a-reader-can-mute-a-patchs-events-in-the-events-list.md).
+			Key: "muted_event_patches", Args: 1,
+			Query: `SELECT m.node_id, n.slug, n.name, m.created_at
+				FROM muted_event_patches m JOIN nodes n ON n.id = m.node_id
+				WHERE m.user_id = ? ORDER BY m.created_at, m.node_id`,
+		},
+		{
 			// Reports they filed. reviewed_by and resolution_note are the
 			// instance's handling of somebody else's content, not the
 			// reporter's record, so neither is here.

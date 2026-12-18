@@ -276,16 +276,18 @@ describe('tag finder', () => {
   const finder = () => source('components/TagFinder.svelte');
 
   it('lists every tag in usage order, narrowed by the shared find rule', () => {
-    expect(finder()).toContain('findTags(getRankedTags(), find)');
+    expect(finder()).toContain('tags ?? getRankedTags()');
+    expect(finder()).toContain('findTags(all, find)');
   });
 
   it('applies at once, with no Apply step', () => {
-    expect(finder()).toContain('onclick={() => toggleTag(tag)}');
+    expect(finder()).toContain('onclick={() => pick(tag)}');
+    expect(finder()).toMatch(/if \(picking\) onPick\(tag\);\s*else toggleTag\(tag\);/);
     expect(finder()).not.toMatch(/>\s*Apply\b/);
   });
 
   it('takes the first match on Enter and starts the field over', () => {
-    expect(finder()).toContain('toggleTag(shown[0]);');
+    expect(finder()).toContain('pick(shown[0]);');
     expect(finder()).toContain("find = '';");
   });
 

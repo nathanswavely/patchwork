@@ -455,9 +455,10 @@ func TestPersonalExport_SectionsBindOnlyTheCaller(t *testing.T) {
 	exec(`INSERT INTO remote_follows (id, user_id, quilt_url, node_ap_id, node_slug, node_name) VALUES (?, ?, 'https://other.example', 'https://other.example/ap/nodes/1', 'remote', 'Remote')`,
 		auth.NewUUIDv7(), bystander.ID)
 
-	// mentions_of_you + blocked_people + reports_filed + label_messages_sent + steward_listing + activity_log
+	// mentions_of_you + blocked_people + muted_event_patches + reports_filed + label_messages_sent + steward_listing + activity_log
 	exec(`INSERT INTO mentions (id, notice_id, slot, user_id) VALUES (?, ?, 0, ?)`, auth.NewUUIDv7(), noticeID, bystander.ID)
 	exec(`INSERT INTO blocked_people (blocker_id, blocked_id) VALUES (?, ?)`, bystander.ID, third.ID)
+	exec(`INSERT INTO muted_event_patches (user_id, node_id) VALUES (?, ?)`, bystander.ID, nodeID)
 	exec(`INSERT INTO content_reports (id, reporter_id, entity_type, entity_id, reason, node_id) VALUES (?, ?, 'notice', ?, 'spam', ?)`, auth.NewUUIDv7(), bystander.ID, noticeID, nodeID)
 	exec(`INSERT INTO label_messages (id, sender_id, topic, body) VALUES (?, ?, 'other', 'Bystander msg')`, auth.NewUUIDv7(), bystander.ID)
 	exec(`INSERT INTO label_stewards (id, user_id, blurb) VALUES (?, ?, 'Bystander steward')`, auth.NewUUIDv7(), bystander.ID)
