@@ -40321,7 +40321,7 @@
       "text": "Every area",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40339,7 +40339,7 @@
       "text": "No areas",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40357,7 +40357,7 @@
       "text": "The people who administrate this help type.",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -40943,7 +40943,7 @@
       "text": "e.g. Which days are you free?",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41058,7 +41058,7 @@
       "text": "Discard changes?",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41375,7 +41375,7 @@
       "text": "Not found.",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41900,7 +41900,7 @@
       "text": "Declined before",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -41939,54 +41939,19 @@
       ]
     },
     {
-      "id": "a2d285b35287",
-      "text": "Decline",
+      "id": "f4db1e48476f",
+      "text": "End",
       "words": 1,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "note": null,
       "occurrences": [
         {
           "file": "web/src/components/HelpVolunteers.svelte",
           "line": 208,
           "kind": "attr:label",
-          "raw": "Decline",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/components/PatchRelationship.svelte",
-          "line": 317,
-          "kind": "markup",
-          "raw": "Decline",
-          "quote": null
-        },
-        {
-          "file": "web/src/components/ProposalStatusBanner.svelte",
-          "line": 222,
-          "kind": "attr:label",
-          "raw": "Decline",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/components/ProposalStatusBanner.svelte",
-          "line": 275,
-          "kind": "attr:label",
-          "raw": "Decline",
-          "quote": "\""
-        },
-        {
-          "file": "web/src/pages/AccountSettings.svelte",
-          "line": 615,
-          "kind": "markup",
-          "raw": "Decline",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/AdminTagSuggestions.svelte",
-          "line": 113,
-          "kind": "attr:label",
-          "raw": "Decline",
+          "raw": "End",
           "quote": "\""
         }
       ]
@@ -46521,7 +46486,7 @@
       "text": "Sign up",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -46548,7 +46513,7 @@
       "text": "{joinAsks} asking to join",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -46647,7 +46612,7 @@
       "text": "Nothing posted yet.",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -47288,7 +47253,7 @@
       "text": "{votesOwed} to vote on",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -48116,6 +48081,52 @@
           "kind": "markup",
           "raw": "Accept",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a2d285b35287",
+      "text": "Decline",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/PatchRelationship.svelte",
+          "line": 317,
+          "kind": "markup",
+          "raw": "Decline",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/ProposalStatusBanner.svelte",
+          "line": 222,
+          "kind": "attr:label",
+          "raw": "Decline",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/ProposalStatusBanner.svelte",
+          "line": 275,
+          "kind": "attr:label",
+          "raw": "Decline",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/AccountSettings.svelte",
+          "line": 615,
+          "kind": "markup",
+          "raw": "Decline",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/AdminTagSuggestions.svelte",
+          "line": 113,
+          "kind": "attr:label",
+          "raw": "Decline",
+          "quote": "\""
         }
       ]
     },
@@ -60219,7 +60230,7 @@
       "text": "A help type needs a name.",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [

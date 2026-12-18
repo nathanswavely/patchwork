@@ -100,7 +100,7 @@
       // is read again; a count of rows can.
       if (countsArePeople) recount();
       else counts = countsAfter(counts, item, verdict);
-      showToast(verdict === 'approve' ? 'Approved' : 'Declined', 'success');
+      showToast(verdict === 'approve' ? 'Approved' : item.status === 'active' ? 'Ended' : 'Declined', 'success');
     } catch (e) {
       showToast(e.message || 'Could not save', 'error');
     } finally {
@@ -205,7 +205,7 @@
                 {/if}
                 {#if confirmDecline}
                   <ConfirmAction
-                    label="Decline"
+                    label="End"
                     prompt={confirmDecline.prompt}
                     confirmLabel={confirmDecline.confirmLabel}
                     variant="danger"
