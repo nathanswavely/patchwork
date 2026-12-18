@@ -68,6 +68,7 @@
     if (currentPath.endsWith('/notifications')) return 'notifications';
     if (currentPath.endsWith('/noticeboard')) return 'noticeboard';
     if (currentPath.endsWith('/help')) return 'help';
+    if (currentPath.includes('/settings/help/')) return 'help';
     if (currentPath.endsWith('/verification')) return 'verification';
     if (currentPath.endsWith('/intro')) return 'intro';
     if (currentPath.endsWith('/danger')) return 'danger';

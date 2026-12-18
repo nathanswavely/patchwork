@@ -1,8 +1,10 @@
 <script>
   // A patch's areas: names on a list its admins write, and never a shape on
   // a map (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
-  // decision 2). Edited here as a draft and saved as one PUT of the whole
-  // list in order, so a rename, a move and a removal land together.
+  // decision 2). Saved as they are changed, with no Save of their own:
+  // naming, renaming, moving and removing each send the one PUT of the
+  // whole list in order. A row not yet named is not sent. Removing a kept
+  // area asks first, since it comes out of the coordinators' grants too.
   //
   // "Not sure" is the last choice every list ends with. It is said in a
   // line under the list and is never a row here.
@@ -25,8 +27,14 @@
   let draft = $state(rowsOf(untrack(() => areas)));
   let saving = $state(false);
 
-  let problem = $derived(areasProblem(draft));
-  let changed = $derived(!sameAreas(draft, areas));
+  // What the server holds, as of the last save here.
+  let stored = $state(untrack(() => areas));
+  // The key of the row being asked about before it is removed, '' for none.
+  let removing = $state('');
+
+  // A new row with no name yet is on the page and not in the list.
+  let named = $derived(draft.filter((a) => a.id || a.name.trim()));
+  let problem = $derived(areasProblem(named));
   let canAdd = $derived(draft.length < MAX_AREAS);
 
   function add() {
@@ -34,8 +42,10 @@
     draft = [...draft, { key: `new-${++made}`, id: '', name: '' }];
   }
 
-  function remove(i) {
-    draft = draft.filter((_, at) => at !== i);
+  function remove(area) {
+    removing = '';
+    draft = draft.filter((a) => a.key !== area.key);
+    if (area.id) save();
   }
 
   function move(i, by) {
@@ -44,18 +54,17 @@
     const next = draft.slice();
     [next[i], next[to]] = [next[to], next[i]];
     draft = next;
-  }
-
-  function undo() {
-    draft = rowsOf(areas);
+    save();
   }
 
   async function save() {
-    if (saving || problem || !changed) return;
+    if (saving || problem || sameAreas(named, stored)) return;
     saving = true;
     try {
-      const data = await api(`nodes/${slug}/help/areas`, { method: 'PUT', body: areasBody(draft) });
-      draft = rowsOf(Array.isArray(data?.areas) ? data.areas : []);
+      const data = await api(`nodes/${slug}/help/areas`, { method: 'PUT', body: areasBody(named) });
+      stored = Array.isArray(data?.areas) ? data.areas : [];
+      // Rows still waiting for a name stay where they are, at the end.
+      draft = [...rowsOf(stored), ...draft.filter((a) => !a.id && !a.name.trim())];
       showToast('Areas saved', 'success');
       onSaved();
     } catch (e) {
@@ -83,31 +92,42 @@
             aria-label="Area {i + 1}"
             disabled={saving}
             bind:value={area.name}
+            onchange={save}
           />
-          <button
-            type="button"
-            class="lt-btn lt-btn-secondary area-move"
-            aria-label="Move {area.name || 'this area'} up"
-            disabled={saving || i === 0}
-            onclick={() => move(i, -1)}
-          ><ArrowUp size={16} /></button>
-          <button
-            type="button"
-            class="lt-btn lt-btn-secondary area-move"
-            aria-label="Move {area.name || 'this area'} down"
-            disabled={saving || i === draft.length - 1}
-            onclick={() => move(i, 1)}
-          ><ArrowDown size={16} /></button>
-          <button
-            type="button"
-            class="lt-btn lt-btn-secondary area-move"
-            aria-label="Remove {area.name || 'this area'}"
-            disabled={saving}
-            onclick={() => remove(i)}
-          ><X size={16} /></button>
+          {#if removing === area.key}
+            <button type="button" class="lt-btn lt-btn-danger" disabled={saving} onclick={() => remove(area)}>Remove</button>
+            <button type="button" class="lt-btn lt-btn-secondary" onclick={() => { removing = ''; }}>Cancel</button>
+          {:else}
+            <button
+              type="button"
+              class="lt-btn lt-btn-secondary area-move"
+              aria-label="Move {area.name || 'this area'} up"
+              disabled={saving || i === 0}
+              onclick={() => move(i, -1)}
+            ><ArrowUp size={16} /></button>
+            <button
+              type="button"
+              class="lt-btn lt-btn-secondary area-move"
+              aria-label="Move {area.name || 'this area'} down"
+              disabled={saving || i === draft.length - 1}
+              onclick={() => move(i, 1)}
+            ><ArrowDown size={16} /></button>
+            <button
+              type="button"
+              class="lt-btn lt-btn-secondary area-move"
+              aria-label="Remove {area.name || 'this area'}"
+              disabled={saving}
+              onclick={() => { if (area.id) removing = area.key; else remove(area); }}
+            ><X size={16} /></button>
+          {/if}
         </li>
       {/each}
     </ul>
+    {#if problem}
+      <p class="lt-error-text area-note area-said">{problem}</p>
+    {:else if removing}
+      <p class="lt-muted area-note area-said">A removed area is removed from coordinator coverage. A coordinator left with no area covers nothing until you choose again.</p>
+    {/if}
     <p class="lt-muted area-note">
       A person may provide "{NOT_SURE}" as their area, and those requests go to the overarching coordinators.
     </p>
@@ -121,21 +141,6 @@
     <p class="lt-muted area-note">Up to {MAX_AREAS} areas.</p>
   {/if}
 
-  {#if changed}
-    {#if problem}
-      <p class="lt-error-text area-note">{problem}</p>
-    {:else if draft.length < areas.length}
-      <p class="lt-muted area-note">A removed area is removed from coordinator coverage. A coordinator left with no area covers nothing until you choose again.</p>
-    {/if}
-    <div class="lt-actions area-actions">
-      <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" onclick={save} disabled={saving || !!problem}>
-        {saving ? 'Saving...' : 'Save areas'}
-      </button>
-      <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={undo} disabled={saving}>
-        Undo changes
-      </button>
-    </div>
-  {/if}
 </div>
 
 <style>
@@ -186,5 +191,5 @@
     border-color: var(--color-text-muted);
   }
 
-  .area-actions { margin-top: 0.75rem; }
+  .area-said { margin-top: 0; }
 </style>
