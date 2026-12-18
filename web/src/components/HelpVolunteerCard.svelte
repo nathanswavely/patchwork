@@ -57,8 +57,17 @@
   let problem = $derived(volunteerProblem(kind, draft, areas, mine));
   let listingChanged = $derived(!member && mine && (mine.visible !== false) !== listed);
   let changed = $derived(!mine || listingChanged || !sameAsk(kind, draft, mine, areas));
-  let rows = $derived(mine ? standing(mine, areas) : []);
-  let offered = $derived(areas.filter((a) => !waitingToAskAgain(mine, a.id)));
+  // Each area is one line: its tick and where it stands, or for a declined
+  // one that may not be asked for yet, its name, the word and the day. The
+  // list above the form is for an ask with no form under it (a closed one)
+  // and for a patch that keeps no areas, which has one answer.
+  let all = $derived(mine ? standing(mine, areas) : []);
+  let byName = $derived(new Map(all.map((r) => [r.name, r])));
+  // Under a form that lists the areas, only what has no row of its own
+  // there is said above it: an approval from before the patch kept areas,
+  // and an area the page does not list.
+  let listedNames = $derived(new Set(areas.map((a) => a.name)));
+  let rows = $derived(frozen || areas.length === 0 ? all : all.filter((r) => !listedNames.has(r.name)));
 
   function toggleArea(id, on) {
     draft.area_ids = on ? [...draft.area_ids, id] : draft.area_ids.filter((a) => a !== id);
@@ -169,18 +178,23 @@
     </div>
   {:else}
   <form class="ask" onsubmit={(e) => { e.preventDefault(); send(); }}>
-    {#if areas.length > 0 && offered.length > 0}
+    {#if areas.length > 0}
       <fieldset class="areas">
         <legend class="part-title">Areas</legend>
-        {#each offered as area (area.id)}
+        {#each areas as area (area.id)}
+          {@const stands = byName.get(area.name)}
+          {#if waitingToAskAgain(mine, area.id)}
+            <p class="area-line">{area.name}{' '}<span class="lt-muted area-status">{stands?.word}{#if stands?.again}{', ask again after '}{stands.again}{/if}</span></p>
+          {:else}
           <label class="lt-check">
             <input
               type="checkbox"
               checked={draft.area_ids.includes(area.id)}
               onchange={(e) => toggleArea(area.id, e.currentTarget.checked)}
             />
-            {area.name}
+            {area.name}{#if stands}{' '}<span class="lt-muted area-status">{stands.word}</span>{/if}
           </label>
+          {/if}
         {/each}
       </fieldset>
     {/if}
@@ -263,6 +277,8 @@
   }
 
   .area-name { font-weight: 500; }
+  .area-status { font-size: 0.9rem; }
+  .area-line { margin: 0; }
 
   .ask {
     display: flex;

@@ -4,12 +4,14 @@
   // decisions 2, 3, 5 and 8). The patch's areas, its kinds of help, and for
   // each kind its two guidelines, its questions and its coordinators.
   //
-  // One read loads all of it and is not paged. Each part saves on its own:
-  // the areas and a kind's coordinators as one PUT of the whole list, a
-  // kind's own fields as one PATCH that carries every field.
+  // The section is two short lists, the kinds and the areas. A kind opens
+  // on a page of its own (/settings/help/:kind, `kindId` here) with one
+  // Save; the areas save as they are changed. One read loads all of it and
+  // is not paged, and it is the same read on both pages.
   import { api } from '../lib/api.js';
   import { showToast } from '../stores/toast.svelte.js';
-  import { Plus, PencilSimple } from 'phosphor-svelte';
+  import { navigate } from '../stores/router.svelte.js';
+  import { Plus, CaretRight, CaretLeft } from 'phosphor-svelte';
   import HelpAreasEditor from './HelpAreasEditor.svelte';
   import HelpKindEditor from './HelpKindEditor.svelte';
   import {
@@ -17,7 +19,10 @@
     MAX_KINDS, MAX_KIND_NAME, MAX_KIND_DESCRIPTION,
   } from '../lib/helpSettings.js';
 
-  let { slug = '' } = $props();
+  let { slug = '', kindId = '' } = $props();
+
+  let base = $derived(`/patches/${slug}/settings/help`);
+  let openKind = $derived(kindId ? help.kinds.find((k) => k.id === kindId) || null : null);
 
   let loading = $state(true);
   // 'none' while the page may be shown, 'closed' when the server says this
@@ -25,8 +30,6 @@
   let trouble = $state('none');
   let help = $state({ can_manage: false, areas: [], kinds: [] });
 
-  // The kind whose form is open, '' for none.
-  let openId = $state('');
   let adding = $state(false);
   let fresh = $state({ name: '', description: '' });
   let creating = $state(false);
@@ -52,7 +55,6 @@
   function startAdding() {
     fresh = { name: '', description: '' };
     adding = true;
-    openId = '';
   }
 
   async function createKind() {
@@ -62,8 +64,8 @@
       const made = kindFromPayload(await api(`nodes/${slug}/help/kinds`, { method: 'POST', body: newKindBody(fresh) }));
       help = { ...help, kinds: [...help.kinds, made] };
       adding = false;
-      openId = made.id;
       showToast('Added', 'success');
+      navigate(`${base}/${made.id}`);
     } catch (e) {
       showToast(e.message || 'Could not add', 'error');
     } finally {
@@ -77,7 +79,7 @@
 
   function kindDeleted(id) {
     help = { ...help, kinds: help.kinds.filter((k) => k.id !== id) };
-    if (openId === id) openId = '';
+    navigate(base);
   }
 
   // Coordinators name areas, so a saved list of areas is read back with the
@@ -94,7 +96,9 @@
 </script>
 
 <div class="lt-fade-in">
-  <h2>Help</h2>
+  {#if !kindId}
+    <h2>Help</h2>
+  {/if}
 
   {#if loading}
     <p class="lt-muted">Loading...</p>
@@ -105,6 +109,24 @@
     <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={load}>Try again</button>
   {:else if !help.can_manage}
     <p class="lt-muted">Only this patch's admins can open this.</p>
+  {:else if kindId}
+    <a href={base} class="lt-btn lt-btn-ghost lt-btn-sm back" onclick={(e) => { e.preventDefault(); navigate(base); }}>
+      <CaretLeft size={14} weight="bold" /> Help
+    </a>
+    {#if openKind}
+      {#key openKind.id}
+        <HelpKindEditor
+          {slug}
+          kind={openKind}
+          areas={help.areas}
+          others={help.kinds.filter((k) => k.id !== openKind.id)}
+          onChanged={kindChanged}
+          onDeleted={kindDeleted}
+        />
+      {/key}
+    {:else}
+      <p class="lt-muted">Not found.</p>
+    {/if}
   {:else}
     <p class="lt-muted subtitle">
       What kind of help this patch offers, like rides, yard work or meals.
@@ -121,22 +143,11 @@
         <ul class="kind-list">
           {#each help.kinds as kind (kind.id)}
             <li class="kind-item">
-              {#if openId === kind.id}
-                <HelpKindEditor
-                  {slug}
-                  {kind}
-                  areas={help.areas}
-                  others={help.kinds.filter((k) => k.id !== kind.id)}
-                  onChanged={kindChanged}
-                  onDeleted={kindDeleted}
-                  onClose={() => { openId = ''; }}
-                />
-              {:else}
-                <button
-                  type="button"
+                <a
+                  href="{base}/{kind.id}"
                   class="kind-row"
                   aria-label="Edit {kind.name}"
-                  onclick={() => { openId = kind.id; adding = false; }}
+                  onclick={(e) => { e.preventDefault(); navigate(`${base}/${kind.id}`); }}
                 >
                   <span class="kind-text">
                     <span class="kind-name">
@@ -146,9 +157,8 @@
                       {#if kind.description}{kind.description}{' · '}{/if}{summaryOf(kind)}
                     </span>
                   </span>
-                  <PencilSimple size={16} class="kind-pencil" />
-                </button>
-              {/if}
+                  <CaretRight size={14} weight="bold" class="kind-pencil" />
+                </a>
             </li>
           {/each}
         </ul>
@@ -234,9 +244,11 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     cursor: pointer;
+    text-decoration: none;
   }
 
-  .kind-row:hover { border-color: var(--color-text-muted); }
+  .kind-row:hover { border-color: var(--color-text-muted); text-decoration: none; }
+  .back { margin: 0 0 0.5rem -0.5rem; }
 
   .kind-text {
     flex: 1;

@@ -4,21 +4,29 @@
   // (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
   // decisions 5 and 8).
   //
-  // The form saves with one PATCH that carries every field the kind has,
-  // its two switches as they stand, so nothing is left to a default. Each
-  // switch is its own PATCH of that field alone and leaves an unsaved form
-  // as it was. "People can ask to volunteer" is the one place the
-  // consequence of a coordinator's yes is said to the admins who open it.
-  // The coordinators save apart, as their own whole set.
+  // A page of its own with one Save. The API keeps a kind and its
+  // coordinators behind two doors, so Save sends the PATCH that carries
+  // every field the kind has (its two switches as they stand, so nothing
+  // is left to a default) and then the PUT of the whole set of
+  // coordinators, each only if it changed. Each switch is its own PATCH of
+  // that field alone and leaves an unsaved form as it was. "People can ask
+  // to volunteer" is the one place the consequence of a coordinator's yes
+  // is said to the admins who open it.
+  //
+  // Leaving with something unsaved asks first: the router's leave guard for
+  // a move inside the app, beforeunload for the tab.
   import { untrack } from 'svelte';
   import { api } from '../lib/api.js';
   import { showToast } from '../stores/toast.svelte.js';
+  import { navigate, setLeaveGuard } from '../stores/router.svelte.js';
+  import Modal from './Modal.svelte';
   import { Plus, X } from 'phosphor-svelte';
   import ConfirmAction from './ConfirmAction.svelte';
   import ToggleSwitch from './ToggleSwitch.svelte';
   import HelpCoordinatorsEditor from './HelpCoordinatorsEditor.svelte';
   import {
     kindFromPayload, kindDraft, kindBody, kindProblem, sameKind,
+    coordinatorRows, coordinatorsBody, coordinatorsProblem, sameCoordinators,
     MAX_KIND_NAME, MAX_KIND_DESCRIPTION, MAX_GUIDELINES, MAX_QUESTIONS, MAX_QUESTION_PROMPT,
   } from '../lib/helpSettings.js';
 
@@ -29,15 +37,48 @@
     others = [],
     onChanged = () => {},
     onDeleted = () => {},
-    onClose = () => {},
   } = $props();
 
   let draft = $state(kindDraft(untrack(() => kind)));
   let saving = $state(false);
   let switching = $state(false);
 
-  let problem = $derived(kindProblem(draft, others));
-  let changed = $derived(!sameKind(draft, kind));
+  let rows = $state(coordinatorRows(untrack(() => kind)));
+
+  let kindChanged = $derived(!sameKind(draft, kind));
+  let coordsChanged = $derived(!sameCoordinators(rows, kind, areas));
+  let changed = $derived(kindChanged || coordsChanged);
+  // Only what would be sent is checked, so a stored grant whose areas were
+  // all removed does not stand in the way of saving something else.
+  let problem = $derived(
+    (kindChanged ? kindProblem(draft, others) : '') ||
+    (coordsChanged ? coordinatorsProblem(rows, areas) : '')
+  );
+
+  // Where the person was going when the page asked first, '' for nowhere.
+  let leaving = $state('');
+  // Set once the page lets go: after Discard, and after a delete.
+  let free = false;
+
+  $effect(() => setLeaveGuard((path) => {
+    if (free || !changed) return true;
+    leaving = path;
+    return false;
+  }));
+
+  $effect(() => {
+    if (!changed) return;
+    const ask = (e) => { e.preventDefault(); };
+    window.addEventListener('beforeunload', ask);
+    return () => window.removeEventListener('beforeunload', ask);
+  });
+
+  function discard() {
+    const to = leaving;
+    leaving = '';
+    free = true;
+    navigate(to);
+  }
   let canAddQuestion = $derived(draft.questions.length < MAX_QUESTIONS);
 
   function addQuestion() {
@@ -52,16 +93,37 @@
   async function save() {
     if (saving || problem || !changed) return;
     saving = true;
+    // What is stored now, as far as this save has got.
+    let stored = kind;
     try {
-      const saved = kindFromPayload(await api(`nodes/${slug}/help/kinds/${kind.id}`, {
-        method: 'PATCH',
-        body: kindBody(draft, kind.active, kind.volunteers_ask),
-      }));
-      draft = kindDraft(saved);
-      onChanged(saved);
-      showToast('Saved', 'success');
+      if (kindChanged) {
+        const saved = kindFromPayload(await api(`nodes/${slug}/help/kinds/${kind.id}`, {
+          method: 'PATCH',
+          body: kindBody(draft, kind.active, kind.volunteers_ask),
+        }));
+        stored = { ...saved, coordinators: kind.coordinators };
+        draft = kindDraft(stored);
+      }
     } catch (e) {
       showToast(e.message || 'Could not save', 'error');
+      saving = false;
+      return;
+    }
+    try {
+      if (coordsChanged) {
+        const data = await api(`nodes/${slug}/help/kinds/${kind.id}/coordinators`, {
+          method: 'PUT',
+          body: coordinatorsBody(rows, areas),
+        });
+        stored = { ...stored, coordinators: Array.isArray(data?.coordinators) ? data.coordinators : [] };
+        rows = coordinatorRows(stored);
+      }
+      onChanged(stored);
+      showToast('Saved', 'success');
+    } catch (e) {
+      // The kind's own fields may have saved; the page says what is left.
+      onChanged(stored);
+      showToast(e.message || 'Could not save the coordinators', 'error');
     } finally {
       saving = false;
     }
@@ -113,6 +175,7 @@
     try {
       await api(`nodes/${slug}/help/kinds/${kind.id}`, { method: 'DELETE' });
       showToast('Deleted', 'success');
+      free = true;
       onDeleted(kind.id);
     } catch (e) {
       showToast(e.message || 'Could not delete', 'error');
@@ -121,10 +184,7 @@
 </script>
 
 <div class="kind-form">
-  <div class="kind-head">
-    <h4 class="kind-title">{kind.name}</h4>
-    <button type="button" class="lt-btn lt-btn-ghost lt-btn-sm" onclick={onClose}>Close</button>
-  </div>
+  <h2 class="kind-title">{kind.name}</h2>
 
   <div class="lt-setting">
     <div class="setting-info">
@@ -202,7 +262,7 @@
             type="text"
             class="lt-field question-input"
             maxlength={MAX_QUESTION_PROMPT}
-            placeholder="e.g. Do you have a shovel?"
+            placeholder="e.g. Which days are you free?"
             aria-label="Question {i + 1}"
             bind:value={question.prompt}
           />
@@ -227,25 +287,20 @@
     </button>
   {/if}
 
+  <h5 class="part-title">Coordinators</h5>
+  <HelpCoordinatorsEditor {slug} {kind} {areas} disabled={saving} bind:rows />
+
   {#if changed && problem}
     <p class="lt-error-text form-note">{problem}</p>
   {/if}
   <div class="lt-actions form-actions">
-    <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" onclick={save} disabled={saving || !changed || !!problem}>
+    <button type="button" class="lt-btn lt-btn-primary" onclick={save} disabled={saving || !changed || !!problem}>
       {saving ? 'Saving...' : 'Save'}
     </button>
     {#if changed}
       <span class="lt-muted form-note">Not saved yet</span>
     {/if}
   </div>
-
-  <h5 class="part-title">Coordinators</h5>
-  <HelpCoordinatorsEditor
-    {slug}
-    {kind}
-    {areas}
-    onSaved={(coordinators) => onChanged({ ...kind, coordinators })}
-  />
 
   <div class="kind-end">
     <ConfirmAction
@@ -257,24 +312,23 @@
   </div>
 </div>
 
+<Modal open={!!leaving} label="Discard changes?" onClose={() => { leaving = ''; }}>
+  <h3 class="leave-title">Discard changes?</h3>
+  <div class="lt-actions">
+    <button type="button" class="lt-btn lt-btn-danger" onclick={discard}>Discard</button>
+    <button type="button" class="lt-btn lt-btn-secondary" onclick={() => { leaving = ''; }}>Keep editing</button>
+  </div>
+</Modal>
+
 <style>
   .kind-form {
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
-    padding: 0.75rem;
-    border: 1px solid var(--color-text-muted);
-    border-radius: var(--radius);
   }
 
-  .kind-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  .kind-title { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+  .kind-title { font-size: 1.2rem; margin: 0; overflow-wrap: anywhere; }
+  .leave-title { font-size: 1.05rem; margin: 0 0 1rem; }
   .part-title { font-size: 0.92rem; margin: 0.9rem 0 0; }
 
   .setting-info { display: flex; flex-direction: column; gap: 0.1rem; }
@@ -310,7 +364,7 @@
   .question-add { align-self: flex-start; }
 
   .form-note { font-size: 0.82rem; margin: 0; }
-  .form-actions { margin-top: 0.25rem; }
+  .form-actions { margin-top: 0.75rem; }
 
   .kind-end {
     display: flex;

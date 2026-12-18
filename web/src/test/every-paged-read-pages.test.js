@@ -38,7 +38,7 @@ const ALLOWED = [
     reason: 'the bell shows the ten newest and links to /notifications, which pages',
   },
   {
-    file: 'components/PatchProfileGlimpses.svelte',
+    file: 'components/PatchGlimpseMembers.svelte',
     call: '/members?limit=12',
     reason: 'a glimpse of a few faces; the Members tab beside it pages',
   },
@@ -46,6 +46,16 @@ const ALLOWED = [
     file: 'components/PatchProfileGlimpses.svelte',
     call: '/proposals?limit=3',
     reason: 'a glimpse of the three newest, which states the total it is drawn from',
+  },
+  {
+    file: 'components/PatchGlimpseNotices.svelte',
+    call: '/notices?limit=',
+    reason: 'a glimpse of the two latest notices; the Noticeboard beside it pages',
+  },
+  {
+    file: 'components/PatchGlimpseHelp.svelte',
+    call: '/help/volunteers?status=pending&limit=6',
+    reason: 'a glimpse of who is waiting, with the count the server makes across the whole list',
   },
   {
     file: 'pages/Dashboard.svelte',
