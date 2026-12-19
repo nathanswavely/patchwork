@@ -218,3 +218,32 @@ func TestThePatchsOwnRequestOutlivesWhoEnteredIt(t *testing.T) {
 		t.Errorf("who entered it is still named: %v", got)
 	}
 }
+
+// A patch that has moved still takes requests for help. Only its own members
+// and coordinators can make one, and a moved patch's members keep every act
+// they had (docs/adr/090). Volunteering is refused there because a yes makes
+// a new member; a request makes nobody anything.
+func TestAMovedPatchStillTakesRequestsFromItsOwnPeople(t *testing.T) {
+	q := newReqRig(t)
+	mustExec(t, q.db, `UPDATE nodes SET moved_to = 'https://elsewhere.example/room' WHERE id = ?`, q.nodeID)
+	base := helpBody{"kind_id": q.kindID, "area_id": q.southeast}
+	for name, c := range map[string]struct {
+		tok   string
+		extra helpBody
+	}{
+		"a member for themselves":    {q.askerTok, nil},
+		"a coordinator for a caller": {q.memberTok, helpBody{"for": helpBody{"name": "A", "contact": "B"}}},
+		"the patch's own":            {q.adminTok, helpBody{"for_patch": true}},
+	} {
+		body := helpBody{}
+		for k, v := range base {
+			body[k] = v
+		}
+		for k, v := range c.extra {
+			body[k] = v
+		}
+		if w := q.call(t, "POST", reqCreate, "", "", body, c.tok); w.Code != http.StatusCreated {
+			t.Errorf("%s: want 201, got %d: %s", name, w.Code, w.Body.String())
+		}
+	}
+}

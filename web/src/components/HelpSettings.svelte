@@ -41,14 +41,21 @@
     if (slug) load();
   });
 
+  // Only the latest read is kept: a slow answer for one patch must not
+  // land on the page after a later one.
+  let asked = 0;
   async function load() {
+    const mine = ++asked;
     try {
-      help = helpFromPayload(await api(`nodes/${slug}/help`));
+      const got = helpFromPayload(await api(`nodes/${slug}/help`));
+      if (mine !== asked) return;
+      help = got;
       trouble = 'none';
     } catch (e) {
+      if (mine !== asked) return;
       trouble = e.status === 404 || e.status === 403 ? 'closed' : 'failed';
     } finally {
-      loading = false;
+      if (mine === asked) loading = false;
     }
   }
 

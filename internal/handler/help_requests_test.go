@@ -20,6 +20,7 @@ import (
 const (
 	reqCreate   = helpPath + "/requests"
 	reqMine     = reqCreate + "/mine"
+	reqAsking   = helpPath + "/asking"
 	reqOne      = "/api/v1/help/requests/{id}"
 	reqReview   = reqOne + "/review"
 	reqHelpers  = reqOne + "/helpers"
@@ -89,6 +90,7 @@ func (q *reqRig) call(t *testing.T, method, pattern, id, query string, body inte
 		"POST " + reqCreate:   handler.CreateHelpRequest(q.db),
 		"GET " + reqCreate:    handler.ListHelpRequests(q.db),
 		"GET " + reqMine:      handler.ListMyHelpRequests(q.db),
+		"GET " + reqAsking:    handler.GetHelpAsking(q.db),
 		"GET " + reqOne:       handler.GetHelpRequest(q.db),
 		"POST " + reqReview:   handler.ReviewHelpRequest(q.db),
 		"PUT " + reqHelpers:   handler.SetHelpRequestHelpers(q.db),
