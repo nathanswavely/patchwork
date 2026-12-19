@@ -237,6 +237,7 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// caller may not read is a 404 on every route.
 	t.handleFunc("POST /api/v1/nodes/{slug}/help/requests", middleware.AuthRequired(d.db, handler.CreateHelpRequest(d.db)))
 	t.handleFunc("GET /api/v1/nodes/{slug}/help/requests", middleware.AuthRequired(d.db, handler.ListHelpRequests(d.db)))
+	t.handleFunc("GET /api/v1/nodes/{slug}/help/asking", middleware.AuthRequired(d.db, handler.GetHelpAsking(d.db)))
 	t.handleFunc("GET /api/v1/nodes/{slug}/help/requests/mine", middleware.AuthRequired(d.db, handler.ListMyHelpRequests(d.db)))
 	t.handleFunc("GET /api/v1/help/requests/{id}", middleware.AuthRequired(d.db, handler.GetHelpRequest(d.db)))
 	t.handleFunc("POST /api/v1/help/requests/{id}/review", middleware.AuthRequired(d.db, handler.ReviewHelpRequest(d.db)))

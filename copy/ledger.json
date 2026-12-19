@@ -15258,150 +15258,6 @@
       ]
     },
     {
-      "id": "5c799a94f4d2",
-      "text": "failed to load",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/help_config_read.go",
-          "line": 208,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_config_read.go",
-          "line": 214,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_request_acts.go",
-          "line": 34,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_request_acts.go",
-          "line": 49,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_requests.go",
-          "line": 252,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_requests.go",
-          "line": 270,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_requests.go",
-          "line": 297,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_requests.go",
-          "line": 403,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_requests.go",
-          "line": 479,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_requests.go",
-          "line": 503,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_requests.go",
-          "line": 516,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_requests.go",
-          "line": 590,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_requests.go",
-          "line": 612,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteer_queue.go",
-          "line": 162,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteer_queue.go",
-          "line": 181,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteer_queue.go",
-          "line": 357,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteer_step_back.go",
-          "line": 115,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteers.go",
-          "line": 313,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteers.go",
-          "line": 490,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "907ba78b4545",
       "text": "not found",
       "words": 2,
@@ -15410,6 +15266,13 @@
       "replacement": null,
       "note": "Mechanical: an API error, a toast, or a count — not voice-bearing. Decided by the drafting session under the README’s \"Failed to load comments\" rule; the voice-bearing copy from the same change was left for a person.",
       "occurrences": [
+        {
+          "file": "internal/handler/help_asking.go",
+          "line": 71,
+          "kind": "go-error-body",
+          "raw": "not found",
+          "quote": null
+        },
         {
           "file": "internal/handler/help_config.go",
           "line": 91,
@@ -15555,6 +15418,157 @@
           "line": 34,
           "kind": "go-error-body",
           "raw": "not found",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "5c799a94f4d2",
+      "text": "failed to load",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/help_asking.go",
+          "line": 86,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_config_read.go",
+          "line": 208,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_config_read.go",
+          "line": 214,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_request_acts.go",
+          "line": 34,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_request_acts.go",
+          "line": 49,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 252,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 270,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 297,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 403,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 479,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 503,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 516,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 590,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 612,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_volunteer_queue.go",
+          "line": 162,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_volunteer_queue.go",
+          "line": 181,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_volunteer_queue.go",
+          "line": 357,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_volunteer_step_back.go",
+          "line": 115,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_volunteers.go",
+          "line": 313,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_volunteers.go",
+          "line": 490,
+          "kind": "go-error-body",
+          "raw": "failed to load",
           "quote": null
         }
       ]
