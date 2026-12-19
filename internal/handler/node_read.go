@@ -327,6 +327,14 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			log.Printf("get node: does %s take requests for help: %v", n.ID, err)
 		}
 		resp["takes_requests"] = takesRequests
+		// Whether the help workspace answers this viewer: the patch's admins
+		// and its coordinators, helpRoom's room. takes_requests is about
+		// members asking, and a coordinator may enter a request while every
+		// kind takes them from nobody, so the page cannot read one for the
+		// other. Always stated, never true for an instance admin with no
+		// role here.
+		resp["viewer_coordinates_help"] = n.Status == "active" && viewer != nil &&
+			(userHasNodeRole(db, viewer.ID, n.ID, "admin") || helpCoordinatorOf(db, viewer.ID, n.ID))
 		// Who added this patch, when they asked to be named for it
 		// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md).
 		// Every reader sees it on an unclaimed listing. Once the owner has

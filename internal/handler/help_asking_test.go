@@ -2,8 +2,12 @@ package handler_test
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/patchwork-toolkit/patchwork/internal/handler"
+	"github.com/patchwork-toolkit/patchwork/internal/middleware"
 )
 
 // The read behind "Ask for a hand": what a member needs before asking.
@@ -92,5 +96,24 @@ func TestTheAskingReadIsEmptyWhereNothingTakesRequests(t *testing.T) {
 	body := w.Body.String()
 	if !strings.Contains(body, `"kinds":[]`) || !strings.Contains(body, `"areas":[]`) || !strings.Contains(body, `"may_ask":false`) {
 		t.Errorf("empty arrays and may_ask false: %s", body)
+	}
+}
+
+// The patch's page is told whether the help workspace answers its viewer:
+// the patch's admins and its coordinators, and nobody else, whether or not
+// any kind takes requests from members.
+func TestThePatchSaysWhoCoordinatesItsHelp(t *testing.T) {
+	q := newReqRig(t)
+	q.helpOK(t, "PATCH", helpKind, q.kindID, helpBody{"asks_from": "nobody"}, http.StatusOK)
+	for _, c := range q.callers() {
+		r := authedRequest("GET", "/api/v1/nodes/room", nil, c.token)
+		mux := http.NewServeMux()
+		mux.HandleFunc("GET /api/v1/nodes/{slug}", middleware.AuthOptional(q.db, handler.GetNode(q.db)))
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, r)
+		got, stated := decodeJSON(t, w)["viewer_coordinates_help"]
+		if !stated || got != c.room {
+			t.Errorf("%s: want %v, got %v (stated %v)", c.name, c.room, got, stated)
+		}
 	}
 }

@@ -19613,7 +19613,7 @@
         },
         {
           "file": "internal/handler/node_read.go",
-          "line": 359,
+          "line": 367,
           "kind": "go-error-body",
           "raw": "failed to read node",
           "quote": null
