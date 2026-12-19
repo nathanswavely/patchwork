@@ -46,6 +46,7 @@ export function kindFromPayload(kind) {
     description: kind?.description || '',
     active: kind?.active !== false,
     volunteers_ask: kind?.volunteers_ask === true,
+    asks_from: kind?.asks_from === 'members' ? 'members' : 'nobody',
     guidelines_ask: kind?.guidelines_ask || '',
     guidelines_volunteer: kind?.guidelines_volunteer || '',
     questions: Array.isArray(kind?.questions) ? kind.questions : [],

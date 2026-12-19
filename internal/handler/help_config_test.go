@@ -356,7 +356,7 @@ func TestPatchingAKindAnswersWithEveryField(t *testing.T) {
 		},
 	}, http.StatusOK)
 
-	fields := []string{"id", "name", "description", "active", "volunteers_ask", "guidelines_ask", "guidelines_volunteer", "questions", "coordinators"}
+	fields := []string{"id", "name", "description", "active", "volunteers_ask", "asks_from", "guidelines_ask", "guidelines_volunteer", "questions", "coordinators"}
 	// One field changed; the answer still carries all of them, unchanged.
 	got := rm.helpOK(t, "PATCH", helpKind, kindID, helpBody{"description": "Walks, steps and ramps"}, http.StatusOK)
 	if len(got) != len(fields) {

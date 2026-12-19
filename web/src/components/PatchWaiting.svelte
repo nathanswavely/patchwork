@@ -10,9 +10,10 @@
    */
   import { navigate } from '../stores/router.svelte.js';
 
-  let { slug = '', helpAsks = 0, joinAsks = 0, votesOwed = 0 } = $props();
+  let { slug = '', helpRequests = 0, helpAsks = 0, joinAsks = 0, votesOwed = 0 } = $props();
 
   let parts = $derived([
+    helpRequests > 0 ? { label: `${helpRequests} asking for a hand`, href: `/patches/${slug}/lend-a-hand/requests` } : null,
     helpAsks > 0 ? { label: `${helpAsks} asking to volunteer`, href: `/patches/${slug}/lend-a-hand/volunteers` } : null,
     joinAsks > 0 ? { label: `${joinAsks} asking to join`, href: `/patches/${slug}/members` } : null,
     votesOwed > 0 ? { label: `${votesOwed} to vote on`, href: `/patches/${slug}/governance/proposals` } : null,

@@ -105,7 +105,7 @@ describe('the route and the page', () => {
   it('learns who coordinates from viewer.coordinates, never from the admins\' setup read', () => {
     expect(page).toContain('api(`nodes/${asked}/help/volunteering`)');
     expect(page).toContain('let coordinates = $derived(volunteering?.viewer.coordinates === true);');
-    expect(page).toContain('helpSections.filter((s) => !s.forCoordinators || coordinates)');
+    expect(page).toContain('(!s.forCoordinators || coordinates) && (!s.forVolunteers || volunteers)');
     for (const file of FILES) {
       expect(shipped(file), file).not.toMatch(/nodes\/\$\{\w+\}\/help`/);
     }

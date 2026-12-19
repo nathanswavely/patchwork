@@ -450,6 +450,12 @@ func TestPersonalExport_SectionsBindOnlyTheCaller(t *testing.T) {
 	// help_volunteer_declines
 	exec(`INSERT INTO help_volunteer_declines (kind_id, user_id, area_key, declined_at, declined_by) VALUES (?, ?, ?, ?, ?)`, helpKindID, bystander.ID, helpAreaID, stamp, third.ID)
 
+	// help_requests_asked + help_requests_helped
+	helpRecipientID, helpRequestID := auth.NewUUIDv7(), auth.NewUUIDv7()
+	exec(`INSERT INTO help_recipients (id, node_id, user_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`, helpRecipientID, nodeID, bystander.ID, stamp, stamp)
+	exec(`INSERT INTO help_requests (id, node_id, kind_id, recipient_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)`, helpRequestID, nodeID, helpKindID, helpRecipientID, stamp, stamp)
+	exec(`INSERT INTO help_request_helpers (request_id, user_id, assigned_at) VALUES (?, ?, ?)`, helpRequestID, bystander.ID, stamp)
+
 	// connected_quilts + remote_follows
 	exec(`INSERT INTO user_quilts (id, user_id, url, name) VALUES (?, ?, 'https://other.example', 'Other Quilt')`, auth.NewUUIDv7(), bystander.ID)
 	exec(`INSERT INTO remote_follows (id, user_id, quilt_url, node_ap_id, node_slug, node_name) VALUES (?, ?, 'https://other.example', 'https://other.example/ap/nodes/1', 'remote', 'Remote')`,

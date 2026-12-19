@@ -401,6 +401,7 @@ func SetHelpVolunteer(db *database.DB) http.HandlerFunc {
 
 		var kindName string
 		var newly []helpNewlyAsked
+		var dropped []helpDropped
 		var mine []helpMine
 		if !helpWrite(db, w, "ask to volunteer for "+kindID, func(tx *sql.Tx) error {
 			// The kind first, so a kind that is not this patch's, or not
@@ -461,6 +462,11 @@ func SetHelpVolunteer(db *database.DB) http.HandlerFunc {
 			if answersChanged, err = helpSetAnswers(tx, ask.VolunteerID, questions, cleaned); err != nil {
 				return err
 			}
+			// An approved area taken off the ask takes them off the requests
+			// there they have not given yet.
+			if dropped, err = helpDropUnapprovedTx(tx, p.ID, user.ID, kindID); err != nil {
+				return err
+			}
 			// Last, so only a save that would stand spends an allowance,
 			// as for a trust request: one refused above costs nothing, and
 			// one that changes nothing writes nothing to be rationed.
@@ -476,8 +482,9 @@ func SetHelpVolunteer(db *database.DB) http.HandlerFunc {
 			return
 		}
 		if len(newly) > 0 {
-			notifyHelpVolunteerAsked(p, kindID, kindName, user.ID, personNameIn(db, user, p.ID), newly)
+			notifyHelpVolunteerAsked(db, p, kindID, kindName, user.ID, personNameIn(db, user, p.ID), newly)
 		}
+		notifyHelpDropped(db, user, user.ID, dropped, false)
 		if len(mine) != 1 {
 			log.Printf("ask to volunteer for %s: read back %d asks", kindID, len(mine))
 			http.Error(w, `{"error":"failed to load"}`, http.StatusInternalServerError)

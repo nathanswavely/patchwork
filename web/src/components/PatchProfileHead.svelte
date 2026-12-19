@@ -40,6 +40,7 @@
   import MadeWithAI from './MadeWithAI.svelte';
   import TellTheOwner from './TellTheOwner.svelte';
   import LendAHandDoor from './LendAHandDoor.svelte';
+  import AskForAHandDoor from './AskForAHandDoor.svelte';
   import { getOutreachEnabled, resetFilters, setSelectedTags } from '../stores/quilt.svelte.js';
 
   // `layout` is the container's word about the room, never about the patch:
@@ -111,6 +112,11 @@
     loaded?.takesVolunteers === true && !isUnclaimed && !isBanned && !node?.moved_to
       && membershipRole !== 'member' && membershipRole !== 'admin'
   );
+  // The "Ask for a hand" door, for the patch's own people, who may ask.
+  let askForAHand = $derived(
+    loaded?.takesRequests === true && !isUnclaimed && !isBanned
+      && (membershipRole === 'member' || membershipRole === 'admin')
+  );
   let requestPending = $derived(getPendingMembershipSlugs().has(slug));
   // An unanswered invitation (docs/adr/098): like a request, it lives in
   // the viewer's own store and never in the node payload, which reports
@@ -165,6 +171,7 @@
         liningStatus: data.lining_status || '',
         isBanned: data.is_banned || false,
         takesVolunteers: data.takes_volunteers === true,
+        takesRequests: data.takes_requests === true,
         followerPermissions: (data.node || data).follower_permissions || null,
       };
       // The glimpses need the standing facts this fetch carries, and one
@@ -422,6 +429,7 @@
       onChanged={reloadStanding}
     />
     {#if lendAHand}<LendAHandDoor {slug} />{/if}
+    {#if askForAHand}<AskForAHandDoor {slug} />{/if}
   </div>
   </div>
 {/if}

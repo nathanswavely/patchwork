@@ -137,12 +137,12 @@ for the time a matched volunteer cannot come.
 
 **7. A person says it snowed.** An occasion is one time a kind of help with
 matches is needed. Any coordinator declares one for the areas their grant
-names, with a time to be done by. Nothing else declares one: no weather
+names, and may give a time to be done by. Nothing else declares one: no weather
 service is read.
 
-- Each match in those areas is then waiting, cleared (marked by the
+- Each match in those areas is then waiting, done (marked by the
   volunteer, and the recipient may confirm), handed back by a volunteer who
-  cannot come, or marked by the recipient as nobody having come.
+  cannot come, or missed (marked by the recipient when nobody came).
 - Whatever is not cleared by the time is with the area's coordinator, who
   sends it to another volunteer as a single request. This is the first
   record's rule that a request never goes quiet.
@@ -181,6 +181,11 @@ about a task and not about belonging.
   admin who read it to them records that they agreed, with their own name
   and the date on it. A recorded acceptance says who recorded it and is
   never shown as the recipient's own tap.
+- **A request may be for nobody in particular.** Six people to staff an
+  event, or a clean-up of a shared lot, is the patch's own request and names
+  no person. Only those who may enter a request for somebody who phoned may
+  enter one, and whoever coordinates it says whether it was done, as for a
+  person with no account.
 
 **9. A volunteer is an adult.** A kind's volunteer text says so. Anyone who
 comes with a volunteer, their own teenager or a troop, is that adult's
@@ -225,6 +230,52 @@ for now.** Two moments, two answers.
   one on a timer: it shows on the coordinator's page until a person opens
   it. A closed door changes nothing for a recipient who is matched.
 
+**13. On a request, a block keeps two people apart.** Where a recipient
+has blocked a volunteer, or the volunteer the recipient, that volunteer is
+never offered to a coordinator as someone to put on that request and cannot
+be put on it. The coordinator is told nothing about why: the person is
+simply not on the list. This narrows
+docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md, which holds
+that a block changes only what the blocker reads and never what the room
+does. It is narrowed here, and only here, because what a request releases
+to a volunteer is where somebody lives.
+
+**14. A request always ends, and a volunteer holds its details only while
+they are needed.** A request marked done closes after fourteen days if
+nobody says otherwise, and until then the recipient may say it was not
+done, which opens it again. A request whose recipient is banned, suspended
+or gone, or whose patch is, is withdrawn and its volunteers told. A
+volunteer stops being sent the name, the contact and the address once they
+have marked their help done. A coordinator confirms only for a person with
+no account, and never help they gave themselves.
+
+- A patch that has moved still takes requests. Only its own members and
+  coordinators can make one, and a moved patch's members keep every act
+  they had (docs/adr/090). Asking to volunteer is refused there because a
+  yes makes a new member, and a request makes nobody anything. The public
+  help page, which lets people outside the patch ask, has to decide this
+  again for them.
+
+**15. Standing help is kept apart from single requests, and is built in one
+piece.** A match, and a person waiting for one, are not single requests with
+a flag on them. They have tables of their own.
+
+- The two end differently. A single request closes and is erased thirty days
+  later. A match stands for a season and its erasure runs from the day it
+  ends. One table holding both would need every query over requests to say
+  which it meant, which is what a sense check costs the proposals table
+  (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+- When a match is handed back or missed, the coordinator sends it on as a
+  single request. That is a new single request, made and ended by the same
+  code as any other, and the match only records that it was sent on.
+- Matches and occasions are built and merged together. A match with no
+  occasion does nothing, and building them apart would leave two pieces of
+  code each half owning the request that a missed match becomes.
+- The words for where a match stands on an occasion are waiting, done,
+  handed back and missed. They say nothing about snow, so a round of
+  wellness calls in a heat wave reads the same, and such a round may have
+  no time to be done by.
+
 ## Words
 
 Match and occasion were chosen over pairing and turnout. "Match" is what the
@@ -253,6 +304,12 @@ is mostly not about what is expected of the reader.
 
 ## Not decided here
 
+- **Help that comes round on a calendar**, such as weekly tutoring, a meal
+  train or a Saturday pantry route. It is not an occasion, which a person
+  declares when the need arises. It wants a rule that makes dated requests,
+  as a repeating event is a rule that makes events
+  (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md),
+  and is designed when it is needed.
 - **Passing a request to another patch** is designed in
   docs/adr/2026-12-16-a-request-is-passed-to-another-patch-only-with-three-yeses.md.
 - **Questions on a request to join a patch** are designed in

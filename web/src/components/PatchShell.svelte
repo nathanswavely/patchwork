@@ -60,6 +60,7 @@
   // Whether the patch takes volunteers ("Lend a hand"), top of the payload
   // beside is_unclaimed.
   let takesVolunteers = $state(false);
+  let takesRequests = $state(false);
   let breadcrumbExtra = $state([]);
 
   let verificationDomain = $state('');
@@ -153,6 +154,7 @@
       addedByHidden = data.added_by_hidden === true;
       isBanned = data.is_banned || false;
       takesVolunteers = data.takes_volunteers === true;
+      takesRequests = data.takes_requests === true;
       verificationDomain = data.verification_domain || '';
       contactEmail = data.contact_email || '';
       contactUrl = data.contact_url || '';
@@ -211,6 +213,7 @@
       followerPermissions,
       publicMemberList: node?.public_member_list || 'everyone',
       takesVolunteers,
+      takesRequests,
     }).map((t) => ({
       ...t,
       href: `${basePath}/${t.id}`,

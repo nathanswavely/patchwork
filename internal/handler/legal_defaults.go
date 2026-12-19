@@ -28,6 +28,14 @@ package handler
 // (docs/adr/2026-12-09-a-patch-shows-its-events-on-its-own-site.md): no
 // script, no cookie, nothing stored, outside the visitor counter.
 //
+// The paragraph on requests for help is bound to
+// internal/handler/help_request_state.go and help_room.go
+// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
+// decisions 9 and 17): who may read a request is helpRequestViewSQL, and
+// its two numbers are helpEraseAfter and helpGivenConfirmAfter.
+// TestThePrivacyPolicySaysWhatHelpHolds fails when either constant moves
+// and the sentence does not.
+//
 // Formatting: one line per paragraph and per list item — the frontend
 // renders markdown with breaks:true (single newlines become <br>), so a
 // wrapped paragraph would render ragged.
@@ -49,6 +57,8 @@ This site, {quilt_name}, is not for profit and there is no monetization. There a
 **People you block.** If you block someone, the site keeps that list. It is private to you, no patch admin or site admin screen shows it and it writes nothing to the audit log, and the person who runs the database can read it, as they can everything else stored here.
 
 **Feedback.** The [feedback form](/feedback) keeps your message, your account or the address you gave, and when you sent it. A "something is broken" report also keeps the page, the site version and your browser or app. Only administrators can read it.
+
+**Requests for help.** A patch can take down a request for help for a person who has no account here, such as someone who phoned. For that person it keeps a name, one way to reach them, an address if they gave one, and what they asked for. Only the patch's coordinators for that kind of help and its admins can read it, and a volunteer can read it only once they accept the request. It is erased 30 days after the request closes. A request marked done closes after 14 days if nobody says otherwise.
 
 **Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The IP address is removed from each entry after 30 days. The audit log records that you voted on a proposal, never how. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.
 

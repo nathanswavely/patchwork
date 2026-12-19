@@ -58,6 +58,11 @@ const ALLOWED = [
     reason: 'a glimpse of who is waiting, with the count the server makes across the whole list',
   },
   {
+    file: 'components/PatchGlimpseHelp.svelte',
+    call: '/help/requests?state=received&limit=2',
+    reason: 'a glimpse of the two oldest requests to review, with the count the server makes across the whole list',
+  },
+  {
     file: 'pages/Dashboard.svelte',
     call: '/proposals?status=open&limit=',
     reason: 'reads only awaiting_your_vote, which the server counts across the whole patch',

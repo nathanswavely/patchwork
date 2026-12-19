@@ -97,7 +97,8 @@ describe('the section calls the six endpoints and no other', () => {
       'GET nodes/${slug}/help',
       // The members list, for choosing a coordinator. Not one of the six.
       'GET nodes/${slug}/members',
-      // Three times: the form, and each of the two switches.
+      // Four times: the form, and each of the three switches.
+      'PATCH nodes/${slug}/help/kinds/${kind.id}',
       'PATCH nodes/${slug}/help/kinds/${kind.id}',
       'PATCH nodes/${slug}/help/kinds/${kind.id}',
       'PATCH nodes/${slug}/help/kinds/${kind.id}',
@@ -302,7 +303,8 @@ describe('saves that could cross', () => {
 
   it('holds Save while the switch is saving, and the switch while Save is', () => {
     const editor = shipped('components/HelpKindEditor.svelte');
-    expect(editor).toContain('disabled={saving || switching || switchingAsks || !changed || !!problem}');
+    expect(editor).toContain('disabled={saving || switching || switchingAsks || switchingRequests || !changed || !!problem}');
+    expect(editor).toContain('disabled={switchingRequests || saving}');
     expect(editor).toContain('disabled={switching || saving}');
     expect(editor).toContain('disabled={switchingAsks || saving}');
   });

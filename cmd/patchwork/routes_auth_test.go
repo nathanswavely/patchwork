@@ -267,6 +267,8 @@ var bodyFields = map[string]map[string]any{
 	"PATCH /api/v1/events/{id}/links/{nodeId}":  {"can_edit": true},
 	"POST /api/v1/nodes/{slug}/help/volunteer-areas/{id}/answer": {"answer": "approve"},
 	"POST /api/v1/nodes/{slug}/help/kinds/{id}/volunteer/pause":  {"paused": true},
+	"POST /api/v1/help/requests/{id}/review":                    {"action": "open"},
+	"PUT /api/v1/help/requests/{id}/helpers":                     {"user_ids": []string{}},
 }
 
 // routeBody is a body plausible enough to get past a handler's own decoder.
@@ -503,6 +505,15 @@ func (f *routeFixture) seed(t *testing.T) {
 	f.exec(t, `INSERT INTO help_volunteers (id, kind_id, user_id) VALUES (?, ?, ?)`, volunteer, f.ids["kinds"], owner)
 	f.exec(t, `INSERT INTO help_volunteer_areas (id, volunteer_id, status, asked_at) VALUES (?, ?, 'pending', ?)`,
 		id("volunteer-areas"), volunteer, past)
+	// A request for help of that kind, asked by the patch's admin and open,
+	// so the request routes are asked about a real row and the walk asks who
+	// is acting rather than which request
+	// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md).
+	recipient := auth.NewUUIDv7()
+	f.exec(t, `INSERT INTO help_recipients (id, node_id, user_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`,
+		recipient, node, owner, past, past)
+	f.exec(t, `INSERT INTO help_requests (id, node_id, kind_id, recipient_id, state, created_at, updated_at) VALUES (?, ?, ?, ?, 'open', ?, ?)`,
+		id("requests"), node, f.ids["kinds"], recipient, past, past)
 
 	f.ids["/api/v1/proposals/{id}/candidates {id}"] = nominating
 	voting := auth.NewUUIDv7()

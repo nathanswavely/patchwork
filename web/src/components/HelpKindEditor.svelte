@@ -92,7 +92,7 @@
 
   async function save() {
     // Not while a switch is saving: this sends both switches as they stood.
-    if (saving || switching || switchingAsks || problem || !changed) return;
+    if (saving || switching || switchingAsks || switchingRequests || problem || !changed) return;
     saving = true;
     // What is stored now, as far as this save has got.
     let stored = kind;
@@ -151,6 +151,30 @@
       showToast(e.message || 'Could not save', 'error');
     } finally {
       switching = false;
+    }
+  }
+
+  let switchingRequests = $state(false);
+
+  async function setAsksFrom(box) {
+    const asks_from = box.checked ? 'members' : 'nobody';
+    if (switchingRequests || saving) {
+      box.checked = kind.asks_from === 'members';
+      return;
+    }
+    switchingRequests = true;
+    try {
+      const saved = kindFromPayload(await api(`nodes/${slug}/help/kinds/${kind.id}`, {
+        method: 'PATCH',
+        body: { asks_from },
+      }));
+      onChanged({ ...kind, asks_from: saved.asks_from });
+      showToast('Saved', 'success');
+    } catch (e) {
+      box.checked = kind.asks_from === 'members';
+      showToast(e.message || 'Could not save', 'error');
+    } finally {
+      switchingRequests = false;
     }
   }
 
@@ -216,6 +240,19 @@
       disabled={switchingAsks || saving}
       label="People can ask to volunteer"
       onchange={(e) => setVolunteersAsk(e.currentTarget)}
+    />
+  </div>
+
+  <div class="lt-setting">
+    <div class="setting-info">
+      <span class="setting-label">Members can ask for this</span>
+      <span class="setting-desc lt-muted">A coordinator reviews each request.</span>
+    </div>
+    <ToggleSwitch
+      checked={kind.asks_from === 'members'}
+      disabled={switchingRequests || saving}
+      label="Members can ask for this"
+      onchange={(e) => setAsksFrom(e.currentTarget)}
     />
   </div>
 
@@ -301,7 +338,7 @@
     <p class="lt-error-text form-note">{problem}</p>
   {/if}
   <div class="lt-actions form-actions">
-    <button type="button" class="lt-btn lt-btn-primary" onclick={save} disabled={saving || switching || switchingAsks || !changed || !!problem}>
+    <button type="button" class="lt-btn lt-btn-primary" onclick={save} disabled={saving || switching || switchingAsks || switchingRequests || !changed || !!problem}>
       {saving ? 'Saving...' : 'Save'}
     </button>
     {#if changed}

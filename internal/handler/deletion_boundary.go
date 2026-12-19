@@ -94,6 +94,13 @@ func deletionRules() map[string]deletionRule {
 		"help_volunteer_answers": {purged, "what the person told one patch's coordinators about themselves when asking to volunteer; it is theirs alone."},
 		"help_volunteer_declines": {purged, "when the person was last declined for an area of a kind of help, which paces asks a deleted account will not make. Only the rows about the person: a decline they gave as a coordinator stays, and declined_by names the tombstone."},
 		"help_volunteer_rings": {purged, "when a coordinator was last told this person was waiting; it paces asks a deleted account will not make, and a ring the person received paces asks to somebody who will not hear them. Both sides go."},
+		"help_request_helpers": {purged, "a volunteer's place on somebody's request for help, which a deleted account cannot honour; the coordinators see one fewer on it. Only rows on help not yet given: " +
+			"a row on help already given is the record of who went and stays, naming the tombstone, as do the rows where the person assigned somebody else " +
+			"(docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md)."},
+		"help_request_rings": {purged, "when a volunteer was last told they were put on a request or taken off it; it paces rings a deleted account will not receive."},
+		"help_recipients": {emptied, "the person a request for help was for. A row tied to the account loses its name, its contact and the tie itself, and the requests it asked are withdrawn if still open and erased " +
+			"(eraseHelpRecipientOf); a row a person entered for somebody who phoned stays, entered_by naming the tombstone, since that is an act and the name in it is not theirs."},
+		"help_requests": {kept, "a request for help is the community's record of what it was asked and how it answered; entered_by, reviewed_by and confirmed_by name the tombstone, and the requests the person asked for themselves are erased by eraseHelpRecipientOf. A patch's own request has no recipient and nothing of the person in it but those acts."},
 		"trust_request_nodes": {purged, "the patches one of those asks named; the schema cascades them and this list says so out loud."},
 
 		// Curation and provenance: the row is an instance or patch record
@@ -216,6 +223,12 @@ func deletionPurges() []string {
 		`DELETE FROM help_volunteer_declines WHERE user_id = ?`,
 		`DELETE FROM help_volunteer_rings WHERE asker_id = ?`,
 		`DELETE FROM help_volunteer_rings WHERE recipient_id = ?`,
+		// Their place on other people's requests for help, where the help
+		// is not given yet. Deleting the memberships above already took the
+		// rows on requests of a patch they were in, by the trigger that ends
+		// them with the membership; listed for the reason the shares are.
+		`DELETE FROM help_request_helpers WHERE user_id = ? AND given_at IS NULL`,
+		`DELETE FROM help_request_rings WHERE user_id = ?`,
 	}
 }
 

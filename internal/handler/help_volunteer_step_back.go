@@ -42,11 +42,21 @@ func StepBackHelpVolunteer(db *database.DB) http.HandlerFunc {
 			http.Error(w, `{"error":"not found"}`, http.StatusNotFound)
 			return
 		}
-		if _, err := db.Exec(`DELETE FROM help_volunteers WHERE kind_id = ? AND user_id = ?`, kindID, user.ID); err != nil {
-			log.Printf("step back from %s: %v", kindID, err)
-			http.Error(w, `{"error":"failed to save"}`, http.StatusInternalServerError)
+		// Stepping back takes them off the requests of this kind they have
+		// not given yet (helpDropUnapprovedTx), in the same transaction, and
+		// the coordinators of each are told a volunteer can no longer help.
+		var dropped []helpDropped
+		if !helpWrite(db, w, "step back from "+kindID, func(tx *sql.Tx) error {
+			if _, err := tx.Exec(`DELETE FROM help_volunteers WHERE kind_id = ? AND user_id = ?`, kindID, user.ID); err != nil {
+				return err
+			}
+			var err error
+			dropped, err = helpDropUnapprovedTx(tx, p.ID, user.ID, kindID)
+			return err
+		}) {
 			return
 		}
+		notifyHelpDropped(db, user, user.ID, dropped, false)
 		writeHelpJSON(w, http.StatusOK, map[string]string{"status": "stepped_back"})
 	}
 }

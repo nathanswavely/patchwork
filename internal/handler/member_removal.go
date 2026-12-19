@@ -173,33 +173,52 @@ func removeMembership(db *database.DB, actorID, nodeID, userID string, wasAdmin 
 
 // banMembershipTx performs the membership row update for a direct ban inside a
 // caller-managed transaction, requiring an active row and RowsAffected() == 1.
-func banMembershipTx(tx *sql.Tx, nodeID, userID string, until interface{}) error {
+// The requests for help the person asked of the patch are withdrawn in the
+// same transaction (helpWithdrawRecipientTx), since the patch can no longer
+// serve them; the caller tells the volunteers who had accepted, after commit
+// (notifyHelpRequestsWithdrawn).
+func banMembershipTx(tx *sql.Tx, nodeID, userID string, until interface{}) ([]helpWithdrawal, error) {
 	res, err := tx.Exec(`UPDATE memberships SET status = 'banned', banned_until = ?,
 		requested_at = NULL, join_message = NULL, invited_at = NULL, invited_by = NULL
 		WHERE user_id = ? AND node_id = ? AND status = 'active'`, until, userID, nodeID)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if n, err := res.RowsAffected(); err != nil {
-		return err
+		return nil, err
 	} else if n != 1 {
-		return sql.ErrNoRows
+		return nil, sql.ErrNoRows
 	}
-	return nil
+	return helpWithdrawRecipientTx(tx, nodeID, userID)
 }
 
 // banMembership bans: out of the room, and every door closed until `until`
 // (nil for no end). Shared by a direct ban and a carried removal proposal
-// that bans.
+// that bans. Never an interim ban (placeInterimBan), which holds the person
+// out while the members vote and so ends nothing.
 func banMembership(db *database.DB, actorID, nodeID, userID string, wasAdmin bool, until interface{}) error {
 	// A follower banned with a request or an invitation open loses it with
 	// the follow: there is no answer left to give, and an invitation
-	// outliving a ban would be the quiet un-ban InviteMember refuses.
-	if _, err := db.Exec(`UPDATE memberships SET status = 'banned', banned_until = ?,
+	// outliving a ban would be the quiet un-ban InviteMember refuses. Their
+	// own requests for help end with the ban, in the same transaction.
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	if _, err := tx.Exec(`UPDATE memberships SET status = 'banned', banned_until = ?,
 		requested_at = NULL, join_message = NULL, invited_at = NULL, invited_by = NULL
 		WHERE user_id = ? AND node_id = ?`, until, userID, nodeID); err != nil {
 		return err
 	}
+	withdrawn, err := helpWithdrawRecipientTx(tx, nodeID, userID)
+	if err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	notifyHelpRequestsWithdrawn(db, withdrawn)
 	// A banned person is out of the room, so the room stops being able to
 	// reach them (docs/adr/083).
 	DropContactSharesFor(db, userID, nodeID)

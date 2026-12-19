@@ -315,6 +315,18 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			log.Printf("get node: does %s take volunteers: %v", n.ID, err)
 		}
 		resp["takes_volunteers"] = takesVolunteers
+		// Whether a member can ask this patch for a hand: one kind of help
+		// that takes requests, by helpKindTakesRequestsSQL
+		// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md).
+		// Stated to every reader, as takes_volunteers is, so the page knows
+		// whether to offer the door without a second request.
+		var takesRequests bool
+		if err := db.QueryRow(
+			`SELECT EXISTS (SELECT 1 FROM help_kinds k WHERE k.node_id = ? AND `+helpKindTakesRequestsSQL("k")+`)`, n.ID,
+		).Scan(&takesRequests); err != nil {
+			log.Printf("get node: does %s take requests for help: %v", n.ID, err)
+		}
+		resp["takes_requests"] = takesRequests
 		// Who added this patch, when they asked to be named for it
 		// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md).
 		// Every reader sees it on an unclaimed listing. Once the owner has

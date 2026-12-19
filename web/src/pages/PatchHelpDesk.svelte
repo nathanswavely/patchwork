@@ -53,8 +53,16 @@
 
   let coordinates = $derived(volunteering?.viewer.coordinates === true);
 
+  // Approved for something: the only people a coordinator can put on a request.
+  let volunteers = $derived(
+    volunteering?.viewer.member === true &&
+      (volunteering.mine || []).some((m) => (m.areas || []).some((a) => a.status === 'active'))
+  );
+
   let sections = $derived(
-    volunteering ? helpSections.filter((s) => !s.forCoordinators || coordinates) : []
+    volunteering
+      ? helpSections.filter((s) => (!s.forCoordinators || coordinates) && (!s.forVolunteers || volunteers))
+      : []
   );
 
   let requested = $derived(getParams().section || '');

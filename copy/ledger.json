@@ -543,14 +543,14 @@
         },
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 409,
+          "line": 417,
           "kind": "markup",
           "raw": "Governance",
           "quote": null
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 40,
+          "line": 42,
           "kind": "js-string",
           "raw": "Governance",
           "quote": "'",
@@ -1616,7 +1616,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 108,
+          "line": 111,
           "kind": "js-string",
           "raw": "Proposals",
           "quote": "'",
@@ -7077,14 +7077,14 @@
         },
         {
           "file": "internal/handler/help_config.go",
-          "line": 308,
+          "line": 316,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/help_config.go",
-          "line": 439,
+          "line": 448,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7098,7 +7098,7 @@
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 228,
+          "line": 230,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7498,14 +7498,21 @@
         },
         {
           "file": "internal/handler/account_deletion.go",
-          "line": 217,
+          "line": 221,
           "kind": "go-error-body",
           "raw": "failed to delete your account",
           "quote": null
         },
         {
           "file": "internal/handler/account_deletion.go",
-          "line": 222,
+          "line": 226,
+          "kind": "go-error-body",
+          "raw": "failed to delete your account",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/account_deletion.go",
+          "line": 231,
           "kind": "go-error-body",
           "raw": "failed to delete your account",
           "quote": null
@@ -8523,7 +8530,7 @@
         },
         {
           "file": "internal/handler/member_update.go",
-          "line": 376,
+          "line": 378,
           "kind": "go-error-body",
           "raw": "cannot demote the last admin",
           "quote": null
@@ -9057,7 +9064,7 @@
         },
         {
           "file": "internal/handler/help_room.go",
-          "line": 72,
+          "line": 73,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -9936,7 +9943,7 @@
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 331,
+          "line": 341,
           "kind": "go-error-body",
           "raw": "failed to save",
           "quote": null
@@ -9944,13 +9951,6 @@
         {
           "file": "internal/handler/help_volunteer_step_back.go",
           "line": 38,
-          "kind": "go-error-body",
-          "raw": "failed to save",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteer_step_back.go",
-          "line": 47,
           "kind": "go-error-body",
           "raw": "failed to save",
           "quote": null
@@ -15258,73 +15258,6 @@
       ]
     },
     {
-      "id": "5c799a94f4d2",
-      "text": "failed to load",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/handler/help_config_read.go",
-          "line": 208,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_config_read.go",
-          "line": 214,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteer_queue.go",
-          "line": 160,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteer_queue.go",
-          "line": 179,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteer_queue.go",
-          "line": 346,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteer_step_back.go",
-          "line": 105,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteers.go",
-          "line": 313,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/help_volunteers.go",
-          "line": 483,
-          "kind": "go-error-body",
-          "raw": "failed to load",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "907ba78b4545",
       "text": "not found",
       "words": 2,
@@ -15334,6 +15267,13 @@
       "note": "Mechanical: an API error, a toast, or a count — not voice-bearing. Decided by the drafting session under the README’s \"Failed to load comments\" rule; the voice-bearing copy from the same change was left for a person.",
       "occurrences": [
         {
+          "file": "internal/handler/help_asking.go",
+          "line": 71,
+          "kind": "go-error-body",
+          "raw": "not found",
+          "quote": null
+        },
+        {
           "file": "internal/handler/help_config.go",
           "line": 91,
           "kind": "go-error-body",
@@ -15341,15 +15281,57 @@
           "quote": null
         },
         {
+          "file": "internal/handler/help_request_acts.go",
+          "line": 38,
+          "kind": "go-error-body",
+          "raw": "not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 238,
+          "kind": "go-error-body",
+          "raw": "not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 260,
+          "kind": "go-error-body",
+          "raw": "not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 291,
+          "kind": "go-error-body",
+          "raw": "not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 541,
+          "kind": "go-error-body",
+          "raw": "not found",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 616,
+          "kind": "go-error-body",
+          "raw": "not found",
+          "quote": null
+        },
+        {
           "file": "internal/handler/help_room.go",
-          "line": 60,
+          "line": 61,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
         },
         {
           "file": "internal/handler/help_volunteer_queue.go",
-          "line": 309,
+          "line": 319,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
@@ -15370,7 +15352,7 @@
         },
         {
           "file": "internal/handler/help_volunteer_step_back.go",
-          "line": 68,
+          "line": 78,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
@@ -15436,6 +15418,157 @@
           "line": 34,
           "kind": "go-error-body",
           "raw": "not found",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "5c799a94f4d2",
+      "text": "failed to load",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/help_asking.go",
+          "line": 86,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_config_read.go",
+          "line": 208,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_config_read.go",
+          "line": 214,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_request_acts.go",
+          "line": 34,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_request_acts.go",
+          "line": 49,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 252,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 270,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 297,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 403,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 479,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 503,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 516,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 590,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_requests.go",
+          "line": 612,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_volunteer_queue.go",
+          "line": 162,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_volunteer_queue.go",
+          "line": 181,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_volunteer_queue.go",
+          "line": 357,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_volunteer_step_back.go",
+          "line": 115,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_volunteers.go",
+          "line": 313,
+          "kind": "go-error-body",
+          "raw": "failed to load",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/help_volunteers.go",
+          "line": 490,
+          "kind": "go-error-body",
+          "raw": "failed to load",
           "quote": null
         }
       ]
@@ -16702,7 +16835,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 35,
+          "line": 43,
           "kind": "go-doc-block",
           "raw": "*This is the default privacy policy that ships with the Patchwork software. It describes what the software actually does. The people who run {quilt_name} can replace it with their own, and if they have, this notice won't be here.*",
           "quote": null
@@ -16723,14 +16856,14 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 37,
+          "line": 45,
           "kind": "go-doc-block",
           "raw": "## The short version",
           "quote": null
         },
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 138,
+          "line": 148,
           "kind": "go-doc-block",
           "raw": "## The short version",
           "quote": null
@@ -16748,7 +16881,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 39,
+          "line": 47,
           "kind": "go-doc-block",
           "raw": "This site, {quilt_name}, is not for profit and there is no monetization. There are no ads or trackers, no analytics scripts, and none of your data gets sold or rented to anyone (even in anonymized form). The site keeps the bare minimum it needs to function: an email address to sign you in, your submitted profile details, and a record of which patches you join and what you post there. Real people run this server. The [Label](/label) is where you can find their info.",
           "quote": null
@@ -16770,7 +16903,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 41,
+          "line": 49,
           "kind": "go-doc-block",
           "raw": "## What this site collects",
           "quote": null
@@ -16788,7 +16921,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 43,
+          "line": 51,
           "kind": "go-doc-block",
           "raw": "**Account information.** Your email address, if provided, which is used to send sign-in links and any notifications you turn on, plus your chosen username. A display name, bio, and avatar are stored only if you add them. Passkeys are stored as public keys. The private key never leaves your device, and there are no passwords anywhere in the system.",
           "quote": null
@@ -16810,7 +16943,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 45,
+          "line": 53,
           "kind": "go-doc-block",
           "raw": "**Activity.** The patches you join, follow, or administer, the proposals and votes you take part in, and anything you post or edit, events included. There is no RSVP on this site and no record of whether you went to anything.",
           "quote": null
@@ -16828,7 +16961,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 47,
+          "line": 55,
           "kind": "go-doc-block",
           "raw": "**Events you say you are going to.** If you mark that you are going to an event, the site keeps that mark so the event shows on your own calendar. Nobody is shown your name, and nothing lists who is going. The event's hosts see how many people are going; on a small event that can be one, so a host may guess who. The mark is deleted 30 days after the event, when you take it back, or when you delete your account. It is never sent to other servers. Whoever runs the database can read it, like everything stored here.",
           "quote": null
@@ -16846,7 +16979,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 49,
+          "line": 57,
           "kind": "go-doc-block",
           "raw": "**People you block.** If you block someone, the site keeps that list. It is private to you, no patch admin or site admin screen shows it and it writes nothing to the audit log, and the person who runs the database can read it, as they can everything else stored here.",
           "quote": null
@@ -16864,9 +16997,27 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 51,
+          "line": 59,
           "kind": "go-doc-block",
           "raw": "**Feedback.** The [feedback form](/feedback) keeps your message, your account or the address you gave, and when you sent it. A \"something is broken\" report also keeps the page, the site version and your browser or app. Only administrators can read it.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "6bdf55b71ba0",
+      "text": "**Requests for help.** A patch can take down a request for help for a person who has no account here, such as someone who phoned. For that person it keeps a name, one way to reach them, an address if they gave one, and what they asked for. Only the patch's coordinators for that kind of help and its admins can read it, and a volunteer can read it only once they accept the request. It is erased 30 days after the request closes. A request marked done closes after 14 days if nobody says otherwise.",
+      "words": 96,
+      "tier": "prose",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/legal_defaults.go",
+          "line": 61,
+          "kind": "go-doc-block",
+          "raw": "**Requests for help.** A patch can take down a request for help for a person who has no account here, such as someone who phoned. For that person it keeps a name, one way to reach them, an address if they gave one, and what they asked for. Only the patch's coordinators for that kind of help and its admins can read it, and a volunteer can read it only once they accept the request. It is erased 30 days after the request closes. A request marked done closes after 14 days if nobody says otherwise.",
           "quote": null
         }
       ]
@@ -16882,7 +17033,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 53,
+          "line": 63,
           "kind": "go-doc-block",
           "raw": "**Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The IP address is removed from each entry after 30 days. The audit log records that you voted on a proposal, never how. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.",
           "quote": null
@@ -16900,7 +17051,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 57,
+          "line": 67,
           "kind": "go-doc-block",
           "raw": "**Embeds.** A patch can embed its public events on its own website. The embed runs no script, sets no cookie and is not counted. Loading it sends this server your IP address, as any web request does.",
           "quote": null
@@ -16918,7 +17069,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 59,
+          "line": 69,
           "kind": "go-doc-block",
           "raw": "## What other people can see",
           "quote": null
@@ -16936,7 +17087,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 61,
+          "line": 71,
           "kind": "go-doc-block",
           "raw": "Profiles are public pages showing your username, display name, bio, avatar, and whichever memberships you have chosen to show. Each membership has its own visibility switch, and you hold it. The same switch controls both your profile and the patch's public member list, so the two never disagree. A membership you hide stays visible to that patch's admins and members inside the patch workspace, since the people you organize with can already see you in the room. The list of patches you follow never appears on your profile.",
           "quote": null
@@ -16957,7 +17108,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 63,
+          "line": 73,
           "kind": "go-doc-block",
           "raw": "Your email address is never shown publicly. Only this site's administrators can see it.",
           "quote": null
@@ -16975,7 +17126,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 65,
+          "line": 75,
           "kind": "go-doc-block",
           "raw": "A patch's noticeboard, meaning its notices and the replies under them, is visible only to that patch's admins and members. Nothing on it appears publicly, reaches followers, or leaves this site. A report about a notice goes to that patch's admins, who are the only people besides its members who can read it.",
           "quote": null
@@ -16993,7 +17144,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 67,
+          "line": 77,
           "kind": "go-doc-block",
           "raw": "You can add a contact card (a phone number, an email address to reach you at, and a short note) and share it patch by patch. It is shown only to the admins and members of the patches you switch sharing on for, inside that patch's Members room. It never appears on your profile, in a public member list, or anywhere outside this site, and sharing is off for every patch until you turn it on.",
           "quote": null
@@ -17011,7 +17162,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 69,
+          "line": 79,
           "kind": "go-doc-block",
           "raw": "## Federation: where your public content travels",
           "quote": null
@@ -17029,7 +17180,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 71,
+          "line": 81,
           "kind": "go-doc-block",
           "raw": "This site can speak ActivityPub, the protocol behind Mastodon and similar networks. With federation enabled, public content can be copied to other servers when someone there follows a patch here. That covers patch profiles, public events, and public posts. Two things to understand:",
           "quote": null
@@ -17050,7 +17201,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 73,
+          "line": 83,
           "kind": "go-doc-block",
           "raw": "- Other servers keep their own copies under their own policies. Deleting something here sends a deletion notice, but this site cannot force another server to honor it.\n- When you follow a patch on another quilt, the follow is relayed through this site's shared service account rather than your own identity, so your name never appears in a remote follower list.",
           "quote": null
@@ -17071,7 +17222,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 76,
+          "line": 86,
           "kind": "go-doc-block",
           "raw": "Membership records never federate. What leaves this server is only what was already public on it.",
           "quote": null
@@ -17092,7 +17243,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 78,
+          "line": 88,
           "kind": "go-doc-block",
           "raw": "## Maps",
           "quote": null
@@ -17110,7 +17261,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 80,
+          "line": 90,
           "kind": "go-doc-block",
           "raw": "The map is drawn from tiles fetched from OpenFreeMap, or from OpenStreetMap's own tile server on a browser that cannot draw the vector kind. Opening a map page sends those servers your IP address, the way any server your browser fetches from receives it, and nothing else. Apart from map tiles, a page here fetches only from this site, unless you have connected another quilt in your settings, in which case your browser reads that quilt's public pages directly.",
           "quote": null
@@ -17128,7 +17279,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 82,
+          "line": 92,
           "kind": "go-doc-block",
           "raw": "## Cookies",
           "quote": null
@@ -17146,7 +17297,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 84,
+          "line": 94,
           "kind": "go-doc-block",
           "raw": "This site sets one cookie. It's the HTTP-only session cookie that keeps you signed in. That's it. There are no advertising or third-party cookies here, and no cross-site tracking of any kind. There is no cookie banner because there is nothing to consent to.",
           "quote": null
@@ -17164,7 +17315,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 86,
+          "line": 96,
           "kind": "go-doc-block",
           "raw": "A few conveniences are kept in your browser's own storage rather than on the server: whether you collapsed the sidebar, a draft you were writing, that you have seen the introduction. That storage never leaves your browser, nobody here reads it, and it is yours to clear.",
           "quote": null
@@ -17182,7 +17333,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 88,
+          "line": 98,
           "kind": "go-doc-block",
           "raw": "## Email",
           "quote": null
@@ -17200,7 +17351,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 90,
+          "line": 100,
           "kind": "go-doc-block",
           "raw": "Sign-in links and any notifications you turn on go out through the email server this site's stewards configured. So does a patch invitation sent by email. The address is deleted when the invitation is used, taken back or expires. Email always passes through the providers involved on both ends, yours and this site's.",
           "quote": null
@@ -17218,7 +17369,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 92,
+          "line": 102,
           "kind": "go-doc-block",
           "raw": "## The seamrip: data portability",
           "quote": null
@@ -17236,7 +17387,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 94,
+          "line": 104,
           "kind": "go-doc-block",
           "raw": "Patchwork is built so a community can pack up and leave. Site administrators can export the instance's data, membership records included, to start a successor site. That is deliberate: it is the safety valve if this community's leadership goes sideways. The community can fork itself under new stewards, and the connections between people and patches survive the move. Sessions, passkeys, email delivery settings, and federation keys never travel in an export. A deleted account travels as the emptied record it became, not as an account, so the successor site inherits the erasure along with everything else.",
           "quote": null
@@ -17254,7 +17405,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 96,
+          "line": 106,
           "kind": "go-doc-block",
           "raw": "You do not need an administrator to get your own copy. **Download my data** in your account settings hands you one file with everything this site holds about you: your profile and contact card, every membership including the ones you keep hidden, the proposals, votes, comments, notices and events you wrote, your settings and notifications, and the log of your own sign-ins. It contains nothing anyone else wrote and no sign-in secrets, so the file cannot be used to get into your account.",
           "quote": null
@@ -17272,7 +17423,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 98,
+          "line": 108,
           "kind": "go-doc-block",
           "raw": "The same goes for the quilt itself. **Member seamrip** in your account settings hands you this site as you can already see it, in the format a new Patchwork reads. It holds the patches, events, charters, proposals and member lists that are open to you. It holds no email addresses, no contact cards, no noticeboards, and nothing from a patch you are not in. Other people appear in it as a username, a display name and an avatar, which is enough for a new site to invite them back. Nobody can be signed in from that file either. Taking a copy is recorded in the audit log, and there is a limit of two a day.",
           "quote": null
@@ -17290,7 +17441,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 100,
+          "line": 110,
           "kind": "go-doc-block",
           "raw": "## How long things are kept, and deletion",
           "quote": null
@@ -17308,7 +17459,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 102,
+          "line": 112,
           "kind": "go-doc-block",
           "raw": "Your content and account stay until you delete the account yourself, from Settings. Deleting is immediate and cannot be undone. It asks you to confirm with a passkey and to type your username. It treats two kinds of data differently.",
           "quote": null
@@ -17326,7 +17477,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 104,
+          "line": 114,
           "kind": "go-doc-block",
           "raw": "**Erased.** Your email address, display name, bio, links, avatar, and contact card. Your passkeys, recovery codes, and sessions, so nobody can sign in as you again. Your personal calendar link, your notification settings, and any unread notifications. The quilts you had connected, the patches you followed on other quilts, and every membership you held here. Any claim on a patch still waiting for review, and any candidacy in an election that had not closed.",
           "quote": null
@@ -17344,7 +17495,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 106,
+          "line": 116,
           "kind": "go-doc-block",
           "raw": "**Kept, with your name removed.** The things you took part in: proposals you wrote, votes and ballots you cast, comments, notices and replies, events you posted, calendar feeds you attached, and decisions you recorded on a patch's behalf. This site exists to hold a community's record of what it decided. A tally that quietly loses a voter is not a record anyone can check. Those entries stay, and they now read as \"Deleted account\" with no name and no link. Your account row survives with nothing in it. Your username stays retired rather than freed, so no stranger inherits links that pointed at you. Your profile page stops existing.",
           "quote": null
@@ -17362,7 +17513,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 108,
+          "line": 118,
           "kind": "go-doc-block",
           "raw": "One consequence is worth stating plainly. A vote of yours on a proposal that is still open stops counting toward its result, because the tally counts current members and you are no longer one. This is exactly what happens when anybody leaves a patch. Anything already decided stays decided.",
           "quote": null
@@ -17380,7 +17531,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 110,
+          "line": 120,
           "kind": "go-doc-block",
           "raw": "**Two refusals.** You cannot delete your account while you are the only admin of a patch. The site names those patches and asks you to hand them over first, because the alternative is a community nobody can administer. The last remaining administrator of the whole site cannot delete their account either.",
           "quote": null
@@ -17398,7 +17549,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 112,
+          "line": 122,
           "kind": "go-doc-block",
           "raw": "Deletion cannot reach outside this server. Anything federation already copied elsewhere is held by those servers under their policies. This site sends a deletion notice for your account to every server known to follow it and stops answering for it afterwards, but it cannot make anyone honor that notice. Data that went out in an export made before you deleted is likewise a copy nobody here can reach.",
           "quote": null
@@ -17416,7 +17567,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 114,
+          "line": 124,
           "kind": "go-doc-block",
           "raw": "If you would rather have a steward do this, or want specific content removed without closing your account, the people on the [Label](/label) can help. Their tools can hide content and suspend an account. The erasure described above is the one you perform yourself.",
           "quote": null
@@ -17434,7 +17585,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 116,
+          "line": 126,
           "kind": "go-doc-block",
           "raw": "## Age",
           "quote": null
@@ -17452,7 +17603,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 118,
+          "line": 128,
           "kind": "go-doc-block",
           "raw": "This site is not directed at children under 13, and nobody under 13 may create an account.",
           "quote": null
@@ -17473,7 +17624,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 120,
+          "line": 130,
           "kind": "go-doc-block",
           "raw": "## Changes",
           "quote": null
@@ -17491,7 +17642,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 122,
+          "line": 132,
           "kind": "go-doc-block",
           "raw": "If this policy changes, the change shows up on this page. The software keeps no hidden version of it. What you read here is what the site operates under.",
           "quote": null
@@ -17512,7 +17663,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 124,
+          "line": 134,
           "kind": "go-doc-block",
           "raw": "## Who to talk to",
           "quote": null
@@ -17530,7 +17681,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 126,
+          "line": 136,
           "kind": "go-doc-block",
           "raw": "The stewards named on the [Label](/label) run {quilt_name}. For any question about your data, they are the people to ask.",
           "quote": null
@@ -17551,7 +17702,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 132,
+          "line": 142,
           "kind": "go-doc-block",
           "raw": "**Visitor counts.** The stewards have turned on visitor counting. The server counts how many times each kind of page was loaded on each day, and how many different browsers loaded any page that day. To tell browsers apart within a day it hashes your address and browser type with a secret it draws at random, keeps only in memory, and replaces every midnight, so the count cannot be turned back into you and no two days can be joined. No script runs in your browser for this, nothing is stored there, only daily totals are ever written down, and they are deleted after 13 months. Pages are counted by their shape, never with anything typed after a question mark.",
           "quote": null
@@ -17569,7 +17720,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 134,
+          "line": 144,
           "kind": "go-doc-block",
           "raw": "**Visitor counts.** This site does not count its visitors. The software can keep daily page-view totals, computed on the server with no script and no cookie, but the stewards have not turned that on. If they do, this paragraph will say so.",
           "quote": null
@@ -17587,7 +17738,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 136,
+          "line": 146,
           "kind": "go-doc-block",
           "raw": "*This is the default user agreement that ships with the Patchwork software. The people who run {quilt_name} can replace it with their own, and if they have, this notice won't be here.*",
           "quote": null
@@ -17608,7 +17759,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 140,
+          "line": 150,
           "kind": "go-doc-block",
           "raw": "Be someone your community would vouch for. Your posts are yours, the stewards can moderate the site, and since this is run by your community, uptime may not be guaranteed. If you ever stop trusting how the place is run, the software guarantees your community the right to leave with its data.",
           "quote": null
@@ -17630,7 +17781,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 142,
+          "line": 152,
           "kind": "go-doc-block",
           "raw": "## What this is",
           "quote": null
@@ -17648,7 +17799,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 146,
+          "line": 156,
           "kind": "go-doc-block",
           "raw": "Every group here is a patch, and the patches govern themselves. People and shared events are the only thing connecting them: nothing on this site ranks what you (individually) see or competes for your attention. [What is Patchwork?](/about) explains how the place works.",
           "quote": null
@@ -17670,7 +17821,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 148,
+          "line": 158,
           "kind": "go-doc-block",
           "raw": "## Who can join",
           "quote": null
@@ -17688,7 +17839,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 150,
+          "line": 160,
           "kind": "go-doc-block",
           "raw": "You must be at least 13 years old to have an account. Accounts are for people. Bots and automated posters don't get one.",
           "quote": null
@@ -17709,7 +17860,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 152,
+          "line": 162,
           "kind": "go-doc-block",
           "raw": "## Your account",
           "quote": null
@@ -17727,7 +17878,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 154,
+          "line": 164,
           "kind": "go-doc-block",
           "raw": "Sign-in is by email links and passkeys, so there is no password to guard. The email account and devices you use to sign in are still your responsibility, and what happens through your account is yours to answer for. Don't share access to your account or use someone else's.",
           "quote": null
@@ -17748,7 +17899,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 156,
+          "line": 166,
           "kind": "go-doc-block",
           "raw": "## Your content",
           "quote": null
@@ -17766,7 +17917,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 158,
+          "line": 168,
           "kind": "go-doc-block",
           "raw": "What you post is yours, and you keep every right you already had. So the site can function, you give {quilt_name} permission to store your content, show it to the people it's addressed to, and, where federation applies to public content, pass it along to other servers that follow this one. The same permission covers the seamrip: if this community exports its data to continue elsewhere, public content and membership records go with it, as described in the privacy policy. Anything you post publicly can be seen, copied, and shared the way public things on the internet are, and you agree to that too.",
           "quote": null
@@ -17787,7 +17938,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 160,
+          "line": 170,
           "kind": "go-doc-block",
           "raw": "## Conduct",
           "quote": null
@@ -17805,7 +17956,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 162,
+          "line": 172,
           "kind": "go-doc-block",
           "raw": "These rules apply everywhere on this site:",
           "quote": null
@@ -17823,7 +17974,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 164,
+          "line": 174,
           "kind": "go-doc-block",
           "raw": "- No harassment, and no content that attacks people for who they are. Racism, antisemitism, misogyny, homophobia, transphobia, ableism, and fascist organizing are not welcome here. \n- No illegal content, no spam, no impersonation, and no attempts to break or abuse the platform or other people's accounts.\n- Every patch starts from [the lining](/lining), the shared community-standards baseline that ships with the software. A patch can amend its copy, but amendments are public and the patch is visibly marked as having changed them. Joining a patch means playing by its standards and published charters, whatever they currently say.",
           "quote": null
@@ -17845,7 +17996,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 168,
+          "line": 178,
           "kind": "go-doc-block",
           "raw": "These expectations don't wait for you to join anything. They cover every way you use the site, from following and reading to commenting and voting, member of a patch or not.",
           "quote": null
@@ -17863,7 +18014,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 170,
+          "line": 180,
           "kind": "go-doc-block",
           "raw": "## Moderation",
           "quote": null
@@ -17881,7 +18032,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 172,
+          "line": 182,
           "kind": "go-doc-block",
           "raw": "The stewards can remove content, restrict accounts, or close accounts that violate this agreement, without prior notice where they judge that necessary to protect people or the site. Posting content that infringes someone else's copyright will, if repeated, cost you your account. To report copyright infringement or any other abuse, contact the stewards through the [Label](/label).",
           "quote": null
@@ -17902,7 +18053,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 174,
+          "line": 184,
           "kind": "go-doc-block",
           "raw": "## If you don't like how this place is run",
           "quote": null
@@ -17920,7 +18071,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 176,
+          "line": 186,
           "kind": "go-doc-block",
           "raw": "Disagreement is not a violation. Patchwork keeps governance visible and makes leaving real: any member can export what they can already see, and a community can seamrip itself to new stewards. The [Label](/label) explains how this site is run, what it costs, and where the exit is.",
           "quote": null
@@ -17941,7 +18092,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 178,
+          "line": 188,
           "kind": "go-doc-block",
           "raw": "## No warranty",
           "quote": null
@@ -17959,7 +18110,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 180,
+          "line": 190,
           "kind": "go-doc-block",
           "raw": "Volunteers run this site on real hardware, with no promise of uptime, availability, or permanence. It is provided **as is**, without warranty of any kind. To the fullest extent permitted by law, the stewards are not liable for damages arising from your use of the site or from content other people post, so back up anything you can't afford to lose.",
           "quote": null
@@ -17980,7 +18131,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 182,
+          "line": 192,
           "kind": "go-doc-block",
           "raw": "## Changes and ending",
           "quote": null
@@ -17998,7 +18149,7 @@
       "occurrences": [
         {
           "file": "internal/handler/legal_defaults.go",
-          "line": 184,
+          "line": 194,
           "kind": "go-doc-block",
           "raw": "This agreement can change, and the current version is always this page. Using the site after a change means accepting it. You can stop using the site whenever you like, and you can delete your account yourself from Settings. The privacy policy sets out exactly what that erases and what stays in the community's record. Two things it will not let you do: walk out as the only admin of a patch, or as the last administrator of the site. Hand those over first. The stewards can end the agreement on their side by closing your account, as described under Moderation.",
           "quote": null
@@ -18156,7 +18307,7 @@
         },
         {
           "file": "internal/handler/member_update.go",
-          "line": 335,
+          "line": 337,
           "kind": "go-error-body",
           "raw": "membership not found",
           "quote": null
@@ -18310,14 +18461,14 @@
         },
         {
           "file": "internal/handler/member_update.go",
-          "line": 226,
+          "line": 227,
           "kind": "go-error-body",
           "raw": "failed to remove member",
           "quote": null
         },
         {
           "file": "internal/handler/member_update.go",
-          "line": 230,
+          "line": 231,
           "kind": "go-error-body",
           "raw": "failed to remove member",
           "quote": null
@@ -18342,7 +18493,7 @@
         },
         {
           "file": "internal/handler/member_update.go",
-          "line": 223,
+          "line": 224,
           "kind": "go-error-body",
           "raw": "can only remove or ban somebody active in this patch",
           "quote": null
@@ -18378,7 +18529,7 @@
       "occurrences": [
         {
           "file": "internal/handler/member_update.go",
-          "line": 265,
+          "line": 267,
           "kind": "go-error-body",
           "raw": "failed to reject member",
           "quote": null
@@ -18396,7 +18547,7 @@
       "occurrences": [
         {
           "file": "internal/handler/member_update.go",
-          "line": 284,
+          "line": 286,
           "kind": "go-error-body",
           "raw": "failed to reinstate member",
           "quote": null
@@ -18414,7 +18565,7 @@
       "occurrences": [
         {
           "file": "internal/handler/member_update.go",
-          "line": 306,
+          "line": 308,
           "kind": "go-error-body",
           "raw": "can only reject pending or reinstate banned members",
           "quote": null
@@ -18432,7 +18583,7 @@
       "occurrences": [
         {
           "file": "internal/handler/member_update.go",
-          "line": 311,
+          "line": 313,
           "kind": "go-error-body",
           "raw": "invalid status value",
           "quote": null
@@ -18450,7 +18601,7 @@
       "occurrences": [
         {
           "file": "internal/handler/member_update.go",
-          "line": 320,
+          "line": 322,
           "kind": "go-error-body",
           "raw": "invalid role value",
           "quote": null
@@ -18468,35 +18619,35 @@
       "occurrences": [
         {
           "file": "internal/handler/member_update.go",
-          "line": 326,
+          "line": 328,
           "kind": "go-error-body",
           "raw": "failed to update role",
           "quote": null
         },
         {
           "file": "internal/handler/member_update.go",
-          "line": 338,
+          "line": 340,
           "kind": "go-error-body",
           "raw": "failed to update role",
           "quote": null
         },
         {
           "file": "internal/handler/member_update.go",
-          "line": 369,
+          "line": 371,
           "kind": "go-error-body",
           "raw": "failed to update role",
           "quote": null
         },
         {
           "file": "internal/handler/member_update.go",
-          "line": 411,
+          "line": 413,
           "kind": "go-error-body",
           "raw": "failed to update role",
           "quote": null
         },
         {
           "file": "internal/handler/member_update.go",
-          "line": 420,
+          "line": 422,
           "kind": "go-error-body",
           "raw": "failed to update role",
           "quote": null
@@ -18514,7 +18665,7 @@
       "occurrences": [
         {
           "file": "internal/handler/member_update.go",
-          "line": 348,
+          "line": 350,
           "kind": "go-error-body",
           "raw": "they have not accepted the invitation yet",
           "quote": null
@@ -18532,14 +18683,14 @@
       "occurrences": [
         {
           "file": "internal/handler/member_update.go",
-          "line": 355,
+          "line": 357,
           "kind": "go-error-body",
           "raw": "not a member",
           "quote": null
         },
         {
           "file": "internal/handler/member_update.go",
-          "line": 416,
+          "line": 418,
           "kind": "go-error-body",
           "raw": "not a member",
           "quote": null
@@ -18571,7 +18722,7 @@
       "occurrences": [
         {
           "file": "internal/handler/member_update.go",
-          "line": 362,
+          "line": 364,
           "kind": "go-error-body",
           "raw": "they follow this patch: invite them to join, or let them become a member themselves",
           "quote": null
@@ -18589,7 +18740,7 @@
       "occurrences": [
         {
           "file": "internal/handler/member_update.go",
-          "line": 388,
+          "line": 390,
           "kind": "go-error-body",
           "raw": "this patch chooses its admins elsewhere: record that decision instead",
           "quote": null
@@ -18607,7 +18758,7 @@
       "occurrences": [
         {
           "file": "internal/handler/member_update.go",
-          "line": 396,
+          "line": 398,
           "kind": "go-error-body",
           "raw": "this patch ratifies admins by proposal: nominate them instead",
           "quote": null
@@ -19462,7 +19613,7 @@
         },
         {
           "file": "internal/handler/node_read.go",
-          "line": 347,
+          "line": 359,
           "kind": "go-error-body",
           "raw": "failed to read node",
           "quote": null
@@ -21453,7 +21604,7 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 524,
+          "line": 554,
           "kind": "go-error-body",
           "raw": "you have downloaded your data several times just now — try again in a few minutes",
           "quote": null
@@ -21471,14 +21622,14 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 538,
+          "line": 568,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
         },
         {
           "file": "internal/handler/personal_export.go",
-          "line": 550,
+          "line": 580,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
@@ -26216,21 +26367,21 @@
         },
         {
           "file": "web/src/components/PatchGlimpseHelp.svelte",
-          "line": 74,
+          "line": 124,
           "kind": "attr:title",
           "raw": "Lend a hand",
           "quote": "\""
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 77,
+          "line": 80,
           "kind": "js-string",
           "raw": "Lend a hand",
           "quote": "'"
         },
         {
           "file": "web/src/pages/PatchHelpDesk.svelte",
-          "line": 83,
+          "line": 91,
           "kind": "attr:aria-label",
           "raw": "Lend a hand",
           "quote": "\""
@@ -26306,7 +26457,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 400,
+          "line": 434,
           "kind": "go-string",
           "raw": "New proposal in your patch",
           "quote": "\""
@@ -26324,7 +26475,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 401,
+          "line": 435,
           "kind": "go-string",
           "raw": "A sense check in your patch",
           "quote": "\""
@@ -26342,7 +26493,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 402,
+          "line": 436,
           "kind": "go-string",
           "raw": "A sense check you asked has closed",
           "quote": "\""
@@ -26360,7 +26511,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 403,
+          "line": 437,
           "kind": "go-string",
           "raw": "Voting has started",
           "quote": "\""
@@ -26378,7 +26529,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 404,
+          "line": 438,
           "kind": "go-string",
           "raw": "Vote received on your proposal",
           "quote": "\""
@@ -26396,7 +26547,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 405,
+          "line": 439,
           "kind": "go-string",
           "raw": "Proposal approved",
           "quote": "\""
@@ -26414,7 +26565,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 406,
+          "line": 440,
           "kind": "go-string",
           "raw": "Proposal rejected",
           "quote": "\""
@@ -26432,7 +26583,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 407,
+          "line": 441,
           "kind": "go-string",
           "raw": "Amendment applied",
           "quote": "\""
@@ -26450,7 +26601,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 408,
+          "line": 442,
           "kind": "go-string",
           "raw": "Comment on a proposal you're in",
           "quote": "\""
@@ -26468,7 +26619,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 409,
+          "line": 443,
           "kind": "go-string",
           "raw": "A proposal you're in was revised",
           "quote": "\""
@@ -26486,7 +26637,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 410,
+          "line": 444,
           "kind": "go-string",
           "raw": "What happens next on a proposal you're in",
           "quote": "\""
@@ -26504,7 +26655,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 411,
+          "line": 445,
           "kind": "go-string",
           "raw": "A note you wrote is due for review",
           "quote": "\""
@@ -26522,7 +26673,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 419,
+          "line": 453,
           "kind": "go-string",
           "raw": "Voting ends in 24 hours and you have not voted",
           "quote": "\""
@@ -26540,7 +26691,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 426,
+          "line": 460,
           "kind": "go-string",
           "raw": "An open vote you can take part in",
           "quote": "\""
@@ -26558,7 +26709,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 427,
+          "line": 461,
           "kind": "go-string",
           "raw": "A vote you have not cast is short of quorum",
           "quote": "\""
@@ -26576,7 +26727,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 429,
+          "line": 463,
           "kind": "go-string",
           "raw": "Document updated",
           "quote": "\""
@@ -26594,7 +26745,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 434,
+          "line": 468,
           "kind": "go-string",
           "raw": "Rules changed",
           "quote": "\""
@@ -26612,7 +26763,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 435,
+          "line": 469,
           "kind": "go-string",
           "raw": "Rules changed while votes are open",
           "quote": "\""
@@ -26630,7 +26781,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 436,
+          "line": 470,
           "kind": "go-string",
           "raw": "The lining was updated",
           "quote": "\""
@@ -26648,7 +26799,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 441,
+          "line": 475,
           "kind": "go-string",
           "raw": "Followers can no longer read members-only charters",
           "quote": "\""
@@ -26666,7 +26817,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 442,
+          "line": 476,
           "kind": "go-string",
           "raw": "A reminder about your admin role",
           "quote": "\""
@@ -26684,7 +26835,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 443,
+          "line": 477,
           "kind": "go-string",
           "raw": "A ratified nomination had no seat",
           "quote": "\""
@@ -26702,7 +26853,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 444,
+          "line": 478,
           "kind": "go-string",
           "raw": "This patch has no admins",
           "quote": "\""
@@ -26720,7 +26871,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 445,
+          "line": 479,
           "kind": "go-string",
           "raw": "A patch has no admins left",
           "quote": "\""
@@ -26738,7 +26889,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 447,
+          "line": 481,
           "kind": "go-string",
           "raw": "New member joined",
           "quote": "\""
@@ -26756,7 +26907,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 448,
+          "line": 482,
           "kind": "go-string",
           "raw": "Membership request pending",
           "quote": "\""
@@ -26774,7 +26925,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 449,
+          "line": 483,
           "kind": "go-string",
           "raw": "Your membership was approved",
           "quote": "\""
@@ -26792,7 +26943,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 450,
+          "line": 484,
           "kind": "go-string",
           "raw": "Your role was changed",
           "quote": "\""
@@ -26810,7 +26961,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 451,
+          "line": 485,
           "kind": "go-string",
           "raw": "You were banned",
           "quote": "\""
@@ -26828,7 +26979,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 452,
+          "line": 486,
           "kind": "go-string",
           "raw": "You were removed",
           "quote": "\""
@@ -26846,7 +26997,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 453,
+          "line": 487,
           "kind": "go-string",
           "raw": "Your name in a patch was reset",
           "quote": "\""
@@ -26864,7 +27015,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 454,
+          "line": 488,
           "kind": "go-string",
           "raw": "You were given a title",
           "quote": "\""
@@ -26882,7 +27033,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 455,
+          "line": 489,
           "kind": "go-string",
           "raw": "You have been reinstated",
           "quote": "\""
@@ -26900,7 +27051,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 456,
+          "line": 490,
           "kind": "go-string",
           "raw": "You're invited to join a patch",
           "quote": "\""
@@ -26918,7 +27069,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 457,
+          "line": 491,
           "kind": "go-string",
           "raw": "You're asked to step in as an interim admin",
           "quote": "\""
@@ -26936,7 +27087,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 459,
+          "line": 493,
           "kind": "go-string",
           "raw": "Event suggested to your patch",
           "quote": "\""
@@ -26954,7 +27105,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 460,
+          "line": 494,
           "kind": "go-string",
           "raw": "Your event was approved",
           "quote": "\""
@@ -26972,7 +27123,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 461,
+          "line": 495,
           "kind": "go-string",
           "raw": "Your event was declined",
           "quote": "\""
@@ -26990,7 +27141,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 466,
+          "line": 500,
           "kind": "go-string",
           "raw": "A tag you suggested was approved",
           "quote": "\""
@@ -27008,7 +27159,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 467,
+          "line": 501,
           "kind": "go-string",
           "raw": "A tag you suggested was declined",
           "quote": "\""
@@ -27026,7 +27177,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 469,
+          "line": 503,
           "kind": "go-string",
           "raw": "Event link request for your patch",
           "quote": "\""
@@ -27044,7 +27195,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 470,
+          "line": 504,
           "kind": "go-string",
           "raw": "Event link confirmed",
           "quote": "\""
@@ -27062,7 +27213,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 474,
+          "line": 508,
           "kind": "go-string",
           "raw": "A listing matched one of your programs",
           "quote": "\""
@@ -27080,7 +27231,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 479,
+          "line": 513,
           "kind": "go-string",
           "raw": "A notice for your patch",
           "quote": "\""
@@ -27098,7 +27249,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 480,
+          "line": 514,
           "kind": "go-string",
           "raw": "Reply on a notice you're in",
           "quote": "\""
@@ -27116,7 +27267,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 481,
+          "line": 515,
           "kind": "go-string",
           "raw": "A notice or reply was reported",
           "quote": "\""
@@ -27134,7 +27285,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 485,
+          "line": 519,
           "kind": "go-string",
           "raw": "Someone mentioned you in a notice or a reply",
           "quote": "\""
@@ -27152,7 +27303,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 486,
+          "line": 520,
           "kind": "go-string",
           "raw": "Someone mentioned you under a proposal",
           "quote": "\""
@@ -27170,7 +27321,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 490,
+          "line": 524,
           "kind": "go-string",
           "raw": "A comment under a proposal was reported",
           "quote": "\""
@@ -27188,7 +27339,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 492,
+          "line": 526,
           "kind": "go-string",
           "raw": "Something was reported",
           "quote": "\""
@@ -27206,7 +27357,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 493,
+          "line": 527,
           "kind": "go-string",
           "raw": "A reported comment has waited a day",
           "quote": "\""
@@ -27224,7 +27375,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 494,
+          "line": 528,
           "kind": "go-string",
           "raw": "Someone wrote to the people who run this quilt",
           "quote": "\""
@@ -27242,7 +27393,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 495,
+          "line": 529,
           "kind": "go-string",
           "raw": "A newer version of Patchwork is available",
           "quote": "\""
@@ -27260,7 +27411,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 499,
+          "line": 533,
           "kind": "go-string",
           "raw": "A reply to your message",
           "quote": "\""
@@ -27278,7 +27429,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 501,
+          "line": 535,
           "kind": "go-string",
           "raw": "New patch claim request",
           "quote": "\""
@@ -27296,7 +27447,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 504,
+          "line": 538,
           "kind": "go-string",
           "raw": "A claim verified itself",
           "quote": "\""
@@ -27314,7 +27465,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 505,
+          "line": 539,
           "kind": "go-string",
           "raw": "New patch submission",
           "quote": "\""
@@ -27332,7 +27483,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 506,
+          "line": 540,
           "kind": "go-string",
           "raw": "A tag was suggested",
           "quote": "\""
@@ -27350,7 +27501,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 512,
+          "line": 546,
           "kind": "go-string",
           "raw": "Your patch suggestion was approved",
           "quote": "\""
@@ -27368,7 +27519,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 513,
+          "line": 547,
           "kind": "go-string",
           "raw": "Your patch suggestion was declined",
           "quote": "\""
@@ -27386,7 +27537,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 518,
+          "line": 552,
           "kind": "go-string",
           "raw": "A patch you added was claimed",
           "quote": "\""
@@ -27404,7 +27555,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 519,
+          "line": 553,
           "kind": "go-string",
           "raw": "New event submission",
           "quote": "\""
@@ -27422,7 +27573,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 520,
+          "line": 554,
           "kind": "go-string",
           "raw": "Event link request (unclaimed patch)",
           "quote": "\""
@@ -27440,7 +27591,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 521,
+          "line": 555,
           "kind": "go-string",
           "raw": "Someone asked to be a trusted contributor",
           "quote": "\""
@@ -27458,7 +27609,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 529,
+          "line": 563,
           "kind": "go-string",
           "raw": "Your trust request was approved",
           "quote": "\""
@@ -27476,7 +27627,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 530,
+          "line": 564,
           "kind": "go-string",
           "raw": "Your trust request was declined",
           "quote": "\""
@@ -27494,7 +27645,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 531,
+          "line": 565,
           "kind": "go-string",
           "raw": "Your trust request no longer applies",
           "quote": "\""
@@ -27512,7 +27663,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 534,
+          "line": 568,
           "kind": "go-string",
           "raw": "A patch let you post events without review",
           "quote": "\""
@@ -27530,7 +27681,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 536,
+          "line": 570,
           "kind": "go-string",
           "raw": "Your claim was approved",
           "quote": "\""
@@ -27548,7 +27699,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 542,
+          "line": 576,
           "kind": "go-string",
           "raw": "Somebody asked to volunteer in an area you cover",
           "quote": "\""
@@ -27566,7 +27717,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 545,
+          "line": 579,
           "kind": "go-string",
           "raw": "Your request to volunteer was answered",
           "quote": "\""
@@ -27576,6 +27727,132 @@
       "authorship": {
         "kind": "edited"
       }
+    },
+    {
+      "id": "a2c245ad1df1",
+      "text": "A request for help in an area you cover",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/types.go",
+          "line": 588,
+          "kind": "go-string",
+          "raw": "A request for help in an area you cover",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "1c5a1e52078a",
+      "text": "You were asked to lend a hand",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/types.go",
+          "line": 589,
+          "kind": "go-string",
+          "raw": "You were asked to lend a hand",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "640b16e28943",
+      "text": "You're no longer needed on a request",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/types.go",
+          "line": 590,
+          "kind": "go-string",
+          "raw": "You're no longer needed on a request",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "ca74dbe3f1b5",
+      "text": "News about your request for help",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/types.go",
+          "line": 591,
+          "kind": "go-string",
+          "raw": "News about your request for help",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "55ab249206c2",
+      "text": "A volunteer can't help with a request",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/types.go",
+          "line": 592,
+          "kind": "go-string",
+          "raw": "A volunteer can't help with a request",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "7b36e530e09b",
+      "text": "Help was given and needs confirming",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/types.go",
+          "line": 593,
+          "kind": "go-string",
+          "raw": "Help was given and needs confirming",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "635f40f8a23e",
+      "text": "Help marked done was not done",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/types.go",
+          "line": 594,
+          "kind": "go-string",
+          "raw": "Help marked done was not done",
+          "quote": "\""
+        }
+      ]
     },
     {
       "id": "56a6ec6f75d2",
@@ -27588,7 +27865,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 550,
+          "line": 599,
           "kind": "go-string",
           "raw": "New patches this month",
           "quote": "\""
@@ -27606,7 +27883,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 551,
+          "line": 600,
           "kind": "go-string",
           "raw": "Your claim's setup window is closing",
           "quote": "\""
@@ -28256,21 +28533,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 465,
+          "line": 470,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 521,
+          "line": 526,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 590,
+          "line": 601,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
@@ -28288,21 +28565,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 466,
+          "line": 471,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 522,
+          "line": 527,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 591,
+          "line": 602,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
@@ -28320,7 +28597,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 705,
+          "line": 716,
           "kind": "markup",
           "raw": "Page not found",
           "quote": null
@@ -28345,7 +28622,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 706,
+          "line": 717,
           "kind": "markup",
           "raw": "The page you're looking for doesn't exist.",
           "quote": null
@@ -28363,7 +28640,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 719,
+          "line": 730,
           "kind": "markup",
           "raw": "You are seeing this patch as a visitor sees it. Nothing you do here changes anything.",
           "quote": null
@@ -28381,7 +28658,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 720,
+          "line": 731,
           "kind": "markup",
           "raw": "Leave preview",
           "quote": null
@@ -29237,6 +29514,30 @@
           "at": "method"
         },
         {
+          "file": "web/src/pages/PatchHelpAsk.svelte",
+          "line": 64,
+          "kind": "js-string",
+          "raw": "POST",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 62,
+          "kind": "js-string",
+          "raw": "POST",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequestNew.svelte",
+          "line": 50,
+          "kind": "js-string",
+          "raw": "POST",
+          "quote": "'",
+          "at": "method"
+        },
+        {
           "file": "web/src/pages/PatchInvite.svelte",
           "line": 81,
           "kind": "js-string",
@@ -29548,7 +29849,7 @@
         },
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 478,
+          "line": 486,
           "kind": "markup",
           "raw": "Nothing recorded yet.",
           "quote": null
@@ -29910,6 +30211,14 @@
         {
           "file": "web/src/components/HelpKindEditor.svelte",
           "line": 168,
+          "kind": "js-string",
+          "raw": "PATCH",
+          "quote": "'",
+          "at": "method"
+        },
+        {
+          "file": "web/src/components/HelpKindEditor.svelte",
+          "line": 192,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30921,6 +31230,73 @@
           "kind": "markup",
           "raw": "Yes",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "21262a3cb533",
+      "text": "md",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/AskForAHandDoor.svelte",
+          "line": 9,
+          "kind": "js-string",
+          "raw": "md",
+          "quote": "'",
+          "at": "size"
+        },
+        {
+          "file": "web/src/components/LendAHandDoor.svelte",
+          "line": 14,
+          "kind": "js-string",
+          "raw": "md",
+          "quote": "'",
+          "at": "size"
+        },
+        {
+          "file": "web/src/components/PatchRelationship.svelte",
+          "line": 34,
+          "kind": "js-string",
+          "raw": "md",
+          "quote": "'",
+          "at": "size"
+        }
+      ]
+    },
+    {
+      "id": "9d96e44c2b54",
+      "text": "Ask for a hand",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/AskForAHandDoor.svelte",
+          "line": 15,
+          "kind": "markup",
+          "raw": "Ask for a hand",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpAsk.svelte",
+          "line": 94,
+          "kind": "markup",
+          "raw": "Ask for a hand",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 96,
+          "kind": "js-string",
+          "raw": "Ask for a hand",
+          "quote": "'"
         }
       ]
     },
@@ -33092,7 +33468,7 @@
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 183,
+          "line": 207,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -38480,7 +38856,7 @@
         },
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 266,
+          "line": 273,
           "kind": "markup",
           "raw": "Settings",
           "quote": null
@@ -38526,7 +38902,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 36,
+          "line": 38,
           "kind": "js-string",
           "raw": "Settings",
           "quote": "'",
@@ -38534,7 +38910,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 79,
+          "line": 82,
           "kind": "js-string",
           "raw": "Settings",
           "quote": "'",
@@ -38638,7 +39014,7 @@
         },
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 292,
+          "line": 296,
           "kind": "markup",
           "raw": "About",
           "quote": null
@@ -40065,7 +40441,7 @@
         },
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 423,
+          "line": 431,
           "kind": "markup",
           "raw": "Documents",
           "quote": null
@@ -40080,7 +40456,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 105,
+          "line": 108,
           "kind": "js-string",
           "raw": "Documents",
           "quote": "'",
@@ -40527,6 +40903,13 @@
           "quote": "'"
         },
         {
+          "file": "web/src/components/HelpKindEditor.svelte",
+          "line": 199,
+          "kind": "js-string",
+          "raw": "Could not save",
+          "quote": "'"
+        },
+        {
           "file": "web/src/components/HelpVolunteerCard.svelte",
           "line": 88,
           "kind": "js-string",
@@ -40574,6 +40957,20 @@
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 66,
+          "kind": "js-string",
+          "raw": "Could not save",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequestNew.svelte",
+          "line": 54,
+          "kind": "js-string",
+          "raw": "Could not save",
+          "quote": "'"
         }
       ]
     },
@@ -40606,7 +41003,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 188,
+          "line": 212,
           "kind": "js-string",
           "raw": "Could not delete",
           "quote": "'"
@@ -40624,7 +41021,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 199,
+          "line": 223,
           "kind": "markup",
           "raw": "Turning it off deletes nothing.",
           "quote": null
@@ -40642,14 +41039,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 211,
+          "line": 235,
           "kind": "markup",
           "raw": "People can ask to volunteer",
           "quote": null
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 217,
+          "line": 241,
           "kind": "attr:label",
           "raw": "People can ask to volunteer",
           "quote": "\""
@@ -40667,7 +41064,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 212,
+          "line": 236,
           "kind": "markup",
           "raw": "Adds \"Lend a Hand\" to this patch's page. A coordinator's yes makes them a member.",
           "quote": null
@@ -40677,6 +41074,49 @@
       "authorship": {
         "kind": "written"
       }
+    },
+    {
+      "id": "4d8b294faa18",
+      "text": "Members can ask for this",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpKindEditor.svelte",
+          "line": 248,
+          "kind": "markup",
+          "raw": "Members can ask for this",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/HelpKindEditor.svelte",
+          "line": 254,
+          "kind": "attr:label",
+          "raw": "Members can ask for this",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "a5afb1fbd020",
+      "text": "A coordinator reviews each request.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpKindEditor.svelte",
+          "line": 249,
+          "kind": "markup",
+          "raw": "A coordinator reviews each request.",
+          "quote": null
+        }
+      ]
     },
     {
       "id": "dcd1d5223f73",
@@ -40689,7 +41129,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 223,
+          "line": 260,
+          "kind": "markup",
+          "raw": "Name",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 50,
           "kind": "markup",
           "raw": "Name",
           "quote": null
@@ -40749,7 +41196,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 228,
+          "line": 265,
           "kind": "markup",
           "raw": "Description",
           "quote": null
@@ -40823,7 +41270,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 232,
+          "line": 269,
           "kind": "markup",
           "raw": "Guidelines",
           "quote": null
@@ -40841,7 +41288,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 234,
+          "line": 271,
           "kind": "markup",
           "raw": "Who it is for and what you'll do",
           "quote": null
@@ -40863,7 +41310,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 238,
+          "line": 275,
+          "kind": "markup",
+          "raw": "Before you ask",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 78,
           "kind": "markup",
           "raw": "Before you ask",
           "quote": null
@@ -40881,7 +41335,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 249,
+          "line": 286,
           "kind": "markup",
           "raw": "Before you lend a hand",
           "quote": null
@@ -40906,7 +41360,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 259,
+          "line": 296,
           "kind": "markup",
           "raw": "Questions",
           "quote": null
@@ -40924,7 +41378,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 261,
+          "line": 298,
           "kind": "markup",
           "raw": "Asked when someone volunteers. Up to {MAX_QUESTIONS}.",
           "quote": null
@@ -40942,7 +41396,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 272,
+          "line": 309,
           "kind": "attr:placeholder",
           "raw": "e.g. Which days are you free?",
           "quote": "\""
@@ -40960,7 +41414,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 278,
+          "line": 315,
           "kind": "markup",
           "raw": "Required",
           "quote": null
@@ -40978,7 +41432,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 293,
+          "line": 330,
           "kind": "markup",
           "raw": "Add a question",
           "quote": null
@@ -40996,7 +41450,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 297,
+          "line": 334,
           "kind": "markup",
           "raw": "Coordinators",
           "quote": null
@@ -41014,7 +41468,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 308,
+          "line": 345,
           "kind": "markup",
           "raw": "Not saved yet",
           "quote": null
@@ -41032,7 +41486,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 314,
+          "line": 351,
           "kind": "attr:label",
           "raw": "Delete",
           "quote": "\""
@@ -41057,14 +41511,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 322,
+          "line": 359,
           "kind": "attr:label",
           "raw": "Discard changes?",
           "quote": "\""
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 323,
+          "line": 360,
           "kind": "markup",
           "raw": "Discard changes?",
           "quote": null
@@ -41082,7 +41536,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 325,
+          "line": 362,
           "kind": "markup",
           "raw": "Discard",
           "quote": null
@@ -41097,44 +41551,26 @@
       ]
     },
     {
-      "id": "4c45a2e67fd9",
-      "text": "Could not add",
-      "words": 3,
+      "id": "bcdecc549d07",
+      "text": "Who it is for",
+      "words": 4,
       "tier": "label",
       "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
-          "file": "web/src/components/HelpSettings.svelte",
-          "line": 77,
-          "kind": "js-string",
-          "raw": "Could not add",
-          "quote": "'"
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 39,
+          "kind": "attr:label",
+          "raw": "Who it is for",
+          "quote": "\""
         }
       ]
     },
     {
-      "id": "002cf2cdb749",
-      "text": "No coordinators yet",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HelpSettings.svelte",
-          "line": 100,
-          "kind": "js-string",
-          "raw": "No coordinators yet",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "b79cac926e0b",
-      "text": "Help",
+      "id": "2b5c3d26721a",
+      "text": "Contact",
       "words": 1,
       "tier": "label",
       "status": "ai-fine",
@@ -41142,26 +41578,512 @@
       "note": null,
       "occurrences": [
         {
-          "file": "web/src/components/HelpSettings.svelte",
-          "line": 107,
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 54,
           "kind": "markup",
-          "raw": "Help",
+          "raw": "Contact",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3147fd292a31",
+      "text": "Phone or email",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 55,
+          "kind": "attr:placeholder",
+          "raw": "Phone or email",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 110,
+          "kind": "attr:placeholder",
+          "raw": "Phone or email",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "480c22aa943f",
+      "text": "Help type",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 62,
+          "kind": "markup",
+          "raw": "Help type",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "c7f937836f5d",
+      "text": "Choose",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 64,
+          "kind": "markup",
+          "raw": "Choose",
           "quote": null
         },
         {
-          "file": "web/src/components/HelpSettings.svelte",
-          "line": 121,
+          "file": "web/src/components/YouInPatchSheet.svelte",
+          "line": 344,
           "kind": "markup",
-          "raw": "Help",
+          "raw": "Choose",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "024dc204d7ba",
+      "text": "Area",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 86,
+          "kind": "markup",
+          "raw": "Area",
           "quote": null
         },
         {
-          "file": "web/src/lib/patchWorkspace.js",
-          "line": 215,
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 135,
+          "kind": "markup",
+          "raw": "Area",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "dca5fa430c12",
+      "text": "Not sure",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 88,
+          "kind": "markup",
+          "raw": "Not sure",
+          "quote": null
+        },
+        {
+          "file": "web/src/lib/helpSettings.js",
+          "line": 22,
           "kind": "js-string",
-          "raw": "Help",
+          "raw": "Not sure",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "56ef8f20955f",
+      "text": "Address",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 102,
+          "kind": "markup",
+          "raw": "Address",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/LocationsEditor.svelte",
+          "line": 150,
+          "kind": "markup",
+          "raw": "Address",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/PatchFormAbout.svelte",
+          "line": 31,
+          "kind": "markup",
+          "raw": "Address",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/ShareLinkSettings.svelte",
+          "line": 79,
+          "kind": "markup",
+          "raw": "Address",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchForm.svelte",
+          "line": 506,
+          "kind": "markup",
+          "raw": "Address",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 138,
+          "kind": "markup",
+          "raw": "Address",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchSettingsInfo.svelte",
+          "line": 690,
+          "kind": "markup",
+          "raw": "Address",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/SubmitPatch.svelte",
+          "line": 163,
+          "kind": "markup",
+          "raw": "Address",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "95973a576f4f",
+      "text": "A volunteer sees it after they accept.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 104,
+          "kind": "markup",
+          "raw": "A volunteer sees it after they accept.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f2c42cbd2251",
+      "text": "How to reach you",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 109,
+          "kind": "markup",
+          "raw": "How to reach you",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "cf9c7aa24a26",
+      "text": "When",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 115,
+          "kind": "markup",
+          "raw": "When",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchEvents.svelte",
+          "line": 365,
+          "kind": "markup",
+          "raw": "When",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 132,
+          "kind": "markup",
+          "raw": "When",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "99c40ab40592",
+      "text": "Date",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 118,
+          "kind": "attr:aria-label",
+          "raw": "Date",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "ce26ad0d99bb",
+      "text": "Remove date",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 120,
+          "kind": "attr:aria-label",
+          "raw": "Remove date",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "117583c74f04",
+      "text": "Add a date",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 128,
+          "kind": "markup",
+          "raw": "Add a date",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "bcf2db5b9b8a",
+      "text": "People needed",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 134,
+          "kind": "markup",
+          "raw": "People needed",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 142,
+          "kind": "markup",
+          "raw": "People needed",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3ba29ab12139",
+      "text": "Could not load more",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequests.svelte",
+          "line": 66,
+          "kind": "js-string",
+          "raw": "Could not load more",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/components/HelpVolunteers.svelte",
+          "line": 80,
+          "kind": "js-string",
+          "raw": "Could not load more",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "8f73c57b041c",
+      "text": "Needs people",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequests.svelte",
+          "line": 82,
+          "kind": "js-string",
+          "raw": "Needs people",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "ada27592c957",
+      "text": "Requests",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequests.svelte",
+          "line": 89,
+          "kind": "attr:label",
+          "raw": "Requests",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/lib/helpSections.js",
+          "line": 32,
+          "kind": "js-string",
+          "raw": "Requests",
           "quote": "'",
           "at": "label"
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 94,
+          "kind": "js-string",
+          "raw": "Requests",
+          "quote": "'",
+          "at": "label"
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequestNew.svelte",
+          "line": 63,
+          "kind": "markup",
+          "raw": "Requests",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "9fd728c66c9a",
+      "text": "Add",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequests.svelte",
+          "line": 95,
+          "kind": "markup",
+          "raw": "Add",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/HelpSettings.svelte",
+          "line": 210,
+          "kind": "markup",
+          "raw": "Add",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d13bc77a4be1",
+      "text": "Could not load this.",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequests.svelte",
+          "line": 100,
+          "kind": "markup",
+          "raw": "Could not load this.",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/HelpVolunteers.svelte",
+          "line": 149,
+          "kind": "markup",
+          "raw": "Could not load this.",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/HelpYours.svelte",
+          "line": 42,
+          "kind": "markup",
+          "raw": "Could not load this.",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpAsk.svelte",
+          "line": 89,
+          "kind": "markup",
+          "raw": "Could not load this.",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpDesk.svelte",
+          "line": 85,
+          "kind": "markup",
+          "raw": "Could not load this.",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 105,
+          "kind": "markup",
+          "raw": "Could not load this.",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequestNew.svelte",
+          "line": 67,
+          "kind": "markup",
+          "raw": "Could not load this.",
+          "quote": null
         }
       ]
     },
@@ -41175,6 +42097,13 @@
       "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
       "occurrences": [
         {
+          "file": "web/src/components/HelpRequests.svelte",
+          "line": 103,
+          "kind": "markup",
+          "raw": "Loading...",
+          "quote": null
+        },
+        {
           "file": "web/src/components/HelpSettings.svelte",
           "line": 111,
           "kind": "markup",
@@ -41184,6 +42113,13 @@
         {
           "file": "web/src/components/HelpVolunteers.svelte",
           "line": 147,
+          "kind": "markup",
+          "raw": "Loading...",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/HelpYours.svelte",
+          "line": 45,
           "kind": "markup",
           "raw": "Loading...",
           "quote": null
@@ -41252,8 +42188,29 @@
           "quote": null
         },
         {
+          "file": "web/src/pages/PatchHelpAsk.svelte",
+          "line": 92,
+          "kind": "markup",
+          "raw": "Loading...",
+          "quote": null
+        },
+        {
           "file": "web/src/pages/PatchHelpDesk.svelte",
-          "line": 80,
+          "line": 88,
+          "kind": "markup",
+          "raw": "Loading...",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 108,
+          "kind": "markup",
+          "raw": "Loading...",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequestNew.svelte",
+          "line": 70,
           "kind": "markup",
           "raw": "Loading...",
           "quote": null
@@ -41292,6 +42249,93 @@
           "kind": "markup",
           "raw": "Loading...",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "903ea500e7cc",
+      "text": "None.",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequests.svelte",
+          "line": 105,
+          "kind": "markup",
+          "raw": "None.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4c45a2e67fd9",
+      "text": "Could not add",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpSettings.svelte",
+          "line": 77,
+          "kind": "js-string",
+          "raw": "Could not add",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "002cf2cdb749",
+      "text": "No coordinators yet",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpSettings.svelte",
+          "line": 100,
+          "kind": "js-string",
+          "raw": "No coordinators yet",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "b79cac926e0b",
+      "text": "Help",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpSettings.svelte",
+          "line": 107,
+          "kind": "markup",
+          "raw": "Help",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/HelpSettings.svelte",
+          "line": 121,
+          "kind": "markup",
+          "raw": "Help",
+          "quote": null
+        },
+        {
+          "file": "web/src/lib/patchWorkspace.js",
+          "line": 218,
+          "kind": "js-string",
+          "raw": "Help",
+          "quote": "'",
+          "at": "label"
         }
       ]
     },
@@ -41375,6 +42419,13 @@
         {
           "file": "web/src/components/HelpSettings.svelte",
           "line": 135,
+          "kind": "markup",
+          "raw": "Not found.",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 103,
           "kind": "markup",
           "raw": "Not found.",
           "quote": null
@@ -41497,24 +42548,6 @@
           "kind": "attr:placeholder",
           "raw": "A sentence or two",
           "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "9fd728c66c9a",
-      "text": "Add",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HelpSettings.svelte",
-          "line": 210,
-          "kind": "markup",
-          "raw": "Add",
-          "quote": null
         }
       ]
     },
@@ -41802,24 +42835,6 @@
       ]
     },
     {
-      "id": "3ba29ab12139",
-      "text": "Could not load more",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 80,
-          "kind": "js-string",
-          "raw": "Could not load more",
-          "quote": "'"
-        }
-      ]
-    },
-    {
       "id": "6ec733ad333c",
       "text": "Volunteers",
       "words": 1,
@@ -41837,36 +42852,11 @@
         },
         {
           "file": "web/src/lib/helpSections.js",
-          "line": 28,
+          "line": 33,
           "kind": "js-string",
           "raw": "Volunteers",
           "quote": "'",
           "at": "label"
-        }
-      ]
-    },
-    {
-      "id": "d13bc77a4be1",
-      "text": "Could not load this.",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/HelpVolunteers.svelte",
-          "line": 149,
-          "kind": "markup",
-          "raw": "Could not load this.",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchHelpDesk.svelte",
-          "line": 77,
-          "kind": "markup",
-          "raw": "Could not load this.",
-          "quote": null
         }
       ]
     },
@@ -41946,6 +42936,49 @@
           "kind": "attr:label",
           "raw": "End",
           "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "8e4b72ca2511",
+      "text": "Waiting for your answer",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpYours.svelte",
+          "line": 32,
+          "kind": "js-string",
+          "raw": "Waiting for your answer",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/lib/helpRequests.js",
+          "line": 213,
+          "kind": "js-string",
+          "raw": "Waiting for your answer",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "e056734effa8",
+      "text": "Nothing yet.",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpYours.svelte",
+          "line": 47,
+          "kind": "markup",
+          "raw": "Nothing yet.",
+          "quote": null
         }
       ]
     },
@@ -42609,6 +43642,13 @@
         {
           "file": "web/src/components/InviteDialog.svelte",
           "line": 104,
+          "kind": "js-string",
+          "raw": "Could not send",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/PatchHelpAsk.svelte",
+          "line": 73,
           "kind": "js-string",
           "raw": "Could not send",
           "quote": "'"
@@ -44386,33 +45426,6 @@
       ]
     },
     {
-      "id": "21262a3cb533",
-      "text": "md",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/LendAHandDoor.svelte",
-          "line": 14,
-          "kind": "js-string",
-          "raw": "md",
-          "quote": "'",
-          "at": "size"
-        },
-        {
-          "file": "web/src/components/PatchRelationship.svelte",
-          "line": 34,
-          "kind": "js-string",
-          "raw": "md",
-          "quote": "'",
-          "at": "size"
-        }
-      ]
-    },
-    {
       "id": "08db60cdfa1e",
       "text": "Failed to propose that link",
       "words": 5,
@@ -44985,59 +45998,6 @@
       ]
     },
     {
-      "id": "56ef8f20955f",
-      "text": "Address",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/LocationsEditor.svelte",
-          "line": 150,
-          "kind": "markup",
-          "raw": "Address",
-          "quote": null
-        },
-        {
-          "file": "web/src/components/PatchFormAbout.svelte",
-          "line": 31,
-          "kind": "markup",
-          "raw": "Address",
-          "quote": null
-        },
-        {
-          "file": "web/src/components/ShareLinkSettings.svelte",
-          "line": 79,
-          "kind": "markup",
-          "raw": "Address",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchForm.svelte",
-          "line": 506,
-          "kind": "markup",
-          "raw": "Address",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 690,
-          "kind": "markup",
-          "raw": "Address",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 163,
-          "kind": "markup",
-          "raw": "Address",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "7acf86550c55",
       "text": "e.g. your town or neighborhood",
       "words": 5,
@@ -45423,7 +46383,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 216,
+          "line": 219,
           "kind": "js-string",
           "raw": "Notifications",
           "quote": "'",
@@ -45626,14 +46586,14 @@
         },
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 275,
+          "line": 278,
           "kind": "attr:title",
           "raw": "View the public profile",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 276,
+          "line": 279,
           "kind": "attr:aria-label",
           "raw": "View the public profile",
           "quote": "\""
@@ -45862,7 +46822,7 @@
         },
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 297,
+          "line": 304,
           "kind": "attr:aria-label",
           "raw": "Tags",
           "quote": "\""
@@ -46485,7 +47445,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchGlimpseHelp.svelte",
-          "line": 68,
+          "line": 118,
           "kind": "js-string",
           "raw": "Sign up",
           "quote": "'",
@@ -46493,7 +47453,7 @@
         },
         {
           "file": "web/src/lib/helpSections.js",
-          "line": 29,
+          "line": 35,
           "kind": "js-string",
           "raw": "Sign up",
           "quote": "'",
@@ -46569,7 +47529,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 70,
+          "line": 72,
           "kind": "js-string",
           "raw": "Noticeboard",
           "quote": "'",
@@ -46577,7 +47537,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 112,
+          "line": 115,
           "kind": "js-string",
           "raw": "Noticeboard",
           "quote": "'",
@@ -46585,7 +47545,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 211,
+          "line": 214,
           "kind": "js-string",
           "raw": "Noticeboard",
           "quote": "'",
@@ -47094,7 +48054,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 327,
+          "line": 331,
           "kind": "markup",
           "raw": "atproto handle, proved when this patch was claimed",
           "quote": null
@@ -47112,7 +48072,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 336,
+          "line": 340,
           "kind": "markup",
           "raw": "Events",
           "quote": null
@@ -47150,7 +48110,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 35,
+          "line": 37,
           "kind": "js-string",
           "raw": "Events",
           "quote": "'",
@@ -47158,7 +48118,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 63,
+          "line": 65,
           "kind": "js-string",
           "raw": "Events",
           "quote": "'",
@@ -47184,7 +48144,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 348,
+          "line": 352,
           "kind": "markup",
           "raw": "Community-submitted",
           "quote": null
@@ -47209,7 +48169,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 394,
+          "line": 398,
           "kind": "markup",
           "raw": "{moreEvents} more upcoming",
           "quote": null
@@ -47227,7 +48187,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 397,
+          "line": 401,
           "kind": "markup",
           "raw": "No upcoming events.",
           "quote": null
@@ -47252,7 +48212,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 416,
+          "line": 424,
           "kind": "markup",
           "raw": "{votesOwed} to vote on",
           "quote": null
@@ -47270,7 +48230,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 465,
+          "line": 473,
           "kind": "markup",
           "raw": "{moreProposals} more",
           "quote": null
@@ -47288,7 +48248,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 474,
+          "line": 482,
           "kind": "markup",
           "raw": "Proposals and decisions here are not public.",
           "quote": null
@@ -47306,7 +48266,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileGlimpses.svelte",
-          "line": 476,
+          "line": 484,
           "kind": "markup",
           "raw": "Nothing published yet.",
           "quote": null
@@ -47324,7 +48284,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 218,
+          "line": 225,
           "kind": "markup",
           "raw": "Back to Quilt",
           "quote": null
@@ -47342,14 +48302,14 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 241,
+          "line": 248,
           "kind": "attr:aria-label",
           "raw": "View design",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 242,
+          "line": 249,
           "kind": "attr:title",
           "raw": "View design",
           "quote": "\""
@@ -47367,7 +48327,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 321,
+          "line": 328,
           "kind": "markup",
           "raw": "Nonprofit",
           "quote": null
@@ -47392,7 +48352,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 333,
+          "line": 340,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
@@ -47431,7 +48391,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 334,
+          "line": 341,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
@@ -47470,7 +48430,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 355,
+          "line": 362,
           "kind": "markup",
           "raw": "Unclaimed",
           "quote": null
@@ -47495,7 +48455,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 357,
+          "line": 364,
           "kind": "markup",
           "raw": "Submitted by",
           "quote": null
@@ -47513,7 +48473,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 359,
+          "line": 366,
           "kind": "markup",
           "raw": "Submitted by the community.",
           "quote": null
@@ -47531,7 +48491,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 364,
+          "line": 371,
           "kind": "markup",
           "raw": "Your claim is in progress",
           "quote": null
@@ -47549,7 +48509,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 366,
+          "line": 373,
           "kind": "markup",
           "raw": "It's mine",
           "quote": null
@@ -47567,7 +48527,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 372,
+          "line": 379,
           "kind": "markup",
           "raw": "Review claims",
           "quote": null
@@ -47585,7 +48545,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 384,
+          "line": 391,
           "kind": "markup",
           "raw": "I post its events",
           "quote": null
@@ -47603,7 +48563,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 404,
+          "line": 411,
           "kind": "attr:title",
           "raw": "This patch changed the shared community standards every patch starts with. Read its version in Governance.",
           "quote": "\""
@@ -47621,7 +48581,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 406,
+          "line": 413,
           "kind": "markup",
           "raw": "Amended lining",
           "quote": null
@@ -48120,6 +49080,27 @@
           "kind": "attr:label",
           "raw": "Decline",
           "quote": "\""
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 259,
+          "kind": "attr:label",
+          "raw": "Decline",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 260,
+          "kind": "markup",
+          "raw": "Decline",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 266,
+          "kind": "markup",
+          "raw": "Decline",
+          "quote": null
         }
       ]
     },
@@ -48283,7 +49264,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 40,
+          "line": 42,
           "kind": "js-string",
           "raw": "governance",
           "quote": "'",
@@ -48302,7 +49283,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 283,
+          "line": 286,
           "kind": "attr:placeholder",
           "raw": "Search this patch…",
           "quote": "\""
@@ -48320,7 +49301,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchShell.svelte",
-          "line": 301,
+          "line": 304,
           "kind": "markup",
           "raw": "Retry",
           "quote": null
@@ -51364,7 +52345,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 35,
+          "line": 37,
           "kind": "js-string",
           "raw": "events",
           "quote": "'",
@@ -51372,7 +52353,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 63,
+          "line": 65,
           "kind": "js-string",
           "raw": "events",
           "quote": "'",
@@ -53126,6 +54107,13 @@
           "quote": "\""
         },
         {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 246,
+          "kind": "attr:label",
+          "raw": "Withdraw",
+          "quote": "\""
+        },
+        {
           "file": "web/src/pages/UserSettingsPatches.svelte",
           "line": 383,
           "kind": "attr:label",
@@ -53272,6 +54260,13 @@
         {
           "file": "web/src/components/TellTheOwner.svelte",
           "line": 63,
+          "kind": "markup",
+          "raw": "Message",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 262,
           "kind": "markup",
           "raw": "Message",
           "quote": null
@@ -55926,24 +56921,6 @@
       ]
     },
     {
-      "id": "c7f937836f5d",
-      "text": "Choose",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/YouInPatchSheet.svelte",
-          "line": 344,
-          "kind": "markup",
-          "raw": "Choose",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "2b6ec4387299",
       "text": "Admins and members see what you tick, including people who join later. Followers never do.",
       "words": 15,
@@ -56464,7 +57441,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 36,
+          "line": 38,
           "kind": "js-string",
           "raw": "settings",
           "quote": "'",
@@ -56472,7 +57449,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 79,
+          "line": 82,
           "kind": "js-string",
           "raw": "settings",
           "quote": "'",
@@ -60145,6 +61122,169 @@
       ]
     },
     {
+      "id": "1ca891c74367",
+      "text": "Choose a help type.",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/helpRequests.js",
+          "line": 114,
+          "kind": "js-string",
+          "raw": "Choose a help type.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "4496bf16452b",
+      "text": "Say who it is for.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/helpRequests.js",
+          "line": 115,
+          "kind": "js-string",
+          "raw": "Say who it is for.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "5afd93dded18",
+      "text": "Say how to reach them.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/helpRequests.js",
+          "line": 117,
+          "kind": "js-string",
+          "raw": "Say how to reach them.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "79a09b44d06e",
+      "text": "Say what you need.",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/helpRequests.js",
+          "line": 118,
+          "kind": "js-string",
+          "raw": "Say what you need.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "b4f9e8c73769",
+      "text": "Say what is needed.",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/helpRequests.js",
+          "line": 118,
+          "kind": "js-string",
+          "raw": "Say what is needed.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "69363055d1b8",
+      "text": "A date is listed twice.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/helpRequests.js",
+          "line": 122,
+          "kind": "js-string",
+          "raw": "A date is listed twice.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "974a1bc61e62",
+      "text": "You are helping",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/helpRequests.js",
+          "line": 213,
+          "kind": "js-string",
+          "raw": "You are helping",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "549709e73179",
+      "text": "Given, was it done?",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/helpRequests.js",
+          "line": 222,
+          "kind": "js-string",
+          "raw": "Given, was it done?",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "ec72420df5df",
+      "text": "requests",
+      "words": 1,
+      "tier": "label",
+      "status": "not-copy",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/helpSections.js",
+          "line": 32,
+          "kind": "js-string",
+          "raw": "requests",
+          "quote": "'",
+          "at": "id"
+        }
+      ]
+    },
+    {
       "id": "51877e1d8701",
       "text": "volunteers",
       "words": 1,
@@ -60155,9 +61295,53 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpSections.js",
-          "line": 28,
+          "line": 33,
           "kind": "js-string",
           "raw": "volunteers",
+          "quote": "'",
+          "at": "id"
+        }
+      ]
+    },
+    {
+      "id": "aa1bcf4cbe53",
+      "text": "Your help",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/helpSections.js",
+          "line": 34,
+          "kind": "js-string",
+          "raw": "Your help",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 97,
+          "kind": "js-string",
+          "raw": "Your help",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "5eb2da9c26b6",
+      "text": "yours",
+      "words": 1,
+      "tier": "label",
+      "status": "not-copy",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/helpSections.js",
+          "line": 34,
+          "kind": "js-string",
+          "raw": "yours",
           "quote": "'",
           "at": "id"
         }
@@ -60174,29 +61358,11 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpSections.js",
-          "line": 29,
+          "line": 35,
           "kind": "js-string",
           "raw": "volunteer",
           "quote": "'",
           "at": "id"
-        }
-      ]
-    },
-    {
-      "id": "dca5fa430c12",
-      "text": "Not sure",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/lib/helpSettings.js",
-          "line": 22,
-          "kind": "js-string",
-          "raw": "Not sure",
-          "quote": "'"
         }
       ]
     },
@@ -60211,7 +61377,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpSettings.js",
-          "line": 71,
+          "line": 72,
           "kind": "js-string",
           "raw": "Every area needs a name.",
           "quote": "'"
@@ -60229,7 +61395,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpSettings.js",
-          "line": 138,
+          "line": 139,
           "kind": "js-string",
           "raw": "A help type needs a name.",
           "quote": "'"
@@ -60247,7 +61413,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpSettings.js",
-          "line": 155,
+          "line": 156,
           "kind": "js-string",
           "raw": "Every question needs text.",
           "quote": "'"
@@ -61208,7 +62374,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 55,
+          "line": 57,
           "kind": "js-string",
           "raw": "members",
           "quote": "'",
@@ -61216,7 +62382,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 209,
+          "line": 212,
           "kind": "js-string",
           "raw": "members",
           "quote": "'",
@@ -61235,7 +62401,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 70,
+          "line": 72,
           "kind": "js-string",
           "raw": "noticeboard",
           "quote": "'",
@@ -61243,7 +62409,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 211,
+          "line": 214,
           "kind": "js-string",
           "raw": "noticeboard",
           "quote": "'",
@@ -61262,14 +62428,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 194,
+          "line": 197,
           "kind": "js-string",
           "raw": "Patch Info",
           "quote": "'"
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 207,
+          "line": 210,
           "kind": "js-string",
           "raw": "Patch Info",
           "quote": "'"
@@ -61287,7 +62453,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 194,
+          "line": 197,
           "kind": "js-string",
           "raw": "info",
           "quote": "'",
@@ -61295,7 +62461,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 207,
+          "line": 210,
           "kind": "js-string",
           "raw": "info",
           "quote": "'",
@@ -61322,7 +62488,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 195,
+          "line": 198,
           "kind": "js-string",
           "raw": "appearance",
           "quote": "'",
@@ -61330,7 +62496,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 208,
+          "line": 211,
           "kind": "js-string",
           "raw": "appearance",
           "quote": "'",
@@ -61349,7 +62515,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 195,
+          "line": 198,
           "kind": "js-string",
           "raw": "Appearance",
           "quote": "'",
@@ -61357,7 +62523,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 208,
+          "line": 211,
           "kind": "js-string",
           "raw": "Appearance",
           "quote": "'",
@@ -61376,14 +62542,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 196,
+          "line": 199,
           "kind": "js-string",
           "raw": "Event Sources",
           "quote": "'"
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 210,
+          "line": 213,
           "kind": "js-string",
           "raw": "Event Sources",
           "quote": "'"
@@ -61415,7 +62581,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 196,
+          "line": 199,
           "kind": "js-string",
           "raw": "sources",
           "quote": "'",
@@ -61423,7 +62589,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 210,
+          "line": 213,
           "kind": "js-string",
           "raw": "sources",
           "quote": "'",
@@ -61450,7 +62616,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 197,
+          "line": 200,
           "kind": "js-string",
           "raw": "verification",
           "quote": "'",
@@ -61469,7 +62635,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 197,
+          "line": 200,
           "kind": "js-string",
           "raw": "Verification",
           "quote": "'",
@@ -61488,7 +62654,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 201,
+          "line": 204,
           "kind": "js-string",
           "raw": "intro",
           "quote": "'",
@@ -61515,7 +62681,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 201,
+          "line": 204,
           "kind": "js-string",
           "raw": "Intro",
           "quote": "'",
@@ -61556,14 +62722,14 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 202,
+          "line": 205,
           "kind": "js-string",
           "raw": "Danger Zone",
           "quote": "'"
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 217,
+          "line": 220,
           "kind": "js-string",
           "raw": "Danger Zone",
           "quote": "'"
@@ -61595,7 +62761,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 202,
+          "line": 205,
           "kind": "js-string",
           "raw": "danger",
           "quote": "'",
@@ -61603,7 +62769,7 @@
         },
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 217,
+          "line": 220,
           "kind": "js-string",
           "raw": "danger",
           "quote": "'",
@@ -61622,7 +62788,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 209,
+          "line": 212,
           "kind": "js-string",
           "raw": "Roles and requests",
           "quote": "'"
@@ -61643,7 +62809,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 215,
+          "line": 218,
           "kind": "js-string",
           "raw": "help",
           "quote": "'",
@@ -61662,7 +62828,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/patchWorkspace.js",
-          "line": 216,
+          "line": 219,
           "kind": "js-string",
           "raw": "notifications",
           "quote": "'",
@@ -71685,6 +72851,14 @@
           "raw": "decline",
           "quote": "'",
           "at": "action"
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 74,
+          "kind": "js-string",
+          "raw": "decline",
+          "quote": "'",
+          "at": "action"
         }
       ]
     },
@@ -79978,24 +81152,6 @@
       ]
     },
     {
-      "id": "cf9c7aa24a26",
-      "text": "When",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchEvents.svelte",
-          "line": 365,
-          "kind": "markup",
-          "raw": "When",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "a6a32dbc5618",
       "text": "Link",
       "words": 1,
@@ -81048,6 +82204,236 @@
           "line": 124,
           "kind": "markup",
           "raw": "Ask to have it taken down",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d30a97f28792",
+      "text": "This is for members of the patch.",
+      "words": 7,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchHelpAsk.svelte",
+          "line": 87,
+          "kind": "markup",
+          "raw": "This is for members of the patch.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "886b056c6366",
+      "text": "Nothing to ask for right now.",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchHelpAsk.svelte",
+          "line": 97,
+          "kind": "markup",
+          "raw": "Nothing to ask for right now.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4c64a2a1c581",
+      "text": "Your requests",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchHelpAsk.svelte",
+          "line": 105,
+          "kind": "markup",
+          "raw": "Your requests",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3331b68e0436",
+      "text": "The details were removed.",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 121,
+          "kind": "markup",
+          "raw": "The details were removed.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "ca15ebc05a3c",
+      "text": "For",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 125,
+          "kind": "markup",
+          "raw": "For",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "85be99c92549",
+      "text": "Declined:",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 152,
+          "kind": "markup",
+          "raw": "Declined:",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "63cc2778bf02",
+      "text": "Who helps",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 157,
+          "kind": "markup",
+          "raw": "Who helps",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 193,
+          "kind": "markup",
+          "raw": "Who helps",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "eb44816188e9",
+      "text": "No approved volunteers for this.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 159,
+          "kind": "markup",
+          "raw": "No approved volunteers for this.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "64cc4172c92d",
+      "text": "{placesTaken(request)} of {request.hands_wanted} accepted",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 161,
+          "kind": "markup",
+          "raw": "{placesTaken(request)} of {request.hands_wanted} accepted",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "44a372873865",
+      "text": "Notifications off",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 176,
+          "kind": "markup",
+          "raw": "Notifications off",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/UserSettingsPatches.svelte",
+          "line": 213,
+          "kind": "js-string",
+          "raw": "Notifications off",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "2a3218d1abdf",
+      "text": "No help types are on.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchHelpRequestNew.svelte",
+          "line": 72,
+          "kind": "markup",
+          "raw": "No help types are on.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "6efcbb88d4d5",
+      "text": "Add a request",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchHelpRequestNew.svelte",
+          "line": 74,
+          "kind": "markup",
+          "raw": "Add a request",
           "quote": null
         }
       ]
@@ -91085,24 +92471,6 @@
           "line": 212,
           "kind": "js-string",
           "raw": "Important notifications only",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "44a372873865",
-      "text": "Notifications off",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/UserSettingsPatches.svelte",
-          "line": 213,
-          "kind": "js-string",
-          "raw": "Notifications off",
           "quote": "'"
         }
       ]
