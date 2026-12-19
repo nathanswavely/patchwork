@@ -106,6 +106,7 @@ export function registerAppRoutes() {
   addRoute('/patches/:slug/lend-a-hand/:section', 'patchHelpDeskSection');
   addRoute('/patches/:slug/lend-a-hand', 'patchHelpDesk');
   // One request for help, and the form a coordinator takes one down on.
+  addRoute('/patches/:slug/ask-for-a-hand', 'patchHelpDeskAsk');
   addRoute('/patches/:slug/help/new', 'patchHelpDeskRequestNew');
   addRoute('/patches/:slug/help/:id', 'patchHelpDeskRequest');
   addRoute('/patches/:slug/settings/info', 'patchSettingsInfo');

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
-  createdRequests, datesOf, glimpseOfRequests, emptyRequest, helperWord, kindsToEnter, listLabel, peopleToChoose, placesTaken,
+  askingFromPayload, createdRequests, datesOf, glimpseOfRequests, emptyRequest, helperWord, kindsToEnter, listLabel, peopleToChoose, placesTaken,
   requestBody, requestProblem, rowDetail, sameIds, stateWord, whenWords, whoFor,
 } from '../lib/helpRequests.js';
 
@@ -174,5 +174,31 @@ describe('a member\'s requests on the patch page', () => {
   it('says where an ask of their own stands', () => {
     expect(glimpseOfRequests({ asked: [mine.asked[0]] })[0].detail).toBe('You asked · New');
     expect(glimpseOfRequests(null)).toEqual([]);
+  });
+});
+
+describe('a member asking for themselves', () => {
+  const ask = { ...emptyRequest('ask'), kind_id: 'k', description: 'Leaves raked' };
+
+  it('names nobody and needs no contact', () => {
+    expect(emptyRequest('ask').for).toBe('self');
+    expect(requestProblem(ask)).toBe('');
+    expect(requestProblem({ ...ask, description: '' })).toBe('Say what you need.');
+  });
+
+  it('sends neither for nor for_patch, and contact only when given', () => {
+    const body = requestBody(ask);
+    expect('for' in body || 'for_patch' in body || 'contact' in body).toBe(false);
+    expect(requestBody({ ...ask, contact: ' 555 0100 ' }).contact).toBe('555 0100');
+  });
+
+  it('reads what may be asked for, always as arrays', () => {
+    expect(askingFromPayload(null)).toEqual({ kinds: [], areas: [], may_ask: false });
+    expect(askingFromPayload({ kinds: [{ id: 'k' }], areas: [], viewer: { may_ask: true } }).may_ask).toBe(true);
+  });
+
+  it('asks the one read made for it and offers the door to the patch\'s own people', () => {
+    expect(shipped('pages/PatchHelpAsk.svelte')).toContain('api(`nodes/${forSlug}/help/asking`)');
+    expect(shipped('components/PatchProfileHead.svelte')).toContain("loaded?.takesRequests === true && !isUnclaimed && !isBanned");
   });
 });

@@ -28533,21 +28533,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 467,
+          "line": 470,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 523,
+          "line": 526,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 596,
+          "line": 601,
           "kind": "markup",
           "raw": "Sign in required",
           "quote": null
@@ -28565,21 +28565,21 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 468,
+          "line": 471,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 524,
+          "line": 527,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
         },
         {
           "file": "web/src/App.svelte",
-          "line": 597,
+          "line": 602,
           "kind": "markup",
           "raw": "You need to be logged in to view this page.",
           "quote": null
@@ -28597,7 +28597,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 711,
+          "line": 716,
           "kind": "markup",
           "raw": "Page not found",
           "quote": null
@@ -28622,7 +28622,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 712,
+          "line": 717,
           "kind": "markup",
           "raw": "The page you're looking for doesn't exist.",
           "quote": null
@@ -28640,7 +28640,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 725,
+          "line": 730,
           "kind": "markup",
           "raw": "You are seeing this patch as a visitor sees it. Nothing you do here changes anything.",
           "quote": null
@@ -28658,7 +28658,7 @@
       "occurrences": [
         {
           "file": "web/src/App.svelte",
-          "line": 726,
+          "line": 731,
           "kind": "markup",
           "raw": "Leave preview",
           "quote": null
@@ -29514,6 +29514,14 @@
           "at": "method"
         },
         {
+          "file": "web/src/pages/PatchHelpAsk.svelte",
+          "line": 64,
+          "kind": "js-string",
+          "raw": "POST",
+          "quote": "'",
+          "at": "method"
+        },
+        {
           "file": "web/src/pages/PatchHelpRequest.svelte",
           "line": 62,
           "kind": "js-string",
@@ -29523,7 +29531,7 @@
         },
         {
           "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 58,
+          "line": 50,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -30202,7 +30210,7 @@
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 165,
+          "line": 168,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30210,7 +30218,7 @@
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 189,
+          "line": 192,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -31222,6 +31230,73 @@
           "kind": "markup",
           "raw": "Yes",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "21262a3cb533",
+      "text": "md",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/AskForAHandDoor.svelte",
+          "line": 9,
+          "kind": "js-string",
+          "raw": "md",
+          "quote": "'",
+          "at": "size"
+        },
+        {
+          "file": "web/src/components/LendAHandDoor.svelte",
+          "line": 14,
+          "kind": "js-string",
+          "raw": "md",
+          "quote": "'",
+          "at": "size"
+        },
+        {
+          "file": "web/src/components/PatchRelationship.svelte",
+          "line": 34,
+          "kind": "js-string",
+          "raw": "md",
+          "quote": "'",
+          "at": "size"
+        }
+      ]
+    },
+    {
+      "id": "9d96e44c2b54",
+      "text": "Ask for a hand",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/AskForAHandDoor.svelte",
+          "line": 15,
+          "kind": "markup",
+          "raw": "Ask for a hand",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpAsk.svelte",
+          "line": 94,
+          "kind": "markup",
+          "raw": "Ask for a hand",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 96,
+          "kind": "js-string",
+          "raw": "Ask for a hand",
+          "quote": "'"
         }
       ]
     },
@@ -33393,7 +33468,7 @@
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 204,
+          "line": 207,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -38781,7 +38856,7 @@
         },
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 267,
+          "line": 273,
           "kind": "markup",
           "raw": "Settings",
           "quote": null
@@ -40822,14 +40897,14 @@
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 172,
+          "line": 175,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 196,
+          "line": 199,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
@@ -40892,7 +40967,7 @@
         },
         {
           "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 62,
+          "line": 54,
           "kind": "js-string",
           "raw": "Could not save",
           "quote": "'"
@@ -40928,7 +41003,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 209,
+          "line": 212,
           "kind": "js-string",
           "raw": "Could not delete",
           "quote": "'"
@@ -40946,7 +41021,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 220,
+          "line": 223,
           "kind": "markup",
           "raw": "Turning it off deletes nothing.",
           "quote": null
@@ -40964,14 +41039,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 232,
+          "line": 235,
           "kind": "markup",
           "raw": "People can ask to volunteer",
           "quote": null
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 238,
+          "line": 241,
           "kind": "attr:label",
           "raw": "People can ask to volunteer",
           "quote": "\""
@@ -40989,7 +41064,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 233,
+          "line": 236,
           "kind": "markup",
           "raw": "Adds \"Lend a Hand\" to this patch's page. A coordinator's yes makes them a member.",
           "quote": null
@@ -41011,14 +41086,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 245,
+          "line": 248,
           "kind": "markup",
           "raw": "Members can ask for this",
           "quote": null
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 251,
+          "line": 254,
           "kind": "attr:label",
           "raw": "Members can ask for this",
           "quote": "\""
@@ -41036,7 +41111,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 246,
+          "line": 249,
           "kind": "markup",
           "raw": "A coordinator reviews each request.",
           "quote": null
@@ -41054,7 +41129,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 257,
+          "line": 260,
+          "kind": "markup",
+          "raw": "Name",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 50,
           "kind": "markup",
           "raw": "Name",
           "quote": null
@@ -41088,13 +41170,6 @@
           "quote": null
         },
         {
-          "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 97,
-          "kind": "markup",
-          "raw": "Name",
-          "quote": null
-        },
-        {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
           "line": 454,
           "kind": "attr:label",
@@ -41121,7 +41196,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 262,
+          "line": 265,
           "kind": "markup",
           "raw": "Description",
           "quote": null
@@ -41195,7 +41270,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 266,
+          "line": 269,
           "kind": "markup",
           "raw": "Guidelines",
           "quote": null
@@ -41213,7 +41288,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 268,
+          "line": 271,
           "kind": "markup",
           "raw": "Who it is for and what you'll do",
           "quote": null
@@ -41235,7 +41310,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 272,
+          "line": 275,
+          "kind": "markup",
+          "raw": "Before you ask",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 78,
           "kind": "markup",
           "raw": "Before you ask",
           "quote": null
@@ -41253,7 +41335,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 283,
+          "line": 286,
           "kind": "markup",
           "raw": "Before you lend a hand",
           "quote": null
@@ -41278,7 +41360,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 293,
+          "line": 296,
           "kind": "markup",
           "raw": "Questions",
           "quote": null
@@ -41296,7 +41378,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 295,
+          "line": 298,
           "kind": "markup",
           "raw": "Asked when someone volunteers. Up to {MAX_QUESTIONS}.",
           "quote": null
@@ -41314,7 +41396,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 306,
+          "line": 309,
           "kind": "attr:placeholder",
           "raw": "e.g. Which days are you free?",
           "quote": "\""
@@ -41332,7 +41414,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 312,
+          "line": 315,
           "kind": "markup",
           "raw": "Required",
           "quote": null
@@ -41350,7 +41432,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 327,
+          "line": 330,
           "kind": "markup",
           "raw": "Add a question",
           "quote": null
@@ -41368,7 +41450,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 331,
+          "line": 334,
           "kind": "markup",
           "raw": "Coordinators",
           "quote": null
@@ -41386,7 +41468,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 342,
+          "line": 345,
           "kind": "markup",
           "raw": "Not saved yet",
           "quote": null
@@ -41404,7 +41486,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 348,
+          "line": 351,
           "kind": "attr:label",
           "raw": "Delete",
           "quote": "\""
@@ -41429,14 +41511,14 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 356,
+          "line": 359,
           "kind": "attr:label",
           "raw": "Discard changes?",
           "quote": "\""
         },
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 357,
+          "line": 360,
           "kind": "markup",
           "raw": "Discard changes?",
           "quote": null
@@ -41454,7 +41536,7 @@
       "occurrences": [
         {
           "file": "web/src/components/HelpKindEditor.svelte",
-          "line": 359,
+          "line": 362,
           "kind": "markup",
           "raw": "Discard",
           "quote": null
@@ -41464,6 +41546,374 @@
           "line": 287,
           "kind": "markup",
           "raw": "Discard",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "bcdecc549d07",
+      "text": "Who it is for",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 39,
+          "kind": "attr:label",
+          "raw": "Who it is for",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "2b5c3d26721a",
+      "text": "Contact",
+      "words": 1,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 54,
+          "kind": "markup",
+          "raw": "Contact",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3147fd292a31",
+      "text": "Phone or email",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 55,
+          "kind": "attr:placeholder",
+          "raw": "Phone or email",
+          "quote": "\""
+        },
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 110,
+          "kind": "attr:placeholder",
+          "raw": "Phone or email",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "480c22aa943f",
+      "text": "Help type",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 62,
+          "kind": "markup",
+          "raw": "Help type",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "c7f937836f5d",
+      "text": "Choose",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 64,
+          "kind": "markup",
+          "raw": "Choose",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/YouInPatchSheet.svelte",
+          "line": 344,
+          "kind": "markup",
+          "raw": "Choose",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "024dc204d7ba",
+      "text": "Area",
+      "words": 1,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 86,
+          "kind": "markup",
+          "raw": "Area",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 135,
+          "kind": "markup",
+          "raw": "Area",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "dca5fa430c12",
+      "text": "Not sure",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 88,
+          "kind": "markup",
+          "raw": "Not sure",
+          "quote": null
+        },
+        {
+          "file": "web/src/lib/helpSettings.js",
+          "line": 22,
+          "kind": "js-string",
+          "raw": "Not sure",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "56ef8f20955f",
+      "text": "Address",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 102,
+          "kind": "markup",
+          "raw": "Address",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/LocationsEditor.svelte",
+          "line": 150,
+          "kind": "markup",
+          "raw": "Address",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/PatchFormAbout.svelte",
+          "line": 31,
+          "kind": "markup",
+          "raw": "Address",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/ShareLinkSettings.svelte",
+          "line": 79,
+          "kind": "markup",
+          "raw": "Address",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchForm.svelte",
+          "line": 506,
+          "kind": "markup",
+          "raw": "Address",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 138,
+          "kind": "markup",
+          "raw": "Address",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchSettingsInfo.svelte",
+          "line": 690,
+          "kind": "markup",
+          "raw": "Address",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/SubmitPatch.svelte",
+          "line": 163,
+          "kind": "markup",
+          "raw": "Address",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "95973a576f4f",
+      "text": "A volunteer sees it after they accept.",
+      "words": 7,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 104,
+          "kind": "markup",
+          "raw": "A volunteer sees it after they accept.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f2c42cbd2251",
+      "text": "How to reach you",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 109,
+          "kind": "markup",
+          "raw": "How to reach you",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "cf9c7aa24a26",
+      "text": "When",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 115,
+          "kind": "markup",
+          "raw": "When",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchEvents.svelte",
+          "line": 365,
+          "kind": "markup",
+          "raw": "When",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 132,
+          "kind": "markup",
+          "raw": "When",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "99c40ab40592",
+      "text": "Date",
+      "words": 1,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 118,
+          "kind": "attr:aria-label",
+          "raw": "Date",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "ce26ad0d99bb",
+      "text": "Remove date",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 120,
+          "kind": "attr:aria-label",
+          "raw": "Remove date",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "117583c74f04",
+      "text": "Add a date",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 128,
+          "kind": "markup",
+          "raw": "Add a date",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "bcf2db5b9b8a",
+      "text": "People needed",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/HelpRequestForm.svelte",
+          "line": 134,
+          "kind": "markup",
+          "raw": "People needed",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchHelpRequest.svelte",
+          "line": 142,
+          "kind": "markup",
+          "raw": "People needed",
           "quote": null
         }
       ]
@@ -41545,7 +41995,7 @@
         },
         {
           "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 71,
+          "line": 63,
           "kind": "markup",
           "raw": "Requests",
           "quote": null
@@ -41608,6 +42058,13 @@
           "quote": null
         },
         {
+          "file": "web/src/pages/PatchHelpAsk.svelte",
+          "line": 89,
+          "kind": "markup",
+          "raw": "Could not load this.",
+          "quote": null
+        },
+        {
           "file": "web/src/pages/PatchHelpDesk.svelte",
           "line": 85,
           "kind": "markup",
@@ -41623,7 +42080,7 @@
         },
         {
           "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 75,
+          "line": 67,
           "kind": "markup",
           "raw": "Could not load this.",
           "quote": null
@@ -41731,6 +42188,13 @@
           "quote": null
         },
         {
+          "file": "web/src/pages/PatchHelpAsk.svelte",
+          "line": 92,
+          "kind": "markup",
+          "raw": "Loading...",
+          "quote": null
+        },
+        {
           "file": "web/src/pages/PatchHelpDesk.svelte",
           "line": 88,
           "kind": "markup",
@@ -41746,7 +42210,7 @@
         },
         {
           "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 78,
+          "line": 70,
           "kind": "markup",
           "raw": "Loading...",
           "quote": null
@@ -42493,7 +42957,7 @@
         },
         {
           "file": "web/src/lib/helpRequests.js",
-          "line": 206,
+          "line": 213,
           "kind": "js-string",
           "raw": "Waiting for your answer",
           "quote": "'"
@@ -43178,6 +43642,13 @@
         {
           "file": "web/src/components/InviteDialog.svelte",
           "line": 104,
+          "kind": "js-string",
+          "raw": "Could not send",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/PatchHelpAsk.svelte",
+          "line": 73,
           "kind": "js-string",
           "raw": "Could not send",
           "quote": "'"
@@ -44955,33 +45426,6 @@
       ]
     },
     {
-      "id": "21262a3cb533",
-      "text": "md",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/LendAHandDoor.svelte",
-          "line": 14,
-          "kind": "js-string",
-          "raw": "md",
-          "quote": "'",
-          "at": "size"
-        },
-        {
-          "file": "web/src/components/PatchRelationship.svelte",
-          "line": 34,
-          "kind": "js-string",
-          "raw": "md",
-          "quote": "'",
-          "at": "size"
-        }
-      ]
-    },
-    {
       "id": "08db60cdfa1e",
       "text": "Failed to propose that link",
       "words": 5,
@@ -45550,73 +45994,6 @@
           "kind": "attr:placeholder",
           "raw": "e.g. Studio",
           "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "56ef8f20955f",
-      "text": "Address",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/LocationsEditor.svelte",
-          "line": 150,
-          "kind": "markup",
-          "raw": "Address",
-          "quote": null
-        },
-        {
-          "file": "web/src/components/PatchFormAbout.svelte",
-          "line": 31,
-          "kind": "markup",
-          "raw": "Address",
-          "quote": null
-        },
-        {
-          "file": "web/src/components/ShareLinkSettings.svelte",
-          "line": 79,
-          "kind": "markup",
-          "raw": "Address",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchForm.svelte",
-          "line": 506,
-          "kind": "markup",
-          "raw": "Address",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 138,
-          "kind": "markup",
-          "raw": "Address",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 134,
-          "kind": "markup",
-          "raw": "Address",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 690,
-          "kind": "markup",
-          "raw": "Address",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/SubmitPatch.svelte",
-          "line": 163,
-          "kind": "markup",
-          "raw": "Address",
-          "quote": null
         }
       ]
     },
@@ -46445,7 +46822,7 @@
         },
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 298,
+          "line": 304,
           "kind": "attr:aria-label",
           "raw": "Tags",
           "quote": "\""
@@ -47907,7 +48284,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 219,
+          "line": 225,
           "kind": "markup",
           "raw": "Back to Quilt",
           "quote": null
@@ -47925,14 +48302,14 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 242,
+          "line": 248,
           "kind": "attr:aria-label",
           "raw": "View design",
           "quote": "\""
         },
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 243,
+          "line": 249,
           "kind": "attr:title",
           "raw": "View design",
           "quote": "\""
@@ -47950,7 +48327,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 322,
+          "line": 328,
           "kind": "markup",
           "raw": "Nonprofit",
           "quote": null
@@ -47975,7 +48352,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 334,
+          "line": 340,
           "kind": "attr:title",
           "raw": "This patch's admins say its work relies heavily on AI.",
           "quote": "\""
@@ -48014,7 +48391,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 335,
+          "line": 341,
           "kind": "markup",
           "raw": "AI work",
           "quote": null
@@ -48053,7 +48430,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 356,
+          "line": 362,
           "kind": "markup",
           "raw": "Unclaimed",
           "quote": null
@@ -48078,7 +48455,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 358,
+          "line": 364,
           "kind": "markup",
           "raw": "Submitted by",
           "quote": null
@@ -48096,7 +48473,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 360,
+          "line": 366,
           "kind": "markup",
           "raw": "Submitted by the community.",
           "quote": null
@@ -48114,7 +48491,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 365,
+          "line": 371,
           "kind": "markup",
           "raw": "Your claim is in progress",
           "quote": null
@@ -48132,7 +48509,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 367,
+          "line": 373,
           "kind": "markup",
           "raw": "It's mine",
           "quote": null
@@ -48150,7 +48527,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 373,
+          "line": 379,
           "kind": "markup",
           "raw": "Review claims",
           "quote": null
@@ -48168,7 +48545,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 385,
+          "line": 391,
           "kind": "markup",
           "raw": "I post its events",
           "quote": null
@@ -48186,7 +48563,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 405,
+          "line": 411,
           "kind": "attr:title",
           "raw": "This patch changed the shared community standards every patch starts with. Read its version in Governance.",
           "quote": "\""
@@ -48204,7 +48581,7 @@
       "occurrences": [
         {
           "file": "web/src/components/PatchProfileHead.svelte",
-          "line": 407,
+          "line": 413,
           "kind": "markup",
           "raw": "Amended lining",
           "quote": null
@@ -56544,31 +56921,6 @@
       ]
     },
     {
-      "id": "c7f937836f5d",
-      "text": "Choose",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/YouInPatchSheet.svelte",
-          "line": 344,
-          "kind": "markup",
-          "raw": "Choose",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 109,
-          "kind": "markup",
-          "raw": "Choose",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "2b6ec4387299",
       "text": "Admins and members see what you tick, including people who join later. Followers never do.",
       "words": 15,
@@ -60780,7 +61132,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpRequests.js",
-          "line": 111,
+          "line": 114,
           "kind": "js-string",
           "raw": "Choose a help type.",
           "quote": "'"
@@ -60798,7 +61150,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpRequests.js",
-          "line": 112,
+          "line": 115,
           "kind": "js-string",
           "raw": "Say who it is for.",
           "quote": "'"
@@ -60816,9 +61168,27 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpRequests.js",
-          "line": 114,
+          "line": 117,
           "kind": "js-string",
           "raw": "Say how to reach them.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "79a09b44d06e",
+      "text": "Say what you need.",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/helpRequests.js",
+          "line": 118,
+          "kind": "js-string",
+          "raw": "Say what you need.",
           "quote": "'"
         }
       ]
@@ -60834,7 +61204,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpRequests.js",
-          "line": 115,
+          "line": 118,
           "kind": "js-string",
           "raw": "Say what is needed.",
           "quote": "'"
@@ -60852,7 +61222,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpRequests.js",
-          "line": 119,
+          "line": 122,
           "kind": "js-string",
           "raw": "A date is listed twice.",
           "quote": "'"
@@ -60870,7 +61240,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpRequests.js",
-          "line": 206,
+          "line": 213,
           "kind": "js-string",
           "raw": "You are helping",
           "quote": "'"
@@ -60888,7 +61258,7 @@
       "occurrences": [
         {
           "file": "web/src/lib/helpRequests.js",
-          "line": 215,
+          "line": 222,
           "kind": "js-string",
           "raw": "Given, was it done?",
           "quote": "'"
@@ -60993,31 +61363,6 @@
           "raw": "volunteer",
           "quote": "'",
           "at": "id"
-        }
-      ]
-    },
-    {
-      "id": "dca5fa430c12",
-      "text": "Not sure",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/lib/helpSettings.js",
-          "line": 22,
-          "kind": "js-string",
-          "raw": "Not sure",
-          "quote": "'"
-        },
-        {
-          "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 120,
-          "kind": "markup",
-          "raw": "Not sure",
-          "quote": null
         }
       ]
     },
@@ -80807,38 +81152,6 @@
       ]
     },
     {
-      "id": "cf9c7aa24a26",
-      "text": "When",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchEvents.svelte",
-          "line": 365,
-          "kind": "markup",
-          "raw": "When",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 132,
-          "kind": "markup",
-          "raw": "When",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 140,
-          "kind": "markup",
-          "raw": "When",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "a6a32dbc5618",
       "text": "Link",
       "words": 1,
@@ -81896,6 +82209,60 @@
       ]
     },
     {
+      "id": "d30a97f28792",
+      "text": "This is for members of the patch.",
+      "words": 7,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchHelpAsk.svelte",
+          "line": 87,
+          "kind": "markup",
+          "raw": "This is for members of the patch.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "886b056c6366",
+      "text": "Nothing to ask for right now.",
+      "words": 6,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchHelpAsk.svelte",
+          "line": 97,
+          "kind": "markup",
+          "raw": "Nothing to ask for right now.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4c64a2a1c581",
+      "text": "Your requests",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/PatchHelpAsk.svelte",
+          "line": 105,
+          "kind": "markup",
+          "raw": "Your requests",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "3331b68e0436",
       "text": "The details were removed.",
       "words": 4,
@@ -81927,56 +82294,6 @@
           "line": 125,
           "kind": "markup",
           "raw": "For",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "024dc204d7ba",
-      "text": "Area",
-      "words": 1,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 135,
-          "kind": "markup",
-          "raw": "Area",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 118,
-          "kind": "markup",
-          "raw": "Area",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "bcf2db5b9b8a",
-      "text": "People needed",
-      "words": 2,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchHelpRequest.svelte",
-          "line": 142,
-          "kind": "markup",
-          "raw": "People needed",
-          "quote": null
-        },
-        {
-          "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 159,
-          "kind": "markup",
-          "raw": "People needed",
           "quote": null
         }
       ]
@@ -82096,7 +82413,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 80,
+          "line": 72,
           "kind": "markup",
           "raw": "No help types are on.",
           "quote": null
@@ -82114,171 +82431,9 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 83,
+          "line": 74,
           "kind": "markup",
           "raw": "Add a request",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "bcdecc549d07",
-      "text": "Who it is for",
-      "words": 4,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 86,
-          "kind": "attr:label",
-          "raw": "Who it is for",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "2b5c3d26721a",
-      "text": "Contact",
-      "words": 1,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 101,
-          "kind": "markup",
-          "raw": "Contact",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "3147fd292a31",
-      "text": "Phone or email",
-      "words": 3,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 102,
-          "kind": "attr:placeholder",
-          "raw": "Phone or email",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "480c22aa943f",
-      "text": "Help type",
-      "words": 2,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 107,
-          "kind": "markup",
-          "raw": "Help type",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "e9f7f0c542ce",
-      "text": "What is needed",
-      "words": 3,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 129,
-          "kind": "markup",
-          "raw": "What is needed",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "95973a576f4f",
-      "text": "A volunteer sees it after they accept.",
-      "words": 7,
-      "tier": "helper",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 136,
-          "kind": "markup",
-          "raw": "A volunteer sees it after they accept.",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "99c40ab40592",
-      "text": "Date",
-      "words": 1,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 143,
-          "kind": "attr:aria-label",
-          "raw": "Date",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "ce26ad0d99bb",
-      "text": "Remove date",
-      "words": 2,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 145,
-          "kind": "attr:aria-label",
-          "raw": "Remove date",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "117583c74f04",
-      "text": "Add a date",
-      "words": 3,
-      "tier": "label",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchHelpRequestNew.svelte",
-          "line": 153,
-          "kind": "markup",
-          "raw": "Add a date",
           "quote": null
         }
       ]

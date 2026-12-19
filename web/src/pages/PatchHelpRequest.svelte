@@ -93,7 +93,7 @@
     request?.view === 'coordinating'
       ? { href: `/patches/${slug}/lend-a-hand/requests`, label: 'Requests' }
       : request?.view === 'own'
-        ? { href: `/patches/${slug}`, label: node?.name || 'Back' }
+        ? { href: `/patches/${slug}/ask-for-a-hand`, label: 'Ask for a hand' }
         : { href: `/patches/${slug}/lend-a-hand/yours`, label: 'Your help' }
   );
 </script>

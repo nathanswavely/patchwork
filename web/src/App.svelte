@@ -40,6 +40,7 @@
   import PatchHelpDesk from './pages/PatchHelpDesk.svelte';
   import PatchHelpRequest from './pages/PatchHelpRequest.svelte';
   import PatchHelpRequestNew from './pages/PatchHelpRequestNew.svelte';
+  import PatchHelpAsk from './pages/PatchHelpAsk.svelte';
   import PatchModerationLog from './pages/PatchModerationLog.svelte';
   import NoticeDetail from './pages/NoticeDetail.svelte';
   import EventForm from './pages/EventForm.svelte';
@@ -172,7 +173,7 @@
     'governanceDocs', 'governanceDocNew', 'governanceDocDetail', 'governanceDocHistory', 'governanceDocPropose', 'governanceRulesPropose', 'governanceRules',
     'patchMembers', 'patchEvents',
     'patchNoticeboard', 'patchNoticeNew', 'patchNotice', 'patchModerationLog',
-    'patchHelpDesk', 'patchHelpDeskSection', 'patchHelpDeskRequest', 'patchHelpDeskRequestNew',
+    'patchHelpDesk', 'patchHelpDeskSection', 'patchHelpDeskRequest', 'patchHelpDeskRequestNew', 'patchHelpDeskAsk',
     'patchSettings', 'patchSettingsInfo', 'patchSettingsAppearance', 'patchSettingsMembers', 'patchSettingsSources', 'patchSettingsNotifications', 'patchSettingsNoticeboard', 'patchSettingsHelp', 'patchSettingsHelpKind', 'patchSettingsVerification', 'patchSettingsIntro', 'patchSettingsDanger',
   ]);
   let isPatchShellRoute = $derived(patchShellRoutes.has(routeName));
@@ -204,6 +205,8 @@
     if (name.startsWith('patchNotice')) return 'noticeboard';
     // The moderation log is the room's, like the noticeboard it is reached from.
     if (name === 'patchModerationLog') return 'noticeboard';
+    // Asking is the other side of Lend a hand, so it lights no tab.
+    if (name === 'patchHelpDeskAsk') return 'ask-for-a-hand';
     if (name.startsWith('patchHelpDesk')) return 'lend-a-hand';
     if (name === 'claimPatch') return 'claim';
     // Its own id for the reason the claim has one: an unclaimed patch must
@@ -217,7 +220,7 @@
   let authRequired = $derived(
     ['settings', 'settingsNotifications', 'settingsSecurity', 'settingsBlocked', 'settingsPatches', 'notifications', 'activity', 'dashboard', 'submitPatch', 'claimPatch', 'patchSetup', 'patchNew', 'eventNew', 'eventEdit',
      'governanceProposalNew', 'governanceDocNew',
-     'patchHelpDesk', 'patchHelpDeskSection', 'patchHelpDeskRequest', 'patchHelpDeskRequestNew',
+     'patchHelpDesk', 'patchHelpDeskSection', 'patchHelpDeskRequest', 'patchHelpDeskRequestNew', 'patchHelpDeskAsk',
      'patchNoticeboard', 'patchNoticeNew', 'patchNotice', 'patchModerationLog',
      'adminDashboard', 'adminReviewIndex', 'adminReports', 'adminTags', 'adminTagSuggestions', 'adminUsers', 'adminAudit', 'adminSubmissions', 'adminEventSubmissions', 'adminClaims', 'adminSettingsIndex', 'adminArchived', 'adminQuilt', 'adminNeighbors', 'adminAggregators', 'adminOutreach', 'adminUsage', 'adminLabel', 'adminLegal', 'adminAttestation', 'adminApps'].includes(routeName)
   );
@@ -564,6 +567,8 @@
           <PatchModerationLog />
         {:else if routeName === 'patchHelpDesk' || routeName === 'patchHelpDeskSection'}
           <PatchHelpDesk />
+        {:else if routeName === 'patchHelpDeskAsk'}
+          <PatchHelpAsk />
         {:else if routeName === 'patchHelpDeskRequestNew'}
           <PatchHelpRequestNew />
         {:else if routeName === 'patchHelpDeskRequest'}

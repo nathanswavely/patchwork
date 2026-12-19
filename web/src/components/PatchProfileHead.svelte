@@ -40,6 +40,7 @@
   import MadeWithAI from './MadeWithAI.svelte';
   import TellTheOwner from './TellTheOwner.svelte';
   import LendAHandDoor from './LendAHandDoor.svelte';
+  import AskForAHandDoor from './AskForAHandDoor.svelte';
   import { getOutreachEnabled, resetFilters, setSelectedTags } from '../stores/quilt.svelte.js';
 
   // `layout` is the container's word about the room, never about the patch:
@@ -110,6 +111,11 @@
   let lendAHand = $derived(
     loaded?.takesVolunteers === true && !isUnclaimed && !isBanned && !node?.moved_to
       && membershipRole !== 'member' && membershipRole !== 'admin'
+  );
+  // The "Ask for a hand" door, for the patch's own people, who may ask.
+  let askForAHand = $derived(
+    loaded?.takesRequests === true && !isUnclaimed && !isBanned
+      && (membershipRole === 'member' || membershipRole === 'admin')
   );
   let requestPending = $derived(getPendingMembershipSlugs().has(slug));
   // An unanswered invitation (docs/adr/098): like a request, it lives in
@@ -423,6 +429,7 @@
       onChanged={reloadStanding}
     />
     {#if lendAHand}<LendAHandDoor {slug} />{/if}
+    {#if askForAHand}<AskForAHandDoor {slug} />{/if}
   </div>
   </div>
 {/if}

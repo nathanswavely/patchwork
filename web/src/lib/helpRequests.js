@@ -82,10 +82,13 @@ export function rowDetail(request, tz) {
   return parts.join(' · ');
 }
 
-/** A blank draft of a request a coordinator takes down. */
-export function emptyRequest() {
+/**
+ * A blank draft: one a coordinator takes down ('enter'), or one a member
+ * asks for themselves ('ask'), which names nobody.
+ */
+export function emptyRequest(mode = 'enter') {
   return {
-    for: 'person',
+    for: mode === 'ask' ? 'self' : 'person',
     name: '',
     contact: '',
     kind_id: '',
@@ -112,7 +115,7 @@ export function requestProblem(draft) {
   if (draft.for === 'person' && !trimmed(draft.name)) return 'Say who it is for.';
   // The server takes no request for a person nobody can reach.
   if (draft.for === 'person' && !trimmed(draft.contact)) return 'Say how to reach them.';
-  if (!trimmed(draft.description)) return 'Say what is needed.';
+  if (!trimmed(draft.description)) return draft.for === 'self' ? 'Say what you need.' : 'Say what is needed.';
   const hands = Number(draft.hands_wanted);
   if (!Number.isInteger(hands) || hands < 1 || hands > MAX_HANDS) return `People needed is from 1 to ${MAX_HANDS}.`;
   const dates = datesOf(draft);
@@ -121,8 +124,10 @@ export function requestProblem(draft) {
 }
 
 /**
- * The POST body for a request a coordinator takes down. One date goes as
- * `wanted_at`; several go as `dates`, which the server makes a request each.
+ * The POST body for a request. One date goes as `wanted_at`; several go as
+ * `dates`, which the server makes a request each. A member's own carries
+ * `contact` only when they gave one, since leaving it out keeps what they
+ * said last time.
  */
 export function requestBody(draft) {
   const body = {
@@ -133,7 +138,9 @@ export function requestBody(draft) {
     hands_wanted: Number(draft.hands_wanted) || 1,
   };
   if (draft.for === 'patch') body.for_patch = true;
-  else body.for = { name: trimmed(draft.name), contact: trimmed(draft.contact) };
+  else if (draft.for === 'self') {
+    if (trimmed(draft.contact)) body.contact = trimmed(draft.contact);
+  } else body.for = { name: trimmed(draft.name), contact: trimmed(draft.contact) };
   const dates = datesOf(draft);
   if (dates.length > 1) body.dates = dates;
   else if (dates.length === 1) body.wanted_at = dates[0];
@@ -217,4 +224,13 @@ export function glimpseOfRequests(mine, tz) {
     });
   }
   return rows.sort((a, b) => a.rank - b.rank).slice(0, GLIMPSE_ROWS).map(({ rank, ...row }) => row);
+}
+
+/** What a member may ask for, from GET nodes/{slug}/help/asking. */
+export function askingFromPayload(data) {
+  return {
+    kinds: Array.isArray(data?.kinds) ? data.kinds : [],
+    areas: Array.isArray(data?.areas) ? data.areas : [],
+    may_ask: data?.viewer?.may_ask === true,
+  };
 }
