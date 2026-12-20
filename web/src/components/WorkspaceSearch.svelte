@@ -18,7 +18,10 @@
    *  - intercept: sees each input value first (pasted patch URLs); returning
    *    true consumes it and closes the dropdown.
    *  - variant="takeover": renders inside the mobile search takeover, where
-   *    the default desktop-only media hide must not apply.
+   *    the default desktop-only media hide must not apply. The takeover is
+   *    a whole screen, so here the results are no dropdown: they are a
+   *    full-width list from under the field (and the scope line, when
+   *    there is one) to the foot of the screen.
    *
    * Server search, for anything that lives in a paged list:
    *  - search: `async (query) => items`, asked (debounced) for each query and
@@ -31,46 +34,11 @@
    *  - typeOrder: the order the result groups appear in, by `type`. Without
    *    it the server's matches lead.
    *
-   * Picker extras, for callers choosing a thing rather than going to it:
-   *  - onSelect: replaces navigation — the chosen item is handed back
-   *    instead of being followed. An item may also carry disabled:true,
-   *    which shows it and refuses it (a patch that isn't accepting event
-   *    suggestions is worth seeing; silence would read as "not here").
-   *  - alwaysSuggest: keeps the bottom row on screen even when results
-   *    exist. Discovery deliberately hides it until a query matches
-   *    nothing — there, it is how someone learns their group isn't here —
-   *    but a picker whose whole job is choosing a patch should always
-   *    offer making one.
-   *  - variant="picker": a form field in a page rather than the bar's
-   *    search — rectangular, no magnifying glass, no '/' badge, and a
-   *    dropdown free to be wider than the field it hangs off. The bar's
-   *    posture assumes a 420px field: pinned to a narrow one, the flex
-   *    row collapses every result's name to an ellipsis and leaves only
-   *    its description showing.
-   *  - matchField: pins the dropdown to the field's own width instead of
-   *    letting it grow past one edge. The widening above assumes free room
-   *    beside the field; inside a scrolling box — a modal, a panel — there
-   *    is none, and the overflow is clipped rather than overlaid, because
-   *    `overflow-y: auto` computes `overflow-x` to `auto` too. Pass it
-   *    wherever an ancestor scrolls, and give the field the room instead.
-   *  - browse: opens on the corpus itself, before anything is typed, so
-   *    focusing the field shows what there is to choose from. Search must
-   *    not do this — the whole quilt dumped under the bar is noise — but a
-   *    picker standing in for a <select> must: someone with three patches to
-   *    choose between should not have to guess a name to see the three. The
-   *    bottom suggest/action rows still wait for a query; they answer "not
-   *    here", which an untyped corpus hasn't been asked yet.
-   *  - inputId: puts an id on the field so a form's <label for> can name it.
-   *    The bar's search is its own landmark and needs none; a picker sitting
-   *    in a labelled form row is a form control like any other.
-   *  - shortcut={false}: gives up the '/' focus key. Several pickers on a
-   *    page would otherwise all bind it and fight over the global bar's.
-   *    Implied by variant="picker" — a slash shortcut into one of nine
-   *    fields on a page means nothing.
+   * The search-scope and picker props are documented in lib/finderResults.js.
    */
   import { navigate } from '../stores/router.svelte.js';
-  import { fold } from '../lib/textMatch.js';
-  import { MagnifyingGlass } from 'phosphor-svelte';
+  import { matchResults, groupByType } from '../lib/finderResults.js';
+  import { MagnifyingGlass, X } from 'phosphor-svelte';
 
   let {
     placeholder = 'Search…',
@@ -90,9 +58,16 @@
     inputId = null,
     search = null,
     typeOrder = null,
+    scopeLabel = null,
+    onClearScope = null,
+    widerLabel = null,
+    emptyLabel = null,
+    scopedPlaceholder = null,
+    onOpen = null,
   } = $props();
 
   let isPicker = $derived(variant === 'picker');
+  let scoped = $derived(!!scopeLabel);
 
   let query = $state('');
   let open = $state(false);
@@ -109,29 +84,70 @@
   // field again". Anything that started before we existed isn't ours.
   const mountedAt = performance.now();
 
+  // The corpus belongs to the provider that fetched it. A caller that swaps
+  // providers (a search scope changing) gets a fresh fetch, and a fetch
+  // still in flight for the old one is dropped when it lands.
+  let loadedFrom = null;
   async function ensureLoaded() {
-    if (items !== null || loading) return;
+    const from = provider;
+    if (loadedFrom === from) return;
+    loadedFrom = from;
     loading = true;
+    let found;
     try {
-      items = await provider();
+      found = await from();
     } catch {
-      items = [];
+      found = [];
     }
+    if (loadedFrom !== from) return;
+    items = found;
     loading = false;
+  }
+
+  $effect(() => {
+    if (provider === loadedFrom || loadedFrom === null) return;
+    items = null;
+    if (open) {
+      ensureLoaded();
+    } else {
+      loadedFrom = null;
+      loading = false;
+    }
+  });
+
+  function openPanel() {
+    if (!open) onOpen?.();
+    open = true;
+    ensureLoaded();
+  }
+
+  // After the click has finished travelling, not during it. Clearing the
+  // scope takes the pressed chip (or the bottom row) out of the page, and
+  // the outside-click listeners here and in the shell ask where a click
+  // landed by walking up from its target: a target already removed has no
+  // ancestors, so the press read as a tap outside and closed the search it
+  // was meant to widen.
+  function clearScope() {
+    setTimeout(() => {
+      onClearScope?.();
+      // The chip took focus from the field; typing should carry on.
+      inputEl?.focus();
+    }, 0);
   }
 
   // The server's answer to the query it was asked, kept with that query so a
   // late answer to "jaz" is never shown under "jazz".
-  let remote = $state({ q: '', items: [] });
+  let remote = $state({ q: '', by: null, items: [] });
   let searching = $state(false);
   let searchSeq = 0;
 
   $effect(() => {
     if (!search) return;
     const q = query.trim();
+    const by = search;
     const seq = ++searchSeq;
     if (!q) {
-      remote = { q: '', items: [] };
+      remote = { q: '', by, items: [] };
       searching = false;
       return;
     }
@@ -139,12 +155,12 @@
     const timer = setTimeout(async () => {
       let found = [];
       try {
-        found = await search(q);
+        found = await by(q);
       } catch {
         found = [];
       }
       if (seq !== searchSeq) return;
-      remote = { q, items: found || [] };
+      remote = { q, by, items: found || [] };
       searching = false;
     }, 200);
     return () => clearTimeout(timer);
@@ -153,38 +169,35 @@
   let results = $derived.by(() => {
     const trimmed = query.trim();
     if (!trimmed) return browse && items ? items.slice(0, 12) : [];
-    // Diacritic-folded match: "tornado" finds Tornādo Tornädo. The server's
-    // matches are its own (search.go says what LIKE folds and what it does
-    // not), so they are not filtered a second time here.
-    const q = fold(trimmed);
-    const local = (items || []).filter(i =>
-      fold(i.label).includes(q) || fold(i.sublabel).includes(q)
-    );
-    const fromServer = search && remote.q === trimmed ? remote.items : [];
-    const merged = [...fromServer, ...local];
-    if (typeOrder) {
-      const rank = (t) => {
-        const i = typeOrder.indexOf(t);
-        return i < 0 ? typeOrder.length : i;
-      };
-      merged.sort((a, b) => rank(a.type) - rank(b.type));
-    }
-    return merged.slice(0, 12);
+    return matchResults(trimmed, items, search, remote, typeOrder);
   });
 
   // Still waiting on an answer that could add rows: the local corpus, or the
   // server's matches for exactly what is typed now.
-  let pending = $derived(loading || (!!search && (searching || remote.q !== query.trim())));
+  let pending = $derived(
+    loading || (!!search && (searching || remote.q !== query.trim() || remote.by !== search)),
+  );
 
   // The bottom row navigates with the keyboard like any result, one slot
   // past the last. Exactly one can ever show: with results, the action row
   // narrows; with none, the suggest row offers the only useful move left.
   // Both gate on their own callback so workspace/admin callers are untouched.
+  // A scope with a wider one beside it offers that first: nothing in My
+  // Quilt says nothing yet about the quilt, so suggesting a new patch there
+  // would invite a duplicate of one a single tap away.
+  let hasWiden = $derived(
+    scoped && !!widerLabel && !!onClearScope && !!query.trim() && !pending && results.length === 0,
+  );
   let hasSuggest = $derived(
-    !!onSuggest && !!query.trim() && !pending && (alwaysSuggest || results.length === 0),
+    !hasWiden && !!onSuggest && !!query.trim() && !pending && (alwaysSuggest || results.length === 0),
   );
   let hasAction = $derived(!!onAction && !!query.trim() && results.length > 0);
-  let navLength = $derived(results.length + (hasAction || hasSuggest ? 1 : 0));
+  let navLength = $derived(results.length + (hasAction || hasSuggest || hasWiden ? 1 : 0));
+
+  // Keeps the query: the point is to ask the same thing somewhere wider.
+  function runWiden() {
+    clearScope();
+  }
 
   function runAction() {
     const q = query.trim();
@@ -210,21 +223,10 @@
     // takes several choices (co-hosts, trust scopes) keeps focus after each
     // pick, and select() closed it; without this the next query typed into
     // the same field showed nothing, and Enter fell through to the form.
-    if (!open) {
-      open = true;
-      ensureLoaded();
-    }
+    if (!open) openPanel();
   }
 
-  // Grouped for display, preserving result order within groups.
-  let grouped = $derived.by(() => {
-    const groups = new Map();
-    for (const r of results) {
-      if (!groups.has(r.type)) groups.set(r.type, []);
-      groups.get(r.type).push(r);
-    }
-    return [...groups.entries()];
-  });
+  let grouped = $derived(groupByType(results));
 
   function select(item) {
     if (item.disabled) return;
@@ -238,8 +240,7 @@
   }
 
   function onFocus() {
-    open = true;
-    ensureLoaded();
+    openPanel();
   }
 
   function onKeydown(e) {
@@ -267,6 +268,7 @@
       if (results[activeIndex]) select(results[activeIndex]);
       else if (activeIndex === results.length) {
         if (hasAction) runAction();
+        else if (hasWiden) runWiden();
         else if (hasSuggest) runSuggest();
       }
     }
@@ -308,6 +310,7 @@
   class:finder-takeover={variant === 'takeover'}
   class:finder-picker={isPicker}
   class:finder-match-field={matchField}
+  class:finder-scoped={scoped}
 >
   {#if !isPicker}
     <span class="finder-icon"><MagnifyingGlass size={15} weight="duotone" /></span>
@@ -317,7 +320,7 @@
     id={inputId}
     class="finder-input"
     type="search"
-    {placeholder}
+    placeholder={(scoped && scopedPlaceholder) || placeholder}
     bind:value={query}
     oninput={onInput}
     onfocus={onFocus}
@@ -328,13 +331,40 @@
     <kbd class="finder-kbd">/</kbd>
   {/if}
 
-  {#if open && (query.trim() || browse)}
+  {#snippet scopeLine()}
+    <div class="finder-scope">
+      <span class="finder-scope-lead">Searching in</span>
+      <button
+        type="button"
+        class="finder-scope-chip"
+        onclick={clearScope}
+        aria-label="Stop searching only {scopeLabel}"
+        title="Stop searching only {scopeLabel}"
+      >
+        <span class="finder-scope-name">{scopeLabel}</span>
+        <X size={12} weight="bold" />
+      </button>
+    </div>
+  {/snippet}
+
+  <!-- In the takeover the line stands under the field for as long as the
+       search is scoped; in the bar it heads the dropdown. -->
+  {#if scoped && variant === 'takeover'}
+    {@render scopeLine()}
+  {/if}
+
+  {#if open && (query.trim() || browse || (scoped && variant !== 'takeover'))}
     <div class="finder-results">
-      {#if pending && results.length === 0}
+      {#if scoped && variant !== 'takeover'}
+        {@render scopeLine()}
+      {/if}
+      {#if !query.trim() && !browse}
+        <!-- Opened on focus for the switch alone; nothing asked yet. -->
+      {:else if pending && results.length === 0}
         <div class="finder-empty">Searching…</div>
       {:else}
         {#if results.length === 0}
-          <div class="finder-empty">No matches in this context</div>
+          <div class="finder-empty">{#if scoped && emptyLabel}{emptyLabel}{:else}No matches in this context{/if}</div>
         {:else}
           {#each grouped as [type, group] (type)}
             <div class="finder-group-label">{type}</div>
@@ -361,6 +391,14 @@
             onclick={runAction}
           >
             <span class="finder-item-label">{actionLabel ? actionLabel(query.trim()) : `Show matches for “${query.trim()}”`}</span>
+          </button>
+        {:else if hasWiden}
+          <button
+            class="finder-item finder-action"
+            class:active={activeIndex === results.length}
+            onclick={runWiden}
+          >
+            <span class="finder-item-label">Search {widerLabel} for “{query.trim()}”</span>
           </button>
         {:else if hasSuggest}
           <button
@@ -521,6 +559,136 @@
   /* Takeover variant: fills the mobile search bar it renders inside. */
   .finder.finder-takeover {
     max-width: none;
+  }
+
+  /* The scope line: "Searching in" and one removable chip. In the bar it
+     heads the dropdown. */
+  .finder-scope {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px 8px;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  .finder-scope-lead {
+    flex-shrink: 0;
+  }
+
+  .finder-scope-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-overlay);
+    color: var(--color-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .finder-scope-chip:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  .finder-scope-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The takeover is a whole screen (SocialShell's .mobile-search-bar), and
+     this variant is laid out against it: the pill gives up being the
+     positioning box, so the scope line and the results span the screen
+     under the 64px head the field sits in. */
+  .finder.finder-takeover {
+    position: static;
+    height: 40px;
+  }
+
+  .finder-takeover .finder-scope {
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    height: 44px;
+    padding: 0 16px 8px;
+    font-size: 0.86rem;
+  }
+
+  .finder-takeover .finder-scope-chip {
+    min-height: 36px;
+    padding: 0 12px;
+  }
+
+  /* A list, edge to edge, flush under whatever is above it. */
+  .finder-takeover .finder-results {
+    top: 64px;
+    bottom: 0;
+    max-height: none;
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    border: none;
+    border-top: 1px solid var(--color-border);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .finder-takeover.finder-scoped .finder-results {
+    top: 108px;
+  }
+
+  .finder-takeover .finder-group-label {
+    padding: 14px 16px 4px;
+  }
+
+  .finder-takeover .finder-item {
+    min-height: 48px;
+    padding: 12px 16px;
+    border-radius: 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 1rem;
+  }
+
+  .finder-takeover .finder-item-sub {
+    font-size: 0.82rem;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex-shrink: 1;
+  }
+
+  .finder-takeover .finder-item-label {
+    flex-shrink: 0;
+    max-width: 75%;
+  }
+
+  /* A sentence, not a name: it wraps rather than losing its end. */
+  .finder-takeover .finder-action .finder-item-label {
+    flex-shrink: 1;
+    max-width: none;
+    white-space: normal;
+  }
+
+  .finder-takeover .finder-empty + .finder-action {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .finder-takeover .finder-action {
+    margin-top: 0;
+    border-top: none;
+    border-bottom: none;
+    padding-top: 14px;
+  }
+
+  .finder-takeover .finder-empty {
+    padding: 28px 16px 20px;
+    font-size: 0.95rem;
   }
 
   /* Picker variant: an ordinary form field, and a dropdown that sizes to

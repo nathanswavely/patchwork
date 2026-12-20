@@ -15,7 +15,7 @@ function source(relPath) {
 describe('canvas zoom controls', () => {
   const map = () => source('components/MapView.svelte');
   const quilt = () => source('components/QuiltCanvas.svelte');
-  const shell = () => source('components/SocialShell.svelte');
+  const shell = () => shellSource();
   const store = () => source('stores/canvasZoom.svelte.js');
 
   it('stand beside the Quilt/Map switch, with or without a map', () => {
@@ -72,3 +72,15 @@ describe('canvas zoom controls', () => {
     expect(map()).toMatch(/\.leaflet-top\)\s*\{\s*top:\s*64px/);
   });
 });
+
+// The shell's markup and rules now live in SocialShell and the children it
+// was split into; assertions about "the shell" read all of them.
+function shellSource() {
+  return [
+    'components/SocialShell.svelte',
+    'components/QuiltScopeSwitcher.svelte',
+    'components/CanvasControls.svelte',
+    'components/ShellRail.svelte',
+    'components/ShellSheets.svelte',
+  ].map((p) => source(p)).join('\n');
+}

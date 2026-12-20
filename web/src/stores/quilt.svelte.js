@@ -4,6 +4,7 @@
  */
 import { api } from '../lib/api.js';
 import { setTagMotifs } from '../lib/patchIcons.js';
+import { setSiteMeta } from '../lib/pageMeta.js';
 
 // --- Instance info ---
 let instanceName = $state('Patchwork');
@@ -46,6 +47,13 @@ let instanceOutreachEnabled = $state(false);
 // (docs/adr/2026-12-06-a-short-domain-is-a-way-in.md). Empty when there is
 // none, and then a patch's link to hand out is its page's own address.
 let instanceShortDomain = $state('');
+// The one patch this quilt offers a newcomer to join, or null
+// (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md). Null
+// until the instance answers, so nothing is offered on a guess.
+let instanceHomePatch = $state(null);
+// Whether the stewards keep a What's new page; the footer links to it only
+// then (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+let instanceWhatsNew = $state(false);
 
 // --- Filter state (docs/adr/033) ---
 // The filter — tag selection plus the search chip — is standing state that
@@ -81,8 +89,14 @@ export function getInstanceFederation() { return instanceFederation; }
 export function getEmailEnabled() { return instanceEmailEnabled; }
 export function getAiDisclosure() { return instanceAiDisclosure; }
 export function getInviteOnly() { return instanceInviteOnly; }
+export function getHomePatch() { return instanceHomePatch; }
+// Set by Quilt settings after a save, so the admin sees the offer change
+// without a reload. `hp` is the public shape or null.
+export function setHomePatch(hp) { instanceHomePatch = hp || null; }
 export function getOutreachEnabled() { return instanceOutreachEnabled; }
 export function getShortDomain() { return instanceShortDomain; }
+export function getWhatsNew() { return instanceWhatsNew; }
+export function setWhatsNew(on) { instanceWhatsNew = !!on; }
 // Called after the admin changes the switch so open forms follow it without
 // a reload.
 export function setAiDisclosure(mode) { instanceAiDisclosure = mode; }
@@ -177,6 +191,31 @@ export function getInViewOnly() { return inViewOnly; }
 export function setInViewOnly(on) { inViewOnly = !!on; }
 export function toggleInViewOnly() { inViewOnly = !inViewOnly; }
 
+// "Not following yet" (issue #579) hides the patches a signed-in reader
+// already follows, belongs to or runs, so the patch list and Discover show
+// what they are missing. A lens like the one above and kept the same way:
+// off until asked for, session-ephemeral, never in the URL, and no part of
+// the filter, so Clear leaves it alone. It is shared by the two surfaces
+// that offer it, and each of them ignores it for a signed-out reader and
+// wherever it could only empty the page (lib/notFollowing.js).
+let notFollowingOnly = $state(false);
+
+export function getNotFollowingOnly() { return notFollowingOnly; }
+export function setNotFollowingOnly(on) { notFollowingOnly = !!on; }
+export function toggleNotFollowingOnly() { notFollowingOnly = !notFollowingOnly; }
+
+// On a phone the lens is not a chip in the list's header: it sits in the
+// filter sheet the funnel button opens, so the header does not fill up as
+// lenses are added. The sheet belongs to the shell, which cannot see the
+// list, so the list says when the lens is offered there (the List view is
+// showing and the lens is available at all). The funnel's badge counts it
+// while it is offered and on.
+let notFollowingInSheet = $state(false);
+
+export function getNotFollowingInSheet() { return notFollowingInSheet; }
+export function offerNotFollowingInSheet(on) { notFollowingInSheet = !!on; }
+export function getSheetLensCount() { return notFollowingInSheet && notFollowingOnly ? 1 : 0; }
+
 // --- Chip collapse preference (docs/adr/033) ---
 // One shared preference across every chips home (canvas overlay, top of the
 // events page): a person is a chips-open or chips-collapsed person, and the
@@ -259,9 +298,9 @@ export async function loadInstance() {
     const data = await api('instance');
     if (data?.name) {
       instanceName = data.name;
-      document.title = data.name;
     }
     if (data?.description !== undefined) instanceDescription = data.description;
+    setSiteMeta({ name: data?.name, description: data?.description });
     if (data?.modules) instanceModules = data.modules;
     if (data?.submissions_enabled !== undefined) instanceSubmissionsEnabled = data.submissions_enabled;
     if (data?.icon_url) instanceIconUrl = data.icon_url;
@@ -277,6 +316,8 @@ export async function loadInstance() {
     if (data?.invite_only !== undefined) instanceInviteOnly = data.invite_only;
     if (data?.outreach_enabled !== undefined) instanceOutreachEnabled = data.outreach_enabled;
     if (typeof data?.short_domain === 'string') instanceShortDomain = data.short_domain;
+    instanceHomePatch = data?.home_patch?.slug ? data.home_patch : null;
+    if (data?.whats_new !== undefined) instanceWhatsNew = !!data.whats_new;
     if (data?.geography?.timezone) instanceTimezone = data.geography.timezone;
     instanceLoaded = true;
   } catch { /* keep defaults */ }
@@ -288,7 +329,7 @@ export async function loadInstance() {
 export function applyIdentityChange({ name } = {}) {
   if (name) {
     instanceName = name;
-    document.title = name;
+    setSiteMeta({ name });
   }
   instanceIconUrl = `/api/v1/instance/icon?t=${Date.now()}`;
 }

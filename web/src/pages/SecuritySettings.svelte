@@ -9,6 +9,7 @@
   } from '../lib/webauthn.js';
   import Skeleton from '../components/Skeleton.svelte';
   import { showToast } from '../stores/toast.svelte.js';
+  import { withStepUp } from '../lib/stepUp.js';
   import ConfirmAction from '../components/ConfirmAction.svelte';
   import Modal from '../components/Modal.svelte';
 
@@ -118,7 +119,7 @@
     generatingCodes = true;
     codesCopied = false;
     try {
-      const data = await api('auth/recovery-codes', { method: 'POST' });
+      const data = await withStepUp(() => api('auth/recovery-codes', { method: 'POST' }));
       newCodes = data.codes || [];
       await loadRecoveryStatus();
     } catch (e) {
@@ -175,9 +176,9 @@
     passkeyError = '';
     addingPasskey = true;
     try {
-      const beginData = await api('auth/webauthn/register/begin', {
+      const beginData = await withStepUp(() => api('auth/webauthn/register/begin', {
         method: 'POST',
-      });
+      }));
       const credentialOptions = prepareCreationOptions(beginData);
       const credential = await navigator.credentials.create(credentialOptions);
       if (!credential) throw new Error('Passkey setup was closed.');
@@ -275,7 +276,7 @@
 
   async function revokeCredential(id) {
     try {
-      await api(`auth/credentials/${id}`, { method: 'DELETE' });
+      await withStepUp(() => api(`auth/credentials/${id}`, { method: 'DELETE' }));
       credentials = credentials.filter((c) => c.id !== id);
       showToast('Passkey revoked', 'success');
     } catch (e) {

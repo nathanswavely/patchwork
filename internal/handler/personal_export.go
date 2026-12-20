@@ -11,6 +11,7 @@ import (
 	"github.com/patchwork-toolkit/patchwork/internal/config"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/middleware"
+	"github.com/patchwork-toolkit/patchwork/internal/model"
 	"github.com/patchwork-toolkit/patchwork/internal/settings"
 )
 
@@ -44,9 +45,10 @@ import (
 // reviewer, and the reported material certainly is not theirs to carry.
 // Reports the person FILED are here — those they wrote.
 //
-// There is no RSVP table in this schema. Attendance is not recorded by
-// Patchwork; `events.event_url` points out at whatever form the organizer
-// uses (docs/adr/079), so there is nothing here to export.
+// Attendance is not recorded by Patchwork and there is still no RSVP
+// (docs/adr/093). The person's own marks that they are going are theirs and
+// are here as `events_going`
+// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
 //
 // ActivityPub plumbing (`ap_followers`, `ap_following`, `ap_outbox_queue`)
 // keys on actor URLs rather than user ids and holds delivery state rather
@@ -80,7 +82,7 @@ func personalExportSections() []personalExportSection {
 			// have already read on the patch page. Blank on every other row.
 			Key: "memberships", Args: 1,
 			Query: `SELECT m.id, m.node_id, n.slug AS node_slug, n.name AS node_name,
-				m.role, m.status, m.visible, m.share_contact, m.join_message, m.joined_at, m.requested_at, m.invited_at,
+				m.role, m.status, m.visible, m.share_contact, m.patch_name, m.title_label AS title, m.declines_title, m.join_message, m.joined_at, m.requested_at, m.invited_at,
 				m.invited_by, CASE WHEN m.invited_by IS NULL THEN NULL ELSE ` + displayNameExpr("iu") + ` END AS invited_by_name
 				FROM memberships m JOIN nodes n ON n.id = m.node_id
 				LEFT JOIN users iu ON iu.id = m.invited_by
@@ -108,7 +110,7 @@ func personalExportSections() []personalExportSection {
 		},
 		{
 			Key: "seats_held", Args: 1,
-			Query: `SELECT s.id, s.node_id, n.slug AS node_slug, s.term_ends_at, s.created_at
+			Query: `SELECT s.id, s.node_id, n.slug AS node_slug, s.title_label AS title, s.term_ends_at, s.created_at
 				FROM seats s JOIN nodes n ON n.id = s.node_id
 				WHERE s.holder_id = ? ORDER BY s.created_at`,
 		},
@@ -121,7 +123,7 @@ func personalExportSections() []personalExportSection {
 			Query: `SELECT p.id, p.node_id, n.slug AS node_slug, p.title, p.body, p.status, p.state,
 				p.proposal_type, p.duration_hours, p.voting_ends_at, p.voting_terms,
 				p.target_doc, p.target_user_id, p.seats_contested, p.nominations_close_at,
-				p.proposed_title, p.proposed_body, p.applied_at, p.ai_use, p.created_at, p.updated_at
+				p.proposed_title, p.proposed_body, p.applied_at, p.ai_use, p.sense_check, p.created_at, p.updated_at
 				FROM proposals p JOIN nodes n ON n.id = p.node_id
 				WHERE p.author_id = ? ORDER BY p.created_at`,
 		},
@@ -133,9 +135,18 @@ func personalExportSections() []personalExportSection {
 		{
 			// A vote is the plainest thing a person owns here.
 			Key: "votes", Args: 1,
-			Query: `SELECT v.id, v.proposal_id, p.title AS proposal_title, v.value, v.created_at
+			Query: `SELECT v.id, v.proposal_id, p.title AS proposal_title, v.value, v.created_at, v.comment_id
 				FROM votes v JOIN proposals p ON p.id = v.proposal_id
 				WHERE v.user_id = ? ORDER BY v.created_at`,
+		},
+		{
+			// Their own answers to sense checks. Nobody else's: an answer is
+			// never attributed on any surface, and this is its owner carrying
+			// their own copy out (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+			Key: "sense_answers", Args: 1,
+			Query: `SELECT s.id, s.proposal_id, p.title AS proposal_title, s.answer, s.created_at
+				FROM sense_answers s JOIN proposals p ON p.id = s.proposal_id
+				WHERE s.user_id = ? ORDER BY s.created_at`,
 		},
 		{
 			Key: "election_candidacies", Args: 1,
@@ -167,13 +178,23 @@ func personalExportSections() []personalExportSection {
 				FROM proposal_revisions WHERE author_id = ? ORDER BY created_at`,
 		},
 		{
+			// What the person wrote about what happens next after a proposal
+			// settled. A struck note keeps its row, so it is listed with the
+			// moment it was struck and an empty body.
+			Key: "outcomes_written", Args: 1,
+			Query: `SELECT o.id, o.proposal_id, p.title AS proposal_title, o.body,
+				o.review_on, o.created_at, o.struck_at
+				FROM proposal_outcomes o JOIN proposals p ON p.id = o.proposal_id
+				WHERE o.author_id = ? ORDER BY o.created_at`,
+		},
+		{
 			// The noticeboard (docs/adr/081). A notice is readable only
 			// inside its patch, and this is its author carrying their own
 			// copy out — not a way to read the room from elsewhere, since
 			// the query never leaves author_id.
 			Key: "notices", Args: 1,
 			Query: `SELECT nt.id, nt.node_id, n.slug AS node_slug, nt.title, nt.body,
-				nt.image_url, nt.image_alt, nt.replies_open, nt.members_told, nt.ai_use,
+				nt.image_url, nt.image_alt, nt.replies_open, nt.members_told, nt.ai_use, nt.pinned_at,
 				nt.created_at, nt.updated_at
 				FROM notices nt JOIN nodes n ON n.id = nt.node_id
 				WHERE nt.author_id = ? ORDER BY nt.created_at`,
@@ -184,6 +205,16 @@ func personalExportSections() []personalExportSection {
 				FROM notice_replies WHERE author_id = ? ORDER BY created_at`,
 		},
 		{
+			Key: "notice_reactions", Args: 1,
+			Query: `SELECT id, notice_id, emoji, created_at
+				FROM notice_reactions WHERE user_id = ? ORDER BY created_at`,
+		},
+		{
+			Key: "notice_reply_reactions", Args: 1,
+			Query: `SELECT id, reply_id, emoji, created_at
+				FROM notice_reply_reactions WHERE user_id = ? ORDER BY created_at`,
+		},
+		{
 			// Events they put up. Imported rows carry their source ids so
 			// the person can tell what they typed from what a feed filled in
 			// under their name (docs/adr/031).
@@ -191,7 +222,7 @@ func personalExportSections() []personalExportSection {
 			Query: `SELECT e.id, e.node_id, n.slug AS node_slug, e.title, e.description,
 				e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, e.timezone,
 				e.recurrence, e.visibility, e.status, e.event_url, e.image_url, e.image_alt,
-				e.ai_use, e.image_ai, e.source_id, e.source_uid, e.created_at, e.updated_at
+				e.ai_use, e.image_ai, e.admission, e.source_id, e.source_uid, e.created_at, e.updated_at
 				FROM events e JOIN nodes n ON n.id = e.node_id
 				WHERE e.created_by = ? ORDER BY e.starts_at`,
 		},
@@ -201,7 +232,7 @@ func personalExportSections() []personalExportSection {
 			Key: "event_series_created", Args: 1,
 			Query: `SELECT s.id, s.node_id, n.slug AS node_slug, s.rule, s.starts_at,
 				s.duration_seconds, s.timezone, s.title, s.description, s.location,
-				s.visibility, s.event_url, s.image_url, s.image_alt, s.ai_use, s.image_ai,
+				s.visibility, s.event_url, s.image_url, s.image_alt, s.ai_use, s.image_ai, s.admission,
 				s.created_at, s.updated_at
 				FROM event_series s JOIN nodes n ON n.id = s.node_id
 				WHERE s.created_by = ? ORDER BY s.created_at`,
@@ -292,6 +323,110 @@ func personalExportSections() []personalExportSection {
 				ORDER BY notification_type, channel`,
 		},
 		{
+			// The patches they have quieted, and how far (issue #557). Every
+			// row, including one for a patch they have since left: the
+			// setting is theirs whether or not there is anything to hear.
+			Key: "patch_notification_levels", Args: 1,
+			Query: `SELECT l.node_id, n.slug AS node_slug, n.name AS node_name, l.level, l.created_at, l.updated_at
+				FROM patch_notification_levels l JOIN nodes n ON n.id = l.node_id
+				WHERE l.user_id = ? ORDER BY n.name, l.node_id`,
+		},
+		{
+			// The kinds of help they coordinate
+			// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md):
+			// a grant a patch's admins gave them, so a fact about this
+			// person. The kind and the patch by name, and whether the grant
+			// covers all areas. Not who gave it: that is the admin's act.
+			Key: "help_kinds_coordinated", Args: 1,
+			Query: `SELECT c.kind_id, k.name AS kind_name, k.node_id, n.slug AS node_slug, n.name AS node_name,
+				c.all_areas, c.granted_at
+				FROM help_kind_coordinators c
+				JOIN help_kinds k ON k.id = c.kind_id JOIN nodes n ON n.id = k.node_id
+				WHERE c.user_id = ? ORDER BY n.name, k.position, c.kind_id`,
+		},
+		{
+			// The areas a grant above names, where it does not cover all of
+			// them, in the patch's own order.
+			Key: "help_areas_coordinated", Args: 1,
+			Query: `SELECT ca.kind_id, k.name AS kind_name, ca.area_id, a.name AS area_name
+				FROM help_coordinator_areas ca
+				JOIN help_kinds k ON k.id = ca.kind_id JOIN help_areas a ON a.id = ca.area_id
+				WHERE ca.user_id = ? ORDER BY k.position, ca.kind_id, a.position, a.id`,
+		},
+		{
+			// Their own asks to volunteer
+			// (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
+			// decision 4): the kind and the patch by name, and whether they
+			// paused it. Each area and how it was answered, and what they
+			// told the coordinators, follow. Not who answered: that is the
+			// coordinator's act. visible is the listing choice they made
+			// for the membership a yes would make (1 listed, 0 not), null
+			// if never stated.
+			Key: "help_volunteering", Args: 1,
+			Query: `SELECT v.kind_id, k.name AS kind_name, k.node_id, n.slug AS node_slug, n.name AS node_name,
+				v.paused_at, v.visible
+				FROM help_volunteers v
+				JOIN help_kinds k ON k.id = v.kind_id JOIN nodes n ON n.id = k.node_id
+				WHERE v.user_id = ? ORDER BY n.name, k.position, v.kind_id`,
+		},
+		{
+			Key: "help_volunteer_areas", Args: 1,
+			Query: `SELECT v.kind_id, k.name AS kind_name, va.area_id, a.name AS area_name,
+				va.status, va.asked_at, va.answered_at
+				FROM help_volunteer_areas va
+				JOIN help_volunteers v ON v.id = va.volunteer_id JOIN help_kinds k ON k.id = v.kind_id
+				LEFT JOIN help_areas a ON a.id = va.area_id
+				WHERE v.user_id = ? ORDER BY k.position, v.kind_id, a.position, va.id`,
+		},
+		{
+			// When they were last declined for an area of a kind, which stays
+			// when they step back. Not who declined.
+			Key: "help_volunteer_declines", Args: 1,
+			Query: `SELECT d.kind_id, k.name AS kind_name, k.node_id, n.slug AS node_slug, n.name AS node_name,
+				NULLIF(d.area_key, '') AS area_id, a.name AS area_name, d.declined_at
+				FROM help_volunteer_declines d
+				JOIN help_kinds k ON k.id = d.kind_id JOIN nodes n ON n.id = k.node_id
+				LEFT JOIN help_areas a ON a.id = d.area_key
+				WHERE d.user_id = ? ORDER BY n.name, k.position, d.kind_id, a.position, d.area_key`,
+		},
+		{
+			Key: "help_volunteer_answers", Args: 1,
+			Query: `SELECT v.kind_id, k.name AS kind_name, ans.prompt, ans.answer
+				FROM help_volunteer_answers ans
+				JOIN help_volunteers v ON v.id = ans.volunteer_id JOIN help_kinds k ON k.id = v.kind_id
+				WHERE v.user_id = ? ORDER BY k.position, v.kind_id, ans.position, ans.id`,
+		},
+		{
+			// The requests for help they asked for themselves
+			// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md):
+			// what they wrote, how they said to reach them, and where it
+			// stands. Not who coordinated it or
+			// who helped: those are other people's acts, and a volunteer's
+			// name is the volunteer's.
+			Key: "help_requests_asked", Args: 1,
+			Query: `SELECT r.id, r.kind_id, k.name AS kind_name, r.node_id, n.slug AS node_slug, n.name AS node_name,
+				a.name AS area_name, r.state, r.description, r.address, r.wanted_at, r.wanted_until, r.hands_wanted,
+				r.declined_message, hr.contact AS contact, r.created_at, r.closed_at, r.erased_at
+				FROM help_requests r JOIN help_recipients hr ON hr.id = r.recipient_id
+				JOIN help_kinds k ON k.id = r.kind_id JOIN nodes n ON n.id = r.node_id
+				LEFT JOIN help_areas a ON a.id = r.area_id
+				WHERE hr.user_id = ? ORDER BY r.created_at, r.id`,
+		},
+		{
+			// The requests they were put on as a volunteer, and what they did
+			// with each. The kind, the patch, the area, the dates and the
+			// state, and never the description, the address or who it was
+			// for: those are the other person's.
+			Key: "help_requests_helped", Args: 1,
+			Query: `SELECT r.id, r.kind_id, k.name AS kind_name, r.node_id, n.slug AS node_slug, n.name AS node_name,
+				a.name AS area_name, r.state, r.wanted_at, r.wanted_until,
+				h.assigned_at, h.accepted_at, h.given_at
+				FROM help_request_helpers h JOIN help_requests r ON r.id = h.request_id
+				JOIN help_kinds k ON k.id = r.kind_id JOIN nodes n ON n.id = r.node_id
+				LEFT JOIN help_areas a ON a.id = r.area_id
+				WHERE h.user_id = ? ORDER BY h.assigned_at, r.id`,
+		},
+		{
 			// In-app notifications they received. ADR 002 leaves these behind
 			// on a seamrip because a fork rebuilds them from what travels;
 			// here there is nothing to rebuild them from, and they are the
@@ -315,6 +450,32 @@ func personalExportSections() []personalExportSection {
 				FROM remote_follows WHERE user_id = ? ORDER BY quilt_url, created_at`,
 		},
 		{
+			// The events they said they are going to. Every mark is theirs,
+			// so every row is here; the title and time travel only while
+			// they can still read the event. That is the whole of what
+			// GetEvent asks, not the tier alone: published, on a patch that
+			// is neither archived nor removed, and visible to them. An
+			// export must not carry a title every read endpoint now 404s.
+			Key: "events_going", Args: 2,
+			Query: `SELECT g.event_id, g.created_at, r.title, r.starts_at
+				FROM event_going g LEFT JOIN (
+					SELECT e.id, e.title, e.starts_at FROM events e
+					JOIN nodes n ON n.id = e.node_id
+					WHERE e.removed_at IS NULL AND e.status = 'active'
+					  AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL
+					  AND ` + exportEventReadable() + `) r ON r.id = g.event_id
+				WHERE g.user_id = ? ORDER BY g.created_at, g.event_id`,
+		},
+		{
+			// Where they were mentioned, and when
+			// (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).
+			// The place, never the text: the sentence is its author's.
+			Key: "mentions_of_you", Args: 1,
+			Query: `SELECT CASE WHEN notice_id IS NOT NULL THEN 'notice' WHEN reply_id IS NOT NULL THEN 'reply' ELSE 'comment' END AS kind,
+					COALESCE(notice_id, reply_id, comment_id) AS post_id, created_at
+				FROM mentions WHERE user_id = ? ORDER BY created_at, id`,
+		},
+		{
 			// The people they have blocked, and when
 			// (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md).
 			// Only the rows where they are the blocker: who has blocked THEM
@@ -323,6 +484,14 @@ func personalExportSections() []personalExportSection {
 			Query: `SELECT b.blocked_id AS user_id, ` + usernameExpr("u") + ` AS username, ` + displayNameExpr("u") + ` AS display_name, b.created_at
 				FROM blocked_people b JOIN users u ON u.id = b.blocked_id
 				WHERE b.blocker_id = ? ORDER BY b.created_at, b.blocked_id`,
+		},
+		{
+			// The patches whose events they muted in the Events list, and
+			// when (docs/adr/2026-12-17-a-reader-can-mute-a-patchs-events-in-the-events-list.md).
+			Key: "muted_event_patches", Args: 1,
+			Query: `SELECT m.node_id, n.slug, n.name, m.created_at
+				FROM muted_event_patches m JOIN nodes n ON n.id = m.node_id
+				WHERE m.user_id = ? ORDER BY m.created_at, m.node_id`,
 		},
 		{
 			// Reports they filed. reviewed_by and resolution_note are the
@@ -543,4 +712,11 @@ func exportFilenameSafe(username string) string {
 		return "export"
 	}
 	return safe
+}
+
+// exportEventReadable is eventVisibleSQL for the export's own sections,
+// where every placeholder binds the caller's id: the fragment carries one.
+func exportEventReadable() string {
+	cond, _ := eventVisibleSQL("e", &model.User{})
+	return cond
 }

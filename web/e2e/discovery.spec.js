@@ -179,12 +179,30 @@ test.describe('Discovery — Mobile search takeover', () => {
     await expect(page.locator('.mobile-search-bar .finder-results')).toBeVisible();
   });
 
-  test('tapping away closes the takeover', async ({ page }) => {
+  // The takeover is the whole screen now, so there is nothing behind it to
+  // tap: the back arrow is the way out, and it leaves the page where it was.
+  test('the back arrow closes the takeover', async ({ page }) => {
     await page.goto('/events');
     await page.locator('.rail-search').click();
     await expect(page.locator('.mobile-search-bar')).toBeVisible();
-    await page.locator('.date-filter-btn').click();
+    await page.locator('.mobile-search-back').click();
     await expect(page.locator('.mobile-search-bar')).toBeHidden();
+    expect(new URL(page.url()).pathname).toBe('/events');
+  });
+
+  // The user menu is a screen of its own on a phone too, closed the same way.
+  test('the user menu fills the screen and its close button leaves the page where it was', async ({ page }) => {
+    await loginAsAdmin(page);
+    await page.goto('/events');
+    await page.locator('.bar-avatar-btn').click();
+    const screen = page.locator('.user-dropdown.user-screen');
+    await expect(screen).toBeVisible();
+    const box = await screen.boundingBox();
+    expect(box.width).toBe(390);
+    expect(box.height).toBe(780);
+    await expect(screen.locator('.user-screen-who')).toContainText('View profile');
+    await screen.locator('.user-screen-close').click();
+    await expect(screen).toBeHidden();
     expect(new URL(page.url()).pathname).toBe('/events');
   });
 });

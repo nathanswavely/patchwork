@@ -1,6 +1,8 @@
 # ADR 066: A seam belongs to the boundary, not to either tile
 
-Date: 2026-08-24. Status: **accepted**. Leaves ADR 004's appearance model
+Date: 2026-08-24. Status: **accepted**; its second decision (the seam as
+ink on tiles that meet) and the binding are amended by
+docs/adr/2026-12-09-tiles-stand-a-small-gap-apart.md. Leaves ADR 004's appearance model
 and ADR 029's drafted blocks untouched — a patch still chooses a block, a
 rotation and a bundle, and they are still stored the same way. This is
 about how the quilt *draws* what a patch chose, and about who owns the

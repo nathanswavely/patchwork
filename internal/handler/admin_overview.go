@@ -95,6 +95,10 @@ type overviewResponse struct {
 	SMTPConfigured    bool `json:"smtp_configured"`
 	FederationEnabled bool `json:"federation_enabled"`
 	HasPasskey        bool `json:"has_passkey"`
+	// What this quilt runs, and a newer release if update checks are on
+	// and one was found
+	// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+	Update overviewUpdate `json:"update"`
 }
 
 // countAndOldest runs a query expected to return COUNT(*) and MIN(created_at)
@@ -118,6 +122,7 @@ func AdminOverview(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			SMTPConfigured:    cfg != nil && cfg.SMTP.Configured(),
 			FederationEnabled: cfg != nil && cfg.Federation.Enabled,
 			HasPasskey:        auth.HasCredential(db, user.ID),
+			Update:            buildOverviewUpdate(db, cfg),
 		}
 
 		// The five decision queues, in the order the tabs run. Each predicate

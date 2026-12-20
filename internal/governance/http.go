@@ -133,6 +133,11 @@ func handleInfoRefs(w http.ResponseWriter, r *http.Request, nodeID string) {
 	writePktFlush(w)
 }
 
+const (
+	maxUploadPackCompressedBytes   = 2 << 20 // 2 MiB raw HTTP body
+	maxUploadPackDecompressedBytes = 8 << 20 // 8 MiB decompressed upload-pack request
+)
+
 // handleUploadPack serves POST /git-upload-pack
 // Receives a list of wants/haves and returns a packfile.
 func handleUploadPack(w http.ResponseWriter, r *http.Request, nodeID string) {
@@ -148,16 +153,36 @@ func handleUploadPack(w http.ResponseWriter, r *http.Request, nodeID string) {
 		return
 	}
 
-	// Read the request body (may be gzip-encoded)
-	var body io.Reader = r.Body
+	// Read the request body (may be gzip-encoded), bounded to stop oversized
+	// payloads and gzip decompression bombs.
+	rawBody, err := io.ReadAll(io.LimitReader(r.Body, maxUploadPackCompressedBytes+1))
+	if err != nil {
+		http.Error(w, "failed to read request", http.StatusBadRequest)
+		return
+	}
+	if len(rawBody) > maxUploadPackCompressedBytes {
+		http.Error(w, "request body too large", http.StatusRequestEntityTooLarge)
+		return
+	}
+
+	var body io.Reader = bytes.NewReader(rawBody)
 	if r.Header.Get("Content-Encoding") == "gzip" {
-		gz, err := gzip.NewReader(r.Body)
+		gz, err := gzip.NewReader(bytes.NewReader(rawBody))
 		if err != nil {
 			http.Error(w, "bad gzip", http.StatusBadRequest)
 			return
 		}
 		defer gz.Close()
-		body = gz
+		decompressed, err := io.ReadAll(io.LimitReader(gz, maxUploadPackDecompressedBytes+1))
+		if err != nil {
+			http.Error(w, "bad gzip", http.StatusBadRequest)
+			return
+		}
+		if len(decompressed) > maxUploadPackDecompressedBytes {
+			http.Error(w, "request body too large", http.StatusRequestEntityTooLarge)
+			return
+		}
+		body = bytes.NewReader(decompressed)
 	}
 
 	// Parse upload-pack request

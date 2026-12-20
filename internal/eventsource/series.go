@@ -257,6 +257,10 @@ type Series struct {
 	EventURL    string
 	AIUse       *string
 	ImageAI     *string
+	// Admission is the template's answer to "is it a paid event": "paid",
+	// or nil for unsaid. Every date the rule makes carries it
+	// (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md).
+	Admission *string
 }
 
 // querier is the part of *sql.DB and *sql.Tx this file reads through, so
@@ -280,12 +284,12 @@ func LoadSeries(q querier, id, instanceZone string) (*Series, error) {
 		`SELECT s.id, s.node_id, s.created_by, s.rule, s.starts_at, s.duration_seconds,
 		        s.timezone, COALESCE(NULLIF(s.timezone,''), NULLIF(n.timezone,''), ?),
 		        s.title, s.description, s.location, s.visibility,
-		        s.image_url, s.image_alt, s.event_url, s.ai_use, s.image_ai
+		        s.image_url, s.image_alt, s.event_url, s.ai_use, s.image_ai, s.admission
 		 FROM event_series s JOIN nodes n ON n.id = s.node_id WHERE s.id = ?`,
 		instanceZone, id,
 	).Scan(&s.ID, &s.NodeID, &s.CreatedBy, &ruleJSON, &s.StartsAt, &seconds,
 		&tz, &zoneName, &s.Title, &s.Description, &s.Location, &s.Visibility,
-		&s.ImageURL, &s.ImageAlt, &s.EventURL, &s.AIUse, &s.ImageAI)
+		&s.ImageURL, &s.ImageAlt, &s.EventURL, &s.AIUse, &s.ImageAI, &s.Admission)
 	if err != nil {
 		return nil, err
 	}
@@ -429,11 +433,11 @@ func (s *Series) Materialize(q querier, now time.Time) (int, error) {
 		res, err := q.Exec(
 			`INSERT OR IGNORE INTO events (id, node_id, created_by, title, description, location,
 			 starts_at, ends_at, timezone, recurrence, visibility, image_url, image_alt, event_url,
-			 status, ap_id, ai_use, image_ai, series_id, series_occurrence)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)`,
+			 status, ap_id, ai_use, image_ai, admission, series_id, series_occurrence)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?)`,
 			id, s.NodeID, s.CreatedBy, s.Title, s.Description, s.Location,
 			starts, ends, tz, s.Visibility, s.ImageURL, s.ImageAlt, s.EventURL,
-			ap.EventAPID(ap.GetDomain(), id), s.AIUse, s.ImageAI, s.ID, o.Key,
+			ap.EventAPID(ap.GetDomain(), id), s.AIUse, s.ImageAI, s.Admission, s.ID, o.Key,
 		)
 		if err != nil {
 			return added, fmt.Errorf("insert occurrence %s: %w", o.Key, err)
@@ -505,10 +509,10 @@ func (s *Series) Reconcile(q querier, now time.Time) error {
 		if _, err := q.Exec(
 			`UPDATE events SET title = ?, description = ?, location = ?, starts_at = ?, ends_at = ?,
 			 timezone = ?, visibility = ?, image_url = ?, image_alt = ?, event_url = ?,
-			 ai_use = ?, image_ai = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+			 ai_use = ?, image_ai = ?, admission = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
 			 WHERE id = ?`,
 			s.Title, s.Description, s.Location, starts, ends, tz, s.Visibility,
-			s.ImageURL, s.ImageAlt, s.EventURL, s.AIUse, s.ImageAI, r.id,
+			s.ImageURL, s.ImageAlt, s.EventURL, s.AIUse, s.ImageAI, s.Admission, r.id,
 		); err != nil {
 			return err
 		}

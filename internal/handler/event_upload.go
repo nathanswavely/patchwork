@@ -33,6 +33,11 @@ type bulkEventRow struct {
 	// calendar, which nobody here can answer for, so a blank cell stays
 	// NULL rather than being a refusal.
 	AIUse string `json:"ai_use"`
+	// Whether it is a paid event, for a sheet that has a column saying so
+	// (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md): "paid", and
+	// a blank cell stays unsaid. Nothing reads a price column
+	// or a description to fill it.
+	Admission string `json:"admission"`
 }
 
 // BulkCreateEvents handles POST /api/v1/nodes/{slug}/events/bulk — the
@@ -131,6 +136,10 @@ func BulkCreateEvents(db *database.DB) http.HandlerFunc {
 			if ev.AIUse != "" && !validAIUse(ev.AIUse) {
 				fail(i, "ai_use must be none, assisted or generated")
 			}
+			ev.Admission = strings.ToLower(strings.TrimSpace(ev.Admission))
+			if ev.Admission != "" && !validAdmission(ev.Admission) {
+				fail(i, badAdmissionMessage)
+			}
 		}
 		if rowErrors != nil {
 			w.Header().Set("Content-Type", "application/json")
@@ -182,10 +191,10 @@ func BulkCreateEvents(db *database.DB) http.HandlerFunc {
 			apID := ap.EventAPID(ap.GetDomain(), id)
 			if _, err := tx.Exec(
 				`INSERT INTO events (id, node_id, created_by, title, description, location,
-				 starts_at, ends_at, event_url, recurrence, visibility, status, ap_id, ai_use)
-				 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, 'active', ?, ?)`,
+				 starts_at, ends_at, event_url, recurrence, visibility, status, ap_id, ai_use, admission)
+				 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, 'active', ?, ?, ?)`,
 				id, nodeID, user.ID, ev.Title, ev.Description, ev.Location,
-				ev.StartsAt, ev.EndsAt, ev.EventURL, ev.Visibility, apID, nullIfEmpty(ev.AIUse),
+				ev.StartsAt, ev.EndsAt, ev.EventURL, ev.Visibility, apID, nullIfEmpty(ev.AIUse), nullIfEmpty(ev.Admission),
 			); err != nil {
 				http.Error(w, `{"error":"failed to upload events"}`, http.StatusInternalServerError)
 				return

@@ -21,7 +21,13 @@ log {
 	format filter {
 		request>remote_ip ip_mask 24 48
 		request>client_ip ip_mask 24 48
+		# Scrub bearer tokens from URL paths (calendar feeds, magic links,
+		# verification/invite/signup links, and patch invites).
+		request>uri regexp "(/api/v1/feeds|/login/link|/api/v1/auth/(?:verify|invite|signup)|/auth/verify|/invite|/patch-invites)/[^/?#]+" "$1/REDACTED"
 		request>headers>Cookie delete
 		request>headers>Authorization delete
+		request>headers>Referer delete
+		resp_headers>Location delete
+		resp_headers>Set-Cookie delete
 	}
 }

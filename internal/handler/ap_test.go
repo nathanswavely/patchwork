@@ -1,14 +1,19 @@
 package handler_test
 
 import (
+	"encoding/json"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/patchwork-toolkit/patchwork/internal/ap"
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
+	"github.com/patchwork-toolkit/patchwork/internal/governance"
 	"github.com/patchwork-toolkit/patchwork/internal/handler"
 )
 
@@ -432,5 +437,265 @@ func TestAPNodeOutbox_OmitsNonPublicEvents(t *testing.T) {
 	result := decodeJSON(t, w)
 	if total, _ := result["totalItems"].(float64); int(total) != 1 {
 		t.Fatalf("expected only the public event in the outbox, got totalItems=%v", result["totalItems"])
+	}
+}
+
+func TestAPProposal_EnforcesPublicLiveOpenRecordNode(t *testing.T) {
+	db := setupTestDB(t)
+	ap.SetDomain("test.example.com")
+	defer ap.SetDomain("")
+
+	owner, _ := createTestUser(t, db, "appropowner", "member")
+	nodeID := createTestNode(t, db, owner.ID, "Prop Patch", "prop-patch", "open")
+	createTestMembership(t, db, owner.ID, nodeID, "admin", "active")
+
+	propID := auth.NewUUIDv7()
+	if _, err := db.Exec(
+		`INSERT INTO proposals (id, node_id, author_id, title, body, status, proposal_type, duration_hours, state, created_at, updated_at)
+		 VALUES (?, ?, ?, 'Budget', 'Details', 'open', 'other', 72, 'voting', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')`,
+		propID, nodeID, owner.ID,
+	); err != nil {
+		t.Fatalf("insert proposal: %v", err)
+	}
+
+	check := func(label string, want int) {
+		t.Helper()
+		r := apRequest("GET", "/ap/proposals/"+propID)
+		w := servePublicMux(t, "GET", "/ap/proposals/{id}", handler.APProposal(db), r)
+		if w.Code != want {
+			t.Errorf("%s: got %d, want %d: %s", label, w.Code, want, w.Body.String())
+		}
+	}
+
+	// Default closed record must return 404.
+	check("default closed record", http.StatusNotFound)
+
+	// Public live patch with open record returns 200.
+	if _, err := db.Exec("UPDATE nodes SET public_governance_record = 'everyone' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
+	check("public live open record", http.StatusOK)
+
+	// Private patch with open record must return 404.
+	if _, err := db.Exec("UPDATE nodes SET visibility = 'private' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
+	check("private patch", http.StatusNotFound)
+
+	// Archived patch with open record must return 404.
+	if _, err := db.Exec("UPDATE nodes SET visibility = 'public', status = 'archived' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
+	check("archived patch", http.StatusNotFound)
+
+	// Removed patch with open record must return 404.
+	if _, err := db.Exec("UPDATE nodes SET status = 'active', removed_at = '2026-02-01T00:00:00Z' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
+	check("removed patch", http.StatusNotFound)
+}
+
+func TestAPGovernanceDoc_EnforcesPublicLiveNodeAndDocVisibility(t *testing.T) {
+	db := setupTestDB(t)
+	ap.SetDomain("test.example.com")
+	defer ap.SetDomain("")
+
+	owner, _ := createTestUser(t, db, "apdocowner", "member")
+	nodeID := createTestNode(t, db, owner.ID, "Doc Patch", "doc-patch", "open")
+
+	pubDocID := auth.NewUUIDv7()
+	if _, err := db.Exec(
+		`INSERT INTO governance_docs (id, node_id, title, body, visibility, created_by) VALUES (?, ?, 'Public Charter', 'Public body', 'public', ?)`,
+		pubDocID, nodeID, owner.ID,
+	); err != nil {
+		t.Fatalf("insert public doc: %v", err)
+	}
+	memDocID := auth.NewUUIDv7()
+	if _, err := db.Exec(
+		`INSERT INTO governance_docs (id, node_id, title, body, visibility, created_by) VALUES (?, ?, 'Members Charter', 'Secret body', 'members', ?)`,
+		memDocID, nodeID, owner.ID,
+	); err != nil {
+		t.Fatalf("insert members doc: %v", err)
+	}
+
+	check := func(label, docID string, want int) {
+		t.Helper()
+		r := apRequest("GET", "/ap/governance/"+docID)
+		w := servePublicMux(t, "GET", "/ap/governance/{id}", handler.APGovernanceDoc(db), r)
+		if w.Code != want {
+			t.Errorf("%s: got %d, want %d: %s", label, w.Code, want, w.Body.String())
+		}
+	}
+
+	check("public doc on public live patch", pubDocID, http.StatusOK)
+	check("members doc on public live patch", memDocID, http.StatusNotFound)
+
+	if _, err := db.Exec("UPDATE nodes SET visibility = 'private' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
+	check("public doc on private patch", pubDocID, http.StatusNotFound)
+
+	if _, err := db.Exec("UPDATE nodes SET visibility = 'public', status = 'archived' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
+	check("public doc on archived patch", pubDocID, http.StatusNotFound)
+
+	if _, err := db.Exec("UPDATE nodes SET status = 'active', removed_at = '2026-02-01T00:00:00Z' WHERE id = ?", nodeID); err != nil {
+		t.Fatal(err)
+	}
+	check("public doc on removed patch", pubDocID, http.StatusNotFound)
+}
+
+func TestAPUser_SuspendedRedirectReturns404(t *testing.T) {
+	db := setupTestDB(t)
+	ap.SetDomain("test.example.com")
+	defer ap.SetDomain("")
+
+	user, _ := createTestUser(t, db, "suspendedap", "member")
+	if _, err := db.Exec("UPDATE users SET suspended_at = '2026-01-01T00:00:00Z' WHERE id = ?", user.ID); err != nil {
+		t.Fatalf("suspend user: %v", err)
+	}
+
+	// Non-AP browser request must not redirect to /users/<username>.
+	r := httptest.NewRequest("GET", "/ap/users/"+user.ID, nil)
+	w := servePublicMux(t, "GET", "/ap/users/{id}", handler.APUser(db), r)
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("expected 404 for suspended user redirect, got %d (Location=%q)", w.Code, w.Header().Get("Location"))
+	}
+}
+
+func TestAPNodeFollowers_OmitsLocalUsersAndCountsOnlyActiveNonSuspended(t *testing.T) {
+	db := setupTestDB(t)
+	ap.SetDomain("test.example.com")
+	defer ap.SetDomain("")
+
+	owner, _ := createTestUser(t, db, "folprivowner", "member")
+	activeLocal, _ := createTestUser(t, db, "folactive", "member")
+	suspendedLocal, _ := createTestUser(t, db, "folsusp", "member")
+	deletedLocal, _ := createTestUser(t, db, "foldel", "member")
+
+	activeAPID := "https://test.example.com/ap/users/" + activeLocal.ID
+	if _, err := db.Exec("UPDATE users SET ap_id = ? WHERE id = ?", activeAPID, activeLocal.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec("UPDATE users SET ap_id = ?, suspended_at = '2026-01-01T00:00:00Z' WHERE id = ?", "https://test.example.com/ap/users/"+suspendedLocal.ID, suspendedLocal.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec("UPDATE users SET ap_id = ?, deleted_at = '2026-01-01T00:00:00Z' WHERE id = ?", "https://test.example.com/ap/users/"+deletedLocal.ID, deletedLocal.ID); err != nil {
+		t.Fatal(err)
+	}
+
+	nodeID := createTestNode(t, db, owner.ID, "Follower Privacy Patch", "follower-privacy-patch", "open")
+	createTestMembership(t, db, owner.ID, nodeID, "admin", "active")
+	createTestMembership(t, db, activeLocal.ID, nodeID, "follower", "active")
+	createTestMembership(t, db, suspendedLocal.ID, nodeID, "follower", "active")
+	createTestMembership(t, db, deletedLocal.ID, nodeID, "follower", "active")
+
+	remoteActor := "https://remote.example/ap/users/public-remote"
+	if _, err := db.Exec(
+		`INSERT INTO ap_followers (id, local_actor_type, local_actor_id, remote_actor_id, remote_inbox, accepted) VALUES (?, 'node', ?, ?, ?, 1)`,
+		auth.NewUUIDv7(), nodeID, remoteActor, remoteActor+"/inbox",
+	); err != nil {
+		t.Fatalf("insert remote follower: %v", err)
+	}
+
+	r := apRequest("GET", "/ap/nodes/"+nodeID+"/followers")
+	w := servePublicMux(t, "GET", "/ap/nodes/{id}/followers", handler.APNodeFollowers(db), r)
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d: %s", w.Code, w.Body.String())
+	}
+
+	result := decodeJSON(t, w)
+	if total, _ := result["totalItems"].(float64); int(total) != 2 {
+		t.Errorf("expected totalItems=2 (1 active local + 1 remote), got %v", result["totalItems"])
+	}
+	items, _ := result["items"].([]interface{})
+	if len(items) != 1 || items[0] != remoteActor {
+		t.Errorf("expected items to contain only remote follower [%q], got %v", remoteActor, items)
+	}
+	if strings.Contains(w.Body.String(), activeLocal.ID) {
+		t.Errorf("local follower ap_id leaked in followers collection: %s", w.Body.String())
+	}
+}
+
+func TestCreateProposal_RedactsMembersOnlyCharterInAPBroadcast(t *testing.T) {
+	db := setupTestDB(t)
+	ap.SetDomain("test.example.com")
+	defer ap.SetDomain("")
+
+	oldDir := governance.GetDataDir()
+	tmp := t.TempDir()
+	governance.SetDataDir(tmp)
+	t.Cleanup(func() {
+		governance.SetDataDir(oldDir)
+		// Ensure bare git objects are writable on Windows before TempDir cleanup.
+		_ = filepath.WalkDir(tmp, func(p string, d fs.DirEntry, err error) error {
+			if err == nil && !d.IsDir() {
+				_ = os.Chmod(p, 0666)
+			}
+			return nil
+		})
+	})
+
+	owner, ownerToken := createTestUser(t, db, "charterowner", "member")
+	nodeID := createTestNode(t, db, owner.ID, "Charter Patch", "charter-patch", "open")
+	createTestMembership(t, db, owner.ID, nodeID, "admin", "active")
+	if _, err := db.Exec("UPDATE nodes SET public_governance_record = 'everyone' WHERE id = ?", nodeID); err != nil {
+		t.Fatalf("set public record: %v", err)
+	}
+	if err := governance.ForkForNode(tmp, nodeID, "casual"); err != nil {
+		t.Fatalf("fork governance repo: %v", err)
+	}
+	// Seed a members-only charter doc.
+	if _, err := db.Exec(
+		`INSERT INTO governance_docs (id, node_id, title, body, visibility, created_by) VALUES (?, ?, 'Private Charter', 'Original private charter', 'members', ?)`,
+		auth.NewUUIDv7(), nodeID, owner.ID,
+	); err != nil {
+		t.Fatalf("insert members doc: %v", err)
+	}
+	if _, err := governance.DirectEdit(tmp, nodeID, "private-charter.md", "Original private charter", "Owner", "owner@example.com", "init"); err != nil {
+		t.Fatalf("direct edit: %v", err)
+	}
+
+	// Add a remote AP follower so CreateProposal queues a broadcast activity.
+	if _, err := db.Exec(
+		`INSERT INTO ap_followers (id, local_actor_type, local_actor_id, remote_actor_id, remote_inbox, accepted) VALUES (?, 'node', ?, 'https://remote.example/u/1', 'https://remote.example/u/1/inbox', 1)`,
+		auth.NewUUIDv7(), nodeID,
+	); err != nil {
+		t.Fatalf("insert ap follower: %v", err)
+	}
+
+	secretText := "TOP SECRET MEMBERS ONLY CHARTER TEXT"
+	r := authedRequest("POST", "/api/v1/nodes/charter-patch/proposals", map[string]interface{}{
+		"title":         "Amend Private Charter",
+		"body":          "Public rationale",
+		"proposal_type": "amendment",
+		"target_doc":    "private-charter.md",
+		"proposed_body": secretText,
+	}, ownerToken)
+	w := serveMux(t, db, "POST", "/api/v1/nodes/{slug}/proposals", handler.CreateProposal(db), r)
+	if w.Code != http.StatusCreated {
+		t.Fatalf("create proposal: got %d: %s", w.Code, w.Body.String())
+	}
+	// The creating member still gets the full proposed_body in the API response.
+	if !strings.Contains(w.Body.String(), secretText) {
+		t.Fatalf("expected API response to keep proposed_body for author")
+	}
+
+	// The queued AP broadcast must NOT leak the members-only charter text.
+	var activityJSON string
+	if err := db.QueryRow("SELECT activity_json FROM ap_outbox_queue ORDER BY created_at DESC LIMIT 1").Scan(&activityJSON); err != nil {
+		t.Fatalf("query outbox: %v", err)
+	}
+	if strings.Contains(activityJSON, secretText) {
+		t.Fatalf("members-only charter text leaked in AP broadcast: %s", activityJSON)
+	}
+	var act map[string]interface{}
+	if err := json.Unmarshal([]byte(activityJSON), &act); err != nil {
+		t.Fatalf("unmarshal broadcast: %v", err)
+	}
+	obj, _ := act["object"].(map[string]interface{})
+	if _, hasProposedBody := obj["gv:proposedBody"]; hasProposedBody {
+		t.Errorf("expected gv:proposedBody omitted for members-only target doc, got %v", obj["gv:proposedBody"])
 	}
 }

@@ -7,6 +7,7 @@
  * browser against a copy of the simulation instance.
  */
 import { describe, it, expect } from 'vitest';
+import { patchFormSource } from './patchFormSource.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -15,7 +16,7 @@ function source(relPath) {
 }
 
 describe('F-032: a template card says who decides', () => {
-  const form = source('pages/PatchForm.svelte');
+  const form = patchFormSource();
   const cards = form.slice(form.indexOf('const templates = ['), form.indexOf('];', form.indexOf('const templates = [')));
 
   it('names no group size on any card', () => {
@@ -72,7 +73,7 @@ describe('F-018: the preview lists the documents the patch starts with', () => {
 });
 
 describe('F-024: creation asks for the timezone', () => {
-  const form = source('pages/PatchForm.svelte');
+  const form = patchFormSource();
 
   it('preselects the device zone, and only a place', () => {
     expect(form).toContain('Intl.DateTimeFormat().resolvedOptions().timeZone');

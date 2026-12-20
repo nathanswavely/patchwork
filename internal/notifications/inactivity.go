@@ -1,6 +1,7 @@
 package notifications
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -87,7 +88,7 @@ const governanceActs = `
 	SELECT v.user_id, p.node_id, v.created_at AS at FROM votes v
 	  JOIN proposals p ON p.id = v.proposal_id
 	UNION ALL
-	SELECT author_id, node_id, created_at FROM proposals
+	SELECT author_id, node_id, created_at FROM proposals WHERE sense_check = 0
 	UNION ALL
 	SELECT c.author_id, p2.node_id, c.created_at
 	  FROM proposal_comments c JOIN proposals p2 ON p2.id = c.proposal_id
@@ -182,6 +183,7 @@ func sweepNode(n *Notifier, nodeID, slug, name string, rules governanceRules) {
 		       MAX(COALESCE(act.at, m.joined_at)) AS last_act,
 		       MAX(COALESCE(m.role_since, m.joined_at), m.joined_at) AS floor_at
 		FROM memberships m
+		JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL AND u.suspended_at IS NULL
 		LEFT JOIN (%s
 		) act ON act.user_id = m.user_id AND act.node_id = m.node_id
 		WHERE m.node_id = ? AND m.role = 'admin' AND m.status = 'active'
@@ -203,18 +205,26 @@ func sweepNode(n *Notifier, nodeID, slug, name string, rules governanceRules) {
 	}
 	adminRows.Close()
 
+	// Recover a live patch whose council is already empty (e.g., sole admin
+	// suspended or a prior sweep crashed between vacate and succession) once,
+	// without triggering on freshly created patches that never had admins.
+	if len(admins) == 0 {
+		if councilNeedsRecovery(db, nodeID) {
+			fillEmptyCouncil(n, nodeID, slug, name, rules, nil)
+		}
+		return
+	}
+
 	// A council with anybody in it is not an empty one, so the notice about
 	// emptiness is spent and may be sent again if this patch ever empties.
-	if len(admins) > 0 {
-		forgetTold(db, "node", nodeID, "council_empty")
-		forgetTold(db, "node", nodeID, "succession_needed")
-		// Answered interim offers belong to the emptying they answered.
-		// Clearing them once the council is filled again is what lets a
-		// later emptying ask the same people; the audit log keeps every
-		// answer. Open offers stay: an offer stands until it is answered.
-		if _, err := db.Exec(`DELETE FROM interim_admin_offers WHERE node_id = ? AND answered_at IS NOT NULL`, nodeID); err != nil {
-			log.Printf("inactivity: %s: clear answered interim offers: %v", slug, err)
-		}
+	forgetTold(db, "node", nodeID, "council_empty")
+	forgetTold(db, "node", nodeID, "succession_needed")
+	// Answered interim offers belong to the emptying they answered.
+	// Clearing them once the council is filled again is what lets a
+	// later emptying ask the same people; the audit log keeps every
+	// answer. Open offers stay: an offer stands until it is answered.
+	if _, err := db.Exec(`DELETE FROM interim_admin_offers WHERE node_id = ? AND answered_at IS NOT NULL`, nodeID); err != nil {
+		log.Printf("inactivity: %s: clear answered interim offers: %v", slug, err)
 	}
 
 	var vacatedUsers []string
@@ -243,10 +253,45 @@ func sweepNode(n *Notifier, nodeID, slug, name string, rules governanceRules) {
 		return
 	}
 	var remaining int
-	db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'admin' AND status = 'active'`, nodeID).Scan(&remaining)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM memberships m
+		JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL AND u.suspended_at IS NULL
+		WHERE m.node_id = ? AND m.role = 'admin' AND m.status = 'active'`, nodeID).Scan(&remaining); err != nil {
+		log.Printf("inactivity: %s: count remaining admins: %v", slug, err)
+		return
+	}
 	if remaining == 0 {
 		fillEmptyCouncil(n, nodeID, slug, name, rules, vacatedUsers)
 	}
+}
+
+// councilNeedsRecovery reports whether a live patch with no active
+// non-suspended admins previously had admins and has not yet been handled
+// for this emptying.
+func councilNeedsRecovery(db *database.DB, nodeID string) bool {
+	var handled int
+	if err := db.QueryRow(`SELECT EXISTS(
+		SELECT 1 FROM notification_reminders_sent
+		WHERE entity_type = 'node' AND entity_id = ?
+		  AND reminder_type IN ('council_empty', 'succession_needed')
+		UNION ALL
+		SELECT 1 FROM interim_admin_offers
+		WHERE node_id = ? AND answered_at IS NULL
+	)`, nodeID, nodeID).Scan(&handled); err != nil || handled == 1 {
+		return false
+	}
+	var hadAdmins int
+	if err := db.QueryRow(`SELECT EXISTS(
+		SELECT 1 FROM memberships WHERE node_id = ? AND role = 'admin'
+		UNION ALL
+		SELECT 1 FROM seats WHERE node_id = ?
+		UNION ALL
+		SELECT 1 FROM memberships m
+		JOIN audit_log a ON a.entity_type = 'membership' AND a.entity_id = m.id
+		WHERE m.node_id = ? AND a.action IN ('membership.seat_vacated', 'membership.succession')
+	)`, nodeID, nodeID, nodeID).Scan(&hadAdmins); err != nil {
+		return false
+	}
+	return hadAdmins == 1
 }
 
 // occasion is a proposal an admin let pass: the thing their absence is
@@ -276,10 +321,17 @@ type occasion struct{ id, title, at string }
 // (docs/adr/2026-12-03-a-vote-everyone-answered-the-same-way-is-decided.md).
 // Counting it would vacate an admin the community had just voted to keep,
 // for not answering a question that was not theirs to answer.
+//
+// Nor is a sense check (`sense_check`): nothing is decided there, so there is
+// nothing to have missed. And neither raising nor answering one is a
+// governance act (governanceActs): an admin who skipped real votes would keep
+// the seat with one anonymous click, and who survived the sweep would reveal
+// who answered (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
 func firstMissedOccasion(db *database.DB, nodeID, userID, since string) (occasion, bool) {
 	var o occasion
 	err := db.QueryRow(`SELECT id, title, created_at FROM proposals
 	                    WHERE node_id = ? AND created_at > ? AND state != 'withdrawn'
+	                      AND sense_check = 0
 	                      AND COALESCE(target_user_id, '') != ?
 	                    ORDER BY created_at ASC LIMIT 1`, nodeID, since, userID).Scan(&o.id, &o.title, &o.at)
 	if err != nil {
@@ -341,14 +393,34 @@ func warnInactive(n *Notifier, nodeID, slug, name, memID, userID string, days in
 // person held a seat as well as the role, so the notice may say it is open.
 func vacateSeat(n *Notifier, nodeID, slug, name, memID, userID string, elected bool) bool {
 	db := n.DB
-	res, err := db.Exec(`UPDATE memberships SET role = 'member' WHERE id = ? AND role = 'admin' AND status = 'active'`, memID)
+	tx, err := db.Begin()
+	if err != nil {
+		log.Printf("inactivity: %s: begin vacate: %v", slug, err)
+		return false
+	}
+	defer tx.Rollback()
+
+	res, err := tx.Exec(`UPDATE memberships SET role = 'member' WHERE id = ? AND role = 'admin' AND status = 'active'`, memID)
 	if err != nil {
 		return false
 	}
-	if rows, _ := res.RowsAffected(); rows == 0 {
+	if rows, err := res.RowsAffected(); err != nil || rows == 0 {
 		return false
 	}
-	emptyChairsOf(db, nodeID, userID)
+	seatIDs, err := emptyChairsOfTx(tx, nodeID, userID)
+	if err != nil {
+		log.Printf("inactivity: %s: empty chairs: %v", slug, err)
+		return false
+	}
+	if err := tx.Commit(); err != nil {
+		log.Printf("inactivity: %s: commit vacate: %v", slug, err)
+		return false
+	}
+
+	for _, id := range seatIDs {
+		auth.LogAuditEvent(db, "", "seat.vacated", "seat", id,
+			`{"node_id":"`+nodeID+`","holder_id":"`+userID+`","reason":"inactivity"}`, "")
+	}
 	forgetTold(db, "membership", memID, "inactivity_warning")
 	auth.LogAuditEvent(db, "", "membership.seat_vacated", "membership", memID,
 		`{"node_id":"`+nodeID+`","reason":"inactivity"}`, "")
@@ -373,30 +445,35 @@ func vacateSeat(n *Notifier, nodeID, slug, name, memID, userID string, elected b
 	return true
 }
 
-// emptyChairsOf takes somebody out of every chair they hold on a patch,
-// leaving the chairs. Audited per chair, with no actor: nobody removed them,
-// the calendar found them gone.
-func emptyChairsOf(db *database.DB, nodeID, userID string) {
-	rows, err := db.Query(`SELECT id FROM seats WHERE node_id = ? AND holder_id = ?`, nodeID, userID)
+// emptyChairsOfTx takes somebody out of every chair they hold on a patch
+// within the caller's transaction, leaving the chairs, and returns the vacated
+// seat IDs so the caller can audit them after commit.
+func emptyChairsOfTx(tx *sql.Tx, nodeID, userID string) ([]string, error) {
+	rows, err := tx.Query(`SELECT id FROM seats WHERE node_id = ? AND holder_id = ?`, nodeID, userID)
 	if err != nil {
-		return
+		return nil, err
 	}
 	var seatIDs []string
 	for rows.Next() {
 		var id string
-		if rows.Scan(&id) == nil {
-			seatIDs = append(seatIDs, id)
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return nil, err
 		}
+		seatIDs = append(seatIDs, id)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
 	}
 	rows.Close()
 
 	for _, id := range seatIDs {
-		if _, err := db.Exec(`UPDATE seats SET holder_id = NULL WHERE id = ?`, id); err != nil {
-			continue
+		if _, err := tx.Exec(`UPDATE seats SET holder_id = NULL WHERE id = ?`, id); err != nil {
+			return nil, err
 		}
-		auth.LogAuditEvent(db, "", "seat.vacated", "seat", id,
-			`{"node_id":"`+nodeID+`","holder_id":"`+userID+`","reason":"inactivity"}`, "")
 	}
+	return seatIDs, nil
 }
 
 // fillEmptyCouncil answers "who runs this patch now" the way the patch itself
@@ -507,7 +584,10 @@ func advanceContests(db *database.DB, nodeID string, rules governanceRules) int 
 	// or a council that was already overdue reads here as having no contest
 	// coming when it has the soonest one of all.
 	var dated int
-	db.QueryRow(`SELECT COUNT(*) FROM seats WHERE node_id = ? AND term_ends_at IS NOT NULL`, nodeID).Scan(&dated)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM seats WHERE node_id = ? AND term_ends_at IS NOT NULL`, nodeID).Scan(&dated); err != nil {
+		log.Printf("inactivity: count dated seats for %s: %v", nodeID, err)
+		return 0
+	}
 	if dated == 0 {
 		return 0
 	}
@@ -539,8 +619,9 @@ func promoteSuccessor(n *Notifier, nodeID, slug, name string, justVacated []stri
 		}
 	}
 	var memID string
-	err := db.QueryRow(`SELECT id FROM memberships
-	                    WHERE user_id = ? AND node_id = ? AND status = 'active' AND role IN ('admin','member')`,
+	err := db.QueryRow(`SELECT m.id FROM memberships m
+	                    JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL AND u.suspended_at IS NULL
+	                    WHERE m.user_id = ? AND m.node_id = ? AND m.status = 'active' AND m.role IN ('admin','member')`,
 		successorID, nodeID).Scan(&memID)
 	if err != nil || memID == "" {
 		return false
@@ -602,14 +683,8 @@ func runSuccessionPolicy(n *Notifier, nodeID, slug, name string, rules governanc
 // clock (migration 072). Every path that makes an admin has to do this; the
 // one that did not is how a promotion became a removal on the next pass.
 func makeAdmin(db *database.DB, memID string) bool {
-	res, err := db.Exec(`UPDATE memberships
-	                     SET role = 'admin', role_since = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-	                     WHERE id = ? AND status = 'active'`, memID)
-	if err != nil {
-		return false
-	}
-	rows, _ := res.RowsAffected()
-	return rows > 0
+	ok, err := makeAdminExec(db, memID)
+	return err == nil && ok
 }
 
 // announceCouncilEmpty tells the patch's members, once, that nobody is running

@@ -1,6 +1,9 @@
 <script>
+  import PersonName from './PersonName.svelte';
+  import { REACTION_EMOJIS } from '../lib/reactions.js';
   import { api } from '../lib/api.js';
   import MarkdownRenderer from './MarkdownRenderer.svelte';
+  import MentionField from './MentionField.svelte';
   import { showToast } from '../stores/toast.svelte.js';
   import { getUser } from '../stores/auth.svelte.js';
   import BlockButton from './BlockButton.svelte';
@@ -9,7 +12,16 @@
 
   // `oncount` hears how many comments the thread holds each time it loads,
   // so a badge counting them moves when somebody posts or deletes (#368).
-  let { proposalId = '', isMember = false, isAdmin = false, oncount = undefined } = $props();
+  // `slug` is the proposal's patch: the composer offers that patch's members
+  // after an "@" (MentionField). Without it the fields are plain textareas.
+  // `publicThread` is true where this thread is published: the patch's
+  // record is public and the proposal is not a removal. There a comment's
+  // author and whoever it mentions are named to every reader, and the
+  // composer says so before anything is posted. The server draws the same
+  // line (commentReader in internal/handler/mentions.go).
+  // `focusId` is a comment to scroll to once the thread has loaded (the
+  // "Reason" link on a reject).
+  let { proposalId = '', slug = '', isMember = false, isAdmin = false, publicThread = false, oncount = undefined, focusId = null } = $props();
 
   let comments = $state([]);
   let loading = $state(true);
@@ -37,13 +49,24 @@
     return (list || []).reduce((n, c) => n + 1 + countComments(c.replies), 0);
   }
 
-  const REACTION_EMOJIS = ['\u{1F44D}', '\u{1F44E}', '\u{2764}\u{FE0F}', '\u{1F914}', '\u{1F389}', '\u{1F440}'];
 
   $effect(() => {
     if (proposalId) {
       loadComments();
     }
   });
+
+  $effect(() => {
+    if (focusId && !loading && comments.length > 0) {
+      queueMicrotask(() => document.getElementById(`comment-${focusId}`)?.scrollIntoView({ block: 'center' }));
+    }
+  });
+
+  // Deleting a reason removes the comment and nothing else: the reject it
+  // explained stays counted, and the confirm says so.
+  function reasonNote(c) {
+    return isMine(c) ? 'Your reject stays until you change your vote.' : 'Their reject stays.';
+  }
 
   async function loadComments() {
     loading = true;
@@ -183,16 +206,17 @@
      (`openOn`) and posts to `parentId`. They differ on a reply to a reply:
      the thread draws three levels, so answering one joins its parent's
      replies rather than making a fourth level nothing would show. -->
+{#snippet publicNote()}
+  {#if publicThread}
+    <p class="public-note lt-muted">This proposal is public. Anyone can see your name and who you mention.</p>
+  {/if}
+{/snippet}
+
 {#snippet replyForm(openOn, parentId)}
   {#if replyingTo === openOn}
     <div class="reply-form">
-      <textarea
-        class="lt-field"
-        bind:value={replyText}
-        rows="2"
-        placeholder="Write a reply..."
-        disabled={submitting}
-      ></textarea>
+      <MentionField bind:value={replyText} {slug} rows={2} placeholder="Write a reply..." disabled={submitting} />
+      {@render publicNote()}
       <div class="reply-form-actions">
         <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => postReply(parentId)} disabled={submitting || !replyText.trim()}>Reply</button>
         <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { replyingTo = null; replyText = ''; }}>Cancel</button>
@@ -212,7 +236,7 @@
     {/if}
 
     {#each comments as comment}
-      <div class="comment-card">
+      <div class="comment-card" id="comment-{comment.id}">
         {#if comment.hidden_by_block}
           <HiddenByBlock username={comment.author_username} name={comment.author_name} />
           <!-- An admin who blocked the author keeps the delete tool, never the
@@ -224,19 +248,21 @@
                 <button class="action-link danger" onclick={() => deleteComment(comment.id)} disabled={submitting}>
                   {deletingId === comment.id ? 'Confirm delete?' : 'Delete'}
                 </button>
+                {#if deletingId === comment.id && comment.vote_reason}<span class="delete-note lt-muted">{reasonNote(comment)}</span>{/if}
                 <ReportButton entityType="comment" entityId={comment.id} entityName="this comment" />
               </div>
             </div>
           {/if}
         {:else}
         <div class="comment-header">
-          <span class="comment-author">{comment.author_name || 'Anonymous'}</span>
+          <span class="comment-author"><PersonName name={comment.author_name} username={comment.author_username} patchName={comment.author_patch_name} fallback="Anonymous" /></span>
           <span class="comment-time">{timeAgo(comment.created_at)}</span>
+          {#if comment.vote_reason}<span class="comment-tag">Reason for rejecting</span>{/if}
         </div>
 
         {#if editingId === comment.id}
           <div class="comment-edit">
-            <textarea class="lt-field" bind:value={editText} rows="3" disabled={submitting}></textarea>
+            <MentionField bind:value={editText} {slug} rows={3} disabled={submitting} />
             <div class="comment-edit-actions">
               <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => saveEdit(comment.id)} disabled={submitting}>Save</button>
               <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { editingId = null; editText = ''; }}>Cancel</button>
@@ -244,7 +270,7 @@
           </div>
         {:else}
           <div class="comment-body">
-            <MarkdownRenderer content={comment.body} />
+            <MarkdownRenderer content={comment.body} mentions={comment.mentions} unnamed={comment.unnamed_mentions} />
           </div>
         {/if}
 
@@ -277,6 +303,7 @@
               <button class="action-link danger" onclick={() => deleteComment(comment.id)} disabled={submitting}>
                 {deletingId === comment.id ? 'Confirm delete?' : 'Delete'}
               </button>
+              {#if deletingId === comment.id && comment.vote_reason}<span class="delete-note lt-muted">{reasonNote(comment)}</span>{/if}
             {/if}
             {#if !isMine(comment)}
               <ReportButton entityType="comment" entityId={comment.id} entityName="this comment" />
@@ -293,7 +320,7 @@
         {#if comment.replies && comment.replies.length > 0}
           {#each comment.replies as reply, depth}
             {@const nestLevel = Math.min(depth, 2)}
-            <div class="reply-card" style="margin-left: {Math.min(1.5, 1.5)}rem;">
+            <div class="reply-card" id="comment-{reply.id}" style="margin-left: {Math.min(1.5, 1.5)}rem;">
               {#if reply.hidden_by_block}
                 <HiddenByBlock username={reply.author_username} name={reply.author_name} />
                 {#if isAdmin}
@@ -302,19 +329,21 @@
                       <button class="action-link danger" onclick={() => deleteComment(reply.id)} disabled={submitting}>
                         {deletingId === reply.id ? 'Confirm delete?' : 'Delete'}
                       </button>
+                      {#if deletingId === reply.id && reply.vote_reason}<span class="delete-note lt-muted">{reasonNote(reply)}</span>{/if}
                       <ReportButton entityType="comment" entityId={reply.id} entityName="this comment" />
                     </div>
                   </div>
                 {/if}
               {:else}
               <div class="comment-header">
-                <span class="comment-author">{reply.author_name || 'Anonymous'}</span>
+                <span class="comment-author"><PersonName name={reply.author_name} username={reply.author_username} patchName={reply.author_patch_name} fallback="Anonymous" /></span>
                 <span class="comment-time">{timeAgo(reply.created_at)}</span>
+                {#if reply.vote_reason}<span class="comment-tag">Reason for rejecting</span>{/if}
               </div>
 
               {#if editingId === reply.id}
                 <div class="comment-edit">
-                  <textarea class="lt-field" bind:value={editText} rows="2" disabled={submitting}></textarea>
+                  <MentionField bind:value={editText} {slug} rows={2} disabled={submitting} />
                   <div class="comment-edit-actions">
                     <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => saveEdit(reply.id)} disabled={submitting}>Save</button>
                     <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { editingId = null; editText = ''; }}>Cancel</button>
@@ -322,7 +351,7 @@
                 </div>
               {:else}
                 <div class="comment-body">
-                  <MarkdownRenderer content={reply.body} />
+                  <MarkdownRenderer content={reply.body} mentions={reply.mentions} unnamed={reply.unnamed_mentions} />
                 </div>
               {/if}
 
@@ -352,6 +381,7 @@
                     <button class="action-link danger" onclick={() => deleteComment(reply.id)} disabled={submitting}>
                       {deletingId === reply.id ? 'Confirm delete?' : 'Delete'}
                     </button>
+                    {#if deletingId === reply.id && reply.vote_reason}<span class="delete-note lt-muted">{reasonNote(reply)}</span>{/if}
                   {/if}
                   {#if isMine(reply)}
                     <button class="action-link" onclick={() => startEdit(reply)}>Edit</button>
@@ -370,17 +400,17 @@
 
               {#if reply.replies && reply.replies.length > 0}
                 {#each reply.replies as nestedReply}
-                  <div class="reply-card" style="margin-left: 1.5rem;">
+                  <div class="reply-card" id="comment-{nestedReply.id}" style="margin-left: 1.5rem;">
                     {#if nestedReply.hidden_by_block}
                       <HiddenByBlock username={nestedReply.author_username} name={nestedReply.author_name} />
                     {:else}
                     <div class="comment-header">
-                      <span class="comment-author">{nestedReply.author_name || 'Anonymous'}</span>
+                      <span class="comment-author"><PersonName name={nestedReply.author_name} username={nestedReply.author_username} patchName={nestedReply.author_patch_name} fallback="Anonymous" /></span>
                       <span class="comment-time">{timeAgo(nestedReply.created_at)}</span>
                     </div>
                     {#if editingId === nestedReply.id}
                       <div class="comment-edit">
-                        <textarea class="lt-field" bind:value={editText} rows="2" disabled={submitting}></textarea>
+                        <MentionField bind:value={editText} {slug} rows={2} disabled={submitting} />
                         <div class="comment-edit-actions">
                           <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => saveEdit(nestedReply.id)} disabled={submitting}>Save</button>
                           <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => { editingId = null; editText = ''; }}>Cancel</button>
@@ -388,7 +418,7 @@
                       </div>
                     {:else}
                       <div class="comment-body">
-                        <MarkdownRenderer content={nestedReply.body} />
+                        <MarkdownRenderer content={nestedReply.body} mentions={nestedReply.mentions} unnamed={nestedReply.unnamed_mentions} />
                       </div>
                     {/if}
                     <div class="comment-footer">
@@ -420,6 +450,7 @@
                           <button class="action-link danger" onclick={() => deleteComment(nestedReply.id)} disabled={submitting}>
                             {deletingId === nestedReply.id ? 'Confirm delete?' : 'Delete'}
                           </button>
+                          {#if deletingId === nestedReply.id && nestedReply.vote_reason}<span class="delete-note lt-muted">{reasonNote(nestedReply)}</span>{/if}
                         {/if}
                         {#if !isMine(nestedReply)}
                           <ReportButton entityType="comment" entityId={nestedReply.id} entityName="this comment" />
@@ -443,13 +474,8 @@
 
     {#if isMember}
       <div class="new-comment">
-        <textarea
-          class="lt-field"
-          bind:value={newComment}
-          rows="3"
-          placeholder="Add a comment..."
-          disabled={submitting}
-        ></textarea>
+        <MentionField bind:value={newComment} {slug} rows={3} placeholder="Add a comment..." disabled={submitting} />
+        {@render publicNote()}
         <button class="lt-btn lt-btn-primary" onclick={postComment} disabled={submitting || !newComment.trim()}>
           {submitting ? 'Posting...' : 'Comment'}
         </button>
@@ -481,6 +507,15 @@
   }
 
   .comment-time {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  .delete-note {
+    font-size: 0.75rem;
+  }
+
+  .comment-tag {
     font-size: 0.75rem;
     color: var(--color-text-muted);
   }
@@ -568,7 +603,7 @@
     border-radius: var(--radius);
   }
 
-  .reply-form textarea {
+  .reply-form :global(textarea) {
     width: 100%;
     resize: vertical;
     min-height: 60px;
@@ -580,7 +615,7 @@
     gap: 0.4rem;
   }
 
-  .comment-edit textarea {
+  .comment-edit :global(textarea) {
     width: 100%;
     resize: vertical;
     min-height: 60px;
@@ -592,13 +627,18 @@
     gap: 0.4rem;
   }
 
+  .public-note {
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+  }
+
   .new-comment {
     margin-top: 1rem;
     padding-top: 1rem;
     border-top: 1px solid var(--color-border);
   }
 
-  .new-comment textarea {
+  .new-comment :global(textarea) {
     width: 100%;
     resize: vertical;
     min-height: 80px;

@@ -115,7 +115,7 @@ func ListAmendmentAttestations(db *database.DB) http.HandlerFunc {
 		}
 		query := `SELECT a.id, a.node_id, COALESCE(a.doc_id,''), a.target_doc, a.doc_title,
 		                 a.decided_at, a.summary, a.adopted_body, a.git_sha, a.recorded_by,
-		                 `+displayNameExpr("u")+`, a.created_at
+		                 `+patchNameExpr("u", "a.node_id")+`, a.created_at
 		          FROM amendment_attestations a
 		          LEFT JOIN users u ON u.id = a.recorded_by
 		          WHERE a.node_id = ?`

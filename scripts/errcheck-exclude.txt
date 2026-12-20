@@ -1,0 +1,2 @@
+(*database/sql.Rows).Close
+(*database/sql.Tx).Rollback

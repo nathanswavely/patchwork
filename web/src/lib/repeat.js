@@ -140,3 +140,16 @@ export function describeRepeat(rule, startsAt, tz) {
   }
   return text;
 }
+
+// "Repeats weekly", for a row of an events list. A list carries only
+// `repeats` ({freq: 'weekly' | 'monthly', interval}), and only on a date
+// that still follows a rule a patch wrote
+// (docs/adr/2026-12-09-a-list-row-may-say-it-repeats.md), so this says
+// how often and never which day: the row's own date already shows that.
+// Anything else, an imported event included, says nothing.
+export function repeatsLabel(repeats) {
+  const n = Number.isInteger(repeats?.interval) && repeats.interval > 1 ? repeats.interval : 1;
+  if (repeats?.freq === 'weekly') return n === 1 ? 'Repeats weekly' : `Repeats every ${n} weeks`;
+  if (repeats?.freq === 'monthly') return n === 1 ? 'Repeats monthly' : `Repeats every ${n} months`;
+  return '';
+}

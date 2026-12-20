@@ -85,7 +85,7 @@ describe('the Welcome split', () => {
   it('keeps /welcome auth-gated and gives /discover its own public route', () => {
     // docs/adr/040 is not amended: its gating was always about orientation.
     const src = source('App.svelte');
-    expect(src).toContain("addRoute('/discover', 'discover')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/discover', 'discover')");
     expect(src).toContain("routeName === 'welcome' && isAuthChecked() && !isLoggedIn()");
   });
 
@@ -144,7 +144,7 @@ describe('discovery mode', () => {
 
   it('has a standing door in the rail', () => {
     // Its absence was why nobody could return to the flow.
-    const src = source('components/SocialShell.svelte');
+    const src = shellSource();
     expect(src).toContain("id: 'discover'");
     expect(src).toContain("href: '/discover'");
   });
@@ -231,17 +231,20 @@ describe('filter chips', () => {
   it('show and hide from one button that never moves', () => {
     // Hidden, the funnel stands alone; shown, the same spot leads the row
     // as a hide button. Not an X: an X read as clearing the filter.
-    expect(chips()).toMatch(/class="chips-toggle"[\s\S]*?aria-label="Show filters[\s\S]*?<FunnelSimple /);
-    expect(chips()).toMatch(/class="chips-toggle on"[\s\S]*?aria-label="Hide filters"[\s\S]*?<EyeSlash /);
+    // Both states are the one FunnelButton, which the Events page shares.
+    const button = readFileSync(resolve(process.cwd(), 'src', 'components', 'FunnelButton.svelte'), 'utf8');
+    expect(chips()).toMatch(/<FunnelButton label="Show filters"/);
+    expect(chips()).toMatch(/<FunnelButton\s+label="Hide filters"\s+on\s+hides/);
+    expect(button).toMatch(/\{#if hides\}\s*<EyeSlash [\s\S]*?\{:else\}\s*<FunnelSimple /);
     expect(chips()).not.toContain('chips-collapse');
     // One size in both states, or showing the chips would move it.
-    expect(chips()).toMatch(/\.chips-toggle \{[^}]*width: var\(--pw-canvas-control-h\);[^}]*height: var\(--pw-canvas-control-h\);/);
+    expect(button).toMatch(/\.chips-toggle \{[^}]*width: var\(--pw-canvas-control-h\);[^}]*height: var\(--pw-canvas-control-h\);/);
   });
 
   it('stand as tall as every other control on the canvas', () => {
     // One height for the row and the Quilt/Map switch and zoom at the
     // canvas's foot, rather than five sizes that nearly agree.
-    const shell = readFileSync(resolve(process.cwd(), 'src', 'components/SocialShell.svelte'), 'utf8');
+    const shell = shellSource();
     const app = readFileSync(resolve(process.cwd(), 'src', 'app.css'), 'utf8');
     expect(app).toMatch(/--pw-canvas-control-h: 32px;/);
     expect(chips()).toMatch(/\.lt-chip \{\s*height: var\(--pw-canvas-control-h\);/);
@@ -273,16 +276,18 @@ describe('tag finder', () => {
   const finder = () => source('components/TagFinder.svelte');
 
   it('lists every tag in usage order, narrowed by the shared find rule', () => {
-    expect(finder()).toContain('findTags(getRankedTags(), find)');
+    expect(finder()).toContain('tags ?? getRankedTags()');
+    expect(finder()).toContain('findTags(all, find)');
   });
 
   it('applies at once, with no Apply step', () => {
-    expect(finder()).toContain('onclick={() => toggleTag(tag)}');
+    expect(finder()).toContain('onclick={() => pick(tag)}');
+    expect(finder()).toMatch(/if \(picking\) onPick\(tag\);\s*else toggleTag\(tag\);/);
     expect(finder()).not.toMatch(/>\s*Apply\b/);
   });
 
   it('takes the first match on Enter and starts the field over', () => {
-    expect(finder()).toContain('toggleTag(shown[0]);');
+    expect(finder()).toContain('pick(shown[0]);');
     expect(finder()).toContain("find = '';");
   });
 
@@ -314,3 +319,15 @@ describe('tag counts', () => {
     expect(src).not.toContain('getTagCounts');
   });
 });
+
+// The shell's markup and rules now live in SocialShell and the children it
+// was split into; assertions about "the shell" read all of them.
+function shellSource() {
+  return [
+    'components/SocialShell.svelte',
+    'components/QuiltScopeSwitcher.svelte',
+    'components/CanvasControls.svelte',
+    'components/ShellRail.svelte',
+    'components/ShellSheets.svelte',
+  ].map((p) => source(p)).join('\n');
+}

@@ -1,9 +1,11 @@
 package seamrip
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -160,6 +162,8 @@ func seedSource(t *testing.T, db *database.DB) {
 	mustExec(t, db,
 		`INSERT INTO proposal_comments (id, proposal_id, parent_id, author_id, body) VALUES (?, ?, ?, ?, 'reply')`,
 		child, prop, parent, u2)
+	// u2's reject says why, in the reply: the vote links to a comment.
+	mustExec(t, db, `UPDATE votes SET comment_id = ? WHERE proposal_id = ? AND user_id = ?`, child, prop, u2)
 	mustExec(t, db,
 		`INSERT INTO comment_reactions (id, comment_id, user_id, emoji) VALUES (?, ?, ?, '+1')`,
 		nextID(), parent, u2)
@@ -210,6 +214,43 @@ func seedSource(t *testing.T, db *database.DB) {
 		`INSERT INTO sessions (id, user_id, token, expires_at) VALUES (?, ?, 'tok', '2027-01-01T00:00:00Z')`,
 		nextID(), u1)
 	mustExec(t, db, `UPDATE users SET private_key = 'SECRET', public_key = 'PUB', ap_id = 'https://old.example/ap/users/x' WHERE id = ?`, u1)
+}
+
+// A reject whose reason comment cannot be imported still imports, unlinked:
+// dropping the vote could flip a consensus outcome on the fork.
+func TestImportKeepsAVoteWhoseReasonCommentIsMissing(t *testing.T) {
+	src := testDB(t)
+	seedSource(t, src)
+	files := map[string][]map[string]any{}
+	if err := Export(src, func(tab Table, items []map[string]any) error {
+		files[tab.File] = items
+		return nil
+	}); err != nil {
+		t.Fatalf("export: %v", err)
+	}
+	// Lose the linked comment ("reply") from the archive.
+	var kept []map[string]any
+	for _, row := range files["proposal_comments.json"] {
+		if row["body"] != "reply" {
+			kept = append(kept, row)
+		}
+	}
+	files["proposal_comments.json"] = kept
+
+	dst := testDB(t)
+	_, results, err := Import(dst,
+		func(file string) ([]map[string]any, error) { return files[file], nil }, nextID)
+	if err != nil {
+		t.Fatalf("import: %v", err)
+	}
+	for _, r := range results {
+		if r.Table == "votes" && r.Skipped > 0 {
+			t.Errorf("votes skipped %d rows", r.Skipped)
+		}
+	}
+	if n := count(t, dst, `SELECT COUNT(*) FROM votes WHERE value = 'reject' AND comment_id IS NULL`); n != 1 {
+		t.Errorf("the reject should import unlinked: got %d, want 1", n)
+	}
 }
 
 func TestRoundTrip(t *testing.T) {
@@ -412,6 +453,15 @@ func TestRoundTrip(t *testing.T) {
 		t.Errorf("threaded comment lost: got %d, want 1", threaded)
 	}
 
+	// A reject's reason link survives, pointing at the imported comment.
+	linkedReasons := count(t, dst, `
+		SELECT COUNT(*) FROM votes v
+		JOIN proposal_comments c ON c.id = v.comment_id
+		WHERE v.value = 'reject' AND c.body = 'reply'`)
+	if linkedReasons != 1 {
+		t.Errorf("a reject's reason link lost in the round trip: got %d, want 1", linkedReasons)
+	}
+
 	// No secrets or instance identity in the destination.
 	if n := count(t, dst, `SELECT COUNT(*) FROM sessions`); n != 0 {
 		t.Errorf("sessions traveled: %d", n)
@@ -550,7 +600,9 @@ func TestEveryTableHasABoundaryDecision(t *testing.T) {
 		"aggregator_listings":         "the cache of one fetch, rebuilt when the fork's steward resumes the aggregator",
 		"ap_followers":                "remote followers belong to the old instance's identity",
 		"ap_following":                "same, outbound",
+		"event_going":                 "who said they are going to what; no surface lists it here and a fork has no use for where the old quilt's people meant to be (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md)",
 		"blocked_people":              "a person's private preference about another account on this instance (docs/adr/2026-12-02-a-block-is-the-readers-not-the-rooms.md)",
+		"muted_event_patches":         "a person's private choice about their own Events list on this instance (docs/adr/2026-12-17-a-reader-can-mute-a-patchs-events-in-the-events-list.md)",
 		"ap_outbox_queue":             "delivery state, not a record of anything",
 		"audit_log":                   "instance operations, not community data",
 		"content_reports":             "moderation history is about the old instance's handling — a reported notice arrives on the fork as an ordinary notice for its admins to judge fresh (docs/adr/081)",
@@ -563,6 +615,7 @@ func TestEveryTableHasABoundaryDecision(t *testing.T) {
 		"interim_admin_offers":        "one instance's inactivity sweep asking one person about one emptying; a fork runs its own sweep on its own clock and asks again if it needs to (docs/adr/2026-10-19-an-interim-admin-is-asked-first.md)",
 		"intro_sends":                 "one steward's correspondence with a listing's owner, carrying an address given for that one exchange and a claim token minted against this instance's verification domain (docs/adr/2026-10-16-a-page-made-for-someone-tells-them-so.md)",
 		"invite_links":                "single-use URLs pointing at the old domain",
+		"patch_invites":               "links pointing at the old domain, and addresses given for one invitation each; a fork's admins invite again from where they are (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md)",
 		"label":                       "instance-level cost transparency, not a patch's data",
 		"label_cost_items":            "same",
 		"label_stewards":              "same",
@@ -570,8 +623,20 @@ func TestEveryTableHasABoundaryDecision(t *testing.T) {
 		"native_apps":                 "a fork answers at a different domain, so it publishes different association files; the apps it vouches for are its own to list (docs/adr/2026-09-20-an-instance-vouches-for-an-app.md)",
 		"neighbor_quilts":             "the fork curates its own neighbors",
 		"node_trusted_contributors":   "a per-patch trusted-contributor grant is one instance's judgement about a person, the same reason users.trusted_contributor stays behind (docs/adr/026); the fork's steward grants it again. A row an active patch's own admins gave (source 'patch', docs/adr/2026-12-07-trust-is-given-by-whoever-would-have-reviewed.md) stays behind with the rest: nothing on a calendar depends on it the way dueness depends on seats, the events and series it let somebody post travel as events, and the fork's patch admins give it again from the same review card",
+		"help_kind_coordinators":      "a grant a patch's admins gave one person by hand, like the per-patch trust grant; a fork's admins give it again, and a patch's admins read every request without it (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md)",
+		"help_coordinator_areas":      "the areas one of those grants named",
+		"help_volunteers":             "a person's own ask to volunteer for one patch's kind of help, and a coordinator's approval of it: a standing given by hand, like the coordinator grant, which the fork's coordinators give again (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md)",
+		"help_volunteer_areas":        "the areas one of those asks named and how a coordinator answered each, which is the approval itself",
+		"help_volunteer_answers":      "what a person told one patch's coordinators about themselves when asking to volunteer, given to those coordinators and not to a fork",
+		"help_recipients":             "the names and the ways to reach people who asked a patch for help, many of whom have no account and never agreed to follow a fork (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md)",
+		"help_requests":               "what those people asked for and where they live; they stay with the recipients they belong to, and a patch's own requests, which have none, stay with them",
+		"help_request_helpers":        "who was put on one of those requests, which travels no further than the request",
+		"help_request_rings":          "when a volunteer was last told they were put on one of those requests or taken off it; the requests it paces stay behind with it",
+		"help_volunteer_declines":     "when a coordinator last declined a person for an area, which paces that person's asks; the asks stay behind, and a fork's coordinators answer whoever asks there afresh",
+		"help_volunteer_rings":        "when a coordinator was last told a person was waiting, so one person rings one coordinator about a kind at most once a day; the asks it paces stay behind with it",
 		"trust_requests":              "an ask of this instance's admin, answered by them or not at all — a fork inherits no queue of other people's asks",
 		"trust_request_nodes":         "the patches one of those asks named",
+		"node_slug_history":           "an old address is kept so links printed for this domain keep working; a fork answers at another domain, where nothing was ever printed (docs/adr/2026-12-07-a-patch-can-change-its-address.md)",
 		"notifications":               "in-app rows are read state, regenerated by what travels",
 		"notification_reminders_sent": "dedup state for reminders already sent from the old instance",
 		"recovery_codes":              "secrets",
@@ -737,6 +802,8 @@ func TestEveryColumnHasABoundaryDecision(t *testing.T) {
 			"suggested_feed_url": "a feed waiting on this instance's listing review; it is review state, not the patch's data, and once the listing publishes the feed is an event_sources row that travels " +
 				"(docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar.md)",
 			"suggested_feed_count": "the count one fetch found for that pending feed, for the admin reading the queue",
+			"missing_tags": "a note to this instance's listing reviewer about a word its tag list lacks; review state, cleared when the review ends " +
+				"(docs/adr/2026-12-09-a-suggestion-can-name-a-word-the-list-lacks.md)",
 			"contact_email": "an address a person gave this steward for one correspondence; a fork is a steward the giver never heard of " +
 				"(docs/adr/2026-10-16-a-page-made-for-someone-tells-them-so.md)",
 			"contact_url": "the link to message them on, given for the same one correspondence; same reason",
@@ -862,5 +929,102 @@ func TestBannedMembershipTravels(t *testing.T) {
 	if n := count(t, dst, `SELECT COUNT(*) FROM memberships m JOIN users u ON u.id = m.user_id
 	                       WHERE u.username = 'user3' AND m.status = 'banned'`); n != 1 {
 		t.Errorf("the fork readmitted a removed person: got %d banned, want 1", n)
+	}
+}
+
+func TestExportReadOnlyDBSnapshot(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "ro.db")
+	migrations, err := fs.Sub(patchwork.MigrationsFS, "migrations")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rw, err := database.Open(path, migrations)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seedSource(t, rw)
+	if err := rw.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	ro, err := database.OpenReadOnly(path, migrations)
+	if err != nil {
+		t.Fatalf("OpenReadOnly: %v", err)
+	}
+	defer ro.Close()
+
+	files := map[string][]map[string]any{}
+	if err := Export(ro, func(tab Table, items []map[string]any) error {
+		files[tab.File] = items
+		return nil
+	}); err != nil {
+		t.Fatalf("Export on OpenReadOnly db: %v", err)
+	}
+	if len(files["users.json"]) != 3 || len(files["nodes.json"]) != 2 {
+		t.Fatalf("unexpected counts from read-only export: users=%d nodes=%d", len(files["users.json"]), len(files["nodes.json"]))
+	}
+}
+
+func TestImportAtomicRollbackAndSkipErrors(t *testing.T) {
+	src := testDB(t)
+	seedSource(t, src)
+	files := map[string][]map[string]any{}
+	if err := Export(src, func(tab Table, items []map[string]any) error {
+		files[tab.File] = items
+		return nil
+	}); err != nil {
+		t.Fatalf("export: %v", err)
+	}
+
+	// If a later table fails to read, earlier tables (e.g. users) must roll back.
+	dst := testDB(t)
+	_, _, err := Import(dst, func(file string) ([]map[string]any, error) {
+		if file == "nodes.json" {
+			return nil, errors.New("corrupt nodes.json")
+		}
+		return files[file], nil
+	}, nextID)
+	if err == nil {
+		t.Fatal("expected import error when nodes.json fails to read")
+	}
+	if n := count(t, dst, `SELECT COUNT(*) FROM users WHERE id != ?`, SentinelUserID); n != 0 {
+		t.Errorf("failed import left %d users behind instead of rolling back", n)
+	}
+
+	// A row that cannot be inserted records its error details in ImportResult.Errors.
+	dst2 := testDB(t)
+	badFiles := map[string][]map[string]any{
+		"nodes.json": {
+			{
+				"id":                "bad-node-1",
+				"owner_id":          "missing-owner",
+				"name":              "Orphan",
+				"slug":              "orphan",
+				"description":       "",
+				"visibility":        "public",
+				"membership_policy": "open",
+				"status":            "active",
+				"created_at":        "2026-01-01T00:00:00Z",
+				"updated_at":        "2026-01-01T00:00:00Z",
+			},
+		},
+	}
+	_, results, err := Import(dst2, func(file string) ([]map[string]any, error) {
+		return badFiles[file], nil
+	}, nextID)
+	if err != nil {
+		t.Fatalf("import with skipped row: %v", err)
+	}
+	var found bool
+	for _, r := range results {
+		if r.Table == "nodes" {
+			found = true
+			if r.Skipped != 1 || len(r.Errors) != 1 {
+				t.Errorf("nodes result: skipped=%d errors=%v, want 1 / 1", r.Skipped, r.Errors)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("missing nodes ImportResult")
 	}
 }

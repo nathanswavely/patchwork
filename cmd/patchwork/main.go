@@ -256,15 +256,11 @@ func main() {
 		ticker := time.NewTicker(1 * time.Hour)
 		defer ticker.Stop()
 		sweep := func() {
-			handler.SweepElections(db)
-			handler.SweepProposals(db)
-			handler.SweepReports(db)
-			// A ban with an end lifts when it ends
-			// (docs/adr/2026-12-03-a-member-is-removed-the-way-the-patch-decides.md).
-			handler.LiftEndedBans(db)
-			// After the windows that closed have closed: the people a still-
-			// open vote is waiting on, told once each (docs/adr/093).
-			handler.SweepVoteNotices(db)
+			handler.RunHourlySweeps(db)
+			// A newer release, looked for once a day and only where an
+			// admin turned the check on
+			// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+			handler.CheckForUpdate(db, cfg, false)
 		}
 		sweep()
 		for {
@@ -414,15 +410,21 @@ func main() {
 		gaz:      gaz,
 		notifier: notifier,
 		usage:    usage,
-		spa:      usage.Wrap(seoWrapped),
+		spa:      usage.Wrap(middleware.NoFraming(seoWrapped)),
+		assets:   dist,
 	})
 
-	// Middleware stack: BlockAICrawlers → Compress → CORS → CSRF → routes.
+	// Middleware stack: BlockAICrawlers → Compress → CORS → CSRF → RetiredSlugs → routes.
 	// BlockAICrawlers is outermost so matching crawlers are rejected before
 	// any other work; federation, preview, and search agents pass through.
 	// Compress sits above everything that writes a body — the SPA bundle and
 	// the JSON alike — and below the crawler gate, which writes none.
-	var root http.Handler = mux
+	//
+	// RetiredSlugs sits directly on the routes: a patch's old address is
+	// turned into its current one before any pattern is matched, so every
+	// {slug} route answers for it without knowing it exists
+	// (docs/adr/2026-12-07-a-patch-can-change-its-address.md).
+	var root http.Handler = middleware.RetiredSlugs(db, mux)
 	root = middleware.CSRF(root)
 	root = middleware.CORS(cfg, root)
 	root = middleware.Compress(root)

@@ -112,7 +112,7 @@ patch can take away, and a pending submission has none at all. The
 wildcard needs its own path segment because a Go mux pattern cannot mix a
 wildcard and a literal in one.
 
-**6. There is no RSVP.** Attendance is a fact about the world, so decision
+**6. There is no RSVP.** *(Amended by docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md: a person may privately mark that they are going; still no invitation, no list of names.)* Attendance is a fact about the world, so decision
 2 already excludes it, and it would put the first row in this schema
 asserting that a named person intends to be at a place at a time — the row
 this project would least like to be holding. Two further things are true

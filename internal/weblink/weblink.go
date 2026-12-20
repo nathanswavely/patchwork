@@ -1,7 +1,7 @@
 // Package weblink builds the in-app paths that notifications, notification
 // emails, and public feeds point people at.
 //
-// The SPA's route table (web/src/App.svelte) is the only authority on what
+// The SPA's route table (web/src/lib/appRoutes.js) is the only authority on what
 // these look like, and nothing in Go can see it. Ten call sites each
 // concatenated their own version of an event's path, all ten agreed, and all
 // ten were wrong: `/patches/{slug}/events/{id}` was never a registered
@@ -123,6 +123,20 @@ func PatchNoticeboardReports(slug string) string {
 	return Patch(slug) + "/settings/noticeboard"
 }
 
+// LendAHand is a patch's help-request workspace page, where volunteers and
+// coordinators work — /patches/:slug/lend-a-hand
+// (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md).
+func LendAHand(slug string) string {
+	return Patch(slug) + "/lend-a-hand"
+}
+
+// LendAHandSection is one section of that page —
+// /patches/:slug/lend-a-hand/:section. "volunteers" is where a coordinator
+// answers asks to volunteer.
+func LendAHandSection(slug, section string) string {
+	return LendAHand(slug) + "/" + section
+}
+
 // AdminReports is the instance admins' report queue —
 // /admin/review/reports. The flat /admin/reports still redirects there, but
 // a link we mint should name the route itself.
@@ -130,12 +144,19 @@ func AdminReports() string {
 	return "/admin/review/reports"
 }
 
-// Label is the quilt's Label, the page that carries the form for writing to
-// the people who run it — SPA route /label. Where a reply to a message sent
-// through that form points, so the next thing to do is write again
+// AdminOverview is the admin panel's Overview, /admin. Where the bell for a
+// newer release points, because that page states what is running and what
+// is available.
+func AdminOverview() string {
+	return "/admin"
+}
+
+// Feedback is the quilt's feedback form — SPA route /feedback
+// (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md). Where a reply to
+// a message sent through it points, so the next thing to do is write again
 // (docs/adr/2026-12-08-a-message-gets-one-answer.md).
-func Label() string {
-	return "/label"
+func Feedback() string {
+	return "/feedback"
 }
 
 // AdminReportMessages is the messages tab of the instance admins' queue —
@@ -164,6 +185,14 @@ func RemotePatch(host, slug string) string {
 // (docs/adr/2026-09-28-a-link-knows-where-it-was-asked-for.md).
 func SignInLink(token string) string {
 	return "/login/link/" + token
+}
+
+// PatchInvite is the page a patch's invite link or emailed invitation opens:
+// /join/:token. Opening it spends nothing and admits nobody; the person
+// signs in and presses Join there
+// (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md).
+func PatchInvite(token string) string {
+	return "/join/" + token
 }
 
 // Absolute turns an in-app path into a full URL on this instance, for the

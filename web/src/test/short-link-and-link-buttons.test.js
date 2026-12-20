@@ -152,6 +152,26 @@ describe('the link editor', () => {
     expect(settings).toContain('maxlength={MAX_LINK_LABEL}');
   });
   it('offers the link to the patch beside its links', () => {
-    expect(settings).toContain("<ShareLink {slug} patchName={node?.name || ''} />");
+    // Through ShareLinkSettings, which also holds the address it ends in.
+    expect(settings).toContain('<ShareLinkSettings {slug} {node} />');
+    expect(shipped('components/ShareLinkSettings.svelte'))
+      .toContain("<ShareLink {slug} patchName={node?.name || ''} />");
+  });
+});
+
+describe('the Share button', () => {
+  const button = shipped('components/ShareButton.svelte');
+  it('is on a patch cover beside the menu and on an event beside its calendar actions', () => {
+    expect(shipped('components/PatchProfileHead.svelte')).toContain('<ShareButton {slug} name={node.name} cover />');
+    expect(shipped('pages/EventDetail.svelte')).toContain('<ShareButton url="{window.location.origin}/events/{event.id}" name={event.title} />');
+  });
+  it('hands a phone the share sheet and everything else the dialog', () => {
+    expect(button).toContain("window.matchMedia('(pointer: coarse)').matches");
+    expect(button).toContain('await navigator.share({ title: name, url: target });');
+    expect(button).toContain("if (err?.name !== 'AbortError') open = true;");
+    expect(button).toContain('<ShareLink {slug} {url} patchName={name}');
+  });
+  it('shares a patch by the same link the menu does', () => {
+    expect(button).toContain('patchShareLink(slug, getShortDomain(), window.location.origin).url');
   });
 });

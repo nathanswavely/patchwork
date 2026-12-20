@@ -90,8 +90,12 @@ var aiPageOutbound = []struct {
 		"A patch's own website and domain records when someone claims the patch for confirmation of ownership.",
 	},
 	{
+		[]string{"internal/handler/update_check.go"},
+		"If the stewards have turned on update checks, the place Patchwork's releases are published, once a day, to see whether a newer version exists. The request says nothing about this quilt.",
+	},
+	{
 		[]string{"internal/mail/mail.go"},
-		"The mail server the stewards set up, to send sign-in links and the notifications you turn on.",
+		"The mail server the stewards set up, to send sign-in links, the notifications you turn on, and invitations a patch's admins send.",
 	},
 }
 

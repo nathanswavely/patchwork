@@ -11,10 +11,17 @@
    * care — what is broken or unattended and the instance admin's to mend
    * under custody (docs/adr/115). Standing conditions (mail off, no
    * passkey) are stated plainly and never dismissed.
+   *
+   * Last, the version: what this quilt runs, and a newer release if an
+   * admin turned update checks on and one was found
+   * (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+   * It states and links. No button here updates anything.
    */
   import { api } from '../lib/api.js';
   import { navigate } from '../stores/router.svelte.js';
   import { formatRelative } from '../lib/datetime.js';
+  import { httpHref } from '../lib/links.js';
+  import { showToast } from '../stores/toast.svelte.js';
   import Skeleton from '../components/Skeleton.svelte';
   import ErrorState from '../components/ErrorState.svelte';
 
@@ -59,6 +66,23 @@
   let waiting = $derived(
     (overview?.inbox || []).filter((q) => q.count > 0 && QUEUES[q.queue])
   );
+  let update = $derived(overview?.update || null);
+  let available = $derived(update?.available || null);
+  let switching = $state(false);
+
+  // Turning the check on asks the release source on that request, so the
+  // reload below already carries the answer.
+  async function setUpdateCheck(on) {
+    switching = true;
+    try {
+      await api('admin/settings', { method: 'PATCH', body: { update_check: on } });
+      overview = await api('admin/overview');
+    } catch (e) {
+      showToast(e.message || 'Could not change the setting', 'error');
+    }
+    switching = false;
+  }
+
   let care = $derived(overview?.care || null);
   let hasCare = $derived(
     !!care && (
@@ -168,6 +192,69 @@
         </ul>
       </section>
     {/if}
+
+    {#if update}
+      <section class="section">
+        <h2>Version</h2>
+        {#if available}
+          <div class="line lt-card release">
+            <strong>{available.version} is available. You run {update.running}.</strong>
+            {#if available.summary}
+              <span class="release-summary">{available.summary}</span>
+            {/if}
+            <ul class="release-flags">
+              {#if available.irreversible_migrations === true}
+                <li>Its migrations cannot be undone. Take a backup first.</li>
+              {:else if available.irreversible_migrations === false}
+                <li>Its migrations can be undone.</li>
+              {/if}
+              {#if available.breaking === true}
+                <li>It is marked breaking. Read the notes before updating.</li>
+              {:else if available.breaking === false}
+                <li>It is not marked breaking.</li>
+              {/if}
+              {#if available.breaking == null || available.irreversible_migrations == null}
+                <li>The release does not say everything about itself. Read the notes before updating.</li>
+              {/if}
+            </ul>
+            <span class="lt-muted">
+              Nothing updates by itself.
+              {#if httpHref(available.notes_url)}
+                <a href={httpHref(available.notes_url)} target="_blank" rel="noopener noreferrer">Read the release notes</a>
+              {/if}
+            </span>
+          </div>
+        {:else}
+          <p class="version-line">
+            This quilt runs {update.running}.{#if update.check_enabled && update.checked_at && !update.check_failed}{' '}No newer release was found.{/if}
+          </p>
+        {/if}
+
+        {#if update.check_enabled && update.check_failed}
+          <p class="lower">The last check could not reach the release source. It will try again tomorrow.</p>
+        {/if}
+
+        <label class="lt-check check-switch">
+          <input
+            type="checkbox"
+            checked={update.check_enabled}
+            disabled={switching}
+            onchange={(e) => setUpdateCheck(e.currentTarget.checked)}
+          />
+          <span>Check for a newer release once a day</span>
+        </label>
+        <p class="lower">
+          {#if update.check_enabled}
+            Once a day this server fetches one file from where Patchwork's releases are published. The request says nothing about this quilt.{#if update.checked_at}{' '}Last checked {formatRelative(update.checked_at)}.{/if}
+          {:else}
+            Off. This server contacts nobody about updates. Turned on, it fetches one file a day and sends nothing about this quilt.
+          {/if}
+          {#if httpHref(update.releases_url)}
+            <a href={httpHref(update.releases_url)} target="_blank" rel="noopener noreferrer">See all releases</a>
+          {/if}
+        </p>
+      </section>
+    {/if}
   {/if}
 </div>
 
@@ -207,6 +294,26 @@
   a.line:hover {
     border-color: var(--color-primary);
     text-decoration: none;
+  }
+
+  .release {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .release-flags {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: 0.9rem;
+  }
+
+  .version-line {
+    margin: 0;
+  }
+
+  .check-switch {
+    margin-top: 0.9rem;
   }
 
   .lower {

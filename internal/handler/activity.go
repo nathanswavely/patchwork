@@ -53,10 +53,10 @@ func UserActivityFeed(db *database.DB) http.HandlerFunc {
 		query := `
 			SELECT id, type, title, body, patch_slug, patch_name, actor_name, created_at
 			FROM (
-				SELECT p.id, 'proposal' AS type, p.title,
+				SELECT p.id, CASE WHEN p.sense_check = 1 THEN 'sense_check' ELSE 'proposal' END AS type, p.title,
 					COALESCE(p.proposal_type, '') AS body,
 					n.slug AS patch_slug, n.name AS patch_name,
-					`+displayNameExpr("u")+` AS actor_name,
+					`+patchNameExpr("u", "p.node_id")+` AS actor_name,
 					p.created_at
 				FROM proposals p
 				JOIN nodes n ON n.id = p.node_id
@@ -163,7 +163,7 @@ func UserActivityFeed(db *database.DB) http.HandlerFunc {
 // written to end for notifications (issue #56).
 func activityLink(itemType, slug, id string) string {
 	switch itemType {
-	case "proposal":
+	case "proposal", "sense_check":
 		return weblink.Proposal(slug, id)
 	case "event":
 		return weblink.Event(id)

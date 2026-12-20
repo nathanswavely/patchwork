@@ -8,6 +8,11 @@
  * email now carries a six-digit code, and typing it here finishes the sign-in
  * in the tab that asked.
  *
+ * The round trip is one copy shared by every page with an email field: the
+ * logic is lib/emailLink.svelte.js and the sent state is the EmailLinkSent
+ * component, both drawn by the sign-in page and by the page somebody is sent
+ * to make a patch.
+ *
  * There is no Svelte render library in this project, so component wiring is
  * asserted against source text (CLAUDE.md, "Verifying frontend changes").
  */
@@ -21,7 +26,16 @@ function source(relPath) {
 }
 
 describe('the code form on the sent-email state', () => {
-  const src = source('pages/Login.svelte');
+  const src = source('components/EmailLinkSent.svelte');
+  const logic = source('lib/emailLink.svelte.js');
+
+  it('is drawn by the sign-in page from the shared flow', () => {
+    const login = source('pages/Login.svelte');
+    expect(login).toContain('const flow = createEmailLink(() => redirectTo);');
+    expect(login).toContain('<EmailLinkSent {flow} />');
+    // One copy of the round trip: the page holds none of its own.
+    expect(login).not.toContain('auth/magic-link');
+  });
 
   it('offers the code under the "Check your email" text', () => {
     expect(src).toContain('Check your email');
@@ -38,34 +52,35 @@ describe('the code form on the sent-email state', () => {
   });
 
   it('posts email and code to the verify endpoint', () => {
-    expect(src).toContain("api('auth/magic-link/verify'");
-    expect(src).toMatch(/body: \{ email, code: signInCode \}/);
-    expect(src).toMatch(/method: 'POST'/);
+    expect(logic).toContain("api('auth/magic-link/verify'");
+    expect(logic).toMatch(/body: \{ email, code \}/);
+    expect(logic).toMatch(/method: 'POST'/);
   });
 
   it('sends a first-time address to username selection with the signup token', () => {
     // docs/adr/013: an address with no account gets a signup token, not an
     // account named after the email.
-    expect(src).toContain("res?.status === 'username_required'");
-    expect(src).toContain("'/signup/complete?token=' + encodeURIComponent(res.signup_token)");
-    expect(src).toContain("'&redirect=' + encodeURIComponent(redirectTo)");
+    expect(logic).toContain("res?.status === 'username_required'");
+    expect(logic).toContain("'/signup/complete?token=' + encodeURIComponent(res.signup_token)");
+    expect(logic).toContain("'&redirect=' + encodeURIComponent(redirectTo)");
   });
 
   it('signs an existing account in and honours the redirect', () => {
-    expect(src).toMatch(/await login\(\);\s*\n\s*navigate\(redirectTo\);/);
+    expect(logic).toMatch(/await login\(\);\s*\n\s*navigate\(redirectTo\);/);
   });
 
   it('shows the refusal under the form, like the other forms do', () => {
-    expect(src).toContain('{#if codeError}');
-    expect(src).toContain('<p class="lt-error-text">{codeError}</p>');
+    expect(src).toContain('{#if flow.codeError}');
+    expect(src).toContain('<p class="lt-error-text">{flow.codeError}</p>');
   });
 
   it('keeps the "Use a different email" way out, and clears the code with it', () => {
     expect(src).toContain('Use a different email');
-    expect(src).toMatch(/emailSent = false;[^}]*signInCode = '';/);
+    expect(src).toContain('onclick={flow.reset}');
+    expect(logic).toMatch(/function reset\(\) \{[^}]*sent = false;[^}]*code = '';/);
   });
 
   it('disables the button while a code is in flight or nothing is typed', () => {
-    expect(src).toContain('disabled={codeLoading || !signInCode.trim()}');
+    expect(src).toContain('disabled={flow.codeLoading || !flow.code.trim()}');
   });
 });

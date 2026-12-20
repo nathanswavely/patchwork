@@ -9,11 +9,12 @@
    * is the one component that knows how much room it has:
    *
    *   sheet  — at the foot of a phone. Two heights and no third: at rest
-   *            the profile's head with the first glimpse starting under
-   *            it and cut by the fold, pulled up the whole thing, full
-   *            screen. The cut is the invitation: a sheet that ended
-   *            cleanly at its buttons looked finished, and nothing said
-   *            there was anything to pull up for.
+   *            one height for every patch, showing the cover, the name
+   *            and the relationship row, with whatever follows cut by the
+   *            fold; pulled up, the whole thing, to just short of the top
+   *            of the screen. The cut is the invitation: a sheet that
+   *            ended cleanly at its buttons looked finished, and nothing
+   *            said there was anything to pull up for.
    *   panel  — in the cards pane's slot, in the list's place. One height,
    *            no drag: that room already shows a surface and a list at
    *            once, and the profile takes the list's box rather than
@@ -23,7 +24,9 @@
    * Never modal. In the panel form the canvas behind stays live — hover
    * still previews, panning still pans — so no scrim, and Escape rather
    * than a click-behind closes it, since a pan that begins with a click
-   * would otherwise dismiss what the reader is reading.
+   * would otherwise dismiss what the reader is reading. The sheet has a
+   * scrim (see "The scrim" below): light and untouchable at rest, so the
+   * quilt behind still takes every tap, and full once the sheet is up.
    *
    * The sheet is one tall box translated down so only its head shows,
    * rather than a short box that grows. A transform animates for free and
@@ -66,41 +69,31 @@
   let loaded = $state(null);
   let glimpsesActive = $derived(!isSheet || expanded);
 
-  // How much of what follows the head shows at rest, past the head's foot:
-  // enough for the first section's rule, its title and a line of it, cut
-  // off. The cut is doing the work, so the amount is a constant rather than
-  // a measurement — it is the same invitation on every patch.
-  const PEEK = 96;
-
-  // How much of the foot the sheet must leave showing at rest, measured
-  // rather than assumed: a cover plus a name that wraps to three lines is a
-  // different height on every patch, and a guessed fraction would be wrong
-  // for most of them.
-  //
-  // Measured from the sheet's own top edge to the foot of the head, not the
-  // head's height — the same distinction IntroCard makes about publishing
-  // what it occupies rather than what it is. The head's height alone left
-  // the handle above it unaccounted for, which put the relationship row 25
-  // pixels below the fold: a control the reader could see the top of and
-  // not press.
+  // --- The resting height -----------------------------------------------
+  // One height for every patch, set in CSS (`--dock-rest`) and never
+  // measured from the content. It used to be measured — the head's foot
+  // plus a peek — and the head holds the description, so a patch with a
+  // long one asked for a resting height taller than the screen: the sheet
+  // was translated past the top, its cover and name went off screen, and
+  // the reader met the tail of the description with Follow somewhere above
+  // it. A constant cannot do that. What makes a constant safe is the
+  // sheet's order (PatchProfileHead's `sheet` layout): the relationship row
+  // sits directly under the cover, ahead of the description, so the name
+  // and the primary action are inside the resting height whatever the
+  // patch wrote about itself.
   let sheetEl = $state(null);
-  let headEl = $state(null);
-  let restH = $state(0);
+
+  // The sheet slides in from the foot, so its first frame is drawn below
+  // the screen and the next one at rest.
+  let arrived = $state(false);
   $effect(() => {
-    const head = headEl;
-    const sheet = sheetEl;
-    if (!head || !sheet || typeof ResizeObserver === 'undefined') return;
-    const measure = () => {
-      restH = Math.ceil(head.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top) + PEEK;
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(head);
-    window.addEventListener('resize', measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', measure);
-    };
+    let id = requestAnimationFrame(() => {
+      arrived = true;
+      // With no transition to wait for (reduced motion) the sheet is
+      // already at rest on the next frame.
+      id = requestAnimationFrame(measureRest);
+    });
+    return () => cancelAnimationFrame(id);
   });
 
   // A new patch arrives in the same sheet (the surface replaces the address
@@ -111,6 +104,13 @@
     void host;
     expanded = false;
     dragY = 0;
+  });
+
+  // Back at rest the sheet shows the top of its content, never wherever
+  // the reader had scrolled to while it was up: at rest nothing scrolls, so
+  // an offset left behind would be a position they could not leave.
+  $effect(() => {
+    if (!expanded && scrollEl) scrollEl.scrollTop = 0;
   });
 
   // --- The pull ---------------------------------------------------------
@@ -134,15 +134,30 @@
   let dragY = $state(0);
   let dragFrom = null;
   let dragPulled = false;
-  let dragMaxUp = Infinity;
+  let dragMaxUp = 0;
+  // The distance between the two heights and how much of the sheet shows
+  // at rest, both as last measured: the scrim reads them during a pull.
+  let travel = $state(1);
+  let restVisible = $state(300);
   let lastY = 0;
   let lastT = 0;
   let velocity = 0;
   // When the last pull let go: the click a pull ends in is not a press.
   let pulledAt = 0;
   const FLICK = 0.5; // px per ms
+  // How far a slow pull must travel before letting go commits to it.
+  const REACH = 100;
 
   let scrollEl = $state(null);
+
+  // Called only while the sheet is settled at rest: once it has slid in,
+  // and again as a pull begins.
+  function measureRest() {
+    if (!sheetEl || expanded || dragY !== 0) return;
+    const top = sheetEl.getBoundingClientRect().top;
+    restVisible = Math.max(1, window.innerHeight - top);
+    travel = Math.max(1, top - sheetEl.offsetTop);
+  }
 
   function pullBegin(y) {
     dragFrom = y;
@@ -151,8 +166,12 @@
     lastY = y;
     lastT = performance.now();
     velocity = 0;
-    // At rest the sheet rises at most until its top meets the screen's.
-    dragMaxUp = sheetEl ? Math.max(0, sheetEl.clientHeight - restH) : Infinity;
+    // How far the sheet travels between its two heights, measured from
+    // where it is rather than computed from the resting height, which is a
+    // CSS length with a safe-area inset in it.
+    if (!expanded) measureRest();
+    // At rest the sheet rises at most to its pulled-up height.
+    dragMaxUp = travel;
   }
 
   function pullMove(y) {
@@ -171,18 +190,18 @@
   function dragEnd() {
     if (dragFrom === null) return;
     dragFrom = null;
-    const travel = dragY;
+    const moved = dragY;
     dragY = 0;
     if (dragPulled) pulledAt = performance.now();
     // A finger that stopped before letting go has not flicked anything.
     const flick = performance.now() - lastT < 80 ? velocity : 0;
-    const reach = Math.max(80, restH / 3);
+    const reach = REACH;
     if (expanded) {
-      if (travel > window.innerHeight / 4 || (travel > 0 && flick > FLICK)) expanded = false;
+      if (moved > window.innerHeight / 4 || (moved > 0 && flick > FLICK)) expanded = false;
       return;
     }
-    if (travel < -reach || (travel < 0 && flick < -FLICK)) expanded = true;
-    else if (travel > reach || (travel > 0 && flick > FLICK)) onClose();
+    if (moved < -reach || (moved < 0 && flick < -FLICK)) expanded = true;
+    else if (moved > reach || (moved > 0 && flick > FLICK)) onClose();
   }
 
   // The handle's pointer pull, for a mouse or a pen: a finger on the handle
@@ -280,6 +299,48 @@
     else if (isSheet) expanded = false;
   }
 
+  // At rest a tap on the sheet — not on a link or a button on it — pulls
+  // it up: the cut-off content is the thing the reader was reaching for.
+  function restTap(e) {
+    if (isSheet && !expanded && !e.target.closest('a, button')) expanded = true;
+  }
+
+  // A keyboard reaches what the fold hides: at rest the body does not
+  // scroll, so focus landing below the fold would be focus on something
+  // nobody can see (and the browser would scroll the clipped box to show
+  // it, which is the part-way-down sheet this component exists to avoid).
+  // The sheet goes up instead.
+  function restFocus(e) {
+    if (!isSheet || expanded) return;
+    if (!e.target.matches?.(':focus-visible')) return;
+    if (e.target.getBoundingClientRect().bottom > window.innerHeight) expanded = true;
+  }
+
+  // --- The scrim ----------------------------------------------------------
+  // A patch's cover is its own fabric, any colours it chose, and laid
+  // straight on the quilt it argued with the tiles around it. The scrim
+  // sets the sheet apart from the quilt. Two strengths, following the
+  // sheet's two heights:
+  //
+  //   at rest   — light, and it takes no touches (`pointer-events: none`):
+  //               the quilt behind still pans, another patch can still be
+  //               tapped, and a tap on bare canvas still dismisses.
+  //   pulled up — full, and it takes them: the strip of quilt left above
+  //               the sheet is a way back down, not a way to another patch.
+  //
+  // During a pull it follows the finger between the two, and fades out
+  // with a sheet being pulled away.
+  let lift = $derived(
+    dragY === 0 ? (expanded ? 1 : 0)
+      : expanded ? Math.max(0, 1 - dragY / travel)
+      : Math.min(1, Math.max(0, -dragY / travel))
+  );
+  let stay = $derived(
+    !arrived ? 0
+      : !expanded && dragY > 0 ? Math.max(0, 1 - dragY / restVisible)
+      : 1
+  );
+
   // Escape closes the dock — unless a modal dialog is open above it, which
   // owns the key (a native <dialog> closes itself on Escape): the keydown
   // still reaches the window, so without this one Escape closed the join
@@ -328,9 +389,9 @@
   // already the name a sighted reader sees.
   let regionName = $derived(seed?.name || slug);
 
-  // Where the sheet sits: fully up, or down by everything but its head.
-  // While a finger is on it, wherever the finger says.
-  let restOffset = $derived(restH > 0 ? `calc(100% - ${restH}px)` : '100%');
+  // Where the sheet sits: fully up, or down by everything but its resting
+  // height. While a finger is on it, wherever the finger says.
+  let restOffset = $derived(arrived ? 'calc(100% - var(--dock-rest))' : '100%');
   let offset = $derived(
     !isSheet ? '0px'
       : dragY !== 0 ? `calc(${expanded ? '0px' : restOffset} + ${dragY}px)`
@@ -339,6 +400,20 @@
 </script>
 
 <svelte:window onkeydown={onKeydown} />
+
+{#if isSheet}
+  <!-- A sibling of the sheet, not a child: the sheet is transformed, and a
+       fixed box inside a transformed one is fixed to it, not the screen. -->
+  <!-- svelte-ignore a11y_no_static_element_interactions a11y_click_events_have_key_events -->
+  <div
+    class="dock-scrim"
+    class:active={expanded}
+    class:dragging={dragY !== 0}
+    style="--dock-lift: {lift}; --dock-stay: {stay}"
+    aria-hidden="true"
+    onclick={() => { expanded = false; }}
+  ></div>
+{/if}
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <section
@@ -351,6 +426,7 @@
   style="--dock-y: {offset}"
   aria-label={regionName}
   onclickcapture={swallowPullClick}
+  ontransitionend={(e) => { if (e.target === sheetEl) measureRest(); }}
 >
   {#if isSheet}
     <!-- The handle: the pull's target, and at full screen one of only
@@ -372,35 +448,34 @@
     <X size={16} weight="bold" />
   </button>
 
-  <div bind:this={scrollEl} class="dock-scroll lt-scroll-thin" class:scrollable={glimpsesActive}>
+  <!-- svelte-ignore a11y_no_static_element_interactions a11y_click_events_have_key_events -->
+  <div
+    bind:this={scrollEl}
+    class="dock-scroll lt-scroll-thin"
+    class:scrollable={glimpsesActive}
+    onclick={restTap}
+    onfocusin={restFocus}
+  >
     {#if host}
       <!-- Another quilt's patch: read-only, and every act on it a doorway
            (docs/adr/024). It has no glimpses to defer, so both heights
            hold the whole card. -->
       <RemotePatch {host} {slug} />
     {:else}
-      <div class="dock-head" bind:this={headEl}>
+      <div class="dock-head">
         <PatchProfileHead
           {slug}
           {seed}
-          layout="docked"
+          layout={isSheet ? 'sheet' : 'docked'}
           onToQuilt={onClose}
           onLoaded={(state) => { loaded = state; }}
           {onStanding}
         />
       </div>
-      <!-- The gap between the row and the first glimpse's rule is the
-           container's (PatchProfileHead ends at its row), so it is set
-           here, the way the page sets its own. At rest a tap on the cut-off
-           content — not on a link in it — pulls the sheet up: it is the
-           thing the reader was reaching for. -->
-      <!-- svelte-ignore a11y_no_static_element_interactions a11y_click_events_have_key_events -->
-      <div
-        class="dock-glimpses"
-        onclick={(e) => {
-          if (isSheet && !expanded && !e.target.closest('a, button')) expanded = true;
-        }}
-      >
+      <!-- The gap between the head and the first glimpse's rule is the
+           container's (PatchProfileHead ends where its content does), so it
+           is set here, the way the page sets its own. -->
+      <div class="dock-glimpses">
           <PatchProfileGlimpses
             {slug}
             active={glimpsesActive}
@@ -436,9 +511,20 @@
     position: fixed;
     left: 0;
     right: 0;
-    top: 0;
-    height: 100vh;
-    height: 100dvh;
+    /* Pulled up it stops short of the top of the screen: the strip left
+       above it keeps the sheet a sheet (the scrimmed quilt is still there,
+       and a tap on it brings the sheet back down) and keeps the cover's
+       corner buttons out from under a notch or a status bar. */
+    --dock-top: max(44px, calc(env(safe-area-inset-top, 0px) + 12px));
+    /* The resting height: the same on every patch. 300px holds the cover,
+       the relationship row under it and a cut-off line or two of what
+       follows; on a short screen (a phone on its side) it gives way so the
+       surface behind is never covered whole. The home indicator's inset is
+       added, not absorbed: the row keeps its place above it. */
+    --dock-rest: calc(min(300px, 60%) + env(safe-area-inset-bottom, 0px));
+    top: var(--dock-top);
+    height: calc(100vh - var(--dock-top));
+    height: calc(100dvh - var(--dock-top));
     /* Over the canvas and its floating buttons (20), the rail (55) and the
        bar (60): it is the answer to the tap that is still on screen. */
     z-index: 65;
@@ -464,12 +550,42 @@
     transition: none;
   }
 
-  .dock.sheet.expanded {
-    border-radius: 0;
+  @media (prefers-reduced-motion: reduce) {
+    .dock.sheet { transition: none; }
+  }
+
+  /* ---- The scrim behind a sheet --------------------------------------- */
+  /* Just under the sheet (65) and over everything the sheet is over. Its
+     strength is one number between the resting share and 1, following the
+     sheet's lift; `--dock-stay` fades it with a sheet that is arriving or
+     being pulled away. */
+  .dock-scrim {
+    /* How much of the full scrim shows at rest. Light enough that the
+       quilt is still plainly the quilt and its badges still read. */
+    --dock-scrim-rest: 0.4;
+    position: fixed;
+    inset: 0;
+    z-index: 64;
+    background: var(--color-fabric-scrim);
+    opacity: calc((var(--dock-scrim-rest) + (1 - var(--dock-scrim-rest)) * var(--dock-lift)) * var(--dock-stay));
+    transition: opacity 220ms cubic-bezier(0.32, 0.72, 0, 1);
+    /* At rest the quilt behind is live: every touch goes through. */
+    pointer-events: none;
+  }
+
+  /* Pulled up, the strip above the sheet is the way back down, and a
+     stroke on it moves nothing behind. */
+  .dock-scrim.active {
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  .dock-scrim.dragging {
+    transition: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .dock.sheet { transition: none; }
+    .dock-scrim { transition: none; }
   }
 
   /* The handle lies over the cover, where a thumb arrives, rather than in a
@@ -477,8 +593,7 @@
      is sized to its hit area, not to the bar it draws, and centred rather
      than full width so the cover's own corners — dismiss on the left,
      Settings and the overflow on the right — stay pressable under it. Out
-     of the flow, so the rest height (measured to the head's foot from the
-     sheet's top) is unchanged by it. */
+     of the flow, so nothing under it moves. */
   .dock-handle {
     position: absolute;
     top: 0;
@@ -566,9 +681,9 @@
     padding: 0 var(--pw-gutter);
   }
 
-  /* Only a sheet pulled up scrolls. At rest what shows below the head is
-     the peek, reached by the pull, and a scrollable rest state would
-     swallow it. */
+  /* Only a sheet pulled up scrolls. At rest what shows below the row is
+     cut by the fold and reached by the pull, and a scrollable rest state
+     would swallow the pull. */
   .dock-scroll.scrollable {
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -586,7 +701,7 @@
     margin-top: 1.5rem;
   }
 
-  /* At rest the sheet covers the tab bar, so nothing below it keeps the
-     relationship row clear of a home indicator — the peek does: the row
-     sits PEEK pixels above the fold, further than any inset reaches. */
+  /* At rest the sheet covers the tab bar, and the resting height adds the
+     home indicator's inset to itself (--dock-rest), so the relationship row
+     stays where it is on a phone that has one. */
 </style>

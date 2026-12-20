@@ -104,7 +104,7 @@ describe('docs/adr/2026-09-17-an-admin-tab-answers-one-question.md: the flat sch
 
   it('is wired as a wildcard alias behind every explicit admin route', () => {
     const app = source('App.svelte');
-    expect(app).toContain("addRoute('/admin/*', 'redirectAdminLegacy')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/admin/*', 'redirectAdminLegacy')");
     expect(app).toContain('redirectAdminLegacy: (p) => legacyAdminPath(p.rest)');
     expect(app).toContain("adminReviewIndex: () => (isNarrow() ? null : adminTabLanding('review'))");
     expect(app).toContain("adminSettingsIndex: () => (isNarrow() ? null : adminTabLanding('settings'))");
@@ -183,7 +183,7 @@ describe('docs/adr/2026-09-17-an-admin-tab-answers-one-question.md: every route 
 
   for (const [path, name] of routes) {
     it(`${path} → ${name}, in the admin shell and behind the session gate`, () => {
-      expect(app).toContain(`addRoute('${path}', '${name}')`);
+      expect(source('lib/appRoutes.js')).toContain(`addRoute('${path}', '${name}')`);
       const adminSet = app.match(/const adminRoutes = new Set\(\[[^\]]*\]\)/s)?.[0] || '';
       expect(adminSet).toContain(`'${name}'`);
       const authGuard = app.match(/let authRequired = \$derived\(\s*\[[^\]]*\]/s)?.[0] || '';
@@ -193,7 +193,7 @@ describe('docs/adr/2026-09-17-an-admin-tab-answers-one-question.md: every route 
 
   it('no flat admin route survives as a registered page', () => {
     for (const rest of ['reports', 'tags', 'claims', 'quilt', 'legal', 'attestation']) {
-      expect(app).not.toContain(`addRoute('/admin/${rest}',`);
+      expect(source('lib/appRoutes.js')).not.toContain(`addRoute('/admin/${rest}',`);
     }
   });
 });

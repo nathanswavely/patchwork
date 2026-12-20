@@ -1,6 +1,9 @@
 # An event says what it costs and who can get in
 
-Date: 2026-11-02. Status: **proposed**, not built.
+Date: 2026-11-02. Status: **proposed**, not built, except that
+docs/adr/2026-12-09-an-event-may-say-it-is-paid.md built the `paid` value
+of `events.admission` and nothing else here. That record also records the
+owner's decision against a `free` value for now.
 Applies docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md (nothing is
 answered by silence; content written elsewhere carries only what its source
 said), docs/adr/079 (a parser fills what the feed is authoritative about),

@@ -129,8 +129,17 @@ func typeCheckThisPackage(t *testing.T) (map[string]*ast.File, *types.Info) {
 }
 
 // isInstanceRoleCheck reports whether n compares a *model.User's Role
-// against the literal "admin".
+// against the literal "admin", or calls the User method that does
+// (ActsAsInstanceAdmin). The method is the same question with the suspension
+// check folded in, so moving a site onto it must not move it out of this
+// inventory.
 func isInstanceRoleCheck(n ast.Node, info *types.Info) bool {
+	if call, ok := n.(*ast.CallExpr); ok {
+		if sel, ok := call.Fun.(*ast.SelectorExpr); ok && sel.Sel.Name == "ActsAsInstanceAdmin" {
+			return isModelUser(info.TypeOf(sel.X))
+		}
+		return false
+	}
 	bin, ok := n.(*ast.BinaryExpr)
 	if !ok || (bin.Op != token.EQL && bin.Op != token.NEQ) {
 		return false
@@ -144,7 +153,10 @@ func isUserRoleSelector(e ast.Expr, info *types.Info) bool {
 	if !ok || sel.Sel.Name != "Role" {
 		return false
 	}
-	typ := info.TypeOf(sel.X)
+	return isModelUser(info.TypeOf(sel.X))
+}
+
+func isModelUser(typ types.Type) bool {
 	if ptr, ok := typ.(*types.Pointer); ok {
 		typ = ptr.Elem()
 	}

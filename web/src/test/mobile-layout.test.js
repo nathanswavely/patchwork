@@ -73,7 +73,7 @@ describe('ConfirmAction fits the row it opens in', () => {
   });
 
   it('keeps the prompt for a screen reader while hiding it on a phone', () => {
-    expect(src).toContain("prompt: 'Are you sure?',");
+    expect(src).toContain("prompt = 'Are you sure?',");
     expect(lt).toMatch(/@media \(max-width: 640px\) \{\s*\.lt-confirm-prompt \{\s*position: absolute;/);
   });
 });
@@ -197,7 +197,7 @@ describe('pickers a finger can use', () => {
 
   it('Save follows the picking on a phone, in Appearance and the quilt icon', () => {
     expect(source('pages/PatchSettingsAppearance.svelte')).toContain('let showSaveBar = $derived(isNarrow() && dirty);');
-    expect(source('pages/AdminQuiltSettings.svelte')).toContain('{#if isNarrow() && iconDirty}');
+    expect(source('components/QuiltIconSettings.svelte')).toContain('{#if isNarrow() && iconDirty}');
   });
 });
 
@@ -242,7 +242,7 @@ describe('copy pass A and C (2026-09-28)', () => {
     const files = [
       'components/StepUpPrompt.svelte', 'lib/webauthn.js', 'pages/AccountSettings.svelte',
       'pages/AdminAggregators.svelte', 'pages/AdminApps.svelte', 'pages/Discover.svelte',
-      'pages/PatchSettingsSources.svelte', 'pages/SocialHome.svelte', 'components/VoteSection.svelte',
+      'pages/PatchSettingsSources.svelte', 'components/ListingCalendars.svelte', 'pages/SocialHome.svelte', 'components/VoteSection.svelte',
       'components/StickyVoteBar.svelte', 'components/TemplatePreviewDrawer.svelte',
     ];
     for (const f of files) {
@@ -255,7 +255,7 @@ describe('copy pass A and C (2026-09-28)', () => {
   it('says tap, open or pick where it said click', () => {
     expect(source('components/BlockDrafter.svelte')).toContain('Tap a piece to color it');
     expect(source('components/MapLocationPicker.svelte')).toContain('or tap elsewhere');
-    expect(source('pages/Login.svelte')).toContain('Open the link to continue.');
+    expect(source('components/EmailLinkSent.svelte')).toContain('Open the link to continue.');
   });
 
   it("names what a report is about in the UI's words", () => {
@@ -270,7 +270,7 @@ describe('copy pass A and C (2026-09-28)', () => {
   });
 
   it('folds rare sections and long explanations on a phone only', () => {
-    const account = source('pages/AccountSettings.svelte');
+    const account = source('pages/AccountSettings.svelte') + source('components/DeleteAccountSection.svelte');
     // Liquid Textile's fold(): held open from 641px, folded below it.
     expect(account.split('<details class="lt-fold" use:ltFold>').length - 1).toBe(4);
     expect(source('pages/PatchSettingsSources.svelte')).toContain('<details class="lt-fold intro-fold" use:ltFold>');

@@ -1,4 +1,5 @@
 <script>
+  import PersonName from './PersonName.svelte';
   import { api } from '../lib/api.js';
   import { getUser } from '../stores/auth.svelte.js';
   import { formatDay } from '../lib/datetime.js';
@@ -39,6 +40,12 @@
   // inference rather than reporting that a contest which seated a council
   // seated none.
   let outcomeStored = $derived(candidates.some((c) => c.seated));
+  // Who is level on approvals for the last seat while voting is open. The
+  // server sends it only then: afterwards the page names who was seated.
+  let tieNames = $derived(phase === 'voting' ? proposal?.election_tie || [] : []);
+  let tieList = $derived(
+    tieNames.length > 1 ? `${tieNames.slice(0, -1).join(', ')} and ${tieNames[tieNames.length - 1]}` : '',
+  );
   // Named rather than repeated inline, because the losing rows need its
   // negation and were rendering a blank: a former chair read one row saying
   // "seated" and the row under it saying nothing at all, and sat wondering
@@ -253,6 +260,12 @@
       </p>
     {/if}
 
+    {#if tieList}
+      <p class="small tie">
+        {tieList} have the same number of approvals for the last seat. If that holds when voting closes, the seat goes to whoever stood first.
+      </p>
+    {/if}
+
     {#if candidates.length === 0}
       <p class="lt-muted small">
         {phase === 'nominating' ? 'Nobody has stood yet.' : 'Nobody stood.'}
@@ -272,7 +285,7 @@
                 <input type="checkbox" checked={approved.has(c.id)} onchange={() => toggle(c.id)} disabled={busy} />
               </label>
             {/if}
-            <a class="who" href={`/users/${c.username}`}>{c.display_name || c.username}</a>
+            <span class="who"><PersonName name={c.display_name} username={c.username} patchName={c.patch_name} /></span>
             {#if phase !== 'nominating'}
               <span class="count">{c.approvals} approval{c.approvals === 1 ? '' : 's'}</span>
             {/if}

@@ -12,6 +12,7 @@
  * regression: both bugs were a wrong key/missing param in the source.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { patchFormSource } from './patchFormSource.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { api } from '../lib/api.js';
@@ -65,16 +66,17 @@ describe('#46: patch address uses the address key', () => {
   });
 
   it('PatchForm binds and submits address', () => {
-    const src = source('pages/PatchForm.svelte');
+    const src = patchFormSource();
     expect(src).toMatch(/address:\s*address\.trim\(\)/);
     // "location" must not appear as a submitted key on a patch.
     expect(src).not.toMatch(/location:\s*location\.trim\(\)/);
   });
 
-  it('PatchSettingsInfo reads and saves address', () => {
-    const src = source('pages/PatchSettingsInfo.svelte');
-    expect(src).toContain("saveField('address'");
-    expect(src).toContain('node?.address');
+  it('Patch Settings reads and saves address', () => {
+    // The address is one of a location's fields now, kept by the editor.
+    const src = source('pages/PatchSettingsInfo.svelte') + source('components/LocationsEditor.svelte');
+    expect(src).toMatch(/address:\s*only\.address/);
+    expect(src).toContain('bind:value={draft.address}');
     expect(src).not.toContain("saveField('location'");
     expect(src).not.toContain('node?.location');
   });

@@ -320,6 +320,12 @@ func stewardSession(t *testing.T, f *routeFixture) string {
 	if err != nil {
 		t.Fatalf("create steward session: %v", err)
 	}
+	// Grant a live step-up window so SudoRequired-wrapped patch handlers are
+	// entered by steward too; otherwise SudoRequired returns 403 before any
+	// handler-level instance-admin bypass could be observed.
+	if _, err := auth.GrantSudo(f.db, token); err != nil {
+		t.Fatalf("grant steward sudo: %v", err)
+	}
 	return token
 }
 

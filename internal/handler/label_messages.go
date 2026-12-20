@@ -43,6 +43,9 @@ var labelMessageTopics = map[string]string{
 	"other":          "Something else",
 }
 
+// labelMessageAppealWords are what the bell says for an appeal of a suspension.
+const labelMessageAppealWords = "An appeal of a suspension"
+
 // looksLikeAddress is the whole of the check on an address given for an
 // answer: one @, something on both sides, no spaces, a length a mailbox can
 // have. Whether it is real is the admin's to find out by writing to it.
@@ -72,14 +75,14 @@ func cutRunes(s string, n int) string {
 	return string([]rune(s)[:n])
 }
 
-// PostLabelMessage handles POST /api/v1/label/message. Open to anyone and
-// wrapped in its own rate limiter and AuthOptional where it is routed.
+// PostLabelMessage handles POST /api/v1/label/message, the quilt's feedback
+// form. Open to anyone and wrapped in its own rate limiter and AuthOptional
+// where it is routed. It answers whether or not a Label is published: the
+// route keeps its name, but feedback is the quilt's and not the Label's
+// (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md). Until then it was
+// a 404 on a quilt with no Label, which left that quilt with no way in.
 func PostLabelMessage(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if _, _, _, _, _, _, published, ok := loadLabelRow(db); !ok || !published {
-			http.Error(w, `{"error":"not found"}`, http.StatusNotFound)
-			return
-		}
 
 		var req struct {
 			Topic   string `json:"topic"`
@@ -187,6 +190,7 @@ type labelMessageView struct {
 	Page              string              `json:"page"`
 	QuiltVersion      string              `json:"quilt_version"`
 	Client            string              `json:"client"`
+	Appeal            bool                `json:"appeal"`
 	Status            string              `json:"status"`
 	Reply             string              `json:"reply"`
 	HandledByUsername string              `json:"handled_by_username"`
@@ -200,7 +204,7 @@ type labelMessageView struct {
 // message and later deleted their account reads as a blank handle, never
 // their retired one.
 var labelMessageSelect = `SELECT m.id, m.topic, m.body, m.reply_to, m.page, m.quilt_version, m.client,
-		m.status, m.reply, m.created_at, m.updated_at,
+		m.appeal, m.status, m.reply, m.created_at, m.updated_at,
 		COALESCE(u.id, ''), ` + usernameExpr("u") + `, ` + displayNameExpr("u") + `,
 		` + usernameExpr("h") + `
 	FROM label_messages m
@@ -211,7 +215,7 @@ func scanLabelMessage(sc interface{ Scan(...any) error }) (labelMessageView, err
 	var m labelMessageView
 	var sender labelMessageSender
 	err := sc.Scan(&m.ID, &m.Topic, &m.Body, &m.ReplyTo, &m.Page, &m.QuiltVersion, &m.Client,
-		&m.Status, &m.Reply, &m.CreatedAt, &m.UpdatedAt,
+		&m.Appeal, &m.Status, &m.Reply, &m.CreatedAt, &m.UpdatedAt,
 		&sender.ID, &sender.Username, &sender.DisplayName, &m.HandledByUsername)
 	if err != nil {
 		return m, err
@@ -409,7 +413,7 @@ func AdminAnswerLabelMessage(db *database.DB) http.HandlerFunc {
 				EntityID: id,
 				Title:    "Reply to your message",
 				Body:     reply,
-				Link:     weblink.Label(),
+				Link:     weblink.Feedback(),
 			})
 		case newStatus == "handled" && senderID.Valid && senderID.String != "":
 			CreateNotification(db, senderID.String, "report.resolved", "Message read",

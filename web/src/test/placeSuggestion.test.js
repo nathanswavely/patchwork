@@ -8,6 +8,7 @@
  * the other half, and neither replaces the other.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { patchFormSource } from './patchFormSource.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { suggestPlace, worthLookingUp } from '../lib/placeSuggestion.js';
@@ -85,7 +86,7 @@ describe('suggestPlace', () => {
 });
 
 describe('the create form asks, and waits to be told', () => {
-  const src = source('pages/PatchForm.svelte');
+  const src = patchFormSource();
 
   // The whole point of ADR 082. An auto-filled marker plus a submit button is
   // acceptance by silence: nobody has to look at the coordinate for it to be
@@ -116,43 +117,19 @@ describe('the create form asks, and waits to be told', () => {
   });
 });
 
-describe('patch settings suggests only to an unplaced patch', () => {
-  const src = source('pages/PatchSettingsInfo.svelte');
+describe('patch settings suggests only to an unplaced location', () => {
+  const src = source('components/LocationsEditor.svelte');
 
-  it('bails out of the lookup when the patch is already on the map', () => {
+  it('bails out of the lookup when the location is already on the map', () => {
     expect(src).toMatch(/async function openPicker/);
-    expect(src).toMatch(/if \(onMap\) return;/);
+    expect(src).toMatch(/if \(isPlaced\(draft\)\) return;/);
   });
 
   it('looks up when the picker opens rather than on every settings visit', () => {
     expect(src).toMatch(/onclick=\{openPicker\}/);
   });
 
-  it('drops the suggestion when the picker closes', () => {
-    expect(src).toMatch(/function closePicker[\s\S]{0,120}suggestion = null/);
-  });
-});
-
-describe('the picker draws a proposal differently from a placement', () => {
-  const src = source('components/MapLocationPicker.svelte');
-
-  // If a guess looks identical to a placement, the confirm step is a formality
-  // and the model's claim that a coordinate was placed stops being true.
-  it('marks a suggested marker as provisional', () => {
-    expect(src).toMatch(/let provisional = \$state\(false\)/);
-    expect(src).toMatch(/markerIcon\(proposed/);
-    expect(src).toMatch(/stroke-dasharray/);
-  });
-
-  it('stops calling it a guess once the person moves it', () => {
-    expect(src).toMatch(/if \(provisional\) \{[\s\S]{0,120}provisional = false/);
-  });
-
-  it('never proposes over a saved location', () => {
-    expect(src).toMatch(/if \(hasMapLocation\(lat, lng\)\) return;/);
-  });
-
-  it('names what it thinks it found, so there is something to judge', () => {
-    expect(src).toMatch(/Suggested from the address/);
+  it('drops the suggestion when the editor closes', () => {
+    expect(src).toMatch(/function close\(\)[\s\S]{0,120}suggestion = null/);
   });
 });

@@ -30,30 +30,40 @@ describe('F-026: the role chip holds what the role changes, the exit last', () =
     expect(firstMenu).toContain('lt-menu-divider');
   });
 
-  it("points an admin at the patch's settings and anyone else at their own", () => {
+  it("points an admin at the patch's settings, and everyone at their own sheet for this patch", () => {
     expect(src).toContain("{ label: 'Settings', href: `/patches/${slug}/settings` }");
     expect(src).toContain("{ label: 'Notifications', href: `/patches/${slug}/settings/notifications` }");
-    expect(src).toContain("{ label: 'Settings', href: '/settings/patches' }");
-    expect(src).toContain("{ label: 'Notifications', href: '/settings/notifications' }");
+    // A member's and a follower's own settings for this patch open here,
+    // in the sheet (GitHub issue 567), and no longer send them to account
+    // settings to decide how they appear in the patch they are looking at.
+    expect(firstMenu).toContain('You in this patch');
+    expect(firstMenu.indexOf('You in this patch')).toBeLessThan(firstMenu.indexOf('{standing.exit}'));
+    expect(src).not.toContain("href: '/settings/patches'");
+    expect(src).not.toContain("href: '/settings/notifications'");
   });
 });
 
 describe('F-028: My Patches says what is shared, not who can reach whom', () => {
   const src = shipped('pages/UserSettingsPatches.svelte');
-  it('reads "Contact: not shared" and "Contact: N shared"', () => {
-    expect(src).toContain('Contact: {m.contact_items_shared} shared');
-    expect(src).toContain('Contact: not shared');
-    expect(src).not.toContain('Not reachable');
-    expect(src).not.toContain('Reachable by');
+  const sheet = shipped('components/YouInPatchSheet.svelte');
+  it('counts what is shared, on the row and in the sheet', () => {
+    expect(src).toContain("'1 contact item shared'");
+    expect(src).toContain('contact items shared');
+    expect(sheet).toContain('Contact shared here');
+    for (const text of [src, sheet]) {
+      expect(text).not.toContain('Not reachable');
+      expect(text).not.toContain('Reachable by');
+    }
   });
 });
 
 describe('F-030: the role mark on a tile carries its name', () => {
   const src = shipped('components/QuiltCanvas.svelte');
+  const marks = shipped('lib/quiltMarks.js');
   it('names admin, member and follow apart', () => {
-    expect(src).toContain(`if (role === 'admin') return "You're an admin here";`);
-    expect(src).toContain(`if (role === 'member') return "You're a member here";`);
-    expect(src).toContain("if (role === 'follower') return 'You follow this patch';");
+    expect(marks).toContain(`if (role === 'admin') return "You're an admin here";`);
+    expect(marks).toContain(`if (role === 'member') return "You're a member here";`);
+    expect(marks).toContain("if (role === 'follower') return 'You follow this patch';");
   });
   it('gives the mark an accessible name and the tile tip the same words', () => {
     expect(src).toContain(".attr('role', 'img').attr('aria-label', name)");
@@ -80,7 +90,9 @@ describe('F-048 and F-044: an invitation shows where the people are, and says wh
 
   it('reads the invited list the server sends only to admins', () => {
     expect(src).toContain('if (!after) invited = data.invited || [];');
-    expect(src).toContain('{#if invited.length > 0}');
+    // Emailed invitations and the invite link are listed with them
+    // (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md).
+    expect(src).toContain('{#if isAdmin && anyInvited}');
     expect(src).toContain('{invitationNote(person)}');
   });
 

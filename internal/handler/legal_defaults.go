@@ -23,6 +23,19 @@ package handler
 // is true of this deployment right now, because visitor counting is a
 // switch and the policy has to say which way it is set.
 //
+// The paragraph on embeds is bound the same way to
+// internal/handler/embed.go and to where its route is registered
+// (docs/adr/2026-12-09-a-patch-shows-its-events-on-its-own-site.md): no
+// script, no cookie, nothing stored, outside the visitor counter.
+//
+// The paragraph on requests for help is bound to
+// internal/handler/help_request_state.go and help_room.go
+// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
+// decisions 9 and 17): who may read a request is helpRequestViewSQL, and
+// its two numbers are helpEraseAfter and helpGivenConfirmAfter.
+// TestThePrivacyPolicySaysWhatHelpHolds fails when either constant moves
+// and the sentence does not.
+//
 // Formatting: one line per paragraph and per list item — the frontend
 // renders markdown with breaks:true (single newlines become <br>), so a
 // wrapped paragraph would render ragged.
@@ -39,13 +52,19 @@ This site, {quilt_name}, is not for profit and there is no monetization. There a
 
 **Activity.** The patches you join, follow, or administer, the proposals and votes you take part in, and anything you post or edit, events included. There is no RSVP on this site and no record of whether you went to anything.
 
+**Events you say you are going to.** If you mark that you are going to an event, the site keeps that mark so the event shows on your own calendar. Nobody is shown your name, and nothing lists who is going. The event's hosts see how many people are going; on a small event that can be one, so a host may guess who. The mark is deleted 30 days after the event, when you take it back, or when you delete your account. It is never sent to other servers. Whoever runs the database can read it, like everything stored here.
+
 **People you block.** If you block someone, the site keeps that list. It is private to you, no patch admin or site admin screen shows it and it writes nothing to the audit log, and the person who runs the database can read it, as they can everything else stored here.
 
-**Messages to the people who run this site.** If you write to them through the form on the [Label](/label), the site keeps the message, the account it came from or the address you gave for an answer, and when you sent it. If you chose "something is broken", it also keeps the page you sent it from, the version of this site and the browser or app you used. Only this site's administrators can read it.
+**Feedback.** The [feedback form](/feedback) keeps your message, your account or the address you gave, and when you sent it. A "something is broken" report also keeps the page, the site version and your browser or app. Only administrators can read it.
 
-**Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.
+**Requests for help.** A patch can take down a request for help for a person who has no account here, such as someone who phoned. For that person it keeps a name, one way to reach them, an address if they gave one, and what they asked for. Only the patch's coordinators for that kind of help and its admins can read it, and a volunteer can read it only once they accept the request. It is erased 30 days after the request closes. A request marked done closes after 14 days if nobody says otherwise.
+
+**Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The IP address is removed from each entry after 30 days. The audit log records that you voted on a proposal, never how. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.
 
 {usage_stats}
+
+**Embeds.** A patch can embed its public events on its own website. The embed runs no script, sets no cookie and is not counted. Loading it sends this server your IP address, as any web request does.
 
 ## What other people can see
 
@@ -78,7 +97,7 @@ A few conveniences are kept in your browser's own storage rather than on the ser
 
 ## Email
 
-Sign-in links and any notifications you turn on go out through the email server this site's stewards configured. Email always passes through the providers involved on both ends, yours and this site's.
+Sign-in links and any notifications you turn on go out through the email server this site's stewards configured. So does a patch invitation sent by email. The address is deleted when the invitation is used, taken back or expires. Email always passes through the providers involved on both ends, yours and this site's.
 
 ## The seamrip: data portability
 

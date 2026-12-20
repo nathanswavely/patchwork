@@ -6,10 +6,14 @@
    * the shipped template (which tracks the quilt's current name on its
    * own — a rename needs no edit here).
    */
+  import { untrack } from 'svelte';
   import { api } from '../lib/api.js';
   import { ltTabs } from '../lib/lt.js';
   import { showToast } from '../stores/toast.svelte.js';
   import { navigate } from '../stores/router.svelte.js';
+  import { getAiDisclosure, getWhatsNew, setWhatsNew } from '../stores/quilt.svelte.js';
+  import { aiField, aiAnswerMissing } from '../lib/aiUse.js';
+  import AIUseQuestion from '../components/AIUseQuestion.svelte';
   import Skeleton from '../components/Skeleton.svelte';
   import ErrorState from '../components/ErrorState.svelte';
   import { ArrowSquareOut, ArrowCounterClockwise } from 'phosphor-svelte';
@@ -106,6 +110,75 @@
       showToast(e.message || 'Save failed', 'error');
     }
     stewardsBusy = false;
+  }
+
+  // The What's new page
+  // (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md):
+  // one document, newest entry on top, kept in order by hand. Saving tells
+  // nobody. Empty means the quilt keeps no such page: the footer link goes
+  // and /whats-new is not found.
+  let whatsNew = $state('');
+  let whatsNewSaved = $state('');
+  let whatsNewAi = $state(null);
+  let whatsNewAiSaved = $state(null);
+  let whatsNewBusy = $state(false);
+  let whatsNewError = $state('');
+  let whatsNewDirty = $derived(whatsNew !== whatsNewSaved || whatsNewAi !== whatsNewAiSaved);
+
+  // Follows the instance payload, which may arrive after this page mounts:
+  // an editor that stayed empty over a page that exists would overwrite it
+  // on the next save. Never reloads over unsaved typing.
+  $effect(() => {
+    const exists = getWhatsNew();
+    untrack(() => {
+      if (!whatsNewDirty && !whatsNewBusy && exists !== !!whatsNewSaved) loadWhatsNew(exists);
+    });
+  });
+
+  // The instance payload says whether the page exists, so a quilt that has
+  // written nothing is never asked for a page that would answer 404. After a
+  // save this component knows the answer itself and passes it in.
+  async function loadWhatsNew(exists = getWhatsNew()) {
+    whatsNew = '';
+    whatsNewAi = null;
+    if (exists) {
+      try {
+        const data = await api('whats-new');
+        whatsNew = data.markdown || '';
+        whatsNewAi = data.ai_use ?? null;
+      } catch {
+        // Removed since the instance payload was read; the editor stays empty.
+      }
+    }
+    whatsNewSaved = whatsNew;
+    whatsNewAiSaved = whatsNewAi;
+    setWhatsNew(!!whatsNew.trim());
+  }
+
+  async function saveWhatsNew() {
+    whatsNewError = '';
+    if (whatsNew.trim()) {
+      whatsNewError = aiAnswerMissing(getAiDisclosure(), whatsNewAi);
+      if (whatsNewError) return;
+    }
+    whatsNewBusy = true;
+    try {
+      if (whatsNew.trim()) {
+        await api('admin/whats-new', {
+          method: 'PUT',
+          body: { markdown: whatsNew, ai_use: aiField(getAiDisclosure(), whatsNewAi) },
+        });
+        showToast('Saved, now live at /whats-new. Nobody was notified.', 'success');
+        await loadWhatsNew(true);
+      } else {
+        await api('admin/whats-new', { method: 'DELETE' });
+        showToast('Removed. /whats-new is no longer a page.', 'success');
+        await loadWhatsNew(false);
+      }
+    } catch (e) {
+      showToast(e.message || 'Save failed', 'error');
+    }
+    whatsNewBusy = false;
   }
 
   function viewPublic(e) {
@@ -209,6 +282,38 @@
       </a>
     </div>
   </section>
+
+  <section class="ai-stewards">
+    <h2>What's new</h2>
+    <p class="lt-muted">
+      A page for telling people what has changed here, in your own words. Write a dated heading for each entry and keep the newest on top. Saving notifies nobody: people read it when they open it, from a link in the footer. Leave it empty and there is no page and no link.
+    </p>
+    <textarea
+      class="doc-editor"
+      bind:value={whatsNew}
+      rows="14"
+      spellcheck="true"
+      placeholder={'## 9 December 2026\n\nWhat changed, and where to find it.'}
+      aria-label="The What's new page, in markdown"
+    ></textarea>
+    <p class="hint lt-muted">Markdown. The page is signed by the quilt and names no author.</p>
+    {#if whatsNew.trim()}
+      <AIUseQuestion bind:value={whatsNewAi} legend="Did you use AI to write this page?" disabled={whatsNewBusy} />
+    {/if}
+    {#if whatsNewError}
+      <p class="lt-error-text">{whatsNewError}</p>
+    {/if}
+    <div class="doc-actions whats-new-actions">
+      <button class="lt-btn lt-btn-primary" onclick={saveWhatsNew} disabled={whatsNewBusy || !whatsNewDirty}>
+        {whatsNewBusy ? 'Saving…' : 'Save'}
+      </button>
+      {#if whatsNewSaved}
+        <a href="/whats-new" onclick={(e) => { e.preventDefault(); navigate('/whats-new'); }} class="view-link">
+          <ArrowSquareOut size={14} weight="bold" /> View public page
+        </a>
+      {/if}
+    </div>
+  </section>
 </div>
 
 <style>
@@ -229,6 +334,10 @@
     margin: 0 0 12px;
     font-size: 0.9rem;
     max-width: 60ch;
+  }
+
+  .whats-new-actions {
+    margin-top: 12px;
   }
 
   .page-head {

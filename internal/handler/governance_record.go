@@ -35,6 +35,11 @@ type recordEntry struct {
 	At      string `json:"at"`
 	Title   string `json:"title"`
 	Summary string `json:"summary,omitempty"`
+	// Note is the latest outcome note still standing on a vote or a direct
+	// change, as plain text. A field of its own and never the Summary: the
+	// Record states what was decided, and a note is somebody's account of
+	// what follows, which the page labels as such (docs/adr/055).
+	Note string `json:"note,omitempty"`
 	// Link is the entry's own page, so the record is a way in rather than a
 	// dead end. Empty where the thing has no page of its own.
 	Link    string `json:"link,omitempty"`
@@ -122,11 +127,14 @@ func settledProposals(db *database.DB, nodeID, slug string, inRoom bool) []recor
 	rows, err := db.Query(`
 		SELECT p.id, p.title, p.status, COALESCE(p.state,''), p.seats_contested,
 		       COALESCE(p.applied_at, p.updated_at) AS decided_at,
-		       `+displayNameExpr("u")+` AS author_name,
-		       COALESCE(`+displayNameExpr("ap")+`, '') AS applier_name,
-		       COALESCE(`+displayNameExpr("dc")+`, '') AS decliner_name,
+		       `+patchNameExpr("u", "p.node_id")+` AS author_name,
+		       COALESCE(`+patchNameExpr("ap", "p.node_id")+`, '') AS applier_name,
+		       COALESCE(`+patchNameExpr("dc", "p.node_id")+`, '') AS decliner_name,
 		       COALESCE(p.voting_terms,'') AS terms,
-		       (SELECT COUNT(*) FROM votes v WHERE v.proposal_id = p.id) AS any_votes
+		       (SELECT COUNT(*) FROM votes v WHERE v.proposal_id = p.id) AS any_votes,
+		       COALESCE((SELECT o.body FROM proposal_outcomes o
+		                 WHERE o.proposal_id = p.id AND o.struck_at IS NULL
+		                 ORDER BY o.created_at DESC, o.id DESC LIMIT 1), '') AS latest_outcome
 		FROM proposals p
 		LEFT JOIN users u ON u.id = p.author_id
 		LEFT JOIN users ap ON ap.id = p.applied_by
@@ -140,9 +148,9 @@ func settledProposals(db *database.DB, nodeID, slug string, inRoom bool) []recor
 	defer rows.Close()
 
 	for rows.Next() {
-		var id, title, status, state, decidedAt, author, applier, decliner, termsJSON string
+		var id, title, status, state, decidedAt, author, applier, decliner, termsJSON, latestOutcome string
 		var seats, anyVotes int
-		if rows.Scan(&id, &title, &status, &state, &seats, &decidedAt, &author, &applier, &decliner, &termsJSON, &anyVotes) != nil {
+		if rows.Scan(&id, &title, &status, &state, &seats, &decidedAt, &author, &applier, &decliner, &termsJSON, &anyVotes, &latestOutcome) != nil {
 			continue
 		}
 		var terms model.GovernanceConfig
@@ -209,6 +217,12 @@ func settledProposals(db *database.DB, nodeID, slug string, inRoom bool) []recor
 				e.Outcome = "failed"
 			}
 		}
+		// What happens next, from the latest note still standing. Read here at
+		// the moment of assembly, never stored (docs/adr/055); an election
+		// cannot carry one.
+		if e.Kind != "election" && latestOutcome != "" {
+			e.Note = excerpt(plainText(latestOutcome), 200)
+		}
 		out = append(out, e)
 	}
 	return out
@@ -228,7 +242,7 @@ func recordedDecisions(db *database.DB, nodeID string) []recordEntry {
 	// with a page torn out: the duplicate somebody saw yesterday would be
 	// gone today with no line saying why.
 	rows, err := db.Query(`
-		SELECT a.id, a.decided_at, a.summary, `+displayNameExpr("u")+`,
+		SELECT a.id, a.decided_at, a.summary, `+patchNameExpr("u", "a.node_id")+`,
 		       a.struck_at IS NOT NULL
 		FROM attestations a
 		LEFT JOIN users u ON u.id = a.recorded_by
@@ -268,7 +282,7 @@ func recordedDecisions(db *database.DB, nodeID string) []recordEntry {
 
 	// Texts a meeting adopted.
 	arows, aerr := db.Query(`
-		SELECT a.doc_title, a.decided_at, a.summary, `+displayNameExpr("u")+`
+		SELECT a.doc_title, a.decided_at, a.summary, `+patchNameExpr("u", "a.node_id")+`
 		FROM amendment_attestations a
 		LEFT JOIN users u ON u.id = a.recorded_by
 		WHERE a.node_id = ?`, nodeID)
@@ -302,7 +316,7 @@ func recordedDecisions(db *database.DB, nodeID string) []recordEntry {
 // a sentence for that.
 func seatedNames(db *database.DB, proposalID string) []string {
 	rows, err := db.Query(
-		`SELECT `+displayNameExpr("u")+`
+		`SELECT `+patchNameExpr("u", "(SELECT pp.node_id FROM proposals pp WHERE pp.id = c.proposal_id)")+`
 		   FROM election_candidates c LEFT JOIN users u ON u.id = c.user_id
 		  WHERE c.proposal_id = ? AND c.seated = 1
 		  ORDER BY c.id ASC`, proposalID)
@@ -347,8 +361,8 @@ func councilChanges(db *database.DB, nodeID string, namesWithheld bool) []record
 	// membership itself is gone.
 	rows, err := db.Query(`
 		SELECT a.action, a.created_at, COALESCE(a.metadata, ''),
-		       COALESCE(`+displayNameExpr("su")+`, ''),
-		       COALESCE(`+displayNameExpr("au")+`, ''),
+		       COALESCE(`+patchNameExpr("su", "COALESCE(json_extract(a.metadata, '$.node_id'), m.node_id)")+`, ''),
+		       COALESCE(`+patchNameExpr("au", "COALESCE(json_extract(a.metadata, '$.node_id'), m.node_id)")+`, ''),
 		       COALESCE(sm.visible, 1)
 		FROM audit_log a
 		LEFT JOIN memberships m ON m.id = a.entity_id
@@ -441,7 +455,7 @@ func councilFurniture(db *database.DB, nodeID string, namesWithheld bool) []reco
 	rows, err := db.Query(`
 		SELECT a.action, a.created_at,
 		       COALESCE(json_extract(a.metadata, '$.seats'), -1),
-		       COALESCE(`+displayNameExpr("au")+`, '')
+		       COALESCE(`+patchNameExpr("au", "json_extract(a.metadata, '$.node_id')")+`, '')
 		FROM audit_log a
 		LEFT JOIN users au ON au.id = a.user_id
 		WHERE a.entity_type = 'seat'

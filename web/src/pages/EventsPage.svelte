@@ -3,7 +3,7 @@
   import { CalendarBlank, CaretDown } from 'phosphor-svelte';
   import { api } from '../lib/api.js';
   import { allPages } from '../lib/pages.js';
-  import { navigate, getQuery, replaceRoute } from '../stores/router.svelte.js';
+  import { getQuery, replaceRoute } from '../stores/router.svelte.js';
   import {
     getSelectedTags,
     setSelectedTags,
@@ -15,19 +15,15 @@
   } from '../stores/quilt.svelte.js';
   import { scopedPath } from '../lib/scope.js';
   import { parseEventsQuery, eventsQueryString, hasEventsParams } from '../lib/eventsUrl.js';
-  import FilterChips from '../components/FilterChips.svelte';
-  import EventTierChip from '../components/EventTierChip.svelte';
-  import MadeWithAI from '../components/MadeWithAI.svelte';
+  import FilterFunnel from '../components/FilterFunnel.svelte';
+  import EventListRow from '../components/EventListRow.svelte';
   import SubscribeFeeds from '../components/SubscribeFeeds.svelte';
-  import { listAiValue } from '../lib/aiUse.js';
   import { getRemoteFollows } from '../stores/multiQuilt.svelte.js';
   import { sortByDate } from '../lib/multiQuilt.js';
   import { textMatches } from '../lib/textMatch.js';
-  import {
-    formatEventDate as formatDate,
-    formatEventTime as formatTime,
-    eventDateRange,
-  } from '../lib/datetime.js';
+  import { eventDateRange } from '../lib/datetime.js';
+  import { isLoggedIn, getUser } from '../stores/auth.svelte.js';
+  import { getMutedPatches, loadMutedPatches, unmutePatch } from '../stores/mutedPatches.svelte.js';
 
   let { quiltScope = 'local' } = $props();
 
@@ -227,6 +223,9 @@
       if (seq !== loadSeq) return;
       listCursor = cursor;
       hasMore = !!cursor;
+      // Only a filter reads the map, so only a filter pays for the lookups.
+      if (quiltScope === 'my' && filterActive) await addMarkedPatches(events);
+      if (seq !== loadSeq) return;
 
       // My Quilt merges events from remote followed patches, date-sorted,
       // each carrying its source quilt (docs/adr/024). Unreachable quilts
@@ -267,6 +266,39 @@
     } finally {
       if (seq === loadSeq) loading = false;
     }
+  }
+
+  // My Quilt lists events the person said they are going to on patches they
+  // hold no relationship with
+  // (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md), and those
+  // patches are deliberately not in the scope=my tree: going to one night
+  // does not put a patch on your quilt. The tag and search filter resolves
+  // an event through patchMap, so without an entry such an event vanished
+  // the moment a filter was on. Each of those patches is read by its own
+  // address and added to the map; one that cannot be read still gets its
+  // name from the event row, so a search by name finds it.
+  async function addMarkedPatches(events) {
+    const known = untrack(() => patchMap);
+    const missing = new Map();
+    for (const e of events) {
+      if (e._source || !e.node_id || known.has(e.node_id) || missing.has(e.node_id)) continue;
+      missing.set(e.node_id, e);
+    }
+    if (missing.size === 0) return;
+    const found = await Promise.all(
+      [...missing.values()].map(async (e) => {
+        try {
+          const data = await api(`nodes/${e.node_slug}`);
+          const n = data.node || data;
+          return { id: e.node_id, name: n.name, description: n.description, tags: n.tags || [] };
+        } catch {
+          return { id: e.node_id, name: e.node_name, description: '', tags: [] };
+        }
+      })
+    );
+    const map = new Map(untrack(() => patchMap));
+    for (const patch of found) map.set(patch.id, patch);
+    patchMap = map;
   }
 
   async function loadMore() {
@@ -320,6 +352,20 @@
   // filter names tags, the whole quilt's otherwise. My Quilt has its own
   // private calendar in Account settings, so nothing is offered there.
   let showSubscribe = $state(false);
+
+  // Patches whose events this reader muted: the server leaves them out of
+  // the whole-quilt list, and the filter panel lists them with Unmute
+  // (docs/adr/2026-12-17-a-reader-can-mute-a-patchs-events-in-the-events-list.md).
+  let funnelOpen = $state(false);
+  let topEl = $state(null);
+  let muted = $derived(quiltScope !== 'my' && isLoggedIn() ? getMutedPatches() : []);
+  $effect(() => {
+    if (quiltScope !== 'my' && isLoggedIn()) loadMutedPatches(getUser()?.id);
+  });
+  async function onUnmute(p) {
+    await unmutePatch(p.node_id);
+    loadData();
+  }
   let feedTags = $derived(getSelectedTags());
 
   const presets = [
@@ -336,16 +382,16 @@
 <svelte:window onclick={handleWindowClick} />
 
 <div class="events-page">
-  <!-- On a phone the heading and both filters share one line while the
-       chips are hidden: the date button and the funnel ride at the right of
-       the heading. Shown, the chips take the line below. -->
-  <div class="events-top">
+  <!-- The date button and the funnel share a line: under the heading on
+       desktop, at its right on a phone. The filters in force follow them,
+       on a line of their own on a phone. -->
+  <div class="events-top" bind:this={topEl}>
   <div class="events-header">
     <h1>Events</h1>
   </div>
 
-  <!-- The filter chips: the page's own top-of-flow home (docs/adr/033). -->
-  <FilterChips variant="flow" />
+  <!-- The tag filter: the page's own top-of-flow home (docs/adr/033). -->
+  <FilterFunnel {muted} {onUnmute} bind:open={funnelOpen} />
 
   <!-- Date filter -->
   <div class="date-filter">
@@ -417,50 +463,20 @@
   {:else}
     <div class="event-list">
       {#each filtered as event (`${event._source || 'local'}:${event.id}`)}
-        {@const remoteTarget = event._source
-          ? `/quilts/${event._source.replace(/^https?:\/\//, '')}/patches/${event.node_slug}` : null}
-        <a
-          href={remoteTarget || `/events/${event.id}`}
-          class="event-row"
-          onclick={(e) => {
-            e.preventDefault();
-            navigate(remoteTarget || `/events/${event.id}`);
-          }}
-        >
-          <div class="event-date-col">
-            <span class="event-date-label">{formatDate(event.starts_at, event.timezone)}</span>
-            <span class="event-time-label">{formatTime(event.starts_at, event.timezone)}</span>
-          </div>
-          <div class="event-info">
-            <div class="event-title">
-              {event.title}
-              <EventTierChip visibility={event.visibility} />
-              <MadeWithAI value={listAiValue(event)} />
-            </div>
-            {#if event.location}
-              <div class="event-location">{event.location}</div>
-            {/if}
-            {#if event.node_name}
-              <div class="event-patch">
-                {event.node_name}
-                {#if event._source}
-                  <span class="event-source-chip">{event._source.replace(/^https?:\/\//, '')}</span>
-                {/if}
-                {#if event.node_status === 'unclaimed'}
-                  <!-- Events on unclaimed patches wear the community-submitted
-                       label away from their patch (docs/adr/026). -->
-                  <span class="event-source-chip">Community-submitted</span>
-                {/if}
-              </div>
-            {/if}
-          </div>
-        </a>
+        <EventListRow {event} />
       {/each}
     </div>
 
     {#if hasMore}
       <button class="load-more" onclick={loadMore}>Load more events</button>
     {/if}
+  {/if}
+
+  {#if !loading && muted.length > 0}
+    <button
+      class="lt-btn lt-btn-link lt-btn-sm muted-line"
+      onclick={(e) => { e.stopPropagation(); funnelOpen = true; topEl?.scrollIntoView({ block: 'start' }); }}
+    >{#if muted.length === 1}1 muted patch{:else}{muted.length} muted patches{/if}</button>
   {/if}
 
   {#if quiltScope !== 'my'}
@@ -487,19 +503,19 @@
     /* Padding comes from SocialShell's .social-main container (issue #17). */
   }
 
-  .events-header {
-    margin-bottom: 1rem;
+  /* One wrapping line: the heading, then the date button, the funnel and
+     the filters in force. The funnel comes first in the source. */
+  .events-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
   }
 
-  .event-source-chip {
-    display: inline-block;
-    margin-left: 6px;
-    font-size: 0.68rem;
-    font-weight: 700;
-    padding: 0 7px;
-    border-radius: 999px;
-    border: 1px solid var(--color-border);
-    color: var(--color-text-muted);
+  .events-header {
+    flex: 1 0 100%;
+    margin-bottom: 0.5rem;
   }
 
   .events-header h1 {
@@ -512,26 +528,22 @@
      ================================================================ */
   .date-filter {
     position: relative;
-    margin-bottom: 1.5rem;
+    order: 1;
+    min-width: 0;
+  }
+
+  .events-top :global(.funnel) {
+    order: 2;
+  }
+
+  .events-top :global(.funnel-active) {
+    order: 3;
+    flex: 1 1 0;
   }
 
   @media (max-width: 768px) {
-    .events-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .events-top .events-header {
+    .events-header {
       flex: 1 0 auto;
-      margin-bottom: 0;
-    }
-
-    .events-top .date-filter {
-      order: 1;
-      min-width: 0;
       margin-bottom: 0;
     }
 
@@ -552,17 +564,8 @@
       max-width: calc(100vw - 2rem);
     }
 
-    /* The chips come first in the source; collapsed, the funnel closes the
-       line, and shown, the chips take a line of their own below it. */
-    .events-top :global(.chips) {
-      order: 3;
-      width: 100%;
-      margin-bottom: 0;
-    }
-
-    .events-top :global(.chips.collapsed) {
-      order: 2;
-      width: auto;
+    .events-top :global(.funnel-active) {
+      flex: 1 0 100%;
     }
   }
 
@@ -735,68 +738,6 @@
     display: flex;
     flex-direction: column;
   }
-
-  .event-row {
-    display: flex;
-    gap: 1rem;
-    padding: 0.75rem 0.5rem;
-    text-decoration: none;
-    color: var(--color-text);
-    border-bottom: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    transition: background 100ms ease;
-  }
-
-  .event-row:last-child {
-    border-bottom: none;
-  }
-
-  .event-row:hover {
-    background: var(--color-overlay);
-    text-decoration: none;
-  }
-
-  .event-date-col {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    min-width: 6rem;
-    flex-shrink: 0;
-  }
-
-  .event-date-label {
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--color-primary);
-  }
-
-  .event-time-label {
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-  }
-
-  .event-info {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .event-title {
-    font-size: 0.92rem;
-    font-weight: 600;
-    margin-bottom: 2px;
-  }
-
-  .event-location {
-    font-size: 0.8rem;
-    color: var(--color-text-muted);
-  }
-
-  .event-patch {
-    font-size: 0.75rem;
-    color: var(--color-primary);
-    margin-top: 2px;
-  }
-
   .load-more {
     display: block;
     width: 100%;
@@ -830,6 +771,17 @@
 
   .feed-tag:first-child {
     margin-top: 0;
+  }
+
+  /* The muted-patches line scrolls the filter back into view, clear of
+     the sticky header. */
+  .events-top {
+    scroll-margin-top: 5rem;
+  }
+
+  .muted-line {
+    margin-top: 0.75rem;
+    color: var(--color-text-muted);
   }
 
   .load-more:hover {

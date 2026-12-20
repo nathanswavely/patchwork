@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/base64"
 	"encoding/json"
 	"io"
@@ -55,13 +56,18 @@ func verifyInbound(r *http.Request) (verifiedActor string, err error) {
 		return "", nil
 	}
 
-	// If a Digest header is present, it must match the body (the signature
-	// covers the digest, so a mismatch means tampering).
-	if d := r.Header.Get("Digest"); d != "" {
-		sum := sha256.Sum256(body)
-		want := "SHA-256=" + base64.StdEncoding.EncodeToString(sum[:])
-		if !strings.EqualFold(d, want) {
-			return "", errSignature("digest mismatch")
+	// Requests with bodies must present a matching SHA-256 Digest header
+	// (fail closed when omitted; compare Base64 case-sensitively in constant time).
+	d := r.Header.Get("Digest")
+	switch strings.ToUpper(r.Method) {
+	case http.MethodPost, http.MethodPut, http.MethodPatch:
+		if d == "" {
+			return "", errSignature("missing Digest header")
+		}
+	}
+	if d != "" {
+		if err := verifyDigest(d, body); err != nil {
+			return "", err
 		}
 	}
 
@@ -124,6 +130,26 @@ func checkDateSkew(date string) error {
 	return nil
 }
 
+// verifyDigest parses the SHA-256 digest from an HTTP Digest header
+// (matching the algorithm prefix case-insensitively) and compares the Base64
+// digest value case-sensitively in constant time.
+func verifyDigest(header string, body []byte) error {
+	sum := sha256.Sum256(body)
+	want := base64.StdEncoding.EncodeToString(sum[:])
+	const prefix = "SHA-256="
+	for _, part := range strings.Split(header, ",") {
+		part = strings.TrimSpace(part)
+		if len(part) >= len(prefix) && strings.EqualFold(part[:len(prefix)], prefix) {
+			got := part[len(prefix):]
+			if subtle.ConstantTimeCompare([]byte(got), []byte(want)) == 1 {
+				return nil
+			}
+			return errSignature("digest mismatch")
+		}
+	}
+	return errSignature("digest mismatch")
+}
+
 // signatureKeyID extracts the keyId parameter from a Signature header.
 func signatureKeyID(header string) string {
 	for _, part := range strings.Split(header, ",") {
@@ -149,9 +175,9 @@ func APUserInbox(db *database.DB) http.HandlerFunc {
 			return
 		}
 
-		// Verify user exists.
+		// Verify user exists and is neither suspended nor deleted.
 		var exists int
-		if err := db.QueryRow("SELECT 1 FROM users WHERE id = ? AND suspended_at IS NULL", userID).Scan(&exists); err != nil {
+		if err := db.QueryRow("SELECT 1 FROM users WHERE id = ? AND suspended_at IS NULL AND deleted_at IS NULL", userID).Scan(&exists); err != nil {
 			http.Error(w, `{"error":"user not found"}`, http.StatusNotFound)
 			return
 		}
@@ -269,11 +295,31 @@ func resolveRemoteInbox(ctx context.Context, remoteActorID string) string {
 	return remoteActorID + "/inbox"
 }
 
+// followObjectID returns the target actor AP ID from a Follow activity's object.
+func followObjectID(activity map[string]interface{}) string {
+	if s, ok := activity["object"].(string); ok {
+		return s
+	}
+	if obj, ok := activity["object"].(map[string]interface{}); ok {
+		if s, ok := obj["id"].(string); ok {
+			return s
+		}
+	}
+	return ""
+}
+
 // handleFollowNode processes a Follow activity targeting a local node.
 func handleFollowNode(ctx context.Context, w http.ResponseWriter, db *database.DB, nodeID string, activity map[string]interface{}) {
 	remoteActorID, _ := activity["actor"].(string)
 	if remoteActorID == "" {
 		http.Error(w, `{"error":"actor required"}`, http.StatusBadRequest)
+		return
+	}
+
+	domain := ap.GetDomain()
+	localActorID := ap.NodeAPID(domain, nodeID)
+	if followObjectID(activity) != localActorID {
+		http.Error(w, `{"error":"invalid activity"}`, http.StatusBadRequest)
 		return
 	}
 
@@ -305,8 +351,6 @@ func handleFollowNode(ctx context.Context, w http.ResponseWriter, db *database.D
 	}
 
 	// Queue an Accept(Follow) activity for delivery.
-	domain := ap.GetDomain()
-	localActorID := ap.NodeAPID(domain, nodeID)
 	accept := ap.BuildAcceptFollow(localActorID, activity)
 	if err := ap.QueueActivity(db, accept, remoteInbox); err != nil {
 		log.Printf("ap: failed to queue Accept(Follow): %v", err)
@@ -322,6 +366,13 @@ func handleFollowUser(ctx context.Context, w http.ResponseWriter, db *database.D
 	remoteActorID, _ := activity["actor"].(string)
 	if remoteActorID == "" {
 		http.Error(w, `{"error":"actor required"}`, http.StatusBadRequest)
+		return
+	}
+
+	domain := ap.GetDomain()
+	localActorID := ap.UserAPID(domain, userID)
+	if followObjectID(activity) != localActorID {
+		http.Error(w, `{"error":"invalid activity"}`, http.StatusBadRequest)
 		return
 	}
 
@@ -342,8 +393,6 @@ func handleFollowUser(ctx context.Context, w http.ResponseWriter, db *database.D
 	}
 
 	// Queue an Accept(Follow) activity for delivery.
-	domain := ap.GetDomain()
-	localActorID := ap.UserAPID(domain, userID)
 	accept := ap.BuildAcceptFollow(localActorID, activity)
 	if err := ap.QueueActivity(db, accept, remoteInbox); err != nil {
 		log.Printf("ap: failed to queue Accept(Follow): %v", err)

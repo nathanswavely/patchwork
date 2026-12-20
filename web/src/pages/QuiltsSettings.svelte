@@ -9,6 +9,7 @@
     normalizeOrigin,
   } from '../stores/multiQuilt.svelte.js';
   import { patchLinkPath } from '../lib/patchLink.js';
+  import { probeQuilt, probeProblem } from '../lib/quiltProbe.js';
 
   // Paste-a-link follow path (docs/adr/024): browsing other quilts
   // happens on their own site, so following starts from a copied link.
@@ -31,14 +32,6 @@
   let validatedName = $state('');
   let testResults = $state({});
 
-  async function validateInstance(url) {
-    const res = await fetch(`${normalizeOrigin(url)}/api/v1/instance`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    if (!data.name) throw new Error('Invalid instance response');
-    return data;
-  }
-
   async function handleAdd() {
     if (!newUrl.trim()) return;
     error = '';
@@ -46,15 +39,20 @@
     validating = true;
 
     try {
-      const instance = await validateInstance(newUrl.trim());
-      await connectQuilt(newUrl.trim(), instance.name || '');
-      validatedName = instance.name;
-      if (instance.multi_quilt === false) {
-        validatedName += " (this quilt doesn't allow browsing from other quilts, so it will open on their site)";
+      const probe = await probeQuilt(newUrl.trim());
+      if (probe.status !== 'ok' && probe.status !== 'doorway') {
+        error = probeProblem(probe.status);
+        return;
       }
+      const name = probe.info?.name || '';
+      try {
+        await connectQuilt(probe.origin, name);
+      } catch (e) {
+        error = e.data?.error || "Couldn't save that quilt.";
+        return;
+      }
+      validatedName = name || new URL(probe.origin).host;
       newUrl = '';
-    } catch (e) {
-      error = `Could not reach instance: ${e.message}`;
     } finally {
       validating = false;
     }
@@ -71,21 +69,14 @@
 
   async function testConnection(url) {
     testResults = { ...testResults, [url]: { loading: true } };
-    try {
-      const instance = await validateInstance(url);
-      testResults = { ...testResults, [url]: {
-        loading: false,
-        ok: true,
-        name: instance.name,
-        stats: instance.stats,
-      }};
-    } catch (e) {
-      testResults = { ...testResults, [url]: {
-        loading: false,
-        ok: false,
-        error: e.message,
-      }};
-    }
+    const probe = await probeQuilt(url);
+    testResults = { ...testResults, [url]: {
+      loading: false,
+      ok: probe.status === 'ok' || probe.status === 'doorway',
+      name: probe.info?.name || '',
+      stats: probe.info?.stats,
+      error: probeProblem(probe.status),
+    }};
   }
 </script>
 
@@ -102,7 +93,7 @@
           class="lt-field"
           type="url"
           bind:value={followUrl}
-          placeholder="https://their-quilt.example.com/patches/gallery-row"
+          placeholder="https://their-quilt.example.com/patches/riverside-arts-collective"
         />
         <button type="submit" class="lt-btn lt-btn-secondary" disabled={!followUrl.trim()}>Open patch</button>
       </form>
@@ -155,13 +146,17 @@
                 <span class="lt-muted" style="font-size: 0.8rem;">Testing...</span>
               {:else if testResults[quilt.url].ok}
                 <span class="status-ok">
-                  {testResults[quilt.url].name}
-                  {#if testResults[quilt.url].stats}
-                    &middot; {testResults[quilt.url].stats.node_count || 0} patches
+                  {#if testResults[quilt.url].name}
+                    {testResults[quilt.url].name}
+                    {#if testResults[quilt.url].stats}
+                      &middot; {testResults[quilt.url].stats.node_count || 0} patches
+                    {/if}
+                  {:else}
+                    Reachable
                   {/if}
                 </span>
               {:else}
-                <span class="status-err">Unreachable: {testResults[quilt.url].error}</span>
+                <span class="status-err">{testResults[quilt.url].error}</span>
               {/if}
             {/if}
           </div>

@@ -13,6 +13,8 @@ import (
 )
 
 // eventSubmission is a pending event plus enough context to review it.
+// It states the suggester's answer to whether the event is a paid one, so a queue
+// never reports "unsaid" for a submission that said.
 type eventSubmission struct {
 	model.Event
 	NodeName          string `json:"node_name"`
@@ -59,12 +61,12 @@ func submitterStanding(db *database.DB, nodeID, userID string) string {
 
 var eventSubmissionSelect = `SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location,
 	e.latitude, e.longitude, e.starts_at, e.ends_at, e.recurrence, e.visibility, e.status,
-	e.created_at, e.updated_at, n.name, n.slug, n.status,
+	e.admission, e.created_at, e.updated_at, n.name, n.slug, n.status,
 	` + usernameExpr("u") + `, ` + displayNameExpr("u") + `
 	FROM events e
 	JOIN nodes n ON n.id = e.node_id
 	LEFT JOIN users u ON u.id = e.created_by
-	WHERE e.status = 'pending_review' AND e.removed_at IS NULL`
+	WHERE e.status = 'pending_review' AND e.removed_at IS NULL AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`
 
 func scanEventSubmissions(db *database.DB, query string, args ...interface{}) ([]eventSubmission, error) {
 	rows, err := db.Query(query, args...)
@@ -78,7 +80,7 @@ func scanEventSubmissions(db *database.DB, query string, args ...interface{}) ([
 		var s eventSubmission
 		if err := rows.Scan(&s.ID, &s.NodeID, &s.CreatedBy, &s.Title, &s.Description, &s.Location,
 			&s.Latitude, &s.Longitude, &s.StartsAt, &s.EndsAt, &s.Recurrence, &s.Visibility, &s.Status,
-			&s.CreatedAt, &s.UpdatedAt, &s.NodeName, &s.NodeSlug, &s.NodeStatus,
+			&s.Admission, &s.CreatedAt, &s.UpdatedAt, &s.NodeName, &s.NodeSlug, &s.NodeStatus,
 			&s.SubmitterUsername, &s.SubmitterDisplay); err != nil {
 			continue
 		}
@@ -135,12 +137,12 @@ func ListNodeEventSubmissions(db *database.DB) http.HandlerFunc {
 		slug := r.PathValue("slug")
 
 		var nodeID string
-		err := db.QueryRow("SELECT id FROM nodes WHERE slug = ? AND removed_at IS NULL", slug).Scan(&nodeID)
+		err := db.QueryRow("SELECT id FROM nodes WHERE slug = ? AND status IN ('active','unclaimed') AND removed_at IS NULL", slug).Scan(&nodeID)
 		if err != nil {
 			http.Error(w, `{"error":"node not found"}`, http.StatusNotFound)
 			return
 		}
-		if user.Role != "admin" && !userHasNodeRole(db, user.ID, nodeID, "admin") {
+		if !user.ActsAsInstanceAdmin() && !userHasNodeRole(db, user.ID, nodeID, "admin") {
 			http.Error(w, `{"error":"insufficient permissions"}`, http.StatusForbidden)
 			return
 		}
@@ -195,7 +197,7 @@ func ReviewEventSubmission(db *database.DB) http.HandlerFunc {
 		err := db.QueryRow(
 			`SELECT e.id, e.node_id, e.created_by, e.title, e.visibility, e.status, n.status, n.slug, n.name
 			 FROM events e JOIN nodes n ON n.id = e.node_id
-			 WHERE e.id = ? AND e.removed_at IS NULL`, eventID,
+			 WHERE e.id = ? AND e.removed_at IS NULL AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL`, eventID,
 		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Visibility, &e.Status, &nodeStatus, &nodeSlug, &nodeName)
 		if err != nil {
 			http.Error(w, `{"error":"event not found"}`, http.StatusNotFound)

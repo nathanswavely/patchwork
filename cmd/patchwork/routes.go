@@ -1,6 +1,7 @@
 package main
 
 import (
+	"io/fs"
 	"log"
 	"net/http"
 	"strings"
@@ -70,6 +71,9 @@ type serverDeps struct {
 	notifier *notifications.Notifier
 	usage    *middleware.UsageCounter
 	spa      http.Handler
+	// assets is the built frontend (web/dist), which holds the typeface the
+	// embed serves. Nil in tests that build no bundle.
+	assets fs.FS
 }
 
 // buildRoutes registers every route and hands back the mux plus the list of
@@ -82,6 +86,7 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/health", handler.Health(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/instance", handler.Instance(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/instance/icon", handler.InstanceIcon(d.db, d.cfg))
+	t.handleFunc("GET /api/v1/instance/icon.png", handler.InstanceIconPNG(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/instance/lining", handler.GetInstanceLining(d.db))
 
 	// The public half of admin attestation (docs/adr/087). Deliberately here
@@ -124,6 +129,9 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// The AI page (docs/adr/2026-10-20-the-site-says-where-ai-is.md) — public
 	// read. The project part ships in the binary; the stewards' part is theirs.
 	t.handleFunc("GET /api/v1/ai", handler.AIPage(d.db, d.cfg))
+	// The What's new page: public once the stewards have written it, a 404
+	// until then.
+	t.handleFunc("GET /api/v1/whats-new", handler.WhatsNewPage(d.db))
 	t.handleFunc("GET /api/v1/users/me/steward", middleware.AuthRequired(d.db, handler.GetMyStewardListing(d.db)))
 	t.handleFunc("PATCH /api/v1/users/me/steward", middleware.AuthRequired(d.db, handler.UpdateMyStewardListing(d.db)))
 	t.handleFunc("DELETE /api/v1/users/me/steward", middleware.AuthRequired(d.db, handler.DeleteMyStewardListing(d.db)))
@@ -204,12 +212,52 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("POST /api/v1/nodes", middleware.AuthRequired(d.db, handler.CreateNode(d.db)))
 	t.handleFunc("PATCH /api/v1/nodes/{slug}", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.UpdateNode(d.db))))
 	t.handleFunc("DELETE /api/v1/nodes/{slug}", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.DeleteNode(d.db))))
+	t.handleFunc("PUT /api/v1/nodes/{slug}/locations", middleware.AuthRequired(d.db, handler.SetNodeLocations(d.db)))
+	// A patch's help setup: areas, kinds of help, coordinators. The room is
+	// checked in the handler (helpRoom), a 404 to everyone outside it.
+	t.handleFunc("GET /api/v1/nodes/{slug}/help", middleware.AuthRequired(d.db, handler.GetHelp(d.db)))
+	t.handleFunc("PUT /api/v1/nodes/{slug}/help/areas", middleware.AuthRequired(d.db, handler.SetHelpAreas(d.db)))
+	t.handleFunc("POST /api/v1/nodes/{slug}/help/kinds", middleware.AuthRequired(d.db, handler.CreateHelpKind(d.db)))
+	t.handleFunc("PATCH /api/v1/nodes/{slug}/help/kinds/{id}", middleware.AuthRequired(d.db, handler.UpdateHelpKind(d.db)))
+	t.handleFunc("DELETE /api/v1/nodes/{slug}/help/kinds/{id}", middleware.AuthRequired(d.db, handler.DeleteHelpKind(d.db)))
+	t.handleFunc("PUT /api/v1/nodes/{slug}/help/kinds/{id}/coordinators", middleware.AuthRequired(d.db, handler.SetHelpCoordinators(d.db)))
+	// Asking to volunteer (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
+	// decision 4). What the patch takes volunteers for, and the caller's own
+	// asks, is read by whoever may open the patch's page; an ask is the
+	// caller's own; the asks are read and answered by helpRoom, each by
+	// whoever covers its area.
+	t.handleFunc("GET /api/v1/nodes/{slug}/help/volunteering", middleware.AuthOptional(d.db, handler.GetHelpVolunteering(d.db)))
+	t.handleFunc("PUT /api/v1/nodes/{slug}/help/kinds/{id}/volunteer", middleware.AuthRequired(d.db, handler.SetHelpVolunteer(d.db)))
+	t.handleFunc("DELETE /api/v1/nodes/{slug}/help/kinds/{id}/volunteer", middleware.AuthRequired(d.db, handler.StepBackHelpVolunteer(d.db)))
+	t.handleFunc("POST /api/v1/nodes/{slug}/help/kinds/{id}/volunteer/pause", middleware.AuthRequired(d.db, handler.PauseHelpVolunteer(d.db)))
+	t.handleFunc("GET /api/v1/nodes/{slug}/help/volunteers", middleware.AuthRequired(d.db, handler.ListHelpVolunteers(d.db)))
+	t.handleFunc("POST /api/v1/nodes/{slug}/help/volunteer-areas/{id}/answer", middleware.AuthRequired(d.db, handler.AnswerHelpVolunteer(d.db)))
+	// Requests for help (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md).
+	// Who may ask is helpMayAskFor and how much of a request each person
+	// reads is helpRequestViewSQL, both checked in the handler: a request a
+	// caller may not read is a 404 on every route.
+	t.handleFunc("POST /api/v1/nodes/{slug}/help/requests", middleware.AuthRequired(d.db, handler.CreateHelpRequest(d.db)))
+	t.handleFunc("GET /api/v1/nodes/{slug}/help/requests", middleware.AuthRequired(d.db, handler.ListHelpRequests(d.db)))
+	t.handleFunc("GET /api/v1/nodes/{slug}/help/asking", middleware.AuthRequired(d.db, handler.GetHelpAsking(d.db)))
+	t.handleFunc("GET /api/v1/nodes/{slug}/help/requests/mine", middleware.AuthRequired(d.db, handler.ListMyHelpRequests(d.db)))
+	t.handleFunc("GET /api/v1/help/requests/{id}", middleware.AuthRequired(d.db, handler.GetHelpRequest(d.db)))
+	t.handleFunc("POST /api/v1/help/requests/{id}/review", middleware.AuthRequired(d.db, handler.ReviewHelpRequest(d.db)))
+	t.handleFunc("PUT /api/v1/help/requests/{id}/helpers", middleware.AuthRequired(d.db, handler.SetHelpRequestHelpers(d.db)))
+	t.handleFunc("POST /api/v1/help/requests/{id}/accept", middleware.AuthRequired(d.db, handler.AcceptHelpRequest(d.db)))
+	t.handleFunc("POST /api/v1/help/requests/{id}/decline", middleware.AuthRequired(d.db, handler.DeclineHelpRequestOffer(d.db)))
+	t.handleFunc("POST /api/v1/help/requests/{id}/given", middleware.AuthRequired(d.db, handler.MarkHelpRequestGiven(d.db)))
+	t.handleFunc("POST /api/v1/help/requests/{id}/confirm", middleware.AuthRequired(d.db, handler.ConfirmHelpRequest(d.db)))
+	t.handleFunc("POST /api/v1/help/requests/{id}/withdraw", middleware.AuthRequired(d.db, handler.WithdrawHelpRequest(d.db)))
+	t.handleFunc("POST /api/v1/help/requests/{id}/not-done", middleware.AuthRequired(d.db, handler.NotDoneHelpRequest(d.db)))
 
 	// Membership routes — auth required.
 	// Outbound calendar feeds (docs/adr/031): every public patch is
 	// subscribable; the personal feed's URL secret is its credential.
+	t.handleFunc("GET /api/v1/nodes/{slug}/tile.png", handler.NodeTilePNG(d.db))
 	t.handleFunc("GET /api/v1/nodes/{slug}/events.ics", handler.NodeICSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/nodes/{slug}/events.rss", handler.NodeRSSFeed(d.db, d.cfg))
+	// A patch's proposals, only where it is public and publishes its record.
+	t.handleFunc("GET /api/v1/nodes/{slug}/proposals.rss", handler.ProposalsRSSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/feeds/{secret}/events.ics", rl(handler.PersonalICSFeed(d.db, d.cfg)))
 	// The whole quilt's and one tag's, as a signed-out reader lists them
 	// (docs/adr/2026-12-04-a-tag-and-the-quilt-keep-a-calendar.md).
@@ -217,6 +265,14 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/events.rss", handler.QuiltRSSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/tags/{name}/events.ics", handler.TagICSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/tags/{name}/events.rss", handler.TagRSSFeed(d.db, d.cfg))
+
+	// A patch's upcoming public events as a page for a frame on the patch's
+	// own website (docs/adr/2026-12-09-a-patch-shows-its-events-on-its-own-site.md).
+	// Outside /api/ because it is a page and not data, and outside the SPA
+	// handler so the visitor counter never sees it: a person reading
+	// somebody else's website has not visited this one.
+	t.handleFunc("GET /embed/patches/{slug}/events", handler.NodeEventsEmbed(d.db, d.cfg))
+	t.handleFunc("GET /embed/font.woff2", handler.EmbedFont(d.assets))
 	t.handleFunc("GET /api/v1/users/me/feed-secret", middleware.AuthRequired(d.db, handler.FeedSecretStatus(d.db)))
 	t.handleFunc("POST /api/v1/users/me/feed-secret", middleware.AuthRequired(d.db, handler.GenerateFeedSecret(d.db, d.cfg)))
 	t.handleFunc("DELETE /api/v1/users/me/feed-secret", middleware.AuthRequired(d.db, handler.DeleteFeedSecret(d.db)))
@@ -257,6 +313,18 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("POST /api/v1/nodes/{slug}/invitations/decline", middleware.AuthRequired(d.db, handler.DeclineInvitation(d.db)))
 	t.handleFunc("DELETE /api/v1/nodes/{slug}/invitations/{userId}", middleware.AuthRequired(d.db, handler.RescindInvitation(d.db)))
 	t.handleFunc("GET /api/v1/users/me/invitations", middleware.AuthRequired(d.db, handler.ListMyInvitations(d.db)))
+	// A patch's invite link and emailed invitations
+	// (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md). The admin
+	// side checks the room in the handler, as the invitations above do. The
+	// page a link opens reads without a session and spends nothing; joining
+	// is the signed-in person's own POST.
+	t.handleFunc("GET /api/v1/nodes/{slug}/invites", middleware.AuthRequired(d.db, handler.ListPatchInvites(d.db, d.cfg)))
+	t.handleFunc("PUT /api/v1/nodes/{slug}/invite-link", middleware.AuthRequired(d.db, handler.SetPatchInviteLink(d.db, d.cfg)))
+	t.handleFunc("DELETE /api/v1/nodes/{slug}/invite-link", middleware.AuthRequired(d.db, handler.EndPatchInviteLink(d.db, d.cfg)))
+	t.handleFunc("POST /api/v1/nodes/{slug}/invite-emails", middleware.AuthRequired(d.db, handler.SendPatchInviteEmails(d.db, d.cfg)))
+	t.handleFunc("DELETE /api/v1/nodes/{slug}/invite-emails/{id}", middleware.AuthRequired(d.db, handler.RescindPatchInviteEmail(d.db, d.cfg)))
+	t.handleFunc("GET /api/v1/patch-invites/{token}", rl(middleware.AuthOptional(d.db, handler.GetPatchInvite(d.db))))
+	t.handleFunc("POST /api/v1/patch-invites/{token}/accept", middleware.AuthRequired(d.db, handler.AcceptPatchInvite(d.db)))
 	// Interim admin offers (docs/adr/2026-10-19-an-interim-admin-is-asked-first.md):
 	// the inactivity sweep asks, the person answers. Anybody nobody asked gets
 	// the same 404 as an unknown patch.
@@ -285,6 +353,9 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// clock on the seat). An admin may bring a chair's date forward; pushing a
 	// held one back would hand out a term nobody voted for, and is refused.
 	t.handleFunc("PATCH /api/v1/nodes/{slug}/seats/{id}", middleware.AuthRequired(d.db, handler.SetSeatTerm(d.db)))
+	// A seat's title: a label on the chair that grants nothing (GitHub
+	// issue 551). Behind the same room as the seat's other furniture.
+	t.handleFunc("PUT /api/v1/nodes/{slug}/seats/{id}/title", middleware.AuthRequired(d.db, handler.SetSeatTitle(d.db)))
 	t.handleFunc("PUT /api/v1/proposals/{id}/ballot", middleware.AuthRequired(d.db, handler.CastElectionBallot(d.db)))
 	// Attestations (docs/adr/052, docs/adr/053) — decisions a community made
 	// somewhere Patchwork was not. Public to read: the whole value is that the
@@ -319,6 +390,11 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/users/me/blocked", middleware.AuthRequired(d.db, handler.ListMyBlockedPeople(d.db)))
 	t.handleFunc("PUT /api/v1/users/me/blocked/{userId}", middleware.AuthRequired(d.db, handler.BlockPerson(d.db)))
 	t.handleFunc("DELETE /api/v1/users/me/blocked/{userId}", middleware.AuthRequired(d.db, handler.UnblockPerson(d.db)))
+	// Muting a patch's events in the whole-quilt Events list
+	// (docs/adr/2026-12-17-a-reader-can-mute-a-patchs-events-in-the-events-list.md).
+	t.handleFunc("GET /api/v1/users/me/muted-patches", middleware.AuthRequired(d.db, handler.ListMyMutedPatches(d.db)))
+	t.handleFunc("PUT /api/v1/users/me/muted-patches/{nodeId}", middleware.AuthRequired(d.db, handler.MutePatchEvents(d.db)))
+	t.handleFunc("DELETE /api/v1/users/me/muted-patches/{nodeId}", middleware.AuthRequired(d.db, handler.UnmutePatchEvents(d.db)))
 	t.handleFunc("GET /api/v1/nodes/{slug}/contact-shares", middleware.AuthRequired(d.db, handler.GetMyContactSharesForNode(d.db)))
 	t.handleFunc("PUT /api/v1/nodes/{slug}/contact-shares", middleware.AuthRequired(d.db, handler.PutMyContactSharesForNode(d.db)))
 
@@ -328,10 +404,16 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/notices/{id}", middleware.AuthRequired(d.db, handler.GetNotice(d.db)))
 	t.handleFunc("PATCH /api/v1/notices/{id}", middleware.AuthRequired(d.db, handler.UpdateNotice(d.db)))
 	t.handleFunc("DELETE /api/v1/notices/{id}", middleware.AuthRequired(d.db, handler.DeleteNotice(d.db)))
+	t.handleFunc("PUT /api/v1/notices/{id}/pin", middleware.AuthRequired(d.db, handler.PinNotice(d.db)))
+	t.handleFunc("DELETE /api/v1/notices/{id}/pin", middleware.AuthRequired(d.db, handler.UnpinNotice(d.db)))
 	t.handleFunc("GET /api/v1/notices/{id}/replies", middleware.AuthRequired(d.db, handler.ListReplies(d.db)))
 	t.handleFunc("POST /api/v1/notices/{id}/replies", middleware.AuthRequired(d.db, handler.CreateReply(d.db)))
 	t.handleFunc("PATCH /api/v1/replies/{id}", middleware.AuthRequired(d.db, handler.UpdateReply(d.db)))
 	t.handleFunc("DELETE /api/v1/replies/{id}", middleware.AuthRequired(d.db, handler.DeleteReply(d.db)))
+	t.handleFunc("POST /api/v1/notices/{id}/reactions", middleware.AuthRequired(d.db, handler.AddNoticeReaction(d.db)))
+	t.handleFunc("DELETE /api/v1/notices/{id}/reactions/{emoji}", middleware.AuthRequired(d.db, handler.RemoveNoticeReaction(d.db)))
+	t.handleFunc("POST /api/v1/replies/{id}/reactions", middleware.AuthRequired(d.db, handler.AddReplyReaction(d.db)))
+	t.handleFunc("DELETE /api/v1/replies/{id}/reactions/{emoji}", middleware.AuthRequired(d.db, handler.RemoveReplyReaction(d.db)))
 	// The patch's own report queue for its noticeboard (docs/adr/081, tool 3).
 	t.handleFunc("GET /api/v1/nodes/{slug}/reports", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.ListPatchReports(d.db))))
 	t.handleFunc("PATCH /api/v1/nodes/{slug}/reports/{id}", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.UpdatePatchReport(d.db))))
@@ -348,6 +430,10 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/me/nodes", middleware.AuthRequired(d.db, handler.ListMyMemberships(d.db)))
 	// Personal export (docs/adr/012, affordance 1): everything about the
 	// person asking, with no admin involved. Rate-limited inside the handler.
+	// A suspended account's one page
+	// (docs/adr/2026-12-12-a-suspended-account-signs-in-to-one-page.md).
+	t.handleFunc("GET /api/v1/users/me/suspension", middleware.AuthRequired(d.db, handler.MySuspension(d.db)))
+	t.handleFunc("POST /api/v1/users/me/suspension/appeal", middleware.AuthRequired(d.db, handler.AppealSuspension(d.db)))
 	t.handleFunc("GET /api/v1/users/me/export", middleware.AuthRequired(d.db, handler.PersonalExport(d.db, d.cfg)))
 	// Member seamrip (docs/adr/012, affordance 2; docs/adr/089): the quilt
 	// as this member can already see it, in the import format, so a fork
@@ -381,8 +467,14 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("PATCH /api/v1/proposals/{id}", middleware.AuthRequired(d.db, handler.UpdateProposal(d.db)))
 	t.handleFunc("DELETE /api/v1/proposals/{id}", middleware.AuthRequired(d.db, handler.WithdrawProposal(d.db)))
 	t.handleFunc("POST /api/v1/proposals/{id}/vote", middleware.AuthRequired(d.db, handler.VoteOnProposal(d.db)))
+	// A sense check is answered, never voted on: its own table, its own door
+	// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md).
+	t.handleFunc("PUT /api/v1/proposals/{id}/sense-answer", middleware.AuthRequired(d.db, handler.AnswerSenseCheck(d.db)))
+	t.handleFunc("DELETE /api/v1/proposals/{id}/sense-answer", middleware.AuthRequired(d.db, handler.TakeBackSenseAnswer(d.db)))
 	t.handleFunc("POST /api/v1/proposals/{id}/apply", middleware.AuthRequired(d.db, handler.ApplyProposal(d.db)))
 	// The maintainer's verbs on an admin-decides patch (docs/adr/092).
+	t.handleFunc("POST /api/v1/proposals/{id}/outcomes", middleware.AuthRequired(d.db, handler.AddOutcome(d.db)))
+	t.handleFunc("POST /api/v1/proposals/{id}/outcomes/{outcomeId}/strike", middleware.AuthRequired(d.db, handler.StrikeOutcome(d.db)))
 	t.handleFunc("POST /api/v1/proposals/{id}/decide", middleware.AuthRequired(d.db, handler.DecideProposal(d.db)))
 	t.handleFunc("POST /api/v1/proposals/{id}/open-vote", middleware.AuthRequired(d.db, handler.OpenAdvisoryVote(d.db)))
 
@@ -430,6 +522,10 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("POST /api/v1/events", middleware.AuthRequired(d.db, handler.CreateEvent(d.db, d.cfg)))
 	t.handleFunc("PATCH /api/v1/events/{id}", middleware.AuthRequired(d.db, handler.UpdateEvent(d.db)))
 	t.handleFunc("DELETE /api/v1/events/{id}", middleware.AuthRequired(d.db, handler.DeleteEvent(d.db)))
+	// Going: a private mark and a blunt count, never a list of names
+	// (docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md).
+	t.handleFunc("PUT /api/v1/events/{id}/going", middleware.AuthRequired(d.db, handler.MarkGoing(d.db)))
+	t.handleFunc("DELETE /api/v1/events/{id}/going", middleware.AuthRequired(d.db, handler.UnmarkGoing(d.db)))
 	// Repeating events: the rule behind a run of dates. A series is made
 	// by POST /api/v1/events with a `repeat`; these read, change and end it.
 	t.handleFunc("GET /api/v1/event-series/{id}", middleware.AuthRequired(d.db, handler.GetEventSeries(d.db)))
@@ -462,6 +558,12 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("DELETE /api/v1/notifications", middleware.AuthRequired(d.db, handler.ClearNotifications(d.db)))
 	t.handleFunc("GET /api/v1/notifications/preferences", middleware.AuthRequired(d.db, handler.GetNotificationPreferences(d.db, d.notifier)))
 	t.handleFunc("PUT /api/v1/notifications/preferences", middleware.AuthRequired(d.db, handler.UpdateNotificationPreferences(d.db)))
+
+	// A person's own level for one patch (issue #557): theirs to set with any
+	// active relationship, a follower's included. The handler checks it.
+	t.handleFunc("GET /api/v1/nodes/{slug}/notification-level", middleware.AuthRequired(d.db, handler.GetPatchNotificationLevel(d.db)))
+	t.handleFunc("PUT /api/v1/nodes/{slug}/notification-level", middleware.AuthRequired(d.db, handler.UpdatePatchNotificationLevel(d.db)))
+	t.handleFunc("GET /api/v1/users/me/patch-notification-levels", middleware.AuthRequired(d.db, handler.ListMyPatchNotificationLevels(d.db)))
 
 	// Patch notification config — admin required on the patch.
 	t.handleFunc("GET /api/v1/nodes/{slug}/notification-config", middleware.AuthRequired(d.db, middleware.RequireNodeRole(d.db, "admin")(handler.GetPatchNotifConfig(d.db))))
@@ -510,6 +612,7 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// field on the PATCH above (docs/adr/072).
 	t.handleFunc("PUT /api/v1/admin/users/{id}/email", middleware.AdminRequired(d.db, middleware.SudoRequired(d.db, handler.SetUserEmail(d.db, d.cfg))))
 	t.handleFunc("GET /api/v1/admin/audit-log", middleware.AdminRequired(d.db, handler.AuditLog(d.db)))
+	t.handleFunc("GET /api/v1/admin/audit-log/actions", middleware.AdminRequired(d.db, handler.AuditLogActions(d.db)))
 	// Signing an outsider's nonce as this quilt (docs/adr/087). Step-up
 	// gated like the other actions that hand something outward: the blob
 	// leaves the building and stands on its own for fifteen minutes.
@@ -561,6 +664,12 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("DELETE /api/v1/admin/legal/{doc}", middleware.AdminRequired(d.db, handler.AdminResetLegal(d.db)))
 	t.handleFunc("PUT /api/v1/admin/ai-page", middleware.AdminRequired(d.db, handler.AdminUpdateAIStewards(d.db)))
 	t.handleFunc("DELETE /api/v1/admin/ai-page", middleware.AdminRequired(d.db, handler.AdminResetAIStewards(d.db)))
+
+	// The What's new page: one document the stewards write, public once
+	// they have written it
+	// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+	t.handleFunc("PUT /api/v1/admin/whats-new", middleware.AdminRequired(d.db, handler.AdminSetWhatsNew(d.db)))
+	t.handleFunc("DELETE /api/v1/admin/whats-new", middleware.AdminRequired(d.db, handler.AdminClearWhatsNew(d.db)))
 	t.handleFunc("GET /api/v1/admin/label", middleware.AdminRequired(d.db, handler.AdminGetLabel(d.db)))
 	t.handleFunc("GET /api/v1/admin/label/messages", middleware.AdminRequired(d.db, handler.AdminListLabelMessages(d.db)))
 	t.handleFunc("PATCH /api/v1/admin/label/messages/{id}", middleware.AdminRequired(d.db, handler.AdminAnswerLabelMessage(d.db)))
@@ -615,6 +724,8 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// proposals and attestations rather than stored, so it needs no auth of
 	// its own beyond what those already carry.
 	t.handleFunc("GET /api/v1/nodes/{slug}/governance/record", middleware.AuthOptional(d.db, handler.GovernanceRecord(d.db)))
+	// The room's, not the Record's: members and admins only, a 404 to anyone else.
+	t.handleFunc("GET /api/v1/nodes/{slug}/moderation-log", middleware.AuthOptional(d.db, handler.ModerationLog(d.db)))
 
 	// Federation surface — honor the federation.enabled config toggle.
 	// Keypair/ap_id backfill above stays unconditional so enabling later

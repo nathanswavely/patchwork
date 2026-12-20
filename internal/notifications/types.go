@@ -22,6 +22,11 @@ const (
 	// touching its events or proposals — the per-patch config and the
 	// per-user preferences both key on category.
 	CategoryNoticeboard Category = "noticeboard"
+	// Help requests (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md).
+	// Its own category, named for the surface as the noticeboard's is, so a
+	// patch's help alerts can be silenced without touching its events or
+	// proposals.
+	CategoryHelp Category = "help"
 )
 
 // AllCategories returns every category in display order.
@@ -36,6 +41,7 @@ func AllCategories() []CategoryInfo {
 		{CategoryEvents, "Events", "Submissions, links, and program offers", true},
 		{CategoryAdmin, "Admin", "Claim requests, submissions, suggested tags", true},
 		{CategoryNoticeboard, "Noticeboard", "A notice whose author chose to tell members, replies on notices you're in, and reports for admins", true},
+		{CategoryHelp, "Lend a hand", "Volunteer submissions, needs, and follow-ups", true},
 		{CategoryQuilt, "The quilt", "A monthly note naming the patches that joined. Off unless you ask for it, and the one notification here that is not about you.", false},
 	}
 }
@@ -68,14 +74,33 @@ func PatchCategories() []CategoryInfo {
 type NotificationType string
 
 const (
-	ProposalNew          NotificationType = "proposal.new"
-	ProposalVoting       NotificationType = "proposal.voting"
-	ProposalVoteReceived NotificationType = "proposal.vote_received"
-	ProposalApproved     NotificationType = "proposal.approved"
-	ProposalRejected     NotificationType = "proposal.rejected"
-	ProposalApplied      NotificationType = "proposal.applied"
-	ProposalComment      NotificationType = "proposal.comment"
-	ProposalDeadline     NotificationType = "proposal.deadline"
+	ProposalNew NotificationType = "proposal.new"
+	// ProposalSenseCheck is what a sense check sends in place of ProposalNew
+	// (docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md): the
+	// same audience, said differently, because "new proposal" would tell
+	// people a vote is open. ProposalSenseCheckClosed goes to the person who
+	// asked, once, when the window ends. Neither is High, so neither emails
+	// by default.
+	ProposalSenseCheck       NotificationType = "proposal.sense_check"
+	ProposalSenseCheckClosed NotificationType = "proposal.sense_check_closed"
+	ProposalVoting           NotificationType = "proposal.voting"
+	ProposalVoteReceived     NotificationType = "proposal.vote_received"
+	ProposalApproved         NotificationType = "proposal.approved"
+	ProposalRejected         NotificationType = "proposal.rejected"
+	ProposalApplied          NotificationType = "proposal.applied"
+	ProposalComment          NotificationType = "proposal.comment"
+	// ProposalRevised tells the people who already voted or commented that the
+	// text they took part in has changed under them. Participants, like a
+	// comment, and Normal: it is news about a vote they hold, not a decision.
+	ProposalRevised NotificationType = "proposal.revised"
+	// ProposalOutcome tells the people who took part in a proposal what its
+	// author or an admin wrote about what happens next, once it settled.
+	// Participants and Normal, like a comment: news about a vote they held.
+	ProposalOutcome NotificationType = "proposal.outcome"
+	// ProposalReviewDue is the one reminder a note's review date earns, to
+	// the writer or, once they have left, to the patch's admins.
+	ProposalReviewDue NotificationType = "proposal.review_due"
+	ProposalDeadline  NotificationType = "proposal.deadline"
 	// ProposalOpenToYou reaches one person who may vote on a proposal that
 	// was already open before they could: they joined after it was raised,
 	// or their voting tenure began while it ran (docs/adr/098, where
@@ -86,6 +111,51 @@ const (
 	// existed. Specific-user rather than all-members, because the people who
 	// already heard must not hear again.
 	ProposalOpenToYou NotificationType = "proposal.open_to_you"
+	// HelpVolunteerAsked tells the coordinators who cover an area that
+	// somebody asked to volunteer there
+	// (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
+	// decision 4). It names the kind and the area and never the person's
+	// answers, which are read on the page. One per ask per coordinator,
+	// however many of their areas the ask names.
+	HelpVolunteerAsked NotificationType = "help.volunteer_asked"
+	// HelpVolunteerAnswered tells the person how their own ask was answered,
+	// for which kind and area, and that they are now a member where the yes
+	// made them one.
+	HelpVolunteerAnswered NotificationType = "help.volunteer_answered"
+	// The help requests of one kind of help
+	// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
+	// decisions 9, 10 and 13). None of them carries an address, a contact,
+	// the request's description or the name of the person it is for: each is
+	// a fixed sentence naming the kind, the area and the patch, read on the
+	// page where the gate decides what the reader may see.
+	//
+	// HelpRequestReceived tells the coordinators who cover a request's kind
+	// and area, or the patch's admins where nobody does, that it is waiting.
+	HelpRequestReceived NotificationType = "help.request_received"
+	// HelpRequestAssigned tells a volunteer a coordinator put them on a
+	// request. They signed up for the kind, so it is an obligation they took
+	// on (docs/adr/093).
+	HelpRequestAssigned NotificationType = "help.request_assigned"
+	// HelpRequestUnassigned tells a volunteer they are no longer needed on a
+	// request: taken off it, or the request was declined or withdrawn.
+	HelpRequestUnassigned NotificationType = "help.request_unassigned"
+	// HelpRequestAnswered tells the person a request is for, where they have
+	// an account, what happened to it: opened, declined with the patch's
+	// message, accepted by a volunteer, or marked given and waiting for them
+	// to confirm.
+	HelpRequestAnswered NotificationType = "help.request_answered"
+	// HelpRequestHelperDeclined tells the coordinators who cover a request
+	// that a volunteer on it turned it down or can no longer come.
+	HelpRequestHelperDeclined NotificationType = "help.request_helper_declined"
+	// HelpRequestGiven tells the coordinators who cover a request for
+	// somebody with no account that the help was marked given, so one of them
+	// can confirm it on that person's behalf.
+	HelpRequestGiven NotificationType = "help.request_given"
+	// HelpRequestNotDone tells the coordinators of a request, and the
+	// volunteers who had said they gave it, that the person it was for (or a
+	// coordinator, for somebody with no account) said it was not done, so it
+	// is open again.
+	HelpRequestNotDone NotificationType = "help.request_not_done"
 	// ProposalTurnout is the mid-window notice, sent once, only to someone
 	// who still owes a ballot and only while the vote is short of quorum —
 	// which is to say, only while turning up would change the outcome. The
@@ -170,6 +240,12 @@ const (
 	// Separate from MembershipBanned so the title never tells somebody they
 	// were removed when every door is in fact closed to them, or the reverse.
 	MembershipRemoved NotificationType = "membership.removed"
+	// MembershipNameReset reaches a member whose per-patch name an admin
+	// cleared (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md).
+	MembershipNameReset NotificationType = "membership.name_reset"
+	// MembershipTitleSet reaches a member a patch admin gave a title to
+	// (GitHub issue 551). A title is a label and grants nothing.
+	MembershipTitleSet NotificationType = "membership.title_set"
 	// MembershipInvited reaches the one person an admin invited by username
 	// (docs/adr/098). Consent stays with them: the row is 'invited' until
 	// they accept or decline, and this is how they learn there is anything
@@ -217,7 +293,12 @@ const (
 	TagSuggestionApproved NotificationType = "tag.suggestion_approved"
 	TagSuggestionRejected NotificationType = "tag.suggestion_rejected"
 
-	AdminClaimRequest  NotificationType = "admin.claim_request"
+	AdminClaimRequest NotificationType = "admin.claim_request"
+	// A claim proved itself (email, DNS, meta tag, did:web or an intro's
+	// claim link) and was approved with no admin involved. The other half
+	// of AdminClaimRequest: that one says a claim was opened and whether it
+	// waits on a review, this one says it no longer waits on anything.
+	AdminClaimVerified NotificationType = "admin.claim_verified"
 	AdminSubmission    NotificationType = "admin.submission"
 	AdminTagSuggestion NotificationType = "admin.tag_suggestion"
 
@@ -292,6 +373,14 @@ const (
 	AdminReport          NotificationType = "admin.report"
 	AdminReportEscalated NotificationType = "admin.report_escalated"
 
+	// A mention (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).
+	// Two types because a type has one category and a mention belongs to the
+	// surface it was written on: a patch that switched its noticeboard
+	// category off sends no mentions from its noticeboard. Each reaches the
+	// one person named, once per post.
+	NoticeMention   NotificationType = "notice.mention"
+	ProposalMention NotificationType = "proposal.mention"
+
 	// Someone wrote to the people who run the quilt, through the Label's form
 	// (docs/adr/2026-12-02-the-label-takes-a-message.md). Rings the instance
 	// admins, and never carries the text, the sender or the address.
@@ -301,6 +390,13 @@ const (
 	// when they marked it handled (docs/adr/2026-12-08-a-message-gets-one-answer.md).
 	// One answer, never a thread: the sender writes again to say more.
 	LabelReply NotificationType = "label.reply"
+
+	// A newer release exists
+	// (docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md).
+	// Rings the instance admins once per release, and only on a quilt whose
+	// admins turned update checks on. Normal priority for every release,
+	// breaking included, so it is never emailed by default.
+	AdminUpdateAvailable NotificationType = "admin.update_available"
 )
 
 // Priority determines default channel behavior.
@@ -335,13 +431,18 @@ type TypeMeta struct {
 
 // TypeRegistry is the single source of truth for all notification types.
 var TypeRegistry = map[NotificationType]TypeMeta{
-	ProposalNew:          {CategoryProposals, "New proposal in your patch", AudienceAllMembers, PriorityNormal},
-	ProposalVoting:       {CategoryProposals, "Voting has started", AudienceAllMembers, PriorityNormal},
-	ProposalVoteReceived: {CategoryProposals, "Vote received on your proposal", AudienceSpecificUser, PriorityLow},
-	ProposalApproved:     {CategoryProposals, "Proposal approved", AudienceAllMembers, PriorityHigh},
-	ProposalRejected:     {CategoryProposals, "Proposal rejected", AudienceAllMembers, PriorityHigh},
-	ProposalApplied:      {CategoryProposals, "Amendment applied", AudienceAllMembers, PriorityHigh},
-	ProposalComment:      {CategoryProposals, "Comment on a proposal you're in", AudienceParticipants, PriorityNormal},
+	ProposalNew:              {CategoryProposals, "New proposal in your patch", AudienceAllMembers, PriorityNormal},
+	ProposalSenseCheck:       {CategoryProposals, "A sense check in your patch", AudienceAllMembers, PriorityNormal},
+	ProposalSenseCheckClosed: {CategoryProposals, "A sense check you asked has closed", AudienceSpecificUser, PriorityNormal},
+	ProposalVoting:           {CategoryProposals, "Voting has started", AudienceAllMembers, PriorityNormal},
+	ProposalVoteReceived:     {CategoryProposals, "Vote received on your proposal", AudienceSpecificUser, PriorityLow},
+	ProposalApproved:         {CategoryProposals, "Proposal approved", AudienceAllMembers, PriorityHigh},
+	ProposalRejected:         {CategoryProposals, "Proposal rejected", AudienceAllMembers, PriorityHigh},
+	ProposalApplied:          {CategoryProposals, "Amendment applied", AudienceAllMembers, PriorityHigh},
+	ProposalComment:          {CategoryProposals, "Comment on a proposal you're in", AudienceParticipants, PriorityNormal},
+	ProposalRevised:          {CategoryProposals, "A proposal you're in was revised", AudienceParticipants, PriorityNormal},
+	ProposalOutcome:          {CategoryProposals, "What happens next on a proposal you're in", AudienceParticipants, PriorityNormal},
+	ProposalReviewDue:        {CategoryProposals, "A note you wrote is due for review", AudienceSpecificUser, PriorityNormal},
 	// Addressed, not broadcast. This went to every member including the ones
 	// who had already voted and the person who wrote the proposal, and it is
 	// the one proposal type email is on for by default — so the mailing this
@@ -383,6 +484,8 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	MembershipRoleChanged:  {CategoryMembership, "Your role was changed", AudienceSpecificUser, PriorityHigh},
 	MembershipBanned:       {CategoryMembership, "You were banned", AudienceSpecificUser, PriorityHigh},
 	MembershipRemoved:      {CategoryMembership, "You were removed", AudienceSpecificUser, PriorityHigh},
+	MembershipNameReset:    {CategoryMembership, "Your name in a patch was reset", AudienceSpecificUser, PriorityNormal},
+	MembershipTitleSet:     {CategoryMembership, "You were given a title", AudienceSpecificUser, PriorityNormal},
 	MembershipReinstated:   {CategoryMembership, "You have been reinstated", AudienceSpecificUser, PriorityHigh},
 	MembershipInvited:      {CategoryMembership, "You're invited to join a patch", AudienceSpecificUser, PriorityHigh},
 	MembershipInterimOffer: {CategoryMembership, "You're asked to step in as an interim admin", AudienceSpecificUser, PriorityHigh},
@@ -411,6 +514,11 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	NoticeReply:    {CategoryNoticeboard, "Reply on a notice you're in", AudienceNoticeParticipants, PriorityNormal},
 	NoticeReported: {CategoryNoticeboard, "A notice or reply was reported", AudienceAdminsOnly, PriorityHigh},
 
+	// Normal, for the reason the two above are: whether a mention reaches a
+	// mailbox is the recipient's to choose, not the author's.
+	NoticeMention:   {CategoryNoticeboard, "Someone mentioned you in a notice or a reply", AudienceSpecificUser, PriorityNormal},
+	ProposalMention: {CategoryProposals, "Someone mentioned you under a proposal", AudienceSpecificUser, PriorityNormal},
+
 	// Proposals, not Noticeboard: the comment lives under a proposal, and the
 	// room's admins answer it as the people who run that patch's deliberation.
 	CommentReported: {CategoryProposals, "A comment under a proposal was reported", AudienceAdminsOnly, PriorityHigh},
@@ -418,12 +526,16 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	AdminReport:          {CategoryAdmin, "Something was reported", AudienceSiteAdmins, PriorityHigh},
 	AdminReportEscalated: {CategoryAdmin, "A reported comment has waited a day", AudienceSiteAdmins, PriorityHigh},
 	AdminLabelMessage:    {CategoryAdmin, "Someone wrote to the people who run this quilt", AudienceSiteAdmins, PriorityHigh},
+	AdminUpdateAvailable: {CategoryAdmin, "A newer version of Patchwork is available", AudienceSiteAdmins, PriorityNormal},
 	// High so it can reach a mailbox, like an approval: it answers something
 	// the person did, and a reply left in a bell nobody opens is the silence
 	// it exists to end.
 	LabelReply: {CategoryAdmin, "A reply to your message", AudienceSpecificUser, PriorityHigh},
 
-	AdminClaimRequest:  {CategoryAdmin, "New patch claim request", AudienceSiteAdmins, PriorityHigh},
+	AdminClaimRequest: {CategoryAdmin, "New patch claim request", AudienceSiteAdmins, PriorityHigh},
+	// Normal: nothing to act on, so never emailed by default. It exists so a
+	// patch going live is not the first an admin hears of its approval.
+	AdminClaimVerified: {CategoryAdmin, "A claim verified itself", AudienceSiteAdmins, PriorityNormal},
 	AdminSubmission:    {CategoryAdmin, "New patch submission", AudienceSiteAdmins, PriorityNormal},
 	AdminTagSuggestion: {CategoryAdmin, "A tag was suggested", AudienceSiteAdmins, PriorityNormal},
 
@@ -456,6 +568,30 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 	PatchTrustGranted: {CategoryEvents, "A patch let you post events without review", AudienceSpecificUser, PriorityHigh},
 
 	ClaimApproved: {CategoryAdmin, "Your claim was approved", AudienceSpecificUser, PriorityHigh},
+
+	// Normal: a queue's news, read on the page, not a thing to mail. The
+	// handler names its recipients (the coordinators who cover the area, or
+	// the patch's admins where nobody does) in Event.Recipients, so the
+	// audience here only says it is addressed to people one by one.
+	HelpVolunteerAsked: {CategoryHelp, "Somebody asked to volunteer in an area you cover", AudienceSpecificUser, PriorityNormal},
+	// High, for the reason an approved event submission is: it answers
+	// something the person asked, and a yes may have made them a member.
+	HelpVolunteerAnswered: {CategoryHelp, "Your request to volunteer was answered", AudienceSpecificUser, PriorityHigh},
+
+	// Help requests. The handler names every recipient in Event.Recipients
+	// or TargetID, so the audience only says they are addressed one by one.
+	// High where somebody is waiting on the reader, so it may be mailed:
+	// a request nobody has read, a volunteer put on one or taken off it, the
+	// person it is for hearing where it stands, and a volunteer dropping out
+	// of one. Normal for the one that waits on nobody's hour: help marked
+	// given, for a coordinator to confirm.
+	HelpRequestReceived:       {CategoryHelp, "A request for help in an area you cover", AudienceSpecificUser, PriorityHigh},
+	HelpRequestAssigned:       {CategoryHelp, "You were asked to lend a hand", AudienceSpecificUser, PriorityHigh},
+	HelpRequestUnassigned:     {CategoryHelp, "You're no longer needed on a request", AudienceSpecificUser, PriorityHigh},
+	HelpRequestAnswered:       {CategoryHelp, "News about your request for help", AudienceSpecificUser, PriorityHigh},
+	HelpRequestHelperDeclined: {CategoryHelp, "A volunteer can't help with a request", AudienceSpecificUser, PriorityHigh},
+	HelpRequestGiven:          {CategoryHelp, "Help was given and needs confirming", AudienceSpecificUser, PriorityNormal},
+	HelpRequestNotDone:        {CategoryHelp, "Help marked done was not done", AudienceSpecificUser, PriorityHigh},
 
 	// Priority is not what gates this one — DefaultEnabled refuses it on
 	// every channel until a person turns it on, so the priority here only
@@ -520,24 +656,28 @@ func TypesForCategory(cat Category) []NotificationType {
 	var types []NotificationType
 	// Maintain a stable order by iterating a known list.
 	allTypes := []NotificationType{
-		ProposalNew, ProposalVoting, ProposalOpenToYou, ProposalVoteReceived, ProposalApproved,
-		ProposalRejected, ProposalApplied, ProposalComment, ProposalTurnout, ProposalDeadline,
+		ProposalNew, ProposalSenseCheck, ProposalSenseCheckClosed, ProposalVoting, ProposalOpenToYou, ProposalVoteReceived, ProposalApproved,
+		ProposalRejected, ProposalApplied, ProposalComment, ProposalMention, ProposalRevised, ProposalOutcome, ProposalReviewDue, ProposalTurnout, ProposalDeadline,
 		GovernanceDocUpdated, GovernanceRulesChanged, GovernanceRulesChangedMidVote, LiningUpdated,
 		GovernanceFollowerChartersClosed,
 		GovernanceInactivityWarning, GovernanceSeatUnavailable, GovernanceCouncilEmpty,
 		MembershipJoined, MembershipRequest, MembershipApproved, MembershipRoleChanged, MembershipBanned, MembershipReinstated,
-		MembershipRemoved, MembershipInvited, MembershipInterimOffer,
+		MembershipRemoved, MembershipNameReset, MembershipTitleSet, MembershipInvited, MembershipInterimOffer,
 		EventSuggested, EventSubmissionApproved, EventSubmissionRejected,
 		SubmissionApproved, SubmissionRejected, SubmissionClaimed,
 		EventLinkRequested, EventLinkConfirmed, ProgramOffer,
-		AdminClaimRequest, AdminSubmission, AdminEventSubmission, AdminEventLinkRequest,
+		AdminClaimRequest, AdminClaimVerified, AdminSubmission, AdminEventSubmission, AdminEventLinkRequest,
 		AdminTagSuggestion, TagSuggestionApproved, TagSuggestionRejected,
 		AdminTrustRequest, TrustRequestApproved, TrustRequestDeclined, TrustRequestMoot, PatchTrustGranted,
 		GovernanceSuccessionNeeded,
 		ClaimApproved, ClaimSetupExpiring,
 		QuiltBulletin,
-		NoticePosted, NoticeReply, NoticeReported,
+		NoticePosted, NoticeReply, NoticeMention, NoticeReported,
 		CommentReported, AdminReport, AdminReportEscalated, AdminLabelMessage, LabelReply,
+		AdminUpdateAvailable,
+		HelpVolunteerAsked, HelpVolunteerAnswered,
+		HelpRequestReceived, HelpRequestAssigned, HelpRequestUnassigned, HelpRequestAnswered,
+		HelpRequestHelperDeclined, HelpRequestGiven, HelpRequestNotDone,
 	}
 	for _, t := range allTypes {
 		if TypeRegistry[t].Category == cat {

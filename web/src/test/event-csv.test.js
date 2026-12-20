@@ -130,3 +130,36 @@ describe('the ai_use column', () => {
     expect(errors[0].message).toMatch(/none, assisted or generated/);
   });
 });
+
+describe('the admission column', () => {
+  it('carries paid, and leaves a blank cell unsaid', () => {
+    const rows = parseCsv(
+      'title,date,time,admission\n' +
+        'Opening Night,2026-09-12,7:00 PM,Paid\n' +
+        'Workshop,2026-09-20,1:00 PM,\n',
+    );
+    const { events, errors } = rowsToEvents(rows);
+    expect(errors).toEqual([]);
+    expect(events[0].admission).toBe('paid');
+    expect('admission' in events[1]).toBe(false);
+  });
+
+  it('refuses a price in the cell, and "free", which is not an answer', () => {
+    for (const cell of ['$10', 'free']) {
+      const rows = parseCsv(`title,date,time,admission\nOpening Night,2026-09-12,7:00 PM,${cell}\n`);
+      const { errors } = rowsToEvents(rows);
+      expect(errors).toHaveLength(1);
+      expect(errors[0].message).toContain('has to be paid');
+    }
+  });
+
+  it('never reads a price or cost column, or a description, as an answer', () => {
+    const rows = parseCsv(
+      'title,date,time,price,cost,description\n' +
+        'Opening Night,2026-09-12,7:00 PM,25,paid,Tickets $25 at the door\n',
+    );
+    const { events, errors } = rowsToEvents(rows);
+    expect(errors).toEqual([]);
+    expect('admission' in events[0]).toBe(false);
+  });
+});

@@ -17,10 +17,21 @@ export function getUser() {
 }
 
 /**
- * Whether the user is logged in.
+ * Whether the user is logged in. A suspended account is not: its session
+ * reaches one page and nothing else
+ * (docs/adr/2026-12-12-a-suspended-account-signs-in-to-one-page.md), so
+ * every surface that asks this treats it as signed out.
  */
 export function isLoggedIn() {
-  return user !== null;
+  return user !== null && !user.suspended_at;
+}
+
+/**
+ * Whether the signed-in account is suspended. The app shows the suspension
+ * page in place of everything else (Root.svelte).
+ */
+export function isSuspended() {
+  return !!user?.suspended_at;
 }
 
 /**
@@ -80,7 +91,7 @@ export function getPatchTrustedOn() {
 export async function login() {
   try {
     user = await api('auth/me');
-    loadMemberships();
+    if (!user?.suspended_at) loadMemberships();
   } catch {
     user = null;
   } finally {
@@ -107,7 +118,7 @@ export async function logout() {
 export async function checkAuth() {
   try {
     user = await api('auth/me');
-    loadMemberships();
+    if (!user?.suspended_at) loadMemberships();
   } catch {
     user = null;
   } finally {

@@ -8,6 +8,7 @@
  * the pure/router pieces that can run standalone.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { patchFormSource } from './patchFormSource.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -58,7 +59,7 @@ describe('App wires the setup route and guards it', () => {
   const src = source('App.svelte');
 
   it('registers the route and imports the page', () => {
-    expect(src).toContain("addRoute('/patches/:slug/setup', 'patchSetup')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/patches/:slug/setup', 'patchSetup')");
     expect(src).toContain("import PatchSetup from './pages/PatchSetup.svelte'");
     expect(src).toMatch(/routeName === 'patchSetup'[\s\S]{0,40}<PatchSetup slug={routeParams\.slug} \/>/);
   });
@@ -103,7 +104,7 @@ describe('GovernanceList bounces unclaimed patches instead of showing an empty l
 });
 
 describe('PatchProfile treats unclaimed governance/lining as absent, not empty', () => {
-  const src = ['components/PatchProfileHead.svelte', 'components/PatchProfileGlimpses.svelte'].map(source).join('\n');
+  const src = ['components/PatchProfileHead.svelte', 'components/PatchProfileGlimpses.svelte', 'components/PatchGlimpseMembers.svelte'].map(source).join('\n');
 
   // The page became one glimpse per room (docs/adr/042); absence is now
   // expressed by the glimpse's visibility derivation rather than by an
@@ -128,7 +129,7 @@ describe('PatchProfile treats unclaimed governance/lining as absent, not empty',
 });
 
 describe('PatchForm opens ordinary creation on a fork (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar)', () => {
-  const src = source('pages/PatchForm.svelte');
+  const src = patchFormSource();
 
   it('starts unanswered in create mode and pre-answered in setup mode', () => {
     // Answered by entering the steps, so going back from the first step
@@ -175,7 +176,7 @@ describe('PatchForm opens ordinary creation on a fork (docs/adr/2026-09-18-trust
 });
 
 describe('PatchForm reuses one component for creation and setup (docs/adr/039)', () => {
-  const src = source('pages/PatchForm.svelte');
+  const src = patchFormSource();
 
   it('accepts setup-mode props and parameterizes the copy', () => {
     expect(src).toMatch(/mode = 'create'/);

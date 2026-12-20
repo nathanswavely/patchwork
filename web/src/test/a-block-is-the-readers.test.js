@@ -170,7 +170,7 @@ describe('Block is not offered on a deleted account', () => {
 
 describe('Settings lists blocked people', () => {
   it('has a route, a nav entry and renders the page', () => {
-    expect(shipped('App.svelte')).toContain("addRoute('/settings/blocked', 'settingsBlocked');");
+    expect(shipped('lib/appRoutes.js')).toContain("addRoute('/settings/blocked', 'settingsBlocked');");
     expect(shipped('App.svelte')).toContain("routeName === 'settingsBlocked'");
     expect(shipped('App.svelte')).toContain("const settingsRoutes = new Set(['settings', 'settingsNotifications', 'settingsSecurity', 'settingsBlocked'");
     expect(shipped('components/UserSettingsShell.svelte')).toContain("{ label: 'Blocked people', href: '/settings/blocked' }");

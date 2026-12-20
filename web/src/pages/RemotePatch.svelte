@@ -11,6 +11,7 @@
   } from '../stores/multiQuilt.svelte.js';
   import { textOnColor } from '../lib/quiltTheme.js';
   import { showToast } from '../stores/toast.svelte.js';
+  import EventRowFacts from '../components/EventRowFacts.svelte';
   import { ArrowSquareOut, Heart, CalendarBlank, Users } from 'phosphor-svelte';
   import { upcomingFrom } from '../lib/datetime.js';
 
@@ -142,6 +143,7 @@
                 <span class="remote-event-date">{fmtDate(ev.starts_at)}</span>
                 <span class="remote-event-title">{ev.title}</span>
                 {#if ev.location}<span class="lt-muted">· {ev.location}</span>{/if}
+                <EventRowFacts event={ev} />
               </li>
             {/each}
           </ul>

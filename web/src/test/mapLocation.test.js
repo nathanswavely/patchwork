@@ -67,14 +67,15 @@ describe('roundCoord', () => {
   });
 });
 
-// Wiring guard: the settings info page must send latitude/longitude on the
-// map-location save, and an explicit null pair on remove.
-describe('PatchSettingsInfo map-location wiring', () => {
-  const src = source('pages/PatchSettingsInfo.svelte');
+// Wiring guard: the locations editor in Patch Settings saves a marker with
+// an explicit save step, and clears one with an explicit null pair.
+describe('LocationsEditor map-location wiring', () => {
+  const src = source('components/LocationsEditor.svelte');
 
   it('saves latitude/longitude with an explicit save step', () => {
     expect(src).toContain('MapLocationPicker');
-    expect(src).toMatch(/body:\s*\{\s*latitude:\s*lat,\s*longitude:\s*lng\s*\}/);
+    expect(src).toMatch(/withDraft\(\{\s*latitude:\s*lat,\s*longitude:\s*lng\s*\}\)/);
+    expect(source('pages/PatchSettingsInfo.svelte')).toContain('<LocationsEditor');
   });
 
   it('clears the position with null coordinates on remove', () => {

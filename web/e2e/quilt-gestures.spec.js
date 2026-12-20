@@ -235,3 +235,33 @@ test('pulled up, a downward stroke from the top brings the sheet back down', asy
   await expect(sheet).not.toHaveClass(/expanded/);
   await expect(sheet).toBeVisible();
 });
+
+test('every docked sheet rests at the same height, with its action on screen', async ({ page }) => {
+  // The resting height used to be measured from the patch's own head, so a
+  // long description put the sheet's top above the screen and Follow out of
+  // reach (issue #572). It is one constant now: the first three badges must
+  // rest at the same y, open at the top of their content, and show the
+  // relationship row whole.
+  await goto(page, '/');
+  await expect(page.locator('.patch-label').first()).toBeVisible({ timeout: 15000 });
+  const tops = [];
+  for (let i = 0; i < 3; i++) {
+    const box = await page.locator('.patch-label').nth(i).boundingBox();
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    const sheet = page.locator('.dock.sheet');
+    await expect(sheet).toBeVisible();
+    await page.waitForTimeout(500);
+    const view = page.viewportSize();
+    const sheetBox = await sheet.boundingBox();
+    tops.push(Math.round(sheetBox.y));
+    expect(sheetBox.y).toBeGreaterThan(0);
+    const action = await sheet.locator('.profile-actions .lt-btn, .profile-actions .standing').first().boundingBox();
+    expect(action.y).toBeGreaterThan(sheetBox.y);
+    expect(action.y + action.height).toBeLessThanOrEqual(view.height);
+    expect(await sheet.locator('.dock-scroll').evaluate((el) => el.scrollTop)).toBe(0);
+    // The resting scrim takes no touches, which is what lets the next
+    // badge be tapped without dismissing this sheet first.
+    expect(await page.locator('.dock-scrim').evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
+  }
+  expect(new Set(tops).size).toBe(1);
+});

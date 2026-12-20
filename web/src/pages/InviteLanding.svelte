@@ -2,7 +2,11 @@
   import { api } from '../lib/api.js';
   import PublicProfileNote from '../components/PublicProfileNote.svelte';
   import { login } from '../stores/auth.svelte.js';
-  import { getParams, navigate } from '../stores/router.svelte.js';
+  import { getParams, getQuery, navigate } from '../stores/router.svelte.js';
+  import { welcomePath } from '../lib/onboarding.js';
+  import { inviteNext, isCreatorDestination, creatorFormPath, namedAfterPatch } from '../lib/creatorFlow.js';
+  import CreatorPatchName from '../components/CreatorPatchName.svelte';
+  import PersonNotPatchNote from '../components/PersonNotPatchNote.svelte';
   import { getEmailEnabled } from '../stores/quilt.svelte.js';
   import {
     prepareCreationOptions,
@@ -12,6 +16,14 @@
   } from '../lib/webauthn.js';
 
   let token = $derived(getParams().token || '');
+  // An invite may carry where its holder is headed (`?next=`, a same-origin
+  // path or nothing). It is the admin's own link with a destination on the
+  // end, so it changes where the page leads and never what the invite does.
+  // When it is the creation form, the patch's name is asked here and the
+  // form follows the way-back-in step (lib/creatorFlow.js).
+  let next = $derived(inviteNext(getQuery()));
+  let creator = $derived(isCreatorDestination(next));
+  let patchName = $state('');
   let validating = $state(true);
   let valid = $state(false);
   let validationError = $state('');
@@ -139,7 +151,7 @@
   }
 
   function goToDashboard() {
-    navigate('/welcome');
+    navigate(creator ? creatorFormPath(patchName) : welcomePath(next));
   }
 </script>
 
@@ -167,7 +179,7 @@
             This device can sign you in from now on.
           </p>
           <button class="lt-btn lt-btn-primary" style="margin-top: 1.5rem;" onclick={goToDashboard}>
-            Take a look around
+            {#if creator}Continue to your patch{:else}Take a look around{/if}
           </button>
         {:else if recoveryCodes}
           <p>Write these down before you go.</p>
@@ -193,7 +205,7 @@
             onclick={goToDashboard}
             disabled={!recoverySaved}
           >
-            Take a look around
+            {#if creator}Continue to your patch{:else}Take a look around{/if}
           </button>
         {:else}
           {#if canUsePasskeys}
@@ -246,11 +258,22 @@
     {:else}
       <div class="state-block">
         <h1>You're invited</h1>
-        <p class="lt-muted" style="margin-bottom: 1.5rem;">
-          A patchwork user sent you this link. Pick a username to join.
-        </p>
+        {#if creator}
+          <p class="lt-muted" style="margin-bottom: 1.5rem;">
+            You've been invited to add a patch. Two names here: your patch's, then yours.
+          </p>
+        {:else}
+          <p class="lt-muted" style="margin-bottom: 1.5rem;">
+            A patchwork user sent you this link. Pick a username to join.
+          </p>
+        {/if}
 
         <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+          {#if creator}
+            <CreatorPatchName bind:value={patchName} disabled={submitting} />
+          {:else}
+            <PersonNotPatchNote />
+          {/if}
           <label for="username">Username <span class="required">*</span></label>
           <input
             class="lt-field"
@@ -273,6 +296,10 @@
             <p class="hint lt-muted">3-30 characters: lowercase letters, numbers, hyphens. This becomes your profile address and can't be changed later.</p>
           {/if}
 
+          {#if creator && namedAfterPatch(patchName, username, '')}
+            <p class="hint same-name" role="status">That's your patch's name. Your username is you, and it can't be changed.</p>
+          {/if}
+
           <label for="display-name">Display Name</label>
           <input
             class="lt-field"
@@ -283,6 +310,9 @@
             disabled={submitting}
           />
           <PublicProfileNote />
+          {#if creator && namedAfterPatch(patchName, '', displayName)}
+            <p class="hint same-name" role="status">That's your patch's name. This one is yours.</p>
+          {/if}
 
           {#if emailIsFloor}
             <label for="invite-email">Email <span class="required">*</span></label>
@@ -380,6 +410,16 @@
     font-size: 0.85rem;
     font-weight: 500;
     color: var(--color-text-muted);
+  }
+
+  .same-name {
+    color: var(--color-text);
+    margin-top: 0;
+    padding: 0.5rem 0.75rem;
+    border-left: 3px solid var(--color-primary);
+    background: var(--color-surface, transparent);
+    font-size: 0.85rem;
+    line-height: 1.45;
   }
 
   .required {

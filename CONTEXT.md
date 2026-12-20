@@ -115,6 +115,15 @@ patch's visibility"; "private event" and "unlisted event" name nothing
 now, and a comment using either is about the node column or is stale.
 _Avoid_: private event, unlisted event, hidden event, secret event
 
+**Going**:
+A person's private mark that they mean to be at an event (`event_going`,
+docs/adr/2026-12-08-going-is-a-mark-on-your-own-calendar.md). It puts the
+event on that person's own My Quilt events and personal feed, and the
+event's hosts read how many people are going, exactly. No surface lists
+who is going, to anyone. Not an RSVP: an RSVP answers an invitation, and
+there are none (docs/adr/093).
+_Avoid_: RSVP, attendee, attendance, interested, guest list
+
 **Event page** (the field):
 The event's own page out on the web, where its publisher put it — the
 ticket page, the venue's listing, the RSVP form (`events.event_url`,
@@ -202,6 +211,15 @@ list is shorter than the count it sits under, the page says why if it can
 _Avoid_: community size (ambiguous), total members (when it includes
 followers), counting the loaded page of rows
 
+**Follower count**:
+How many people follow a patch, labelled "followers". Public at every
+setting, like the member count, and never added to it. It is a number
+only: there is no public list of who follows a patch, so the count leads
+nowhere.
+_Avoid_: following (as a count — that word is the **standing control**, a
+person's own relationship, and "120 Following" above a "Following" button
+reads as being about the viewer)
+
 **Upcoming events**:
 A patch's events that have not yet started — the number the patch profile
 and the cards list state (the tree carries it as `upcoming_event_count`,
@@ -212,7 +230,8 @@ patch's card therefore still says "events". The two are never labelled
 with each other's word. A capped page of rows is never the count: reading five rows and
 printing "5" is how a venue with forty shows came to advertise five.
 _Avoid_: events (when the number is upcoming-only), event count (that is
-the all-time number)
+the all-time number), "upcoming" alone as a label (it does not say what is
+upcoming), future events (a second name for the same number)
 
 **Tag**:
 A label a patch wears, chosen by that patch's admins — many per patch —
@@ -243,6 +262,15 @@ them to.
 _Avoid_: tag submission (a person submits patches and events,
 docs/adr/026), custom tag (no patch owns one), category (that is this
 concept, see **Tag**)
+
+**Missing-tag note**:
+What a person suggesting a listing writes under "A tag you couldn't find":
+free text for the instance admin who reviews the listing, cleared when the
+review ends (docs/adr/2026-12-09-a-suggestion-can-name-a-word-the-list-lacks.md).
+It is not a **suggested tag**: it writes no row in the vocabulary, nobody
+wears it, and nothing is approved or declined. The admin reads it and adds
+the word in the tag picker, or doesn't.
+_Avoid_: suggested tag (that is a patch admin's pending row), tag request
 
 **Quilt**:
 The treemap visualization of all patches on one instance, placed by member
@@ -301,7 +329,13 @@ fiscal host or the machine)
 **Global bar**:
 The single slim top bar that persists on every screen: context crumb, a
 contextual search, the notification bell, and the user menu. The bell and
-user menu never move.
+user menu never move. The bar has no create button: adding a patch or an
+event is two rows of the user menu ("Add a patch", "Add an event"), which
+also holds the person's own pages (profile, Dashboard, Settings), About
+above the Label, the display menu and logging out. The Dashboard is
+reached from there at every width and is not an item of the discovery
+rail. A signed-out visitor has no user menu: the bar offers Sign Up (and
+Log In where there is room) and the display menu in the avatar's slot.
 _Avoid_: top bar (per-context), header, navbar
 
 **Context crumb**:
@@ -442,7 +476,11 @@ workspace: that patch's members, proposals, documents, events; admin
 panel: users, reports, submissions. Never instance-wide people: people
 appear only where a context legitimizes the result (a workspace's
 members, the admin panel's users) — people are discovered through
-patches. Code artifacts keep the older "finder" naming (WorkspaceSearch,
+patches. In discovery, search starts where the person stands: opened
+from My Quilt it searches My Quilt (follows on other quilts included, from
+their snapshots) and says so on a chip, "Searching in My Quilt", whose X
+widens that one search to the whole quilt without moving the page; opened
+anywhere else it searches the whole quilt and shows no control. On a phone search is a screen of its own, results a full-width list, left by its back arrow. Code artifacts keep the older "finder" naming (WorkspaceSearch,
 finderProviders); prose does not. Shares its implementation with the patch
 picker, and is not one: search goes somewhere, a picker fills in a field.
 _Avoid_: finder, scoped finder (renamed), search index, command palette,
@@ -496,8 +534,27 @@ unattended and the instance admin's to mend, which under custody
 custody; a claimed patch with no admin leads it, and a fault on a patch that
 has admins of its own never appears. Standing conditions (mail is off, the
 admin holds no passkey) are stated plainly, never nagged or dismissed. A
-quilt with nothing waiting shows a quiet page.
+quilt with nothing waiting shows a quiet page. Last on it is the version the
+quilt runs, and the **update notice** when there is one.
 _Avoid_: admin dashboard, stats, KPIs
+
+**Update notice**:
+What an instance admin is told when a newer release exists
+(docs/adr/2026-12-09-a-release-is-news-for-admins-and-a-page-for-everyone-else.md):
+a statement on Overview and one bell. It exists only on a quilt whose admins
+turned the daily check on, reaches instance admins and nobody else, and
+never updates anything.
+_Avoid_: auto-update, upgrade prompt, changelog (that is the repository's
+release notes)
+
+**What's new page**:
+A public page a quilt's stewards write to say what has changed for their
+community, at `/whats-new` (same record). One document, signed by the quilt.
+It notifies nobody and keeps no record of who has read it, which is what
+keeps it from being a second broadcast (see the bulletin, docs/adr/076). A
+quilt that has written nothing has no such page.
+_Avoid_: changelog, release notes (the project's, written for operators),
+announcements, "what's new for you"
 
 ## Layout & spacing
 
@@ -584,6 +641,15 @@ docked in the **cards pane's slot** on a desktop. One thing in two forms,
 and which form a reader gets follows the room on screen, never how they
 arrived. It is the profile itself and not a summary of one — the same
 rendering the page shows, so a patch has one face and it cannot drift.
+
+At the foot of a phone it has two heights. At **rest** it is the same
+height on every patch, showing the cover, the name and the relationship
+row, which on a phone sits directly under the cover so that a long
+description cannot push it off screen. **Pulled up** it shows everything
+and scrolls, stopping short of the top of the screen. A **scrim** lies
+behind it: light at rest, where it takes no touches and the surface behind
+stays live, and full once pulled up, where a tap on it brings the profile
+back to rest.
 
 A discovery surface is the only thing that hands one back. Everywhere else
 a patch is named — an events list, search results, a notification, inside
@@ -971,6 +1037,8 @@ community, not announced by the organization. Derived from the patch's
 unclaimed status, never stored per event — even an instance admin's event
 on an unclaimed patch carries it. An event suggested to an active patch
 and approved by its admins is simply an event: adoption erases provenance.
+Said on the event's own page and once on the patch, never on a row of an
+events list, where it would sit on most rows (issue #575).
 _Avoid_: unverified (doubts the event, not the source), unofficial
 (apologizes for it), community-recorded
 
@@ -1016,9 +1084,27 @@ profile, and the patch's member list if the patch publishes one) and
 carries the member's own listing switch, which is a setting and not consent
 (docs/adr/2026-12-07-joining-says-where-you-are-listed.md). On
 approval-required patches it carries the one optional intro message to the
-admins — a field, never a questionnaire. Follows never see it: following
+admins, and may carry a few questions the patch wrote
+(docs/adr/2026-12-16-a-patch-may-ask-a-few-questions-at-its-door.md,
+designed and not built). Both are a note to the door: read by whoever
+answers the request and erased when it is answered. Follows never see it: following
 has no ceremony.
 _Avoid_: join agreement, application form, consent modal, membership form
+
+**Home patch**:
+The one patch a quilt's stewards name for newcomers to start in
+(docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md): an
+instance setting, empty by default, chosen at Admin → Quilt settings. A
+new account follows it from signup, so a person's quilt holds one real
+patch from the first minute, and Welcome says so. A follow and never a
+membership: becoming a member is the ordinary join on the patch's page.
+It is an ordinary patch and the word is an admin's and a developer's: no
+page a visitor reads says "home patch", and the patch wears nothing that
+marks it. Copy says it is for talking about the quilt and never that it
+runs it, and says "become a member", never "join", because the reader
+has an account on a quilt the patch is likely named after.
+_Avoid_: official patch, main patch, default patch, meta patch, quilt
+government, auto-join, auto-member
 
 **Unlock panel**:
 The dismissible panel a new member meets on their first workspace visit
@@ -1198,6 +1284,20 @@ end. The members can be asked once per proposal. Opened by an admin, on
 their own proposal ("Ask the members first") or on a member's.
 _Avoid_: poll (undersells that it is the patch's real ballot), vote
 without the adjective, referendum, binding (it never is)
+
+**Sense check**:
+A question raised like a **proposal** that decides nothing
+(docs/adr/2026-12-07-a-sense-check-asks-and-decides-nothing.md). Members
+answer Looks good, Could be better or Needs a rethink; the page shows how
+many gave each answer and never who, counting people still in the room. It has no quorum, no threshold and no
+result: when its window ends it is closed. It is on every patch whatever its
+rules, including one that decides at meetings, and it never becomes a
+proposal. One that should go to a vote is **raised as a proposal**, a new one
+born voting. Backend: a `proposals` row with `sense_check = 1` in state
+`sounding`, then `sounded`; answers in `sense_answers`, never in `votes`.
+Not an **advisory vote**, which is a real ballot the maintainer may overrule.
+_Avoid_: poll, straw poll, temperature check, vote, ballot (it has none),
+approve and reject (its answers are not a yes and a no), passed, failed
 
 **Waiting on the maintainer**:
 The state a proposal is in on an admin-decides patch while nobody has
@@ -1407,6 +1507,10 @@ _Avoid_: board (a governing body), bulletin (the monthly broadcast),
 feed (the calendar feeds, and the thing the front door promises not to
 be), forum, wall, timeline, channel
 
+**Pinned notice**:
+A notice a patch admin keeps at the top of the noticeboard, at most three to a
+patch. Pinning tells nobody. Not a map pin, and never a word for an event.
+
 **Notice**:
 Something put up on the noticeboard by an admin or member — a title and a
 markdown body with, at most, one image reference (docs/adr/007), read by
@@ -1424,8 +1528,8 @@ notice that told members is still a notice, not a second kind), pin
 (retired, docs/adr/027), message, update, status
 
 **Reply**:
-A member's response under a notice, in a flat list — no reply to a reply,
-no reactions. Made by anyone who can read the room. Reaches the bell only
+A member's response under a notice, in a flat list — no reply to a reply.
+A notice and a reply both take reactions, which tell nobody. Made by anyone who can read the room. Reaches the bell only
 for the notice's participants: its author and the people who already
 replied; nobody is told about a conversation they have not joined, and
 there is no way to summon someone into one (no @mentions, no @patch —
@@ -1438,15 +1542,23 @@ patches), discussion (the proposal's tab), conversation (as a UI noun)
 
 ## Help requests
 
-Designed, not built
-(docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md).
-The words are fixed here first so the code is written in them.
+Designed, and built as far as a patch's own setup (its areas, its kinds of
+help with their guidelines and questions, and its coordinators) and people
+asking to volunteer, and single help requests from members or taken down by a
+coordinator
+(docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
+docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md). Matches
+and the public help page are not built. The words are
+fixed here first so the code is written in them.
 
 **Ask for a hand**, **Lend a hand**:
 The two doors, and the only brand the feature has. "Ask for a hand" is what
 a recipient does, on a patch's public help page, headed "Ask {patch} for a
 hand". "Lend a hand" is what a volunteer does, and is the label of the
-workspace tab, where coordinators work too. The room itself has no name:
+workspace tab, where coordinators work too. Where a kind of help takes its
+volunteers by asking, "Lend a hand" is also a door on the patch's page beside
+Join, for a person who is not a member yet: two doors, because a coordinator
+answers one and the patch's admins the other. The room itself has no name:
 the patch is who a person is asking. Plain speech and not coinages, so
 nobody learns a metaphor first; an idiom, so a translation re-says them.
 _Avoid_: request help, get help, volunteer (as the button), Requests (as
@@ -1460,14 +1572,21 @@ Two words in code and in prose; the UI says "request" where the surface
 already says which kind. Read by the coordinators of its kind, the patch's admins
 and the volunteer who accepted it, and by nobody else; it never federates
 and never appears on a public surface. It moves from received to open to
-accepted to given to confirmed, or ends declined or withdrawn, and it is
-never left with nobody responsible for it.
+given to confirmed, or ends declined or withdrawn; a given request the person
+says was not done is open again, one nobody answers for fourteen days is
+confirmed, and one the patch can no longer serve is withdrawn. So it always
+ends, is never left with nobody responsible for it, and its personal details
+are erased thirty days after it does. Whether a volunteer has accepted is a
+fact about the volunteer, never a state of the request.
 _Avoid_: request (alone: there are trust requests and membership requests),
 ticket, task, job, order, errand, case
 
 **Kind of help**:
 A named thing a patch offers, defined by that patch: Rides, Yard work,
-Meals. Each kind carries three settings its patch chooses: the clearances a
+Meals. On a screen it is a "help type", said once in the heading "Help
+types" and left out of the controls under it ("Add", "None yet", "Delete");
+code and docs keep "kind", since "type" is a reserved and overloaded word
+there. Each kind carries three settings its patch chooses: the clearances a
 volunteer must hold, whether a coordinator reviews a request before
 volunteers see it, and how a request reaches a volunteer. A kind also names
 its coordinators, which is how a help request reaches the right people
@@ -1478,9 +1597,11 @@ an event source's), committee (a kind may be handled by one; it is not one)
 **Recipient**:
 The person a help request is for. May have no account: the patch then holds
 a record of their name and one way to reach them, entered by themselves on
-the patch's help page or by a coordinator for somebody who phoned. Follows
-their request on a private link. Their address is shown only to coordinators
-and to the volunteer who accepted, and is erased after the request closes.
+the patch's help page or by a coordinator for somebody who phoned; a member
+may give a way to reach them too. Follows their request on a private link.
+Their name, contact and address are shown only to coordinators and to the
+volunteer who accepted, only until that volunteer has given the help, and are
+erased after the request closes.
 _Avoid_: requester (a person who asked to join a patch), client, customer,
 user, beneficiary, neighbor (as a term; fine in prose)
 
@@ -1489,15 +1610,95 @@ A member or admin of a patch who handles the help requests of one kind of
 help: reads them, assigns or sends them, declines them, and reads the notes
 left on them. A grant on a kind, given by the patch's admins, and not a
 role: it is not a rung between member and admin, carries no power over the
-patch's settings, and is held kind by kind.
-_Avoid_: dispatcher, moderator, manager, admin, organizer, lead
+patch's settings, and is held kind by kind. Where the patch keeps areas, the
+grant may name the areas it covers, and a coordinator then handles the
+requests of those areas only.
+_Avoid_: dispatcher, moderator, manager, admin, organizer, lead, block
+captain or block ambassador (a block is a quilt block), steward (the
+quilt's)
+
+**Area**:
+A named part of the ground a patch serves: Southeast, Cabbage Hill, West
+End. A name on a list the patch's admins write, and never a shape on a map:
+nothing works out an area from an address. A help request carries one, taken
+from the sign it was scanned from or chosen by the recipient, and a
+coordinator may move a request that landed in the wrong one. A coordinator
+and a volunteer each say which areas they cover. The list always ends with
+"Not sure", for a recipient who cannot name theirs, and such a request goes
+to the coordinators who cover every area. The area's name is all a volunteer
+is told of where a request is before accepting it. A patch that keeps no
+list has no areas and nothing here applies to it.
+_Avoid_: zone, district, ward or precinct (a city's own lines, which an
+area need not follow), region (a My Quilt region is another quilt's
+patches), neighborhood (as the term; an area may be one), block, location
+(a patch's own address and marker)
 
 **Volunteer**:
 A member or admin of a patch who signed up for a kind of help. Signing up is
 what makes an alert something they asked for; nobody is alerted about a kind
 they did not put their name to. Not a role and not a rung. A follower who
-wants to help becomes a member.
+wants to help becomes a member. A kind of help may take its volunteers by
+asking: a person asks to volunteer, naming their areas, and a coordinator of
+each area answers for it. That yes is to volunteering, never to joining, and
+it carries membership with it: a person who was not a member becomes one by
+the same answer, and the patch's admins are not asked again.
 _Avoid_: helper, driver (one kind's volunteer), responder, provider, worker
+
+**Match**:
+A standing arrangement between one recipient and one volunteer for one kind
+of help: this volunteer clears this walk whenever it snows. Made by a
+coordinator of the recipient's area, by hand, and never worked out by the
+software. It stands until the season ends, either of the two steps back, or
+the coordinator makes another. It is the main way a kind of help that comes
+round again is answered, and a single help request is the fallback for a
+person who was never matched and for the time a matched volunteer cannot
+come. The word city snow programs already use. On a screen it is mostly a
+sentence and not a noun: "Maria will clear your walk when it snows".
+_Avoid_: pairing, standing request (standing is a person's relationship to a
+patch), adoption, buddy, assignment (that is how one request is dispatched)
+
+**Occasion**:
+One time a kind of help with matches is needed: a snowfall. Declared by a
+person, any coordinator for the areas their grant names, who may give a
+time to be done by. Each match in those areas is then waiting, done, handed
+back by a volunteer who cannot come, or missed (the recipient says nobody
+came), and whatever is not done by the time is with the coordinator.
+Nothing but a person declares one. A working word for code and docs that
+never has to appear on a screen, which says "It snowed" and "Tuesday's
+snow".
+_Avoid_: event or snow event (an event is on the calendar), turnout, call
+(on call is a volunteer's window), round, alert (sent for a single request)
+
+**Arrangement**:
+A standing agreement between two patches that one's kind of help and the
+other's may pass requests to each other. Made by the admins of both, per
+kind of help, working both ways, and ended by either. A coordinator starts
+one by picking a patch from the list of those a request could go to, and
+that pick asks both sets of admins at once.
+_Avoid_: partnership, federation (that is between quilts), link (an event
+link is a co-host), alliance, agreement (alone)
+
+**Pass**:
+To move a help request from one patch to another under an arrangement. It
+takes three yeses: the arrangement, a coordinator of the second patch saying
+they can take it, and the recipient agreeing to their details moving, asked
+last. The first patch then keeps one line saying where it went. A referral
+is the other thing: the written pointer on a declined request, which names
+another patch and moves nothing.
+_Avoid_: handoff, transfer, escalate (no patch stands above another),
+forward, share (a request is never in two patches at once)
+
+**Guidelines**:
+The two texts a kind of help carries, written by its patch: one for a person
+asking and one for a person volunteering. Each says who the help is for,
+what will and will not be done, and what is not promised. Shown before a
+person goes on, under "Before you ask" and "Before you lend a hand", so the
+word itself is for settings, code and docs. A statement and nothing more,
+unless the patch turns on a recorded agreement for that kind
+(docs/adr/2026-12-16-a-signature-is-for-something-a-person-takes-on.md).
+_Avoid_: expectations, terms (a vote's frozen terms, and the legal page),
+rules (governance's), policy (the membership policy), waiver or release (a
+patch may put one in its guidelines; the guidelines are not one), agreement
 
 **Clearance**:
 A statement a patch stands behind about one of its members: that it verified
@@ -1718,8 +1919,9 @@ it exposes the Label's gist inline and hands off to /label for the full
 statement of who runs the quilt and what it costs; the two pages never
 trade jobs. The community's own voice here is the instance description
 and the exposed Label, never a separate editable document. Reached from
-the sidebar's "What is Patchwork?" entry (anonymous visitors only) and
-the intro card.
+the sidebar's "What is Patchwork?" entry (anonymous visitors only), the
+intro card, the footer's "About Patchwork" link, and, signed in, the
+user menu's "About" row, which sits above the Label.
 _Avoid_: help page, FAQ, marketing page, landing page (discovery is the
 landing), about (as a name for the Label)
 
@@ -1981,6 +2183,16 @@ _Avoid_: pin (retired — docs/adr/027), coordinates (as the UI label),
 address (that is the prose field, not the marker), geocoded location (a
 lookup proposes, a person places)
 
+**Locations** (of a patch):
+The places a patch is: one list of equals, each a name ("Studio"), an
+address in prose and an optional marker, in the order the patch's admins
+keep (docs/adr/2026-12-12-no-location-is-the-main-one.md). None is the
+main one. The **Address** and **Map location** entries above describe any
+one of them. Backend: the first in the order is stored on `nodes`, the
+rest in `node_locations`; on the wire, `locations`.
+_Avoid_: primary, main or other location (none is), branch, venue (events
+have those), location on its own for a patch's (that is the event field)
+
 **Suggested placement**:
 A marker the **gazetteer** proposes from a patch's **address**, shown
 provisionally and saved only when a person confirms it. It is not a map
@@ -2005,20 +2217,29 @@ A patch as rendered in the quilt: its palette, block, and rotation.
 _Avoid_: square, cell
 
 **Tile seam**:
-The line where two tiles meet. It belongs to the boundary, not to either
-tile — both neighbours read the same wandering lattice, so they meet
-exactly and the seam is stitched *on top* rather than being a gap left
-underneath (docs/adr/066). Drawn in screen pixels, so it reads the same
-however far in the quilt is zoomed; the fabric's own depth either side of
-it — the bevel, the batting puff, the light — is drawn in world units,
-because that is a property of cloth rather than a mark on a map. The
-quilt's outer edge wears a heavier one, the **binding**.
+The line two neighbouring tiles share. It belongs to the boundary, not to
+either tile: both neighbours read the same wandering lattice
+(docs/adr/066). Since
+docs/adr/2026-12-09-tiles-stand-a-small-gap-apart.md the tiles no longer
+meet on it. Each steps back half a **tile gap** from the seam, so the seam
+is the centre line of the gap and is not itself drawn.
+
+**Tile gap**:
+The space between two tiles, 5 screen pixels, with the page showing
+through. Cut from the lattice, so it follows the seam's wobble and two
+tiles can never overlap; held at its width by re-cutting the fabric when
+the zoom crosses a power of two. It grows a little close up, and a re-cut
+fades in rather than snapping
+(docs/adr/2026-12-14-the-gap-grows-as-you-zoom-in.md). Each tile's own edge carries the stitch
+ink (screen pixels) and the bevel, puff and light (world units, a
+property of cloth). There is no **binding** any more: a quilt of separate
+tiles has no outer join to bind.
 
 Plain "seam" is the block drafter's (below): a line sewn *within* one
 block. Same word, two scales, as in real quilting — say which when both
 are in play. The quilt canvas draws the drafter's seams too, as the
 hairlines between fabrics inside a tile.
-_Avoid_: border, gap, gutter, raw edge (the retired per-tile outline),
+_Avoid_: border, gutter, raw edge (the retired per-tile outline),
 sashing (that is the framing between remote-quilt regions — see above)
 
 **Name badge**:
@@ -2048,10 +2269,11 @@ pin (retired — docs/adr/027), card, marker
 
 **Corner mark**:
 A small glyph a quilt tile wears in one of its corners, drawn straight on
-the fabric with no disc under it. Three of them, one per corner and one job
-each: the **motif** (top-left) says what the patch is, the **unclaimed
-mark** (top-right) and the viewer's **role mark** (bottom-right) say how it
-stands. The motif is white on every tile, never the patch's identity color:
+the fabric with no disc under it. Two of them, one per corner and one job
+each: the **motif** (top-left) says what the patch is, and the viewer's
+**role mark** (bottom-right) says how they stand with it. (A third, the
+unclaimed mark, was retired: see **Unclaimed outline**.) The motif is white
+on every tile, never the patch's identity color:
 the fabric already shows how a patch looks, and a colored disc in three
 corners of every tile was the loudest thing on the quilt. The role mark
 keeps its gold star and red heart, which is how it stays distinct from the
@@ -2071,13 +2293,19 @@ including where no name badge fits, and none says it twice. A static hero
 miniature wears none of them, the same way it wears no name badges.
 _Avoid_: pip, chip, badge (that's the name badge), overlay
 
-**Unclaimed mark**:
-The broken chain link that marks an unclaimed patch, worn in
-the same corner on a quilt tile (where it is one of the three corner marks)
-and on a patch card. The word it carries is "Unclaimed" — the patch's state,
-not what a visitor should do about it.
-_Avoid_: question mark (retired — read as "unknown", not "unclaimed"),
-badge (that's the name badge), warning, flag
+**Unclaimed outline**:
+How the quilt shows that a patch is unclaimed: its name badge is outlined in
+dashes where a held patch's has a hairline. Dashed means provisional here as
+it does on a suggested placement's marker. It is on the badge and not the
+tile, so a tile showing no badge shows nothing; the tooltip, the patch popup
+and the patch page say "Unclaimed" in words, and the badge says it to a
+screen reader. A patch card does not wear the outline: it carries an
+**Unclaimed chip**, the word itself on the card's image. The word is the
+patch's state, not what a visitor should do about it.
+_Avoid_: unclaimed mark, broken chain link (both retired: a corner glyph
+nobody could read without a hover, GitHub issue 574), question mark
+(retired — read as "unknown", not "unclaimed"), badge (that's the name
+badge), warning, flag
 
 **Palette**:
 A named, pre-cut bundle of fabrics a tile is drawn with (the classic
@@ -2223,9 +2451,7 @@ view options
 
 **Ink on fabric**:
 Anything drawn over a patch's own fabric rather than over a theme surface
-— the cover's name and stats, the unclaimed mark's disc, the block
-drafter's seams and grid. (The mark is status and not fabric, but it is
-still drawn on fabric, so it takes its ink from here.)
+— the cover's name and stats, the block drafter's seams and grid.
 Ink on fabric does not belong to the light/dark theme and must not flip
 with it: what is underneath is a member-chosen bundle under a scrim, never
 `--color-bg`. So the tokens live in `:root`, not in the two theme blocks,

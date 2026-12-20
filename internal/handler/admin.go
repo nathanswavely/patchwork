@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -197,7 +198,10 @@ func UpdateUser(db *database.DB) http.HandlerFunc {
 			// just lost trust in is the wrong tradeoff.
 			if *req.Role == "admin" && !middleware.SudoSatisfied(db, r) {
 				var currentRole string
-				db.QueryRow("SELECT role FROM users WHERE id = ?", targetID).Scan(&currentRole)
+				if err := db.QueryRow("SELECT role FROM users WHERE id = ?", targetID).Scan(&currentRole); err != nil && err != sql.ErrNoRows {
+					http.Error(w, `{"error":"failed to update user"}`, http.StatusInternalServerError)
+					return
+				}
 				if currentRole != "admin" {
 					middleware.WriteSudoRequired(db, w, r)
 					return
@@ -230,7 +234,49 @@ func UpdateUser(db *database.DB) http.HandlerFunc {
 		setClauses = append(setClauses, "updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')")
 		args = append(args, targetID)
 
-		result, err := db.Exec(
+		tx, err := db.Begin()
+		if err != nil {
+			http.Error(w, `{"error":"failed to update user"}`, http.StatusInternalServerError)
+			return
+		}
+		defer func() { _ = tx.Rollback() }()
+
+		var currentRole string
+		var currentSuspended, currentDeleted sql.NullString
+		if err := tx.QueryRow("SELECT role, suspended_at, deleted_at FROM users WHERE id = ?", targetID).Scan(&currentRole, &currentSuspended, &currentDeleted); err != nil {
+			if err == sql.ErrNoRows {
+				http.Error(w, `{"error":"user not found"}`, http.StatusNotFound)
+				return
+			}
+			http.Error(w, `{"error":"failed to update user"}`, http.StatusInternalServerError)
+			return
+		}
+
+		// Protect against zero-admin lockout: refuse to demote or suspend the
+		// last active (non-suspended, non-deleted) instance admin.
+		isActiveAdmin := currentRole == "admin" && !currentSuspended.Valid && !currentDeleted.Valid
+		demoting := req.Role != nil && *req.Role != "admin"
+		suspending := req.SuspendedAt != nil && *req.SuspendedAt != ""
+		if isActiveAdmin && (demoting || suspending) {
+			var otherAdmins int
+			if err := tx.QueryRow(
+				"SELECT COUNT(*) FROM users WHERE role = 'admin' AND id != ? AND suspended_at IS NULL AND deleted_at IS NULL",
+				targetID,
+			).Scan(&otherAdmins); err != nil {
+				http.Error(w, `{"error":"failed to update user"}`, http.StatusInternalServerError)
+				return
+			}
+			if otherAdmins == 0 {
+				if demoting {
+					http.Error(w, `{"error":"cannot demote the last admin"}`, http.StatusConflict)
+				} else {
+					http.Error(w, `{"error":"cannot remove the last admin"}`, http.StatusConflict)
+				}
+				return
+			}
+		}
+
+		result, err := tx.Exec(
 			fmt.Sprintf("UPDATE users SET %s WHERE id = ?", strings.Join(setClauses, ", ")),
 			args...,
 		)
@@ -241,6 +287,10 @@ func UpdateUser(db *database.DB) http.HandlerFunc {
 		rows, _ := result.RowsAffected()
 		if rows == 0 {
 			http.Error(w, `{"error":"user not found"}`, http.StatusNotFound)
+			return
+		}
+		if err := tx.Commit(); err != nil {
+			http.Error(w, `{"error":"failed to update user"}`, http.StatusInternalServerError)
 			return
 		}
 
@@ -274,13 +324,50 @@ type auditEntryWithUser struct {
 	DisplayName string `json:"display_name"`
 }
 
+// AuditLogActions handles GET /api/v1/admin/audit-log/actions: every action
+// the log holds, with how many entries each has, so the page's filter offers
+// what is there rather than a list written by hand. The hand-written one
+// offered 12 of some 200 actions, one of which ("auth.login") was never
+// written by anything.
+func AuditLogActions(db *database.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		rows, err := db.Query(`SELECT action, COUNT(*) FROM audit_log GROUP BY action ORDER BY action`)
+		if err != nil {
+			http.Error(w, `{"error":"failed to list audit actions"}`, http.StatusInternalServerError)
+			return
+		}
+		defer func() { _ = rows.Close() }()
+		type actionCount struct {
+			Action string `json:"action"`
+			Count  int    `json:"count"`
+		}
+		actions := []actionCount{}
+		for rows.Next() {
+			var a actionCount
+			if rows.Scan(&a.Action, &a.Count) == nil {
+				actions = append(actions, a)
+			}
+		}
+		writeJSONStatus(w, http.StatusOK, map[string]interface{}{"actions": actions})
+	}
+}
+
 // AuditLog handles GET /api/v1/admin/audit-log.
 func AuditLog(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		after, limit := parsePaginationParams(r)
 		action := r.URL.Query().Get("action")
+		// action_prefix narrows to one area ("membership.", "node.claim"),
+		// because an area is usually the question: "what happened to
+		// memberships this week", not one exact verb.
+		actionPrefix := r.URL.Query().Get("action_prefix")
 		entityType := r.URL.Query().Get("entity_type")
+		entityID := r.URL.Query().Get("entity_id")
 		userID := r.URL.Query().Get("user_id")
+		// username is the filter a person can type. A tombstone keeps its
+		// username (docs/adr/086), so a deleted account's history still
+		// answers to it.
+		username := strings.TrimPrefix(strings.TrimSpace(r.URL.Query().Get("username")), "@")
 		// created_at is a full timestamp compared as text, so a bare date
 		// sorts before every entry on the day it names: a `to` of 2026-10-19
 		// dropped all of Oct 19. Widened the way ListEvents widens its bounds,
@@ -299,9 +386,21 @@ func AuditLog(db *database.DB) http.HandlerFunc {
 			conditions = append(conditions, "a.action = ?")
 			args = append(args, action)
 		}
+		if actionPrefix != "" {
+			conditions = append(conditions, "a.action LIKE ?"+likeEscape)
+			args = append(args, strings.TrimPrefix(containsPattern(actionPrefix), "%"))
+		}
 		if entityType != "" {
 			conditions = append(conditions, "a.entity_type = ?")
 			args = append(args, entityType)
+		}
+		if entityID != "" {
+			conditions = append(conditions, "a.entity_id = ?")
+			args = append(args, entityID)
+		}
+		if username != "" {
+			conditions = append(conditions, "a.user_id IN (SELECT id FROM users WHERE username = ? COLLATE NOCASE)")
+			args = append(args, username)
 		}
 		if userID != "" {
 			conditions = append(conditions, "a.user_id = ?")

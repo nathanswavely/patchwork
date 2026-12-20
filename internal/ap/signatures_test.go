@@ -300,3 +300,19 @@ func TestVerifyAcceptsTheRequiredSetAndMore(t *testing.T) {
 		t.Errorf("a GET covering the required set was rejected: %v", err)
 	}
 }
+
+func TestVerifyRejectsEmptyRequiredDigestHeaderOnPOST(t *testing.T) {
+	pub, priv, err := ap.GenerateKeyPair()
+	if err != nil {
+		t.Fatalf("GenerateKeyPair: %v", err)
+	}
+	keyID := "https://remote.example/ap/users/abc#main-key"
+
+	// Sender lists "digest" in headers="..." while omitting the Digest header.
+	post := httptest.NewRequest("POST", "https://example.com/inbox", strings.NewReader("forged body"))
+	signedWithHeaders(t, post, keyID, priv, []string{"(request-target)", "host", "date", "digest"})
+
+	if err := ap.VerifySignature(post, pub); err == nil {
+		t.Fatal("expected rejection when Digest header is omitted on POST, got nil")
+	}
+}

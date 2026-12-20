@@ -1,6 +1,8 @@
 # ADR 114: A patch may ask for a word
 
 Date: 2026-09-16. Status: accepted. Amends docs/adr/021.
+Amended by docs/adr/2026-12-09-a-suggestion-can-name-a-word-the-list-lacks.md
+(a listing suggestion may carry a free-text note naming a missing word).
 
 ## Context
 
@@ -138,7 +140,9 @@ rows and false of the two new states.
   pending thing inside a pending thing: rejecting the patch orphans the
   word, approving the patch but not the word leaves nobody to tell, and the
   proposer is not an admin of anything, so the feedback loop this design
-  runs on does not exist for them.
+  runs on does not exist for them. A free-text note for the reviewer, which
+  writes no tag row, was added later
+  (docs/adr/2026-12-09-a-suggestion-can-name-a-word-the-list-lacks.md).
 
 ## Consequences
 

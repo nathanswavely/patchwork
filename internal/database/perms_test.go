@@ -35,11 +35,13 @@ func TestOpenRestrictsFilePerms(t *testing.T) {
 	if _, err := db.Exec(`CREATE TABLE perms_probe (id TEXT)`); err != nil {
 		t.Fatalf("probe write: %v", err)
 	}
-	restrictPerms(path)
 
 	for _, p := range []string{path, path + "-wal", path + "-shm"} {
 		info, err := os.Stat(p)
 		if err != nil {
+			if p == path {
+				t.Fatalf("stat %s: %v", filepath.Base(p), err)
+			}
 			continue // sidecars are not guaranteed to exist
 		}
 		if mode := info.Mode().Perm(); mode != 0600 {

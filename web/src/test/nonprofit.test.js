@@ -8,6 +8,7 @@
  * asserted against source text.
  */
 import { describe, it, expect } from 'vitest';
+import { patchFormSource } from './patchFormSource.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -25,7 +26,7 @@ describe('PatchSettingsInfo — the nonprofit switch', () => {
 });
 
 describe('PatchForm — nonprofit at creation and setup', () => {
-  const src = source('pages/PatchForm.svelte');
+  const src = patchFormSource();
 
   it('seeds from the listing in setup, so a claimant sees what the suggester said', () => {
     expect(src).toMatch(/let nonprofit = \$state\(initial\?\.nonprofit === true\)/);

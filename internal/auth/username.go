@@ -39,6 +39,13 @@ func NormalizeUsername(username string) string {
 	return strings.ToLower(strings.TrimSpace(username))
 }
 
+// IsReservedHandle reports whether s is an authority, namespace, or ambiguous
+// handle word reserved across the shared WebFinger acct: namespace (both
+// usernames and patch slugs).
+func IsReservedHandle(s string) bool {
+	return reservedUsernames[NormalizeUsername(s)]
+}
+
 // ValidateUsername checks a normalized username against the format rules
 // and the reserved list. Returns a user-facing error message.
 func ValidateUsername(username string) error {
@@ -68,6 +75,15 @@ func CheckUsernameAvailable(q rowQuerier, username string) error {
 		return fmt.Errorf("that username is taken")
 	}
 	if err := q.QueryRow(`SELECT COUNT(*) FROM nodes WHERE slug = ? AND removed_at IS NULL`, username).Scan(&n); err != nil {
+		return fmt.Errorf("check username: %w", err)
+	}
+	if n > 0 {
+		return fmt.Errorf("that username is taken")
+	}
+	// An address a patch gave up still answers for it, its fediverse
+	// handle included, so a person given that name would take the handle
+	// over (docs/adr/2026-12-07-a-patch-can-change-its-address.md).
+	if err := q.QueryRow(`SELECT COUNT(*) FROM node_slug_history WHERE slug = ?`, username).Scan(&n); err != nil {
 		return fmt.Errorf("check username: %w", err)
 	}
 	if n > 0 {

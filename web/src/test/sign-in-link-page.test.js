@@ -21,7 +21,7 @@ describe('the sign-in link route', () => {
   const app = source('App.svelte');
 
   it('is registered at the path Go emails (weblink.SignInLink)', () => {
-    expect(app).toContain("addRoute('/login/link/:token', 'signInLink')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/login/link/:token', 'signInLink')");
   });
 
   it('renders in the threshold shell with the other sign-in pages', () => {
@@ -57,5 +57,19 @@ describe('the sign-in link page', () => {
   it('honours the redirect Login.svelte kept across the email round-trip', () => {
     expect(src).toContain("localStorage.getItem('patchwork_auth_redirect')");
     expect(src).toContain('isSafeRedirectPath(pending)');
+  });
+});
+
+describe('auth redirect paths are validated with isSafeRedirectPath', () => {
+  it('guards patchwork_auth_redirect in SignupComplete, App, and emailLink', () => {
+    const signup = source('pages/SignupComplete.svelte');
+    expect(signup).toContain('isSafeRedirectPath(redirectTo)');
+    expect(signup).not.toContain("redirectTo.startsWith('/')");
+
+    const app = source('App.svelte');
+    expect(app).toMatch(/localStorage\.removeItem\('patchwork_auth_redirect'\);\s*if \(isSafeRedirectPath\(pendingRedirect\)\)/);
+
+    const emailLink = source('lib/emailLink.svelte.js');
+    expect(emailLink).toContain('isSafeRedirectPath(rawRedirect)');
   });
 });

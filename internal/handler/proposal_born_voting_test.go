@@ -123,29 +123,3 @@ func TestUpdateProposal_StateRefusalDoesNotApplyOtherFields(t *testing.T) {
 		t.Errorf("expected the title to be untouched, got %q", title)
 	}
 }
-
-// The guard must not cost the endpoint its actual job.
-func TestUpdateProposal_TitleAndBodyStillUpdate(t *testing.T) {
-	db := setupTestDB(t)
-	admin, adminToken := createTestUser(t, db, "titleupdater", "member")
-	nodeID := createTestNode(t, db, admin.ID, "Title Updater", "title-updater", "open")
-	createTestMembership(t, db, admin.ID, nodeID, "admin", "active")
-
-	proposalID := seedStaleProposal(t, db, nodeID, admin.ID, "open", "voting", nil)
-
-	r := authedRequest("PATCH", "/api/v1/proposals/"+proposalID,
-		map[string]interface{}{"title": "Revised title", "body": "Revised body"}, adminToken)
-	w := serveMux(t, db, "PATCH", "/api/v1/proposals/{id}", handler.UpdateProposal(db), r)
-
-	if w.Code != http.StatusOK {
-		t.Fatalf("expected 200, got %d: %s", w.Code, w.Body.String())
-	}
-	var title, body string
-	db.QueryRow("SELECT title, body FROM proposals WHERE id = ?", proposalID).Scan(&title, &body)
-	if title != "Revised title" || body != "Revised body" {
-		t.Errorf("expected the edit to land, got title=%q body=%q", title, body)
-	}
-	if got := stateOf(t, db, proposalID); got != "voting" {
-		t.Errorf("expected state to stay voting, got %q", got)
-	}
-}

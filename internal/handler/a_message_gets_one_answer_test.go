@@ -39,7 +39,7 @@ func TestAReplyReachesTheSenderInPlaceOfMessageRead(t *testing.T) {
 		t.Fatal(err)
 	}
 	if title != "Reply to your message" ||
-		body != "Not as a calendar, but it will follow a feed to its site now." || link != "/label" {
+		body != "Not as a calendar, but it will follow a feed to its site now." || link != "/feedback" {
 		t.Errorf("reply notification = %q / %q / %q", title, body, link)
 	}
 	// The reply replaces the bare "Message read", never comes beside it.

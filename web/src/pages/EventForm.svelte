@@ -1,21 +1,27 @@
 <script>
-  import { X } from 'phosphor-svelte';
   import { api } from '../lib/api.js';
-  import { toZonedInputValue, fromZonedInputValue, sameZoneAsViewer, isPlaceZone } from '../lib/datetime.js';
+  import { toZonedInputValue } from '../lib/datetime.js';
   import { navigate, getQuery } from '../stores/router.svelte.js';
-  import VocabLabel from '../components/VocabLabel.svelte';
-  import WorkspaceSearch from '../components/WorkspaceSearch.svelte';
+  import EventTimezoneField from '../components/EventTimezoneField.svelte';
+  import EventRepeatFields from '../components/EventRepeatFields.svelte';
+  import EventFormHeading from '../components/EventFormHeading.svelte';
+  import EventHostingPatchField from '../components/EventHostingPatchField.svelte';
   import TrustAsk from '../components/TrustAsk.svelte';
   import JoinToPost from '../components/JoinToPost.svelte';
-  import CoHostPicker from '../components/CoHostPicker.svelte';
+  import EventAudienceFields from '../components/EventAudienceFields.svelte';
+  import EventPlaceAndPageFields from '../components/EventPlaceAndPageFields.svelte';
+  import EventImageFields from '../components/EventImageFields.svelte';
+  import EventReviewSubmitted from '../components/EventReviewSubmitted.svelte';
   import AIUseQuestion from '../components/AIUseQuestion.svelte';
-  import { aiField, aiAnswerMissing } from '../lib/aiUse.js';
   import { reachablePatchPickerProvider } from '../lib/finderProviders.js';
   import { isAdmin, isTrustedContributor, getTrustedPatches, getPatchTrustedOn } from '../stores/auth.svelte.js';
   import { allMyMemberships } from '../lib/pages.js';
-  import { getSubmissionsEnabled, getInstanceTimezone, getAiDisclosure } from '../stores/quilt.svelte.js';
+  import { getInstanceTimezone, getAiDisclosure } from '../stores/quilt.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
-  import { startParts, repeatChoices, buildRepeat, repeatState, WEEK_ORDER, DAY_SHORT, DAY_NAMES } from '../lib/repeat.js';
+  import { refusalFor, daysOf } from '../lib/eventFormRules.js';
+  import { validateEventForm, buildEventBody } from '../lib/eventFormPayload.js';
+  import { savedCoHosts, applyCoHosts, reportCoHostFailures } from '../lib/eventCoHosts.js';
+  import { startParts, repeatChoices, buildRepeat, repeatState } from '../lib/repeat.js';
 
   let { eventId = '', nodeSlug = '' } = $props();
   let isEdit = $derived(!!eventId);
@@ -38,6 +44,10 @@
   let imageUrl = $state('');
   let imageAlt = $state('');
   let eventUrl = $state('');
+  // The "Paid event" checkbox
+  // (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md). Unticked
+  // is unsaid, never "free".
+  let paidEvent = $state(false);
   // Whether AI made the description and the image, asked separately because
   // a flyer and its words are often made by different hands
   // (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md). Null until
@@ -92,17 +102,6 @@
         : 'none';
     }
   });
-  // The part of a rule that decides which days it lands on. The time of
-  // day and the last date are left out: changing either keeps every date
-  // that is still wanted.
-  function daysOf(rule, start) {
-    if (!rule) return '';
-    return JSON.stringify([rule.freq, rule.interval || 1, rule.weekdays || [], rule.ordinal || 0, (start || '').slice(0, 10)]);
-  }
-
-  function toggleRepeatDay(day) {
-    repeatDays = repeatDays.includes(day) ? repeatDays.filter((d) => d !== day) : [...repeatDays, day];
-  }
 
   // Co-hosts (docs/adr/2026-10-19-co-hosts-read-as-equals-and-the-owner-can-
   // share-the-pen.md): rows the picker edits, and on an edit the links the
@@ -136,13 +135,6 @@
   // a field that must be filled for every event is a field filled wrong.
   let patchTimezone = $state('');
   let zoneOverridden = $state(false);
-
-  // Whether a typed zone names a place this browser can resolve. Shared
-  // with patch settings and matched by the server, which is the authority;
-  // this is so a typo is visible before a save round trip rather than
-  // after it. A fixed-offset name like EST is refused here too — see
-  // isPlaceZone.
-  const isValidZone = isPlaceZone;
 
   // What zone this event would get from its patch alone. Fetched rather
   // than assumed: an event payload's zone arrives already resolved, so an
@@ -244,6 +236,7 @@
       imageUrl = event.image_url || '';
       imageAlt = event.image_alt || '';
       eventUrl = event.event_url || '';
+      paidEvent = event.admission === 'paid';
       aiUse = event.ai_use ?? null;
       imageAi = event.image_ai ?? null;
       imported = !!event.source_id;
@@ -251,7 +244,7 @@
       eventStatus = event.status || '';
       coEditing = event.viewer_co_edits === true;
       initialLinks = event.links || [];
-      coHosts = savedCoHosts();
+      coHosts = savedCoHosts(initialLinks);
       // Read in the event's zone, not the editor's: an organizer editing a
       // Lancaster show sees 8:00 PM whether they are in Lancaster or on
       // tour, because 8pm is the fact they are editing.
@@ -358,17 +351,6 @@
     return hostingViewerTrusted && role !== 'member' && role !== 'admin';
   });
 
-  // Why a suggestion would be refused, in the words the server would use.
-  // A patch that will not take one is shown and refused with the reason
-  // rather than hidden (CONTEXT.md "Patch picker") — absence would read as
-  // "not on this quilt".
-  function refusalFor(node) {
-    if (!getSubmissionsEnabled()) return 'not taking suggestions';
-    if (node.status === 'active' && !node.accept_event_suggestions) {
-      return 'not taking suggestions';
-    }
-    return '';
-  }
 
   function hostingPatchProvider() {
     return reachablePatchPickerProvider((n) => {
@@ -465,61 +447,13 @@
   // is added on the date it is for.
   let coHostsOffered = $derived(canChooseCoHosts && visibility === 'public' && !repeatRule && !seriesId);
 
-  // The picker's rows as the saved links have them: what an edit starts
-  // from, and what is left when the audience stops being public.
-  function savedCoHosts() {
-    return initialLinks.map((l) => ({
-      id: l.node_id,
-      slug: l.node_slug,
-      name: l.node_name || l.node_slug,
-      status: l.node_status || '',
-      can_edit: l.can_edit === true,
-      link: l,
-    }));
-  }
-
   // Leaving public drops whatever the picker held that was not saved, so
   // picks made for a public event are not sent for a narrower one, nor
   // brought back unasked if the audience is switched back.
   function onTierChange(e) {
-    if (e.currentTarget.value !== 'public') coHosts = savedCoHosts();
+    if (e.currentTarget.value !== 'public') coHosts = savedCoHosts(initialLinks);
   }
 
-  // Turns the picker's rows into link requests once the event is saved: a
-  // new row is a request (carrying its edit rights, which only this side may
-  // grant), a dropped row is a removal, and a changed checkbox is a PATCH.
-  // Each call is its own, so one refusal does not cost the rest; the names
-  // that failed come back for one toast.
-  async function applyCoHosts(id) {
-    const failed = [];
-    const before = new Map(initialLinks.map((l) => [l.node_slug, l]));
-    const after = new Set(coHosts.map((r) => r.slug));
-    for (const l of initialLinks) {
-      if (after.has(l.node_slug)) continue;
-      try {
-        await api(`events/${id}/links/${l.node_id}`, { method: 'DELETE' });
-      } catch (e) {
-        failed.push(`${l.node_name}: ${e.data?.error || e.message}`);
-      }
-    }
-    for (const r of coHosts) {
-      const prev = before.get(r.slug);
-      try {
-        if (!prev) {
-          await api(`events/${id}/links`, { method: 'POST', body: { target: r.slug, can_edit: r.can_edit } });
-        } else if ((prev.can_edit === true) !== r.can_edit) {
-          await api(`events/${id}/links/${prev.node_id}`, { method: 'PATCH', body: { can_edit: r.can_edit } });
-        }
-      } catch (e) {
-        failed.push(`${r.name}: ${e.data?.error || e.message}`);
-      }
-    }
-    return failed;
-  }
-
-  function reportCoHostFailures(failed) {
-    if (failed.length) showToast(`Saved, but not every co-host change went through. ${failed.join('. ')}`, 'error');
-  }
 
   // Who may make an event repeat, mirroring the server's seriesEditable:
   // a member or admin of an active patch, or a trusted contributor its own
@@ -552,12 +486,6 @@
       ? ['public', 'followers', 'members']
       : ['public', 'members']
   );
-  const TIER_LABELS = {
-    public: 'Public',
-    followers: 'Followers',
-    members: 'Members only',
-  };
-
   // An admin of this patch can go and change the switch; anyone else is
   // being told a fact about where they are.
   let canEditRules = $derived(
@@ -604,24 +532,10 @@
   );
 
 
-  function validate() {
-    if (!title.trim()) return 'Title is required';
-    if (!nodeId) return 'Please select a patch';
-    if (!startsAt) return 'Start date/time is required';
-    if (seriesId && !repeatRule) return 'Choose how this event repeats, or use Stop repeating on the event page.';
-    if (repeatRule && endsAt && endsAt <= startsAt) return 'A repeating event has to end after it starts.';
-    if (repeatRule?.until && repeatRule.until < startsAt.slice(0, 10)) return 'The last date cannot be before the first.';
-    if (timezone && !isValidZone(timezone))
-      return 'Timezone must name a place, like America/New_York. A fixed-offset name like EST is an hour wrong for half the year.';
-    if (!imported) {
-      const missing = aiAnswerMissing(getAiDisclosure(), aiUse, ...(imageUrl.trim() ? [imageAi] : []));
-      if (missing) return missing;
-    }
-    return '';
-  }
-
   async function handleSubmit() {
-    const validationError = validate();
+    const validationError = validateEventForm({
+      title, nodeId, startsAt, endsAt, seriesId, repeatRule, timezone, imported, imageUrl, aiUse, imageAi,
+    });
     if (validationError) {
       error = validationError;
       return;
@@ -630,24 +544,10 @@
     error = '';
     submitting = true;
     try {
-      const body = {
-        title: title.trim(),
-        description: description.trim() || undefined,
-        node_id: nodeId,
-        location: location.trim() || undefined,
-        starts_at: fromZonedInputValue(startsAt, timezone),
-        ends_at: fromZonedInputValue(endsAt, timezone),
-        // Sent only when it differs from what the patch would supply, so an
-        // ordinary event stays inheriting rather than freezing a copy.
-        timezone: timezone && timezone !== patchTimezone ? timezone : undefined,
-        image_url: imageUrl.trim(),
-        image_alt: imageAlt.trim(),
-        event_url: eventUrl.trim(),
-        visibility,
-        ai_use: imported ? undefined : aiField(getAiDisclosure(), aiUse),
-        // No image, no answer about one: a removed image takes its answer with it.
-        image_ai: imported ? undefined : aiField(getAiDisclosure(), imageUrl.trim() ? imageAi : null),
-      };
+      const body = buildEventBody({
+        title, description, nodeId, location, startsAt, endsAt, timezone, patchTimezone,
+        imageUrl, imageAlt, eventUrl, paidEvent, imported, visibility, aiUse, imageAi,
+      });
       if (seriesId) {
         // The series holds its own zone, and "" hands it back to the patch.
         const result = await api(`event-series/${seriesId}`, {
@@ -674,7 +574,7 @@
           pendingReviewers = reviewers;
           showToast('Submitted for review', 'success');
         } else {
-          const failed = coHostsOffered ? await applyCoHosts(eventId) : [];
+          const failed = coHostsOffered ? await applyCoHosts(eventId, initialLinks, coHosts) : [];
           showToast('Event updated', 'success');
           reportCoHostFailures(failed);
           navigate(`/events/${eventId}`);
@@ -685,7 +585,7 @@
           pendingReviewers = reviewers;
           showToast('Submitted for review', 'success');
         } else {
-          const failed = coHostsOffered && coHosts.length ? await applyCoHosts(result.id) : [];
+          const failed = coHostsOffered && coHosts.length ? await applyCoHosts(result.id, initialLinks, coHosts) : [];
           showToast(repeatRule ? 'Repeating event created' : 'Event created', 'success');
           reportCoHostFailures(failed);
           navigate(`/events/${result.id}`);
@@ -729,93 +629,12 @@
   <div class="container-narrow">
     <div>
       {#if pendingReviewers}
-        <div class="lt-card pending-confirm">
-          <h2>Submitted for review</h2>
-          <p class="lt-muted">
-            The {pendingReviewers} will look at it. Your event will appear on
-            the calendar once it's approved.
-          </p>
-          <div class="lt-actions field-actions">
-            {#if lockSlug}
-              <a
-                href="/patches/{lockSlug}"
-                class="lt-btn lt-btn-primary"
-                onclick={(e) => { e.preventDefault(); navigate(`/patches/${lockSlug}`); }}
-              >Back to patch</a>
-            {:else}
-              <a
-                href="/events"
-                class="lt-btn lt-btn-primary"
-                onclick={(e) => { e.preventDefault(); navigate('/events'); }}
-              >Back to events</a>
-            {/if}
-          </div>
-        </div>
+        <EventReviewSubmitted {pendingReviewers} {lockSlug} />
       {:else}
-      <!-- The heading follows who is posting, not which door they came in
-           through (docs/adr/026): a member or admin of the patch posts
-           directly, and only an outsider's event is held for review. Both
-           reach this form from the patch page, and an admin whose own form
-           said "will be reviewed" was reading somebody else's sentence.
-           `willReview` is false until the locked patch has loaded, so the
-           heading waits for it rather than flipping mid-load. -->
-      {#if seriesId && fromDate}
-        <h1>Edit this date and later ones</h1>
-        <p class="lt-muted" style="margin-bottom: 1.5rem;">
-          Changes here apply from this date on. Earlier dates, and any date
-          that was edited on its own, stay as they are.
-          <a
-            href="/events/{eventId}/edit?all=1"
-            onclick={(e) => { e.preventDefault(); navigate(`/events/${eventId}/edit?all=1`, { force: true }); }}
-          >Edit every date instead</a>
-        </p>
-      {:else if seriesId}
-        <h1>Edit every date</h1>
-        <p class="lt-muted" style="margin-bottom: 1.5rem;">
-          Changes here apply to every upcoming date of this repeating event.
-          Dates that already happened, and any date that was edited on its
-          own, stay as they are.
-          <a
-            href="/events/{eventId}/edit?all=from"
-            onclick={(e) => { e.preventDefault(); navigate(`/events/${eventId}/edit?all=from`, { force: true }); }}
-          >Edit only this date and later ones</a>
-        </p>
-      {:else if isEdit}
-        <h1>Edit <VocabLabel term="event" /></h1>
-        <p class="lt-muted" style="margin-bottom: 1.5rem;">Update your event details.</p>
-        {#if dateOfSeries}
-          <p class="series-note">
-            This is one date of a repeating event. Saving here changes this
-            date only, and it will no longer change with the others.
-            <a
-              href="/events/{eventId}/edit?all=1"
-              onclick={(e) => { e.preventDefault(); navigate(`/events/${eventId}/edit?all=1`, { force: true }); }}
-            >Edit every date instead</a>
-            {' or '}
-            <a
-              href="/events/{eventId}/edit?all=from"
-              onclick={(e) => { e.preventDefault(); navigate(`/events/${eventId}/edit?all=from`, { force: true }); }}
-            >this date and later ones</a>
-          </p>
-        {/if}
-      {:else if lockSlug && !hostingPatch && !error}
-        <h1>New <VocabLabel term="event" /></h1>
-        <p class="lt-muted" style="margin-bottom: 1.5rem;">Loading patch...</p>
-      {:else if lockSlug && willReview}
-        <h1>Suggest an <VocabLabel term="event" /></h1>
-        <p class="lt-muted" style="margin-bottom: 1.5rem;">
-          Suggest an event{hostingPatch ? ` for ${hostingPatch.name}` : ''}. It will be reviewed before it appears.
-        </p>
-        {@render trustAsk()}
-      {:else if lockSlug}
-        <h1>Create <VocabLabel term="event" /></h1>
-        <p class="lt-muted" style="margin-bottom: 1.5rem;">
-          Add an event for {hostingPatch?.name || 'this patch'}. It appears as soon as you save it.
-        </p>
-      {:else}
-        <h1>Create <VocabLabel term="event" /></h1>
-        <p class="lt-muted" style="margin-bottom: 1.5rem;">Schedule a new event for your community.</p>
-      {/if}
+      <EventFormHeading
+        {eventId} {isEdit} {seriesId} {fromDate} {dateOfSeries} {lockSlug}
+        {hostingPatch} {error} {willReview} {trustAsk}
+      />
 
       <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
         <div class="field">
@@ -834,138 +653,20 @@
           </div>
         {/if}
 
-        <div class="field">
-          <label class="lt-label" for="node"><span>Hosting Patch <span class="lt-required">*</span></span></label>
-          {#if fixed}
-            <!-- Stated, not asked. An edit cannot move an event between
-                 patches and a suggestion goes to the patch you came from,
-                 so a control here would be a dropdown that refuses to open. -->
-            {#if loadingPatch}
-              <p class="fixed-patch lt-muted">Loading…</p>
-            {:else if hostingPatch}
-              <p class="fixed-patch">{hostingPatch.name}</p>
-            {:else}
-              <p class="lt-muted" style="font-size: 0.85rem;">
-                {error || 'Could not load this patch.'}
-              </p>
-            {/if}
-          {:else if hostingPatch}
-            <span class="chosen-patch">
-              {hostingPatch.name}
-              <button
-                type="button"
-                class="chip-x"
-                title="Choose a different patch"
-                disabled={submitting}
-                onclick={clearPatch}
-              >
-                <X size={11} />
-              </button>
-            </span>
-          {:else}
-            <WorkspaceSearch
-              variant="picker"
-              matchField
-              browse
-              inputId="node"
-              placeholder="Find a patch…"
-              provider={hostingPatchProvider}
-              onSelect={choosePatch}
-            />
-          {/if}
-          {#if !fixed && willReview}
-            <p class="lt-hint image-hint">
-              You aren't a member of this patch, so the {reviewers} will look
-              at your event before it appears.
-            </p>
-            {@render trustAsk()}
-          {/if}
-        </div>
+        <EventHostingPatchField
+          {fixed} {loadingPatch} {hostingPatch} {error} {submitting} {willReview} {reviewers}
+          {trustAsk} {clearPatch} {hostingPatchProvider} {choosePatch}
+        />
 
-        {#if showTierControl}
-          <div class="field">
-            <label class="lt-label" for="event-visibility">Who can see this</label>
-            <select class="lt-field" id="event-visibility" bind:value={visibility} onchange={onTierChange} disabled={submitting}>
-              {#each tierOptions as tier (tier)}
-                <option value={tier}>{TIER_LABELS[tier]}</option>
-              {/each}
-            </select>
-            {#if !followersMayHaveEvents}
-              <p class="lt-hint image-hint">
-                Followers can't see this patch's non-public events. That is set
-                at the patch level, under
-                {#if canEditRules}<a
-                  href="/patches/{hostingPatch.slug}/governance/rules/propose"
-                  onclick={(e) => { e.preventDefault(); navigate(`/patches/${hostingPatch.slug}/governance/rules/propose`); }}
-                >Follower Permissions</a>{:else}Follower Permissions{/if}.
-              </p>
-            {/if}
-          </div>
-        {/if}
+        <EventAudienceFields
+          bind:visibility bind:coHosts
+          {showTierControl} {tierOptions} {followersMayHaveEvents} {canEditRules} {hostingPatch}
+          {submitting} {coHostsOffered} {canChooseCoHosts} {onTierChange}
+        />
 
-        <!-- After who can see this, because it depends on it: changing the
-             audience shows or hides this field below the select rather than
-             moving the form above it. -->
-        {#if coHostsOffered}
-          <div class="field">
-            <label class="lt-label" for="co-hosts">Co-hosts</label>
-            <CoHostPicker bind:rows={coHosts} hostSlug={hostingPatch.slug} disabled={submitting} />
-            <p class="lt-hint image-hint">
-              A patch you don't run confirms before the event shows on its
-              calendar. Can edit lets that patch's admins change everything
-              here except who can see it.
-            </p>
-          </div>
-        {:else if canChooseCoHosts}
-          <div class="field">
-            <p class="lt-hint image-hint">Co-hosts are for public events.</p>
-          </div>
-        {/if}
+        <EventPlaceAndPageFields bind:location bind:eventUrl bind:paidEvent {imported} {submitting} />
 
-        <div class="field">
-          <label class="lt-label" for="location">Location</label>
-          <input class="lt-field" id="location" type="text" bind:value={location} placeholder="Where is this happening?" disabled={submitting} />
-        </div>
-
-        <!-- Where the event already lives on the web: tickets, the venue's
-             own listing, the RSVP form. Events pulled from a calendar feed
-             fill this in from the feed (docs/adr/079). -->
-        <div class="field">
-          <label class="lt-label" for="event-url">Event page</label>
-          <input class="lt-field" id="event-url" type="url" bind:value={eventUrl} disabled={submitting} placeholder="https://..." />
-          <p class="lt-hint image-hint">
-            Where to buy tickets or read more, if this event has a page
-            somewhere else.
-          </p>
-        </div>
-
-        <div class="field">
-          <label class="lt-label" for="image-url">Image address</label>
-          <input class="lt-field" id="image-url" type="url" bind:value={imageUrl} disabled={submitting} placeholder="https://..." />
-          <p class="lt-hint image-hint">
-            Link a flyer or photo you already have online. Patchwork points at
-            it and never keeps a copy.
-          </p>
-        </div>
-
-        <!-- The description only appears once there is something to describe.
-             Asking for alt text beside an empty address is a field with no
-             referent. -->
-        {#if imageUrl.trim()}
-          <div class="field">
-            <label class="lt-label" for="image-alt">Describe the image</label>
-            <input class="lt-field" id="image-alt" type="text" bind:value={imageAlt} disabled={submitting} placeholder="Flyer for the March show" />
-            <p class="lt-hint image-hint">
-              Read aloud by screen readers, and shown if the image stops
-              loading.
-            </p>
-          </div>
-          {#if askAi}
-            <div class="field">
-              <AIUseQuestion bind:value={imageAi} legend="Was AI used to make this image?" disabled={submitting} />
-            </div>
-          {/if}
-        {/if}
+        <EventImageFields bind:imageUrl bind:imageAlt bind:imageAi {askAi} {submitting} />
 
         <div class="lt-field-row">
           <div class="field">
@@ -979,64 +680,10 @@
         </div>
 
         {#if showRepeat}
-          <div class="field">
-            <label class="lt-label" for="event-repeat">Repeats</label>
-            <select class="lt-field" id="event-repeat" bind:value={repeatChoice} disabled={submitting || !repeatParts}>
-              {#each repeatOptions as option (option.id)}
-                {#if option.id !== 'none' || !seriesId}
-                  <option value={option.id}>{option.label}</option>
-                {/if}
-              {/each}
-            </select>
-            {#if !repeatParts}
-              <p class="lt-hint image-hint">Pick a start date to choose how this repeats.</p>
-            {/if}
-          </div>
-
-          {#if repeatChoice !== 'none' && repeatParts}
-            <div class="lt-field-row">
-              <div class="field">
-                <label class="lt-label" for="event-repeat-interval">Every</label>
-                <select class="lt-field" id="event-repeat-interval" bind:value={repeatInterval} disabled={submitting}>
-                  {#each (repeatChoice === 'weekly' ? [1, 2, 3, 4] : [1, 2, 3, 4, 6, 12]) as n (n)}
-                    <option value={n}>{n === 1 ? (repeatChoice === 'weekly' ? 'Week' : 'Month') : `${n} ${repeatChoice === 'weekly' ? 'weeks' : 'months'}`}</option>
-                  {/each}
-                </select>
-              </div>
-              <div class="field">
-                <label class="lt-label" for="event-repeat-until">Last date</label>
-                <input class="lt-field" id="event-repeat-until" type="date" bind:value={repeatUntil} min={startsAt.slice(0, 10)} disabled={submitting} />
-              </div>
-            </div>
-
-            {#if repeatChoice === 'weekly'}
-              <fieldset class="repeat-days">
-                <legend class="lt-label">On</legend>
-                <div class="repeat-day-row">
-                  {#each WEEK_ORDER as day (day)}
-                    <!-- The day the event starts on is always one of its
-                         days, so that box is stated rather than offered. -->
-                    <label class="repeat-day">
-                      <input
-                        type="checkbox"
-                        checked={day === repeatParts.weekday || repeatDays.includes(day)}
-                        disabled={submitting || day === repeatParts.weekday}
-                        onchange={() => toggleRepeatDay(day)}
-                        aria-label={DAY_NAMES[day]}
-                      />
-                      <span>{DAY_SHORT[day]}</span>
-                    </label>
-                  {/each}
-                </div>
-              </fieldset>
-            {/if}
-
-            <p class="lt-hint image-hint">
-              Each date is added to the calendar as its own event, about three
-              months ahead, and more are added as time passes. Leave the last
-              date empty to keep going until you end it.
-            </p>
-          {/if}
+          <EventRepeatFields
+            bind:repeatChoice bind:repeatInterval bind:repeatDays bind:repeatUntil
+            {repeatParts} {repeatOptions} {seriesId} {startsAt} {submitting}
+          />
         {:else if showRepeatHint}
           <p class="lt-hint image-hint">
             Only trusted contributors can make an event repeat here.
@@ -1046,42 +693,7 @@
           </p>
         {/if}
 
-        <!--
-          The zone the boxes above are written in. Said out loud only when
-          the editor is somewhere else, because an organizer posting a show
-          at their own venue in their own city is not doing a conversion and
-          does not need to be told about one (docs/adr/045).
-        -->
-        {#if timezone && !sameZoneAsViewer(timezone)}
-          <p class="zone-note lt-muted">
-            Times are in {timezone.replace(/_/g, ' ')}{zoneOverridden ? '' : ", this patch's timezone"}.
-          </p>
-        {/if}
-
-        <div class="field">
-          {#if zoneOverridden}
-            <label class="lt-label" for="event-timezone">Timezone</label>
-            <input
-              class="lt-field"
-              id="event-timezone"
-              type="text"
-              bind:value={timezone}
-              disabled={submitting}
-              placeholder={patchTimezone || 'America/New_York'}
-            />
-            <p class="lt-muted">
-              An IANA name. Clear it to go back to
-              {patchTimezone ? patchTimezone.replace(/_/g, ' ') : "the patch's timezone"}.
-              {#if timezone && !isValidZone(timezone)}
-                <span class="zone-invalid">Not a place this quilt keeps time in. Try America/New_York.</span>
-              {/if}
-            </p>
-          {:else}
-            <button type="button" class="link-button" onclick={() => (zoneOverridden = true)} disabled={submitting}>
-              This event is in a different timezone
-            </button>
-          {/if}
-        </div>
+        <EventTimezoneField bind:timezone bind:zoneOverridden {patchTimezone} {submitting} />
 
         {#if seriesId && loadedDays && daysOf(repeatRule, startsAt) !== loadedDays}
           <p class="series-note">
@@ -1133,30 +745,7 @@
     background: var(--color-surface);
     font-size: 0.9rem;
   }
-  .repeat-days {
-    border: none;
-    padding: 0;
-    margin: 0 0 0.75rem;
-  }
-  .repeat-day-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 0.9rem;
-  }
-  .repeat-day {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: 0.9rem;
-  }
 
-  .zone-note {
-    margin: -0.25rem 0 0.75rem;
-    font-size: 0.9rem;
-  }
-  .zone-invalid {
-    color: var(--color-error);
-  }
   .link-button {
     background: none;
     border: none;
@@ -1172,19 +761,10 @@
     opacity: 0.6;
   }
 
-  h1 {
-    margin-bottom: 0.25rem;
-  }
-
   form {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-  }
-
-  .pending-confirm h2 {
-    font-size: 1.1rem;
-    margin-bottom: 0.35rem;
   }
 
   .image-hint {
@@ -1198,39 +778,6 @@
     flex: 1;
   }
 
-  .fixed-patch {
-    margin: 0;
-    padding: 0.1rem 0;
-    font-weight: 500;
-  }
-
-  .chosen-patch {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    gap: 0.3rem;
-    padding: 0.15rem 0.55rem;
-    border: 1px dashed var(--color-border);
-    border-radius: 999px;
-    background: var(--color-surface);
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-
-  .chip-x {
-    display: inline-flex;
-    align-items: center;
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--color-text-muted);
-    cursor: pointer;
-  }
-
-  .chip-x:hover:not(:disabled) {
-    color: var(--color-text);
-  }
-
   textarea {
     min-height: 80px;
   }
@@ -1239,15 +786,4 @@
     padding-top: 0.5rem;
   }
 
-
-  /* The only way to change the hosting patch; on a finger it is a real
-     target, reaching into the chip's padding rather than growing it. */
-  @media (pointer: coarse) {
-    .chip-x {
-      min-width: 36px;
-      min-height: 36px;
-      justify-content: center;
-      margin: -0.5rem -0.6rem -0.5rem -0.3rem;
-    }
-  }
 </style>

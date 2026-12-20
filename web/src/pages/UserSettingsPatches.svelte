@@ -4,11 +4,10 @@
   import { navigate } from '../stores/router.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
   import { loadMemberships } from '../stores/memberships.svelte.js';
-  import { getUser } from '../stores/auth.svelte.js';
   import ConfirmAction from '../components/ConfirmAction.svelte';
   import JoinSheet from '../components/JoinSheet.svelte';
+  import YouInPatchSheet from '../components/YouInPatchSheet.svelte';
   import { formatDay as formatDate } from '../lib/datetime.js';
-  import { CONTACT_KIND_WORD } from '../lib/contactItems.js';
 
   let patches = $state([]);
   let loading = $state(true);
@@ -67,68 +66,6 @@
       patches = [];
     } finally {
       loading = false;
-    }
-  }
-
-  // The contact card (docs/adr/083). This page is where sharing happens,
-  // because granting is patch-first: you decide to be reachable standing in
-  // a room with people, not while editing a form. The items themselves are
-  // owned by Profile settings; here you only choose which of them a patch
-  // may read.
-  let user = $derived(getUser());
-  let myItems = $state([]);
-  let cardEmpty = $derived(myItems.length === 0);
-  // The patch whose picker is open, and the tentative set inside it. Held
-  // apart from the row so cancelling changes nothing.
-  let sharingFor = $state(null);
-  let sharingIds = $state([]);
-  let sharingBusy = $state(false);
-
-  $effect(() => {
-    api('users/me/contact-items')
-      .then((data) => { myItems = data.items || []; })
-      .catch(() => { myItems = []; });
-  });
-
-  async function openSharing(m) {
-    sharingFor = m.node_slug;
-    sharingIds = [];
-    try {
-      const data = await api(`nodes/${m.node_slug}/contact-shares`);
-      sharingIds = (data.items || []).filter((it) => it.shared).map((it) => it.id);
-    } catch (e) {
-      showToast(e.message || 'Failed to load contact sharing', 'error');
-      sharingFor = null;
-    }
-  }
-
-  function toggleSharingId(id) {
-    sharingIds = sharingIds.includes(id)
-      ? sharingIds.filter((x) => x !== id)
-      : [...sharingIds, id];
-  }
-
-  // The whole set, replaced: a partial update of a disclosure set is a
-  // request to get it half-applied.
-  async function saveSharing(m) {
-    sharingBusy = true;
-    try {
-      await api(`nodes/${m.node_slug}/contact-shares`, {
-        method: 'PUT',
-        body: { item_ids: sharingIds },
-      });
-      m.contact_items_shared = sharingIds.length;
-      sharingFor = null;
-      showToast(
-        sharingIds.length === 0
-          ? `${m.node_name || m.node_slug} can no longer reach you`
-          : `${m.node_name || m.node_slug} can reach you by ${sharingIds.length === 1 ? '1 item' : `${sharingIds.length} items`}`,
-        'info',
-      );
-    } catch (e) {
-      showToast(e.message || 'Failed to update contact sharing', 'error');
-    } finally {
-      sharingBusy = false;
     }
   }
 
@@ -226,85 +163,73 @@
     }
   }
 
-  // One switch, both directions: hiding a membership removes it from your
-  // profile AND from the patch's public member list. The patch's admins and
-  // members still see you (docs/adr/006).
-  async function toggleVisibility(m) {
-    try {
-      await api(`users/me/memberships/${m.node_id}`, {
-        method: 'PATCH',
-        body: { visible: !m.visible },
-      });
-      m.visible = !m.visible;
-      showToast(m.visible ? 'Membership visible to the public' : 'Membership hidden from the public', 'info');
-    } catch (e) {
-      showToast(e.message || 'Failed to update visibility', 'error');
-    }
+  // What a person controls about themselves in one patch lives in one
+  // sheet (GitHub issue 567), the same one the patch's own standing menu
+  // opens. This page lists the patches and says in a line what is set on
+  // each; it used to carry a pill per setting, each a label and a button at
+  // once, with its editor unfolding in the middle of the list.
+  let manageTarget = $state(null);
+
+  // The contact card (docs/adr/083) is owned by Profile settings. Sharing
+  // it is patch-first and happens in the sheet; this page only needs to
+  // know whether there is anything to share, for the hint above the list.
+  let cardEmpty = $state(false);
+  $effect(() => {
+    api('users/me/contact-items')
+      .then((data) => { cardEmpty = (data.items || []).length === 0; })
+      .catch(() => { cardEmpty = false; });
+  });
+
+  // Patches this person has quieted (issue #557). The endpoint names only
+  // those, so a patch absent from the map hears everything.
+  let levels = $state({});
+  $effect(() => {
+    api('users/me/patch-notification-levels')
+      .then((data) => {
+        const map = {};
+        for (const it of data.items || []) map[it.node_slug] = it.level;
+        levels = map;
+      })
+      .catch(() => { levels = {}; });
+  });
+
+  function noteLevel(m, level) {
+    levels = { ...levels, [m.node_slug]: level };
   }
 
+  // One line saying what is set on a patch, so the list can be read without
+  // opening anything. Only what differs from how a membership is born.
+  function summaryOf(m) {
+    const parts = [];
+    if (m.role !== 'follower') {
+      if (m.patch_name) parts.push(`Goes by ${m.patch_name}`);
+      if (!m.visible) parts.push('Not listed publicly');
+      if (m.contact_items_shared > 0) {
+        parts.push(m.contact_items_shared === 1 ? '1 contact item shared' : `${m.contact_items_shared} contact items shared`);
+      }
+    }
+    const level = levels[m.node_slug];
+    if (level === 'important') parts.push('Important notifications only');
+    if (level === 'nothing') parts.push('Notifications off');
+    return parts.join(' · ');
+  }
 </script>
 
-{#snippet contactToggle(m)}
-  <button
-    class="lt-btn lt-btn-sm vis-toggle"
-    class:contact-shared={m.contact_items_shared > 0}
-    disabled={cardEmpty}
-    title={cardEmpty
-      ? 'Add something to your contact card first, under Profile.'
-      : 'Choose which of your contact items this patch\'s admins and members can read. Its followers never can.'}
-    onclick={() => (sharingFor === m.node_slug ? (sharingFor = null) : openSharing(m))}
-  >
-    {#if m.contact_items_shared > 0}
-      Contact: {m.contact_items_shared} shared
-    {:else}
-      Contact: not shared
-    {/if}
-  </button>
-{/snippet}
-
-{#snippet contactPicker(m)}
-  {#if sharingFor === m.node_slug}
-    <div class="contact-picker">
-      <p class="lt-muted contact-picker-hint">
-        What {m.node_name || m.node_slug} can reach you by. Its admins and
-        members see whatever you tick here, including anyone who joins later.
-      </p>
-      <ul class="contact-picker-list">
-        {#each myItems as it (it.id)}
-          <li>
-            <label>
-              <input
-                type="checkbox"
-                checked={sharingIds.includes(it.id)}
-                disabled={sharingBusy}
-                onchange={() => toggleSharingId(it.id)}
-              />
-              <span class="contact-picker-kind">{CONTACT_KIND_WORD[it.kind] || it.kind}</span>
-              <span class="contact-picker-value">{it.value}</span>
-              {#if it.label}<span class="lt-muted">{' · '}{it.label}</span>{/if}
-            </label>
-          </li>
-        {/each}
-      </ul>
-      <div class="contact-picker-actions">
-        <button class="lt-btn lt-btn-primary lt-btn-sm" disabled={sharingBusy} onclick={() => saveSharing(m)}>Save</button>
-        <button class="lt-btn lt-btn-sm" disabled={sharingBusy} onclick={() => (sharingFor = null)}>Cancel</button>
-      </div>
-    </div>
+{#snippet titleMark(m)}
+  {#if m.title}
+    <span class="lt-pill own-title" title="A title from this patch's admins. A label only, no powers.">{m.title}</span>
   {/if}
 {/snippet}
 
-{#snippet visibilityToggle(m)}
-  <button
-    class="lt-btn lt-btn-sm vis-toggle"
-    class:vis-hidden={!m.visible}
-    title={m.visible
-      ? 'Shown on your profile and the patch\'s public member list. Click to hide from both.'
-      : 'Hidden from your profile and the patch\'s public member list. Its admins and members still see you. Click to show.'}
-    onclick={() => toggleVisibility(m)}
-  >
-    {m.visible ? 'Public' : 'Hidden'}
-  </button>
+{#snippet summaryLine(m)}
+  {@const said = summaryOf(m)}
+  {#if said}
+    <p class="lt-muted patch-summary">{said}</p>
+  {/if}
+{/snippet}
+
+{#snippet manageButton(m)}
+  <button class="lt-btn lt-btn-sm" onclick={() => { manageTarget = m; }}>Manage</button>
 {/snippet}
 
 <div class="settings-patches">
@@ -389,7 +314,7 @@
         Your contact card is empty. Add the ways you are willing to be reached
         under
         <a href="/settings" onclick={(e) => { e.preventDefault(); navigate('/settings'); }}>Profile</a>,
-        then give them to patches one at a time here.
+        then give them to patches one at a time with Manage.
       </p>
     {/if}
     {#if adminPatches.length > 0}
@@ -403,14 +328,14 @@
                   {m.node_name || m.node_slug}
                 </a>
                 <span class="lt-pill">admin</span>
+                {@render titleMark(m)}
                 <span class="lt-muted joined-date">{formatDate(m.joined_at)}</span>
               </div>
               <div class="lt-item-actions patch-actions">
-                {@render visibilityToggle(m)}
-                {@render contactToggle(m)}
+                {@render manageButton(m)}
               </div>
             </div>
-            {@render contactPicker(m)}
+            {@render summaryLine(m)}
           </div>
         {/each}
       </section>
@@ -427,15 +352,14 @@
                   {m.node_name || m.node_slug}
                 </a>
                 <span class="lt-pill">member</span>
+                {@render titleMark(m)}
                 <span class="lt-muted joined-date">{formatDate(m.joined_at)}</span>
               </div>
               <div class="lt-item-actions patch-actions">
-                {@render visibilityToggle(m)}
-                {@render contactToggle(m)}
-                <ConfirmAction label="Leave" variant="warning" onConfirm={() => handleLeave(m)} />
+                {@render manageButton(m)}
               </div>
             </div>
-            {@render contactPicker(m)}
+            {@render summaryLine(m)}
           </div>
         {/each}
       </section>
@@ -469,6 +393,7 @@
         {#each followerPatches as m (m.node_slug)}
           {@const rung = rungFor(m)}
           {@const note = stateNote(m)}
+          <div class="patch-entry">
           <div class="lt-item patch-row">
             <div class="lt-item-main patch-info">
               <a href="/patches/{m.node_slug}" class="patch-name" onclick={(e) => { e.preventDefault(); navigate(`/patches/${m.node_slug}`); }}>
@@ -486,8 +411,10 @@
               {#if rung && !m.requested}
                 <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={() => { joinTarget = m; }} disabled={joining}>{rung}</button>
               {/if}
-              <ConfirmAction label="Unfollow" variant="default" onConfirm={() => handleLeave(m)} />
+              {@render manageButton(m)}
             </div>
+          </div>
+          {@render summaryLine(m)}
           </div>
         {/each}
       </section>
@@ -495,6 +422,14 @@
     {/if}
   {/if}
 </div>
+
+<YouInPatchSheet
+  open={!!manageTarget}
+  onClose={() => { manageTarget = null; }}
+  membership={manageTarget}
+  onLeave={(m) => handleLeave(m)}
+  onLevelChange={noteLevel}
+/>
 
 <JoinSheet
   open={!!joinTarget}
@@ -576,23 +511,6 @@
     flex-shrink: 0;
   }
 
-  .vis-toggle {
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    color: var(--color-text-muted);
-    border-radius: 999px;
-  }
-
-  .vis-toggle.vis-hidden {
-    color: var(--color-warning, #b45309);
-    border-color: currentColor;
-  }
-
-  .vis-toggle.contact-shared {
-    color: var(--color-primary);
-    border-color: currentColor;
-  }
-
   /* State is not a role: the reason a rung is absent is worn quietly next
      to the badge that says where you stand, never dressed as one. */
   .state-badge {
@@ -611,50 +529,20 @@
     margin-bottom: 1rem;
   }
 
-  /* One patch and, when open, the picker for what it can reach you by
-     (docs/adr/083). The picker sits under its row rather than in a dialog:
-     the decision is about this patch, so it stays attached to it. */
+  /* One patch: its row, and under it the line saying what is set there. */
   .patch-entry + .patch-entry {
     border-top: 1px solid var(--color-border);
   }
-  .contact-picker {
-    padding: 0 0 0.75rem 0;
-  }
-  .contact-picker-hint {
-    margin: 0 0 0.5rem;
-    font-size: 0.85rem;
-  }
-  .contact-picker-list {
-    list-style: none;
-    margin: 0 0 0.6rem;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-  }
-  .contact-picker-list label {
-    display: flex;
-    align-items: baseline;
-    gap: 0.45rem;
-    font-size: 0.9rem;
-    cursor: pointer;
-  }
-  .contact-picker-kind {
-    font-weight: 600;
-    min-width: 4.5rem;
-  }
-  .contact-picker-value {
-    word-break: break-word;
-  }
-  .contact-picker-actions {
-    display: flex;
-    gap: 0.4rem;
+
+  .patch-summary {
+    font-size: 0.8rem;
+    margin: -0.15rem 0 0.6rem;
   }
 
   /* A phone, where the controls are always on the line under the name:
-     the joined date is the first thing to give up its room, and the one
-     act that ends the relationship (Leave, or its confirm) sits apart
-     from the two that tune it. */
+     the joined date is the first thing to give up its room, and the last
+     control (Manage, or Withdraw and its confirm on a request) sits at
+     the row's far edge, apart from anything before it. */
   @media (max-width: 640px) {
     .joined-date {
       display: none;
@@ -664,9 +552,13 @@
       flex-grow: 1;
     }
 
-    .patch-actions > :global(.lt-btn-warning),
+    .patch-actions > :global(.lt-btn:last-child),
     .patch-actions > :global(.lt-confirm) {
       margin-left: auto;
     }
+  }
+
+  .own-title {
+    font-style: italic;
   }
 </style>

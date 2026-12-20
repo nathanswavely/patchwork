@@ -9,13 +9,12 @@
   import { withStepUp, stepUpStatus, PasskeyRequiredError } from '../lib/stepUp.js';
   import PasskeyNotice from '../components/PasskeyNotice.svelte';
   import { showToast } from '../stores/toast.svelte.js';
-  import { applyIdentityChange, setAiDisclosure, setInviteOnly } from '../stores/quilt.svelte.js';
-  import TilePreview from '../components/TilePreview.svelte';
-  import BlockDrafter from '../components/BlockDrafter.svelte';
+  import { applyIdentityChange, setAiDisclosure, setInviteOnly, setHomePatch } from '../stores/quilt.svelte.js';
+  import { slugFromPatchAddress, HOME_PATCH_REASONS } from '../lib/homePatch.js';
+  import QuiltIconSettings from '../components/QuiltIconSettings.svelte';
+  import QuiltTimekeepingSettings from '../components/QuiltTimekeepingSettings.svelte';
   import Skeleton from '../components/Skeleton.svelte';
   import ErrorState from '../components/ErrorState.svelte';
-  import { isPlaceZone } from '../lib/datetime.js';
-  import { isNarrow } from '../stores/viewport.svelte.js';
   import SegmentedControl from '../components/SegmentedControl.svelte';
 
   let loading = $state(true);
@@ -33,79 +32,14 @@
   let aiDisclosure = $state('optional');
   let inviteOnly = $state(false);
   let savingInviteOnly = $state(false);
+  // The home patch
+  // (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md): what
+  // the server says is set (null for none), and what is typed in the field.
+  let homePatch = $state(null);
+  let homePatchInput = $state('');
+  let savingHomePatch = $state(false);
   let savingAiDisclosure = $state(false);
   let savingPolicy = $state(false);
-
-  // Where this quilt keeps time (docs/adr/045): the rung an event's zone
-  // falls through to when neither the event nor its patch names one. Set
-  // here as well as in patchwork.yaml because a wrong zone shows up as
-  // every event being hours off, and that fix should not need a redeploy.
-  let timezone = $state('');
-  let timezoneConfigured = $state('');
-  let savingTimezone = $state(false);
-
-  // The question docs/adr/105 makes unavoidable here, the same one
-  // docs/adr/101 made unavoidable on a patch: moving this zone changes what
-  // every *inheriting* event on every patch says, and the people whose
-  // events those are are not in this room. Two answers, both defensible,
-  // neither a default.
-  let zoneChoice = $state(null);
-  let zoneSaving = $state('');
-
-  // `isPlaceZone`, not Intl: Intl resolves EST happily, and EST is not a
-  // place — it is an hour wrong from March to November, which is when a
-  // choir rehearses (docs/adr/101). The server is the authority and refuses
-  // it too; this is so a typo is visible where it was typed.
-  function zoneIsKnown(tz) {
-    if (!tz) return true; // empty clears the override
-    return isPlaceZone(tz);
-  }
-
-  async function saveTimezone() {
-    const tz = timezone.trim();
-    if (!zoneIsKnown(tz)) {
-      showToast('That is not a place this quilt can keep time in. Try America/New_York.', 'error');
-      return;
-    }
-    savingTimezone = true;
-    try {
-      const saved = await api('admin/settings', { method: 'PATCH', body: { timezone: tz } });
-      timezone = saved?.timezone || tz || timezoneConfigured;
-      showToast(tz ? 'Timezone saved' : 'Timezone reset to the configured default', 'success');
-    } catch (e) {
-      if (e?.status === 409 && e?.data?.code === 'timezone_events_undecided') {
-        zoneChoice = { ...e.data, timezone: tz };
-        savingTimezone = false;
-        return;
-      }
-      showToast(e.message || 'Failed to save', 'error');
-    }
-    savingTimezone = false;
-  }
-
-  async function resolveZoneChange(mode) {
-    zoneSaving = mode;
-    try {
-      const saved = await api('admin/settings', {
-        method: 'PATCH',
-        body: { timezone: zoneChoice.timezone, timezone_events: mode },
-      });
-      const moved = saved?.timezone_change?.events_moved ?? 0;
-      const affected = saved?.timezone_change?.events_affected ?? 0;
-      timezone = saved?.timezone || zoneChoice.timezone || timezoneConfigured;
-      showToast(
-        mode === 'keep_clock'
-          ? `Timezone saved. ${moved} event${moved === 1 ? '' : 's'} kept ${moved === 1 ? 'its' : 'their'} listed time.`
-          : `Timezone saved. ${affected} event${affected === 1 ? '' : 's'} stayed put and now read in ${zoneChoice.to.replace(/_/g, ' ')}.`,
-        'success'
-      );
-      zoneChoice = null;
-    } catch (e) {
-      showToast(e.message || 'Failed to save', 'error');
-    } finally {
-      zoneSaving = '';
-    }
-  }
 
   async function savePolicy(value) {
     savingPolicy = true;
@@ -148,28 +82,27 @@
     savingInviteOnly = false;
   }
 
+  // The home patch. `address` is a slug or a pasted link to the patch; ''
+  // clears it. The server refuses a patch newcomers could not be offered
+  // and says why, and that sentence is the toast.
+  async function saveHomePatch(address) {
+    savingHomePatch = true;
+    try {
+      const res = await api('admin/settings', { method: 'PATCH', body: { home_patch: slugFromPatchAddress(address) } });
+      homePatch = res.home_patch || null;
+      homePatchInput = homePatch?.slug || '';
+      setHomePatch(homePatch?.offered
+        ? { slug: homePatch.slug, name: homePatch.name, membership_policy: homePatch.membership_policy }
+        : null);
+      showToast(homePatch ? 'Home patch saved' : 'Home patch cleared', 'success');
+    } catch (e) {
+      showToast(e.message || 'Failed to save', 'error');
+    }
+    savingHomePatch = false;
+  }
+
   let savingIdentity = $state(false);
   let resetting = $state('');
-
-  // Icon (docs/adr/043): drafted in the block drafter, like a patch tile.
-  let iconDraft = $state({ grid: 3, seams: [], colors: {} });
-  let iconBundle = $state(['#039BE6', '#F2EEE4']);
-  let iconSeed = $state('');
-  let savingIcon = $state(false);
-
-  let iconDirty = $derived(JSON.stringify(currentIconDesign()) !== iconSeed);
-
-  function currentIconDesign() {
-    return { block: iconDraft, bundle: iconBundle };
-  }
-
-  // JSON round-trip, not structuredClone: what comes back from the API is
-  // already wrapped in state proxies, which structuredClone refuses.
-  function seedIcon(icon) {
-    iconDraft = JSON.parse(JSON.stringify({ grid: 3, seams: [], colors: {}, ...(icon?.design?.block || {}) }));
-    if (icon?.design?.bundle?.length) iconBundle = [...icon.design.bundle];
-    iconSeed = JSON.stringify(currentIconDesign());
-  }
 
   // Danger zone
   let confirmName = $state('');
@@ -197,9 +130,8 @@
       hideAmendedLinings = !!data.hide_amended_linings;
       aiDisclosure = data.ai_disclosure || 'optional';
       inviteOnly = !!data.invite_only;
-      timezone = data.timezone || '';
-      timezoneConfigured = data.timezone_configured || '';
-      seedIcon(data.icon);
+      homePatch = data.home_patch || null;
+      homePatchInput = homePatch?.slug || '';
     } catch (e) {
       error = e.message;
     }
@@ -254,52 +186,6 @@
     name = res.name;
     description = res.description;
     applyIdentityChange({ name: res.name });
-  }
-
-  // The fabrics the icon draws with. Slot zero is the quilt's own color;
-  // the last fabric is the ground, matching what the server renders.
-  let iconPalette = $derived.by(() => {
-    const b = iconBundle.length ? iconBundle : ['#039BE6', '#F2EEE4'];
-    return { primary: b[0], secondary: b[1] || b[0], bg: b[b.length - 1], slots: [...b] };
-  });
-
-  const ICON_PREVIEW = 64;
-  const STARTER_THUMB = 44;
-
-
-  function startFrom(starter) {
-    iconDraft = JSON.parse(JSON.stringify({ seams: [], colors: {}, ...starter.block }));
-  }
-
-  async function saveIcon() {
-    savingIcon = true;
-    try {
-      const res = await api('admin/settings', {
-        method: 'PATCH',
-        body: { icon_design: currentIconDesign() },
-      });
-      data = { ...data, icon: res.icon };
-      iconSeed = JSON.stringify(currentIconDesign());
-      applyIdentityChange();
-      showToast('Quilt icon saved', 'success');
-    } catch (e) {
-      showToast(e.message || 'Failed to save the icon', 'error');
-    }
-    savingIcon = false;
-  }
-
-  async function resetIcon() {
-    savingIcon = true;
-    try {
-      const res = await api('admin/settings', { method: 'PATCH', body: { icon_design: null } });
-      data = { ...data, icon: res.icon };
-      seedIcon(res.icon);
-      applyIdentityChange();
-      showToast('Quilt icon reset', 'info');
-    } catch (e) {
-      showToast(e.message || 'Failed to reset the icon', 'error');
-    }
-    savingIcon = false;
   }
 
   /**
@@ -410,62 +296,11 @@
     <section class="section">
       <h2>Quilt Icon</h2>
       <div class="settings-card">
-        <p class="section-desc">
-          Represents this quilt in the quilt switcher and in other people's Connected Quilts.
-          Draft it here, in the same drafter patches use for their tiles.
-        </p>
-
-        <div class="icon-current">
-          <div class="icon-preview">
-            <TilePreview block={iconDraft} palette={iconPalette} size={ICON_PREVIEW} label="Quilt icon preview" />
-          </div>
-          <div class="icon-meta">
-            <span class="icon-kind">
-              {#if data.icon.chosen}
-                Drafted for this quilt.
-              {:else}
-                Assigned from the quilt's name. Draft your own below.
-              {/if}
-            </span>
-            <div class="icon-actions">
-              <button class="lt-btn lt-btn-primary lt-btn-sm" onclick={saveIcon} disabled={savingIcon || !iconDirty}>
-                {savingIcon ? 'Saving…' : 'Save icon'}
-              </button>
-              {#if data.icon.chosen}
-                <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={resetIcon} disabled={savingIcon}>
-                  Reset icon
-                </button>
-              {/if}
-            </div>
-          </div>
-        </div>
-
-        <div class="starter-picker">
-          <span class="lt-label">Start from a block</span>
-          <div class="starter-grid">
-            {#each data.icon_starters as starter (starter.key)}
-              <button class="starter-option" onclick={() => startFrom(starter)} title={starter.name}>
-                <span class="starter-tile">
-                  <TilePreview block={starter.block} palette={iconPalette} size={STARTER_THUMB} label={starter.name} />
-                </span>
-                <span class="starter-name">{starter.name}</span>
-              </button>
-            {/each}
-          </div>
-          <span class="lt-hint">Starting over replaces what's on the canvas. Nothing is saved until you save.</span>
-        </div>
-
-        <BlockDrafter bind:draft={iconDraft} bind:bundle={iconBundle} previewLabel="in the switcher" />
-
-        <!-- On a phone "Save icon" above sits a long scroll from the drafter.
-             Once there is a change, the same button follows the drafting. -->
-        {#if isNarrow() && iconDirty}
-          <div class="icon-save-bar">
-            <button class="lt-btn lt-btn-primary" onclick={saveIcon} disabled={savingIcon || !iconDirty}>
-              {savingIcon ? 'Saving…' : 'Save icon'}
-            </button>
-          </div>
-        {/if}
+      <QuiltIconSettings
+        icon={data.icon}
+        starters={data.icon_starters}
+        onicon={(icon) => { data = { ...data, icon }; }}
+      />
       </div>
     </section>
 
@@ -480,80 +315,7 @@
         own clock, with the zone named next to it.
       </p>
       <div class="settings-card">
-        <label class="lt-label" for="quilt-timezone">Timezone</label>
-        <input
-          class="lt-field"
-          id="quilt-timezone"
-          type="text"
-          bind:value={timezone}
-          disabled={savingTimezone}
-          placeholder={timezoneConfigured || 'America/New_York'}
-        />
-        <p class="section-desc">
-          An IANA name, like America/New_York or Europe/Berlin.
-          {#if timezoneConfigured}
-            Clear it to go back to {timezoneConfigured.replace(/_/g, ' ')} from patchwork.yaml.
-          {/if}
-          {#if !zoneIsKnown(timezone.trim())}
-            <span class="zone-invalid">Not a place this quilt can keep time in.</span>
-          {/if}
-        </p>
-        <button class="lt-btn lt-btn-primary" onclick={saveTimezone} disabled={savingTimezone || !!zoneChoice}>
-          {savingTimezone ? 'Saving...' : 'Save timezone'}
-        </button>
-
-        <!--
-          The consent step (docs/adr/105). A patch that named its own zone is
-          not here at all, which is the point: a community that said where it
-          keeps time does not have its calendar moved by this box.
-        -->
-        {#if zoneChoice}
-          <div class="zone-choice">
-            <p class="zone-choice-lead">
-              {zoneChoice.events_affected} event{zoneChoice.events_affected === 1 ? '' : 's'}
-              {#if zoneChoice.patches_affected}
-                across {zoneChoice.patches_affected} patch{zoneChoice.patches_affected === 1 ? '' : 'es'}
-              {/if}
-              inherit{zoneChoice.events_affected === 1 ? 's' : ''} this quilt's timezone.
-              Moving from {zoneChoice.from.replace(/_/g, ' ')} to {zoneChoice.to.replace(/_/g, ' ')}
-              changes what time {zoneChoice.events_affected === 1 ? 'it reads' : 'they read'} as.
-            </p>
-            <div class="zone-choice-actions">
-              <button
-                type="button"
-                class="lt-btn lt-btn-primary"
-                disabled={!!zoneSaving}
-                onclick={() => resolveZoneChange('keep_clock')}
-              >{zoneSaving === 'keep_clock'
-                  ? 'Moving...'
-                  : zoneChoice.events_affected === 1
-                    ? 'Keep the listed time'
-                    : 'Keep the listed times'}</button>
-              <button
-                type="button"
-                class="lt-btn lt-btn-secondary"
-                disabled={!!zoneSaving}
-                onclick={() => resolveZoneChange('keep_instant')}
-              >{zoneSaving === 'keep_instant'
-                  ? 'Saving...'
-                  : zoneChoice.events_affected === 1
-                    ? 'Leave the event where it is'
-                    : 'Leave the events where they are'}</button>
-              <button
-                type="button"
-                class="lt-btn lt-btn-secondary"
-                disabled={!!zoneSaving}
-                onclick={() => (zoneChoice = null)}
-              >Cancel</button>
-            </div>
-            <p class="section-desc zone-choice-hint">
-              Keeping listed times moves each event to the new zone, so 7pm stays 7pm.
-              Leaving them where they are keeps the exact moment and changes the clock time shown.
-              Patches with a timezone of their own, events with one, and events from
-              a calendar feed are not touched.
-            </p>
-          </div>
-        {/if}
+      <QuiltTimekeepingSettings initialTimezone={data.timezone || ''} timezoneConfigured={data.timezone_configured || ''} />
       </div>
     </section>
 
@@ -577,6 +339,51 @@
           Only someone with an invite link from Users can create an account. Existing accounts sign in as before.
         </p>
       {/if}
+    </section>
+
+    <section class="section">
+      <h2>Home patch</h2>
+      <p class="section-desc">
+        Every new account starts out following this patch.
+      </p>
+      <div class="settings-card">
+        <label class="lt-label" for="home-patch">Patch</label>
+        <input
+          class="lt-field"
+          id="home-patch"
+          type="text"
+          bind:value={homePatchInput}
+          disabled={savingHomePatch}
+          placeholder="A link to the patch, or its address"
+        />
+        {#if homePatch?.offered}
+          <p class="section-desc">
+            New accounts follow {homePatch.name}. Accounts that already exist are not changed.
+          </p>
+        {:else if homePatch}
+          <p class="section-desc">
+            <span class="zone-invalid">New accounts are not following it: {HOME_PATCH_REASONS[homePatch.reason] || 'that patch cannot be joined'}.</span>
+          </p>
+        {:else}
+          <p class="section-desc">None set, so a new account follows nothing.</p>
+        {/if}
+        <div class="lt-actions">
+          <button
+            type="button"
+            class="lt-btn lt-btn-primary"
+            disabled={savingHomePatch || !homePatchInput.trim() || homePatchInput.trim() === homePatch?.slug}
+            onclick={() => saveHomePatch(homePatchInput)}
+          >Save</button>
+          {#if homePatch}
+            <button
+              type="button"
+              class="lt-btn lt-btn-secondary"
+              disabled={savingHomePatch}
+              onclick={() => saveHomePatch('')}
+            >Clear</button>
+          {/if}
+        </div>
+      </div>
     </section>
 
     <section class="section">
@@ -691,29 +498,6 @@
 </div>
 
 <style>
-  .zone-choice {
-    margin-top: 1rem;
-    padding: 0.875rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    background: var(--color-overlay);
-  }
-
-  .zone-choice-lead {
-    margin: 0 0 0.75rem;
-    font-size: 0.9rem;
-  }
-
-  .zone-choice-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .zone-choice-hint {
-    margin-top: 0.75rem;
-  }
-
   .zone-invalid {
     color: var(--color-error);
   }
@@ -787,78 +571,6 @@
     justify-content: flex-end;
   }
 
-  .icon-current {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .icon-preview {
-    border: 2px solid var(--lt-thread, var(--color-border));
-    border-radius: 4px;
-    flex-shrink: 0;
-    overflow: hidden;
-  }
-
-  .icon-meta {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-
-  .icon-kind {
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-  }
-
-  .icon-actions {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .starter-picker {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .starter-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-    gap: 0.5rem;
-  }
-
-  .starter-option {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.6rem 0.25rem;
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: border-color 120ms ease;
-  }
-
-  .starter-option:hover {
-    border-color: var(--color-primary);
-  }
-
-  .starter-tile {
-    border-radius: 2px;
-    overflow: hidden;
-  }
-
-  .starter-name {
-    font-size: 0.7rem;
-    color: var(--color-text-muted);
-    word-break: break-word;
-    text-align: center;
-  }
-
   .danger-heading {
     color: var(--color-error);
   }
@@ -887,21 +599,5 @@
     align-items: center;
     gap: 0.6rem;
     flex-wrap: wrap;
-  }
-
-  .icon-save-bar {
-    position: sticky;
-    bottom: calc(var(--lt-chrome-bottom) + 0.5rem);
-    z-index: 5;
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 0.75rem;
-    padding: 0.5rem;
-    background: var(--color-glass);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    box-shadow: 0 4px 16px var(--color-shadow);
   }
 </style>

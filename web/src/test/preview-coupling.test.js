@@ -15,6 +15,7 @@ const read = (p) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 const home = read('pages/SocialHome.svelte');
 const map = read('components/MapView.svelte');
 const quilt = read('components/QuiltCanvas.svelte');
+const quiltSupport = read('lib/quiltSupport.js');
 const dock = read('components/DockedProfile.svelte');
 
 describe('previewing a patch', () => {
@@ -78,7 +79,7 @@ describe('previewing a patch', () => {
     // pointerenter is the front half of a tap. So each enter asks the
     // pointer, and a click — answered by the docked profile — hides the tip
     // rather than leaving it on top of that answer.
-    expect(quilt).toMatch(/function isHoverPointer\(event\)[\s\S]{0,80}pointerType !== 'touch'/);
+    expect(quiltSupport).toMatch(/function isHoverPointer\(event\)[\s\S]{0,80}pointerType !== 'touch'/);
     expect(quilt).not.toMatch(/\.on\('mouseenter'/);
     expect(quilt).not.toMatch(/addEventListener\('mouseenter'/);
     expect(quilt).toMatch(/\.on\('pointerenter', function\(event\) \{\s*if \(!isHoverPointer\(event\)\) return;/);
@@ -150,8 +151,8 @@ describe('the docked profile', () => {
     // screen, down to dismissed, which is the one pull that leaves
     // (docs/adr/094).
     expect(dock).toMatch(/dragY = expanded \? Math\.max\(0, dy\) : dy/);
-    expect(dock).toMatch(/if \(travel < -reach \|\| \(travel < 0 && flick < -FLICK\)\) expanded = true;/);
-    expect(dock).toMatch(/else if \(travel > reach \|\| \(travel > 0 && flick > FLICK\)\) onClose\(\);/);
+    expect(dock).toMatch(/if \(moved < -reach \|\| \(moved < 0 && flick < -FLICK\)\) expanded = true;/);
+    expect(dock).toMatch(/else if \(moved > reach \|\| \(moved > 0 && flick > FLICK\)\) onClose\(\);/);
   });
 
   it('pulls from anywhere on the sheet, not only the handle', () => {

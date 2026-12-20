@@ -37,8 +37,8 @@ describe('where the intro lives', () => {
     const s = adminTabs().find((t) => t.id === 'settings');
     expect(s.sections.find((x) => x.id === 'outreach').href).toBe('/admin/settings/outreach');
     expect(legacyAdminPath('outreach')).toBe('/admin/settings/outreach');
-    expect(app).toContain("addRoute('/admin/settings/outreach', 'adminOutreach');");
-    expect(app).toContain("addRoute('/patches/:slug/settings/intro', 'patchSettingsIntro');");
+    expect(shipped('../lib/appRoutes.js')).toContain("addRoute('/admin/settings/outreach', 'adminOutreach');");
+    expect(shipped('../lib/appRoutes.js')).toContain("addRoute('/patches/:slug/settings/intro', 'patchSettingsIntro');");
   });
 });
 

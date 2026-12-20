@@ -56,7 +56,7 @@ describe('GovernanceOverview — the council is countable', () => {
     // Three branches, not a ternary: a chair whose holder this viewer is
     // not shown is held, and inferring it from an absent name would file a
     // seated council under Vacant.
-    expect(src).toMatch(/\{#if seat\.vacant\}Vacant\{:else if seat\.holder_withheld\}Held\{:else\}\{seat\.display_name \|\| seat\.username\}\{\/if\}/);
+    expect(src).toMatch(/\{#if seat\.vacant\}Vacant\{:else if seat\.holder_withheld\}Held\{:else\}<PersonName name=\{seat\.display_name\} username=\{seat\.username\} patchName=\{seat\.patch_name\} \/>\{\/if\}/);
     expect(src).toMatch(/Term ends \$\{formatDay\(seat\.term_ends_at\)\}/);
   });
 

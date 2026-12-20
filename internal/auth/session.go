@@ -37,6 +37,15 @@ const (
 	// SudoWindow is how long a fresh WebAuthn assertion authorizes the three
 	// irreversible instance actions.
 	SudoWindow = 5 * time.Minute
+
+	// FreshSessionWindow is how long after sign-in a session may enroll or
+	// revoke passkeys or mint recovery codes without an extra step-up
+	// ceremony. This lets a person who just signed in (e.g. via magic link
+	// after losing a passkey, or a suspended user signing in to delete their
+	// account) complete enrollment right away, while stopping a stolen
+	// long-lived session cookie from enrolling an attacker passkey or
+	// minting recovery codes to bypass SudoRequired.
+	FreshSessionWindow = 15 * time.Minute
 )
 
 // Lifetimes are process-globals set once at startup from patchwork.yaml, in
@@ -124,7 +133,7 @@ func ValidateSession(db *database.DB, rawToken string) (*model.User, error) {
 		SELECT u.id, COALESCE(u.email,''), u.username, u.display_name, u.bio, u.avatar_url, u.role, u.trusted_contributor, u.start_on_my_quilt, u.suspended_at, u.created_at, u.updated_at, s.expires_at, COALESCE(s.last_used_at,'')
 		FROM sessions s
 		JOIN users u ON u.id = s.user_id
-		WHERE s.token = ?
+		WHERE s.token = ? AND u.deleted_at IS NULL
 	`, tokenHash).Scan(
 		&user.ID, &user.Email, &user.Username, &user.DisplayName,
 		&user.Bio, &user.AvatarURL, &user.Role, &user.TrustedContributor, &user.StartOnMyQuilt, &user.SuspendedAt, &user.CreatedAt, &user.UpdatedAt,
@@ -220,6 +229,28 @@ func SudoActive(db *database.DB, rawToken string) bool {
 	return ok && time.Now().Before(until)
 }
 
+// SessionIsFresh reports whether the session presenting rawToken was created
+// within window of now. Any error, missing session, non-positive window, or
+// unparseable timestamp fails closed (false).
+func SessionIsFresh(db *database.DB, rawToken string, window time.Duration) bool {
+	if rawToken == "" || window <= 0 {
+		return false
+	}
+	var createdAt string
+	err := db.QueryRow(
+		"SELECT COALESCE(created_at,'') FROM sessions WHERE token = ?",
+		HashToken(rawToken),
+	).Scan(&createdAt)
+	if err != nil {
+		return false
+	}
+	created, err := clock.Parse(createdAt)
+	if err != nil {
+		return false
+	}
+	return time.Since(created) <= window
+}
+
 // HasCredential reports whether a user has at least one passkey enrolled.
 // Step-up auth is a WebAuthn assertion, so an admin with no passkey cannot
 // perform the gated actions until they enroll one — the admin UI uses this
@@ -294,7 +325,7 @@ func ListUserSessions(db *database.DB, userID, currentRawToken string) ([]Sessio
 	for rows.Next() {
 		var id, userAgent, expiresAt, lastUsedAt, createdAt, tokenHash string
 		if err := rows.Scan(&id, &userAgent, &expiresAt, &lastUsedAt, &createdAt, &tokenHash); err != nil {
-			continue
+			return nil, fmt.Errorf("scan session: %w", err)
 		}
 
 		if exp, err := clock.Parse(expiresAt); err == nil && now.After(exp) {
@@ -311,6 +342,9 @@ func ListUserSessions(db *database.DB, userID, currentRawToken string) ([]Sessio
 			LastUsedAt: lastUsedAt,
 			Current:    tokenHash == currentHash,
 		})
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("read sessions: %w", err)
 	}
 
 	// Newest activity first; the current session tends to sort to the top,

@@ -224,7 +224,10 @@
           {#each adminOf as m (m.node_id)}
             <a href="/patches/{m.node_slug}" class="patch-item" onclick={(e) => { e.preventDefault(); navigate(`/patches/${m.node_slug}`); }}>
               <span class="patch-item-name">{m.node_name}</span>
-              <span class="lt-pill lt-tone-primary">admin</span>
+              <span class="patch-item-marks">
+                {#if m.title}<span class="lt-pill patch-item-title" title="A title from this patch. A label only, no powers.">{m.title}</span>{/if}
+                <span class="lt-pill lt-tone-primary">admin</span>
+              </span>
             </a>
           {/each}
         </div>
@@ -238,7 +241,10 @@
           {#each memberOf as m (m.node_id)}
             <a href="/patches/{m.node_slug}" class="patch-item" onclick={(e) => { e.preventDefault(); navigate(`/patches/${m.node_slug}`); }}>
               <span class="patch-item-name">{m.node_name}</span>
-              <span class="lt-pill">member</span>
+              <span class="patch-item-marks">
+                {#if m.title}<span class="lt-pill patch-item-title" title="A title from this patch. A label only, no powers.">{m.title}</span>{/if}
+                <span class="lt-pill">member</span>
+              </span>
             </a>
           {/each}
         </div>
@@ -441,5 +447,14 @@
   .contact-why {
     margin: -0.25rem 0 0.6rem;
     font-size: 0.85rem;
+  }
+
+  .patch-item-title {
+    font-style: italic;
+  }
+  .patch-item-marks {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
   }
 </style>

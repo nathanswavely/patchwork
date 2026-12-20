@@ -12,12 +12,22 @@
     WEAVES, weaveFor,
   } from '../lib/quiltCloth.js';
   import { quiltLayout, OPEN_SQUARE_ID } from '../lib/quiltLayout.js';
+  import {
+    QX, gapInsets, insetWarp, gapTier, backingColour, categoriesFor, recutWithFade,
+    deepen, warpPolyline, LIT_SIDES, SHADOW_SIDES, inShadeLayers, insidePolygon,
+  } from '../lib/quiltGap.js';
+  import { colorForTag } from '../lib/quiltTheme.js';
+  import { measureShapes } from '../lib/badgeMeasure.js';
+  import { LABEL_MIN_PX, LABEL_KEEP_PX, LABEL_TEXT_EM, LABEL_MAX_LINES, LABEL_GAP, LABEL_KEEP_GAP, LABEL_ROOMY_PX, BASE_UNIT_DRIFT, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP, EDGE_STEPS, BEVEL_LAYERS } from '../lib/quiltTuning.js';
+  import { MARK_PX, MARK_INSET, MARK_TILE_SHARE, MARK_MIN_PX, MARK_GLYPH_PX, MARK_SHADOW_ID, MARK_SHADOW_R, MARK_SHADOW_STOPS, MARK_MOTIF_FILL, MARK_CORNERS, markNeedsShadow, fabricsUnderCorner, roleMarkName } from '../lib/quiltMarks.js';
+  import { fitInsets, escapeHtml, touchById, touchDistance, isHoverPointer, qxTiles, computeBaseUnit, clampFitScale } from '../lib/quiltSupport.js';
+  import { createScrollPan } from '../lib/quiltScrollPan.js';
   import { showsOpenSquare, OPEN_SQUARE_HREF } from '../lib/openSquare.js';
   import { scopedPath } from '../lib/scope.js';
   import { Plus } from 'phosphor-svelte';
   import {
     createMotifGroup, createMotifElement, motifKeyForPatch,
-    createMyPatchStarGroup, createFollowedHeartGroup, createUnclaimedMarkGroup,
+    createMyPatchStarGroup, createFollowedHeartGroup,
   } from '../lib/patchIcons.js';
   import { buildRemoteGroups, composeGroupLayouts } from '../lib/quiltRegions.js';
   import { blockPageZoom } from '../lib/pageZoom.js';
@@ -29,6 +39,7 @@
   import { getColorMode } from '../stores/colors.svelte.js';
   import { attachCanvasZoom, reportCanvasZoom } from '../stores/canvasZoom.svelte.js';
   import { navigate } from '../stores/router.svelte.js';
+  import HomePatchOffer from './HomePatchOffer.svelte';
 
   // A search that named a group the quilt doesn't have. The filter-miss case
   // gets no such offer — a tag toggle hiding a patch isn't the patch missing.
@@ -125,173 +136,6 @@
     return frameSize;
   }
 
-  // On-screen tile size at which a tile earns a label, and the smaller one at
-  // which it finally gives that label back (see updateLabels).
-  //
-  // Two thresholds rather than one because a single one is a line that gets
-  // crossed twice: a zoom-out is a stream of passes, the tile shrinks past 52
-  // in the middle of it, and any wobble — a pinch that gives a pixel back, a
-  // rebuild that re-rounds the tile — flips the name on and off.
-  //
-  // The band is narrow on purpose. A pill is already wider than a 52px tile,
-  // so every pixel of hold past that is a name floating further from the tile
-  // it belongs to: at 38 the seeded quilt kept names hovering over a thumbnail
-  // long after the tiles under them had stopped reading as tiles. 44 is about
-  // 15% — enough to swallow the wobble a gesture produces, not enough to hold
-  // a name into a zoom with nothing to attach it to.
-  //
-  // 48 was tried, to clear the last few names from the far zoom-out, and
-  // reverted. It does not clear them: at k≈0.58 and k≈0.54 the same three
-  // names still sit over the thumbnail — and they sit there in a build with no
-  // hysteresis at all, because a pill has always been wider than a tile at
-  // that size. 48 only moves the boundary one notch, to k≈0.49, and the sweep
-  // prices that notch at three badges lost at k≈1.6, a zoom people browse at.
-  // A narrow notch for a narrow notch, and the wrong one. If the far zoom-out
-  // ever needs fixing for real, the lever is not here: either drop every badge
-  // below an absolute zoom, or scale the pill down so it stops outgrowing its
-  // tile.
-  //
-  // This band is NOT what stops a badge blinking off and back on mid-zoom;
-  // that is a collision, and LABEL_KEEP_GAP is what settles it — see there
-  // for how completely it settles it at the value shipped. Over a 34-step
-  // sweep of the seeded quilt this threshold alone changed no reappearance at
-  // any value from 52 (no hysteresis) down to 30.
-  const LABEL_MIN_PX = 52;
-  const LABEL_KEEP_PX = 44;
-  // A name badge's TEXT is its name's alone (CONTEXT.md "Name badge"); how
-  // that text is broken across lines is the tile's, and the two constants
-  // below bound the choice rather than making it. See updateLabels.
-  //
-  // The cap is deliberately narrow and the line budget deliberately deep.
-  // Two adjacent tiles both earn a badge only when the tile pitch clears
-  // `widest pill + LABEL_GAP`, so the WIDEST name governs how far in one
-  // has to zoom before a row stops alternating label/no-label. Tiles are
-  // square and a pill is wide and short, so wrapping spends the dimension
-  // that has room: across the Lancaster instance's names, 110/3 lines puts
-  // the widest pill at 126px against 158px for the old 140/2.
-  //
-  // The two move together or not at all. Lowering the cap alone does not
-  // narrow the longest names — their balanced two-line split is already at
-  // the ceiling — it ellipsises them. At 110/2 ten of 44 names clip; at
-  // 110/3 none do, including one ("Long's Park Amphitheater Foundation")
-  // that was already clipping at 140/2.
-  // The width cap, as a multiple of the badge's own font size rather than a
-  // pixel count: 8.5em is the 110px that was measured against the old 13px
-  // type, and stated this way it follows --pw-label-font wherever that lands
-  // instead of quietly becoming a different cap at a different size.
-  const LABEL_TEXT_EM = 8.5;
-  const LABEL_MAX_LINES = 3;
-  // Minimum visible quilt between placed badges; a rival badge that can't
-  // clear this gap stays hidden until a closer zoom, and a badge already on
-  // screen holds its place down to LABEL_KEEP_GAP. Sized by eye against a
-  // dense quilt: a name-only pill is ~65px narrower than the old motif-and-
-  // role one, so at the pre-corner-mark gap of 12 many more badges cleared
-  // collision and the quilt went back to being papered in them.
-  //
-  // Left at 32 when the cap above came down, having been measured rather
-  // than assumed: against the narrowed pills, dropping this to 20 bought
-  // exactly one more badge across the crowded zooms (25 against 24 at the
-  // densest) and spent every pixel of breathing room to do it. The cap is
-  // the lever here; this is not.
-  const LABEL_GAP = 32;
-  // What an incumbent owes instead — the collision half of the hysteresis
-  // above, and the half that does the work. Badges drift together as the quilt
-  // scales, and on one gap a badge that crosses 32px of separation is dropped,
-  // then re-placed a step later when its rival is dropped or reshaped: the
-  // blink both KEEP constants exist to stop.
-  //
-  // This is the most an incumbent is ever forgiven, reached only on a roomy
-  // tile (LABEL_ROOMY_PX below); a badge nearer the size floor owes more.
-  //
-  // 26 is a deliberate trade, and it is not the value that stops every blink.
-  // Measured over the same 34-step sweep: 32/32 left three names blinking out
-  // and back, 32/26 two, 32/18 none, at 394 and 422 badges-on-screen
-  // respectively. What the six extra pixels buy is breathing room — LABEL_GAP
-  // above is 32 because a quilt papered in pills stops reading as a quilt, and
-  // an incumbent allowed all the way down to 18 spends most of that. They also
-  // cost a little wrapping: at 26 a few names stack a line deeper than they
-  // need to, purely to clear the wider gap.
-  //
-  // Re-measured once the ramp below existed, since 18 won on flicker before
-  // it: under the ramp it no longer does. 18 raises reappearances from 2 to 3
-  // while adding twelve badges across the sweep. Whatever the flat gap needed
-  // a low floor for, the ramp does better.
-  const LABEL_KEEP_GAP = 26;
-  // ...and only as far as its tile has room to justify. An incumbent on a
-  // 52px tile owes the full 32; one on an 80px tile or bigger owes 26; between
-  // those the gap slides. Without this the relaxation applies hardest exactly
-  // where it looks worst — zoomed far out, where every tile is near the floor,
-  // the whole quilt is a thumbnail and holding five names over it reads as
-  // clutter rather than continuity (desktop far zoom: 5 names against 3).
-  //
-  // A ramp and not a threshold, which was the first attempt: a gap that flips
-  // at a tile size is one more line to cross, and badges crossing it blink for
-  // exactly the reason the KEEP constants exist. Measured over the 34-step
-  // sweep, a hard cutoff at 78 or 95 took reappearances from 2 back up to 4,
-  // while the ramp holds at 2. Nothing about a tile's size should be a cliff.
-  const LABEL_ROOMY_PX = 80;
-  // Corner marks: an on-screen size, like a name badge, not a share of the
-  // tile — see updateCornerMarks. MARK_PX is the square a mark occupies,
-  // MARK_INSET its gap from the tile's corner, both in canonical units
-  // that the counter-scale turns into screen pixels.
-  const MARK_PX = 22;
-  const MARK_INSET = 6;
-  // A mark never eats more than this share of the tile it sits on, and below
-  // MARK_MIN_PX on screen it's an illegible speck, so it goes. The share cap
-  // is load-bearing because two marks can share the top edge: at
-  // LABEL_MIN_PX a pair of full-size marks plus their insets would not fit.
-  const MARK_TILE_SHARE = 0.3;
-  const MARK_MIN_PX = 9;
-  // A mark is a bare glyph on the fabric, with no disc under it (CONTEXT.md
-  // "Corner mark"). The discs were the noise: a colored circle with a ring
-  // and a shadow in up to three corners of every tile, on a surface whose
-  // whole job is to show fabric. The glyph is larger than it was inside a
-  // disc, since it no longer has one to read against.
-  const MARK_GLYPH_PX = MARK_PX * 0.72;
-  // What lets a bare glyph read on any fabric: a soft dark spot behind it
-  // that fades to nothing, so a white glyph holds on pale cloth without the
-  // mark drawing a shape of its own. A dark edge stroked around the glyph
-  // was tried first and made every tile look busy: it traced each glyph's
-  // outline in black. Hardcoded black in both themes, for the reason the
-  // tile's own pillow shadow is: --lt-shadow-color inverts with the theme
-  // because it is built for chrome on the page canvas, and on arbitrary
-  // fabric a pale halo either disappears or reads as a glow. One gradient,
-  // shared by every mark (buildLayout defines it); the radius is a little
-  // past the glyph's corners so the fade finishes on bare fabric.
-  const MARK_SHADOW_ID = 'pw-mark-shadow';
-  const MARK_SHADOW_R = MARK_PX * 0.6;
-  const MARK_SHADOW_STOPS = [[0, 0.42], [0.55, 0.28], [1, 0]];
-  // ...and only where the glyph needs it (markNeedsShadow). A glyph that
-  // already clears WCAG's 3:1 floor for graphics against every fabric it
-  // can land on goes bare, which on a quilt of saturated and dark fabric is
-  // most of them. MARK_SHADOW_UNDER is the wash the glyph's own edge gets:
-  // the glyph reaches about 60% of the way out, where the fade has come
-  // down to its middle stop, so that stop is the honest one to judge by.
-  const MARK_MIN_CONTRAST = 3;
-  const MARK_SHADOW_UNDER = MARK_SHADOW_STOPS[1][1];
-  // How far into the tile, from its corner and as a share of its side, a
-  // glyph can ever reach: at the largest a mark is drawn relative to its
-  // tile (MARK_TILE_SHARE), the far edge of the glyph. Closer in the mark
-  // holds its screen size while the tile grows, so it covers less of the
-  // tile, always inside this square. Sampled MARK_SAMPLES to a side.
-  const MARK_REACH = (MARK_INSET + (MARK_PX + MARK_GLYPH_PX) / 2) / MARK_PX * MARK_TILE_SHARE;
-  const MARK_SAMPLES = 5;
-  // The motif is white whatever the patch's colors: it says what a patch is,
-  // and the fabric already says how it looks. Status glyphs keep their own
-  // colors (gold star, red heart), which is how they stay distinct from it.
-  const MARK_MOTIF_FILL = '#fff';
-  // Where each slot's group anchors on the tile (a fraction of the tile's
-  // side) and which way it draws inward from there.
-  const MARK_CORNERS = {
-    tl: { ax: 0, ay: 0, sx: 1, sy: 1 },
-    tr: { ax: 1, ay: 0, sx: -1, sy: 1 },
-    br: { ax: 1, ay: 1, sx: -1, sy: -1 },
-  };
-  // Below this container width the quilt is a phone-sized surface.
-  const NARROW_VW = 700;
-  // How far the ideal tile size may drift from the one on screen before a
-  // resize earns a full relayout rather than a view adjustment (handleResize).
-  const BASE_UNIT_DRIFT = 0.1;
 
   // Measured badge shapes, cached per name (names don't change
   // mid-session; the cache is busted when the display font loads, and when
@@ -372,38 +216,7 @@
   }
 
   /**
-   * Narrowest balanced width for `words` broken into exactly `lines` lines —
-   * the width of the longest line under the best split, mirroring what CSS
-   * `text-wrap: balance` will do inside the pill.
-   *
-   * Recursive with a memo rather than a scan of split points: at two lines
-   * those are the same thing, but at three the choices interact, and taking
-   * the greedy split first can strand a long tail word on its own line.
-   */
-  function balancedWidth(words, lines, from, memo) {
-    if (lines === 1) return measureCtx.measureText(words.slice(from).join(' ')).width;
-    // One slot per (start word, lines remaining); lines is small and bounded
-    // by LABEL_MAX_LINES, so the stride only has to clear it.
-    const key = from * 8 + lines;
-    const hit = memo.get(key);
-    if (hit !== undefined) return hit;
-    let best = Infinity;
-    // Leave at least one word for each remaining line.
-    for (let end = from + 1; end <= words.length - (lines - 1); end++) {
-      const head = measureCtx.measureText(words.slice(from, end).join(' ')).width;
-      // A line already wider than the best full answer can't be beaten by
-      // whatever follows it — max() is monotone in this term.
-      if (head >= best) break;
-      best = Math.min(best, Math.max(head, balancedWidth(words, lines - 1, end, memo)));
-    }
-    memo.set(key, best);
-    return best;
-  }
-
-  /**
-   * Every shape one name can wear, shallowest first: {textW, lines} for each
-   * line count that actually buys a narrower pill.
-   *
+   * Every shape one name can wear, shallowest first (lib/badgeMeasure.js).
    * Measured per name and cached; which of them a badge wears is decided per
    * placement (updateLabels), because the same name wants a different answer
    * on a roomy tile than on one hemmed in by its neighbours' badges.
@@ -414,68 +227,11 @@
     if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
     const { font, textMax } = badgeType();
     measureCtx.font = font;
-    shapes = [];
-    const full = measureCtx.measureText(name).width;
-    if (full <= textMax) shapes.push({ textW: Math.ceil(full), lines: 1 });
-    // Deeper splits, kept only while each one is still narrower than the last
-    // — a line that buys no width is a line spent for nothing. +2px slack
-    // absorbs canvas-vs-layout rounding.
-    const words = name.split(/\s+/);
-    let narrowest = full;
-    for (let lines = 2; lines <= LABEL_MAX_LINES && words.length >= lines; lines++) {
-      const best = balancedWidth(words, lines, 0, new Map());
-      if (best >= narrowest) break;
-      narrowest = best;
-      if (best <= textMax) shapes.push({ textW: Math.ceil(best) + 2, lines });
-    }
-    if (shapes.length === 0) {
-      // Nothing fits on word boundaries: one unbroken word, or more name than
-      // the budget holds. Sit at the cap and let word-break/line-clamp take it
-      // mid-word — estimating the line count from the run length rather than
-      // always claiming the maximum, so a name that overshoots by a little
-      // doesn't get a pill sized for one that overshoots by a lot.
-      const wrapped = Math.min(Math.ceil(full / textMax), LABEL_MAX_LINES);
-      shapes.push({ textW: textMax, lines: Math.max(2, wrapped) });
-    }
+    shapes = measureShapes(measureCtx, name, textMax, LABEL_MAX_LINES);
     measureCache.set(name, shapes);
     return shapes;
   }
 
-  /**
-   * Pixel size of one grid cell. The only thing about the container the tile
-   * geometry depends on: the packing itself (quiltLayout / composeGroupLayouts)
-   * takes no size input, so two container sizes that agree here produce
-   * identical tiles — which is what lets handleResize skip the rebuild.
-   */
-  function computeBaseUnit(vw, vh, n) {
-    const contentSize = Math.min(vw - Math.round(vw * insetRight) - 32, vh - 64);
-    const gridSide = Math.ceil(Math.sqrt(n * 3) * 1.3);
-    return Math.max(30, Math.min(80, Math.floor(contentSize / gridSide)));
-  }
-
-  // The zoom extent, which the fit is clamped to as well.
-  const ZOOM_MIN = 0.3;
-  const ZOOM_MAX = 6;
-  const ZOOM_STEP = 1.5; // one press of the zoom buttons
-
-  /** Fit padding — a phone can't spare the desktop gutters. */
-  function fitInsets(vw) {
-    const narrow = vw <= NARROW_VW;
-    return { fitPadLeft: narrow ? 8 : 72, padding: narrow ? 16 : 60, narrow };
-  }
-
-  /**
-   * Clamp a fit scale to the zoom extent, and on narrow viewports floor it so
-   * the smallest tile still clears the label threshold. Fitting the whole
-   * quilt into a phone screen leaves every tile too small to be labeled — the
-   * quilt reads as anonymous confetti. Better to start legible and let the
-   * person pan.
-   */
-  function clampFitScale(targetK, narrow) {
-    const k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, targetK));
-    if (!narrow) return k;
-    return Math.max(k, Math.min(2.4, (LABEL_MIN_PX + 8) / baseUnit));
-  }
   let tooltip = $state(null);
   let treeData = $state(null);
   let affinityData = $state([]);
@@ -513,7 +269,10 @@
   let stitchG = null;
   let weaveParked = false;
   let weaveSettleTimer = null;
+  // The scale the weave was last tiled at; null until the first move.
+  let weaveScale = null;
   let svgSelection = null;
+  let scrollPan = null; // ?quiltx=scroll: the canvas container scrolls (lib/quiltScrollPan.js)
   let zoomBehavior = null;
   // Whether the gesture in flight moved the quilt — the same distinction the
   // name badges keep (labelGestureMoved), for the same reason: a pan ends in
@@ -528,10 +287,6 @@
   let buildRetries = 0;
   let buildRetryFrame = null;
 
-  function escapeHtml(str) {
-    if (!str) return '';
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
 
   // Determine which patch IDs should be visible based on filters.
   let visibleIds = $derived.by(() => {
@@ -967,7 +722,7 @@
       const availW = vw - fitPadLeft - fitPadRight - padding * 2;
       const availH = vh - insetTop - padding * 2;
       const targetK = Math.min(availW / bw, availH / bh, 2.0);
-      const clampedK = clampFitScale(targetK, narrow);
+      const clampedK = clampFitScale(targetK, narrow, baseUnit);
 
       const bcx = newOX + (minX + maxX) / 2;
       const bcy = newOY + (minY + maxY) / 2;
@@ -1061,13 +816,13 @@
     if (labelsEl) labelsEl.style.opacity = '0';
     tileMap = new Map();
 
-    d3.select(containerEl).selectAll('svg').remove();
+    d3.select(containerEl).selectAll(':scope > svg').remove();
 
     const padLeft = 0;
     const padRight = Math.round(vw * insetRight);
 
     const allChildren = treeData.children;
-    baseUnit = computeBaseUnit(vw, vh, allChildren.length);
+    baseUnit = computeBaseUnit(vw, vh, allChildren.length, insetRight);
 
     const openSquare = wantsOpenSquare();
     const layout = groupsMeta
@@ -1084,6 +839,29 @@
       py: (t.gridPos.row - layout.minRow) * bu,
       pxSize: t.currentSize * bu,
     }));
+
+    // The scale the quilt is about to open at, worked out before any fabric
+    // is cut: the gap is cut for a scale (lib/quiltGap.js), and cutting at
+    // identity only to re-cut at the fit would paint a large quilt twice.
+    const fit = (() => {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const tile of pixelTiles) {
+        // The open square is in the fit: it is the one filler meant to be seen.
+        if (tile.isFiller && !tile.isOpen) continue;
+        minX = Math.min(minX, tile.px);
+        minY = Math.min(minY, tile.py);
+        maxX = Math.max(maxX, tile.px + tile.pxSize);
+        maxY = Math.max(maxY, tile.py + tile.pxSize);
+      }
+      if (minX === Infinity) return null;
+      const { fitPadLeft, padding, narrow } = fitInsets(vw);
+      const fitPadRight = padRight;
+      const availW = vw - fitPadLeft - fitPadRight - padding * 2;
+      const availH = vh - insetTop - padding * 2;
+      const targetK = Math.min(availW / (maxX - minX), availH / (maxY - minY), 2.0);
+      return { minX, minY, maxX, maxY, fitPadLeft, fitPadRight, k: clampFitScale(targetK, narrow, baseUnit) };
+    })();
+    qxPrepare(qxTiles(layout), fit ? fit.k : currentTransform.k);
 
     const totalW = (layout.maxCol - layout.minCol) * bu;
     const totalH = (layout.maxRow - layout.minRow) * bu;
@@ -1102,6 +880,8 @@
       .attr('width', vw).attr('height', vh);
 
     const zoomG = svg.append('g');
+    if (QX.scroll && interactive && scrollPan?.container !== containerEl) scrollPan = createScrollPan(containerEl, labelsEl, { onScrolled: (t) => { currentTransform = t; updateLabels(); } });
+    scrollPan?.attach(svg.node(), zoomG.node(), { x: oX, y: oY, w: totalW, h: totalH });
     const contentG = zoomG.append('g').attr('transform', `translate(${oX},${oY})`);
     contentG_ref = contentG;
 
@@ -1219,19 +999,17 @@
           // no badge survives a collision. A tile that wins one carries the
           // motif inside it instead (syncMotifMarks), so it wears one mark.
           syncMotifMark(entry);
-          // Status: unclaimed (docs/adr/030) — a broken chain link, a patch
-          // on the quilt with nobody holding the other end.
-          if (tile.data.is_unclaimed) {
-            drawCornerMark(entry, 'unclaimed', 'tr',
-              createUnclaimedMarkGroup(MARK_GLYPH_PX, '#fff'));
-          }
           syncRoleMark(entry);
         }
 
         // The scrim this tile takes while another tile is hovered
         // (docs/adr/112). Transparent at rest; see the hover dim above.
+        // Held to the fabric, so the gap beside a dimmed tile stays clear.
+        const scrim = qxInsets?.get(`${tile.nc},${tile.nr}`);
         inner.append('rect').attr('class', 'overlay')
-          .attr('width', s).attr('height', s)
+          .attr('x', scrim ? scrim.l : 0).attr('y', scrim ? scrim.t : 0)
+          .attr('width', scrim ? s - scrim.l - scrim.r : s)
+          .attr('height', scrim ? s - scrim.t - scrim.b : s)
           .attr('fill', 'transparent')
           .style('pointer-events', 'none');
 
@@ -1353,10 +1131,14 @@
     // --- ZOOM ---
     zoomBehavior = d3.zoom()
       .scaleExtent([ZOOM_MIN, ZOOM_MAX])
-      .filter(event => event.type !== 'dblclick')
+      .filter(event => event.type !== 'dblclick' && (!scrollPan || scrollPan.allows(event)))
       .on('start', () => { quiltGestureMoved = false; })
       // The badges get their vellum back when the quilt comes to rest.
-      .on('end', () => { labelsEl?.style.removeProperty('--lt-layer-backdrop'); })
+      .on('end', () => {
+        labelsEl?.style.removeProperty('--lt-layer-backdrop');
+        if (scrollPan?.commit()) { updateCornerMarks(); updateSeamRidge(); applyClothTiers(); qxWatchTier(); }
+        restoreWeaveAfterGesture();
+      })
       .on('zoom', (event) => {
         // A pan and a tap arrive as the same sequence, ending in the same
         // click. Anything that actually moved the quilt was not a tap on it.
@@ -1375,13 +1157,13 @@
         // offset, which detail tiers show. Rewriting those attributes with
         // the values they already hold still costs a style pass per frame.
         const scaled = event.transform.k !== currentTransform.k;
-        zoomG.attr('transform', event.transform);
-        currentTransform = event.transform;
+        currentTransform = scrollPan ? scrollPan.apply(event.transform) : (zoomG.attr('transform', event.transform), event.transform);
         updateLabels();
-        if (scaled) {
+        if (scaled && !scrollPan?.previewing) {
           updateCornerMarks();
           updateSeamRidge();
           applyClothTiers();
+          qxWatchTier();
         }
         parkWeaveDuringZoom();
         if (interactive) {
@@ -1389,12 +1171,12 @@
         }
       });
 
-    svgSelection = svg;
+    svgSelection = scrollPan ? d3.select(containerEl) : svg; // in scroll mode, the element d3's zoom is bound to
     // Static mode never binds the interaction listeners, but zoomBehavior
     // still owns the element's transform state, so the programmatic
     // fit-to-view call below (and any later relayout) works either way.
     if (interactive) {
-      svg.call(zoomBehavior);
+      svgSelection.call(zoomBehavior);
       // Bare fabric: outside the quilt's edge, or on a filler tile, which is
       // padding rather than a patch. A tile's own click handler runs first
       // and this fires as the click bubbles, so the test is what it landed
@@ -1410,30 +1192,14 @@
     // Default zoom: fit the quilt to the visible area rather than starting at
     // identity. A small or uniformly-sized quilt otherwise renders too small
     // for any label to clear the reveal threshold.
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    for (const tile of pixelTiles) {
-      // The open square is in the fit: it is the one filler meant to be seen.
-      if (tile.isFiller && !tile.isOpen) continue;
-      minX = Math.min(minX, tile.px);
-      minY = Math.min(minY, tile.py);
-      maxX = Math.max(maxX, tile.px + tile.pxSize);
-      maxY = Math.max(maxY, tile.py + tile.pxSize);
-    }
-
-    if (minX < Infinity) {
-      const { fitPadLeft, padding, narrow } = fitInsets(vw);
-      const fitPadRight = padRight;
-      const availW = vw - fitPadLeft - fitPadRight - padding * 2;
-      const availH = vh - insetTop - padding * 2;
-      const targetK = Math.min(availW / (maxX - minX), availH / (maxY - minY), 2.0);
-      const clampedK = clampFitScale(targetK, narrow);
-
+    if (fit) {
+      const { minX, minY, maxX, maxY, fitPadLeft, fitPadRight, k: clampedK } = fit;
       const bcx = oX + (minX + maxX) / 2;
       const bcy = oY + (minY + maxY) / 2;
       const tx = (vw + fitPadLeft - fitPadRight) / 2 - bcx * clampedK;
       const ty = (vh + insetTop) / 2 - bcy * clampedK;
 
-      svg.call(zoomBehavior.transform,
+      svgSelection.call(zoomBehavior.transform,
         d3.zoomIdentity.translate(tx, ty).scale(clampedK));
     }
 
@@ -1496,7 +1262,8 @@
 
   function clearDim() {
     dimReleaseTimer = null;
-    if (svgSelection) svgSelection.selectAll('.overlay').attr('fill', 'transparent');
+    // A finger's pointerleave lands here after every touch: rewriting 124 fills that are already clear restarted their transition and repainted the quilt.
+    if (svgSelection && dimLitPatchId !== null) svgSelection.selectAll('.overlay').attr('fill', 'transparent');
     dimLitPatchId = null;
   }
 
@@ -1523,12 +1290,6 @@
     dimReleaseTimer = setTimeout(clearDim, DIM_RELEASE_MS);
   }
 
-  // A pointer that hovers. Touch never does — a finger's pointerenter is
-  // the front half of a tap — so a tip shown for it would outlive the only
-  // gesture that could dismiss it. Pen and mouse both hover.
-  function isHoverPointer(event) {
-    return event.pointerType !== 'touch';
-  }
 
   function hideTooltip() {
     if (tooltip) tooltip.style.display = 'none';
@@ -1563,7 +1324,8 @@
     tooltip.style.display = 'block';
     tooltip.style.left = x + 14 + 'px';
     tooltip.style.top = y - 10 + 'px';
-    // Same word as the mark on the tile (CONTEXT.md "Unclaimed mark") — the
+    // The word the badge's dashed outline stands for (CONTEXT.md "Unclaimed
+    // outline") — the
     // chip names the patch's state, not the provenance of what's on it.
     const unclaimedTag = data.is_unclaimed ? '<span class="tip-unclaimed">Unclaimed</span>' : '';
     // The role mark's name, beside the same glyph in the same color (F-030):
@@ -1580,7 +1342,7 @@
       ${desc ? `<div class="tip-desc">${desc}${(data.description?.length || 0) > 140 ? '\u2026' : ''}</div>` : ''}
       <div class="tip-meta">
         ${tags ? `<span class="tip-tags">${tags}</span>` : ''}
-        <span>${data.is_unclaimed ? `${data.follower_count || 0} following` : `${data.member_count || 0} members`} &middot; ${data.event_count || 0} events</span>
+        <span>${data.is_unclaimed ? `${data.follower_count || 0} follower${data.follower_count === 1 ? '' : 's'}` : `${data.member_count || 0} members`} &middot; ${data.event_count || 0} events</span>
       </div>`;
   }
 
@@ -1608,14 +1370,7 @@
   // Badges owed to a live touch sequence — one per finger that landed on one.
   let labelHoldovers = new Set();
 
-  function touchById(list, id) {
-    for (const t of list) if (t.identifier === id) return t;
-    return null;
-  }
 
-  function touchDistance(a, b) {
-    return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-  }
 
   function panQuiltBy(dxScreen, dyScreen) {
     if (!svgSelection || !zoomBehavior) return;
@@ -1729,6 +1484,7 @@
   }
 
   function attachLabelGestures(el) {
+    if (scrollPan) return;
     el.addEventListener('touchstart', (event) => {
       // Only the listeners are reset here, not the holdovers: a second finger
       // landing on another badge promotes the gesture to a pinch, and the first
@@ -1802,9 +1558,10 @@
   //
   // The badge is the patch's motif and its name. The motif is the same mark
   // the tile wears in its corner when it has no badge, moved in here so a
-  // labelled tile carries one mark rather than two; the role and unclaimed
-  // marks stay on the tile, since they are about the viewer and the patch's
-  // state rather than what it is.
+  // labelled tile carries one mark rather than two; the role mark stays on
+  // the tile, since it is about the viewer rather than what the patch is. An
+  // unclaimed patch's badge is outlined in dashes (CONTEXT.md "Unclaimed
+  // outline") and says so in words to a reader who cannot see the outline.
   function createLabelElement(tile, textW, lines, role, motif) {
     const label = document.createElement('div');
     label.className = 'patch-label lt-vellum';
@@ -1823,6 +1580,13 @@
     nameSpan.textContent = tile.data.name || '';
     label.appendChild(nameSpan);
     label.__name = nameSpan;
+    if (tile.data.is_unclaimed) {
+      label.classList.add('unclaimed');
+      const said = document.createElement('span');
+      said.className = 'lt-sr-only';
+      said.textContent = ' (Unclaimed)';
+      label.appendChild(said);
+    }
     applyBadgeShape(label, textW, lines);
 
     // Label hover → tooltip + click → select patch. A badge is stacked above
@@ -1903,6 +1667,7 @@
       syncMotifMarks(before);
       return;
     }
+    if (QX.names) { updateCaptions(); return; }
 
     const t = currentTransform;
     const k = t.k;
@@ -1966,8 +1731,8 @@
       if (screenX < -150 || screenX > vw + 150 ||
           screenY < -50 || screenY > vh + 50) continue;
 
-      // The pill carries the motif and the name; the role and unclaimed marks
-      // stay corner marks on the tile.
+      // The pill carries the motif and the name; the role mark stays a
+      // corner mark on the tile.
       const name = tile.data.name || '';
       const role = quiltScope === 'local' ? myPatchRoles.get(tile.data.slug) : undefined;
       const motif = motifKeyForPatch(tile.data);
@@ -2211,7 +1976,13 @@
     // clipped. Clipping leaves the fabric short wherever a seam bows outward
     // — measured at 23% of the tile boundary uncovered — and the clip path
     // itself was one masking operation per tile, on every frame.
-    const warp = lattice.makeWarp(tile.nc, tile.nr, sz, rotation);
+    // The same stretch, onto an inset of the tile: the gap (lib/quiltGap.js).
+    const qxInset = QX.gap
+      ? (qxInsets?.get(`${tile.nc},${tile.nr}`) || { l: 0, t: 0, r: 0, b: 0 })
+      : null;
+    const warp = qxInset
+      ? insetWarp(lattice.makeWarp(tile.nc, tile.nr, sz, 0), qxInset, sz * lattice.bu, rotation)
+      : lattice.makeWarp(tile.nc, tile.nr, sz, rotation);
     const pieces = blockPieces(patchId, palette, appearance);
 
     // Batch by fabric within the tile: pieces cut from one fabric become one
@@ -2219,9 +1990,9 @@
     // seal stroke below is paid once per fabric rather than once per piece.
     const byFabric = new Map();
     for (const piece of pieces) {
-      const d = warpPolygon(piece.pts, warp, sz, CLOTH.quality);
+      const d = warpPolygon(piece.pts, warp, sz, EDGE_STEPS);
       byFabric.set(piece.fill, (byFabric.get(piece.fill) || '') + d);
-      if (!filler && weaveChunks) {
+      if (!filler && weaveChunks && !QX.noWeave) {
         const wi = weaveFor(piece.fill);
         const key = `${lattice.chunkKey(tile.nc, tile.nr)}|${wi}`;
         const cut = weaveChunks.get(key);
@@ -2251,6 +2022,32 @@
         .attr('vector-effect', 'non-scaling-stroke');
     }
 
+    if (qxInset) {
+      const span = sz * lattice.bu;
+      inner.select('.overlay')
+        .attr('x', qxInset.l).attr('y', qxInset.t)
+        .attr('width', span - qxInset.l - qxInset.r)
+        .attr('height', span - qxInset.t - qxInset.b);
+      const edge = insetWarp(lattice.makeWarp(tile.nc, tile.nr, sz, 0), qxInset, sz * lattice.bu, 0);
+      const outline = warpPolygon([[0, 0], [1, 0], [1, 1], [0, 1]], edge, sz, EDGE_STEPS);
+      if (!filler) {
+        const ck = lattice.chunkKey(tile.nc, tile.nr);
+        qxOutlines.set(ck, (qxOutlines.get(ck) || '') + outline);
+        if (qxShade) {
+          const base = lattice.makeWarp(tile.nc, tile.nr, sz, 0);
+          const add = (map, d) => map.set(ck, (map.get(ck) || '') + d);
+          const square = [[0, 0], [1, 0], [1, 1], [0, 1]];
+          qxShade.bevel.forEach((layer) => {
+            add(layer.chunks, warpPolygon(square,
+              insetWarp(base, deepen(qxInset, layer.inset), span, 0), sz, EDGE_STEPS));
+          });
+          const dome = insetWarp(base, deepen(qxInset, qxShade.off), span, 0);
+          add(qxShade.lit, warpPolyline(LIT_SIDES, dome, sz, EDGE_STEPS));
+          add(qxShade.shadow, warpPolyline(SHADOW_SIDES, dome, sz, EDGE_STEPS));
+        }
+      }
+      return outline;
+    }
     return lattice.tilePath(tile.nc, tile.nr, sz);
   }
 
@@ -2268,6 +2065,14 @@
     const weaveChunks = new Map();
     let silhouette = '';
     const placed = [];
+    if (QX.gap) {
+      qxPrepare([...tileMap.values()]
+        .filter(item => item.visible && !item.tile.isOpen)
+        .map(item => ({
+          col: item.tile.nc, row: item.tile.nr, size: item.tile.currentSize,
+          id: item.tile.isFiller ? null : item.tile.data?.id,
+        })));
+    }
     for (const [, item] of tileMap) {
       if (!item.visible || item.tile.isOpen) continue;
       const inner = item.g.select('g');
@@ -2276,6 +2081,8 @@
       placed.push({
         gridPos: { col: item.tile.nc, row: item.tile.nr },
         currentSize: item.tile.currentSize,
+        data: item.tile.data,
+        isFiller: item.tile.isFiller,
       });
     }
     if (!placed.length) {
@@ -2312,13 +2119,29 @@
     const cols = layout.maxCol - layout.minCol;
     const rows = layout.maxRow - layout.minRow;
     // The open square is not sewn in, so it takes no seams.
-    const seams = lattice.seamGeometry(
-      layout.tiles.filter(t => !t.isOpen).map(t => ({
-        col: t.gridPos.col - layout.minCol,
-        row: t.gridPos.row - layout.minRow,
-        size: t.currentSize,
-      })),
-    );
+    // With a gap (lib/quiltGap.js), a tile's edge is its own inset
+    // outline, so the bevel, light and ink run along that instead of along
+    // the shared seam. No boundary is shared, so nothing needs deduplicating,
+    // and there is no binding: every tile already ends at an edge of its own.
+    const seams = QX.gap
+      ? { chunks: qxOutlines, outer: new Map() }
+      : lattice.seamGeometry(
+        layout.tiles.filter(t => !t.isOpen).map(t => ({
+          col: t.gridPos.col - layout.minCol,
+          row: t.gridPos.row - layout.minRow,
+          size: t.currentSize,
+        })),
+      );
+    // Shading is centred on the edge, and half of it would fall on whatever
+    // shows through the gap, so it is held to the fabric.
+    let qxClip = null;
+    if (QX.gap) drawBacking(contentG, layout);
+    if (QX.gap && !qxShade && !QX.noShade) {
+      qxClip = `pw-qxclip-${Math.round(bu)}-${cols}x${rows}`;
+      contentG.append('defs').attr('class', 'cloth-defs')
+        .append('clipPath').attr('id', qxClip)
+        .append('path').attr('d', silhouette);
+    }
 
     /** One stroke layer, one path per chunk. */
     const strokeChunks = (parent, chunks, attrs) => {
@@ -2359,7 +2182,7 @@
     // One baked image masked to the quilt's own silhouette, so folds stop at
     // the ragged edge. Ordinary alpha rather than a blend mode: a blend would
     // force the whole quilt into an isolated compositing buffer.
-    if (CLOTH.wrinkleAmt > 0 && cols > 0 && rows > 0) {
+    if (CLOTH.wrinkleAmt > 0 && cols > 0 && rows > 0 && !QX.noFolds) {
       const maskId = `pw-quiltmask-${Math.round(bu)}-${cols}x${rows}`;
       contentG.append('defs').attr('class', 'cloth-defs')
         .append('clipPath').attr('id', maskId)
@@ -2382,12 +2205,23 @@
     // the same relationship needs it to be pale. Liquid Textile owns
     // the triplet and a gain on the alpha, since a pale stroke needs more of
     // it than a black one to read at all.
-    if (CLOTH.bevel > 0) {
+    if (CLOTH.bevel > 0 && !QX.noShade) {
       const lip = CLOTH.bevel * bu * 2;
       const bevelG = clothG.append('g').attr('class', 'bevel');
-      for (const [mult, alpha] of [[3.2, 0.05], [1.9, 0.07], [1.0, 0.13]]) {
+      if (qxClip) bevelG.attr('clip-path', `url(#${qxClip})`);
+      const shade = alpha =>
+        `rgba(var(--lt-seam-shade), calc(${(alpha * (1 + CLOTH.puff * 2)).toFixed(3)} * var(--lt-seam-shade-gain)))`;
+      if (qxShade) {
+        for (const layer of qxShade.bevel) {
+          strokeChunks(bevelG, layer.chunks, {
+            stroke: shade(layer.alpha),
+            'stroke-width': layer.width.toFixed(2),
+            'stroke-linejoin': 'miter',
+          });
+        }
+      } else for (const [mult, alpha] of BEVEL_LAYERS) {
         strokeChunks(bevelG, seams.chunks, {
-          stroke: `rgba(var(--lt-seam-shade), calc(${(alpha * (1 + CLOTH.puff * 2)).toFixed(3)} * var(--lt-seam-shade-gain)))`,
+          stroke: shade(alpha),
           'stroke-width': (lip * mult).toFixed(2),
           'stroke-linecap': 'round',
           'stroke-linejoin': 'round',
@@ -2402,17 +2236,27 @@
     // whole quilt say that, where a per-tile gradient needed a fill each —
     // and randomising the *angle* per tile, as the old shadow layer did,
     // cancels the illusion outright.
-    if (CLOTH.lightAmt > 0) {
+    if (CLOTH.lightAmt > 0 && !QX.noShade) {
       const off = CLOTH.bevel * bu * 1.1 || 4;
       const domeG = clothG.append('g').attr('class', 'doming');
+      if (qxClip) domeG.attr('clip-path', `url(#${qxClip})`);
       // The shadow side is themed like the bevel; the lit side is lamp
       // colour in both themes.
       for (const [shift, colour, weight] of [
         [off, '255,252,244', 1],
         [-off, 'var(--lt-seam-shadow)', 'var(--lt-seam-shadow-gain)'],
       ]) {
+        const stroke = `rgba(${colour}, calc(${(CLOTH.lightAmt * 1.7).toFixed(3)} * ${weight}))`;
+        if (qxShade) {
+          strokeChunks(domeG, shift > 0 ? qxShade.lit : qxShade.shadow, {
+            stroke,
+            'stroke-width': (off * 1.6).toFixed(2),
+            'stroke-linejoin': 'miter',
+          });
+          continue;
+        }
         strokeChunks(domeG, seams.chunks, {
-          stroke: `rgba(${colour}, calc(${(CLOTH.lightAmt * 1.7).toFixed(3)} * ${weight}))`,
+          stroke,
           'stroke-width': (off * 1.6).toFixed(2),
           transform: `translate(${shift.toFixed(2)},${shift.toFixed(2)})`,
           'stroke-linecap': 'round',
@@ -2464,6 +2308,114 @@
     applyClothTiers();
   }
 
+
+  /**
+   * Decide every tile's inset before any fabric is cut, and start a fresh
+   * set of tile outlines for the cloth to be drawn along (lib/quiltGap.js).
+   */
+  let qxInsets = null;
+  let qxOutlines = new Map();
+  let qxTier = 1;
+  let qxShade = null;
+  function qxPrepare(tiles, k = currentTransform.k) {
+    if (!QX.gap) return;
+    qxTier = gapTier(k);
+    qxInsets = gapInsets(tiles, affinityData, k, lattice?.bu);
+    qxOutlines = new Map();
+    qxShade = null;
+    if (QX.inShade && !QX.noShade && lattice) qxShade = inShadeLayers(CLOTH.bevel * lattice.bu, BEVEL_LAYERS);
+  }
+
+  /** Hold the gap's screen width: re-cut, faded in, when the scale crosses a tier. */
+  let qxTierTimer = null;
+  function qxWatchTier() {
+    if (!QX.gap || !QX.holdPx || !lattice) return;
+    if (gapTier(currentTransform.k) === qxTier) return;
+    clearTimeout(qxTierTimer);
+    qxTierTimer = setTimeout(() => {
+      if (gapTier(currentTransform.k) !== qxTier) recutWithFade(contentG_ref?.node(), () => rebuildCloth(null, lattice.bu));
+    }, 180);
+  }
+
+  /**
+   * Experiment: the cloth under the gaps. Cut to the true seams, so it is
+   * watertight the way the quilt was; the page shows through only where a
+   * variant lays no backing at all.
+   */
+  function drawBacking(contentG, layout) {
+    contentG.selectAll('.qx-backing').remove();
+    const plain = backingColour();
+    if (!plain && !QX.tagSash) return;
+    const tiles = qxTiles(layout).filter(t => t.id);
+    const cats = QX.tagSash ? categoriesFor(tiles) : null;
+    const byPaint = new Map();
+    for (const t of tiles) {
+      const cat = cats?.get(t.id);
+      const fill = cat ? colorForTag(cat) : (plain || '#8a867c');
+      const key = `${lattice.chunkKey(t.col, t.row)}|${fill}`;
+      const d = lattice.tilePath(t.col, t.row, t.size);
+      const hit = byPaint.get(key);
+      if (hit) hit.d += d; else byPaint.set(key, { fill, d });
+    }
+    const g = contentG.insert('g', ':first-child').attr('class', 'qx-backing')
+      .style('pointer-events', 'none');
+    for (const { fill, d } of byPaint.values()) {
+      g.append('path').attr('d', d).attr('fill', fill)
+        .attr('stroke', fill).attr('stroke-width', 1)
+        .attr('vector-effect', 'non-scaling-stroke');
+    }
+  }
+
+  /**
+   * Experiment: a name inside its own tile. A caption sits along the bottom
+   * edge of every tile big enough to hold one and is never wider than the
+   * tile, so two captions cannot collide and none has to lose its place.
+   */
+  const qxCaptions = new Map();
+  function updateCaptions() {
+    const before = labeledPatchIds;
+    if (labelEls.size) dropAllLabels();
+    labeledPatchIds = new Set();
+    if (before.size) syncMotifMarks(before);
+
+    const t = currentTransform, k = t.k;
+    const { vw, vh } = getFrameSize();
+    const live = new Set();
+    for (const tile of placedTiles) {
+      const side = tile.pxSize * k;
+      if (side < 44) continue;
+      const x = t.x + (canvasOffsetX + tile.px) * k;
+      const y = t.y + (canvasOffsetY + tile.py) * k;
+      if (x > vw || y > vh || x + side < 0 || y + side < 0) continue;
+      const id = tile.data.id;
+      let el = qxCaptions.get(id);
+      if (!el) {
+        el = document.createElement('div');
+        el.textContent = tile.data.name || '';
+        el.style.cssText = 'position:absolute;left:0;top:0;box-sizing:border-box;'
+          + 'pointer-events:none;overflow:hidden;font-weight:600;line-height:1.15;'
+          + 'padding:2px 5px;border-radius:3px;color:var(--color-text);'
+          + 'background:color-mix(in srgb, var(--color-surface) 88%, transparent);'
+          + 'display:-webkit-box;-webkit-box-orient:vertical;overflow-wrap:anywhere;';
+        qxCaptions.set(id, el);
+      }
+      if (el.parentNode !== labelsEl) labelsEl.appendChild(el);
+      el.style.maxWidth = `${Math.round(Math.min(x + side, vw) - Math.max(x, 0) - 8)}px`;
+      el.style.fontSize = side < 72 ? '10px' : side < 130 ? '11.5px' : '13px';
+      el.style.webkitLineClamp = side < 60 ? '1' : side < 110 ? '2' : '3';
+      // A tile bigger than the screen keeps its name on the part in view.
+      const ax = Math.max(x, 0) + 4;
+      const ay = Math.min(y + side, vh) - 4;
+      el.style.transform = `translate(${ax.toFixed(1)}px, ${ay.toFixed(1)}px) translateY(-100%)`;
+      live.add(id);
+    }
+    for (const [id, el] of qxCaptions) {
+      if (live.has(id)) continue;
+      el.remove();
+      qxCaptions.delete(id);
+    }
+  }
+
   /**
    * The detail that only exists close up. Toggling a layer's display is one
    * style write; deciding it per tile would be thousands.
@@ -2485,14 +2437,51 @@
    */
   function parkWeaveDuringZoom() {
     if (!weaveG) return;
+    // Only a change of scale re-tiles the pattern. A pan is free, so the
+    // weave stays on the cloth through one, and it comes back 140ms after
+    // the scale last moved even while two fingers are still dragging. It
+    // used to stand down for every move and pop back when the fingers
+    // lifted, which read as the quilt loading late (GitHub issue 573).
+    const k = currentTransform.k || 1;
+    if (weaveScale === null) weaveScale = k;
+    // Experiment (?quiltx=panweave): WebKit repaints the quilt on every
+    // frame of a pan too, so there a pan is not free and the weave was the
+    // largest cost of one. It stands down for any move and stays down until
+    // the gesture ends (restoreWeaveAfterGesture), so a finger resting
+    // mid-drag does not bring it back only to lose it again.
+    if (k === weaveScale && !QX.parkOnPan) return;
+    weaveScale = k;
     if (!weaveParked) {
       weaveParked = true;
-      weaveG.style('display', 'none');
+      weaveG.style('transition', null).style('display', 'none');
     }
     clearTimeout(weaveSettleTimer);
+    if (QX.parkOnPan) return;
+    settleWeave();
+  }
+
+  function restoreWeaveAfterGesture() {
+    if (!QX.parkOnPan || !weaveParked) return;
+    clearTimeout(weaveSettleTimer);
+    settleWeave();
+  }
+
+  function settleWeave() {
     weaveSettleTimer = setTimeout(() => {
       weaveParked = false;
+      const g = weaveG;
+      if (!g) return;
+      // Back in over a moment rather than in one frame. The view is at
+      // rest by now, so the frames this costs are ones nobody is using.
+      const fade = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (fade) g.style('transition', null).style('opacity', 0);
       applyClothTiers();
+      if (fade) {
+        // Reading the style commits the 0 as the value to fade from;
+        // without it both writes land in one style pass and nothing fades.
+        void getComputedStyle(g.node()).opacity;
+        g.style('transition', `opacity ${CLOTH.weaveFadeMs}ms ease-out`).style('opacity', 1);
+      }
     }, CLOTH.weaveSettleMs);
   }
 
@@ -2529,75 +2518,7 @@
     entry.slots.set(slot, { g, corner });
   }
 
-  /**
-   * The fabrics a glyph in this corner can land on, at any zoom: the block's
-   * pieces sampled across the corner's MARK_REACH square, topmost piece
-   * first since later pieces paint over earlier ones. Read from the block's
-   * own geometry rather than the screen, so it costs one pass per tile at
-   * build and nothing while the quilt moves.
-   *
-   * The lattice's wobble is ignored: it moves a seam by a few percent of the
-   * tile, and the sample square is already the widest the glyph can reach.
-   * Rotation is not, since it decides which corner of the block is here.
-   */
-  function fabricsUnderCorner(entry, corner) {
-    entry.fabrics ??= {};
-    if (entry.fabrics[corner]) return entry.fabrics[corner];
-    const { data } = entry.tile;
-    entry.pieces ??= blockPieces(data.id, paletteForPatch(data.id, data.appearance), data.appearance);
-    // The warp turns block space into the tile about its center; undo it.
-    const rad = (-getRotation(data.id, data.appearance) * Math.PI) / 180;
-    const cos = Math.cos(rad), sin = Math.sin(rad);
-    const { ax, ay, sx, sy } = MARK_CORNERS[corner];
-    const fills = new Set();
-    for (let i = 0; i < MARK_SAMPLES; i++) {
-      for (let j = 0; j < MARK_SAMPLES; j++) {
-        const dx = ax + sx * MARK_REACH * (i + 0.5) / MARK_SAMPLES - 0.5;
-        const dy = ay + sy * MARK_REACH * (j + 0.5) / MARK_SAMPLES - 0.5;
-        const u = dx * cos - dy * sin + 0.5;
-        const v = dx * sin + dy * cos + 0.5;
-        for (let p = entry.pieces.length - 1; p >= 0; p--) {
-          if (insidePolygon(u, v, entry.pieces[p].pts)) {
-            fills.add(entry.pieces[p].fill);
-            break;
-          }
-        }
-      }
-    }
-    return (entry.fabrics[corner] = [...fills]);
-  }
 
-  /** Even-odd point-in-polygon, for a block piece in unit block space. */
-  function insidePolygon(x, y, pts) {
-    let inside = false;
-    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-      const [xi, yi] = pts[i], [xj, yj] = pts[j];
-      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-    }
-    return inside;
-  }
-
-  /**
-   * Whether a glyph of this color needs the shadow to read on these
-   * fabrics. Only if some fabric falls under the contrast floor, and only if
-   * the shadow actually helps: a dark wash raises contrast for a pale glyph
-   * and lowers it for a dark one, so the red heart on white fabric is
-   * already at its best bare. Judged against the worst fabric, since the
-   * glyph may land on any of them. A color that cannot be read gets the
-   * shadow, which is the state every mark was in before this check.
-   */
-  function markNeedsShadow(glyphFill, fabrics) {
-    const glyphL = luminance(glyphFill);
-    if (glyphL === null || fabrics.length === 0) return true;
-    let bare = Infinity, shaded = Infinity;
-    for (const fill of fabrics) {
-      const plain = luminance(fill);
-      if (plain === null) return true;
-      bare = Math.min(bare, contrastRatio(glyphL, plain));
-      shaded = Math.min(shaded, contrastRatio(glyphL, luminance(fill, MARK_SHADOW_UNDER)));
-    }
-    return bare < MARK_MIN_CONTRAST && shaded > bare;
-  }
 
   /**
    * Bring a tile's motif slot in line with the patch's current motif. The
@@ -2627,17 +2548,6 @@
     return quiltScope === 'local' ? myPatchRoles.get(slug) : undefined;
   }
 
-  /**
-   * What the role mark means, in words (F-030). The star is shared by admin
-   * and member, so its name says which; the heart says follow. Used for the
-   * mark's own accessible name and the tile's hover tip, so the two agree.
-   */
-  function roleMarkName(role) {
-    if (role === 'admin') return "You're an admin here";
-    if (role === 'member') return "You're a member here";
-    if (role === 'follower') return 'You follow this patch';
-    return '';
-  }
 
   function syncRoleMark(entry) {
     const role = roleMarkRole(entry.tile.data.slug);
@@ -2744,7 +2654,7 @@
     // baseUnit step costs only ~16px of width on a typical quilt. BASE_UNIT_DRIFT
     // sits above the reflows (a pane settling, a scrollbar) and below a real
     // window resize, which moves it many times over.
-    const idealUnit = computeBaseUnit(vw, vh, treeData.children.length);
+    const idealUnit = computeBaseUnit(vw, vh, treeData.children.length, insetRight);
     if (svgSelection && zoomBehavior &&
         Math.abs(idealUnit - baseUnit) <= baseUnit * BASE_UNIT_DRIFT) {
       resizeViewport(vw, vh);
@@ -2957,6 +2867,9 @@
         <button class="lt-btn lt-btn-primary" onclick={() => navigate(OPEN_SQUARE_HREF)}>Find patches</button>
         <button class="lt-btn lt-btn-secondary" onclick={() => navigate(scopedPath('quilt', 'local'))}>Browse the whole quilt</button>
       </div>
+      <!-- A third way out where the quilt names a home patch
+           (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-start-in.md). -->
+      <HomePatchOffer />
     {:else}
       <p>This quilt is empty.</p>
       <p class="lt-muted">Create the first patch to get started.</p>
@@ -3138,6 +3051,20 @@
 
   :global(.patch-label.selected) {
     font-weight: 700;
+    border-color: var(--color-primary);
+  }
+
+  /* Unclaimed outline (CONTEXT.md): dashes where a held patch's badge has a
+     hairline, the same "provisional" a suggested map placement is drawn in
+     (docs/adr/082). The border keeps its width, so badgeType()'s measurement
+     holds, and it is drawn over the pill's own vellum, in the pill's own ink,
+     so it reads the same on any fabric and in both themes. */
+  :global(.patch-label.unclaimed) {
+    border-style: dashed;
+    border-color: var(--color-text-muted);
+  }
+
+  :global(.patch-label.unclaimed.selected) {
     border-color: var(--color-primary);
   }
 

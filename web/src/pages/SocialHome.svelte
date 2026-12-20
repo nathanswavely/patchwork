@@ -1,5 +1,5 @@
 <script>
-  import { Heart, Wrench, UsersThree, LinkBreak, FrameCorners, SidebarSimple, Plus } from 'phosphor-svelte';
+  import { Heart, Wrench, UsersThree, FrameCorners, SidebarSimple, Plus } from 'phosphor-svelte';
   import { api } from '../lib/api.js';
   import { navigate, replaceRoute } from '../stores/router.svelte.js';
   import { scopedPath, surfaceForRoute } from '../lib/scope.js';
@@ -12,6 +12,7 @@
   import { showsOpenSquare, OPEN_SQUARE_HREF } from '../lib/openSquare.js';
   import { isLoggedIn } from '../stores/auth.svelte.js';
   import { loadMemberships } from '../stores/memberships.svelte.js';
+  import { notFollowingYet } from '../lib/notFollowing.js';
   import { showToast } from '../stores/toast.svelte.js';
   import {
     getSelectedTags,
@@ -19,6 +20,9 @@
     getInstanceModules,
     getSubmissionsEnabled,
     resetFilters,
+    getNotFollowingOnly,
+    toggleNotFollowingOnly,
+    offerNotFollowingInSheet,
     getListOrder,
     setListOrder,
     getInViewOnly,
@@ -36,6 +40,8 @@
   } from '../stores/multiQuilt.svelte.js';
   import QuiltCanvas from '../components/QuiltCanvas.svelte';
   import MapView from '../components/MapView.svelte';
+  import ChipSelect from '../components/ChipSelect.svelte';
+  import { placedLocationsOf } from '../lib/patchLocations.js';
   import PatchTile from '../components/PatchTile.svelte';
   import DockedProfile from '../components/DockedProfile.svelte';
 
@@ -185,9 +191,7 @@
   let loading = $state(true);
 
   // Placed patches, from the list the cards already loaded.
-  let mapNodes = $derived(allPatches.filter(
-    (p) => p.latitude != null && p.longitude != null,
-  ));
+  let mapNodes = $derived(allPatches.filter((p) => placedLocationsOf(p).length > 0));
 
   // Patch ids the canvas last reported as inside its viewport (docs/adr/074).
   // Null until a canvas has reported: "no layout yet" is not "nothing in
@@ -287,7 +291,7 @@
   // Remote follows (My Quilt, docs/adr/024) carry no affinity links and hold
   // no tile in the home layout, so they keep the tail rather than being
   // handed a place in a quilt they are not part of.
-  let ordered = $derived.by(() => {
+  let sorted = $derived.by(() => {
     const list = narrowed;
     if (getListOrder() === 'alpha') {
       return [...list].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
@@ -337,6 +341,32 @@
   // because it is the reader's and not this surface's to discard.
   let lensAvailable = $derived(winW > 768 && !paneHidden);
   let inViewActive = $derived(lensAvailable && getInViewOnly());
+
+  // "Not following yet" (issue #579): a second list-only lens. Offered to a
+  // signed-in reader on the whole quilt; on My Quilt every row is one they
+  // hold, so it could only empty the list and is suspended there, kept and
+  // not cleared, the way the in-view lens is on mobile. Signed out there is
+  // no standing to read and the control is absent.
+  let notFollowingAvailable = $derived(isLoggedIn() && quiltScope !== 'my');
+  let notFollowingActive = $derived(notFollowingAvailable && getNotFollowingOnly());
+  // Patches followed from a card while the lens is on stay in the list
+  // until it is next switched (lib/notFollowing.js).
+  let keptWhileNarrowed = $state(new Set());
+  function pressNotFollowing() {
+    toggleNotFollowingOnly();
+  }
+  // Switched here or in the phone's filter sheet, where the lens lives
+  // while the List view is showing.
+  $effect(() => { getNotFollowingOnly(); keptWhileNarrowed = new Set(); });
+  $effect(() => {
+    offerNotFollowingInSheet(winW <= 768 && mobileView === 'list' && notFollowingAvailable);
+    return () => offerNotFollowingInSheet(false);
+  });
+  // The list in order: every patch the filter left, or with the lens on,
+  // the ones the reader does not hold yet. The in-view lens narrows this.
+  let ordered = $derived(
+    notFollowingActive ? notFollowingYet(sorted, { kept: keptWhileNarrowed }) : sorted
+  );
 
   let filtered = $derived.by(() => {
     if (!inViewActive || !inViewIds) return ordered;
@@ -394,6 +424,8 @@
     const next = standing || undefined;
     const row = allPatches.find((p) => !p._source && p.slug === slug);
     if (!row || row.viewer_standing === next) return;
+    // Under "Not following yet" the card just acted on stays put.
+    if (notFollowingActive && next) keptWhileNarrowed = new Set(keptWhileNarrowed).add(row.id);
     allPatches = allPatches.map((p) => (p === row ? { ...p, viewer_standing: next } : p));
   }
   let busySlugs = $state(new Set());
@@ -599,12 +631,11 @@
           >
             <div class="card-image" style="background: {identityColorForPatch(patch)}">
               <PatchTile {patch} />
-              <!-- Same mark the quilt tile wears, same corner (docs/adr/030).
-                   The right corner is spoken for by the role/follow chip. -->
+              <!-- The patch's state in a word, where the quilt's name badge
+                   says it with a dashed outline (CONTEXT.md "Unclaimed
+                   outline"). The right corner is the role/follow chip's. -->
               {#if patch.is_unclaimed}
-                <span class="card-unclaimed" title="Unclaimed" aria-label="Unclaimed">
-                  <LinkBreak size={13} weight="bold" />
-                </span>
+                <span class="card-unclaimed-chip">Unclaimed</span>
               {/if}
               {#if patch._source}
                 <span class="card-source-chip" title="On {remoteHost(patch._source)}">
@@ -626,7 +657,7 @@
                    it keeps the plain word "events": the two are never
                    labelled with each other's word (CONTEXT.md
                    "Upcoming events"). -->
-              <p class="card-stats">{patch.is_unclaimed ? `${patch.follower_count || 0} Following` : `${patch.member_count || 0} member${patch.member_count === 1 ? '' : 's'}`}{' · '}{#if patch.upcoming_event_count !== undefined}{patch.upcoming_event_count} upcoming{:else}{patch.event_count || 0} event{patch.event_count === 1 ? '' : 's'}{/if}</p>
+              <p class="card-stats">{patch.is_unclaimed ? `${patch.follower_count || 0} follower${patch.follower_count === 1 ? '' : 's'}` : `${patch.member_count || 0} member${patch.member_count === 1 ? '' : 's'}`}{' · '}{#if patch.upcoming_event_count !== undefined}{patch.upcoming_event_count} upcoming event{patch.upcoming_event_count === 1 ? '' : 's'}{:else}{patch.event_count || 0} event{patch.event_count === 1 ? '' : 's'}{/if}</p>
               <!-- The patch's tags in its admins' order (docs/adr/021), as
                    many whole ones as fit on one line: the row wraps and is
                    one line tall, so a tag that would not fit drops out with
@@ -762,16 +793,24 @@
             In view
           </button>
         {/if}
-        <select
-          class="list-order"
-          aria-label="Order patches"
-          value={getListOrder()}
-          onchange={(e) => setListOrder(e.currentTarget.value)}
-        >
+        {#if notFollowingAvailable}
+          <button
+            class="list-control sheet-on-phone"
+            class:active={getNotFollowingOnly()}
+            aria-pressed={getNotFollowingOnly()}
+            onclick={pressNotFollowing}
+            title={getNotFollowingOnly()
+              ? 'Hiding the patches you follow, belong to or run. Click to show every patch.'
+              : 'Hide the patches you already follow, belong to or run'}
+          >
+            Not following yet
+          </button>
+        {/if}
+        <ChipSelect label="Order patches" minWidth="11em" value={getListOrder()} onchange={setListOrder}>
           <option value="quilt">Quilt order</option>
           <option value="recent">Recently added</option>
           <option value="alpha">A→Z</option>
-        </select>
+        </ChipSelect>
       </div>
       <!-- The show/hide control (docs/adr/111, amended 2026-09-20): at the
            end of the card's own header row while the list is there, on the
@@ -801,7 +840,18 @@
         </div>
       {:else if filtered.length === 0}
         <div class="cards-empty">
-          {#if inViewActive && ordered.length > 0}
+          {#if notFollowingActive && sorted.length > 0 && ordered.length === 0}
+            <!-- The lens that hides what the reader holds left nothing:
+                 every patch that matches is already theirs. Named, with the
+                 one step back, like every lens that empties the list
+                 (docs/adr/033). -->
+            <p class="lt-muted">
+              You already follow every patch{getSelectedTags().length > 0 || getSearchQuery().trim() ? ' that matches your filter' : ' here'}.
+            </p>
+            <div class="empty-actions">
+              <button class="lt-btn lt-btn-secondary" onclick={pressNotFollowing}>Show them all</button>
+            </div>
+          {:else if inViewActive && ordered.length > 0}
             <!-- The lens narrowed to nothing while the quilt still holds
                  patches: say how many, and offer the one step back. -->
             <p class="lt-muted">
@@ -1118,16 +1168,16 @@
     gap: 6px;
   }
 
-  .list-control,
-  .list-order {
+  .list-control {
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    padding: var(--chip-pad-y, 4px) var(--chip-pad-x, 10px);
     border: 1px solid var(--color-border);
     border-radius: 999px;
     background-color: transparent;
     font-family: inherit;
-    font-size: 0.75rem;
+    font-size: var(--chip-font, 0.75rem);
     font-weight: 600;
     color: var(--color-text-muted);
     white-space: nowrap;
@@ -1135,46 +1185,9 @@
     transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
   }
 
-  .list-control {
-    padding: 4px 10px;
-  }
-
-  /* The select takes its padding through Liquid Textile's tokens, which
-     also place its chevron; padding here would put the text under it.
-     The min-width fits "Recently added": Chromium's styled select is as
-     wide as the choice showing, so without it the chip went from 64px to
-     131px between orders and moved "In view" each time. */
-  .list-order {
-    --lt-field-pad-y: 4px;
-    --lt-field-pad-x: 10px;
-    min-width: 11em;
-  }
-
-  .list-control:hover,
-  .list-order:hover {
+  .list-control:hover {
     color: var(--color-text);
     border-color: var(--color-primary);
-  }
-
-  /* Where the browser draws the option list itself, it does not inherit
-     this control's transparent background: the popup lands on the UA's own
-     surface while the options keep our muted text, which in dark mode is
-     pale-on-pale. Every other select in the app sits on --color-surface and
-     never had the problem; this one absorbs into the toolbar, so its popup
-     has to be given the colours the control gave up. Where Liquid Textile
-     draws the list (base-select, fine pointer), it sets these already, and
-     this rule would paint over its hover rows. */
-  @supports not (appearance: base-select) {
-    .list-order option {
-      background: var(--color-surface);
-      color: var(--color-text);
-    }
-  }
-  @media (pointer: coarse) {
-    .list-order option {
-      background: var(--color-surface);
-      color: var(--color-text);
-    }
   }
 
   .list-control.active {
@@ -1281,19 +1294,18 @@
     color: var(--color-text);
   }
 
-  /* Unclaimed mark: matches the quilt tile's — dark disc, white broken link. */
-  .card-unclaimed {
+  /* Unclaimed chip: the word itself, in the source chip's glass, so a card
+     says a patch's state where a phone can read it. */
+  .card-unclaimed-chip {
     position: absolute;
     top: 8px;
     left: 8px;
-    width: 22px;
-    height: 22px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: var(--color-fabric-scrim);
-    color: var(--color-on-fabric);
+    background: var(--color-glass);
+    color: var(--color-text);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
   }
 
   /* Source chip: which quilt a remote patch lives on (docs/adr/024). */
@@ -1607,30 +1619,39 @@
       display: none;
     }
 
+    /* The list's header stays on a phone: the order is the list's own
+       control and the count is how a filter reports what it did. It scrolls
+       away with the cards, as the Events page's heading and filters do, so
+       the panel is the scroller here and not the cards under a pinned
+       header. Every chip in the row is one size, a thumb's height
+       (ChipSelect reads the same three properties). */
     .cards-scroll {
-      padding: 12px 16px calc(124px + env(safe-area-inset-bottom, 0px));
+      flex: none;
+      overflow: visible;
+      padding: 4px 16px calc(124px + env(safe-area-inset-bottom, 0px));
     }
 
-    /* The list's header stays on a phone: the order is the list's own
-       control and the count is how a filter reports what it did, and with
-       the header hidden a phone had neither. It lines up with the cards
-       below it, and the select takes a thumb's height. The in-view lens
-       and the show/hide control are absent by their own rules. */
     .cards-header {
       align-items: center;
       padding: 4px 16px 8px;
       border-bottom: none;
     }
 
-    .list-order {
-      --lt-field-pad-y: 8px;
-      --lt-field-pad-x: 12px;
-      font-size: 0.8rem;
+    /* In the filter sheet here (ShellSheets), not in the header. */
+    .sheet-on-phone {
+      display: none;
+    }
+
+    .list-controls {
+      --chip-pad-y: 7px;
+      --chip-pad-x: 12px;
+      --chip-font: 0.8rem;
     }
 
     /* The list fills the screen here and the pane is opaque already, so
        the card dissolves: no edge, no inset, nothing to see through. */
     .cards-panel {
+      overflow-y: auto;
       margin: 0;
       border: none;
       border-radius: 0;

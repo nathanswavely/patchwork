@@ -87,7 +87,7 @@ describe('The governance route is public, like About and the lining', () => {
   const app = source('App.svelte');
 
   it('registers /governance and renders it in the social shell', () => {
-    expect(app).toContain("addRoute('/governance', 'governance')");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/governance', 'governance')");
     expect(app).toMatch(/routeName === 'governance'\}[\s\S]{0,40}<Governance \/>/);
     expect(app).toContain("import Governance from './pages/Governance.svelte'");
   });

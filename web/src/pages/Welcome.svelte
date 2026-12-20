@@ -3,7 +3,9 @@
   import { getUser } from '../stores/auth.svelte.js';
   import { getInstanceName } from '../stores/quilt.svelte.js';
   import { dismissOnboarding, welcomeNext } from '../lib/onboarding.js';
-  import { getLabel, loadLabel, formatMoney } from '../stores/label.svelte.js';
+  import { getLabel, loadLabel } from '../stores/label.svelte.js';
+  import { getHomePatch } from '../stores/quilt.svelte.js';
+  import { getMembershipRoles } from '../stores/memberships.svelte.js';
 
   let user = $derived(getUser());
   // Where the person was going when the zero-membership redirect sent them
@@ -11,6 +13,14 @@
   // arrived from signup with nowhere particular in mind.
   let next = $derived(welcomeNext(getQuery()));
   let instanceName = $derived(getInstanceName());
+
+  // A new account follows the quilt's home patch from signup, where the
+  // quilt names one (docs/adr/2026-12-09-a-quilt-can-name-one-patch-to-
+  // start-in.md). Say so: a person should not find a patch on their quilt
+  // that nobody told them about. Read from their own memberships, so the
+  // line appears only when the follow is really there.
+  let home = $derived(getHomePatch());
+  let followsHome = $derived(!!home && getMembershipRoles().get(home.slug) === 'follower');
 
   // The Label's onboarding panel (docs/adr/023): a compact summary beside
   // the agreement — the "what are you joining" beat. A panel, not a step:
@@ -52,6 +62,15 @@
     navigate('/discover');
   }
 
+  // Arriving to make a patch is as ordinary as arriving to follow one, and
+  // the form was three clicks from here with nothing pointing at it. A door,
+  // never a step (docs/adr/075). It dismisses onboarding like the others,
+  // so somebody who backs out of the form is not pulled here again.
+  function handleCreate() {
+    dismissOnboarding(user?.id);
+    navigate('/patches/new');
+  }
+
   // Skip must genuinely exit, for the same reason — without the persisted
   // dismissal the redirect softlocks on an instance with nothing to follow.
   function handleSkip() {
@@ -67,14 +86,17 @@
 
       <div class="explainer">
         <p>Each patch here is a group. Follow the ones you care about and your corner of the quilt takes shape.</p>
+        {#if followsHome}
+          <p>Your quilt starts with one: <a href={`/patches/${home.slug}`} target="_blank" rel="noopener">{home.name}</a>, a patch for talking about this quilt itself. Unfollow it any time.</p>
+        {/if}
         <p><a href="/about" target="_blank" rel="noopener">What is Patchwork? &rarr;</a></p>
       </div>
+
 
       {#if label?.published}
         <div class="label-panel">
           <p class="label-panel-who">
-            This quilt is stewarded by <strong>{labelStewardLine}</strong>{#if label.total_monthly_minor > 0}&nbsp;and costs
-            about <strong>{formatMoney(label.total_monthly_minor, label.currency)}/month</strong> to run{/if}.
+            This quilt is stewarded by <strong>{labelStewardLine}</strong>.
           </p>
           {#if labelProseLine}
             <p class="label-panel-quote">&ldquo;{labelProseLine}&rdquo;</p>
@@ -107,6 +129,9 @@
       {:else}
         <button class="lt-btn lt-btn-primary cta-btn" onclick={handleContinue}>
           Build your quilt &rarr;
+        </button>
+        <button class="skip-link create-link" onclick={handleCreate}>
+          Here to create a patch?
         </button>
         <!-- The way out, offered at the start rather than only at the end:
              someone who wants to look around before following anything
@@ -256,6 +281,11 @@
     padding: 0.75rem 0;
     text-align: center;
     width: 100%;
+  }
+
+  /* Two quiet doors under the button read as one group, not two rows. */
+  .create-link {
+    padding-bottom: 0;
   }
 
   .skip-link:hover {

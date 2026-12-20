@@ -38,6 +38,10 @@ func main() {
 	}
 	defer db.Close()
 
+	if err := ensureEmptyTargetDB(db); err != nil {
+		log.Fatalf("import: %v", err)
+	}
+
 	read := func(file string) ([]map[string]any, error) {
 		data, err := os.ReadFile(filepath.Join(*inDir, file))
 		if errors.Is(err, os.ErrNotExist) {
@@ -112,7 +116,7 @@ func main() {
 	for _, r := range results {
 		line := fmt.Sprintf("  %-28s %d imported", r.Table, r.Imported)
 		if r.Skipped > 0 {
-			line += fmt.Sprintf(" (%d SKIPPED — see warnings)", r.Skipped)
+			line += fmt.Sprintf(" (%d SKIPPED, listed below)", r.Skipped)
 		}
 		fmt.Println(line)
 	}
@@ -140,30 +144,48 @@ func main() {
 		}
 	}
 
+	// Verify before anything is announced: an exit status is only worth
+	// trusting if it is decided by what was actually written.
+	v := verify(db.DB, results)
+
 	// Write ID map.
 	idMapPath := filepath.Join(*inDir, "id_map.json")
-	idMapData, _ := json.MarshalIndent(idMap, "", "  ")
-	os.WriteFile(idMapPath, idMapData, 0640)
-
-	// Verify referential integrity.
-	var integrityResult string
-	db.QueryRow("PRAGMA integrity_check").Scan(&integrityResult)
-	fmt.Printf("\n  Integrity:   %s\n", integrityResult)
-
-	var fkViolations int
-	db.QueryRow("PRAGMA foreign_key_check").Scan(&fkViolations)
-	if fkViolations == 0 {
-		fmt.Println("  FK check:    ok")
-	} else {
-		fmt.Printf("  FK check:    %d violations\n", fkViolations)
+	if idMapData, err := json.MarshalIndent(idMap, "", "  "); err != nil {
+		v.errs = append(v.errs, "id map not written: "+err.Error())
+	} else if err := os.WriteFile(idMapPath, idMapData, 0600); err != nil {
+		v.errs = append(v.errs, "id map not written: "+err.Error())
 	}
 
-	fmt.Printf("\nImport complete. ID mapping saved to %s\n", idMapPath)
+	fmt.Print(v.report())
+	if !v.complete() {
+		if err := db.Close(); err != nil {
+			log.Printf("close database: %v", err)
+		}
+		os.Exit(exitIncomplete)
+	}
+	fmt.Printf("ID mapping saved to %s\n", idMapPath)
 	fmt.Println("ActivityPub identifiers and keypairs are minted on first server start.")
 	if kind == seamrip.KindMember {
 		fmt.Println("Nobody in this archive has an email address. Invite people back with")
 		fmt.Println("invite links, and each person sets their own visibility here again.")
 	}
+}
+
+// ensureEmptyTargetDB refuses to import into a database that already contains
+// non-sentinel users or patches. Importing into a populated database causes
+// slug/email collisions and partial skips.
+func ensureEmptyTargetDB(db *database.DB) error {
+	var users, nodes int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM users WHERE id != ?`, seamrip.SentinelUserID).Scan(&users); err != nil {
+		return fmt.Errorf("check existing users: %w", err)
+	}
+	if err := db.QueryRow(`SELECT COUNT(*) FROM nodes`).Scan(&nodes); err != nil {
+		return fmt.Errorf("check existing nodes: %w", err)
+	}
+	if users > 0 || nodes > 0 {
+		return fmt.Errorf("target database is not empty (%d users, %d patches); import requires a fresh database", users, nodes)
+	}
+	return nil
 }
 
 // readKind reports which kind of archive this directory holds, and who took

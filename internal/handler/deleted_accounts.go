@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/patchwork-toolkit/patchwork/internal/database"
+	"github.com/patchwork-toolkit/patchwork/internal/model"
 )
 
 // Rendering a deleted person (docs/adr/086).
@@ -47,6 +48,51 @@ func accountDeleted(db *database.DB, userID string) bool {
 func displayNameExpr(alias string) string {
 	return "CASE WHEN " + alias + ".deleted_at IS NOT NULL THEN '" + DeletedAccountName + "'" +
 		" ELSE COALESCE(" + alias + ".display_name, " + alias + ".username, '') END"
+}
+
+// patchNameExpr renders the name a person goes by in one patch
+// (docs/adr/2026-12-08-a-person-may-go-by-another-name-in-a-patch.md): the
+// tombstone label first, then the name on their active member or admin row in
+// that patch, then exactly what displayNameExpr yields.
+//
+// 'banned' is in the status list for one case only. The trigger in
+// migrations/20261208T060611_patch_name.sql clears the name on every row that
+// stops being an active membership except one held out by an interim ban
+// while its vote is open, so a banned row that still carries a name is that
+// row, and the room goes on reading the name it knows until the vote settles.
+//
+// This is the one place the rule is written. nodeExpr is SQL for the patch's
+// id as the surrounding query can name it: a column (`p.node_id`), a scalar
+// subquery, or `?` where the caller binds it. It is a correlated subquery and
+// not a join so that a query gains no rows and loses none, and a LEFT JOIN
+// that matched nobody still falls through to ''.
+//
+// Use it on a surface that names a person as a participant in that patch.
+// Anything about the account itself (the profile, the admin screens, the
+// instance's report queues) keeps displayNameExpr.
+func patchNameExpr(alias, nodeExpr string) string {
+	return "CASE WHEN " + alias + ".deleted_at IS NOT NULL THEN '" + DeletedAccountName + "'" +
+		" ELSE COALESCE(" + patchNameRow(alias, nodeExpr) + ", " +
+		alias + ".display_name, " + alias + ".username, '') END"
+}
+
+// patchNameRow is the one subquery both expressions read: the name on the
+// person's member or admin row in that patch, NULL when they set none.
+func patchNameRow(alias, nodeExpr string) string {
+	return "(SELECT pnm.patch_name FROM memberships pnm" +
+		" WHERE pnm.user_id = " + alias + ".id AND pnm.node_id = " + nodeExpr +
+		" AND pnm.status IN ('active','banned') AND pnm.role IN ('member','admin') AND pnm.patch_name <> '')"
+}
+
+// ownPatchNameExpr renders the name a person set for one patch and nothing
+// else: blank when they set none, and blank for a tombstone. It travels
+// beside patchNameExpr and usernameExpr wherever a person is named as a
+// participant, so the page can tell a name chosen for this patch from the
+// account's own and put the handle beside it (decision 1 of the ADR: the
+// name is presentation, and the account stays one click away).
+func ownPatchNameExpr(alias, nodeExpr string) string {
+	return "CASE WHEN " + alias + ".deleted_at IS NOT NULL THEN ''" +
+		" ELSE COALESCE(" + patchNameRow(alias, nodeExpr) + ", '') END"
 }
 
 // usernameExpr renders the username, blank for a tombstone. Blank rather
@@ -93,7 +139,7 @@ func viewerIsInPatchRoom(db *database.DB, r *http.Request, nodeID string) bool {
 	if user == nil {
 		return false
 	}
-	if user.Role == "admin" {
+	if user.ActsAsInstanceAdmin() {
 		return true
 	}
 	var role string
@@ -127,4 +173,56 @@ func membershipHidden(db *database.DB, nodeID, userID string) bool {
 		return false
 	}
 	return visible == 0
+}
+
+// memberIdentityPublic reports whether a member's identity on a patch may be
+// shown to an outsider under the patch's public_member_list setting and the
+// member's own visibility switch (docs/adr/006, docs/adr/095).
+func memberIdentityPublic(db *database.DB, nodeID, userID, publicList string) bool {
+	if publicList != "everyone" && publicList != "admins" {
+		return false
+	}
+	var role string
+	var visible int
+	err := db.QueryRow(
+		"SELECT role, COALESCE(visible, 1) FROM memberships WHERE user_id = ? AND node_id = ?",
+		userID, nodeID,
+	).Scan(&role, &visible)
+	if err == sql.ErrNoRows {
+		return publicList == "everyone"
+	}
+	if err != nil {
+		return false
+	}
+	if visible == 0 {
+		return false
+	}
+	if publicList == "admins" && role != "admin" {
+		return false
+	}
+	return true
+}
+
+// patchOwnerFor is the owner GetNode names, and whether it names one at all.
+// An unclaimed patch's owner is the system user, so it is never named; an
+// active patch's owner is named to anyone inside the room, and to anybody
+// else only where the roster and the owner's own switch would list them
+// (docs/adr/006, docs/adr/095). When it is withheld, n.OwnerID is blanked too,
+// because the node itself is in the same response.
+func patchOwnerFor(db *database.DB, r *http.Request, n *model.Node, isUnclaimed bool) (model.User, bool) {
+	var owner model.User
+	if isUnclaimed {
+		return owner, false
+	}
+	ownerID := n.OwnerID
+	if !viewerIsInPatchRoom(db, r, n.ID) && !memberIdentityPublic(db, n.ID, ownerID, n.PublicMemberList) {
+		n.OwnerID = ""
+		return owner, false
+	}
+	err := db.QueryRow(
+		`SELECT u.id, `+usernameExpr("u")+`, `+displayNameExpr("u")+`,
+		 CASE WHEN u.deleted_at IS NOT NULL THEN '' ELSE COALESCE(u.avatar_url, '') END
+		 FROM users u WHERE u.id = ?`, ownerID,
+	).Scan(&owner.ID, &owner.Username, &owner.DisplayName, &owner.AvatarURL)
+	return owner, err == nil
 }

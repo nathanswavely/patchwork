@@ -17,7 +17,7 @@ describe('the AI page', () => {
 
   it('is routed at /ai', () => {
     const app = source('App.svelte');
-    expect(app).toContain("addRoute('/ai', 'ai');");
+    expect(source('lib/appRoutes.js')).toContain("addRoute('/ai', 'ai');");
     expect(app).toMatch(/routeName === 'ai'\}\s*<AiPage \/>/);
   });
 

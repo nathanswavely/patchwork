@@ -1,4 +1,5 @@
 <script>
+  import PersonName from '../components/PersonName.svelte';
   import { getContext } from 'svelte';
   import { api } from '../lib/api.js';
   import { navigate, getPath } from '../stores/router.svelte.js';
@@ -6,6 +7,7 @@
   import { formatRelative } from '../lib/datetime.js';
   import HiddenByBlock from '../components/HiddenByBlock.svelte';
   import MarkdownRenderer from '../components/MarkdownRenderer.svelte';
+  import MentionField from '../components/MentionField.svelte';
   import SegmentedControl from '../components/SegmentedControl.svelte';
   import AIUseQuestion from '../components/AIUseQuestion.svelte';
   import MadeWithAI from '../components/MadeWithAI.svelte';
@@ -39,7 +41,10 @@
     try {
       const q = after ? `?after=${encodeURIComponent(after)}` : '';
       const data = await api(`nodes/${slug}/notices${q}`);
-      notices = after ? [...notices, ...(data.items || [])] : (data.items || []);
+      // A notice unpinned since page one comes round again here.
+      const seen = new Set(after ? notices.map((n) => n.id) : []);
+      const items = (data.items || []).filter((n) => !seen.has(n.id));
+      notices = after ? [...notices, ...items] : items;
       nextCursor = data.next_cursor || '';
       mayPost = !!data.may_post;
       noticePosting = data.notice_posting || 'members';
@@ -137,8 +142,8 @@
             {/if}
           </div>
         {:else}
-          <textarea class="lt-field" id="notice-body" bind:value={body} rows="8" disabled={submitting}
-            placeholder="Markdown is supported."></textarea>
+          <MentionField id="notice-body" bind:value={body} {slug} rows={8} disabled={submitting}
+            placeholder="Markdown is supported. Type @ to mention someone in this patch." />
         {/if}
       </div>
 
@@ -216,6 +221,7 @@
               <!-- The thread keeps its shape (decision 2): other people's
                    replies are under it, and an admin's tools are on its page. -->
               <div class="notice-meta lt-muted">
+                {#if n.pinned_at}<span class="mark">pinned</span>{/if}
                 <a href="/patches/{slug}/noticeboard/{n.id}"
                   onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/noticeboard/${n.id}`); }}>
                   {n.reply_count === 1 ? '1 reply' : `${n.reply_count || 0} replies`}
@@ -227,8 +233,9 @@
               {n.title}
             </a>
             <div class="notice-meta lt-muted">
-              <span>{n.author_display_name || n.author_username}</span>
+              <span><PersonName name={n.author_display_name} username={n.author_username} patchName={n.author_patch_name} /></span>
               <span>{formatRelative(n.created_at)}</span>
+              {#if n.pinned_at}<span class="mark">pinned</span>{/if}
               {#if n.members_told}<span class="mark">members told</span>{/if}
               <MadeWithAI value={n.ai_use} />
               {#if n.replies_open}
@@ -245,6 +252,10 @@
         <button class="lt-btn lt-btn-secondary lt-btn-sm" onclick={() => loadNotices(nextCursor)}>Older notices</button>
       {/if}
     {/if}
+    <p class="modlog-link lt-muted">
+      <a href="/patches/{slug}/moderation" onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/moderation`); }}>Moderation log</a>:
+      what this patch's admins did to keep order.
+    </p>
   </div>
 {/if}
 
@@ -258,6 +269,7 @@
     margin-bottom: 1rem;
   }
   .board-hint { font-size: 0.85rem; margin: 0; }
+  .modlog-link { font-size: 0.82rem; margin-top: 1.5rem; }
   .page-title { font-size: 1.2rem; margin-bottom: 1rem; }
 
   .notice-list { list-style: none; padding: 0; margin: 0 0 1rem; }

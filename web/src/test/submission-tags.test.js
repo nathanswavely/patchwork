@@ -122,3 +122,24 @@ describe('#5: the reviewer can correct tags before approval', () => {
     expect(approveBranch).toContain("body.tags = tagInputs[id] || []");
   });
 });
+
+// A suggestion can name a word the list lacks
+// (docs/adr/2026-12-09-a-suggestion-can-name-a-word-the-list-lacks.md).
+describe('a suggestion can name a tag it could not find', () => {
+  it('SubmitPatch.svelte sends the note as missing_tags, never inside tags', () => {
+    const src = source('pages/SubmitPatch.svelte');
+    expect(src).toMatch(/missing_tags:\s*!trustedQuiltWide && missingTags\.trim\(\)/);
+    // The picker still takes only words the quilt has: no suggest hook.
+    expect(src).not.toMatch(/<TagPicker[^>]*(onSuggest|deferSuggestions)/);
+  });
+
+  it('SubmitPatch.svelte offers the field only where somebody reviews', () => {
+    const src = source('pages/SubmitPatch.svelte');
+    expect(src).toMatch(/\{#if !trustedQuiltWide\}\s*<div class="field">\s*<label[^>]*for="missing-tags"/);
+  });
+
+  it('AdminSubmissions.svelte shows the note beside the tag picker', () => {
+    const src = source('pages/AdminSubmissions.svelte');
+    expect(src).toMatch(/\{#if sub\.missing_tags\}/);
+  });
+});

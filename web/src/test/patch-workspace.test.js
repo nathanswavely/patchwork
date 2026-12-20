@@ -80,6 +80,38 @@ describe('#6: workspace tabs for claimed patches are unchanged', () => {
   });
 });
 
+// "Lend a hand" (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md):
+// the room's tab, and only while the patch takes volunteers.
+describe('the Lend a hand tab', () => {
+  it('is absent while the patch takes no volunteers, for everyone', () => {
+    for (const membershipRole of ['admin', 'member', 'follower', '']) {
+      expect(ids(workspaceTabs({ isAdmin: membershipRole === 'admin', membershipRole }))).not.toContain('lend-a-hand');
+    }
+  });
+
+  it('appears for a member and an admin once it does, after the noticeboard', () => {
+    expect(ids(workspaceTabs({ membershipRole: 'member', takesVolunteers: true })))
+      .toEqual(['governance', 'members', 'events', 'noticeboard', 'lend-a-hand']);
+    const admin = workspaceTabs({ isAdmin: true, membershipRole: 'admin', takesVolunteers: true });
+    expect(ids(admin)).toEqual(['governance', 'members', 'events', 'noticeboard', 'lend-a-hand', 'settings']);
+    expect(admin.find((t) => t.id === 'lend-a-hand').label).toBe('Lend a hand');
+  });
+
+  it('never appears for a follower, an outsider, an instance admin with no role, or an unclaimed patch', () => {
+    expect(ids(workspaceTabs({ membershipRole: 'follower', takesVolunteers: true }))).not.toContain('lend-a-hand');
+    expect(ids(workspaceTabs({ membershipRole: '', takesVolunteers: true }))).not.toContain('lend-a-hand');
+    expect(ids(workspaceTabs({ isAdmin: true, membershipRole: '', takesVolunteers: true }))).not.toContain('lend-a-hand');
+    expect(ids(workspaceTabs({ isUnclaimed: true, isAdmin: true, membershipRole: 'admin', takesVolunteers: true }))).not.toContain('lend-a-hand');
+  });
+
+  it('reads takes_volunteers off the node payload and has an icon', () => {
+    const shell = source('components/PatchShell.svelte');
+    expect(shell).toContain('takesVolunteers = data.takes_volunteers === true;');
+    expect(shell).toMatch(/workspaceTabs\(\{[\s\S]*?takesVolunteers,[\s\S]*?\}\)/);
+    expect(shell).toMatch(/'lend-a-hand': HandHeart/);
+  });
+});
+
 describe('#6: settings sections filter on claim state', () => {
   it('unclaimed patches show Info, Appearance, Sources, Verification, Intro, Danger', () => {
     const secs = patchSettingsSections({ isUnclaimed: true });
@@ -98,7 +130,7 @@ describe('#6: settings sections filter on claim state', () => {
 
   it('claimed patches keep the full section list without Verification', () => {
     const secs = patchSettingsSections({ isUnclaimed: false }).map((s) => s.id);
-    expect(secs).toEqual(['info', 'appearance', 'members', 'sources', 'noticeboard', 'notifications', 'danger']);
+    expect(secs).toEqual(['info', 'appearance', 'members', 'sources', 'noticeboard', 'help', 'notifications', 'danger']);
     expect(secs).not.toContain('verification');
   });
 });
@@ -138,22 +170,26 @@ describe('Patch Settings drills down on a narrow screen', () => {
 describe('the workspace tabs are a bottom bar on a narrow screen', () => {
   const shell = source('components/PatchShell.svelte');
 
-  it('never has more than five tabs to fit, for any viewer', () => {
+  it('never has more than five tabs to fit unless the patch takes volunteers', () => {
     const most = workspaceTabs({ isAdmin: true, membershipRole: 'admin' });
     expect(ids(most)).toEqual(['governance', 'members', 'events', 'noticeboard', 'settings']);
+    // An admin of a patch that takes volunteers has six: the bar holds five,
+    // so that row stays a scrolling row of tabs (tabBar below).
+    expect(workspaceTabs({ isAdmin: true, membershipRole: 'admin', takesVolunteers: true })).toHaveLength(6);
   });
 
   it('pins the tabs to the foot at the quilt rail\'s breakpoint and height', () => {
     // Liquid Textile's tab bar: fixed to the foot at 768px, --lt-tabbar-h
     // tall, the height SocialShell's rail is given there.
-    expect(shell).toContain('class:lt-tabbar={tabs.length >= 2}');
+    expect(shell).toContain('class:lt-tabbar={tabBar}');
+    expect(shell).toContain('const tabBar = $derived(tabs.length >= 2 && tabs.length <= 5);');
     const lt = source('vendor/liquid-textile/foundation.css');
     expect(lt).toMatch(/@media \(max-width: 768px\) \{\s*\.lt-tabbar,[\s\S]*?position: fixed;[\s\S]*?height: calc\(var\(--lt-tabbar-h\)/);
   });
 
   it('draws no bar for a single tab, and clears the bar only when there is one', () => {
     expect(shell).toContain('class:single={tabs.length < 2}');
-    expect(shell).toContain('class:over-tab-bar={tabs.length >= 2}');
+    expect(shell).toContain('class:over-tab-bar={tabBar}');
   });
 
   it('lifts the sticky vote bar above whichever tab bar is at the foot', () => {
@@ -202,9 +238,16 @@ describe('on a phone the patch name is the menu', () => {
   const rel = source('components/PatchRelationship.svelte');
 
   it('puts the patch bar in the global bar and drops the crumb and cluster row below 768px', () => {
-    expect(shell).toContain('<GlobalBar patchContext>');
+    expect(shell).toMatch(/<GlobalBar>\s*\{#snippet leading\(\)\}/);
     expect(shell).toMatch(/\.crumb-group,\s*\.workspace-cluster \{\s*display: none;/);
-    expect(source('components/GlobalBar.svelte')).toMatch(/\.top-bar\.patch-context \.new-menu-container \{\s*display: none;/);
+    // The bar used to hide its "+" here (`patchContext`) to give the patch
+    // name the width. There is no "+" in the bar at any width now (GitHub
+    // issue 582), so the name has that room without a special case, and
+    // creating an event for this patch is still the sheet's.
+    const globalBar = source('components/GlobalBar.svelte');
+    expect(globalBar).not.toMatch(/patchContext\s*=/);
+    expect(globalBar).not.toContain('patch-context');
+    expect(globalBar).not.toContain('bar-new-btn');
   });
 
   it("keeps a visitor's next rung in the sheet, not in the bar or a strip", () => {
