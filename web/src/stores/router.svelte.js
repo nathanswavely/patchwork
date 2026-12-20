@@ -3,6 +3,8 @@
  * Supports path parameters like :slug and :id.
  */
 
+import { resetPageMeta } from '../lib/pageMeta.js';
+
 let currentPath = $state(window.location.pathname);
 let currentParams = $state({});
 let currentQuery = $state(new URLSearchParams(window.location.search));
@@ -131,6 +133,15 @@ function moreSpecific(a, b) {
 // to go. One at a time, and the page that set it takes it away.
 let leaveGuard = null;
 
+// The title and preview tags belong to the page being left
+// (lib/pageMeta.js), except between the pages of one patch, which share
+// the patch's name and load it once.
+function leavePage(next) {
+  const patch = (p) => p.match(/^\/patches\/[^/]+/)?.[0];
+  if (patch(next) && patch(next) === patch(currentPath)) return;
+  resetPageMeta();
+}
+
 /** Set the leave guard; the function returned removes it. */
 export function setLeaveGuard(guard) {
   leaveGuard = guard;
@@ -144,7 +155,10 @@ export function navigate(path, options = {}) {
   if (pathname === currentPath && !options.force) return;
   if (leaveGuard && pathname !== currentPath && !leaveGuard(path)) return;
   window.history.pushState({}, '', path);
-  if (pathname !== currentPath) window.scrollTo(0, 0);
+  if (pathname !== currentPath) {
+    window.scrollTo(0, 0);
+    leavePage(pathname);
+  }
   currentPath = pathname;
   currentQuery = new URLSearchParams(search || '');
   updateParams();
@@ -156,6 +170,7 @@ export function navigate(path, options = {}) {
 export function replaceRoute(path) {
   const [pathname, search] = path.split('?');
   window.history.replaceState({}, '', path);
+  if (pathname !== currentPath) leavePage(pathname);
   currentPath = pathname;
   currentQuery = new URLSearchParams(search || '');
   updateParams();
@@ -189,6 +204,7 @@ function updateParams() {
  * Handle browser back/forward.
  */
 function handlePopState() {
+  if (window.location.pathname !== currentPath) leavePage(window.location.pathname);
   currentPath = window.location.pathname;
   currentQuery = new URLSearchParams(window.location.search);
   updateParams();

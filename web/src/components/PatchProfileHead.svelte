@@ -1,4 +1,5 @@
 <script>
+  import { setPageMeta } from '../lib/pageMeta.js';
   import { nodeFromPayload } from '../lib/patchLocations.js';
   /**
    * The patch profile's head (CONTEXT.md "Patch profile", "Docked profile",
@@ -179,6 +180,7 @@
       // again (docs/adr/094 decision 9).
       onLoaded(loaded);
       followPatchSlug(slug, loaded.node?.slug);
+      setPageMeta({ title: loaded.node?.name, description: loaded.node?.description });
     } catch (e) {
       error = patchLoadError(e);
       archivedName = archivedPatchName(e);
