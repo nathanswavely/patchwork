@@ -68,8 +68,8 @@ square is a square and why two squares touch cannot be read off the page.
 - This is the one place the app briefly takes the screen to explain
   itself. A second one needs a record of its own that says why a label
   could not do it.
-- The three sentences are claims about the layout. A change to what
-  places patches (`tree.go`) or to what sizes a tile changes cards 1 and 2
-  in the same pull request.
+- The cards make claims about the product. A change to what places
+  patches (`tree.go`) changes card 2 in the same pull request, and one
+  that made an address required would change card 1.
 - A phone on a quilt with no published Label has no info button
   (docs/adr/023), so no way to see it again there.

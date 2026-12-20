@@ -22,7 +22,6 @@
 
   let step = $state(-1); // -1 is closed
   let holes = $state([]);
-  let hasList = $state(false);
   let cardEl = $state(null);
   let cardAt = $state({ left: 0, top: 0 });
   let hole = $derived(step >= 0 ? holes[step] : null);
@@ -55,10 +54,7 @@
     if (!picked) return null;
     const found = [picked.first, picked.pair];
     const sw = findSwitch();
-    if (sw) {
-      found.push(rectOf(sw));
-      hasList = /List/.test(sw.textContent);
-    }
+    if (sw) found.push(rectOf(sw));
     return found;
   }
 
@@ -145,17 +141,13 @@
     >
       {#if step === 0}
         <h2 id="walk-title">A patch isn't just a place.</h2>
-        <p>Solo acts, groups, and businesses each get one. Nobody can pay for a bigger one.</p>
+        <p>Solo acts, groups, businesses, etc. all can have a patch. No need for a physical location.</p>
       {:else if step === 1}
         <h2 id="walk-title">It's a quilt, not a map.</h2>
         <p>Patches pull closer to each other when they share people, events, and tags.</p>
       {:else}
         <h2 id="walk-title">Want a different view?</h2>
-        {#if hasList}
-          <p>Map shows where patches are. List shows all of them.</p>
-        {:else}
-          <p>Map shows where patches are. The list beside the quilt shows all of them.</p>
-        {/if}
+        <p>There's a map view for spots that do have an address, and a list view if the quilt is overwhelming.</p>
       {/if}
       <div class="walk-foot">
         <span class="walk-dots" aria-label="Step {step + 1} of {holes.length}">

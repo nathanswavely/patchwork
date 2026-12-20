@@ -43216,7 +43216,7 @@
         },
         {
           "file": "web/src/components/QuiltWalkthrough.svelte",
-          "line": 165,
+          "line": 157,
           "kind": "markup",
           "raw": "What is Patchwork?",
           "quote": null
@@ -50776,7 +50776,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltWalkthrough.svelte",
-          "line": 147,
+          "line": 143,
           "kind": "markup",
           "raw": "A patch isn't just a place.",
           "quote": null
@@ -50787,22 +50787,25 @@
       }
     },
     {
-      "id": "98fb153f208a",
-      "text": "Solo acts, groups, and businesses each get one. Nobody can pay for a bigger one.",
-      "words": 15,
-      "tier": "helper",
-      "status": "unreviewed",
+      "id": "5ebecea3966a",
+      "text": "Solo acts, groups, businesses, etc. all can have a patch. No need for a physical location.",
+      "words": 16,
+      "tier": "prose",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/components/QuiltWalkthrough.svelte",
-          "line": 148,
+          "line": 144,
           "kind": "markup",
-          "raw": "Solo acts, groups, and businesses each get one. Nobody can pay for a bigger one.",
+          "raw": "Solo acts, groups, businesses, etc. all can have a patch. No need for a physical location.",
           "quote": null
         }
-      ]
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
     },
     {
       "id": "225436648c73",
@@ -50815,7 +50818,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltWalkthrough.svelte",
-          "line": 150,
+          "line": 146,
           "kind": "markup",
           "raw": "It's a quilt, not a map.",
           "quote": null
@@ -50833,7 +50836,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltWalkthrough.svelte",
-          "line": 151,
+          "line": 147,
           "kind": "markup",
           "raw": "Patches pull closer to each other when they share people, events, and tags.",
           "quote": null
@@ -50854,7 +50857,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltWalkthrough.svelte",
-          "line": 153,
+          "line": 149,
           "kind": "markup",
           "raw": "Want a different view?",
           "quote": null
@@ -50865,40 +50868,25 @@
       }
     },
     {
-      "id": "991033a7b399",
-      "text": "Map shows where patches are. List shows all of them.",
-      "words": 10,
-      "tier": "helper",
-      "status": "unreviewed",
+      "id": "637930a5d2e5",
+      "text": "There's a map view for spots that do have an address, and a list view if the quilt is overwhelming.",
+      "words": 20,
+      "tier": "prose",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/components/QuiltWalkthrough.svelte",
-          "line": 155,
+          "line": 150,
           "kind": "markup",
-          "raw": "Map shows where patches are. List shows all of them.",
+          "raw": "There's a map view for spots that do have an address, and a list view if the quilt is overwhelming.",
           "quote": null
         }
-      ]
-    },
-    {
-      "id": "0aeeb0e30b1b",
-      "text": "Map shows where patches are. The list beside the quilt shows all of them.",
-      "words": 14,
-      "tier": "helper",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/QuiltWalkthrough.svelte",
-          "line": 157,
-          "kind": "markup",
-          "raw": "Map shows where patches are. The list beside the quilt shows all of them.",
-          "quote": null
-        }
-      ]
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
     },
     {
       "id": "28d03596d24e",
@@ -50911,7 +50899,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltWalkthrough.svelte",
-          "line": 167,
+          "line": 159,
           "kind": "markup",
           "raw": "Skip",
           "quote": null
@@ -50929,7 +50917,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltWalkthrough.svelte",
-          "line": 170,
+          "line": 162,
           "kind": "markup",
           "raw": "Done",
           "quote": null
@@ -50961,7 +50949,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltWalkthrough.svelte",
-          "line": 170,
+          "line": 162,
           "kind": "markup",
           "raw": "Next",
           "quote": null
