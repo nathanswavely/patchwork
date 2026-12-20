@@ -10282,7 +10282,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 420,
+          "line": 430,
           "kind": "go-error-body",
           "raw": "event id required",
           "quote": null
@@ -10356,21 +10356,21 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 472,
+          "line": 482,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 486,
+          "line": 496,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 499,
+          "line": 509,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -37995,7 +37995,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventListRow.svelte",
-          "line": 44,
+          "line": 51,
           "kind": "markup",
           "raw": "Going",
           "quote": null
