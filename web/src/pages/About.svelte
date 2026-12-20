@@ -190,9 +190,8 @@
         No. Patch presence on this quilt does not indicate an endorsement
         by this Patchwork or the people who run it. It only means the
         person, place, or group exists and that somebody recorded it, like
-        a modern phone book. Nothing reaches your personal quilt except
-        the patches you choose to follow, and anything that has no
-        business being here at all can be reported to the admins.
+        a modern phone book. Anything that has no business being here at
+        all can be reported to the admins.
       </p>
     </details>
 

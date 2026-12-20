@@ -2628,7 +2628,7 @@
         },
         {
           "file": "web/src/pages/About.svelte",
-          "line": 213,
+          "line": 212,
           "kind": "markup",
           "raw": "The lining",
           "quote": null
@@ -38958,7 +38958,7 @@
         },
         {
           "file": "web/src/pages/About.svelte",
-          "line": 243,
+          "line": 242,
           "kind": "markup",
           "raw": "The Label",
           "quote": null
@@ -64281,9 +64281,9 @@
       ]
     },
     {
-      "id": "2db65e878a32",
-      "text": "No. Patch presence on this quilt does not indicate an endorsement by this Patchwork or the people who run it. It only means the person, place, or group exists and that somebody recorded it, like a modern phone book. Nothing reaches your personal quilt except the patches you choose to follow, and anything that has no business being here at all can be reported to the admins.",
-      "words": 67,
+      "id": "260059833d08",
+      "text": "No. Patch presence on this quilt does not indicate an endorsement by this Patchwork or the people who run it. It only means the person, place, or group exists and that somebody recorded it, like a modern phone book. Anything that has no business being here at all can be reported to the admins.",
+      "words": 54,
       "tier": "prose",
       "status": "unreviewed",
       "replacement": null,
@@ -64293,7 +64293,7 @@
           "file": "web/src/pages/About.svelte",
           "line": 190,
           "kind": "markup",
-          "raw": "No. Patch presence on this quilt does not indicate an endorsement\n        by this Patchwork or the people who run it. It only means the\n        person, place, or group exists and that somebody recorded it, like\n        a modern phone book. Nothing reaches your personal quilt except\n        the patches you choose to follow, and anything that has no\n        business being here at all can be reported to the admins.",
+          "raw": "No. Patch presence on this quilt does not indicate an endorsement\n        by this Patchwork or the people who run it. It only means the\n        person, place, or group exists and that somebody recorded it, like\n        a modern phone book. Anything that has no business being here at\n        all can be reported to the admins.",
           "quote": null
         }
       ]
@@ -64309,7 +64309,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 200,
+          "line": 199,
           "kind": "markup",
           "raw": "Why would a patch need governance?",
           "quote": null
@@ -64327,7 +64327,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 202,
+          "line": 201,
           "kind": "markup",
           "raw": "Most never will. A band just runs itself. A larger group can elect\n        leaders, vote on policies, and keep its charters where every\n        member can read what was decided and how.",
           "quote": null
@@ -64345,7 +64345,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 205,
+          "line": 204,
           "kind": "markup",
           "raw": "How governance works",
           "quote": null
@@ -64370,7 +64370,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 206,
+          "line": 205,
           "kind": "markup",
           "raw": "has the rest.",
           "quote": null
@@ -64388,7 +64388,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 211,
+          "line": 210,
           "kind": "markup",
           "raw": "What rules does everyone agree to?",
           "quote": null
@@ -64406,7 +64406,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 213,
+          "line": 212,
           "kind": "markup",
           "raw": ". It is the\n        baseline commitment Patchwork expects, and every patch adopts it\n        when it is created or claimed. A patch that changes its copy is\n        not banned, but the change is public and the patch is marked.",
           "quote": null
@@ -64424,7 +64424,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 219,
+          "line": 218,
           "kind": "markup",
           "raw": "Patchwork was designed to be a community building tool, and it has\n        intentional biases towards the values held by its contributors.\n        Neighbors with differing values are welcome to use the tools, but\n        the admins will enforce the rules or remove people and patches if\n        a significant breach occurs.",
           "quote": null
@@ -64442,7 +64442,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 228,
+          "line": 227,
           "kind": "markup",
           "raw": "What about ads, my data, and AI?",
           "quote": null
@@ -64460,7 +64460,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 230,
+          "line": 229,
           "kind": "markup",
           "raw": "No ads, and no data collection beyond what the platform needs to\n        function. No algorithm decides what you should see. The",
           "quote": null
@@ -64478,7 +64478,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 232,
+          "line": 231,
           "kind": "markup",
           "raw": "privacy policy",
           "quote": null
@@ -64496,7 +64496,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 232,
+          "line": 231,
           "kind": "markup",
           "raw": "lists\n        what is kept, and",
           "quote": null
@@ -64514,7 +64514,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 234,
+          "line": 233,
           "kind": "markup",
           "raw": "Patchwork and AI",
           "quote": null
@@ -64532,7 +64532,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 234,
+          "line": 233,
           "kind": "markup",
           "raw": "says where AI is\n        used here and how posts made with it are labelled.",
           "quote": null
@@ -64550,7 +64550,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 240,
+          "line": 239,
           "kind": "markup",
           "raw": "Who runs this, and what if I don't like how?",
           "quote": null
@@ -64568,7 +64568,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 242,
+          "line": 241,
           "kind": "markup",
           "raw": "Community members run it.",
           "quote": null
@@ -64586,7 +64586,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 243,
+          "line": 242,
           "kind": "markup",
           "raw": "says who they are\n        and what it costs to keep going.",
           "quote": null
@@ -64604,7 +64604,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 247,
+          "line": 246,
           "kind": "markup",
           "raw": "Leaving is made intentionally easy. If this place is not for you,\n        but you like some of it, take it with you and start another quilt.",
           "quote": null
@@ -64622,7 +64622,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 258,
+          "line": 257,
           "kind": "markup",
           "raw": "New accounts on {instanceName} are by invitation.",
           "quote": null
@@ -64640,7 +64640,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 259,
+          "line": 258,
           "kind": "markup",
           "raw": "Sign in",
           "quote": null
@@ -64679,7 +64679,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 261,
+          "line": 260,
           "kind": "markup",
           "raw": "Join {instanceName}",
           "quote": null
@@ -64704,7 +64704,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 268,
+          "line": 267,
           "kind": "markup",
           "raw": "Patchwork is open source. Start your own quilt &rarr;",
           "quote": null
