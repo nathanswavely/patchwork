@@ -4,6 +4,7 @@
  */
 import { api } from '../lib/api.js';
 import { setTagMotifs } from '../lib/patchIcons.js';
+import { setSiteMeta } from '../lib/pageMeta.js';
 
 // --- Instance info ---
 let instanceName = $state('Patchwork');
@@ -297,9 +298,9 @@ export async function loadInstance() {
     const data = await api('instance');
     if (data?.name) {
       instanceName = data.name;
-      document.title = data.name;
     }
     if (data?.description !== undefined) instanceDescription = data.description;
+    setSiteMeta({ name: data?.name, description: data?.description });
     if (data?.modules) instanceModules = data.modules;
     if (data?.submissions_enabled !== undefined) instanceSubmissionsEnabled = data.submissions_enabled;
     if (data?.icon_url) instanceIconUrl = data.icon_url;
@@ -328,7 +329,7 @@ export async function loadInstance() {
 export function applyIdentityChange({ name } = {}) {
   if (name) {
     instanceName = name;
-    document.title = name;
+    setSiteMeta({ name });
   }
   instanceIconUrl = `/api/v1/instance/icon?t=${Date.now()}`;
 }

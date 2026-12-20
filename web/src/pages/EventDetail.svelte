@@ -2,6 +2,7 @@
   import { CalendarBlank, CalendarPlus, Check, MapPin, ArrowsClockwise, PencilSimple, ArrowSquareOut, Ticket } from 'phosphor-svelte';
   import { api } from '../lib/api.js';
   import { navigate } from '../stores/router.svelte.js';
+  import { setPageMeta } from '../lib/pageMeta.js';
   import { isAdmin, getUser } from '../stores/auth.svelte.js';
   import { getMembershipRoles } from '../stores/memberships.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
@@ -49,6 +50,7 @@
     error = '';
     try {
       event = await api(`events/${id}`);
+      if (id === eventId) setPageMeta({ title: event.title, description: event.description });
     } catch (e) {
       event = null;
       error = e.message || 'Event not found';
