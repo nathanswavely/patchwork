@@ -44628,7 +44628,7 @@
       "text": "How the quilt works",
       "words": 4,
       "tier": "label",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -50791,7 +50791,7 @@
       "text": "Solo acts, groups, and businesses each get one. Nobody can pay for a bigger one.",
       "words": 15,
       "tier": "helper",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -50809,7 +50809,7 @@
       "text": "It's a quilt, not a map.",
       "words": 6,
       "tier": "helper",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -50869,7 +50869,7 @@
       "text": "Map shows where patches are. List shows all of them.",
       "words": 10,
       "tier": "helper",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -50887,7 +50887,7 @@
       "text": "Map shows where patches are. The list beside the quilt shows all of them.",
       "words": 14,
       "tier": "helper",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -50905,7 +50905,7 @@
       "text": "Skip",
       "words": 1,
       "tier": "label",
-      "status": "ai-fine",
+      "status": "unreviewed",
       "replacement": null,
       "note": null,
       "occurrences": [
