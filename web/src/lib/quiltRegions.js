@@ -72,6 +72,7 @@ function snapshotNode(follow, origin, { missing }) {
     appearance: snap.appearance || null,
     member_count: snap.member_count || 0,
     event_count: snap.event_count || 0,
+    sizing_event_count: snap.sizing_event_count ?? snap.event_count ?? 0,
     is_unclaimed: !!snap.is_unclaimed,
     _source: origin,
     _follow: follow,

@@ -119,6 +119,7 @@ export function snapshotFromNode(node) {
     description: (node.description || '').slice(0, 200),
     member_count: node.member_count || 0,
     event_count: node.event_count || 0,
+    sizing_event_count: node.sizing_event_count ?? node.event_count ?? 0,
     is_unclaimed: !!node.is_unclaimed,
   };
 }
