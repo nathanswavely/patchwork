@@ -24,8 +24,8 @@ square is a square and why two squares touch cannot be read off the page.
 
 1. **The quilt has a walkthrough: three cards, each pointing at the thing
    it describes on the real quilt.** A patch; two patches side by side;
-   the switch to the map. It says what a patch is, why patches sit
-   together, and where the map is. It explains the quilt and nothing else.
+   the switch between views. It says what a patch is, why patches sit
+   together, and where the map and the list are. It explains the quilt and nothing else.
 2. **No other page gets one.** A stop per page is the feature tour
    docs/adr/068 describes, which grows a section per release. A page that
    needs explaining is fixed in its own labels and empty states, as

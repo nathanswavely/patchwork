@@ -50838,9 +50838,9 @@
       ]
     },
     {
-      "id": "563540fd6d4e",
-      "text": "Want a map?",
-      "words": 3,
+      "id": "88bb0f78a63b",
+      "text": "Want a different view?",
+      "words": 4,
       "tier": "label",
       "status": "unreviewed",
       "replacement": null,
@@ -50850,7 +50850,7 @@
           "file": "web/src/components/QuiltWalkthrough.svelte",
           "line": 153,
           "kind": "markup",
-          "raw": "Want a map?",
+          "raw": "Want a different view?",
           "quote": null
         }
       ]
@@ -50874,10 +50874,10 @@
       ]
     },
     {
-      "id": "0e1895304839",
-      "text": "Map shows where patches are.",
-      "words": 5,
-      "tier": "label",
+      "id": "0aeeb0e30b1b",
+      "text": "Map shows where patches are. The list beside the quilt shows all of them.",
+      "words": 14,
+      "tier": "helper",
       "status": "unreviewed",
       "replacement": null,
       "note": null,
@@ -50886,7 +50886,7 @@
           "file": "web/src/components/QuiltWalkthrough.svelte",
           "line": 157,
           "kind": "markup",
-          "raw": "Map shows where patches are.",
+          "raw": "Map shows where patches are. The list beside the quilt shows all of them.",
           "quote": null
         }
       ]

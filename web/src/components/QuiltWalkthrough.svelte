@@ -150,11 +150,11 @@
         <h2 id="walk-title">It's a quilt, not a map.</h2>
         <p>Patches pull closer to each other when they share people, events, and tags.</p>
       {:else}
-        <h2 id="walk-title">Want a map?</h2>
+        <h2 id="walk-title">Want a different view?</h2>
         {#if hasList}
           <p>Map shows where patches are. List shows all of them.</p>
         {:else}
-          <p>Map shows where patches are.</p>
+          <p>Map shows where patches are. The list beside the quilt shows all of them.</p>
         {/if}
       {/if}
       <div class="walk-foot">

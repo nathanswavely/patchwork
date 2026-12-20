@@ -1073,7 +1073,7 @@ UI word)
 **Quilt walkthrough**:
 Three cards shown over the quilt the first time a browser opens it,
 signed in or not, each pointing at what it describes: a patch, two
-patches side by side, the switch to the map. It explains the quilt and
+patches side by side, the switch to the map and the list. It explains the quilt and
 nothing else, every card can be skipped, and "How the quilt works" shows
 it again. The only walkthrough the app has.
 _Avoid_: tour (it visits no pages), onboarding (that is Welcome and the
