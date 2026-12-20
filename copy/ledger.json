@@ -44628,7 +44628,7 @@
       "text": "How the quilt works",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -50770,7 +50770,7 @@
       "text": "A patch isn't just a place.",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -50781,14 +50781,17 @@
           "raw": "A patch isn't just a place.",
           "quote": null
         }
-      ]
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
     },
     {
       "id": "98fb153f208a",
       "text": "Solo acts, groups, and businesses each get one. Nobody can pay for a bigger one.",
       "words": 15,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -50806,7 +50809,7 @@
       "text": "It's a quilt, not a map.",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -50824,7 +50827,7 @@
       "text": "Patches pull closer to each other when they share people, events, and tags.",
       "words": 13,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -50835,14 +50838,17 @@
           "raw": "Patches pull closer to each other when they share people, events, and tags.",
           "quote": null
         }
-      ]
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
     },
     {
       "id": "88bb0f78a63b",
       "text": "Want a different view?",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -50853,14 +50859,17 @@
           "raw": "Want a different view?",
           "quote": null
         }
-      ]
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
     },
     {
       "id": "991033a7b399",
       "text": "Map shows where patches are. List shows all of them.",
       "words": 10,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -50878,7 +50887,7 @@
       "text": "Map shows where patches are. The list beside the quilt shows all of them.",
       "words": 14,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -50896,7 +50905,7 @@
       "text": "Skip",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
