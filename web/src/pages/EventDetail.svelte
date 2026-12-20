@@ -10,6 +10,7 @@
   import EventTierChip from '../components/EventTierChip.svelte';
   import MadeWithAI from '../components/MadeWithAI.svelte';
   import ReportButton from '../components/ReportButton.svelte';
+  import ShareButton from '../components/ShareButton.svelte';
   import { formatEventDateLong as formatDate, formatEventTime as formatTime } from '../lib/datetime.js';
   import { describeRepeat } from '../lib/repeat.js';
   import { admissionLabel } from '../lib/admission.js';
@@ -415,6 +416,7 @@
           <CalendarPlus size={14} weight="duotone" />
           Add to calendar
         </a>
+        <ShareButton url="{window.location.origin}/events/{event.id}" name={event.title} />
       </div>
       {#if canMarkGoing}
         <p class="going-note lt-muted">

@@ -32,6 +32,7 @@
   import PatchDesign from './PatchDesign.svelte';
   import PatchRelationship from './PatchRelationship.svelte';
   import PatchOverflow from './PatchOverflow.svelte';
+  import ShareButton from './ShareButton.svelte';
   import PatchProfileStats from './PatchProfileStats.svelte';
   import MovedNotice from './MovedNotice.svelte';
   import { getPendingMembershipSlugs, getInvitedMembershipSlugs, getMembershipRoles, loadMemberships } from '../stores/memberships.svelte.js';
@@ -273,6 +274,7 @@
             <span>Settings</span>
           </a>
         {/if}
+        <ShareButton {slug} name={node.name} cover />
         <PatchOverflow {slug} {node} {isAdmin} {isUnclaimed} {hasStanding} {liningStatus} onViewDesign={() => { designOpen = true; }} />
       </div>
     </div>
