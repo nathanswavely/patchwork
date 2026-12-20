@@ -25707,136 +25707,40 @@
       ]
     },
     {
-      "id": "1c5a5fdf0299",
-      "text": "<!DOCTYPE html><html><body style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 20px;\">",
-      "words": 15,
-      "tier": "helper",
+      "id": "7bb8cefed70c",
+      "text": "View in Patchwork",
+      "words": 3,
+      "tier": "label",
       "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "internal/notifications/email.go",
-          "line": 113,
-          "kind": "go-raw-string",
-          "raw": "<!DOCTYPE html><html><body style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 20px;\">",
-          "quote": null
+          "line": 96,
+          "kind": "go-string",
+          "raw": "View in Patchwork",
+          "quote": "\""
         }
       ]
     },
     {
-      "id": "4a5a932e0eb8",
-      "text": "<p style=\"color: #666; font-size: 13px; margin: 0 0 4px;\">%s</p>",
-      "words": 9,
-      "tier": "helper",
+      "id": "63568f0582af",
+      "text": "Notification settings",
+      "words": 2,
+      "tier": "label",
       "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "internal/notifications/email.go",
-          "line": 116,
-          "kind": "go-raw-string",
-          "raw": "<p style=\"color: #666; font-size: 13px; margin: 0 0 4px;\">%s</p>",
-          "quote": null
+          "line": 98,
+          "kind": "go-string",
+          "raw": "Notification settings",
+          "quote": "\""
         }
       ]
-    },
-    {
-      "id": "f5dd009f8b77",
-      "text": "<h2 style=\"margin: 0 0 12px; font-size: 18px; color: #1a1a1a;\">%s</h2>",
-      "words": 9,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/notifications/email.go",
-          "line": 119,
-          "kind": "go-raw-string",
-          "raw": "<h2 style=\"margin: 0 0 12px; font-size: 18px; color: #1a1a1a;\">%s</h2>",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "467d3d265cd8",
-      "text": "<p style=\"color: #444; font-size: 14px; line-height: 1.5; margin: 0 0 16px;\">%s</p>",
-      "words": 11,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/notifications/email.go",
-          "line": 122,
-          "kind": "go-raw-string",
-          "raw": "<p style=\"color: #444; font-size: 14px; line-height: 1.5; margin: 0 0 16px;\">%s</p>",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "6aa09cdfd4d5",
-      "text": "<p><a href=\"%s\" style=\"display: inline-block; padding: 10px 20px; background: #5B21B6; color: #fff; text-decoration: none; border-radius: 4px; font-size: 14px;\">View in Patchwork</a></p>",
-      "words": 19,
-      "tier": "prose",
-      "status": "human",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/notifications/email.go",
-          "line": 127,
-          "kind": "go-raw-string",
-          "raw": "<p><a href=\"%s\" style=\"display: inline-block; padding: 10px 20px; background: #5B21B6; color: #fff; text-decoration: none; border-radius: 4px; font-size: 14px;\">View in Patchwork</a></p>",
-          "quote": null
-        }
-      ],
-      "authorship": {
-        "kind": "claimed"
-      }
-    },
-    {
-      "id": "7bc8c4835087",
-      "text": "<hr style=\"border: none; border-top: 1px solid #eee; margin: 24px 0;\">",
-      "words": 10,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/notifications/email.go",
-          "line": 132,
-          "kind": "go-raw-string",
-          "raw": "<hr style=\"border: none; border-top: 1px solid #eee; margin: 24px 0;\">",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "d3cc8a981dfa",
-      "text": "<p style=\"font-size: 12px; color: #999;\">You received this because you're a member of %s on %s. <a href=\"%s\" style=\"color: #999;\">Manage notification preferences</a></p>",
-      "words": 21,
-      "tier": "prose",
-      "status": "human",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "internal/notifications/email.go",
-          "line": 134,
-          "kind": "go-raw-string",
-          "raw": "<p style=\"font-size: 12px; color: #999;\">You received this because you're a member of %s on %s. <a href=\"%s\" style=\"color: #999;\">Manage notification preferences</a></p>",
-          "quote": null
-        }
-      ],
-      "authorship": {
-        "kind": "claimed"
-      }
     },
     {
       "id": "d47c05d80486",
@@ -104380,6 +104284,138 @@
       "previous_ai_text": "A kind of help needs a name.",
       "authorship": {
         "kind": "written"
+      }
+    },
+    {
+      "id": "1c5a5fdf0299",
+      "text": "<!DOCTYPE html><html><body style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 20px;\">",
+      "words": 15,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/email.go",
+          "line": 113,
+          "kind": "go-raw-string",
+          "raw": "<!DOCTYPE html><html><body style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 20px;\">",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "4a5a932e0eb8",
+      "text": "<p style=\"color: #666; font-size: 13px; margin: 0 0 4px;\">%s</p>",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/email.go",
+          "line": 116,
+          "kind": "go-raw-string",
+          "raw": "<p style=\"color: #666; font-size: 13px; margin: 0 0 4px;\">%s</p>",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "f5dd009f8b77",
+      "text": "<h2 style=\"margin: 0 0 12px; font-size: 18px; color: #1a1a1a;\">%s</h2>",
+      "words": 9,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/email.go",
+          "line": 119,
+          "kind": "go-raw-string",
+          "raw": "<h2 style=\"margin: 0 0 12px; font-size: 18px; color: #1a1a1a;\">%s</h2>",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "467d3d265cd8",
+      "text": "<p style=\"color: #444; font-size: 14px; line-height: 1.5; margin: 0 0 16px;\">%s</p>",
+      "words": 11,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/email.go",
+          "line": 122,
+          "kind": "go-raw-string",
+          "raw": "<p style=\"color: #444; font-size: 14px; line-height: 1.5; margin: 0 0 16px;\">%s</p>",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "6aa09cdfd4d5",
+      "text": "<p><a href=\"%s\" style=\"display: inline-block; padding: 10px 20px; background: #5B21B6; color: #fff; text-decoration: none; border-radius: 4px; font-size: 14px;\">View in Patchwork</a></p>",
+      "words": 19,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/email.go",
+          "line": 127,
+          "kind": "go-raw-string",
+          "raw": "<p><a href=\"%s\" style=\"display: inline-block; padding: 10px 20px; background: #5B21B6; color: #fff; text-decoration: none; border-radius: 4px; font-size: 14px;\">View in Patchwork</a></p>",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "7bc8c4835087",
+      "text": "<hr style=\"border: none; border-top: 1px solid #eee; margin: 24px 0;\">",
+      "words": 10,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/email.go",
+          "line": 132,
+          "kind": "go-raw-string",
+          "raw": "<hr style=\"border: none; border-top: 1px solid #eee; margin: 24px 0;\">",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d3cc8a981dfa",
+      "text": "<p style=\"font-size: 12px; color: #999;\">You received this because you're a member of %s on %s. <a href=\"%s\" style=\"color: #999;\">Manage notification preferences</a></p>",
+      "words": 21,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/email.go",
+          "line": 134,
+          "kind": "go-raw-string",
+          "raw": "<p style=\"font-size: 12px; color: #999;\">You received this because you're a member of %s on %s. <a href=\"%s\" style=\"color: #999;\">Manage notification preferences</a></p>",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
       }
     }
   ],

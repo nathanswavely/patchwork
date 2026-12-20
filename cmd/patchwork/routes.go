@@ -86,6 +86,7 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/health", handler.Health(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/instance", handler.Instance(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/instance/icon", handler.InstanceIcon(d.db, d.cfg))
+	t.handleFunc("GET /api/v1/instance/icon.png", handler.InstanceIconPNG(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/instance/lining", handler.GetInstanceLining(d.db))
 
 	// The public half of admin attestation (docs/adr/087). Deliberately here
@@ -252,6 +253,7 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	// Membership routes — auth required.
 	// Outbound calendar feeds (docs/adr/031): every public patch is
 	// subscribable; the personal feed's URL secret is its credential.
+	t.handleFunc("GET /api/v1/nodes/{slug}/tile.png", handler.NodeTilePNG(d.db))
 	t.handleFunc("GET /api/v1/nodes/{slug}/events.ics", handler.NodeICSFeed(d.db, d.cfg))
 	t.handleFunc("GET /api/v1/nodes/{slug}/events.rss", handler.NodeRSSFeed(d.db, d.cfg))
 	// A patch's proposals, only where it is public and publishes its record.
