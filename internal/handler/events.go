@@ -370,6 +370,9 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 			// often, and nothing else about the rule; absent on any other
 			// event (docs/adr/2026-12-09-a-list-row-may-say-it-repeats.md).
 			Repeats *listRepeats `json:"repeats,omitempty"`
+			// CoHosts names the confirmed co-hosts, as the event page's
+			// "Hosted by" line does. Always an array.
+			CoHosts []listCoHost `json:"co_hosts"`
 		}
 
 		var events []eventWithNode
@@ -391,11 +394,18 @@ func ListEvents(db *database.DB) http.HandlerFunc {
 		if events == nil {
 			events = []eventWithNode{}
 		}
-		if viewer != nil {
-			ids := make([]string, len(events))
-			for i := range events {
-				ids[i] = events[i].ID
+		ids := make([]string, len(events))
+		for i := range events {
+			ids[i] = events[i].ID
+		}
+		coHosts := coHostsAmong(db, ids)
+		for i := range events {
+			events[i].CoHosts = coHosts[events[i].ID]
+			if events[i].CoHosts == nil {
+				events[i].CoHosts = []listCoHost{}
 			}
+		}
+		if viewer != nil {
 			marked := viewerGoingAmong(db, viewer, ids)
 			for i := range events {
 				events[i].ViewerGoing = marked[events[i].ID]

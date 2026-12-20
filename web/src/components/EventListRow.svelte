@@ -10,6 +10,13 @@
 
   let date = $derived(eventDateParts(event.starts_at, event.timezone));
 
+  // Co-hosts sit on the patch's own line and never add one: two are named
+  // and a count stands for the rest. The event page names them all.
+  const NAMED_CO_HOSTS = 2;
+  let coHosts = $derived(Array.isArray(event.co_hosts) ? event.co_hosts : []);
+  let namedCoHosts = $derived(coHosts.slice(0, NAMED_CO_HOSTS));
+  let moreCoHosts = $derived(coHosts.length - namedCoHosts.length);
+
   let remoteTarget = $derived(event._source
     ? `/quilts/${event._source.replace(/^https?:\/\//, '')}/patches/${event.node_slug}` : null);
 </script>
@@ -51,7 +58,10 @@
     {/if}
     {#if event.node_name}
       <div class="event-patch">
-        {event.node_name}
+        <span class="event-hosts">{event.node_name}{#each namedCoHosts as h (h.slug)}<span class="event-host-sep">{' · '}</span>{h.name}{/each}</span>
+        {#if moreCoHosts > 0}
+          <span class="event-source-chip" aria-label="and {moreCoHosts} more">+{moreCoHosts}</span>
+        {/if}
         {#if event._source}
           <span class="event-source-chip">{event._source.replace(/^https?:\/\//, '')}</span>
         {/if}
@@ -66,8 +76,7 @@
 
 <style>
   .event-source-chip {
-    display: inline-block;
-    margin-left: 6px;
+    flex-shrink: 0;
     font-size: 0.68rem;
     font-weight: 700;
     padding: 0 7px;
@@ -168,5 +177,21 @@
     font-size: 0.75rem;
     color: var(--color-primary);
     margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  /* One line however many hosts: long names are cut off, the count is not. */
+  .event-hosts {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .event-host-sep {
+    color: var(--color-text-muted);
   }
 </style>
