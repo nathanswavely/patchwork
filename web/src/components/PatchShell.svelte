@@ -20,6 +20,7 @@
   import { patchLoadError, archivedPatchName } from '../lib/patchError.js';
   import { navigate, followPatchSlug } from '../stores/router.svelte.js';
   import { setPatchName } from '../stores/patchName.svelte.js';
+  import { setPageMeta } from '../lib/pageMeta.js';
   import { workspaceFinderProvider, workspaceFinderSearch, WORKSPACE_TYPE_ORDER } from '../lib/finderProviders.js';
   import { workspaceTabs } from '../lib/patchWorkspace.js';
   import { ltTabs } from '../lib/lt.js';
@@ -160,6 +161,7 @@
       contactUrl = data.contact_url || '';
       setPatchName(node?.name || slug);
       followPatchSlug(slug, node?.slug);
+      setPageMeta({ title: node?.name, description: node?.description });
     } catch (e) {
       error = patchLoadError(e);
       archivedName = archivedPatchName(e) || (e?.data?.archived ? slug : '');
