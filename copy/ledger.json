@@ -43293,14 +43293,14 @@
         },
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 84,
+          "line": 88,
           "kind": "attr:title",
           "raw": "What is Patchwork?",
           "quote": "\""
         },
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 87,
+          "line": 91,
           "kind": "markup",
           "raw": "What is Patchwork?",
           "quote": null
@@ -46258,14 +46258,14 @@
         },
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 112,
+          "line": 116,
           "kind": "attr:title",
           "raw": "Notifications",
           "quote": "\""
         },
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 120,
+          "line": 124,
           "kind": "markup",
           "raw": "Notifications",
           "quote": null
@@ -47983,7 +47983,7 @@
         },
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 32,
+          "line": 36,
           "kind": "js-string",
           "raw": "Events",
           "quote": "'",
@@ -52198,7 +52198,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 30,
+          "line": 34,
           "kind": "js-string",
           "raw": "patches",
           "quote": "'",
@@ -52217,7 +52217,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 30,
+          "line": 34,
           "kind": "js-string",
           "raw": "Patches",
           "quote": "'",
@@ -52273,7 +52273,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 32,
+          "line": 36,
           "kind": "js-string",
           "raw": "events",
           "quote": "'",
@@ -52308,7 +52308,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 36,
+          "line": 40,
           "kind": "js-string",
           "raw": "discover",
           "quote": "'",
@@ -52327,7 +52327,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 36,
+          "line": 40,
           "kind": "js-string",
           "raw": "Discover",
           "quote": "'",
@@ -52346,14 +52346,14 @@
       "occurrences": [
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 97,
+          "line": 101,
           "kind": "attr:title",
           "raw": "Search",
           "quote": "\""
         },
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 102,
+          "line": 106,
           "kind": "markup",
           "raw": "Search",
           "quote": null
