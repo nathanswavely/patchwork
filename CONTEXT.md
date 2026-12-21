@@ -1058,19 +1058,26 @@ device (a session is per-browser, not per-machine)
 ## Onboarding
 
 **Intro card**:
-The non-blocking card an anonymous visitor meets on their first landing
-on any public surface: three sentences on what this quilt is and that no
-algorithm runs it, with the two ways onward — the About page and
-joining — plus a worded decline ("I'll lurk for now"), because reading
-this quilt has never required an account and Join should not be the only
-named way forward. Overlaid on a corner of the surface, never covering
-it; on deep-linked landings (a shared event, a patch profile) it takes
-its most compact form and never competes with the shared content.
-Dismissed once, gone forever; the sidebar's "What is Patchwork?" entry
-remains as the standing path to the About page. Signed-in people never
-see it.
+The one-line strip a signed-out visitor meets on their first landing on
+any public surface except the quilt: that this is a quilt of the
+communities around them, and the way to the About page. Overlaid on a
+corner of the surface, never covering it. Dismissed once, gone forever;
+the sidebar's "What is Patchwork?" entry remains as the standing path to
+the About page. Signed-in people never see it. It had a fuller form, with
+a pitch, Join and a worded decline, until the quilt walkthrough took its
+place on the quilt
+(docs/adr/2026-12-20-the-quilt-gets-a-walkthrough-and-nothing-else-does.md).
 _Avoid_: welcome modal, splash screen, announcement banner, popup (as a
 UI word)
+
+**Quilt walkthrough**:
+Three cards shown over the quilt the first time a browser opens it,
+signed in or not, each pointing at what it describes: a patch, two
+patches side by side, the switch to the map and the list. It explains the quilt and
+nothing else, every card can be skipped, and "How the quilt works" shows
+it again. The only walkthrough the app has.
+_Avoid_: tour (it visits no pages), onboarding (that is Welcome and the
+agreement), tutorial, coach marks, wizard
 
 **Join sheet**:
 The statement shown between clicking Join and either standing as a member

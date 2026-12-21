@@ -108,12 +108,21 @@ export async function escapeOnboarding(page, slug = 'sowe-garden') {
  * first navigation: it overlays the top of the results list, and specs
  * that aren't about the card itself shouldn't race its dismissal. A spec
  * that wants the card visible clears `patchwork_intro_dismissed` itself.
+ *
+ * The quilt walkthrough is marked seen for the same reason, and more: while
+ * it is up it takes every tap on the quilt. quilt-walkthrough.spec.js is
+ * the spec about it and clears the flag.
  */
 export async function goto(page, path) {
   if (!page.__introCardSuppressed) {
     page.__introCardSuppressed = true;
     await page.addInitScript(() => {
-      try { localStorage.setItem('patchwork_intro_dismissed', '1'); } catch {}
+      try {
+        localStorage.setItem('patchwork_intro_dismissed', '1');
+        if (!sessionStorage.getItem('e2e_first_visit')) {
+          localStorage.setItem('patchwork_quilt_walkthrough_seen', '1');
+        }
+      } catch {}
     });
   }
   await page.goto(path);
