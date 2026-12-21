@@ -30,6 +30,20 @@ describe('"Community-submitted" on event rows (issue #575)', () => {
   });
 });
 
+describe('a row names its co-hosts on the patch line', () => {
+  const row = read('components/EventListRow.svelte');
+
+  it('reads the field the list sends and names two, with a count for the rest', () => {
+    expect(row).toContain('event.co_hosts');
+    expect(row).toContain('const NAMED_CO_HOSTS = 2;');
+    expect(markup(row)).toContain('+{moreCoHosts}');
+  });
+
+  it('keeps the hosts to one line', () => {
+    expect(row).toMatch(/\.event-hosts \{[^}]*white-space: nowrap;/);
+  });
+});
+
 describe('a row says it repeats (issue #578)', () => {
   it('words the two frequencies, with the interval only when it is not 1', async () => {
     const { repeatsLabel } = await import('../lib/repeat.js');
