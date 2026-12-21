@@ -12,10 +12,12 @@
  * largest. Same measure the labels use for priority.
  */
 
+import { sizingEvents } from './quiltLayout.js';
+
 /** Sizing activity, mirroring quiltLayout's patchActivity. */
 export function patchActivity(p) {
   return (p.member_count || 0)
-    + (p.event_count || 0)
+    + sizingEvents(p)
     + Math.floor((p.follower_count || 0) / 3);
 }
 
