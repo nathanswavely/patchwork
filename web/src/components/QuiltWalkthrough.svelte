@@ -154,7 +154,7 @@
           {#each holes as _, i}<i class:on={i === step}></i>{/each}
         </span>
         {#if last}
-          <a href="/about" class="walk-quiet" onclick={goAbout}>What is Patchwork?</a>
+          <a href="/about" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={goAbout}>Learn more</a>
         {:else}
           <button class="walk-quiet" onclick={close}>Skip</button>
         {/if}

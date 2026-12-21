@@ -43215,13 +43215,6 @@
           "quote": null
         },
         {
-          "file": "web/src/components/QuiltWalkthrough.svelte",
-          "line": 157,
-          "kind": "markup",
-          "raw": "What is Patchwork?",
-          "quote": null
-        },
-        {
           "file": "web/src/components/ShellRail.svelte",
           "line": 84,
           "kind": "attr:title",
@@ -50881,6 +50874,27 @@
           "line": 150,
           "kind": "markup",
           "raw": "There's a map view for spots that do have an address, and a list view if the quilt is overwhelming.",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "1445799c033a",
+      "text": "Learn more",
+      "words": 2,
+      "tier": "label",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/QuiltWalkthrough.svelte",
+          "line": 157,
+          "kind": "markup",
+          "raw": "Learn more",
           "quote": null
         }
       ],
