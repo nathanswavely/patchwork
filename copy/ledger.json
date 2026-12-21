@@ -50766,9 +50766,9 @@
       ]
     },
     {
-      "id": "1b8ee9f22648",
-      "text": "A patch isn't just a place.",
-      "words": 6,
+      "id": "7743599ec091",
+      "text": "Welcome to Patchwork. This is a patch:",
+      "words": 7,
       "tier": "helper",
       "status": "human",
       "replacement": null,
@@ -50778,7 +50778,7 @@
           "file": "web/src/components/QuiltWalkthrough.svelte",
           "line": 143,
           "kind": "markup",
-          "raw": "A patch isn't just a place.",
+          "raw": "Welcome to Patchwork. This is a patch:",
           "quote": null
         }
       ],
@@ -50808,11 +50808,11 @@
       }
     },
     {
-      "id": "225436648c73",
-      "text": "It's a quilt, not a map.",
-      "words": 6,
-      "tier": "helper",
-      "status": "unreviewed",
+      "id": "fb17d478b9e1",
+      "text": "Closer means more in common.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -50820,7 +50820,7 @@
           "file": "web/src/components/QuiltWalkthrough.svelte",
           "line": 146,
           "kind": "markup",
-          "raw": "It's a quilt, not a map.",
+          "raw": "Closer means more in common.",
           "quote": null
         }
       ]
@@ -104616,6 +104616,27 @@
           "line": 133,
           "kind": "markup",
           "raw": "I'll lurk for now",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "1b8ee9f22648",
+      "text": "A patch isn't just a place.",
+      "words": 6,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/QuiltWalkthrough.svelte",
+          "line": 143,
+          "kind": "markup",
+          "raw": "A patch isn't just a place.",
           "quote": null
         }
       ],

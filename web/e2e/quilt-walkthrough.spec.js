@@ -22,7 +22,7 @@ test('a first visit to the quilt is walked through three cards, once', async ({ 
   await firstVisit(page);
   const card = page.locator('.walk-card');
   await expect(card).toBeVisible({ timeout: 15000 });
-  await expect(card).toContainText("A patch isn't just a place.");
+  await expect(card).toContainText('This is a patch:');
   await card.getByRole('button', { name: 'Next' }).click();
   await expect(card).toContainText('Patches pull closer to each other');
   await card.getByRole('button', { name: 'Next' }).click();
