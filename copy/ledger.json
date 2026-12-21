@@ -24977,7 +24977,7 @@
       "occurrences": [
         {
           "file": "internal/handler/tree.go",
-          "line": 151,
+          "line": 155,
           "kind": "go-error-body",
           "raw": "failed to query nodes",
           "quote": null
@@ -30794,7 +30794,7 @@
         },
         {
           "file": "web/src/stores/multiQuilt.svelte.js",
-          "line": 136,
+          "line": 137,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -44621,7 +44621,7 @@
       "text": "How the quilt works",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -50907,7 +50907,7 @@
       "text": "Skip",
       "words": 1,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
