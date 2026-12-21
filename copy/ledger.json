@@ -10304,7 +10304,7 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 420,
+          "line": 430,
           "kind": "go-error-body",
           "raw": "event id required",
           "quote": null
@@ -10378,21 +10378,21 @@
         },
         {
           "file": "internal/handler/events.go",
-          "line": 472,
+          "line": 482,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 486,
+          "line": 496,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/events.go",
-          "line": 499,
+          "line": 509,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -24971,7 +24971,7 @@
       "occurrences": [
         {
           "file": "internal/handler/tree.go",
-          "line": 151,
+          "line": 155,
           "kind": "go-error-body",
           "raw": "failed to query nodes",
           "quote": null
@@ -30788,7 +30788,7 @@
         },
         {
           "file": "web/src/stores/multiQuilt.svelte.js",
-          "line": 136,
+          "line": 137,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -35563,7 +35563,7 @@
         },
         {
           "file": "web/src/components/IntroCard.svelte",
-          "line": 137,
+          "line": 81,
           "kind": "attr:aria-label",
           "raw": "Dismiss",
           "quote": "\""
@@ -37989,7 +37989,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventListRow.svelte",
-          "line": 44,
+          "line": 51,
           "kind": "markup",
           "raw": "Going",
           "quote": null
@@ -38590,7 +38590,7 @@
         },
         {
           "file": "web/src/components/ShellSheets.svelte",
-          "line": 66,
+          "line": 75,
           "kind": "attr:title",
           "raw": "Filter",
           "quote": "\""
@@ -38640,7 +38640,7 @@
         },
         {
           "file": "web/src/components/ShellSheets.svelte",
-          "line": 98,
+          "line": 107,
           "kind": "attr:aria-label",
           "raw": "Close",
           "quote": "\""
@@ -38937,21 +38937,21 @@
         },
         {
           "file": "web/src/components/LabelFooter.svelte",
-          "line": 78,
+          "line": 85,
           "kind": "markup",
           "raw": "The Label",
           "quote": null
         },
         {
           "file": "web/src/components/LabelFooter.svelte",
-          "line": 104,
+          "line": 113,
           "kind": "markup",
           "raw": "The Label",
           "quote": null
         },
         {
           "file": "web/src/components/ShellSheets.svelte",
-          "line": 51,
+          "line": 60,
           "kind": "attr:title",
           "raw": "The Label",
           "quote": "\""
@@ -43199,82 +43199,12 @@
       "occurrences": [
         {
           "file": "web/src/components/IntroCard.svelte",
-          "line": 121,
-          "kind": "markup",
-          "raw": "{instanceName} is a quilt of the communities around you.",
-          "quote": null
-        },
-        {
-          "file": "web/src/components/IntroCard.svelte",
-          "line": 135,
+          "line": 79,
           "kind": "markup",
           "raw": "{instanceName} is a quilt of the communities around you.",
           "quote": null
         }
       ]
-    },
-    {
-      "id": "9706215e6169",
-      "text": "Like Wikipedia but for connecting your community. Built and managed by your",
-      "words": 12,
-      "tier": "helper",
-      "status": "human",
-      "replacement": null,
-      "note": "Nathan rewrote the intro card, 2026-11-02",
-      "occurrences": [
-        {
-          "file": "web/src/components/IntroCard.svelte",
-          "line": 123,
-          "kind": "markup",
-          "raw": "Like Wikipedia but for connecting your community. Built and managed by your",
-          "quote": null
-        }
-      ],
-      "authorship": {
-        "kind": "claimed"
-      }
-    },
-    {
-      "id": "5e049d9bb2c8",
-      "text": "real human neighbors",
-      "words": 3,
-      "tier": "label",
-      "status": "human",
-      "replacement": null,
-      "note": "Nathan rewrote the intro card, 2026-11-02",
-      "occurrences": [
-        {
-          "file": "web/src/components/IntroCard.svelte",
-          "line": 123,
-          "kind": "markup",
-          "raw": "real human neighbors",
-          "quote": null
-        }
-      ],
-      "authorship": {
-        "kind": "claimed"
-      }
-    },
-    {
-      "id": "21b9aef1386b",
-      "text": "without ads, personalized algorithm, or AI training.",
-      "words": 7,
-      "tier": "helper",
-      "status": "human",
-      "replacement": null,
-      "note": "Nathan rewrote the intro card, 2026-11-02",
-      "occurrences": [
-        {
-          "file": "web/src/components/IntroCard.svelte",
-          "line": 123,
-          "kind": "markup",
-          "raw": "without ads, personalized algorithm, or AI training.",
-          "quote": null
-        }
-      ],
-      "authorship": {
-        "kind": "claimed"
-      }
     },
     {
       "id": "e45beba922fb",
@@ -43287,28 +43217,21 @@
       "occurrences": [
         {
           "file": "web/src/components/IntroCard.svelte",
-          "line": 126,
-          "kind": "markup",
-          "raw": "What is Patchwork?",
-          "quote": null
-        },
-        {
-          "file": "web/src/components/IntroCard.svelte",
-          "line": 136,
+          "line": 80,
           "kind": "markup",
           "raw": "What is Patchwork?",
           "quote": null
         },
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 84,
+          "line": 88,
           "kind": "attr:title",
           "raw": "What is Patchwork?",
           "quote": "\""
         },
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 87,
+          "line": 91,
           "kind": "markup",
           "raw": "What is Patchwork?",
           "quote": null
@@ -43321,45 +43244,6 @@
           "quote": null
         }
       ]
-    },
-    {
-      "id": "fd30fe681b4b",
-      "text": "Join",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
-      "occurrences": [
-        {
-          "file": "web/src/components/IntroCard.svelte",
-          "line": 127,
-          "kind": "markup",
-          "raw": "Join",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "1e2d31804881",
-      "text": "I'll lurk for now",
-      "words": 4,
-      "tier": "label",
-      "status": "human",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/IntroCard.svelte",
-          "line": 133,
-          "kind": "markup",
-          "raw": "I'll lurk for now",
-          "quote": null
-        }
-      ],
-      "authorship": {
-        "kind": "claimed"
-      }
     },
     {
       "id": "b487aa9074b8",
@@ -44733,9 +44617,34 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelFooter.svelte",
-          "line": 76,
+          "line": 83,
           "kind": "markup",
           "raw": "stewarded by {stewardLine}",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "37f85ded3617",
+      "text": "How the quilt works",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/LabelFooter.svelte",
+          "line": 90,
+          "kind": "markup",
+          "raw": "How the quilt works",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/ShellSheets.svelte",
+          "line": 123,
+          "kind": "markup",
+          "raw": "How the quilt works",
           "quote": null
         }
       ]
@@ -44751,14 +44660,14 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelFooter.svelte",
-          "line": 93,
+          "line": 102,
           "kind": "markup",
           "raw": "Feedback",
           "quote": null
         },
         {
           "file": "web/src/components/LabelFooter.svelte",
-          "line": 119,
+          "line": 128,
           "kind": "markup",
           "raw": "Feedback",
           "quote": null
@@ -44783,7 +44692,7 @@
       "occurrences": [
         {
           "file": "web/src/components/LabelFooter.svelte",
-          "line": 98,
+          "line": 107,
           "kind": "markup",
           "raw": "{instanceName} is stewarded by {stewardLine}",
           "quote": null
@@ -46266,14 +46175,14 @@
         },
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 112,
+          "line": 116,
           "kind": "attr:title",
           "raw": "Notifications",
           "quote": "\""
         },
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 120,
+          "line": 124,
           "kind": "markup",
           "raw": "Notifications",
           "quote": null
@@ -47991,7 +47900,7 @@
         },
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 32,
+          "line": 36,
           "kind": "js-string",
           "raw": "Events",
           "quote": "'",
@@ -50858,6 +50767,225 @@
       ]
     },
     {
+      "id": "7743599ec091",
+      "text": "Welcome to Patchwork. This is a patch:",
+      "words": 7,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/QuiltWalkthrough.svelte",
+          "line": 143,
+          "kind": "markup",
+          "raw": "Welcome to Patchwork. This is a patch:",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "5ebecea3966a",
+      "text": "Solo acts, groups, businesses, etc. all can have a patch. No need for a physical location.",
+      "words": 16,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/QuiltWalkthrough.svelte",
+          "line": 144,
+          "kind": "markup",
+          "raw": "Solo acts, groups, businesses, etc. all can have a patch. No need for a physical location.",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "fb17d478b9e1",
+      "text": "Closer means more in common.",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/QuiltWalkthrough.svelte",
+          "line": 146,
+          "kind": "markup",
+          "raw": "Closer means more in common.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "e01d2c6fb2d2",
+      "text": "Patches pull closer to each other when they share people, events, and tags.",
+      "words": 13,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/QuiltWalkthrough.svelte",
+          "line": 147,
+          "kind": "markup",
+          "raw": "Patches pull closer to each other when they share people, events, and tags.",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "88bb0f78a63b",
+      "text": "Want a different view?",
+      "words": 4,
+      "tier": "label",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/QuiltWalkthrough.svelte",
+          "line": 149,
+          "kind": "markup",
+          "raw": "Want a different view?",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "637930a5d2e5",
+      "text": "There's a map view for spots that do have an address, and a list view if the quilt is overwhelming.",
+      "words": 20,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/QuiltWalkthrough.svelte",
+          "line": 150,
+          "kind": "markup",
+          "raw": "There's a map view for spots that do have an address, and a list view if the quilt is overwhelming.",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "1445799c033a",
+      "text": "Learn more",
+      "words": 2,
+      "tier": "label",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/QuiltWalkthrough.svelte",
+          "line": 157,
+          "kind": "markup",
+          "raw": "Learn more",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "28d03596d24e",
+      "text": "Skip",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/QuiltWalkthrough.svelte",
+          "line": 159,
+          "kind": "markup",
+          "raw": "Skip",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "11a6767d5674",
+      "text": "Done",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/QuiltWalkthrough.svelte",
+          "line": 162,
+          "kind": "markup",
+          "raw": "Done",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/TagFinder.svelte",
+          "line": 103,
+          "kind": "markup",
+          "raw": "Done",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/YouInPatchSheet.svelte",
+          "line": 400,
+          "kind": "markup",
+          "raw": "Done",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1ff57a29d7c9",
+      "text": "Next",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/QuiltWalkthrough.svelte",
+          "line": 162,
+          "kind": "markup",
+          "raw": "Next",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/PatchForm.svelte",
+          "line": 601,
+          "kind": "markup",
+          "raw": "Next",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "5316d326b9ce",
       "text": "Harassment or intimidation",
       "words": 3,
@@ -52206,7 +52334,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 30,
+          "line": 34,
           "kind": "js-string",
           "raw": "patches",
           "quote": "'",
@@ -52225,7 +52353,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 30,
+          "line": 34,
           "kind": "js-string",
           "raw": "Patches",
           "quote": "'",
@@ -52281,7 +52409,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 32,
+          "line": 36,
           "kind": "js-string",
           "raw": "events",
           "quote": "'",
@@ -52316,7 +52444,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 36,
+          "line": 40,
           "kind": "js-string",
           "raw": "discover",
           "quote": "'",
@@ -52335,7 +52463,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 36,
+          "line": 40,
           "kind": "js-string",
           "raw": "Discover",
           "quote": "'",
@@ -52354,14 +52482,14 @@
       "occurrences": [
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 97,
+          "line": 101,
           "kind": "attr:title",
           "raw": "Search",
           "quote": "\""
         },
         {
           "file": "web/src/components/ShellRail.svelte",
-          "line": 102,
+          "line": 106,
           "kind": "markup",
           "raw": "Search",
           "quote": null
@@ -52379,7 +52507,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShellSheets.svelte",
-          "line": 52,
+          "line": 61,
           "kind": "attr:aria-label",
           "raw": "About this quilt",
           "quote": "\""
@@ -52397,7 +52525,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShellSheets.svelte",
-          "line": 85,
+          "line": 94,
           "kind": "markup",
           "raw": "Not following yet",
           "quote": null
@@ -52429,7 +52557,7 @@
       "occurrences": [
         {
           "file": "web/src/components/ShellSheets.svelte",
-          "line": 101,
+          "line": 110,
           "kind": "markup",
           "raw": "Stewarded by {(label.stewards || []).map((s) => `@${s.username}`).join(', ')}",
           "quote": null
@@ -52447,14 +52575,14 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 154,
+          "line": 155,
           "kind": "attr:placeholder",
           "raw": "Search patches and events…",
           "quote": "\""
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 196,
+          "line": 201,
           "kind": "attr:placeholder",
           "raw": "Search patches and events…",
           "quote": "\""
@@ -52472,14 +52600,14 @@
       "occurrences": [
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 188,
+          "line": 193,
           "kind": "attr:aria-label",
           "raw": "Close search",
           "quote": "\""
         },
         {
           "file": "web/src/components/SocialShell.svelte",
-          "line": 189,
+          "line": 194,
           "kind": "attr:title",
           "raw": "Close search",
           "quote": "\""
@@ -53780,31 +53908,6 @@
           "line": 129,
           "kind": "markup",
           "raw": "Invited to join",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "11a6767d5674",
-      "text": "Done",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/TagFinder.svelte",
-          "line": 103,
-          "kind": "markup",
-          "raw": "Done",
-          "quote": null
-        },
-        {
-          "file": "web/src/components/YouInPatchSheet.svelte",
-          "line": 400,
-          "kind": "markup",
-          "raw": "Done",
           "quote": null
         }
       ]
@@ -81807,24 +81910,6 @@
       ]
     },
     {
-      "id": "1ff57a29d7c9",
-      "text": "Next",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/PatchForm.svelte",
-          "line": 601,
-          "kind": "markup",
-          "raw": "Next",
-          "quote": null
-        }
-      ]
-    },
-    {
       "id": "ba687465ad6d",
       "text": "Go to {instanceName}",
       "words": 2,
@@ -104417,6 +104502,129 @@
           "line": 134,
           "kind": "go-raw-string",
           "raw": "<p style=\"font-size: 12px; color: #999;\">You received this because you're a member of %s on %s. <a href=\"%s\" style=\"color: #999;\">Manage notification preferences</a></p>",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "9706215e6169",
+      "text": "Like Wikipedia but for connecting your community. Built and managed by your",
+      "words": 12,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
+      "note": "Nathan rewrote the intro card, 2026-11-02",
+      "occurrences": [
+        {
+          "file": "web/src/components/IntroCard.svelte",
+          "line": 123,
+          "kind": "markup",
+          "raw": "Like Wikipedia but for connecting your community. Built and managed by your",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "5e049d9bb2c8",
+      "text": "real human neighbors",
+      "words": 3,
+      "tier": "label",
+      "status": "human",
+      "replacement": null,
+      "note": "Nathan rewrote the intro card, 2026-11-02",
+      "occurrences": [
+        {
+          "file": "web/src/components/IntroCard.svelte",
+          "line": 123,
+          "kind": "markup",
+          "raw": "real human neighbors",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "21b9aef1386b",
+      "text": "without ads, personalized algorithm, or AI training.",
+      "words": 7,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
+      "note": "Nathan rewrote the intro card, 2026-11-02",
+      "occurrences": [
+        {
+          "file": "web/src/components/IntroCard.svelte",
+          "line": 123,
+          "kind": "markup",
+          "raw": "without ads, personalized algorithm, or AI training.",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "fd30fe681b4b",
+      "text": "Join",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Short labels and Markdown headings: mechanical, not voice-bearing.",
+      "occurrences": [
+        {
+          "file": "web/src/components/IntroCard.svelte",
+          "line": 127,
+          "kind": "markup",
+          "raw": "Join",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "1e2d31804881",
+      "text": "I'll lurk for now",
+      "words": 4,
+      "tier": "label",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/IntroCard.svelte",
+          "line": 133,
+          "kind": "markup",
+          "raw": "I'll lurk for now",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "1b8ee9f22648",
+      "text": "A patch isn't just a place.",
+      "words": 6,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/QuiltWalkthrough.svelte",
+          "line": 143,
+          "kind": "markup",
+          "raw": "A patch isn't just a place.",
           "quote": null
         }
       ],
