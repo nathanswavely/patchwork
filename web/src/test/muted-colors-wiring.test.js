@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { paletteForPatch, identityColorForPatch, colorForTag, ghostPalette } from '../lib/quiltTheme.js';
 import { getColorMode, setColorMode } from '../stores/colors.svelte.js';
 import { CHROMA_CAP, SLOT_LIGHTNESS, hexToOklch } from '../lib/mutedColors.js';
+import { quiltCanvasSource } from './quiltCanvasSource.js';
 
 // docs/adr/112. mutedColors.js proves the transform; this proves it is
 // actually plugged in, and that the one place it must NOT be plugged in
@@ -110,7 +111,7 @@ describe('the block drafter is exempt, and stays exempt', () => {
 });
 
 describe('the hover dim is a dim, on a dwell', () => {
-  const src = readFileSync(resolve(__dirname, '../components/QuiltCanvas.svelte'), 'utf8');
+  const src = quiltCanvasSource();
 
   it('scrims the other tiles rather than darkening the hovered one', () => {
     // The inversion of what shipped before. If this comes back, hovering
