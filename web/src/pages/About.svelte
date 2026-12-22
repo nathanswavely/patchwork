@@ -137,10 +137,7 @@
     <details class="lt-fold" open>
       <summary><h3>How am I supposed to use this?</h3></summary>
       <p>
-        Look around. The quilt, the map and the events list all show the
-        same groups and what they have coming up, and you need no account
-        to read them. When you find a group you care about, follow it, and
-        its events gather in your own personal quilt and calendar.
+        The quilt, the map and the events list all show the same patches and what they have coming up. You don't need an account to peruse. When you find a group you care about, follow it, and it will show (with its events) in your own personal quilt and calendar.
       </p>
     </details>
 
@@ -162,14 +159,10 @@
     <details class="lt-fold">
       <summary><h3>What is the difference between following and joining?</h3></summary>
       <p>
-        Follow a patch to see its events in your own personal quilt.
-        Anyone can follow, and it asks nothing of you.
+        Follow a patch to see its events in your own personal quilt. Anyone can follow and there's no obligations.
       </p>
       <p>
-        Join a patch as a member to be involved in what is not public: its
-        noticeboard, its members-only events, and a vote where the patch
-        holds votes. You join from the patch's own page. Some patches let
-        anyone in, some approve each request, and some are by invitation.
+        Join a patch as a member to be involved in what is not public: its noticeboard, its members-only events, and patch votes and elections. You join from the patch's own page. Some patches let anyone in, some approve each request, and some are by invitation.
       </p>
     </details>
 
@@ -243,8 +236,7 @@
         and what it costs to keep going.
       </p>
       <p>
-        Leaving is made intentionally easy. If this place is not for you,
-        but you like some of it, take it with you and start another quilt.
+        Leaving with your data is made as easy as possible. If this place is not for you, but you like some of it, take it with you and start another quilt.
       </p>
     </details>
   </section>

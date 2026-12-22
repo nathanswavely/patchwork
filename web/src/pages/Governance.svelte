@@ -45,9 +45,7 @@
   <header class="gov-header">
     <h1>How governance works</h1>
     <p class="gov-standfirst">
-      Every patch runs itself. A band never has to think about any of
-      this, and a coalition of forty people can hold real votes with a
-      real record. Either way, the members can read what was decided.
+      Every patch runs itself. A solo-managed band doesn't need to use the election tools obviously, but a coalition of forty people can hold real votes with a real record. Either way, the members can read what was decided.
     </p>
   </header>
 
@@ -77,18 +75,10 @@
         small patches work this way.
       </p>
       <p>
-        <strong>The patch votes.</strong> A proposal opens for voting
-        when it is raised, with discussion alongside. What carries it
-        is the patch's own setting: a majority, a two-thirds
-        supermajority, or full consensus. A vote finishes under the rules
-        it started with, even if the patch changes its rules meanwhile.
+        <strong>The patch votes.</strong> A proposal opens for voting when it is raised and includes attached discussion. The patch policy sets what approves it: a majority, a two-thirds supermajority, or full consensus.
       </p>
       <p>
-        <strong>The decision happens elsewhere.</strong> Some
-        communities decide at a meeting. A patch can say so, and then
-        record what was decided as an attestation. Patchwork cannot check
-        that record. It shows who entered it, in public, and a mistake is
-        corrected by a later record, never by editing.
+        <strong>The decision happens elsewhere.</strong> Communities that decide things outside of Patchwork can record what was decided as an attestation. Patchwork cannot check that record. It shows who entered it, in public, and a mistake is corrected by a later record, never by editing.
       </p>
     </details>
 

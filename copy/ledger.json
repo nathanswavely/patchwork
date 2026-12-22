@@ -483,7 +483,7 @@
       "text": "Proposing an AI feature",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -497,11 +497,11 @@
       ]
     },
     {
-      "id": "0d4f29e53e0c",
-      "text": "Patchwork doesn't use AI to evaluate, train on, or compile any user\nbehavior or attributes. There may be AI tools that promise to help with\nthings like moderation or aggregation, and extra caution is applied there\nbecause society has not effectively negotiated equitable use of the\ntechnology. If you truly believe a particular AI tool aligns with the\nmission, you are free to suggest it. Be warned that you will need to make a\ncase that goes beyond convenience and considers the ethical and\ncommunity-impact externalities.",
-      "words": 86,
+      "id": "33724f987403",
+      "text": "Patchwork doesn't use AI to evaluate, train on, or compile any user\nbehavior or attributes. Patchwork also does not implement any AI moderation tools or automated crawlers. If you truly believe a particular AI tool aligns with the mission, you are free to suggest it. Be warned that you will need to make a\ncase that goes beyond convenience and considers the ethical and\ncommunity-impact externalities.",
+      "words": 66,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -509,10 +509,14 @@
           "file": "CONTRIBUTING.md",
           "line": 100,
           "kind": "md-block",
-          "raw": "Patchwork doesn't use AI to evaluate, train on, or compile any user\nbehavior or attributes. There may be AI tools that promise to help with\nthings like moderation or aggregation, and extra caution is applied there\nbecause society has not effectively negotiated equitable use of the\ntechnology. If you truly believe a particular AI tool aligns with the\nmission, you are free to suggest it. Be warned that you will need to make a\ncase that goes beyond convenience and considers the ethical and\ncommunity-impact externalities.",
+          "raw": "Patchwork doesn't use AI to evaluate, train on, or compile any user\nbehavior or attributes. Patchwork also does not implement any AI moderation tools or automated crawlers. If you truly believe a particular AI tool aligns with the mission, you are free to suggest it. Be warned that you will need to make a\ncase that goes beyond convenience and considers the ethical and\ncommunity-impact externalities.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "Patchwork doesn't use AI to evaluate, train on, or compile any user\nbehavior or attributes. There may be AI tools that promise to help with\nthings like moderation or aggregation, and extra caution is applied there\nbecause society has not effectively negotiated equitable use of the\ntechnology. If you truly believe a particular AI tool aligns with the\nmission, you are free to suggest it. Be warned that you will need to make a\ncase that goes beyond convenience and considers the ethical and\ncommunity-impact externalities.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "109b1dda6a75",
@@ -525,7 +529,7 @@
       "occurrences": [
         {
           "file": "CONTRIBUTING.md",
-          "line": 109,
+          "line": 105,
           "kind": "md-heading",
           "raw": "Security issues",
           "quote": null
@@ -543,7 +547,7 @@
       "occurrences": [
         {
           "file": "CONTRIBUTING.md",
-          "line": 111,
+          "line": 107,
           "kind": "md-block",
           "raw": "Never through the public tracker. See [SECURITY.md](SECURITY.md).",
           "quote": null
@@ -1068,7 +1072,7 @@
         },
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 105,
+          "line": 95,
           "kind": "markup",
           "raw": "Meritocratic",
           "quote": null
@@ -1147,7 +1151,7 @@
         },
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 110,
+          "line": 100,
           "kind": "markup",
           "raw": "Elected",
           "quote": null
@@ -2628,7 +2632,7 @@
         },
         {
           "file": "web/src/pages/About.svelte",
-          "line": 212,
+          "line": 205,
           "kind": "markup",
           "raw": "The lining",
           "quote": null
@@ -9561,11 +9565,11 @@
       }
     },
     {
-      "id": "97bb44d5ac53",
-      "text": "No. Patchwork doesn't use AI to evaluate, train on, or compile anything about the people who use it. It is designed to be a human-first product. People have been successfully building community for millennia without AI.",
-      "words": 36,
+      "id": "978d76268b91",
+      "text": "No. Patchwork doesn't use AI to evaluate, train on, or compile anything about the people who use it. It is designed to be a human-first product. People have been successfully building community for millennia without AI. Patchwork aims to make the work we already know how to do easier. If you believe there is an AI tool that can do this, feel free to make your case as a contributor to the repository.",
+      "words": 73,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -9573,17 +9577,21 @@
           "file": "internal/handler/ai_defaults.go",
           "line": 36,
           "kind": "go-doc-block",
-          "raw": "No. Patchwork doesn't use AI to evaluate, train on, or compile anything about the people who use it. It is designed to be a human-first product. People have been successfully building community for millennia without AI.",
+          "raw": "No. Patchwork doesn't use AI to evaluate, train on, or compile anything about the people who use it. It is designed to be a human-first product. People have been successfully building community for millennia without AI. Patchwork aims to make the work we already know how to do easier. If you believe there is an AI tool that can do this, feel free to make your case as a contributor to the repository.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "No. Patchwork doesn't use AI to evaluate, train on, or compile anything about the people who use it. It is designed to be a human-first product. People have been successfully building community for millennia without AI.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "4c2e82227bef",
       "text": "The {quilt_name} server contacts other computers for these reasons and no others:",
       "words": 12,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -9601,7 +9609,7 @@
       "text": "This list is built into the code, and the software cannot be built if it reaches out to anything else.",
       "words": 20,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -9637,7 +9645,7 @@
       "text": "Not as far as Patchwork can control. The site tells AI crawlers to stay away, and refuses the ones it knows by name:",
       "words": 23,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -9655,7 +9663,7 @@
       "text": "If you know of any others, or a better way of keeping them out, please reach out or suggest it on the GitHub repo.",
       "words": 24,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -9687,11 +9695,11 @@
       ]
     },
     {
-      "id": "78b4b6dd6d64",
-      "text": "Yes. Patchwork's code was written with help from AI coding tools. A person decides the mission, the design, how governance works, and which features exist, and nothing ships unless a person chooses to ship it. All of the code is public for anyone to evaluate.",
-      "words": 45,
+      "id": "893e33652a1e",
+      "text": "Patchwork's code was written with help from AI coding tools. All contributions are public and audited. Architecture, design, and governance are human orchestrated.",
+      "words": 23,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -9699,17 +9707,21 @@
           "file": "internal/handler/ai_defaults.go",
           "line": 56,
           "kind": "go-doc-block",
-          "raw": "Yes. Patchwork's code was written with help from AI coding tools. A person decides the mission, the design, how governance works, and which features exist, and nothing ships unless a person chooses to ship it. All of the code is public for anyone to evaluate.",
+          "raw": "Patchwork's code was written with help from AI coding tools. All contributions are public and audited. Architecture, design, and governance are human orchestrated.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "Yes. Patchwork's code was written with help from AI coding tools. A person decides the mission, the design, how governance works, and which features exist, and nothing ships unless a person chooses to ship it. All of the code is public for anyone to evaluate.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
-      "id": "771b4831bdff",
-      "text": "The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of the rest, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. If you can help examine or rewrite those, please reach out or, better yet, contribute to the project yourself.",
-      "words": 85,
+      "id": "02e809063f41",
+      "text": "The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of the rest, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. Patchwork contributers would love to have more of these vetted and/or rewritten by experts, so please reach out if you are interested in helping.",
+      "words": 90,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -9717,17 +9729,21 @@
           "file": "internal/handler/ai_defaults.go",
           "line": 58,
           "kind": "go-doc-block",
-          "raw": "The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of the rest, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. If you can help examine or rewrite those, please reach out or, better yet, contribute to the project yourself.",
+          "raw": "The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of the rest, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. Patchwork contributers would love to have more of these vetted and/or rewritten by experts, so please reach out if you are interested in helping.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of the rest, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. If you can help examine or rewrite those, please reach out or, better yet, contribute to the project yourself.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "b690b538bdd4",
       "text": "There is [a public record of who wrote each piece of text](https://github.com/nathanswavely/patchwork/blob/main/copy/REPORT.md).",
       "words": 12,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -9745,7 +9761,7 @@
       "text": "Other community sites such as Mastodon, to send a patch's public posts to people who follow it from there. Only where the stewards have turned that on.",
       "words": 27,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -9855,11 +9871,11 @@
       }
     },
     {
-      "id": "32dc3e9caadb",
-      "text": "**Labels.** When someone posts an event, a proposal, a notice, a charter change, a patch description, or an image link, the form asks whether AI made it. Answering is optional. Anything its author says AI made carries a \"Made with AI\" tag. A patch can also say that its work relies on AI, and anyone can hide those patches from their own browsing in account settings.",
-      "words": 66,
+      "id": "26c8b216b403",
+      "text": "**Labels.** When someone posts an event, a proposal, a notice, a charter change, a patch description, or an image link, the form asks whether AI made it. Anything its author says AI made carries a \"Made with AI\" tag. A patch can also say that its work relies on AI, and anyone can hide those patches from their own browsing in account settings.",
+      "words": 63,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -9867,17 +9883,21 @@
           "file": "internal/handler/ai_defaults.go",
           "line": 106,
           "kind": "go-doc-block",
-          "raw": "**Labels.** When someone posts an event, a proposal, a notice, a charter change, a patch description, or an image link, the form asks whether AI made it. Answering is optional. Anything its author says AI made carries a \"Made with AI\" tag. A patch can also say that its work relies on AI, and anyone can hide those patches from their own browsing in account settings.",
+          "raw": "**Labels.** When someone posts an event, a proposal, a notice, a charter change, a patch description, or an image link, the form asks whether AI made it. Anything its author says AI made carries a \"Made with AI\" tag. A patch can also say that its work relies on AI, and anyone can hide those patches from their own browsing in account settings.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "**Labels.** When someone posts an event, a proposal, a notice, a charter change, a patch description, or an image link, the form asks whether AI made it. Answering is optional. Anything its author says AI made carries a \"Made with AI\" tag. A patch can also say that its work relies on AI, and anyone can hide those patches from their own browsing in account settings.",
+      "authorship": {
+        "kind": "edited"
+      }
     },
     {
       "id": "2ab66edb5e90",
       "text": "**Labels.** When someone posts an event, a proposal, a notice, a charter change, a patch description, or an image link, a form requires them to disclose whether AI made it. Anything its author says AI made carries a \"Made with AI\" tag. A patch can also say that its work relies on AI, and anyone can hide those patches from their own browsing in account settings.",
       "words": 66,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -17894,7 +17914,7 @@
       "text": "Sign-in is by email links and passkeys, so there is no password to guard. The email account and devices you use to sign in are still your responsibility, and what happens through your account is yours to answer for.",
       "words": 39,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -17969,7 +17989,7 @@
       "text": "These rules apply everywhere on this site, to every way you use it, member of a patch or not:",
       "words": 19,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -17987,7 +18007,7 @@
       "text": "- [The lining](/lining), the community standards every patch starts from. No harassment, and nothing that attacks people for who they are.\n- No illegal content, no spam, no impersonation, and no attempts to break or abuse the platform or other people's accounts.\n- Joining a patch means playing by its standards and published charters, whatever they currently say.",
       "words": 58,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -18062,7 +18082,7 @@
       "text": "Disagreement is not a violation. The [Label](/label) explains how this site is run, what it costs, and how a community can leave with its data.",
       "words": 25,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -18137,7 +18157,7 @@
       "text": "This agreement can change, and the current version is always this page. Using the site after a change means accepting it. You can stop using the site whenever you like, and you can delete your account yourself from Settings. The privacy policy sets out what that erases, what stays in the community's record, and the two cases where deleting is refused. The stewards can end the agreement on their side by closing your account, as described under Moderation.",
       "words": 78,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -38958,7 +38978,7 @@
         },
         {
           "file": "web/src/pages/About.svelte",
-          "line": 242,
+          "line": 235,
           "kind": "markup",
           "raw": "The Label",
           "quote": null
@@ -64151,7 +64171,7 @@
       "text": "A Patchwork is a hyper-local place to find what is happening near you and the people making it happen, without relying on billionaire owned, algorithm powered social media. No ads and no monetization strategy. It is open source, and anyone can host one.",
       "words": 43,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -64190,7 +64210,7 @@
       "text": "How am I supposed to use this?",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -64204,11 +64224,11 @@
       ]
     },
     {
-      "id": "33184e96b2a5",
-      "text": "Look around. The quilt, the map and the events list all show the same groups and what they have coming up, and you need no account to read them. When you find a group you care about, follow it, and its events gather in your own personal quilt and calendar.",
+      "id": "1eb2396ff169",
+      "text": "The quilt, the map and the events list all show the same patches and what they have coming up. You don't need an account to peruse. When you find a group you care about, follow it, and it will show (with its events) in your own personal quilt and calendar.",
       "words": 50,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -64216,23 +64236,27 @@
           "file": "web/src/pages/About.svelte",
           "line": 140,
           "kind": "markup",
-          "raw": "Look around. The quilt, the map and the events list all show the\n        same groups and what they have coming up, and you need no account\n        to read them. When you find a group you care about, follow it, and\n        its events gather in your own personal quilt and calendar.",
+          "raw": "The quilt, the map and the events list all show the same patches and what they have coming up. You don't need an account to peruse. When you find a group you care about, follow it, and it will show (with its events) in your own personal quilt and calendar.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "Look around. The quilt, the map and the events list all show the same groups and what they have coming up, and you need no account to read them. When you find a group you care about, follow it, and its events gather in your own personal quilt and calendar.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "69ac0ec984d9",
       "text": "What is a patch?",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 148,
+          "line": 145,
           "kind": "markup",
           "raw": "What is a patch?",
           "quote": null
@@ -64244,13 +64268,13 @@
       "text": "Every community, group, or entity on the quilt is a patch. It could be a music venue, a food bank, a local union chapter, an artist, a coalition, a band... you get the picture. Every patch is equal in its ability to use the features of the platform and to be found.",
       "words": 52,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 150,
+          "line": 147,
           "kind": "markup",
           "raw": "Every community, group, or entity on the quilt is a patch. It\n        could be a music venue, a food bank, a local union chapter, an\n        artist, a coalition, a band... you get the picture. Every patch is\n        equal in its ability to use the features of the platform and to be\n        found.",
           "quote": null
@@ -64262,13 +64286,13 @@
       "text": "Patches are arranged on the quilt near other patches that share members, followers, and events.",
       "words": 15,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 157,
+          "line": 154,
           "kind": "markup",
           "raw": "Patches are arranged on the quilt near other patches that share\n        members, followers, and events.",
           "quote": null
@@ -64280,13 +64304,13 @@
       "text": "What is the difference between following and joining?",
       "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 163,
+          "line": 160,
           "kind": "markup",
           "raw": "What is the difference between following and joining?",
           "quote": null
@@ -64294,11 +64318,33 @@
       ]
     },
     {
-      "id": "a53f444c5b8f",
-      "text": "Follow a patch to see its events in your own personal quilt. Anyone can follow, and it asks nothing of you.",
-      "words": 21,
+      "id": "efe1d0d39ae4",
+      "text": "Follow a patch to see its events in your own personal quilt. Anyone can follow and there's no obligations.",
+      "words": 19,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/About.svelte",
+          "line": 162,
+          "kind": "markup",
+          "raw": "Follow a patch to see its events in your own personal quilt. Anyone can follow and there's no obligations.",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": "Follow a patch to see its events in your own personal quilt. Anyone can follow, and it asks nothing of you.",
+      "authorship": {
+        "kind": "edited"
+      }
+    },
+    {
+      "id": "8ed780329f2d",
+      "text": "Join a patch as a member to be involved in what is not public: its noticeboard, its members-only events, and patch votes and elections. You join from the patch's own page. Some patches let anyone in, some approve each request, and some are by invitation.",
+      "words": 45,
+      "tier": "prose",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -64306,41 +64352,27 @@
           "file": "web/src/pages/About.svelte",
           "line": 165,
           "kind": "markup",
-          "raw": "Follow a patch to see its events in your own personal quilt.\n        Anyone can follow, and it asks nothing of you.",
+          "raw": "Join a patch as a member to be involved in what is not public: its noticeboard, its members-only events, and patch votes and elections. You join from the patch's own page. Some patches let anyone in, some approve each request, and some are by invitation.",
           "quote": null
         }
-      ]
-    },
-    {
-      "id": "3019692dbc7f",
-      "text": "Join a patch as a member to be involved in what is not public: its noticeboard, its members-only events, and a vote where the patch holds votes. You join from the patch's own page. Some patches let anyone in, some approve each request, and some are by invitation.",
-      "words": 48,
-      "tier": "prose",
-      "status": "unreviewed",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/About.svelte",
-          "line": 169,
-          "kind": "markup",
-          "raw": "Join a patch as a member to be involved in what is not public: its\n        noticeboard, its members-only events, and a vote where the patch\n        holds votes. You join from the patch's own page. Some patches let\n        anyone in, some approve each request, and some are by invitation.",
-          "quote": null
-        }
-      ]
+      ],
+      "previous_ai_text": "Join a patch as a member to be involved in what is not public: its noticeboard, its members-only events, and a vote where the patch holds votes. You join from the patch's own page. Some patches let anyone in, some approve each request, and some are by invitation.",
+      "authorship": {
+        "kind": "edited"
+      }
     },
     {
       "id": "e973c7f5bfed",
       "text": "What does \"unclaimed\" mean?",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 177,
+          "line": 170,
           "kind": "markup",
           "raw": "What does \"unclaimed\" mean?",
           "quote": null
@@ -64352,13 +64384,13 @@
       "text": "Patches are created either by their owner or as \"unclaimed\" by an admin or a community suggestion. An unclaimed patch is a listing nobody from the group runs yet, so it has events to follow and no members to join. Its owner can claim it and verify that it is theirs.",
       "words": 51,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 179,
+          "line": 172,
           "kind": "markup",
           "raw": "Patches are created either by their owner or as \"unclaimed\" by an\n        admin or a community suggestion. An unclaimed patch is a listing\n        nobody from the group runs yet, so it has events to follow and no\n        members to join. Its owner can claim it and verify that it is\n        theirs.",
           "quote": null
@@ -64370,13 +64402,13 @@
       "text": "Is everything on the quilt endorsed by it?",
       "words": 8,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 188,
+          "line": 181,
           "kind": "markup",
           "raw": "Is everything on the quilt endorsed by it?",
           "quote": null
@@ -64388,13 +64420,13 @@
       "text": "No. Patch presence on this quilt does not indicate an endorsement by this Patchwork or the people who run it. It only means the person, place, or group exists and that somebody recorded it, like a modern phone book. Anything that has no business being here at all can be reported to the admins.",
       "words": 54,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 190,
+          "line": 183,
           "kind": "markup",
           "raw": "No. Patch presence on this quilt does not indicate an endorsement\n        by this Patchwork or the people who run it. It only means the\n        person, place, or group exists and that somebody recorded it, like\n        a modern phone book. Anything that has no business being here at\n        all can be reported to the admins.",
           "quote": null
@@ -64406,13 +64438,13 @@
       "text": "Why would a patch need governance?",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 199,
+          "line": 192,
           "kind": "markup",
           "raw": "Why would a patch need governance?",
           "quote": null
@@ -64424,13 +64456,13 @@
       "text": "Most never will. A band just runs itself. A larger group can elect leaders, vote on policies, and keep its charters where every member can read what was decided and how.",
       "words": 31,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 201,
+          "line": 194,
           "kind": "markup",
           "raw": "Most never will. A band just runs itself. A larger group can elect\n        leaders, vote on policies, and keep its charters where every\n        member can read what was decided and how.",
           "quote": null
@@ -64448,7 +64480,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 204,
+          "line": 197,
           "kind": "markup",
           "raw": "How governance works",
           "quote": null
@@ -64467,13 +64499,13 @@
       "text": "has the rest.",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 205,
+          "line": 198,
           "kind": "markup",
           "raw": "has the rest.",
           "quote": null
@@ -64485,13 +64517,13 @@
       "text": "What rules does everyone agree to?",
       "words": 6,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 210,
+          "line": 203,
           "kind": "markup",
           "raw": "What rules does everyone agree to?",
           "quote": null
@@ -64503,13 +64535,13 @@
       "text": ". It is the baseline commitment Patchwork expects, and every patch adopts it when it is created or claimed. A patch that changes its copy is not banned, but the change is public and the patch is marked.",
       "words": 38,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 212,
+          "line": 205,
           "kind": "markup",
           "raw": ". It is the\n        baseline commitment Patchwork expects, and every patch adopts it\n        when it is created or claimed. A patch that changes its copy is\n        not banned, but the change is public and the patch is marked.",
           "quote": null
@@ -64521,13 +64553,13 @@
       "text": "Patchwork was designed to be a community building tool, and it has intentional biases towards the values held by its contributors. Neighbors with differing values are welcome to use the tools, but the admins will enforce the rules or remove people and patches if a significant breach occurs.",
       "words": 48,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 218,
+          "line": 211,
           "kind": "markup",
           "raw": "Patchwork was designed to be a community building tool, and it has\n        intentional biases towards the values held by its contributors.\n        Neighbors with differing values are welcome to use the tools, but\n        the admins will enforce the rules or remove people and patches if\n        a significant breach occurs.",
           "quote": null
@@ -64539,13 +64571,13 @@
       "text": "What about ads, my data, and AI?",
       "words": 7,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 227,
+          "line": 220,
           "kind": "markup",
           "raw": "What about ads, my data, and AI?",
           "quote": null
@@ -64557,13 +64589,13 @@
       "text": "No ads, and no data collection beyond what the platform needs to function. No algorithm decides what you should see. The",
       "words": 21,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 229,
+          "line": 222,
           "kind": "markup",
           "raw": "No ads, and no data collection beyond what the platform needs to\n        function. No algorithm decides what you should see. The",
           "quote": null
@@ -64575,13 +64607,13 @@
       "text": "privacy policy",
       "words": 2,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 231,
+          "line": 224,
           "kind": "markup",
           "raw": "privacy policy",
           "quote": null
@@ -64593,13 +64625,13 @@
       "text": "lists what is kept, and",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 231,
+          "line": 224,
           "kind": "markup",
           "raw": "lists\n        what is kept, and",
           "quote": null
@@ -64611,13 +64643,13 @@
       "text": "Patchwork and AI",
       "words": 3,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 233,
+          "line": 226,
           "kind": "markup",
           "raw": "Patchwork and AI",
           "quote": null
@@ -64629,13 +64661,13 @@
       "text": "says where AI is used here and how posts made with it are labelled.",
       "words": 14,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 233,
+          "line": 226,
           "kind": "markup",
           "raw": "says where AI is\n        used here and how posts made with it are labelled.",
           "quote": null
@@ -64647,13 +64679,13 @@
       "text": "Who runs this, and what if I don't like how?",
       "words": 10,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 239,
+          "line": 232,
           "kind": "markup",
           "raw": "Who runs this, and what if I don't like how?",
           "quote": null
@@ -64665,13 +64697,13 @@
       "text": "Community members run it.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 241,
+          "line": 234,
           "kind": "markup",
           "raw": "Community members run it.",
           "quote": null
@@ -64683,13 +64715,13 @@
       "text": "says who they are and what it costs to keep going.",
       "words": 11,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 242,
+          "line": 235,
           "kind": "markup",
           "raw": "says who they are\n        and what it costs to keep going.",
           "quote": null
@@ -64697,22 +64729,26 @@
       ]
     },
     {
-      "id": "59779e6b0312",
-      "text": "Leaving is made intentionally easy. If this place is not for you, but you like some of it, take it with you and start another quilt.",
-      "words": 26,
+      "id": "a523f63aeafd",
+      "text": "Leaving with your data is made as easy as possible. If this place is not for you, but you like some of it, take it with you and start another quilt.",
+      "words": 31,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 246,
+          "line": 239,
           "kind": "markup",
-          "raw": "Leaving is made intentionally easy. If this place is not for you,\n        but you like some of it, take it with you and start another quilt.",
+          "raw": "Leaving with your data is made as easy as possible. If this place is not for you, but you like some of it, take it with you and start another quilt.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "Leaving is made intentionally easy. If this place is not for you, but you like some of it, take it with you and start another quilt.",
+      "authorship": {
+        "kind": "edited"
+      }
     },
     {
       "id": "fdc4d5eaecc6",
@@ -64725,7 +64761,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 257,
+          "line": 249,
           "kind": "markup",
           "raw": "New accounts on {instanceName} are by invitation.",
           "quote": null
@@ -64743,7 +64779,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 258,
+          "line": 250,
           "kind": "markup",
           "raw": "Sign in",
           "quote": null
@@ -64782,7 +64818,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 260,
+          "line": 252,
           "kind": "markup",
           "raw": "Join {instanceName}",
           "quote": null
@@ -64807,7 +64843,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/About.svelte",
-          "line": 267,
+          "line": 259,
           "kind": "markup",
           "raw": "Patchwork is open source. Start your own quilt &rarr;",
           "quote": null
@@ -77003,11 +77039,11 @@
       ]
     },
     {
-      "id": "01ba0d460e3b",
-      "text": "Every patch runs itself. A band never has to think about any of this, and a coalition of forty people can hold real votes with a real record. Either way, the members can read what was decided.",
-      "words": 37,
+      "id": "3e6880dd2cde",
+      "text": "Every patch runs itself. A solo-managed band doesn't need to use the election tools obviously, but a coalition of forty people can hold real votes with a real record. Either way, the members can read what was decided.",
+      "words": 38,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -77015,23 +77051,27 @@
           "file": "web/src/pages/Governance.svelte",
           "line": 48,
           "kind": "markup",
-          "raw": "Every patch runs itself. A band never has to think about any of\n      this, and a coalition of forty people can hold real votes with a\n      real record. Either way, the members can read what was decided.",
+          "raw": "Every patch runs itself. A solo-managed band doesn't need to use the election tools obviously, but a coalition of forty people can hold real votes with a real record. Either way, the members can read what was decided.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "Every patch runs itself. A band never has to think about any of this, and a coalition of forty people can hold real votes with a real record. Either way, the members can read what was decided.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "cbb6a3c2f1f4",
       "text": "A patch makes three choices: who gets a say, how a decision is made, and who leads. Open any of them for the detail.",
       "words": 24,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 56,
+          "line": 54,
           "kind": "markup",
           "raw": "A patch makes three choices: who gets a say, how a decision is made,\n      and who leads. Open any of them for the detail.",
           "quote": null
@@ -77043,13 +77083,13 @@
       "text": "Who gets a say",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 61,
+          "line": 59,
           "kind": "markup",
           "raw": "Who gets a say",
           "quote": null
@@ -77061,13 +77101,13 @@
       "text": "A patch's admins and members. A patch can ask that someone has been a member for a while first.",
       "words": 19,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 63,
+          "line": 61,
           "kind": "markup",
           "raw": "A patch's admins and members. A patch can ask that someone has\n        been a member for a while first.",
           "quote": null
@@ -77079,13 +77119,13 @@
       "text": "Followers have no vote. A patch can let them read its proposals and comment on them.",
       "words": 16,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 67,
+          "line": 65,
           "kind": "markup",
           "raw": "Followers have no vote. A patch can let them read its proposals\n        and comment on them.",
           "quote": null
@@ -77103,7 +77143,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 73,
+          "line": 71,
           "kind": "markup",
           "raw": "How a decision gets made",
           "quote": null
@@ -77121,7 +77161,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 75,
+          "line": 73,
           "kind": "markup",
           "raw": "An admin decides.",
           "quote": null
@@ -77133,13 +77173,13 @@
       "text": "The change is made at once and goes into the patch's history, where members can see it. Most small patches work this way.",
       "words": 23,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 75,
+          "line": 73,
           "kind": "markup",
           "raw": "The change is made at once and\n        goes into the patch's history, where members can see it. Most\n        small patches work this way.",
           "quote": null
@@ -77157,7 +77197,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 80,
+          "line": 78,
           "kind": "markup",
           "raw": "The patch votes.",
           "quote": null
@@ -77165,35 +77205,39 @@
       ]
     },
     {
-      "id": "4d57aa6f5f37",
-      "text": "A proposal opens for voting when it is raised, with discussion alongside. What carries it is the patch's own setting: a majority, a two-thirds supermajority, or full consensus. A vote finishes under the rules it started with, even if the patch changes its rules meanwhile.",
-      "words": 45,
+      "id": "51cce9487752",
+      "text": "A proposal opens for voting when it is raised and includes attached discussion. The patch policy sets what approves it: a majority, a two-thirds supermajority, or full consensus.",
+      "words": 28,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 80,
+          "line": 78,
           "kind": "markup",
-          "raw": "A proposal opens for voting\n        when it is raised, with discussion alongside. What carries it\n        is the patch's own setting: a majority, a two-thirds\n        supermajority, or full consensus. A vote finishes under the rules\n        it started with, even if the patch changes its rules meanwhile.",
+          "raw": "A proposal opens for voting when it is raised and includes attached discussion. The patch policy sets what approves it: a majority, a two-thirds supermajority, or full consensus.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "A proposal opens for voting when it is raised, with discussion alongside. What carries it is the patch's own setting: a majority, a two-thirds supermajority, or full consensus. A vote finishes under the rules it started with, even if the patch changes its rules meanwhile.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "dc0d5d214aa7",
       "text": "The decision happens elsewhere.",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 87,
+          "line": 81,
           "kind": "markup",
           "raw": "The decision happens elsewhere.",
           "quote": null
@@ -77201,22 +77245,26 @@
       ]
     },
     {
-      "id": "4475934dc1a3",
-      "text": "Some communities decide at a meeting. A patch can say so, and then record what was decided as an attestation. Patchwork cannot check that record. It shows who entered it, in public, and a mistake is corrected by a later record, never by editing.",
-      "words": 44,
+      "id": "9e04513790a9",
+      "text": "Communities that decide things outside of Patchwork can record what was decided as an attestation. Patchwork cannot check that record. It shows who entered it, in public, and a mistake is corrected by a later record, never by editing.",
+      "words": 39,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "human",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 87,
+          "line": 81,
           "kind": "markup",
-          "raw": "Some\n        communities decide at a meeting. A patch can say so, and then\n        record what was decided as an attestation. Patchwork cannot check\n        that record. It shows who entered it, in public, and a mistake is\n        corrected by a later record, never by editing.",
+          "raw": "Communities that decide things outside of Patchwork can record what was decided as an attestation. Patchwork cannot check that record. It shows who entered it, in public, and a mistake is corrected by a later record, never by editing.",
           "quote": null
         }
-      ]
+      ],
+      "previous_ai_text": "Some communities decide at a meeting. A patch can say so, and then record what was decided as an attestation. Patchwork cannot check that record. It shows who entered it, in public, and a mistake is corrected by a later record, never by editing.",
+      "authorship": {
+        "kind": "written"
+      }
     },
     {
       "id": "dbd2ec0ae5c2",
@@ -77229,7 +77277,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 96,
+          "line": 86,
           "kind": "markup",
           "raw": "Who leads",
           "quote": null
@@ -77241,13 +77289,13 @@
       "text": "Admins run a patch. How someone becomes one is up to the patch.",
       "words": 13,
       "tier": "helper",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 98,
+          "line": 88,
           "kind": "markup",
           "raw": "Admins run a patch. How someone becomes one is up to the patch.",
           "quote": null
@@ -77265,7 +77313,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 101,
+          "line": 91,
           "kind": "markup",
           "raw": "A maintainer",
           "quote": null
@@ -77283,7 +77331,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 101,
+          "line": 91,
           "kind": "markup",
           "raw": "keeps the patch and names their own\n        successor.",
           "quote": null
@@ -77295,13 +77343,13 @@
       "text": "patches work the way open source projects do: admins nominate an active member, and the members confirm.",
       "words": 17,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 105,
+          "line": 95,
           "kind": "markup",
           "raw": "patches work the way open source\n        projects do: admins nominate an active member, and the members\n        confirm.",
           "quote": null
@@ -77313,13 +77361,13 @@
       "text": "patches have seats with terms and hold elections on a calendar. Members approve as many candidates as they like, and the most approved take the seats. A term running out never removes anyone: the holder serves until a successor is elected.",
       "words": 41,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 110,
+          "line": 100,
           "kind": "markup",
           "raw": "patches have seats with terms and hold\n        elections on a calendar. Members approve as many candidates as\n        they like, and the most approved take the seats. A term running\n        out never removes anyone: the holder serves until a successor is\n        elected.",
           "quote": null
@@ -77331,13 +77379,13 @@
       "text": "Every patch begins by adopting",
       "words": 5,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 121,
+          "line": 111,
           "kind": "markup",
           "raw": "Every patch begins by adopting",
           "quote": null
@@ -77355,7 +77403,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 122,
+          "line": 112,
           "kind": "markup",
           "raw": "the lining",
           "quote": null
@@ -77381,13 +77429,13 @@
       "text": ". It can write its own charters on top. Charters are the community's own words, and they can promise things no software enforces. This page only describes what Patchwork itself does.",
       "words": 31,
       "tier": "prose",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 122,
+          "line": 112,
           "kind": "markup",
           "raw": ". It can\n      write its own charters on top. Charters are the community's own\n      words, and they can promise things no software enforces. This page\n      only describes what Patchwork itself does.",
           "quote": null
@@ -77405,7 +77453,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 128,
+          "line": 118,
           "kind": "markup",
           "raw": "This is about how the patches here govern themselves. For who runs\n      this quilt and what it costs to keep on, read",
           "quote": null
@@ -77423,7 +77471,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/Governance.svelte",
-          "line": 130,
+          "line": 120,
           "kind": "markup",
           "raw": "the Label",
           "quote": null

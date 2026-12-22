@@ -98,11 +98,7 @@ review process.
 ## Proposing an AI feature
 
 Patchwork doesn't use AI to evaluate, train on, or compile any user
-behavior or attributes. There may be AI tools that promise to help with
-things like moderation or aggregation, and extra caution is applied there
-because society has not effectively negotiated equitable use of the
-technology. If you truly believe a particular AI tool aligns with the
-mission, you are free to suggest it. Be warned that you will need to make a
+behavior or attributes. Patchwork also does not implement any AI moderation tools or automated crawlers. If you truly believe a particular AI tool aligns with the mission, you are free to suggest it. Be warned that you will need to make a
 case that goes beyond convenience and considers the ethical and
 community-impact externalities.
 
