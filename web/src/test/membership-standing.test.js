@@ -162,7 +162,7 @@ describe('surfaces that state where you stand', () => {
     expect(discover).toMatch(/Requested/);
     // The quilt's cards read the standing the tree states on each row,
     // which names a pending request as 'pending', never as a role.
-    const home = read('pages/SocialHome.svelte');
+    const home = read('components/SocialHomeCardCorner.svelte');
     expect(home).toMatch(/{:else if patch.viewer_standing === 'pending'}/);
     expect(home).toMatch(/Requested/);
   });

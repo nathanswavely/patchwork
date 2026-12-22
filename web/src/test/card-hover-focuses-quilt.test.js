@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { socialHomeSource } from './socialHomeSource.js';
 
 // docs/adr/112. Hovering a card in the list beside the quilt dims every tile
 // but that patch's, using the same mechanism a tile's own pointerenter
@@ -11,7 +12,7 @@ const canvas = readFileSync(
   resolve(__dirname, '../components/QuiltCanvas.svelte'),
   'utf8',
 );
-const home = readFileSync(resolve(__dirname, '../pages/SocialHome.svelte'), 'utf8');
+const home = socialHomeSource();
 
 describe('the card list can point at a tile', () => {
   it('takes the patch as a prop rather than reaching into the canvas', () => {

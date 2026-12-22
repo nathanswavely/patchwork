@@ -99,19 +99,19 @@ describe('the Welcome split', () => {
 // The surface itself (docs/adr/075).
 describe('discovery mode', () => {
   it('asks one question before showing an answer', () => {
-    const src = source('pages/Discover.svelte');
+    const src = discoverSource();
     expect(src).toContain('What are you interested in?');
     expect(src).toContain("phase = $state('ask')");
   });
 
   it('carries no quilt canvas — that is the show-everything gesture', () => {
-    const src = source('pages/Discover.svelte');
+    const src = discoverSource();
     expect(src).not.toContain('QuiltCanvas');
     expect(src).not.toContain('MapView');
   });
 
   it('orders the answer by what is happening, not by a count of nothing', () => {
-    const src = source('pages/Discover.svelte');
+    const src = discoverSource();
     expect(src).toContain('byWhatIsHappening');
     expect(src).toContain('nextEventByNode');
     // An explicit window from now, every page of it: an unbounded list would
@@ -135,7 +135,7 @@ describe('discovery mode', () => {
     //
     // The bulletin preference the offer writes is not a counter-example: it
     // is a setting the person chose, not a record of what they were shown.
-    const src = source('pages/Discover.svelte');
+    const src = discoverSource();
     expect(src).not.toContain('localStorage');
     expect(src).not.toContain("lib/onboarding.js");
     expect(src).not.toContain('dismissOnboarding');
@@ -156,7 +156,7 @@ describe('the bulletin offer', () => {
     // docs/adr/040's register binds even though a mail preference is a
     // setting rather than a signature: a pre-checked box would be
     // default-on wearing opt-in's clothes.
-    const src = source('pages/Discover.svelte');
+    const src = discoverSource();
     expect(src).toContain("Tell me who's new");
     expect(src).toContain('No thanks');
     expect(src).not.toContain('type="checkbox"');
@@ -165,13 +165,13 @@ describe('the bulletin offer', () => {
   it('records a decline, so the offer does not come back every visit', () => {
     // Declining writes an explicit no. Without that, "no thanks" would be
     // indistinguishable from never having been asked.
-    const src = source('pages/Discover.svelte');
+    const src = discoverSource();
     expect(src).toContain('answerBulletin(false)');
     expect(src).toContain('bulletinDecided');
   });
 
   it('asks nobody who is signed out, and nobody who already answered', () => {
-    const src = source('pages/Discover.svelte');
+    const src = discoverSource();
     expect(src).toContain('isLoggedIn() && !bulletinDecided');
   });
 });
@@ -306,7 +306,7 @@ describe('tag finder', () => {
 // question and a different quantity on the filter, so it lives on one only.
 describe('tag counts', () => {
   it('says how many patches wear each tag, on the question', () => {
-    const src = source('pages/Discover.svelte');
+    const src = discoverSource();
     expect(src).toContain('getTagCounts');
     expect(src).toContain('tag-count');
   });
@@ -319,6 +319,14 @@ describe('tag counts', () => {
     expect(src).not.toContain('getTagCounts');
   });
 });
+
+function discoverSource() {
+  return [
+    'pages/Discover.svelte',
+    'components/DiscoverQuestion.svelte',
+    'components/DiscoverBulletinOffer.svelte',
+  ].map((p) => source(p)).join('\n');
+}
 
 // The shell's markup and rules now live in SocialShell and the children it
 // was split into; assertions about "the shell" read all of them.

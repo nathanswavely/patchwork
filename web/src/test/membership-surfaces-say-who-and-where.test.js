@@ -102,7 +102,7 @@ describe('F-048 and F-044: an invitation shows where the people are, and says wh
   });
 
   it('shows the same line on Roles and requests', () => {
-    expect(shipped('pages/PatchSettingsMembers.svelte')).toContain('{invitationNote(person)}');
+    expect(shipped('components/PatchMembersInvites.svelte')).toContain('{invitationNote(person)}');
   });
 
   it('names the inviter and the day', () => {
@@ -115,7 +115,7 @@ describe('F-048 and F-044: an invitation shows where the people are, and says wh
 });
 
 describe('F-045: answering a request reconciles the bell at once', () => {
-  const src = shipped('pages/PatchSettingsMembers.svelte');
+  const src = shipped('components/PatchMembersPending.svelte');
   it('refreshes the unread count after approve and after reject', () => {
     expect(src).toContain("import { refreshUnread } from '../stores/notifications.svelte.js';");
     expect(src.match(/loadPendingMembers\(\), refreshUnread\(\)/g)).toHaveLength(2);
