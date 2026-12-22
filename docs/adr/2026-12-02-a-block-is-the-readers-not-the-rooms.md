@@ -1,7 +1,12 @@
 # A block is the reader's, not the room's
 
 Date: 2026-12-02. Status: **accepted**; implemented (migration
-`20261203T042306_blocked_people`). Argues against one line of
+`20261203T042306_blocked_people`). Narrowed on one surface by
+docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md: on a
+request for help, a block in either direction between the recipient and a
+volunteer keeps that volunteer off the request, because what is released
+there is a home address. Nobody is told why. Everywhere else a block still
+changes only what the blocker reads. Argues against one line of
 docs/adr/081 (decision 2, "no mute") and leaves the rest of it standing.
 Relates to docs/adr/012 (leaving is a member right), docs/adr/049 (state
 only what is enforced), docs/adr/083 (the contact card's audience),

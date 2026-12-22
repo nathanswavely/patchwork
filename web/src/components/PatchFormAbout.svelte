@@ -4,6 +4,7 @@
   import AIUseQuestion from './AIUseQuestion.svelte';
   import AIWorkQuestion from './AIWorkQuestion.svelte';
   import TagPicker from './TagPicker.svelte';
+  import TagReorderLink from './TagReorderLink.svelte';
 
   // The first step of PatchForm: who the patch is. The fields are the form's
   // own and are bound; the same-named notice is decided there and passed in.
@@ -21,6 +22,8 @@
     aiUse = $bindable(),
     aiWork = $bindable(),
   } = $props();
+
+  let reorderingTags = $state(false);
 </script>
 
 {#if mode === 'setup'}
@@ -67,7 +70,10 @@
 </div>
 
 <div class="field">
-  <label class="lt-label">Tags</label>
+  <div class="tags-heading">
+    <label class="lt-label">Tags</label>
+    <TagReorderLink bind:on={reorderingTags} count={tags.length} disabled={submitting} />
+  </div>
   <p class="lt-hint field-hint">
     What kind of patch is this? Tags help people find you, and new
     patches are placed near others with the same tags on the quilt.
@@ -77,7 +83,7 @@
       joins the quilt's tags.
     {/if}
   </p>
-  <TagPicker bind:selected={tags} bind:suggested={suggestTags} deferSuggestions disabled={submitting} />
+  <TagPicker bind:selected={tags} bind:suggested={suggestTags} deferSuggestions bind:reordering={reorderingTags} disabled={submitting} />
 </div>
 
 <label class="lt-check">
@@ -99,6 +105,13 @@
 
   .field-hint {
     margin-bottom: 0.5rem;
+  }
+
+  .tags-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
   }
 
   textarea {

@@ -88,11 +88,20 @@ describe('The Label sheet on the mobile quilt links to /about before the Label',
     expect(sheet).toMatch(/labelSheetOpen = false; navigate\('\/label'\)[\s\S]*?>\s*Read the Label &rarr;\s*<\/a>/);
   });
 
-  it('keeps the name, the stewards and the cost, and drops the old closing sentence', () => {
+  it('keeps the name and the stewards, and drops the old closing sentence', () => {
     expect(sheet).toContain('<strong>{getInstanceName()}</strong>');
     expect(sheet).toContain('Stewarded by');
-    expect(sheet).toContain('/month to keep running');
     expect(shell).not.toContain('Run by real people and open source');
+  });
+
+  // docs/adr/2026-12-17-the-running-cost-is-on-the-label-page-alone.md:
+  // a figure per month under the quilt's name read as a subscription price.
+  it('shows the running cost on the Label page and in no summary of it', () => {
+    const read = (p) => readFileSync(resolve(process.cwd(), 'src', p), 'utf8');
+    for (const p of ['components/ShellSheets.svelte', 'components/LabelGist.svelte', 'pages/Welcome.svelte']) {
+      expect(read(p)).not.toContain('total_monthly_minor');
+    }
+    expect(read('pages/Label.svelte')).toContain('total_monthly_minor');
   });
 
   it('still renders only for a published Label, and gives each link a thumb’s height', () => {

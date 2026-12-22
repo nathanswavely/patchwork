@@ -34,12 +34,16 @@ type TreeNode struct {
 	FollowerCount int `json:"follower_count"`
 	EventCount    int `json:"event_count"`
 	// UpcomingEventCount is what the cards list prints. event_count above
-	// is all-time and sizes the tile (docs/adr/015), so a patch idle since
+	// is all-time, so a patch idle since
 	// spring would read as busy on a card that labelled it. Counted by
 	// treeUpcomingEventCounts under the same rule as GetNode's figure, so
 	// a card and the profile it opens state the same number.
-	UpcomingEventCount int  `json:"upcoming_event_count"`
-	IsUnclaimed        bool `json:"is_unclaimed,omitempty"`
+	UpcomingEventCount int `json:"upcoming_event_count"`
+	// SizingEventCount is what the tile is sized by: event_count with a
+	// repeating event counted once (treeSizingEventCounts). event_count
+	// stays the number printed on the tile.
+	SizingEventCount int  `json:"sizing_event_count"`
+	IsUnclaimed      bool `json:"is_unclaimed,omitempty"`
 	// AmendedLining marks a patch whose lining diverged from every shipped
 	// version (docs/adr/037) — the badge state, deliberately public.
 	// When this patch joined the quilt (docs/adr/076) - the sort key behind
@@ -188,6 +192,7 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 		// their own workspace would not be a discovery decision.
 		liningStates := NodeLiningStatuses(db)
 		upcoming := treeUpcomingEventCounts(db, user)
+		sizing := treeSizingEventCounts(db, user)
 		if scope != "my" && hideAmendedLinings(db, r) {
 			kept := flat[:0]
 			for _, fn := range flat {
@@ -484,6 +489,7 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 				FollowerCount:      fn.FollowerCount,
 				EventCount:         fn.EventCount,
 				UpcomingEventCount: upcoming[fn.ID],
+				SizingEventCount:   sizing[fn.ID],
 				IsUnclaimed:        fn.Status == "unclaimed",
 				ActivatedAt:        fn.ActivatedAt,
 				CreatedAt:          fn.CreatedAt,

@@ -158,3 +158,20 @@ describe('the link editor', () => {
       .toContain("<ShareLink {slug} patchName={node?.name || ''} />");
   });
 });
+
+describe('the Share button', () => {
+  const button = shipped('components/ShareButton.svelte');
+  it('is on a patch cover beside the menu and on an event beside its calendar actions', () => {
+    expect(shipped('components/PatchProfileHead.svelte')).toContain('<ShareButton {slug} name={node.name} cover />');
+    expect(shipped('pages/EventDetail.svelte')).toContain('<ShareButton url="{window.location.origin}/events/{event.id}" name={event.title} />');
+  });
+  it('hands a phone the share sheet and everything else the dialog', () => {
+    expect(button).toContain("window.matchMedia('(pointer: coarse)').matches");
+    expect(button).toContain('await navigator.share({ title: name, url: target });');
+    expect(button).toContain("if (err?.name !== 'AbortError') open = true;");
+    expect(button).toContain('<ShareLink {slug} {url} patchName={name}');
+  });
+  it('shares a patch by the same link the menu does', () => {
+    expect(button).toContain('patchShareLink(slug, getShortDomain(), window.location.origin).url');
+  });
+});

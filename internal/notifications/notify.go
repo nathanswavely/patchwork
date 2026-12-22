@@ -213,6 +213,26 @@ func (n *Notifier) NotifyCoalesced(events []Event, merge func(userEvents []Event
 // a block must not leave somebody counted for words they never saw. It is in
 // the company of ProposalNew, whose title is the author's as well.
 //
+// HelpVolunteerAsked is silenced. It carries no words of the person who
+// asked, but asking is the asker's act and they choose when to make it, so
+// without this a person somebody blocked could ring them by asking, taking
+// an area off and naming it again. A block empties nothing: the ask still
+// waits in the volunteers list, where the coordinator who blocked the asker
+// reads it when they choose, and the patch's other coordinators are rung as
+// before.
+//
+// None of the help request types is silenced, and that is a decision. A
+// request for help rings its coordinators with no words of the person who
+// asked, a member may make only a few an hour, and a request must never go
+// quiet (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
+// decision 13): a coordinator who blocked somebody still has to hear that
+// they need a hand. The rest are fixed sentences about the reader's own
+// request or the help they took on.
+//
+// HelpVolunteerAnswered is absent. It is a fixed sentence about the
+// person's own ask and standing, the kind of notice the paragraph above
+// keeps.
+//
 // ProposalOutcome and ProposalReviewDue are absent because they carry no
 // author's words (a fixed sentence, and a title), so there is nothing for a
 // block to silence.
@@ -226,6 +246,8 @@ var blockSilenced = map[NotificationType]bool{
 	// decision 11).
 	NoticeMention:   true,
 	ProposalMention: true,
+	// An ask to volunteer, which the asker can repeat (above).
+	HelpVolunteerAsked: true,
 }
 
 // hasBlocked reports whether the recipient has blocked the event's actor and

@@ -10,6 +10,7 @@
   import PatchSettingsDanger from './PatchSettingsDanger.svelte';
   import PatchSettingsNotifications from './PatchSettingsNotifications.svelte';
   import PatchSettingsNoticeboard from './PatchSettingsNoticeboard.svelte';
+  import PatchSettingsHelp from './PatchSettingsHelp.svelte';
   import PatchSettingsSources from './PatchSettingsSources.svelte';
   import PatchSettingsVerification from './PatchSettingsVerification.svelte';
   import PatchSettingsIntro from './PatchSettingsIntro.svelte';
@@ -66,6 +67,8 @@
     if (currentPath.endsWith('/sources')) return 'sources';
     if (currentPath.endsWith('/notifications')) return 'notifications';
     if (currentPath.endsWith('/noticeboard')) return 'noticeboard';
+    if (currentPath.endsWith('/help')) return 'help';
+    if (currentPath.includes('/settings/help/')) return 'help';
     if (currentPath.endsWith('/verification')) return 'verification';
     if (currentPath.endsWith('/intro')) return 'intro';
     if (currentPath.endsWith('/danger')) return 'danger';
@@ -136,6 +139,8 @@
       <PatchSettingsNotifications />
     {:else if activePage === 'noticeboard'}
       <PatchSettingsNoticeboard />
+    {:else if activePage === 'help'}
+      <PatchSettingsHelp />
     {:else if activePage === 'verification'}
       <PatchSettingsVerification />
     {:else if activePage === 'intro'}

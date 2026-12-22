@@ -26,6 +26,7 @@
   import { ArrowLeft, SidebarSimple } from 'phosphor-svelte';
   import LabelFooter from './LabelFooter.svelte';
   import IntroCard from './IntroCard.svelte';
+  import QuiltWalkthrough from './QuiltWalkthrough.svelte';
 
   let {
     children,
@@ -174,6 +175,10 @@
        here so it follows every discovery route in this shell. Anonymous
        visitors only, first visit only — see IntroCard.svelte. -->
   <IntroCard {routeName} />
+
+  <!-- The quilt walkthrough (CONTEXT.md "Quilt walkthrough"): the quilt
+       only, once per browser, signed in or not. -->
+  <QuiltWalkthrough {routeName} />
 
   <!-- Mobile search takeover: a screen of its own while open, over the
        bar and the shelf, so results are a full-width list with the whole

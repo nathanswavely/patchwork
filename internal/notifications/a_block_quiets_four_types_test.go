@@ -175,10 +175,12 @@ func TestABlockLeavesEveryOtherTypeAlone(t *testing.T) {
 			t.Errorf("%s should still reach someone who blocked its actor", typ)
 		}
 	}
-	// The four of the block record's decision 4, and the two mention types
-	// (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md).
-	if !blockSilenced[ProposalComment] || !blockSilenced[NoticeMention] || !blockSilenced[ProposalMention] || len(blockSilenced) != 6 {
-		t.Errorf("the silenced list must be exactly the four of decision 4 and the two mention types: %v", blockSilenced)
+	// The four of the block record's decision 4, the two mention types
+	// (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md),
+	// and an ask to volunteer, which the asker can repeat at will.
+	if !blockSilenced[ProposalComment] || !blockSilenced[NoticeMention] || !blockSilenced[ProposalMention] ||
+		!blockSilenced[HelpVolunteerAsked] || len(blockSilenced) != 7 {
+		t.Errorf("the silenced list must be exactly the four of decision 4, the two mention types and help.volunteer_asked: %v", blockSilenced)
 	}
 	if blockSilenced[ProposalNew] {
 		t.Errorf("proposal.new is a vote owed and must not be silenced")

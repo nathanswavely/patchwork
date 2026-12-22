@@ -332,6 +332,101 @@ func personalExportSections() []personalExportSection {
 				WHERE l.user_id = ? ORDER BY n.name, l.node_id`,
 		},
 		{
+			// The kinds of help they coordinate
+			// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md):
+			// a grant a patch's admins gave them, so a fact about this
+			// person. The kind and the patch by name, and whether the grant
+			// covers all areas. Not who gave it: that is the admin's act.
+			Key: "help_kinds_coordinated", Args: 1,
+			Query: `SELECT c.kind_id, k.name AS kind_name, k.node_id, n.slug AS node_slug, n.name AS node_name,
+				c.all_areas, c.granted_at
+				FROM help_kind_coordinators c
+				JOIN help_kinds k ON k.id = c.kind_id JOIN nodes n ON n.id = k.node_id
+				WHERE c.user_id = ? ORDER BY n.name, k.position, c.kind_id`,
+		},
+		{
+			// The areas a grant above names, where it does not cover all of
+			// them, in the patch's own order.
+			Key: "help_areas_coordinated", Args: 1,
+			Query: `SELECT ca.kind_id, k.name AS kind_name, ca.area_id, a.name AS area_name
+				FROM help_coordinator_areas ca
+				JOIN help_kinds k ON k.id = ca.kind_id JOIN help_areas a ON a.id = ca.area_id
+				WHERE ca.user_id = ? ORDER BY k.position, ca.kind_id, a.position, a.id`,
+		},
+		{
+			// Their own asks to volunteer
+			// (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
+			// decision 4): the kind and the patch by name, and whether they
+			// paused it. Each area and how it was answered, and what they
+			// told the coordinators, follow. Not who answered: that is the
+			// coordinator's act. visible is the listing choice they made
+			// for the membership a yes would make (1 listed, 0 not), null
+			// if never stated.
+			Key: "help_volunteering", Args: 1,
+			Query: `SELECT v.kind_id, k.name AS kind_name, k.node_id, n.slug AS node_slug, n.name AS node_name,
+				v.paused_at, v.visible
+				FROM help_volunteers v
+				JOIN help_kinds k ON k.id = v.kind_id JOIN nodes n ON n.id = k.node_id
+				WHERE v.user_id = ? ORDER BY n.name, k.position, v.kind_id`,
+		},
+		{
+			Key: "help_volunteer_areas", Args: 1,
+			Query: `SELECT v.kind_id, k.name AS kind_name, va.area_id, a.name AS area_name,
+				va.status, va.asked_at, va.answered_at
+				FROM help_volunteer_areas va
+				JOIN help_volunteers v ON v.id = va.volunteer_id JOIN help_kinds k ON k.id = v.kind_id
+				LEFT JOIN help_areas a ON a.id = va.area_id
+				WHERE v.user_id = ? ORDER BY k.position, v.kind_id, a.position, va.id`,
+		},
+		{
+			// When they were last declined for an area of a kind, which stays
+			// when they step back. Not who declined.
+			Key: "help_volunteer_declines", Args: 1,
+			Query: `SELECT d.kind_id, k.name AS kind_name, k.node_id, n.slug AS node_slug, n.name AS node_name,
+				NULLIF(d.area_key, '') AS area_id, a.name AS area_name, d.declined_at
+				FROM help_volunteer_declines d
+				JOIN help_kinds k ON k.id = d.kind_id JOIN nodes n ON n.id = k.node_id
+				LEFT JOIN help_areas a ON a.id = d.area_key
+				WHERE d.user_id = ? ORDER BY n.name, k.position, d.kind_id, a.position, d.area_key`,
+		},
+		{
+			Key: "help_volunteer_answers", Args: 1,
+			Query: `SELECT v.kind_id, k.name AS kind_name, ans.prompt, ans.answer
+				FROM help_volunteer_answers ans
+				JOIN help_volunteers v ON v.id = ans.volunteer_id JOIN help_kinds k ON k.id = v.kind_id
+				WHERE v.user_id = ? ORDER BY k.position, v.kind_id, ans.position, ans.id`,
+		},
+		{
+			// The requests for help they asked for themselves
+			// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md):
+			// what they wrote, how they said to reach them, and where it
+			// stands. Not who coordinated it or
+			// who helped: those are other people's acts, and a volunteer's
+			// name is the volunteer's.
+			Key: "help_requests_asked", Args: 1,
+			Query: `SELECT r.id, r.kind_id, k.name AS kind_name, r.node_id, n.slug AS node_slug, n.name AS node_name,
+				a.name AS area_name, r.state, r.description, r.address, r.wanted_at, r.wanted_until, r.hands_wanted,
+				r.declined_message, hr.contact AS contact, r.created_at, r.closed_at, r.erased_at
+				FROM help_requests r JOIN help_recipients hr ON hr.id = r.recipient_id
+				JOIN help_kinds k ON k.id = r.kind_id JOIN nodes n ON n.id = r.node_id
+				LEFT JOIN help_areas a ON a.id = r.area_id
+				WHERE hr.user_id = ? ORDER BY r.created_at, r.id`,
+		},
+		{
+			// The requests they were put on as a volunteer, and what they did
+			// with each. The kind, the patch, the area, the dates and the
+			// state, and never the description, the address or who it was
+			// for: those are the other person's.
+			Key: "help_requests_helped", Args: 1,
+			Query: `SELECT r.id, r.kind_id, k.name AS kind_name, r.node_id, n.slug AS node_slug, n.name AS node_name,
+				a.name AS area_name, r.state, r.wanted_at, r.wanted_until,
+				h.assigned_at, h.accepted_at, h.given_at
+				FROM help_request_helpers h JOIN help_requests r ON r.id = h.request_id
+				JOIN help_kinds k ON k.id = r.kind_id JOIN nodes n ON n.id = r.node_id
+				LEFT JOIN help_areas a ON a.id = r.area_id
+				WHERE h.user_id = ? ORDER BY h.assigned_at, r.id`,
+		},
+		{
 			// In-app notifications they received. ADR 002 leaves these behind
 			// on a seamrip because a fork rebuilds them from what travels;
 			// here there is nothing to rebuild them from, and they are the
@@ -389,6 +484,14 @@ func personalExportSections() []personalExportSection {
 			Query: `SELECT b.blocked_id AS user_id, ` + usernameExpr("u") + ` AS username, ` + displayNameExpr("u") + ` AS display_name, b.created_at
 				FROM blocked_people b JOIN users u ON u.id = b.blocked_id
 				WHERE b.blocker_id = ? ORDER BY b.created_at, b.blocked_id`,
+		},
+		{
+			// The patches whose events they muted in the Events list, and
+			// when (docs/adr/2026-12-17-a-reader-can-mute-a-patchs-events-in-the-events-list.md).
+			Key: "muted_event_patches", Args: 1,
+			Query: `SELECT m.node_id, n.slug, n.name, m.created_at
+				FROM muted_event_patches m JOIN nodes n ON n.id = m.node_id
+				WHERE m.user_id = ? ORDER BY m.created_at, m.node_id`,
 		},
 		{
 			// Reports they filed. reviewed_by and resolution_note are the
