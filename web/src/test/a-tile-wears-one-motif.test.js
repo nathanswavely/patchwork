@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { luminance, contrastRatio, textOnColor } from '../lib/quiltTheme.js';
+import { quiltCanvasSource, quiltCanvasFiles } from './quiltCanvasSource.js';
 
 // How the quilt says what a patch is (CONTEXT.md "Corner mark", "Name
 // badge"). The motif used to be a disc in the patch's identity color, with a
@@ -14,15 +15,19 @@ import { luminance, contrastRatio, textOnColor } from '../lib/quiltTheme.js';
 // These read source text, as every frontend test here does; what the quilt
 // looks like was checked in the running app.
 const read = (p) => readFileSync(resolve(__dirname, '..', p), 'utf8');
-const quilt = read('components/QuiltCanvas.svelte');
+const quilt = quiltCanvasSource();
 // The marks' constants and pure rules live in lib/quiltMarks.js.
 const marks = read('lib/quiltMarks.js');
+const sources = [...quiltCanvasFiles(), marks];
 
 function fn(name) {
-  const src = quilt.includes(`function ${name}(`) ? quilt : marks;
+  const src = sources.find((s) => s.includes(`function ${name}(`));
+  expect(src).toBeDefined();
   const start = src.indexOf(`function ${name}(`);
   expect(start).toBeGreaterThan(-1);
-  const next = src.indexOf(src === quilt ? '\n  function ' : '\nexport function ', start + 1);
+  const lineStart = src.lastIndexOf('\n', start);
+  const prefix = lineStart === -1 ? '' : src.slice(lineStart, start);
+  const next = prefix ? src.indexOf(prefix + 'function ', start + 1) : -1;
   return src.slice(start, next === -1 ? undefined : next);
 }
 

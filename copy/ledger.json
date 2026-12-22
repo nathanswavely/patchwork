@@ -36823,7 +36823,7 @@
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2837,
+          "line": 390,
           "kind": "markup",
           "raw": "Try Again",
           "quote": null
@@ -51579,88 +51579,9 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 517,
+          "line": 187,
           "kind": "js-string",
           "raw": "This quilt",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "48d4cecfe63d",
-      "text": "'Space Grotesk Variable', system-ui, sans-serif",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 931,
-          "kind": "js-string",
-          "raw": "'Space Grotesk Variable', system-ui, sans-serif",
-          "quote": "\""
-        }
-      ]
-    },
-    {
-      "id": "2bf0f45cb444",
-      "text": "(Unclaimed)",
-      "words": 1,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1587,
-          "kind": "js-string",
-          "raw": " (Unclaimed)",
-          "quote": "'"
-        }
-      ]
-    },
-    {
-      "id": "2f59234bb7ec",
-      "text": "Find more patches",
-      "words": 3,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1879,
-          "kind": "js-string",
-          "raw": "Find more patches",
-          "quote": "'"
-        },
-        {
-          "file": "web/src/components/SocialHomeCardsPanel.svelte",
-          "line": 221,
-          "kind": "markup",
-          "raw": "Find more patches",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "0baa1ed66382",
-      "text": "Find more",
-      "words": 2,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 1901,
-          "kind": "js-string",
-          "raw": "Find more",
           "quote": "'"
         }
       ]
@@ -51676,7 +51597,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2832,
+          "line": 385,
           "kind": "markup",
           "raw": "Loading quilt...",
           "quote": null
@@ -51694,14 +51615,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2843,
+          "line": 396,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2886,
+          "line": 430,
           "kind": "markup",
           "raw": "No patches match your\n        {filterTags.length > 0 && searchQuery.trim() ? 'search and filter'\n          : filterTags.length > 0 ? 'filter' : 'search'}{quiltScope === 'my' ? ' in My Quilt' : ''}.",
           "quote": null
@@ -51722,14 +51643,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2850,
+          "line": 403,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2893,
+          "line": 437,
           "kind": "markup",
           "raw": "Clear filter",
           "quote": null
@@ -51761,14 +51682,14 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2853,
+          "line": 406,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
         },
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2896,
+          "line": 440,
           "kind": "markup",
           "raw": "Suggest a patch",
           "quote": null
@@ -51793,7 +51714,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2864,
+          "line": 412,
           "kind": "markup",
           "raw": "Your quilt is empty for now.",
           "quote": null
@@ -51811,7 +51732,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2865,
+          "line": 413,
           "kind": "markup",
           "raw": "It fills in with the patches you follow and join.",
           "quote": null
@@ -51829,7 +51750,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2874,
+          "line": 420,
           "kind": "markup",
           "raw": "This quilt is empty.",
           "quote": null
@@ -51847,7 +51768,7 @@
       "occurrences": [
         {
           "file": "web/src/components/QuiltCanvas.svelte",
-          "line": 2875,
+          "line": 421,
           "kind": "markup",
           "raw": "Create the first patch to get started.",
           "quote": null
@@ -54258,6 +54179,31 @@
           "kind": "markup",
           "raw": "Recently added",
           "quote": null
+        }
+      ]
+    },
+    {
+      "id": "2f59234bb7ec",
+      "text": "Find more patches",
+      "words": 3,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/SocialHomeCardsPanel.svelte",
+          "line": 221,
+          "kind": "markup",
+          "raw": "Find more patches",
+          "quote": null
+        },
+        {
+          "file": "web/src/lib/quilt/draw.js",
+          "line": 70,
+          "kind": "js-string",
+          "raw": "Find more patches",
+          "quote": "'"
         }
       ]
     },
@@ -64590,6 +64536,60 @@
           "raw": "notifications",
           "quote": "'",
           "at": "id"
+        }
+      ]
+    },
+    {
+      "id": "48d4cecfe63d",
+      "text": "'Space Grotesk Variable', system-ui, sans-serif",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/quilt/draw.js",
+          "line": 50,
+          "kind": "js-string",
+          "raw": "'Space Grotesk Variable', system-ui, sans-serif",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "0baa1ed66382",
+      "text": "Find more",
+      "words": 2,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/quilt/draw.js",
+          "line": 90,
+          "kind": "js-string",
+          "raw": "Find more",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "2bf0f45cb444",
+      "text": "(Unclaimed)",
+      "words": 1,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/lib/quilt/labels.js",
+          "line": 259,
+          "kind": "js-string",
+          "raw": " (Unclaimed)",
+          "quote": "'"
         }
       ]
     },

@@ -6,4 +6,3 @@
 # make filesize-ceilings, which is the one thing allowed to write it.
 #
 # Format: <lines><TAB><path>, forward slashes, sorted by path.
-3199	web/src/components/QuiltCanvas.svelte
