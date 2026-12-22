@@ -35484,7 +35484,7 @@
       "text": "Show me everything instead",
       "words": 4,
       "tier": "label",
-      "status": "unreviewed",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
