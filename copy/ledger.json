@@ -85661,7 +85661,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 402,
+          "line": 400,
           "kind": "markup",
           "raw": "Event suggestions",
           "quote": null
@@ -85679,7 +85679,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 411,
+          "line": 409,
           "kind": "markup",
           "raw": "Let non-members suggest events to this patch",
           "quote": null
@@ -85697,7 +85697,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 414,
+          "line": 412,
           "kind": "markup",
           "raw": "Suggestions wait in your events queue until an admin approves them.",
           "quote": null
@@ -85715,7 +85715,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 421,
+          "line": 419,
           "kind": "markup",
           "raw": "Who added this patch",
           "quote": null
@@ -85733,7 +85733,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 424,
+          "line": 422,
           "kind": "markup",
           "raw": "{addedBy.display_name || addedBy.username} added this patch to the quilt before it was claimed.",
           "quote": null
@@ -85751,7 +85751,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 433,
+          "line": 431,
           "kind": "markup",
           "raw": "Hide this patch from their profile",
           "quote": null
@@ -85769,7 +85769,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 442,
+          "line": 440,
           "kind": "markup",
           "raw": "We have moved",
           "quote": null
@@ -85787,7 +85787,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 445,
+          "line": 443,
           "kind": "markup",
           "raw": "Point this patch at its new home. The page here keeps working and stays\n      readable, with a banner saying where the patch went. New joins, new\n      follows and event suggestions from outside are turned away and sent to\n      the new address. Members and admins keep everything they had. Clear the\n      field to undo it.",
           "quote": null
@@ -85805,7 +85805,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/PatchSettingsInfo.svelte",
-          "line": 456,
+          "line": 454,
           "kind": "attr:placeholder",
           "raw": "https://their-quilt.example.com/patches/riverside-arts-collective",
           "quote": "\""

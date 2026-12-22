@@ -385,8 +385,6 @@
 
   <!-- Tags: picked, reordered, suggested and saved in their own component. -->
   <PatchSettingsTags {slug} {node} reload={() => patch.value.reload()} />
-    {/if}
-  </div>
 
   <PatchVisibilityAndPolicy
     {slug}
