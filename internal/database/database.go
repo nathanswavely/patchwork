@@ -35,21 +35,29 @@ func Open(path string, migrationsFS fs.FS) (*DB, error) {
 
 	var integrity string
 	if err := startup.QueryRow("PRAGMA integrity_check;").Scan(&integrity); err != nil {
-		startup.Close()
+		if cerr := startup.Close(); cerr != nil {
+			log.Printf("database: close startup conn: %v", cerr)
+		}
 		return nil, fmt.Errorf("integrity check: %w", err)
 	}
 	if integrity != "ok" {
-		startup.Close()
+		if cerr := startup.Close(); cerr != nil {
+			log.Printf("database: close startup conn: %v", cerr)
+		}
 		return nil, fmt.Errorf("integrity check failed: %s", integrity)
 	}
 	log.Println("database: integrity_check passed")
 
 	if _, err := startup.Exec("PRAGMA wal_checkpoint(TRUNCATE);"); err != nil {
-		startup.Close()
+		if cerr := startup.Close(); cerr != nil {
+			log.Printf("database: close startup conn: %v", cerr)
+		}
 		return nil, fmt.Errorf("wal checkpoint: %w", err)
 	}
 	log.Println("database: wal_checkpoint(TRUNCATE) done")
-	startup.Close()
+	if err := startup.Close(); err != nil {
+		return nil, fmt.Errorf("close startup conn: %w", err)
+	}
 
 	// Open the real pool with PRAGMAs applied per-connection via the DSN.
 	// _txlock=immediate ensures db.Begin() acquires BEGIN IMMEDIATE under WAL
@@ -70,7 +78,9 @@ func Open(path string, migrationsFS fs.FS) (*DB, error) {
 		PRAGMA cache_size = -64000;
 		PRAGMA wal_autocheckpoint = 1000;
 	`); err != nil {
-		pool.Close()
+		if cerr := pool.Close(); cerr != nil {
+			log.Printf("database: close pool: %v", cerr)
+		}
 		return nil, fmt.Errorf("set pragmas: %w", err)
 	}
 
@@ -78,7 +88,9 @@ func Open(path string, migrationsFS fs.FS) (*DB, error) {
 
 	if migrationsFS != nil {
 		if err := db.migrate(migrationsFS); err != nil {
-			pool.Close()
+			if cerr := pool.Close(); cerr != nil {
+				log.Printf("database: close pool: %v", cerr)
+			}
 			return nil, fmt.Errorf("migrate: %w", err)
 		}
 	}
@@ -146,7 +158,9 @@ func OpenReadOnly(path string, migrationsFS fs.FS) (*DB, error) {
 		PRAGMA foreign_keys = ON;
 		PRAGMA cache_size = -64000;
 	`); err != nil {
-		pool.Close()
+		if cerr := pool.Close(); cerr != nil {
+			log.Printf("database: close read-only pool: %v", cerr)
+		}
 		return nil, fmt.Errorf("set read-only pragmas: %w", err)
 	}
 
@@ -154,7 +168,9 @@ func OpenReadOnly(path string, migrationsFS fs.FS) (*DB, error) {
 
 	if migrationsFS != nil {
 		if err := db.refuseIfSchemaAheadOfBinary(migrationsFS); err != nil {
-			pool.Close()
+			if cerr := pool.Close(); cerr != nil {
+				log.Printf("database: close read-only pool: %v", cerr)
+			}
 			return nil, err
 		}
 	}
