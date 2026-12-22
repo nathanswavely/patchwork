@@ -403,8 +403,12 @@ func TestPersonalExport_SectionsBindOnlyTheCaller(t *testing.T) {
 	// events_created + event_series_created + event_links_requested + events_going
 	eventID := auth.NewUUIDv7()
 	exec(`INSERT INTO events (id, node_id, created_by, title, starts_at) VALUES (?, ?, ?, 'Bystander Event', ?)`, eventID, nodeID, bystander.ID, stamp)
+	seriesID := auth.NewUUIDv7()
 	exec(`INSERT INTO event_series (id, node_id, created_by, rule, starts_at, title) VALUES (?, ?, ?, '{"freq":"weekly","interval":1,"weekdays":["mo"]}', ?, 'Bystander Series')`,
-		auth.NewUUIDv7(), nodeID, bystander.ID, stamp)
+		seriesID, nodeID, bystander.ID, stamp)
+	// event_series_links_requested
+	exec(`INSERT INTO event_series_links (id, series_id, node_id, status, requested_by) VALUES (?, ?, ?, 'pending', ?)`,
+		auth.NewUUIDv7(), seriesID, otherNodeID, bystander.ID)
 	exec(`INSERT INTO event_links (id, event_id, node_id, status, initiated_by, requested_by) VALUES (?, ?, ?, 'pending', 'owner', ?)`,
 		auth.NewUUIDv7(), eventID, otherNodeID, bystander.ID)
 	exec(`INSERT INTO event_going (event_id, user_id) VALUES (?, ?)`, eventID, bystander.ID)

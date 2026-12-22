@@ -147,6 +147,7 @@ func deletionRules() map[string]deletionRule {
 		"tags":                   {kept, "a coined word is a vocabulary act, not the person alone (docs/adr/114). By the time somebody leaves, a tag they suggested may be worn by a dozen patches, and a suggestion still waiting stays in the queue for an admin to decide, attributed to the tombstone."},
 		"content_reports":        {kept, "a report is a moderation record; the queue must not lose its history."},
 		"label_messages":         {kept, "a message to the people who run the quilt is part of the queue's history, like a report; the account it came from is the tombstone's, and the admins clear what they have answered."},
+		"event_series_links":     {kept, "a repeating event's arrangement with another patch, neither of which is the person."},
 		"event_links":            {kept, "a link between an event and a patch, neither of which is the person."},
 		"mentions":               {kept, "part of what somebody else wrote. The row stays so the sentence still has somebody in it, and every read names the tombstone \"Deleted account\" (docs/adr/2026-12-08-a-mention-rings-one-person-who-is-already-in-the-room.md)."},
 		"election_ballots":       {kept, "an approval vote that stays counted."},

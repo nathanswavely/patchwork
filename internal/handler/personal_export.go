@@ -245,6 +245,12 @@ func personalExportSections() []personalExportSection {
 				FROM event_links WHERE requested_by = ? ORDER BY created_at`,
 		},
 		{
+			// Co-hosts they asked for on a repeating event, confirmed or not.
+			Key: "event_series_links_requested", Args: 1,
+			Query: `SELECT id, series_id, node_id, status, created_at, confirmed_at
+				FROM event_series_links WHERE requested_by = ? ORDER BY created_at`,
+		},
+		{
 			// What they recorded about a decision taken somewhere Patchwork
 			// was not (docs/adr/052, docs/adr/053).
 			Key: "attestations_recorded", Args: 1,

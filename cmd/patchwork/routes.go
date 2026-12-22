@@ -531,6 +531,13 @@ func buildRoutes(d serverDeps) (*http.ServeMux, []route) {
 	t.handleFunc("GET /api/v1/event-series/{id}", middleware.AuthRequired(d.db, handler.GetEventSeries(d.db)))
 	t.handleFunc("PATCH /api/v1/event-series/{id}", middleware.AuthRequired(d.db, handler.UpdateEventSeries(d.db)))
 	t.handleFunc("DELETE /api/v1/event-series/{id}", middleware.AuthRequired(d.db, handler.EndEventSeries(d.db)))
+	// A repeating event's co-hosts, asked once for every date
+	// (docs/adr/2026-12-22-a-repeating-event-keeps-its-co-hosts.md).
+	t.handleFunc("GET /api/v1/event-series/{id}/links", middleware.AuthRequired(d.db, handler.ListEventSeriesLinks(d.db)))
+	t.handleFunc("POST /api/v1/event-series/{id}/links", middleware.AuthRequired(d.db, handler.CreateEventSeriesLink(d.db, d.cfg)))
+	t.handleFunc("POST /api/v1/event-series/{id}/links/{nodeId}/confirm", middleware.AuthRequired(d.db, handler.ConfirmEventSeriesLink(d.db)))
+	t.handleFunc("PATCH /api/v1/event-series/{id}/links/{nodeId}", middleware.AuthRequired(d.db, handler.SetEventSeriesLinkEditRights(d.db)))
+	t.handleFunc("DELETE /api/v1/event-series/{id}/links/{nodeId}", middleware.AuthRequired(d.db, handler.RemoveEventSeriesLink(d.db)))
 	t.handleFunc("PATCH /api/v1/events/{id}/review", middleware.AuthRequired(d.db, handler.ReviewEventSubmission(d.db)))
 	// Event links (docs/adr/032): one owner, two consents.
 	t.handleFunc("POST /api/v1/events/{id}/links", middleware.AuthRequired(d.db, handler.CreateEventLink(d.db, d.cfg)))

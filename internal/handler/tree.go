@@ -360,8 +360,12 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 		// explicitly agreeing they did a thing together is the strongest
 		// event signal we have (docs/adr/032). Same tier as the
 		// created_by heuristic above, which it will eventually subsume.
+		// A repeating event counts once however many of its dates are
+		// linked, as it does for tile size (docs/adr/2026-12-20-a-repeating-
+		// event-sizes-a-tile-once.md): two patches co-hosting a weekly night
+		// agreed to one thing, not thirteen.
 		linkRows, err := db.Query(`
-			SELECT e.node_id, el.node_id, COUNT(*) * 2 AS score
+			SELECT e.node_id, el.node_id, COUNT(DISTINCT COALESCE(e.series_id, e.id)) * 2 AS score
 			FROM event_links el
 			JOIN events e ON e.id = el.event_id AND e.status = 'active'
 			JOIN nodes n1 ON e.node_id = n1.id AND n1.status IN ('active','unclaimed') AND n1.visibility = 'public'

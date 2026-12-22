@@ -277,6 +277,11 @@ const (
 	// calendars in trust.
 	EventLinkRequested NotificationType = "event.link_request"
 	EventLinkConfirmed NotificationType = "event.link_confirmed"
+	// A repeating event's co-hosts
+	// (docs/adr/2026-12-22-a-repeating-event-keeps-its-co-hosts.md): the
+	// other side's admins hear once when a co-host leaves every date, and
+	// a co-host's admins hear once when the owner changes the later dates.
+	EventSeriesLinkChanged NotificationType = "event.series_link_changed"
 
 	// A new listing matched a program this patch is credited with
 	// (docs/adr/063). Not a link and not an event of theirs — an offer to
@@ -502,6 +507,7 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 
 	EventLinkRequested: {CategoryEvents, "Event link request for your patch", AudienceAdminsOnly, PriorityHigh},
 	EventLinkConfirmed: {CategoryEvents, "Event link confirmed", AudienceAdminsOnly, PriorityNormal},
+	EventSeriesLinkChanged: {CategoryEvents, "A repeating event you co-host changed", AudienceAdminsOnly, PriorityNormal},
 
 	// Normal, not high: an offer is an invitation to act, and the event is
 	// already on the quilt under its venue whether or not anyone acts.
@@ -665,7 +671,7 @@ func TypesForCategory(cat Category) []NotificationType {
 		MembershipRemoved, MembershipNameReset, MembershipTitleSet, MembershipInvited, MembershipInterimOffer,
 		EventSuggested, EventSubmissionApproved, EventSubmissionRejected,
 		SubmissionApproved, SubmissionRejected, SubmissionClaimed,
-		EventLinkRequested, EventLinkConfirmed, ProgramOffer,
+		EventLinkRequested, EventLinkConfirmed, EventSeriesLinkChanged, ProgramOffer,
 		AdminClaimRequest, AdminClaimVerified, AdminSubmission, AdminEventSubmission, AdminEventLinkRequest,
 		AdminTagSuggestion, TagSuggestionApproved, TagSuggestionRejected,
 		AdminTrustRequest, TrustRequestApproved, TrustRequestDeclined, TrustRequestMoot, PatchTrustGranted,

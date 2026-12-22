@@ -100,6 +100,11 @@ var instanceAdminReach = map[string]struct {
 			"comparison sits inside the `unclaimed` branch alone, so an instance admin holding no role " +
 			"on a patch with admins of its own reaches no series there."},
 
+	"event_series_links.go:speaksForSeriesSide": {reachCustodyUnclaimed, 1, true,
+		"Who speaks for one side of a repeating event's co-host handshake. Written to ADR 115 like " +
+			"seriesEditable: the comparison sits inside the `unclaimed` branch alone, and it is " +
+			"deliberately not userSpeaksForNode, whose wider reach is the one this file says not to copy."},
+
 	"comments.go:CreateComment": {reachSpeech, 2, true,
 		"Commenting on a proposal and the follower-permission gate around it. Kept: speech, not authority."},
 
