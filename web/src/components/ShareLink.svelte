@@ -74,7 +74,7 @@
     }));
     const a = document.createElement('a');
     a.href = canvas.toDataURL('image/png');
-    a.download = `${slug}-qr.png`;
+    a.download = `${slug || 'link'}-qr.png`;
     a.click();
   }
 </script>

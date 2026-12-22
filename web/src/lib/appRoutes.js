@@ -102,12 +102,21 @@ export function registerAppRoutes() {
   addRoute('/patches/:slug/noticeboard/:id', 'patchNotice');
   addRoute('/patches/:slug/noticeboard', 'patchNoticeboard');
   addRoute('/patches/:slug/moderation', 'patchModerationLog');
+  // Help requests' workspace page; its sections come from lib/helpSections.js.
+  addRoute('/patches/:slug/lend-a-hand/:section', 'patchHelpDeskSection');
+  addRoute('/patches/:slug/lend-a-hand', 'patchHelpDesk');
+  // One request for help, and the form a coordinator takes one down on.
+  addRoute('/patches/:slug/ask-for-a-hand', 'patchHelpDeskAsk');
+  addRoute('/patches/:slug/help/new', 'patchHelpDeskRequestNew');
+  addRoute('/patches/:slug/help/:id', 'patchHelpDeskRequest');
   addRoute('/patches/:slug/settings/info', 'patchSettingsInfo');
   addRoute('/patches/:slug/settings/appearance', 'patchSettingsAppearance');
   addRoute('/patches/:slug/settings/members', 'patchSettingsMembers');
   addRoute('/patches/:slug/settings/sources', 'patchSettingsSources');
   addRoute('/patches/:slug/settings/notifications', 'patchSettingsNotifications');
   addRoute('/patches/:slug/settings/noticeboard', 'patchSettingsNoticeboard');
+  addRoute('/patches/:slug/settings/help', 'patchSettingsHelp');
+  addRoute('/patches/:slug/settings/help/:kind', 'patchSettingsHelpKind');
   addRoute('/patches/:slug/settings/verification', 'patchSettingsVerification');
   addRoute('/patches/:slug/settings/intro', 'patchSettingsIntro');
   addRoute('/patches/:slug/settings/danger', 'patchSettingsDanger');

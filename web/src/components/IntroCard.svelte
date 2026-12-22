@@ -1,48 +1,27 @@
 <script>
   /**
-   * Intro card (CONTEXT.md "Intro card", docs/adr/040): the non-blocking
-   * card an anonymous visitor meets on their first landing on any public
-   * surface. Mounted once in SocialShell so it follows every discovery
-   * route; this component decides per-route whether to show its full or
-   * compact form, whether to show at all (signed-in people never see it),
-   * and whether it has already been dismissed for good.
+   * Intro card (CONTEXT.md "Intro card", docs/adr/040): the one-line strip
+   * a signed-out visitor meets on their first landing anywhere but the
+   * quilt, which has the walkthrough. Mounted once in SocialShell so it
+   * follows every discovery route.
    *
-   * Corner-overlaid, never blocking — no backdrop, nothing under it is
-   * inert. Dismissed once, gone forever (lib/introCard.js); the sidebar's
-   * "What is Patchwork?" entry remains as the standing path to the About
-   * page after this card is gone.
+   * Corner-overlaid, never blocking. Dismissed once, gone forever
+   * (lib/introCard.js); the sidebar's "What is Patchwork?" entry remains as
+   * the standing path to the About page.
    */
   import { navigate } from '../stores/router.svelte.js';
   import { isLoggedIn, isAuthChecked } from '../stores/auth.svelte.js';
   import { getInstanceName } from '../stores/quilt.svelte.js';
   import { isIntroDismissed, dismissIntro } from '../lib/introCard.js';
-  import { getLabel, loadLabel } from '../stores/label.svelte.js';
 
   let { routeName = 'home' } = $props();
 
-  // Full form on a discovery surface — the first thing a cold landing sees,
-  // and the only form that carries what this quilt actually promises ("no
-  // ads, no personalized algorithm") along with Join and a worded decline.
-  // A deep link (an event someone was sent, a patch profile) gets the compact
-  // one-liner instead, so the card never competes with the content they came
-  // for.
-  //
-  // That was always the intent; the set had drifted from it. The scope
-  // variants of the two canvases were missing, and discovery mode and the
-  // events list — both cold-landing surfaces in their own right — were
-  // getting the deep-link treatment, which is how the surface built for
-  // newcomers (docs/adr/075) came to show them the thinnest version of the
-  // card.
-  const FULL_ROUTES = new Set([
-    'home', 'homeMy', 'map', 'mapMy', 'discover', 'eventList', 'eventListMy',
-  ]);
-  // The canvas views float their own chrome over the foot of the screen on
-  // mobile — the Quilt/Map/List pill — so the card has further to rise there.
-  const CANVAS_ROUTES = new Set(['home', 'homeMy', 'map', 'mapMy']);
-  // No card where the card's own destinations render — pointing someone at
-  // the page they're already reading is noise, not orientation.
-  const SUPPRESSED_ROUTES = new Set(['about', 'lining', 'label', 'legalDoc']);
-  let variant = $derived(FULL_ROUTES.has(routeName) ? 'full' : 'compact');
+  // The map floats its Quilt/Map/List pill over the foot of the screen on
+  // mobile, so the strip has further to rise there.
+  const CANVAS_ROUTES = new Set(['map', 'mapMy']);
+  // No strip where its own destination renders, and none on the quilt,
+  // which has the walkthrough (CONTEXT.md "Quilt walkthrough").
+  const SUPPRESSED_ROUTES = new Set(['about', 'lining', 'label', 'legalDoc', 'home', 'homeMy']);
 
   let dismissed = $state(isIntroDismissed());
   let instanceName = $derived(getInstanceName());
@@ -50,11 +29,6 @@
     isAuthChecked() && !isLoggedIn() && !dismissed &&
     !SUPPRESSED_ROUTES.has(routeName)
   );
-
-  // "Real human neighbors" links to the Label only once one is published:
-  // on a quilt that hasn't written it, the link would open "No Label yet".
-  let label = $derived(getLabel());
-  $effect(() => { if (visible) loadLabel(); });
 
   // The card floats over the foot of the screen on mobile, so the shell has
   // to leave room for it or it lands on whatever sits at the bottom of a
@@ -98,44 +72,13 @@
     e.preventDefault();
     navigate('/about');
   }
-
-  function goLabel(e) {
-    e.preventDefault();
-    navigate('/label');
-  }
-
-  function goJoin(e) {
-    e.preventDefault();
-    navigate('/login');
-  }
 </script>
 
 {#if visible}
-  <div
-    class="intro-card"
-    class:compact={variant === 'compact'}
-    class:canvas={CANVAS_ROUTES.has(routeName)}
-    bind:this={cardEl}
-  >
-    {#if variant === 'full'}
-      <h2 class="intro-heading">{instanceName} is a quilt of the communities around you.</h2>
-      <p class="intro-body">
-        Like Wikipedia but for connecting your community. Built and managed by your {#if label?.published}<a href="/label" class="intro-label-link" onclick={goLabel}>real human neighbors</a>{:else}real human neighbors{/if} without ads, personalized algorithm, or AI training.
-      </p>
-      <div class="intro-actions">
-        <a href="/about" class="intro-about" onclick={goAbout}>What is Patchwork?</a>
-        <a href="/login" class="lt-btn lt-btn-primary intro-join" onclick={goJoin}>Join</a>
-      </div>
-      <!-- The full card's only dismissal, and deliberately a worded one: a
-           × closes a box, this answers the card's actual question — you can
-           read this quilt without an account. Leaving Join as the only named
-           way forward implied otherwise. Dismisses for good, as the × did. -->
-      <button class="intro-lurk" onclick={dismiss}>I'll lurk for now</button>
-    {:else}
-      <span class="intro-line">{instanceName} is a quilt of the communities around you.</span>
-      <a href="/about" class="intro-about" onclick={goAbout}>What is Patchwork?</a>
-      <button class="intro-dismiss" onclick={dismiss} aria-label="Dismiss">&times;</button>
-    {/if}
+  <div class="intro-card compact" class:canvas={CANVAS_ROUTES.has(routeName)} bind:this={cardEl}>
+    <span class="intro-line">{instanceName} is a quilt of the communities around you.</span>
+    <a href="/about" class="intro-about" onclick={goAbout}>What is Patchwork?</a>
+    <button class="intro-dismiss" onclick={dismiss} aria-label="Dismiss">&times;</button>
   </div>
 {/if}
 
@@ -170,8 +113,6 @@
     bottom: 16px;
   }
 
-  /* Compact only. The one-line strip has no room for a worded decline, so
-     it keeps the × as its dismissal; the full card's is `.intro-lurk`. */
   .intro-card.compact .intro-dismiss {
     position: absolute;
     top: 50%;
@@ -191,30 +132,6 @@
     opacity: 1;
   }
 
-  .intro-heading {
-    margin: 0 0 8px;
-    font-size: 1rem;
-    font-weight: 700;
-  }
-
-  .intro-body {
-    margin: 0 0 14px;
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-    line-height: 1.5;
-  }
-
-  .intro-label-link {
-    color: var(--color-primary);
-    text-decoration: underline;
-  }
-
-  .intro-actions {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-
   .intro-about {
     font-size: 0.85rem;
     font-weight: 600;
@@ -223,30 +140,6 @@
   }
 
   .intro-about:hover {
-    text-decoration: underline;
-  }
-
-  .intro-join {
-    font-size: 0.85rem;
-  }
-
-  /* Quieter than both actions above it — declining should be easy to find
-     and never compete with them for attention. Still the full card's only
-     way out, so it can't recede any further than this. */
-  .intro-lurk {
-    display: block;
-    margin: 10px 0 0;
-    padding: 0;
-    border: none;
-    background: none;
-    font-size: 0.8rem;
-    color: var(--color-text-muted);
-    cursor: pointer;
-    text-align: left;
-  }
-
-  .intro-lurk:hover {
-    color: var(--color-text);
     text-decoration: underline;
   }
 

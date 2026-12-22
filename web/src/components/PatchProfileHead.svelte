@@ -1,4 +1,5 @@
 <script>
+  import { setPageMeta } from '../lib/pageMeta.js';
   import { nodeFromPayload } from '../lib/patchLocations.js';
   /**
    * The patch profile's head (CONTEXT.md "Patch profile", "Docked profile",
@@ -32,6 +33,7 @@
   import PatchDesign from './PatchDesign.svelte';
   import PatchRelationship from './PatchRelationship.svelte';
   import PatchOverflow from './PatchOverflow.svelte';
+  import ShareButton from './ShareButton.svelte';
   import PatchProfileStats from './PatchProfileStats.svelte';
   import MovedNotice from './MovedNotice.svelte';
   import { getPendingMembershipSlugs, getInvitedMembershipSlugs, getMembershipRoles, loadMemberships } from '../stores/memberships.svelte.js';
@@ -39,6 +41,8 @@
   import { identityColorForPatch } from '../lib/quiltTheme.js';
   import MadeWithAI from './MadeWithAI.svelte';
   import TellTheOwner from './TellTheOwner.svelte';
+  import LendAHandDoor from './LendAHandDoor.svelte';
+  import AskForAHandDoor from './AskForAHandDoor.svelte';
   import { getOutreachEnabled, resetFilters, setSelectedTags } from '../stores/quilt.svelte.js';
 
   // `layout` is the container's word about the room, never about the patch:
@@ -105,6 +109,16 @@
   // banned viewer a moment later.
   let isBanned = $derived(loaded ? loaded.isBanned : false);
   let hasStanding = $derived(['follower', 'member', 'admin'].includes(membershipRole));
+  // The "Lend a hand" door, for anyone not already in the room, who has the tab.
+  let lendAHand = $derived(
+    loaded?.takesVolunteers === true && !isUnclaimed && !isBanned && !node?.moved_to
+      && membershipRole !== 'member' && membershipRole !== 'admin'
+  );
+  // The "Ask for a hand" door, for the patch's own people, who may ask.
+  let askForAHand = $derived(
+    loaded?.takesRequests === true && !isUnclaimed && !isBanned
+      && (membershipRole === 'member' || membershipRole === 'admin')
+  );
   let requestPending = $derived(getPendingMembershipSlugs().has(slug));
   // An unanswered invitation (docs/adr/098): like a request, it lives in
   // the viewer's own store and never in the node payload, which reports
@@ -158,6 +172,8 @@
         viewerTrusted: data.viewer_trusted === true,
         liningStatus: data.lining_status || '',
         isBanned: data.is_banned || false,
+        takesVolunteers: data.takes_volunteers === true,
+        takesRequests: data.takes_requests === true,
         followerPermissions: (data.node || data).follower_permissions || null,
       };
       // The glimpses need the standing facts this fetch carries, and one
@@ -165,6 +181,7 @@
       // again (docs/adr/094 decision 9).
       onLoaded(loaded);
       followPatchSlug(slug, loaded.node?.slug);
+      setPageMeta({ title: loaded.node?.name, description: loaded.node?.description });
     } catch (e) {
       error = patchLoadError(e);
       archivedName = archivedPatchName(e);
@@ -259,7 +276,8 @@
             <span>Settings</span>
           </a>
         {/if}
-        <PatchOverflow {slug} {node} {isAdmin} {isUnclaimed} {hasStanding} onViewDesign={() => { designOpen = true; }} />
+        <ShareButton {slug} name={node.name} cover />
+        <PatchOverflow {slug} {node} {isAdmin} {isUnclaimed} {hasStanding} {liningStatus} onViewDesign={() => { designOpen = true; }} />
       </div>
     </div>
     <PatchDesign open={designOpen} onClose={() => { designOpen = false; }} {node} {slug} {isAdmin} />
@@ -414,6 +432,8 @@
       {liningStatus}
       onChanged={reloadStanding}
     />
+    {#if lendAHand}<LendAHandDoor {slug} />{/if}
+    {#if askForAHand}<AskForAHandDoor {slug} />{/if}
   </div>
   </div>
 {/if}
@@ -673,6 +693,12 @@
   .profile-actions {
     display: flex;
     justify-content: center;
+  }
+
+  /* The "Lend a hand" door wraps beside the row on a narrow head. */
+  .profile-actions:has(:global(.lend-a-hand)) {
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
   /* ---- The docked layout: a box the profile fills (docs/adr/094) ------ */

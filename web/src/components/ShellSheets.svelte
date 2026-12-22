@@ -4,14 +4,15 @@
    * Label's info button and summary sheet (docs/adr/023) and the filter
    * button and sheet (docs/adr/033).
    */
-  import { navigate } from '../stores/router.svelte.js';
+  import { navigate, getPath } from '../stores/router.svelte.js';
+  import { replayWalkthrough } from '../lib/quiltWalkthrough.svelte.js';
   import {
     getInstanceName, getActiveFilterCount, getSheetLensCount,
     getNotFollowingInSheet, getNotFollowingOnly, toggleNotFollowingOnly,
   } from '../stores/quilt.svelte.js';
   import { FunnelSimple, Info } from 'phosphor-svelte';
   import FilterChips from './FilterChips.svelte';
-  import { getLabel, loadLabel, formatMoney } from '../stores/label.svelte.js';
+  import { getLabel, loadLabel } from '../stores/label.svelte.js';
 
   let { isQuiltRoute = false, dockOpen = false, filterSheetOpen = $bindable(false) } = $props();
 
@@ -25,6 +26,14 @@
     // Leaving the quilt view closes the sheet.
     if (!isQuiltRoute) labelSheetOpen = false;
   });
+
+  // The walkthrough is the quilt's, so from the map or the list it goes
+  // to the quilt first.
+  function showWalkthrough() {
+    labelSheetOpen = false;
+    replayWalkthrough();
+    if (getPath() !== '/' && getPath() !== '/my') navigate('/');
+  }
 
   // Mobile canvas filter sheet (docs/adr/033): open-while-using, dismissed
   // when done — never a preference, unlike the chips' collapse state.
@@ -100,11 +109,6 @@
     <p class="label-sheet-line">
       Stewarded by {(label.stewards || []).map((s) => `@${s.username}`).join(', ')}
     </p>
-    {#if label.total_monthly_minor > 0}
-      <p class="label-sheet-line">
-        About {formatMoney(label.total_monthly_minor, label.currency)}/month to keep running
-      </p>
-    {/if}
     <!-- Two ways onward, About first: what this is, then who runs it.
          "About" is the user menu's word for the same page, so the two
          agree. -->
@@ -116,6 +120,7 @@
       >
         About
       </a>
+      <button class="label-sheet-link" onclick={showWalkthrough}>How the quilt works</button>
       <a
         href="/label"
         class="label-sheet-link"
@@ -309,6 +314,11 @@
       font-weight: 600;
       color: var(--color-primary);
       text-decoration: none;
+      padding: 0;
+      border: none;
+      background: none;
+      font-family: inherit;
+      cursor: pointer;
     }
   }
 </style>

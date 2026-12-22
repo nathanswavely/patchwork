@@ -60,37 +60,21 @@ describe('intro card placement', () => {
   });
 });
 
-// Which form a landing gets (docs/adr/040, docs/adr/075).
-describe('intro card variant', () => {
-  it('gives every discovery surface the full card', () => {
-    // The full card is the only form carrying "no ads, no personalized
-    // algorithm", Join, and the worded decline. Discovery mode and the
-    // events list are cold landings in their own right; the scope variants
-    // of the canvases are the same surfaces under a different lens.
-    const src = source('components/IntroCard.svelte');
-    const set = src.slice(src.indexOf('FULL_ROUTES'), src.indexOf('CANVAS_ROUTES'));
-    for (const r of ['home', 'homeMy', 'map', 'mapMy', 'discover', 'eventList', 'eventListMy']) {
-      expect(set).toContain(`'${r}'`);
-    }
+// One form (docs/adr/2026-12-20-the-quilt-gets-a-walkthrough-and-nothing-else-does.md).
+describe('intro card form', () => {
+  const src = source('components/IntroCard.svelte');
+
+  it('is the one-line strip everywhere it shows', () => {
+    // The full card's pitch is About's to make, and its Join is in the bar.
+    expect(src).not.toContain('FULL_ROUTES');
+    expect(src).not.toContain('lurk');
+    expect(src).not.toContain('intro-join');
+    expect(src).toContain('class="intro-card compact"');
   });
 
-  it('keeps the compact strip for deep links', () => {
-    // An event someone was sent, a patch profile — the card must not compete
-    // with the content they came for.
-    const src = source('components/IntroCard.svelte');
-    const set = src.slice(src.indexOf('FULL_ROUTES'), src.indexOf('CANVAS_ROUTES'));
-    expect(set).not.toContain("'eventDetail'");
-    expect(set).not.toContain("'patchProfile'");
-  });
-});
-
-// "Real human neighbors" points at the Label, which names the people running
-// the quilt. A quilt that hasn't published one would send a newcomer to
-// "No Label yet", so the words stay plain text until there is one.
-describe('intro card Label link', () => {
-  it('links to the Label only once it is published', () => {
-    const src = source('components/IntroCard.svelte');
-    expect(src).toContain("from '../stores/label.svelte.js'");
-    expect(src).toMatch(/\{#if label\?\.published\}<a href="\/label"[^>]*>real human neighbors<\/a>\{:else\}real human neighbors\{\/if\}/);
+  it('stays off the quilt, which has the walkthrough', () => {
+    const set = src.slice(src.indexOf('SUPPRESSED_ROUTES'), src.indexOf('let dismissed'));
+    expect(set).toContain("'home'");
+    expect(set).toContain("'homeMy'");
   });
 });

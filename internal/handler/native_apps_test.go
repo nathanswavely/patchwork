@@ -693,6 +693,8 @@ func TestApplinksClaimMatchesTheClientsRoutes(t *testing.T) {
 		// The page sent to whoever runs an unclaimed patch: a web doorway the
 		// client has no screen for (docs/adr/2026-12-05-anyone-can-tell-the-owner.md).
 		"/patches/the-loom/yours",
+		// Help requests' workspace page, which the client has no screen for.
+		"/patches/the-loom/lend-a-hand", "/patches/the-loom/lend-a-hand/volunteers",
 		"/patches/the-loom/manage", "/patches/the-loom/manage/members",
 		"/patches/the-loom/governance/new", "/patches/the-loom/governance/rules",
 		"/patches/the-loom/governance/rules/propose", "/patches/the-loom/governance/docs/new",

@@ -123,6 +123,20 @@ func PatchNoticeboardReports(slug string) string {
 	return Patch(slug) + "/settings/noticeboard"
 }
 
+// LendAHand is a patch's help-request workspace page, where volunteers and
+// coordinators work — /patches/:slug/lend-a-hand
+// (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md).
+func LendAHand(slug string) string {
+	return Patch(slug) + "/lend-a-hand"
+}
+
+// LendAHandSection is one section of that page —
+// /patches/:slug/lend-a-hand/:section. "volunteers" is where a coordinator
+// answers asks to volunteer.
+func LendAHandSection(slug, section string) string {
+	return LendAHand(slug) + "/" + section
+}
+
 // AdminReports is the instance admins' report queue —
 // /admin/review/reports. The flat /admin/reports still redirects there, but
 // a link we mint should name the route itself.

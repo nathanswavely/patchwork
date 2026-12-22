@@ -11,8 +11,8 @@
    * On a narrow screen the tabs are a bottom bar (Liquid Textile's
    * .lt-tabbar), where the quilt's own rail sits at that width, so a
    * phone's navigation is at the foot of the screen everywhere.
-   * workspaceTabs never returns more than five, which is what makes a bar
-   * of fixed slots possible. A single tab is no choice at all and gets no
+   * The bar holds five tabs at most (tabBar); with six, the row stays a
+   * scrolling row of tabs at the top. A single tab is no choice at all and gets no
    * bar. The relationship cluster stays at the top.
    */
   import { setContext } from 'svelte';
@@ -20,6 +20,7 @@
   import { patchLoadError, archivedPatchName } from '../lib/patchError.js';
   import { navigate, followPatchSlug } from '../stores/router.svelte.js';
   import { setPatchName } from '../stores/patchName.svelte.js';
+  import { setPageMeta } from '../lib/pageMeta.js';
   import { workspaceFinderProvider, workspaceFinderSearch, WORKSPACE_TYPE_ORDER } from '../lib/finderProviders.js';
   import { workspaceTabs } from '../lib/patchWorkspace.js';
   import { ltTabs } from '../lib/lt.js';
@@ -30,7 +31,7 @@
   import PatchRelationship from './PatchRelationship.svelte';
   import PatchBarMenu from './PatchBarMenu.svelte';
   import { getPendingMembershipSlugs, getInvitedMembershipSlugs, loadMemberships } from '../stores/memberships.svelte.js';
-  import { Scales, UsersThree, CalendarBlank, GearSix, Eye, Chalkboard } from 'phosphor-svelte';
+  import { Scales, UsersThree, CalendarBlank, GearSix, Eye, Chalkboard, HandHeart } from 'phosphor-svelte';
 
   // up: where this route's "up" goes when it has no section list on screen
   // (lib/patchWorkspace.js workspaceUpLink), or null.
@@ -57,6 +58,10 @@
   let addedBy = $state(null);
   let addedByHidden = $state(false);
   let isBanned = $state(false);
+  // Whether the patch takes volunteers ("Lend a hand"), top of the payload
+  // beside is_unclaimed.
+  let takesVolunteers = $state(false);
+  let takesRequests = $state(false);
   let breadcrumbExtra = $state([]);
 
   let verificationDomain = $state('');
@@ -149,11 +154,14 @@
       addedBy = data.added_by || null;
       addedByHidden = data.added_by_hidden === true;
       isBanned = data.is_banned || false;
+      takesVolunteers = data.takes_volunteers === true;
+      takesRequests = data.takes_requests === true;
       verificationDomain = data.verification_domain || '';
       contactEmail = data.contact_email || '';
       contactUrl = data.contact_url || '';
       setPatchName(node?.name || slug);
       followPatchSlug(slug, node?.slug);
+      setPageMeta({ title: node?.name, description: node?.description });
     } catch (e) {
       error = patchLoadError(e);
       archivedName = archivedPatchName(e) || (e?.data?.archived ? slug : '');
@@ -195,6 +203,7 @@
     members: UsersThree,
     events: CalendarBlank,
     noticeboard: Chalkboard,
+    'lend-a-hand': HandHeart,
     settings: GearSix,
   };
 
@@ -205,12 +214,18 @@
       membershipRole,
       followerPermissions,
       publicMemberList: node?.public_member_list || 'everyone',
+      takesVolunteers,
+      takesRequests,
     }).map((t) => ({
       ...t,
       href: `${basePath}/${t.id}`,
       icon: TAB_ICONS[t.id],
     }))
   );
+
+  // Liquid Textile's bar holds five tabs at most. An admin of a patch that
+  // takes volunteers has six, and keeps the scrolling tab row on a phone.
+  const tabBar = $derived(tabs.length >= 2 && tabs.length <= 5);
 
   let finderProvider = $derived(workspaceFinderProvider(slug));
   let finderSearch = $derived(workspaceFinderSearch(slug));
@@ -302,7 +317,7 @@
            (f2660b9). At or below 768px, two or more tabs are its tab bar. -->
       <nav
         class="lt-tabs workspace-tabs"
-        class:lt-tabbar={tabs.length >= 2}
+        class:lt-tabbar={tabBar}
         class:single={tabs.length < 2}
         use:ltTabs={{ current: activeTab }}
       >
@@ -341,7 +356,7 @@
     </div>
 
     <!-- Tab content -->
-    <div class="workspace-body work-content" class:over-tab-bar={tabs.length >= 2}>
+    <div class="workspace-body work-content" class:over-tab-bar={tabBar}>
       {@render children()}
     </div>
   {/if}

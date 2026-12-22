@@ -2,6 +2,7 @@
   import { CalendarBlank, CalendarPlus, Check, MapPin, ArrowsClockwise, PencilSimple, ArrowSquareOut, Ticket } from 'phosphor-svelte';
   import { api } from '../lib/api.js';
   import { navigate } from '../stores/router.svelte.js';
+  import { setPageMeta } from '../lib/pageMeta.js';
   import { isAdmin, getUser } from '../stores/auth.svelte.js';
   import { getMembershipRoles } from '../stores/memberships.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
@@ -10,6 +11,7 @@
   import EventTierChip from '../components/EventTierChip.svelte';
   import MadeWithAI from '../components/MadeWithAI.svelte';
   import ReportButton from '../components/ReportButton.svelte';
+  import ShareButton from '../components/ShareButton.svelte';
   import { formatEventDateLong as formatDate, formatEventTime as formatTime } from '../lib/datetime.js';
   import { describeRepeat } from '../lib/repeat.js';
   import { admissionLabel } from '../lib/admission.js';
@@ -48,6 +50,7 @@
     error = '';
     try {
       event = await api(`events/${id}`);
+      if (id === eventId) setPageMeta({ title: event.title, description: event.description });
     } catch (e) {
       event = null;
       error = e.message || 'Event not found';
@@ -415,6 +418,7 @@
           <CalendarPlus size={14} weight="duotone" />
           Add to calendar
         </a>
+        <ShareButton url="{window.location.origin}/events/{event.id}" name={event.title} />
       </div>
       {#if canMarkGoing}
         <p class="going-note lt-muted">

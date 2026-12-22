@@ -435,14 +435,36 @@ func TestPersonalExport_SectionsBindOnlyTheCaller(t *testing.T) {
 	exec(`INSERT INTO patch_notification_levels (id, user_id, node_id, level) VALUES (?, ?, ?, 'important')`, auth.NewUUIDv7(), bystander.ID, nodeID)
 	exec(`INSERT INTO notifications (id, user_id, type, title) VALUES (?, ?, 'proposal.created', 'Bystander Notif')`, auth.NewUUIDv7(), bystander.ID)
 
+	// help_kinds_coordinated + help_areas_coordinated
+	helpKindID, helpAreaID := auth.NewUUIDv7(), auth.NewUUIDv7()
+	exec(`INSERT INTO help_areas (id, node_id, name, created_at, updated_at) VALUES (?, ?, 'Southeast', ?, ?)`, helpAreaID, nodeID, stamp, stamp)
+	exec(`INSERT INTO help_kinds (id, node_id, name, created_at, updated_at) VALUES (?, ?, 'Snow', ?, ?)`, helpKindID, nodeID, stamp, stamp)
+	exec(`INSERT INTO help_kind_coordinators (kind_id, user_id, all_areas, granted_by, granted_at) VALUES (?, ?, 0, ?, ?)`, helpKindID, bystander.ID, third.ID, stamp)
+	exec(`INSERT INTO help_coordinator_areas (kind_id, user_id, area_id) VALUES (?, ?, ?)`, helpKindID, bystander.ID, helpAreaID)
+
+	// help_volunteering + help_volunteer_areas + help_volunteer_answers
+	helpVolunteerID := auth.NewUUIDv7()
+	exec(`INSERT INTO help_volunteers (id, kind_id, user_id) VALUES (?, ?, ?)`, helpVolunteerID, helpKindID, bystander.ID)
+	exec(`INSERT INTO help_volunteer_areas (id, volunteer_id, area_id, status, asked_at) VALUES (?, ?, ?, 'pending', ?)`, auth.NewUUIDv7(), helpVolunteerID, helpAreaID, stamp)
+	exec(`INSERT INTO help_volunteer_answers (id, volunteer_id, prompt, answer) VALUES (?, ?, 'Shovel?', 'Two')`, auth.NewUUIDv7(), helpVolunteerID)
+	// help_volunteer_declines
+	exec(`INSERT INTO help_volunteer_declines (kind_id, user_id, area_key, declined_at, declined_by) VALUES (?, ?, ?, ?, ?)`, helpKindID, bystander.ID, helpAreaID, stamp, third.ID)
+
+	// help_requests_asked + help_requests_helped
+	helpRecipientID, helpRequestID := auth.NewUUIDv7(), auth.NewUUIDv7()
+	exec(`INSERT INTO help_recipients (id, node_id, user_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`, helpRecipientID, nodeID, bystander.ID, stamp, stamp)
+	exec(`INSERT INTO help_requests (id, node_id, kind_id, recipient_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)`, helpRequestID, nodeID, helpKindID, helpRecipientID, stamp, stamp)
+	exec(`INSERT INTO help_request_helpers (request_id, user_id, assigned_at) VALUES (?, ?, ?)`, helpRequestID, bystander.ID, stamp)
+
 	// connected_quilts + remote_follows
 	exec(`INSERT INTO user_quilts (id, user_id, url, name) VALUES (?, ?, 'https://other.example', 'Other Quilt')`, auth.NewUUIDv7(), bystander.ID)
 	exec(`INSERT INTO remote_follows (id, user_id, quilt_url, node_ap_id, node_slug, node_name) VALUES (?, ?, 'https://other.example', 'https://other.example/ap/nodes/1', 'remote', 'Remote')`,
 		auth.NewUUIDv7(), bystander.ID)
 
-	// mentions_of_you + blocked_people + reports_filed + label_messages_sent + steward_listing + activity_log
+	// mentions_of_you + blocked_people + muted_event_patches + reports_filed + label_messages_sent + steward_listing + activity_log
 	exec(`INSERT INTO mentions (id, notice_id, slot, user_id) VALUES (?, ?, 0, ?)`, auth.NewUUIDv7(), noticeID, bystander.ID)
 	exec(`INSERT INTO blocked_people (blocker_id, blocked_id) VALUES (?, ?)`, bystander.ID, third.ID)
+	exec(`INSERT INTO muted_event_patches (user_id, node_id) VALUES (?, ?)`, bystander.ID, nodeID)
 	exec(`INSERT INTO content_reports (id, reporter_id, entity_type, entity_id, reason, node_id) VALUES (?, ?, 'notice', ?, 'spam', ?)`, auth.NewUUIDv7(), bystander.ID, noticeID, nodeID)
 	exec(`INSERT INTO label_messages (id, sender_id, topic, body) VALUES (?, ?, 'other', 'Bystander msg')`, auth.NewUUIDv7(), bystander.ID)
 	exec(`INSERT INTO label_stewards (id, user_id, blurb) VALUES (?, ?, 'Bystander steward')`, auth.NewUUIDv7(), bystander.ID)
