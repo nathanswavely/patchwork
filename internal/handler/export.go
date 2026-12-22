@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 
 	"github.com/patchwork-toolkit/patchwork/internal/config"
@@ -21,7 +22,11 @@ func AdminExport(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		w.Header().Set("Content-Disposition", "attachment; filename=patchwork-export.zip")
 
 		zw := zip.NewWriter(w)
-		defer zw.Close()
+		defer func() {
+			if err := zw.Close(); err != nil {
+				log.Printf("export: close zip: %v", err)
+			}
+		}()
 
 		writeJSONToZip(zw, "instance.json", map[string]interface{}{
 			"name":        settings.EffectiveName(db, cfg),
@@ -42,14 +47,18 @@ func AdminExport(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			// archive itself so the failure is visible to the downloader.
 			f, cerr := zw.Create("EXPORT_FAILED.txt")
 			if cerr == nil {
-				fmt.Fprintf(f, "export aborted: %v\n", err)
+				if _, werr := fmt.Fprintf(f, "export aborted: %v\n", err); werr != nil {
+					log.Printf("export: write error marker: %v", werr)
+				}
 			}
 			return
 		}
 
 		readme, err := zw.Create("README.txt")
 		if err == nil {
-			fmt.Fprint(readme, seamrip.ReadmeText)
+			if _, werr := fmt.Fprint(readme, seamrip.ReadmeText); werr != nil {
+				log.Printf("export: write readme: %v", werr)
+			}
 		}
 	}
 }
@@ -62,5 +71,7 @@ func writeJSONToZip(zw *zip.Writer, name string, data interface{}) {
 	}
 	enc := json.NewEncoder(f)
 	enc.SetIndent("", "  ")
-	enc.Encode(data)
+	if err := enc.Encode(data); err != nil {
+		log.Printf("export: encode %s: %v", name, err)
+	}
 }

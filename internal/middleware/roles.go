@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"strings"
 
@@ -57,10 +58,14 @@ func RequireNodeRole(db *database.DB, roles ...string) func(http.HandlerFunc) ht
 			}
 
 			var count int
-			db.QueryRow(
+			if err := db.QueryRow(
 				fmt.Sprintf("SELECT COUNT(*) FROM memberships WHERE user_id = ? AND node_id = ? AND status = 'active' AND role IN (%s)", strings.Join(placeholders, ",")),
 				args...,
-			).Scan(&count)
+			).Scan(&count); err != nil {
+				log.Printf("middleware: check node role for user %s on node %s: %v", user.ID, nodeID, err)
+				http.Error(w, `{"error":"internal server error"}`, http.StatusInternalServerError)
+				return
+			}
 
 			if count == 0 {
 				http.Error(w, `{"error":"insufficient permissions"}`, http.StatusForbidden)

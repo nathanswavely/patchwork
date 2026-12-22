@@ -144,7 +144,7 @@ func BulkCreateEvents(db *database.DB) http.HandlerFunc {
 		if rowErrors != nil {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusBadRequest)
-			json.NewEncoder(w).Encode(map[string]any{"errors": rowErrors})
+			encodeJSON(w, map[string]any{"errors": rowErrors})
 			return
 		}
 
@@ -210,6 +210,6 @@ func BulkCreateEvents(db *database.DB) http.HandlerFunc {
 			reachDetail(map[string]any{"created": created, "skipped": skipped}, actingWithoutRoleOrGrant(db, user, nodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]int{"created": created, "skipped": skipped})
+		encodeJSON(w, map[string]int{"created": created, "skipped": skipped})
 	}
 }

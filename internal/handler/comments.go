@@ -3,6 +3,7 @@ package handler
 import (
 	"database/sql"
 	"encoding/json"
+	"log"
 	"net/http"
 	"strings"
 
@@ -215,7 +216,7 @@ func ListComments(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"items": topLevel,
 		})
 	}
@@ -262,8 +263,12 @@ func announceProposalComment(db *database.DB, r *http.Request, user *model.User,
 
 	// Notify proposal participants about the new comment.
 	var nodeSlugN, nodeNameN, proposalTitle string
-	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN)
-	db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&proposalTitle)
+	if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlugN, &nodeNameN); err != nil {
+		log.Printf("comments: lookup node %s: %v", nodeID, err)
+	}
+	if err := db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&proposalTitle); err != nil {
+		log.Printf("comments: lookup proposal %s: %v", proposalID, err)
+	}
 	commented := notifications.Event{
 		Type:     notifications.ProposalComment,
 		NodeID:   nodeID,
@@ -390,7 +395,7 @@ func CreateComment(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(c)
+		encodeJSON(w, c)
 	}
 }
 
@@ -471,7 +476,7 @@ func UpdateComment(db *database.DB) http.HandlerFunc {
 		c.Body, c.Mentions, c.UnnamedMentions = renderMentions(db, commentMentions(c.ID), nodeID, commentReader(db, nodeID, proposalID, viewerIsInPatchRoom(db, r, nodeID)), c.Body)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(c)
+		encodeJSON(w, c)
 	}
 }
 
@@ -517,7 +522,7 @@ func DeleteComment(db *database.DB) http.HandlerFunc {
 			reachDetail(map[string]any{"proposal_id": proposalID, "author_id": authorID}, !isAuthor && actingWithoutRole(db, user, nodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "deleted"})
+		encodeJSON(w, map[string]string{"status": "deleted"})
 	}
 }
 
@@ -590,7 +595,7 @@ func AddReaction(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -633,6 +638,6 @@ func RemoveReaction(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }

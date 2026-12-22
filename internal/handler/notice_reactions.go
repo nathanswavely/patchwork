@@ -118,7 +118,7 @@ func addReaction(db *database.DB, on reactionTarget) http.HandlerFunc {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(map[string]interface{}{"reactions": reactionsFor(db, on, user.ID, []string{id})[id]})
+		encodeJSON(w, map[string]interface{}{"reactions": reactionsFor(db, on, user.ID, []string{id})[id]})
 	}
 }
 
@@ -135,7 +135,7 @@ func removeReaction(db *database.DB, on reactionTarget) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"reactions": reactionsFor(db, on, user.ID, []string{id})[id]})
+		encodeJSON(w, map[string]interface{}{"reactions": reactionsFor(db, on, user.ID, []string{id})[id]})
 	}
 }
 

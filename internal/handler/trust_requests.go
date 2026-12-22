@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -244,7 +245,9 @@ func GetMyTrustRequest(db *database.DB) http.HandlerFunc {
 		user := middleware.UserFromContext(r.Context())
 		sweepMootTrustRequests(db)
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(trustRequestPayload(db, user.ID))
+		if err := json.NewEncoder(w).Encode(trustRequestPayload(db, user.ID)); err != nil {
+			log.Printf("trust_requests: encode response: %v", err)
+		}
 	}
 }
 
@@ -286,9 +289,13 @@ func CreateTrustRequest(db *database.DB) http.HandlerFunc {
 		// One open ask per person (decision 7). Enforced here rather than by a
 		// partial unique index, because 'declined' is not spent forever.
 		var pendingID string
-		db.QueryRow(
+		if err := db.QueryRow(
 			`SELECT id FROM trust_requests WHERE user_id = ? AND status = 'pending' LIMIT 1`, user.ID,
-		).Scan(&pendingID)
+		).Scan(&pendingID); err != nil && err != sql.ErrNoRows {
+			log.Printf("trust_requests: check pending request for user %s: %v", user.ID, err)
+			http.Error(w, `{"error":"failed to record the request"}`, http.StatusInternalServerError)
+			return
+		}
 		if pendingID != "" {
 			http.Error(w, `{"error":"you already have a request waiting"}`, http.StatusConflict)
 			return
@@ -296,17 +303,23 @@ func CreateTrustRequest(db *database.DB) http.HandlerFunc {
 
 		var lastStatus string
 		var lastDecidedAt sql.NullString
-		db.QueryRow(
+		if err := db.QueryRow(
 			`SELECT status, decided_at FROM trust_requests WHERE user_id = ? ORDER BY created_at DESC LIMIT 1`,
 			user.ID,
-		).Scan(&lastStatus, &lastDecidedAt)
+		).Scan(&lastStatus, &lastDecidedAt); err != nil && err != sql.ErrNoRows {
+			log.Printf("trust_requests: check cooldown for user %s: %v", user.ID, err)
+			http.Error(w, `{"error":"failed to record the request"}`, http.StatusInternalServerError)
+			return
+		}
 		if again := canAskAgainAt(lastStatus, lastDecidedAt); again != "" {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusConflict)
-			json.NewEncoder(w).Encode(map[string]interface{}{
+			if err := json.NewEncoder(w).Encode(map[string]interface{}{
 				"error":            "you can ask again on " + again[:10],
 				"can_ask_again_at": again,
-			})
+			}); err != nil {
+				log.Printf("trust_requests: encode cooldown response: %v", err)
+			}
 			return
 		}
 
@@ -371,7 +384,9 @@ func CreateTrustRequest(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(trustRequestPayload(db, user.ID))
+		if err := json.NewEncoder(w).Encode(trustRequestPayload(db, user.ID)); err != nil {
+			log.Printf("trust_requests: encode created response: %v", err)
+		}
 	}
 }
 
@@ -472,7 +487,9 @@ func ListTrustRequests(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"items": items})
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{"items": items}); err != nil {
+			log.Printf("trust_requests: encode list response: %v", err)
+		}
 	}
 }
 
@@ -555,7 +572,9 @@ func DecideTrustRequest(db *database.DB) http.HandlerFunc {
 			})
 
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+			if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok"}); err != nil {
+				log.Printf("trust_requests: encode decline response: %v", err)
+			}
 			return
 		}
 
@@ -668,7 +687,9 @@ func DecideTrustRequest(db *database.DB) http.HandlerFunc {
 		})
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok"}); err != nil {
+			log.Printf("trust_requests: encode approve response: %v", err)
+		}
 	}
 }
 
@@ -723,6 +744,9 @@ func trustedNodesByUser(db *database.DB, userIDs []string) map[string][]trustNod
 // A tombstone (docs/adr/086) is not one: nothing may be granted to it.
 func userExistsUndeleted(db *database.DB, userID string) bool {
 	var n int
-	db.QueryRow(`SELECT COUNT(*) FROM users WHERE id = ? AND deleted_at IS NULL`, userID).Scan(&n)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM users WHERE id = ? AND deleted_at IS NULL`, userID).Scan(&n); err != nil {
+		log.Printf("trust_requests: check user %s exists: %v", userID, err)
+		return false
+	}
 	return n == 1
 }

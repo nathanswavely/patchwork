@@ -70,7 +70,7 @@ func LegalDoc(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		}
 		markdown, customized, updatedAt := effectiveLegal(db, cfg, def)
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"doc":        r.PathValue("doc"),
 			"title":      def.Title,
 			"markdown":   markdown,
@@ -99,7 +99,7 @@ func AdminGetLegal(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			})
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"docs": docs})
+		encodeJSON(w, map[string]interface{}{"docs": docs})
 	}
 }
 
@@ -142,7 +142,7 @@ func AdminUpdateLegal(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEvent(db, adminUser.ID, "admin.legal_update", "instance", r.PathValue("doc"), "{}", clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -165,6 +165,6 @@ func AdminResetLegal(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEvent(db, adminUser.ID, "admin.legal_reset", "instance", r.PathValue("doc"), "{}", clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }

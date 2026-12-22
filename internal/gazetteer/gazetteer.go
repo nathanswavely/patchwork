@@ -112,15 +112,15 @@ func Open(path string) (*Gazetteer, error) {
 	g := &Gazetteer{db: db, path: path}
 	var version string
 	if err := db.QueryRow(`SELECT value FROM meta WHERE key = 'schema_version'`).Scan(&version); err != nil {
-		db.Close()
+		_ = db.Close()
 		return nil, fmt.Errorf("gazetteer: %s is not a gazetteer file: %w", path, err)
 	}
 	if version != fmt.Sprint(SchemaVersion) {
-		db.Close()
+		_ = db.Close()
 		return nil, fmt.Errorf("gazetteer: %s is schema %s, this build reads %d — rebuild it with cmd/gazetteer", path, version, SchemaVersion)
 	}
 	if err := db.QueryRow(`SELECT COUNT(*) FROM places`).Scan(&g.count); err != nil {
-		db.Close()
+		_ = db.Close()
 		return nil, fmt.Errorf("gazetteer: %w", err)
 	}
 	return g, nil

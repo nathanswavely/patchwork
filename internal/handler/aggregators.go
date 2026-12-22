@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"log"
 	"net/http"
 	"net/url"
 	"strings"
@@ -111,7 +112,7 @@ func AdminListAggregators(db *database.DB) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{"items": items})
+		encodeJSON(w, map[string]any{"items": items})
 	}
 }
 
@@ -162,7 +163,11 @@ func AdminCreateAggregator(db *database.DB) http.HandlerFunc {
 
 		// First fetch in the background; the UI polls the list. Not the
 		// request context — the fetch must outlive this response.
-		go eventsource.SyncAggregator(context.Background(), db, pkgNotifier, id)
+		go func() {
+			if err := eventsource.SyncAggregator(context.Background(), db, pkgNotifier, id); err != nil {
+				log.Printf("aggregators: initial sync %s: %v", id, err)
+			}
+		}()
 
 		respondWithAggregator(w, db, id, http.StatusCreated)
 	}
@@ -185,8 +190,7 @@ func AdminUpdateAggregator(db *database.DB) http.HandlerFunc {
 			return
 		}
 		var exists int
-		db.QueryRow(`SELECT COUNT(*) FROM aggregators WHERE id = ?`, id).Scan(&exists)
-		if exists == 0 {
+		if err := db.QueryRow(`SELECT COUNT(*) FROM aggregators WHERE id = ?`, id).Scan(&exists); err != nil || exists == 0 {
 			http.Error(w, `{"error":"aggregator not found"}`, http.StatusNotFound)
 			return
 		}
@@ -201,8 +205,11 @@ func AdminUpdateAggregator(db *database.DB) http.HandlerFunc {
 			auth.LogAuditEvent(db, user.ID, "aggregator.pause", "aggregator", id, "{}", clientIP(r))
 		}
 		if req.Name != nil && strings.TrimSpace(*req.Name) != "" {
-			db.Exec(`UPDATE aggregators SET name = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`,
-				strings.TrimSpace(*req.Name), id)
+			if _, err := db.Exec(`UPDATE aggregators SET name = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`,
+				strings.TrimSpace(*req.Name), id); err != nil {
+				http.Error(w, `{"error":"failed to update aggregator"}`, http.StatusInternalServerError)
+				return
+			}
 		}
 		respondWithAggregator(w, db, id, http.StatusOK)
 	}
@@ -217,8 +224,7 @@ func AdminDeleteAggregator(db *database.DB) http.HandlerFunc {
 		id := r.PathValue("id")
 
 		var exists int
-		db.QueryRow(`SELECT COUNT(*) FROM aggregators WHERE id = ?`, id).Scan(&exists)
-		if exists == 0 {
+		if err := db.QueryRow(`SELECT COUNT(*) FROM aggregators WHERE id = ?`, id).Scan(&exists); err != nil || exists == 0 {
 			http.Error(w, `{"error":"aggregator not found"}`, http.StatusNotFound)
 			return
 		}
@@ -229,7 +235,7 @@ func AdminDeleteAggregator(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEvent(db, user.ID, "aggregator.delete", "aggregator", id, "{}", clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -249,7 +255,9 @@ func AdminSyncAggregator(db *database.DB) http.HandlerFunc {
 				return
 			}
 		}
-		eventsource.SyncAggregator(r.Context(), db, pkgNotifier, id)
+		if err := eventsource.SyncAggregator(r.Context(), db, pkgNotifier, id); err != nil {
+			log.Printf("aggregators: sync %s: %v", id, err)
+		}
 		respondWithAggregator(w, db, id, http.StatusOK)
 	}
 }
@@ -264,7 +272,7 @@ func respondWithAggregator(w http.ResponseWriter, db *database.DB, id string, co
 		if a.ID == id {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(code)
-			json.NewEncoder(w).Encode(a)
+			encodeJSON(w, a)
 			return
 		}
 	}
@@ -348,7 +356,7 @@ func AdminListUnroutedNames(db *database.DB) http.HandlerFunc {
 			items[i].Ignored = ignored
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{"items": items})
+		encodeJSON(w, map[string]any{"items": items})
 	}
 }
 
@@ -395,7 +403,7 @@ func AdminIgnoreName(db *database.DB, ignore bool) http.HandlerFunc {
 			`{"name_key":"`+req.NameKey+`"}`, clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -433,7 +441,7 @@ func AdminListNameListings(db *database.DB) http.HandlerFunc {
 			items = append(items, l)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{"items": items})
+		encodeJSON(w, map[string]any{"items": items})
 	}
 }
 
@@ -462,7 +470,7 @@ func ListAggregatorNames(db *database.DB) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{"items": items})
+		encodeJSON(w, map[string]any{"items": items})
 	}
 }
 
@@ -521,7 +529,7 @@ func ListCrosswalk(db *database.DB) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{"items": items})
+		encodeJSON(w, map[string]any{"items": items})
 	}
 }
 
@@ -560,15 +568,17 @@ func CreateCrosswalkEntry(db *database.DB) http.HandlerFunc {
 		}
 
 		var listings int
-		db.QueryRow(`SELECT COUNT(*) FROM aggregator_listings WHERE aggregator_id = ? AND name_key = ?`,
-			req.AggregatorID, req.NameKey).Scan(&listings)
-		if listings == 0 {
+		if err := db.QueryRow(`SELECT COUNT(*) FROM aggregator_listings WHERE aggregator_id = ? AND name_key = ?`,
+			req.AggregatorID, req.NameKey).Scan(&listings); err != nil || listings == 0 {
 			http.Error(w, `{"error":"this aggregator is not carrying that name"}`, http.StatusBadRequest)
 			return
 		}
 
 		var count int
-		db.QueryRow(`SELECT COUNT(*) FROM event_sources WHERE node_id = ? AND aggregator_id IS NOT NULL`, nodeID).Scan(&count)
+		if err := db.QueryRow(`SELECT COUNT(*) FROM event_sources WHERE node_id = ? AND aggregator_id IS NOT NULL`, nodeID).Scan(&count); err != nil {
+			http.Error(w, `{"error":"failed to create crosswalk entry"}`, http.StatusInternalServerError)
+			return
+		}
 		if count >= maxCrosswalkEntriesPerNode {
 			http.Error(w, `{"error":"this patch already answers to the maximum number of aggregator names"}`, http.StatusConflict)
 			return
@@ -592,7 +602,9 @@ func CreateCrosswalkEntry(db *database.DB) http.HandlerFunc {
 
 		// Synchronous: the admin who just mapped a name wants to see the
 		// events arrive, and they are already in the listings cache.
-		eventsource.Sync(r.Context(), db, pkgNotifier, id)
+		if err := eventsource.Sync(r.Context(), db, pkgNotifier, id); err != nil {
+			log.Printf("aggregators: sync crosswalk %s: %v", id, err)
+		}
 
 		items, err := scanCrosswalk(db, nodeID)
 		if err != nil {
@@ -603,7 +615,7 @@ func CreateCrosswalkEntry(db *database.DB) http.HandlerFunc {
 			if s.ID == id {
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusCreated)
-				json.NewEncoder(w).Encode(s)
+				encodeJSON(w, s)
 				return
 			}
 		}
@@ -630,9 +642,8 @@ func DeleteCrosswalkEntry(db *database.DB) http.HandlerFunc {
 		entryID := r.PathValue("id")
 
 		var exists int
-		db.QueryRow(`SELECT COUNT(*) FROM event_sources WHERE id = ? AND node_id = ? AND aggregator_id IS NOT NULL`,
-			entryID, nodeID).Scan(&exists)
-		if exists == 0 {
+		if err := db.QueryRow(`SELECT COUNT(*) FROM event_sources WHERE id = ? AND node_id = ? AND aggregator_id IS NOT NULL`,
+			entryID, nodeID).Scan(&exists); err != nil || exists == 0 {
 			http.Error(w, `{"error":"crosswalk entry not found"}`, http.StatusNotFound)
 			return
 		}
@@ -644,7 +655,7 @@ func DeleteCrosswalkEntry(db *database.DB) http.HandlerFunc {
 			reachDetail(nil, actingWithoutRole(db, user, nodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -690,7 +701,7 @@ func ListAggregatorHolds(db *database.DB) http.HandlerFunc {
 			items = append(items, h)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{"items": items})
+		encodeJSON(w, map[string]any{"items": items})
 	}
 }
 
@@ -775,6 +786,6 @@ func DecideAggregatorHold(db *database.DB) http.HandlerFunc {
 			reachDetail(map[string]any{"decision": req.Decision}, actingWithoutRole(db, user, nodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }

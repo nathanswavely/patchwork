@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"encoding/json"
 	"net/http"
 
 	"github.com/patchwork-toolkit/patchwork/internal/database"
@@ -120,7 +119,7 @@ func ListMyBlockedPeople(db *database.DB) http.HandlerFunc {
 			items = append(items, p)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"items": items})
+		encodeJSON(w, map[string]interface{}{"items": items})
 	}
 }
 
@@ -153,7 +152,7 @@ func BlockPerson(db *database.DB) http.HandlerFunc {
 		}
 		// No audit-log line: see the note at the top of this file.
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "blocked"})
+		encodeJSON(w, map[string]string{"status": "blocked"})
 	}
 }
 
@@ -172,6 +171,6 @@ func UnblockPerson(db *database.DB) http.HandlerFunc {
 		}
 		// No audit-log line: see the note at the top of this file.
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "unblocked"})
+		encodeJSON(w, map[string]string{"status": "unblocked"})
 	}
 }

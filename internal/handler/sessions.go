@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"encoding/json"
 	"log"
 	"net/http"
 
@@ -34,7 +33,7 @@ func ListSessions(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(sessions)
+		encodeJSON(w, sessions)
 	}
 }
 
@@ -78,7 +77,7 @@ func RevokeSession(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{
+		encodeJSON(w, map[string]any{
 			"status":     "ok",
 			"was_current": isCurrent,
 		})
@@ -108,6 +107,6 @@ func RevokeOtherSessions(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEvent(db, user.ID, "session.revoke_others", "user", user.ID, "{}", clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }

@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"encoding/json"
 	"net/http"
 
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
@@ -98,6 +97,6 @@ func setPin(db *database.DB, pin bool) http.HandlerFunc {
 		}
 		out.readMentions(db)
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(out)
+		encodeJSON(w, out)
 	}
 }

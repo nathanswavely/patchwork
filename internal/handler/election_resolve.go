@@ -326,7 +326,10 @@ func quorumShortfall(t electionTurnout) string {
 
 func holdoverLine(db *database.DB, nodeID string) string {
 	var held, total int
-	db.QueryRow(`SELECT COUNT(holder_id), COUNT(*) FROM seats WHERE node_id = ?`, nodeID).Scan(&held, &total)
+	if err := db.QueryRow(`SELECT COUNT(holder_id), COUNT(*) FROM seats WHERE node_id = ?`, nodeID).Scan(&held, &total); err != nil {
+		log.Printf("election: count seats for holdover on %s: %v", nodeID, err)
+		return "Nobody was elected."
+	}
 	// A council can be part full, and saying "the council continues" over one
 	// person on a bench of three is what a former chair called generous to
 	// the point of being untrue. Three states here were not enough for four

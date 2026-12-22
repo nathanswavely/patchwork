@@ -77,7 +77,11 @@ func fetchAttestationKey(url string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("fetch %s: %w", url, err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		if cerr := resp.Body.Close(); cerr != nil {
+			fmt.Fprintf(os.Stderr, "verify-attestation: close body: %v\n", cerr)
+		}
+	}()
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("fetch %s: %s", url, resp.Status)
 	}

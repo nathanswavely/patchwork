@@ -4,9 +4,9 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"encoding/xml"
 	"fmt"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -86,7 +86,7 @@ func feedDescription(e feedEvent) string {
 func feedEtag(events []feedEvent) string {
 	h := sha256.New()
 	for _, e := range events {
-		fmt.Fprintf(h, "%s|%s\n", e.ID, e.UpdatedAt)
+		_, _ = fmt.Fprintf(h, "%s|%s\n", e.ID, e.UpdatedAt)
 	}
 	return `"` + hex.EncodeToString(h.Sum(nil))[:32] + `"`
 }
@@ -122,8 +122,10 @@ func writeICS(w http.ResponseWriter, r *http.Request, cfg *config.Config, calNam
 	if len(events) == 0 {
 		w.Header().Set("Content-Type", "text/calendar; charset=utf-8")
 		w.Header().Set("ETag", etag)
-		fmt.Fprintf(w, "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Patchwork//%s//EN\r\nX-WR-CALNAME:%s\r\nEND:VCALENDAR\r\n",
-			escapeICSText(cfg.Instance.Domain), escapeICSText(calName))
+		if _, err := fmt.Fprintf(w, "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Patchwork//%s//EN\r\nX-WR-CALNAME:%s\r\nEND:VCALENDAR\r\n",
+			escapeICSText(cfg.Instance.Domain), escapeICSText(calName)); err != nil {
+			log.Printf("feeds: write empty ics: %v", err)
+		}
 		return
 	}
 
@@ -390,9 +392,14 @@ func writeRSSBody(w http.ResponseWriter, etag string, channel rssChannel) {
 	w.Header().Set("Content-Type", "application/rss+xml; charset=utf-8")
 	w.Header().Set("ETag", etag)
 	w.Header().Set("Cache-Control", "public, max-age=300")
-	w.Write([]byte(xml.Header))
+	if _, err := w.Write([]byte(xml.Header)); err != nil {
+		log.Printf("feeds: write rss header: %v", err)
+		return
+	}
 	doc := rssDoc{Version: "2.0", Channel: channel}
-	xml.NewEncoder(w).Encode(doc)
+	if err := xml.NewEncoder(w).Encode(doc); err != nil {
+		log.Printf("feeds: encode rss: %v", err)
+	}
 }
 
 // discoveryFeedEvents loads the rows for a feed nobody signs in to: the
@@ -616,9 +623,11 @@ func FeedSecretStatus(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := middleware.UserFromContext(r.Context())
 		var hash *string
-		db.QueryRow(`SELECT feed_secret_hash FROM users WHERE id = ?`, user.ID).Scan(&hash)
+		if err := db.QueryRow(`SELECT feed_secret_hash FROM users WHERE id = ?`, user.ID).Scan(&hash); err != nil {
+			log.Printf("feeds: lookup feed secret for %s: %v", user.ID, err)
+		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]bool{"enabled": hash != nil})
+		encodeJSON(w, map[string]bool{"enabled": hash != nil})
 	}
 }
 
@@ -641,7 +650,7 @@ func GenerateFeedSecret(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		auth.LogAuditEvent(db, user.ID, "feed_secret.generate", "user", user.ID, "{}", clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{
+		encodeJSON(w, map[string]string{
 			"url": "https://" + cfg.Instance.Domain + "/api/v1/feeds/" + secret + "/events.ics",
 		})
 	}
@@ -657,6 +666,6 @@ func DeleteFeedSecret(db *database.DB) http.HandlerFunc {
 		}
 		auth.LogAuditEvent(db, user.ID, "feed_secret.delete", "user", user.ID, "{}", clientIP(r))
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }

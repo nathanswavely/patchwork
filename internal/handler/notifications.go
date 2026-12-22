@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"sort"
 	"strings"
@@ -18,10 +19,12 @@ import (
 // This is a helper used by other handlers (report resolution, suspension, etc.).
 func CreateNotification(db *database.DB, userID, notifType, title, body, link string) {
 	id := auth.NewUUIDv7()
-	db.Exec(
+	if _, err := db.Exec(
 		`INSERT INTO notifications (id, user_id, type, title, body, link) VALUES (?, ?, ?, ?, ?, ?)`,
 		id, userID, notifType, title, body, link,
-	)
+	); err != nil {
+		log.Printf("notifications: insert %s for %s: %v", notifType, userID, err)
+	}
 }
 
 // The categories the notifications list can be filtered by, and the LIKE
@@ -167,7 +170,7 @@ func ListNotifications(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"items":       notifications,
 			"next_cursor": nextCursor,
 		})
@@ -184,7 +187,7 @@ func NotificationCount(db *database.DB) http.HandlerFunc {
 		_ = db.QueryRow("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read_at IS NULL AND "+notificationReachable, user.ID).Scan(&count)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]int{"unread": count})
+		encodeJSON(w, map[string]int{"unread": count})
 	}
 }
 
@@ -213,7 +216,7 @@ func MarkNotificationRead(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -233,7 +236,7 @@ func MarkAllNotificationsRead(db *database.DB) http.HandlerFunc {
 		rows, _ := result.RowsAffected()
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"status":  "ok",
 			"updated": rows,
 		})
@@ -265,7 +268,7 @@ func DeleteNotification(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -283,7 +286,7 @@ func ClearNotifications(db *database.DB) http.HandlerFunc {
 		rows, _ := result.RowsAffected()
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"status":  "ok",
 			"deleted": rows,
 		})
@@ -356,7 +359,7 @@ func GetNotificationPreferences(db *database.DB, notifier *notifications.Notifie
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"channels":   channels,
 			"categories": groups,
 		})
@@ -386,7 +389,7 @@ func UpdateNotificationPreferences(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -422,7 +425,7 @@ func GetPatchNotifConfig(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"categories": result})
+		encodeJSON(w, map[string]interface{}{"categories": result})
 	}
 }
 
@@ -456,6 +459,6 @@ func UpdatePatchNotifConfig(db *database.DB) http.HandlerFunc {
 			reachDetail(nil, actingWithoutRole(db, user, nodeID)), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }

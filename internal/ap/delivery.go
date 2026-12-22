@@ -90,20 +90,26 @@ func deliverPending(ctx context.Context, db *database.DB) {
 			nextAttempt := item.Attempts + 1
 			if nextAttempt >= 5 {
 				// Max retries reached — mark as failed.
-				db.Exec(`UPDATE ap_outbox_queue SET status = 'failed', last_error = ?, attempts = ? WHERE id = ?`,
-					err.Error(), nextAttempt, item.ID)
+				if _, dbErr := db.Exec(`UPDATE ap_outbox_queue SET status = 'failed', last_error = ?, attempts = ? WHERE id = ?`,
+					err.Error(), nextAttempt, item.ID); dbErr != nil {
+					log.Printf("delivery worker: mark failed for %s: %v", item.ID, dbErr)
+				}
 			} else {
 				// Exponential backoff: 30s, 60s, 120s, 240s.
 				backoff := time.Duration(30*(1<<uint(nextAttempt-1))) * time.Second
 				retryAt := clock.Format(time.Now().Add(backoff))
-				db.Exec(`UPDATE ap_outbox_queue SET attempts = ?, last_error = ?, next_retry_at = ? WHERE id = ?`,
-					nextAttempt, err.Error(), retryAt, item.ID)
+				if _, dbErr := db.Exec(`UPDATE ap_outbox_queue SET attempts = ?, last_error = ?, next_retry_at = ? WHERE id = ?`,
+					nextAttempt, err.Error(), retryAt, item.ID); dbErr != nil {
+					log.Printf("delivery worker: schedule retry for %s: %v", item.ID, dbErr)
+				}
 			}
 			log.Printf("delivery worker: failed to %s (attempt %d): %v", item.TargetInbox, nextAttempt, err)
 		} else {
 			// Success — mark as delivered.
-			db.Exec(`UPDATE ap_outbox_queue SET status = 'delivered', attempts = ? WHERE id = ?`,
-				item.Attempts+1, item.ID)
+			if _, dbErr := db.Exec(`UPDATE ap_outbox_queue SET status = 'delivered', attempts = ? WHERE id = ?`,
+				item.Attempts+1, item.ID); dbErr != nil {
+				log.Printf("delivery worker: mark delivered for %s: %v", item.ID, dbErr)
+			}
 		}
 	}
 }
@@ -134,7 +140,11 @@ func deliverActivity(ctx context.Context, db *database.DB, activityJSON, targetI
 	if err != nil {
 		return fmt.Errorf("http: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		if err := resp.Body.Close(); err != nil {
+			log.Printf("delivery worker: close response body: %v", err)
+		}
+	}()
 
 	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
 		return nil

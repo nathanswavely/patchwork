@@ -12,6 +12,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"html"
 	"log"
 	"net"
 	"net/http"
@@ -240,22 +241,15 @@ func sendClaimEmail(cfg *config.Config, to, nodeName, token string) {
 			`<p><a href="%s" style="display: inline-block; padding: 10px 20px; background: #5B21B6; color: #fff; text-decoration: none; border-radius: 4px; font-size: 14px;">Confirm claim</a></p>`+
 			`<p style="font-size: 12px; color: #999;">If you didn't expect this email, you can ignore it — nothing happens without the confirmation.</p>`+
 			`</body></html>`,
-		escapeHTMLClaims(nodeName), escapeHTMLClaims(cfg.Instance.Name), link,
+		html.EscapeString(nodeName), html.EscapeString(cfg.Instance.Name), html.EscapeString(link),
 	)
 	msg := fmt.Sprintf(
 		"From: %s\r\nTo: %s\r\nSubject: %s\r\nContent-Type: text/html; charset=UTF-8\r\nMIME-Version: 1.0\r\n\r\n%s",
-		cfg.SMTP.From, to, subject, body,
+		mail.SanitizeHeader(cfg.SMTP.From), mail.SanitizeHeader(to), mail.SanitizeHeader(subject), body,
 	)
 	if err := ClaimSendMail(cfg.SMTP, []string{to}, []byte(msg)); err != nil {
 		log.Printf("claims: verification email to %s failed: %v", to, err)
 	}
-}
-
-func escapeHTMLClaims(s string) string {
-	s = strings.ReplaceAll(s, "&", "&amp;")
-	s = strings.ReplaceAll(s, "<", "&lt;")
-	s = strings.ReplaceAll(s, ">", "&gt;")
-	return s
 }
 
 // claimNodeStillUnclaimed scopes a claim row to a patch that has not been

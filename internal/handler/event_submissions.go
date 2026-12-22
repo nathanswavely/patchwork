@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
@@ -160,7 +161,7 @@ func ListNodeEventSubmissions(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"items": items})
+		encodeJSON(w, map[string]interface{}{"items": items})
 	}
 }
 
@@ -276,11 +277,14 @@ func ReviewEventSubmission(db *database.DB) http.HandlerFunc {
 			// the event itself is a fact about the world (docs/adr/093).
 
 			var full model.Event
-			db.QueryRow(
+			if err := db.QueryRow(
 				`SELECT id, node_id, created_by, title, description, location, latitude, longitude, starts_at, ends_at, recurrence, visibility, status, created_at, updated_at
 				 FROM events WHERE id = ?`, eventID,
-			).Scan(&full.ID, &full.NodeID, &full.CreatedBy, &full.Title, &full.Description, &full.Location, &full.Latitude, &full.Longitude, &full.StartsAt, &full.EndsAt, &full.Recurrence, &full.Visibility, &full.Status, &full.CreatedAt, &full.UpdatedAt)
-			broadcastEventCreate(db, full, e.NodeID)
+			).Scan(&full.ID, &full.NodeID, &full.CreatedBy, &full.Title, &full.Description, &full.Location, &full.Latitude, &full.Longitude, &full.StartsAt, &full.EndsAt, &full.Recurrence, &full.Visibility, &full.Status, &full.CreatedAt, &full.UpdatedAt); err != nil {
+				log.Printf("event submissions: load approved event %s for broadcast: %v", eventID, err)
+			} else {
+				broadcastEventCreate(db, full, e.NodeID)
+			}
 
 			// After the approval, and never able to undo it: a suggester
 			// who joined while their event waited is already past needing

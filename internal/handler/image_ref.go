@@ -1,6 +1,9 @@
 package handler
 
 import (
+	"database/sql"
+	"errors"
+	"log"
 	"net/url"
 	"strings"
 
@@ -82,9 +85,11 @@ func checkPatchedImage(db *database.DB, table, id string, req map[string]interfa
 	}
 
 	var curURL, curAlt string
-	db.QueryRow(
+	if err := db.QueryRow(
 		"SELECT COALESCE(image_url,''), COALESCE(image_alt,'') FROM "+table+" WHERE id = ?", id,
-	).Scan(&curURL, &curAlt)
+	).Scan(&curURL, &curAlt); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		log.Printf("image ref: load current image for %s/%s: %v", table, id, err)
+	}
 
 	nextURL, nextAlt := curURL, curAlt
 	if v, ok := req["image_url"].(string); ok {

@@ -56,15 +56,25 @@ func CreateReport(db *database.DB) http.HandlerFunc {
 		var commentNodeID string
 		switch req.EntityType {
 		case "node":
-			db.QueryRow("SELECT COUNT(*) FROM nodes WHERE id = ?", req.EntityID).Scan(&exists)
+			if err := db.QueryRow("SELECT COUNT(*) FROM nodes WHERE id = ?", req.EntityID).Scan(&exists); err != nil {
+				log.Printf("reports: check node %s: %v", req.EntityID, err)
+			}
 		case "event":
-			db.QueryRow("SELECT COUNT(*) FROM events WHERE id = ?", req.EntityID).Scan(&exists)
+			if err := db.QueryRow("SELECT COUNT(*) FROM events WHERE id = ?", req.EntityID).Scan(&exists); err != nil {
+				log.Printf("reports: check event %s: %v", req.EntityID, err)
+			}
 		case "user":
-			db.QueryRow("SELECT COUNT(*) FROM users WHERE id = ?", req.EntityID).Scan(&exists)
+			if err := db.QueryRow("SELECT COUNT(*) FROM users WHERE id = ?", req.EntityID).Scan(&exists); err != nil {
+				log.Printf("reports: check user %s: %v", req.EntityID, err)
+			}
 		case "notice":
-			db.QueryRow("SELECT node_id FROM notices WHERE id = ?", req.EntityID).Scan(&roomNodeID)
+			if err := db.QueryRow("SELECT node_id FROM notices WHERE id = ?", req.EntityID).Scan(&roomNodeID); err != nil && !errors.Is(err, sql.ErrNoRows) {
+				log.Printf("reports: check notice %s: %v", req.EntityID, err)
+			}
 		case "reply":
-			db.QueryRow("SELECT n.node_id FROM notice_replies r JOIN notices n ON n.id = r.notice_id WHERE r.id = ?", req.EntityID).Scan(&roomNodeID)
+			if err := db.QueryRow("SELECT n.node_id FROM notice_replies r JOIN notices n ON n.id = r.notice_id WHERE r.id = ?", req.EntityID).Scan(&roomNodeID); err != nil && !errors.Is(err, sql.ErrNoRows) {
+				log.Printf("reports: check reply %s: %v", req.EntityID, err)
+			}
 		case "proposal":
 			// A proposal is reportable for what its text claims about AI
 			// (docs/adr/2026-10-20-a-post-says-whether-ai-made-it.md), by
@@ -132,7 +142,9 @@ func CreateReport(db *database.DB) http.HandlerFunc {
 
 		if roomNodeID != "" {
 			var slug, name string
-			db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", roomNodeID).Scan(&slug, &name)
+			if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", roomNodeID).Scan(&slug, &name); err != nil {
+				log.Printf("reports: lookup room node %s: %v", roomNodeID, err)
+			}
 			notify(notifications.Event{
 				Type:     notifications.NoticeReported,
 				NodeID:   roomNodeID,
@@ -181,7 +193,7 @@ func CreateReport(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(map[string]string{"id": id, "status": "ok"})
+		encodeJSON(w, map[string]string{"id": id, "status": "ok"})
 	}
 }
 
@@ -276,9 +288,13 @@ func ListReports(db *database.DB) http.HandlerFunc {
 					rpt.TargetLink = weblink.User(username)
 				}
 			case "notice":
-				db.QueryRow("SELECT title FROM notices WHERE id = ?", rpt.EntityID).Scan(&rpt.TargetName)
+				if err := db.QueryRow("SELECT title FROM notices WHERE id = ?", rpt.EntityID).Scan(&rpt.TargetName); err != nil && !errors.Is(err, sql.ErrNoRows) {
+					log.Printf("reports: lookup notice %s title: %v", rpt.EntityID, err)
+				}
 			case "reply":
-				db.QueryRow("SELECT body FROM notice_replies WHERE id = ?", rpt.EntityID).Scan(&rpt.TargetName)
+				if err := db.QueryRow("SELECT body FROM notice_replies WHERE id = ?", rpt.EntityID).Scan(&rpt.TargetName); err != nil && !errors.Is(err, sql.ErrNoRows) {
+					log.Printf("reports: lookup reply %s body: %v", rpt.EntityID, err)
+				}
 				rpt.TargetName = quoteWithMentions(db, replyMentions(rpt.EntityID), rpt.TargetName)
 				rpt.TargetName = excerpt(rpt.TargetName, 120)
 			case "comment":
@@ -310,7 +326,7 @@ func ListReports(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"items":       reports,
 			"next_cursor": nextCursor,
 		})
@@ -645,6 +661,6 @@ func UpdateReport(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEvent(db, user.ID, "report.resolve", "report", reportID, "{}", clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }

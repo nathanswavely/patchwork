@@ -609,7 +609,10 @@ func advanceContests(db *database.DB, nodeID string, rules governanceRules) int 
 func promoteSuccessor(n *Notifier, nodeID, slug, name string, justVacated []string) bool {
 	db := n.DB
 	var successorID string
-	db.QueryRow(`SELECT COALESCE(designated_successor_id,'') FROM nodes WHERE id = ?`, nodeID).Scan(&successorID)
+	if err := db.QueryRow(`SELECT COALESCE(designated_successor_id,'') FROM nodes WHERE id = ?`, nodeID).Scan(&successorID); err != nil {
+		log.Printf("inactivity: %s: lookup designated successor: %v", slug, err)
+		return false
+	}
 	if successorID == "" {
 		return false
 	}
@@ -629,7 +632,9 @@ func promoteSuccessor(n *Notifier, nodeID, slug, name string, justVacated []stri
 	if !makeAdmin(db, memID) {
 		return false
 	}
-	db.Exec(`UPDATE nodes SET designated_successor_id = NULL WHERE id = ?`, nodeID)
+	if _, err := db.Exec(`UPDATE nodes SET designated_successor_id = NULL WHERE id = ?`, nodeID); err != nil {
+		log.Printf("inactivity: %s: clear designated successor: %v", slug, err)
+	}
 	auth.LogAuditEvent(db, "", "node.succession", "node", nodeID,
 		`{"successor_id":"`+successorID+`","reason":"inactivity"}`, "")
 	n.Notify(Event{
@@ -745,8 +750,10 @@ func tellOnce(db *database.DB, entityType, entityID, kind string) bool {
 // forgetTold releases a tellOnce claim, so the same notice may be sent about a
 // genuinely new occasion.
 func forgetTold(db *database.DB, entityType, entityID, kind string) {
-	db.Exec(`DELETE FROM notification_reminders_sent
-	         WHERE entity_type = ? AND entity_id = ? AND reminder_type = ?`, entityType, entityID, kind)
+	if _, err := db.Exec(`DELETE FROM notification_reminders_sent
+	         WHERE entity_type = ? AND entity_id = ? AND reminder_type = ?`, entityType, entityID, kind); err != nil {
+		log.Printf("inactivity: clear reminder %s/%s/%s: %v", entityType, entityID, kind, err)
+	}
 }
 
 // daysAgo is a stored timestamp that many days back.

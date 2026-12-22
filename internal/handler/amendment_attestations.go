@@ -107,7 +107,7 @@ func ListAmendmentAttestations(db *database.DB) http.HandlerFunc {
 		// opposite copy.
 		if !canReadGovernanceRecord(db, r, nodeID) {
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]interface{}{
+			encodeJSON(w, map[string]interface{}{
 				"items":                    []interface{}{},
 				"public_governance_record": "nobody",
 			})
@@ -148,7 +148,7 @@ func ListAmendmentAttestations(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"items": items})
+		encodeJSON(w, map[string]interface{}{"items": items})
 	}
 }
 
@@ -205,7 +205,9 @@ func CreateAmendmentAttestation(db *database.DB) http.HandlerFunc {
 		// commit message says where the text came from.
 		version := 1
 		if docID != "" {
-			db.QueryRow("SELECT version FROM governance_docs WHERE id = ?", docID).Scan(&version)
+			if err := db.QueryRow("SELECT version FROM governance_docs WHERE id = ?", docID).Scan(&version); err != nil {
+				log.Printf("amendment_attestation: lookup doc %s version: %v", docID, err)
+			}
 			version++
 		}
 		author, authorEmail := commitIdentity(user)
@@ -262,7 +264,9 @@ func CreateAmendmentAttestation(db *database.DB) http.HandlerFunc {
 			`{"attestation_id":"`+id+`","target_doc":"`+filename+`"}`, clientIP(r))
 
 		var nodeName string
-		db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&nodeName)
+		if err := db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&nodeName); err != nil {
+			log.Printf("amendment_attestation: lookup node %s name: %v", nodeID, err)
+		}
 		notify(notifications.Event{
 			Type:     notifications.GovernanceDocUpdated,
 			NodeID:   nodeID,
@@ -284,7 +288,7 @@ func CreateAmendmentAttestation(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(map[string]string{"id": id, "doc_id": docID})
+		encodeJSON(w, map[string]string{"id": id, "doc_id": docID})
 	}
 }
 
@@ -371,12 +375,14 @@ func broadcastDocUpdate(db *database.DB, docID string) {
 	// testability: with the queue write racing the assertion, a test could not
 	// tell "the charter was withheld" from "the goroutine hasn't run yet", and
 	// the first version of that test passed with the gate deleted.
-	ap.BroadcastToFollowers(db, "node", doc.NodeID, map[string]interface{}{
+	if err := ap.BroadcastToFollowers(db, "node", doc.NodeID, map[string]interface{}{
 		"@context": ap.GovernanceContext(),
 		"type":     "Update",
 		"actor":    ap.NodeAPID(ap.GetDomain(), doc.NodeID),
 		"object":   ap.GovernanceDocToObject(doc, ap.GetDomain(), !membershipHidden(db, doc.NodeID, doc.CreatedBy)),
-	})
+	}); err != nil {
+		log.Printf("amendment_attestation: broadcast doc %s update: %v", docID, err)
+	}
 }
 
 // amendmentGroundMoved reports whether a document was attested since a

@@ -29,7 +29,7 @@ func GenerateRecoveryCodes(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEvent(db, user.ID, "recovery_codes.generate", "user", user.ID, "{}", clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"codes": codes,
 		})
 	}
@@ -48,7 +48,7 @@ func RecoveryCodeStatus(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]int{
+		encodeJSON(w, map[string]int{
 			"total":     total,
 			"remaining": remaining,
 		})
@@ -108,6 +108,6 @@ func RedeemRecoveryCode(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEvent(db, user.ID, "user.login", "user", user.ID, `{"method":"recovery_code","step_up":true}`, ip)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(user)
+		encodeJSON(w, user)
 	}
 }
