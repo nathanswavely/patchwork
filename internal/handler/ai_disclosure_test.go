@@ -498,11 +498,14 @@ func TestAIDisclosure_AIPageRendersTheSwitch(t *testing.T) {
 		md, _ := getAIPage(t, db)["project_markdown"].(string)
 		return md
 	}
-	if md := page(); !strings.Contains(md, "Answering is optional") || strings.Contains(md, "{ai_disclosure}") {
+	// The two paragraphs differ only in how the form puts the question, so
+	// each state is recognised by its own phrase and the other's absence.
+	const asks, requires = "the form asks whether AI made it", "a form requires them to disclose"
+	if md := page(); !strings.Contains(md, asks) || strings.Contains(md, requires) || strings.Contains(md, "{ai_disclosure}") {
 		t.Errorf("default page should render the optional paragraph: %s", md)
 	}
 	setAIDisclosure(t, db, "required")
-	if md := page(); !strings.Contains(md, "a form requires them to disclose") {
+	if md := page(); !strings.Contains(md, requires) || strings.Contains(md, asks) {
 		t.Errorf("required page should say an answer is needed: %s", md)
 	}
 	setAIDisclosure(t, db, "off")
