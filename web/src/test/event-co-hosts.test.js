@@ -26,9 +26,9 @@ describe('EventForm chooses co-hosts', () => {
   it('mounts the picker only for someone who speaks for the hosting patch', () => {
     expect(src).toMatch(/import CoHostPicker from '\.\/CoHostPicker\.svelte'/);
     expect(src).toMatch(/\{#if coHostsOffered\}[\s\S]*?<CoHostPicker bind:rows=\{coHosts\}/);
-    // Public events only, and not a repeating one: a link is made to one
-    // event, so a co-host named here would be on the first date alone.
-    expect(src).toMatch(/let coHostsOffered = \$derived\(canChooseCoHosts && visibility === 'public' && !repeatRule && !seriesId\);/);
+    // Public events only. A repeating event takes them too, for every
+    // date (docs/adr/2026-12-22-a-repeating-event-keeps-its-co-hosts.md).
+    expect(src).toMatch(/let coHostsOffered = \$derived\(canChooseCoHosts && visibility === 'public'\);/);
     const gate = src.match(/let canChooseCoHosts = \$derived\(([\s\S]*?)\n  \);/)[1];
     expect(gate).toMatch(/!coEditing/);
     expect(gate).toMatch(/speaksFor\(hostingPatch\.slug, hostingPatch\.status, hostingViewerTrusted\)/);
@@ -53,12 +53,13 @@ describe('EventForm chooses co-hosts', () => {
   });
 
   it('turns rows into requests, rights changes and removals only after the save', () => {
-    const fn = src.match(/async function applyCoHosts\(id, initialLinks, coHosts\) \{([\s\S]*?)\n\}/)[1];
+    const fn = src.match(/async function applyCoHosts\(id, initialLinks, coHosts, kind = 'events'\) \{([\s\S]*?)\n\}/)[1];
     expect(fn).toMatch(/method: 'DELETE'/);
     expect(fn).toMatch(/method: 'POST', body: \{ target: r\.slug, can_edit: r\.can_edit \}/);
     expect(fn).toMatch(/method: 'PATCH', body: \{ can_edit: r\.can_edit \}/);
     // Created: only once the event exists and published.
-    expect(src).toMatch(/coHostsOffered && coHosts\.length \? await applyCoHosts\(result\.id, initialLinks, coHosts\) : \[\]/);
+    expect(src).toMatch(/!\(coHostsOffered && coHosts\.length\) \? \[\]/);
+    expect(src).toMatch(/: await applyCoHosts\(result\.id, initialLinks, coHosts\);/);
     expect(src).toMatch(/coHostsOffered \? await applyCoHosts\(eventId, initialLinks, coHosts\) : \[\]/);
   });
 
@@ -93,6 +94,47 @@ describe('EventForm chooses co-hosts', () => {
 
   it('drops a co-host that becomes the hosting patch', () => {
     expect(src).toMatch(/coHosts = coHosts\.filter\(\(r\) => r\.slug !== item\.slug\);/);
+  });
+});
+
+// A repeating event keeps its co-hosts
+// (docs/adr/2026-12-22-a-repeating-event-keeps-its-co-hosts.md): the form
+// sends them to the series, never to one of its dates.
+describe('a repeating event sends its co-hosts to the series', () => {
+  const src = eventFormSource();
+
+  it('asks the series on creation, and only when the answer names one', () => {
+    expect(src).toMatch(/repeatRule && result\.series_id \? await applyCoHosts\(result\.series_id, \[\], coHosts, 'event-series'\)/);
+  });
+
+  it('starts the every-date edit from the series\' own co-hosts, owner side only', () => {
+    expect(src).toMatch(/const res = await api\(`event-series\/\$\{seriesId\}\/links`\);/);
+    expect(src).toMatch(/return \(res\?\.links \|\| \[\]\)\.filter\(\(l\) => l\.viewer_side !== 'linked'\);/);
+    expect(src).toMatch(/initialLinks = seriesLinks \?\? \(event\.links \|\| \[\]\);/);
+    // Read before any field is set: an await among the assignments let the
+    // form's effects run on half a load and reset the repeat choice.
+    expect(src.indexOf('seriesLinks = await seriesCoHostLinks(series.id);')).toBeGreaterThan(-1);
+    expect(src.indexOf('seriesLinks = await seriesCoHostLinks(series.id);')).toBeLessThan(src.indexOf("title = event.title || '';"));
+  });
+
+  it('saves the every-date edit to the series the server answered with', () => {
+    // "This date and later" answers with a new series id.
+    expect(src).toMatch(/coHostsOffered \? await applyCoHosts\(result\.id, initialLinks, coHosts, 'event-series'\) : \[\]/);
+  });
+
+  it('routes every call through the kind it was given', () => {
+    const fn = src.match(/async function applyCoHosts\(id, initialLinks, coHosts, kind = 'events'\) \{([\s\S]*?)\n\}/)[1];
+    expect(fn.match(/`\$\{kind\}\/\$\{id\}\/links/g)).toHaveLength(3);
+    expect(fn).not.toMatch(/`events\//);
+  });
+
+  it('draws the every-date rows on the event page only for someone who speaks for a patch', () => {
+    const links = source('components/EventLinks.svelte');
+    expect(links).toMatch(/<SeriesCoHosts \{event\} mayAsk=\{ownerAdmin \|\| spokenForPatches\.length > 0\} \{onChanged\} \/>/);
+    const rows = source('components/SeriesCoHosts.svelte');
+    expect(rows).toMatch(/if \(seriesId && mayAsk\) load\(seriesId\);/);
+    // Confirming is the co-host's side; the owner's side waits.
+    expect(rows).toMatch(/\{#if l\.status === 'pending' && l\.viewer_side !== 'owner'\}/);
   });
 });
 

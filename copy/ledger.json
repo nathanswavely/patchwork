@@ -13238,6 +13238,13 @@
           "quote": null
         },
         {
+          "file": "internal/handler/event_series_links.go",
+          "line": 264,
+          "kind": "go-error-body",
+          "raw": "patch not found",
+          "quote": null
+        },
+        {
           "file": "internal/handler/muted_event_patches.go",
           "line": 104,
           "kind": "go-error-body",
@@ -13694,6 +13701,13 @@
           "kind": "go-error-body",
           "raw": "target is required",
           "quote": null
+        },
+        {
+          "file": "internal/handler/event_series_links.go",
+          "line": 251,
+          "kind": "go-error-body",
+          "raw": "target is required",
+          "quote": null
         }
       ]
     },
@@ -13763,6 +13777,13 @@
         {
           "file": "internal/handler/event_links.go",
           "line": 207,
+          "kind": "go-error-body",
+          "raw": "an event is already on its own patch",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/event_series_links.go",
+          "line": 268,
           "kind": "go-error-body",
           "raw": "an event is already on its own patch",
           "quote": null
@@ -14010,6 +14031,13 @@
           "kind": "go-error-body",
           "raw": "can_edit is required",
           "quote": null
+        },
+        {
+          "file": "internal/handler/event_series_links.go",
+          "line": 407,
+          "kind": "go-error-body",
+          "raw": "can_edit is required",
+          "quote": null
         }
       ]
     },
@@ -14043,6 +14071,20 @@
         {
           "file": "internal/handler/event_links.go",
           "line": 584,
+          "kind": "go-error-body",
+          "raw": "failed to change edit rights",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/event_series_links.go",
+          "line": 416,
+          "kind": "go-error-body",
+          "raw": "failed to change edit rights",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/event_series_links.go",
+          "line": 428,
           "kind": "go-error-body",
           "raw": "failed to change edit rights",
           "quote": null
@@ -14095,6 +14137,13 @@
       "note": "Repeating events (docs/adr/2026-12-04-a-repeating-event-is-a-rule-that-makes-real-events.md). AI-drafted with the change and marked fine as-is rather than rewritten; the wording is open to a pass.",
       "occurrences": [
         {
+          "file": "internal/handler/event_series_links.go",
+          "line": 74,
+          "kind": "go-error-body",
+          "raw": "repeating event not found",
+          "quote": null
+        },
+        {
           "file": "internal/handler/event_series.go",
           "line": 351,
           "kind": "go-error-body",
@@ -14106,6 +14155,135 @@
           "line": 358,
           "kind": "go-error-body",
           "raw": "repeating event not found",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d64373c7b6b6",
+      "text": "failed to load co-hosts",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/event_series_links.go",
+          "line": 222,
+          "kind": "go-error-body",
+          "raw": "failed to load co-hosts",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "ea0d38b15ef5",
+      "text": "failed to add co-host",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/event_series_links.go",
+          "line": 283,
+          "kind": "go-error-body",
+          "raw": "failed to add co-host",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/event_series_links.go",
+          "line": 309,
+          "kind": "go-error-body",
+          "raw": "failed to add co-host",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "a3aa6b8310ae",
+      "text": "that patch is already a co-host, or has been asked",
+      "words": 10,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/event_series_links.go",
+          "line": 299,
+          "kind": "go-error-body",
+          "raw": "that patch is already a co-host, or has been asked",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "cd24fd8cc15e",
+      "text": "already confirmed",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/event_series_links.go",
+          "line": 355,
+          "kind": "go-error-body",
+          "raw": "already confirmed",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "290fa8d56129",
+      "text": "failed to confirm",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/event_series_links.go",
+          "line": 360,
+          "kind": "go-error-body",
+          "raw": "failed to confirm",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/event_series_links.go",
+          "line": 374,
+          "kind": "go-error-body",
+          "raw": "failed to confirm",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "0ce29fb0ea67",
+      "text": "failed to remove co-host",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/event_series_links.go",
+          "line": 463,
+          "kind": "go-error-body",
+          "raw": "failed to remove co-host",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/event_series_links.go",
+          "line": 475,
+          "kind": "go-error-body",
+          "raw": "failed to remove co-host",
           "quote": null
         }
       ]
@@ -14160,35 +14338,35 @@
       "occurrences": [
         {
           "file": "internal/handler/event_series.go",
-          "line": 686,
+          "line": 695,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 694,
+          "line": 703,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 704,
+          "line": 713,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 710,
+          "line": 719,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
         },
         {
           "file": "internal/handler/event_series.go",
-          "line": 729,
+          "line": 738,
           "kind": "go-error-body",
           "raw": "failed to end repeating event",
           "quote": null
@@ -21618,7 +21796,7 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 554,
+          "line": 560,
           "kind": "go-error-body",
           "raw": "you have downloaded your data several times just now — try again in a few minutes",
           "quote": null
@@ -21636,14 +21814,14 @@
       "occurrences": [
         {
           "file": "internal/handler/personal_export.go",
-          "line": 568,
+          "line": 574,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
         },
         {
           "file": "internal/handler/personal_export.go",
-          "line": 580,
+          "line": 586,
           "kind": "go-error-body",
           "raw": "failed to build your export",
           "quote": null
@@ -26375,7 +26553,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 434,
+          "line": 439,
           "kind": "go-string",
           "raw": "New proposal in your patch",
           "quote": "\""
@@ -26393,7 +26571,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 435,
+          "line": 440,
           "kind": "go-string",
           "raw": "A sense check in your patch",
           "quote": "\""
@@ -26411,7 +26589,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 436,
+          "line": 441,
           "kind": "go-string",
           "raw": "A sense check you asked has closed",
           "quote": "\""
@@ -26429,7 +26607,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 437,
+          "line": 442,
           "kind": "go-string",
           "raw": "Voting has started",
           "quote": "\""
@@ -26447,7 +26625,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 438,
+          "line": 443,
           "kind": "go-string",
           "raw": "Vote received on your proposal",
           "quote": "\""
@@ -26465,7 +26643,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 439,
+          "line": 444,
           "kind": "go-string",
           "raw": "Proposal approved",
           "quote": "\""
@@ -26483,7 +26661,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 440,
+          "line": 445,
           "kind": "go-string",
           "raw": "Proposal rejected",
           "quote": "\""
@@ -26501,7 +26679,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 441,
+          "line": 446,
           "kind": "go-string",
           "raw": "Amendment applied",
           "quote": "\""
@@ -26519,7 +26697,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 442,
+          "line": 447,
           "kind": "go-string",
           "raw": "Comment on a proposal you're in",
           "quote": "\""
@@ -26537,7 +26715,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 443,
+          "line": 448,
           "kind": "go-string",
           "raw": "A proposal you're in was revised",
           "quote": "\""
@@ -26555,7 +26733,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 444,
+          "line": 449,
           "kind": "go-string",
           "raw": "What happens next on a proposal you're in",
           "quote": "\""
@@ -26573,7 +26751,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 445,
+          "line": 450,
           "kind": "go-string",
           "raw": "A note you wrote is due for review",
           "quote": "\""
@@ -26591,7 +26769,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 453,
+          "line": 458,
           "kind": "go-string",
           "raw": "Voting ends in 24 hours and you have not voted",
           "quote": "\""
@@ -26609,7 +26787,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 460,
+          "line": 465,
           "kind": "go-string",
           "raw": "An open vote you can take part in",
           "quote": "\""
@@ -26627,7 +26805,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 461,
+          "line": 466,
           "kind": "go-string",
           "raw": "A vote you have not cast is short of quorum",
           "quote": "\""
@@ -26645,7 +26823,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 463,
+          "line": 468,
           "kind": "go-string",
           "raw": "Document updated",
           "quote": "\""
@@ -26663,7 +26841,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 468,
+          "line": 473,
           "kind": "go-string",
           "raw": "Rules changed",
           "quote": "\""
@@ -26681,7 +26859,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 469,
+          "line": 474,
           "kind": "go-string",
           "raw": "Rules changed while votes are open",
           "quote": "\""
@@ -26699,7 +26877,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 470,
+          "line": 475,
           "kind": "go-string",
           "raw": "The lining was updated",
           "quote": "\""
@@ -26717,7 +26895,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 475,
+          "line": 480,
           "kind": "go-string",
           "raw": "Followers can no longer read members-only charters",
           "quote": "\""
@@ -26735,7 +26913,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 476,
+          "line": 481,
           "kind": "go-string",
           "raw": "A reminder about your admin role",
           "quote": "\""
@@ -26753,7 +26931,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 477,
+          "line": 482,
           "kind": "go-string",
           "raw": "A ratified nomination had no seat",
           "quote": "\""
@@ -26771,7 +26949,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 478,
+          "line": 483,
           "kind": "go-string",
           "raw": "This patch has no admins",
           "quote": "\""
@@ -26789,7 +26967,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 479,
+          "line": 484,
           "kind": "go-string",
           "raw": "A patch has no admins left",
           "quote": "\""
@@ -26807,7 +26985,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 481,
+          "line": 486,
           "kind": "go-string",
           "raw": "New member joined",
           "quote": "\""
@@ -26825,7 +27003,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 482,
+          "line": 487,
           "kind": "go-string",
           "raw": "Membership request pending",
           "quote": "\""
@@ -26843,7 +27021,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 483,
+          "line": 488,
           "kind": "go-string",
           "raw": "Your membership was approved",
           "quote": "\""
@@ -26861,7 +27039,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 484,
+          "line": 489,
           "kind": "go-string",
           "raw": "Your role was changed",
           "quote": "\""
@@ -26879,7 +27057,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 485,
+          "line": 490,
           "kind": "go-string",
           "raw": "You were banned",
           "quote": "\""
@@ -26897,7 +27075,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 486,
+          "line": 491,
           "kind": "go-string",
           "raw": "You were removed",
           "quote": "\""
@@ -26915,7 +27093,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 487,
+          "line": 492,
           "kind": "go-string",
           "raw": "Your name in a patch was reset",
           "quote": "\""
@@ -26933,7 +27111,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 488,
+          "line": 493,
           "kind": "go-string",
           "raw": "You were given a title",
           "quote": "\""
@@ -26951,7 +27129,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 489,
+          "line": 494,
           "kind": "go-string",
           "raw": "You have been reinstated",
           "quote": "\""
@@ -26969,7 +27147,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 490,
+          "line": 495,
           "kind": "go-string",
           "raw": "You're invited to join a patch",
           "quote": "\""
@@ -26987,7 +27165,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 491,
+          "line": 496,
           "kind": "go-string",
           "raw": "You're asked to step in as an interim admin",
           "quote": "\""
@@ -27005,7 +27183,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 493,
+          "line": 498,
           "kind": "go-string",
           "raw": "Event suggested to your patch",
           "quote": "\""
@@ -27023,7 +27201,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 494,
+          "line": 499,
           "kind": "go-string",
           "raw": "Your event was approved",
           "quote": "\""
@@ -27041,7 +27219,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 495,
+          "line": 500,
           "kind": "go-string",
           "raw": "Your event was declined",
           "quote": "\""
@@ -27059,7 +27237,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 500,
+          "line": 505,
           "kind": "go-string",
           "raw": "A tag you suggested was approved",
           "quote": "\""
@@ -27077,7 +27255,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 501,
+          "line": 506,
           "kind": "go-string",
           "raw": "A tag you suggested was declined",
           "quote": "\""
@@ -27095,7 +27273,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 503,
+          "line": 508,
           "kind": "go-string",
           "raw": "Event link request for your patch",
           "quote": "\""
@@ -27113,9 +27291,27 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 504,
+          "line": 509,
           "kind": "go-string",
           "raw": "Event link confirmed",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "31c5e9500ee3",
+      "text": "A repeating event you co-host changed",
+      "words": 6,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/notifications/types.go",
+          "line": 510,
+          "kind": "go-string",
+          "raw": "A repeating event you co-host changed",
           "quote": "\""
         }
       ]
@@ -27131,7 +27327,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 508,
+          "line": 514,
           "kind": "go-string",
           "raw": "A listing matched one of your programs",
           "quote": "\""
@@ -27149,7 +27345,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 513,
+          "line": 519,
           "kind": "go-string",
           "raw": "A notice for your patch",
           "quote": "\""
@@ -27167,7 +27363,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 514,
+          "line": 520,
           "kind": "go-string",
           "raw": "Reply on a notice you're in",
           "quote": "\""
@@ -27185,7 +27381,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 515,
+          "line": 521,
           "kind": "go-string",
           "raw": "A notice or reply was reported",
           "quote": "\""
@@ -27203,7 +27399,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 519,
+          "line": 525,
           "kind": "go-string",
           "raw": "Someone mentioned you in a notice or a reply",
           "quote": "\""
@@ -27221,7 +27417,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 520,
+          "line": 526,
           "kind": "go-string",
           "raw": "Someone mentioned you under a proposal",
           "quote": "\""
@@ -27239,7 +27435,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 524,
+          "line": 530,
           "kind": "go-string",
           "raw": "A comment under a proposal was reported",
           "quote": "\""
@@ -27257,7 +27453,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 526,
+          "line": 532,
           "kind": "go-string",
           "raw": "Something was reported",
           "quote": "\""
@@ -27275,7 +27471,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 527,
+          "line": 533,
           "kind": "go-string",
           "raw": "A reported comment has waited a day",
           "quote": "\""
@@ -27293,7 +27489,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 528,
+          "line": 534,
           "kind": "go-string",
           "raw": "Someone wrote to the people who run this quilt",
           "quote": "\""
@@ -27311,7 +27507,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 529,
+          "line": 535,
           "kind": "go-string",
           "raw": "A newer version of Patchwork is available",
           "quote": "\""
@@ -27329,7 +27525,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 533,
+          "line": 539,
           "kind": "go-string",
           "raw": "A reply to your message",
           "quote": "\""
@@ -27347,7 +27543,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 535,
+          "line": 541,
           "kind": "go-string",
           "raw": "New patch claim request",
           "quote": "\""
@@ -27365,7 +27561,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 538,
+          "line": 544,
           "kind": "go-string",
           "raw": "A claim verified itself",
           "quote": "\""
@@ -27383,7 +27579,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 539,
+          "line": 545,
           "kind": "go-string",
           "raw": "New patch submission",
           "quote": "\""
@@ -27401,7 +27597,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 540,
+          "line": 546,
           "kind": "go-string",
           "raw": "A tag was suggested",
           "quote": "\""
@@ -27419,7 +27615,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 546,
+          "line": 552,
           "kind": "go-string",
           "raw": "Your patch suggestion was approved",
           "quote": "\""
@@ -27437,7 +27633,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 547,
+          "line": 553,
           "kind": "go-string",
           "raw": "Your patch suggestion was declined",
           "quote": "\""
@@ -27455,7 +27651,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 552,
+          "line": 558,
           "kind": "go-string",
           "raw": "A patch you added was claimed",
           "quote": "\""
@@ -27473,7 +27669,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 553,
+          "line": 559,
           "kind": "go-string",
           "raw": "New event submission",
           "quote": "\""
@@ -27491,7 +27687,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 554,
+          "line": 560,
           "kind": "go-string",
           "raw": "Event link request (unclaimed patch)",
           "quote": "\""
@@ -27509,7 +27705,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 555,
+          "line": 561,
           "kind": "go-string",
           "raw": "Someone asked to be a trusted contributor",
           "quote": "\""
@@ -27527,7 +27723,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 563,
+          "line": 569,
           "kind": "go-string",
           "raw": "Your trust request was approved",
           "quote": "\""
@@ -27545,7 +27741,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 564,
+          "line": 570,
           "kind": "go-string",
           "raw": "Your trust request was declined",
           "quote": "\""
@@ -27563,7 +27759,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 565,
+          "line": 571,
           "kind": "go-string",
           "raw": "Your trust request no longer applies",
           "quote": "\""
@@ -27581,7 +27777,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 568,
+          "line": 574,
           "kind": "go-string",
           "raw": "A patch let you post events without review",
           "quote": "\""
@@ -27599,7 +27795,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 570,
+          "line": 576,
           "kind": "go-string",
           "raw": "Your claim was approved",
           "quote": "\""
@@ -27617,7 +27813,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 576,
+          "line": 582,
           "kind": "go-string",
           "raw": "Somebody asked to volunteer in an area you cover",
           "quote": "\""
@@ -27635,7 +27831,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 579,
+          "line": 585,
           "kind": "go-string",
           "raw": "Your request to volunteer was answered",
           "quote": "\""
@@ -27657,7 +27853,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 588,
+          "line": 594,
           "kind": "go-string",
           "raw": "A request for help in an area you cover",
           "quote": "\""
@@ -27675,7 +27871,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 589,
+          "line": 595,
           "kind": "go-string",
           "raw": "You were asked to lend a hand",
           "quote": "\""
@@ -27693,7 +27889,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 590,
+          "line": 596,
           "kind": "go-string",
           "raw": "You're no longer needed on a request",
           "quote": "\""
@@ -27711,7 +27907,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 591,
+          "line": 597,
           "kind": "go-string",
           "raw": "News about your request for help",
           "quote": "\""
@@ -27729,7 +27925,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 592,
+          "line": 598,
           "kind": "go-string",
           "raw": "A volunteer can't help with a request",
           "quote": "\""
@@ -27747,7 +27943,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 593,
+          "line": 599,
           "kind": "go-string",
           "raw": "Help was given and needs confirming",
           "quote": "\""
@@ -27765,7 +27961,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 594,
+          "line": 600,
           "kind": "go-string",
           "raw": "Help marked done was not done",
           "quote": "\""
@@ -27783,7 +27979,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 599,
+          "line": 605,
           "kind": "go-string",
           "raw": "New patches this month",
           "quote": "\""
@@ -27801,7 +27997,7 @@
       "occurrences": [
         {
           "file": "internal/notifications/types.go",
-          "line": 600,
+          "line": 606,
           "kind": "go-string",
           "raw": "Your claim's setup window is closing",
           "quote": "\""
@@ -28777,7 +28973,7 @@
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 232,
+          "line": 233,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -28785,7 +28981,7 @@
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 272,
+          "line": 273,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -29089,7 +29285,7 @@
         },
         {
           "file": "web/src/lib/eventCoHosts.js",
-          "line": 38,
+          "line": 57,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -29313,7 +29509,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 583,
+          "line": 591,
           "kind": "js-string",
           "raw": "POST",
           "quote": "'",
@@ -30288,7 +30484,7 @@
         },
         {
           "file": "web/src/lib/eventCoHosts.js",
-          "line": 40,
+          "line": 59,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30536,7 +30732,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 554,
+          "line": 559,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -30544,7 +30740,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 570,
+          "line": 578,
           "kind": "js-string",
           "raw": "PATCH",
           "quote": "'",
@@ -33011,14 +33207,14 @@
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 146,
+          "line": 147,
           "kind": "js-string",
           "raw": "Unclaimed patches",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 360,
+          "line": 365,
           "kind": "js-string",
           "raw": "Unclaimed patches",
           "quote": "'"
@@ -33354,7 +33550,7 @@
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 287,
+          "line": 288,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -33362,7 +33558,7 @@
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 297,
+          "line": 298,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -33474,7 +33670,7 @@
         },
         {
           "file": "web/src/lib/eventCoHosts.js",
-          "line": 29,
+          "line": 48,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -36784,6 +36980,24 @@
       ]
     },
     {
+      "id": "0b434542621c",
+      "text": "Co-hosts are on every date. A patch you don't run confirms once. Can edit lets that patch's admins change one date at a time.",
+      "words": 24,
+      "tier": "prose",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/EventAudienceFields.svelte",
+          "line": 48,
+          "kind": "markup",
+          "raw": "Co-hosts are on every date. A patch you don't run confirms once.\n        Can edit lets that patch's admins change one date at a time.",
+          "quote": null
+        }
+      ]
+    },
+    {
       "id": "ce71e13b7b75",
       "text": "A patch you don't run confirms before the event shows on its calendar. Can edit lets that patch's admins change everything here except who can see it.",
       "words": 27,
@@ -36794,9 +37008,9 @@
       "occurrences": [
         {
           "file": "web/src/components/EventAudienceFields.svelte",
-          "line": 47,
+          "line": 53,
           "kind": "markup",
-          "raw": "A patch you don't run confirms before the event shows on its\n      calendar. Can edit lets that patch's admins change everything\n      here except who can see it.",
+          "raw": "A patch you don't run confirms before the event shows on its\n        calendar. Can edit lets that patch's admins change everything\n        here except who can see it.",
           "quote": null
         }
       ]
@@ -36812,7 +37026,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventAudienceFields.svelte",
-          "line": 54,
+          "line": 61,
           "kind": "markup",
           "raw": "Co-hosts are for public events.",
           "quote": null
@@ -37135,7 +37349,7 @@
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 385,
+          "line": 390,
           "kind": "attr:title",
           "raw": "Choose a different patch",
           "quote": "\""
@@ -37160,7 +37374,7 @@
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 404,
+          "line": 409,
           "kind": "attr:placeholder",
           "raw": "Find a patch…",
           "quote": "\""
@@ -37423,7 +37637,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 174,
+          "line": 175,
           "kind": "js-string",
           "raw": "That is this event\\u2019s own patch",
           "quote": "'"
@@ -37441,7 +37655,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 181,
+          "line": 182,
           "kind": "js-string",
           "raw": "Only this patch\\u2019s admins can add a mention",
           "quote": "'"
@@ -37459,7 +37673,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 233,
+          "line": 234,
           "kind": "js-string",
           "raw": "Mention added",
           "quote": "'"
@@ -37477,7 +37691,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 233,
+          "line": 234,
           "kind": "js-string",
           "raw": "Co-host added",
           "quote": "'"
@@ -37495,7 +37709,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 233,
+          "line": 234,
           "kind": "js-string",
           "raw": "Request sent",
           "quote": "'"
@@ -37513,7 +37727,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 237,
+          "line": 238,
           "kind": "js-string",
           "raw": "Failed to request link",
           "quote": "'"
@@ -37531,7 +37745,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 279,
+          "line": 280,
           "kind": "js-string",
           "raw": "Failed to confirm link",
           "quote": "'"
@@ -37549,7 +37763,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 288,
+          "line": 289,
           "kind": "js-string",
           "raw": "Request removed",
           "quote": "'"
@@ -37567,7 +37781,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 291,
+          "line": 292,
           "kind": "js-string",
           "raw": "Failed to remove link",
           "quote": "'"
@@ -37585,7 +37799,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 300,
+          "line": 301,
           "kind": "js-string",
           "raw": "Failed to remove mention",
           "quote": "'"
@@ -37603,7 +37817,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 311,
+          "line": 312,
           "kind": "markup",
           "raw": "Hosted by",
           "quote": null
@@ -37621,7 +37835,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 318,
+          "line": 319,
           "kind": "attr:title",
           "raw": "Remove mention",
           "quote": "\""
@@ -37639,7 +37853,14 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 340,
+          "line": 341,
+          "kind": "markup",
+          "raw": "asked",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/SeriesCoHosts.svelte",
+          "line": 60,
           "kind": "markup",
           "raw": "asked",
           "quote": null
@@ -37657,7 +37878,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 340,
+          "line": 341,
           "kind": "markup",
           "raw": "to co-host this event",
           "quote": null
@@ -37675,14 +37896,21 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 342,
+          "line": 343,
           "kind": "markup",
           "raw": "Waiting for",
           "quote": null
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 347,
+          "line": 348,
+          "kind": "markup",
+          "raw": "Waiting for",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/SeriesCoHosts.svelte",
+          "line": 58,
           "kind": "markup",
           "raw": "Waiting for",
           "quote": null
@@ -37700,7 +37928,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 342,
+          "line": 343,
           "kind": "markup",
           "raw": "to confirm as a co-host",
           "quote": null
@@ -37718,7 +37946,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 345,
+          "line": 346,
           "kind": "markup",
           "raw": "asked to co-host this event",
           "quote": null
@@ -37736,7 +37964,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 347,
+          "line": 348,
           "kind": "markup",
           "raw": "to confirm",
           "quote": null
@@ -37754,7 +37982,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 347,
+          "line": 348,
           "kind": "markup",
           "raw": "as a co-host",
           "quote": null
@@ -37772,14 +38000,14 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 354,
+          "line": 355,
           "kind": "markup",
           "raw": "Keep all my events",
           "quote": null
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 391,
+          "line": 396,
           "kind": "markup",
           "raw": "Keep all my events",
           "quote": null
@@ -37797,14 +38025,14 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 356,
+          "line": 357,
           "kind": "markup",
           "raw": "Replace \"{d.title}\"",
           "quote": null
         },
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 393,
+          "line": 398,
           "kind": "markup",
           "raw": "Replace \"{d.title}\"",
           "quote": null
@@ -37822,7 +38050,14 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 361,
+          "line": 362,
+          "kind": "markup",
+          "raw": "Confirm",
+          "quote": null
+        },
+        {
+          "file": "web/src/components/SeriesCoHosts.svelte",
+          "line": 65,
           "kind": "markup",
           "raw": "Confirm",
           "quote": null
@@ -37868,7 +38103,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 429,
+          "line": 434,
           "kind": "markup",
           "raw": "Cancel",
           "quote": null
@@ -37991,7 +38226,7 @@
       "occurrences": [
         {
           "file": "web/src/components/EventLinks.svelte",
-          "line": 434,
+          "line": 439,
           "kind": "markup",
           "raw": "Add a co-host",
           "quote": null
@@ -38235,14 +38470,14 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 575,
+          "line": 583,
           "kind": "js-string",
           "raw": "Submitted for review",
           "quote": "'"
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 586,
+          "line": 594,
           "kind": "js-string",
           "raw": "Submitted for review",
           "quote": "'"
@@ -41156,7 +41391,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 646,
+          "line": 656,
           "kind": "markup",
           "raw": "Description",
           "quote": null
@@ -51363,7 +51598,7 @@
         },
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 641,
+          "line": 651,
           "kind": "markup",
           "raw": "Title",
           "quote": null
@@ -51821,6 +52056,113 @@
           "line": 99,
           "kind": "markup",
           "raw": "Nothing is decided by a sense check.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3ccd9d6586ef",
+      "text": "Something went wrong. Please try again.",
+      "words": 6,
+      "tier": "helper",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/SeriesCoHosts.svelte",
+          "line": 45,
+          "kind": "js-string",
+          "raw": "Something went wrong. Please try again.",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/AccountSettings.svelte",
+          "line": 329,
+          "kind": "js-string",
+          "raw": "Something went wrong. Please try again.",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/EventForm.svelte",
+          "line": 606,
+          "kind": "js-string",
+          "raw": "Something went wrong. Please try again.",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/PatchForm.svelte",
+          "line": 399,
+          "kind": "js-string",
+          "raw": "Something went wrong. Please try again.",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/PatchForm.svelte",
+          "line": 438,
+          "kind": "js-string",
+          "raw": "Something went wrong. Please try again.",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/SecuritySettings.svelte",
+          "line": 205,
+          "kind": "js-string",
+          "raw": "Something went wrong. Please try again.",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "1e5115d6b338",
+      "text": "co-hosts every date",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/SeriesCoHosts.svelte",
+          "line": 56,
+          "kind": "markup",
+          "raw": "co-hosts every date",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "c6e966ade4e0",
+      "text": "to confirm as a co-host of every date",
+      "words": 8,
+      "tier": "helper",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/SeriesCoHosts.svelte",
+          "line": 58,
+          "kind": "markup",
+          "raw": "to confirm as a co-host of every date",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "3da2fea60afd",
+      "text": "to co-host every date",
+      "words": 4,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/SeriesCoHosts.svelte",
+          "line": 60,
+          "kind": "markup",
+          "raw": "to co-host every date",
           "quote": null
         }
       ]
@@ -65073,52 +65415,6 @@
       ]
     },
     {
-      "id": "3ccd9d6586ef",
-      "text": "Something went wrong. Please try again.",
-      "words": 6,
-      "tier": "helper",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/AccountSettings.svelte",
-          "line": 329,
-          "kind": "js-string",
-          "raw": "Something went wrong. Please try again.",
-          "quote": "'"
-        },
-        {
-          "file": "web/src/pages/EventForm.svelte",
-          "line": 596,
-          "kind": "js-string",
-          "raw": "Something went wrong. Please try again.",
-          "quote": "'"
-        },
-        {
-          "file": "web/src/pages/PatchForm.svelte",
-          "line": 399,
-          "kind": "js-string",
-          "raw": "Something went wrong. Please try again.",
-          "quote": "'"
-        },
-        {
-          "file": "web/src/pages/PatchForm.svelte",
-          "line": 438,
-          "kind": "js-string",
-          "raw": "Something went wrong. Please try again.",
-          "quote": "'"
-        },
-        {
-          "file": "web/src/pages/SecuritySettings.svelte",
-          "line": 205,
-          "kind": "js-string",
-          "raw": "Something went wrong. Please try again.",
-          "quote": "'"
-        }
-      ]
-    },
-    {
       "id": "a204943256ea",
       "text": "Your",
       "words": 1,
@@ -75950,7 +76246,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 267,
+          "line": 272,
           "kind": "js-string",
           "raw": "Failed to load event",
           "quote": "'"
@@ -75968,7 +76264,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 291,
+          "line": 296,
           "kind": "js-string",
           "raw": "Failed to load patch",
           "quote": "'"
@@ -75986,7 +76282,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 306,
+          "line": 311,
           "kind": "js-string",
           "raw": "admin,member",
           "quote": "'",
@@ -76005,7 +76301,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 567,
+          "line": 574,
           "kind": "js-string",
           "raw": "This date and later ones updated",
           "quote": "'"
@@ -76023,7 +76319,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 567,
+          "line": 574,
           "kind": "js-string",
           "raw": "Every upcoming date updated",
           "quote": "'"
@@ -76041,7 +76337,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 578,
+          "line": 586,
           "kind": "js-string",
           "raw": "Event updated",
           "quote": "'"
@@ -76059,7 +76355,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 589,
+          "line": 599,
           "kind": "js-string",
           "raw": "Repeating event created",
           "quote": "'"
@@ -76077,7 +76373,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 589,
+          "line": 599,
           "kind": "js-string",
           "raw": "Event created",
           "quote": "'"
@@ -76095,7 +76391,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 595,
+          "line": 605,
           "kind": "js-string",
           "raw": "Failed to update event",
           "quote": "'"
@@ -76113,7 +76409,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 595,
+          "line": 605,
           "kind": "js-string",
           "raw": "Failed to create event",
           "quote": "'"
@@ -76131,7 +76427,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 673,
+          "line": 683,
           "kind": "markup",
           "raw": "Starts At",
           "quote": null
@@ -76149,7 +76445,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 677,
+          "line": 687,
           "kind": "markup",
           "raw": "Ends At",
           "quote": null
@@ -76167,7 +76463,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 689,
+          "line": 699,
           "kind": "markup",
           "raw": "Only trusted contributors can make an event repeat here.",
           "quote": null
@@ -76185,7 +76481,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventForm.svelte",
-          "line": 700,
+          "line": 710,
           "kind": "markup",
           "raw": "This changes which days the event falls on. Upcoming dates on\n            the old days will be removed and new ones added, so links to\n            the old dates will stop working.",
           "quote": null

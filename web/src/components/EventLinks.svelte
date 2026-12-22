@@ -14,6 +14,7 @@
   import { patchPickerProvider } from '../lib/finderProviders.js';
   import { parsePatchLink } from '../lib/patchLink.js';
   import WorkspaceSearch from './WorkspaceSearch.svelte';
+  import SeriesCoHosts from './SeriesCoHosts.svelte';
 
   // `trailing` renders after the hosts on the same line: the event page's
   // pills (community-submitted, the tier chip) belong beside who hosts it.
@@ -322,7 +323,7 @@
               href="/patches/{h.slug}"
               onclick={(e) => { e.preventDefault(); navigate(`/patches/${h.slug}`); }}
             >{h.name}</a
-            >{#if h.kind === 'link' && canRemove(h.link)}<button class="host-remove" title="Remove {h.name} as a co-host" onclick={() => removeLink(h.link)}
+            >{#if h.kind === 'link' && canRemove(h.link)}<button class="host-remove" title={event.series_id ? `Remove ${h.name} as a co-host of this date` : `Remove ${h.name} as a co-host`} onclick={() => removeLink(h.link)}
               ><X size={11} /></button
             >{/if}{/if}</span
         >{/each}</span>
@@ -369,6 +370,10 @@
         {/if}
       </div>
     {/each}
+
+    <!-- On a date of a repeating event: the co-hosts of every date, for
+         the two sides of each. -->
+    <SeriesCoHosts {event} mayAsk={ownerAdmin || spokenForPatches.length > 0} {onChanged} />
 
     {#if canAct}
       {#if adding}

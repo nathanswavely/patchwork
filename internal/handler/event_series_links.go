@@ -205,8 +205,11 @@ func seriesForLinks(w http.ResponseWriter, r *http.Request, db *database.DB) (*e
 
 // ListEventSeriesLinks handles GET /api/v1/event-series/{id}/links: the
 // co-hosts of a repeating event, for the owner's side, and for a co-host's
-// side its own row. A caller who speaks for neither gets the 404 a series
-// gives anyone who cannot edit it.
+// side its own row. A caller who speaks for neither is answered with an
+// empty list, not a 404: the event page asks this for any signed-in admin
+// looking at a date, an empty answer tells them nothing a date's own
+// "Hosted by" line does not, and an error code would put a red line in the
+// console under a page that is working.
 func ListEventSeriesLinks(db *database.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		s, user, ok := seriesForLinks(w, r, db)
@@ -217,10 +220,6 @@ func ListEventSeriesLinks(db *database.DB) http.HandlerFunc {
 		links, err := loadSeriesLinks(db, user, s, ownerSide)
 		if err != nil {
 			http.Error(w, `{"error":"failed to load co-hosts"}`, http.StatusInternalServerError)
-			return
-		}
-		if !ownerSide && len(links) == 0 {
-			http.Error(w, seriesNotFound, http.StatusNotFound)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")

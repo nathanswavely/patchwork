@@ -282,24 +282,37 @@ func TestOnlyTheTwoSidesReachASeriesCoHosts(t *testing.T) {
 		r := authedRequest("GET", "/api/v1/event-series/"+f.series+"/links", nil, token)
 		return serveMux(t, f.db, "GET", "/api/v1/event-series/{id}/links", handler.ListEventSeriesLinks(f.db), r)
 	}
+	listed := func(token string) int {
+		w := list(token)
+		var got struct {
+			Links []json.RawMessage `json:"links"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &got); w.Code != http.StatusOK || err != nil {
+			t.Fatalf("listing: %d %s", w.Code, w.Body.String())
+		}
+		return len(got.Links)
+	}
 	// Both patches have admins of their own, so an instance admin holding
 	// no role in either speaks for neither (docs/adr/115).
 	for name, token := range map[string]string{"a stranger": stranger, "an instance admin with no role": instanceAdmin, "a member of the band": f.bandMemberToken} {
 		if w := askSeriesCoHost(t, f.db, token, f.series, "bad-hints", false); w.Code != http.StatusNotFound {
 			t.Errorf("%s asking: %d, want 404", name, w.Code)
 		}
-		if w := list(token); w.Code != http.StatusNotFound {
-			t.Errorf("%s listing: %d, want 404", name, w.Code)
+		if n := listed(token); n != 0 {
+			t.Errorf("%s listing reads %d rows, want none", name, n)
 		}
 	}
 	// The band's admin reads nothing until the band is asked.
-	if w := list(f.bandToken); w.Code != http.StatusNotFound {
-		t.Errorf("the band's admin listing before being asked: %d, want 404", w.Code)
+	if n := listed(f.bandToken); n != 0 {
+		t.Errorf("the band's admin listing before being asked reads %d rows, want none", n)
 	}
 	if w := askSeriesCoHost(t, f.db, f.token, f.series, "bad-hints", false); w.Code != http.StatusCreated {
 		t.Fatalf("ask: %d — %s", w.Code, w.Body.String())
 	}
 	for name, token := range map[string]string{"a stranger": stranger, "an instance admin with no role": instanceAdmin} {
+		if n := listed(token); n != 0 {
+			t.Errorf("%s reads %d rows of a pending request, want none", name, n)
+		}
 		if w := confirmSeriesCoHost(t, f.db, token, f.series, f.bandID); w.Code != http.StatusNotFound {
 			t.Errorf("%s confirming: %d, want 404", name, w.Code)
 		}

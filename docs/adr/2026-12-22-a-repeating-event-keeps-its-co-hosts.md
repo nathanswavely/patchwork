@@ -77,7 +77,8 @@ public takes no new co-host (409) and no grant of edit rights.
 patch, and on an unclaimed one the instance admin or a trusted contributor
 the grant reaches. It is not `userSpeaksForNode`, whose reach into a patch
 with admins of its own docs/adr/115 decided against. A caller who speaks
-for neither side gets the 404 a series gives anyone who cannot edit it.
+for neither side gets the 404 a series gives anyone who cannot edit it on
+every write, and an empty list on the read.
 
 **Placement counts a repeating event once.** The quilt's shared-event term
 counted every linked date, so a co-hosted weekly night would have pulled
@@ -88,7 +89,8 @@ with a series as one, as tile size does
 ## API
 
 - `GET /api/v1/event-series/{id}/links`: `{"links": [...]}`. The owner's
-  side reads every row; a co-host's side reads its own. Each row carries
+  side reads every row; a co-host's side reads its own; anyone else signed
+  in reads an empty list. Each row carries
   `node_id`, `node_name`, `node_slug`, `node_status`, `status`, `can_edit`
   and `viewer_side` (`owner`, `linked` or `both`).
 - `POST /api/v1/event-series/{id}/links` with `{"target", "can_edit"}`:

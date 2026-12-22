@@ -20,7 +20,7 @@
   import { showToast } from '../stores/toast.svelte.js';
   import { refusalFor, daysOf } from '../lib/eventFormRules.js';
   import { validateEventForm, buildEventBody } from '../lib/eventFormPayload.js';
-  import { savedCoHosts, applyCoHosts, reportCoHostFailures } from '../lib/eventCoHosts.js';
+  import { savedCoHosts, seriesCoHostLinks, applyCoHosts, reportCoHostFailures } from '../lib/eventCoHosts.js';
   import { startParts, repeatChoices, buildRepeat, repeatState } from '../lib/repeat.js';
 
   let { eventId = '', nodeSlug = '' } = $props();
@@ -210,10 +210,14 @@
     try {
       let event = await api(`events/${eventId}`);
       const thisDate = event;
+      // Read before any field is set: an await among the assignments below
+      // lets the form's effects run on half a load, which reset the repeat.
+      let seriesLinks = null;
       if (event.series_id && wholeSeries) {
         // The every-date edit. The series answers in an event's shape,
         // with the first date's times, so everything below reads it as is.
         const series = await api(`event-series/${event.series_id}`);
+        seriesLinks = await seriesCoHostLinks(series.id);
         seriesId = series.id;
         const state = repeatState(series.repeat);
         repeatChoice = state.choice;
@@ -241,9 +245,10 @@
       imageAi = event.image_ai ?? null;
       imported = !!event.source_id;
       visibility = event.visibility || 'public';
-      eventStatus = event.status || '';
+      // A series carries no status; the dates it makes are active ones.
+      eventStatus = event.status || (seriesId ? 'active' : '');
       coEditing = event.viewer_co_edits === true;
-      initialLinks = event.links || [];
+      initialLinks = seriesLinks ?? (event.links || []);
       coHosts = savedCoHosts(initialLinks);
       // Read in the event's zone, not the editor's: an organizer editing a
       // Lancaster show sees 8:00 PM whether they are in Lancaster or on
@@ -442,10 +447,10 @@
   // not read a followers or members event it was named on, and the server
   // refuses edit rights there. The field shows only while the event is
   // public, and the save sends no co-host changes otherwise.
-  // Nor on a repeating event: a link is made to one event, so naming a
-  // co-host here would put them on the first date and no other. A co-host
-  // is added on the date it is for.
-  let coHostsOffered = $derived(canChooseCoHosts && visibility === 'public' && !repeatRule && !seriesId);
+  // A repeating event sends them to its series, for every date
+  // (docs/adr/2026-12-22-a-repeating-event-keeps-its-co-hosts.md).
+  let coHostsOffered = $derived(canChooseCoHosts && visibility === 'public');
+  let coHostsEveryDate = $derived(!!repeatRule || !!seriesId);
 
   // Leaving public drops whatever the picker held that was not saved, so
   // picks made for a public event are not sent for a narrower one, nor
@@ -564,7 +569,10 @@
             from: fromDate || undefined,
           },
         });
+        // "This date and later" answers with a new series holding the same co-hosts.
+        const failed = coHostsOffered ? await applyCoHosts(result.id, initialLinks, coHosts, 'event-series') : [];
         showToast(fromDate ? 'This date and later ones updated' : 'Every upcoming date updated', 'success');
+        reportCoHostFailures(failed);
         navigate(result.next_event_id ? `/events/${result.next_event_id}` : `/patches/${hostingPatch.slug}/events`);
       } else if (isEdit) {
         const result = await api(`events/${eventId}`, { method: 'PATCH', body });
@@ -585,7 +593,9 @@
           pendingReviewers = reviewers;
           showToast('Submitted for review', 'success');
         } else {
-          const failed = coHostsOffered && coHosts.length ? await applyCoHosts(result.id, initialLinks, coHosts) : [];
+          const failed = !(coHostsOffered && coHosts.length) ? []
+            : repeatRule && result.series_id ? await applyCoHosts(result.series_id, [], coHosts, 'event-series')
+            : await applyCoHosts(result.id, initialLinks, coHosts);
           showToast(repeatRule ? 'Repeating event created' : 'Event created', 'success');
           reportCoHostFailures(failed);
           navigate(`/events/${result.id}`);
@@ -661,7 +671,7 @@
         <EventAudienceFields
           bind:visibility bind:coHosts
           {showTierControl} {tierOptions} {followersMayHaveEvents} {canEditRules} {hostingPatch}
-          {submitting} {coHostsOffered} {canChooseCoHosts} {onTierChange}
+          {submitting} {coHostsOffered} {coHostsEveryDate} {canChooseCoHosts} {onTierChange}
         />
 
         <EventPlaceAndPageFields bind:location bind:eventUrl bind:paidEvent {imported} {submitting} />
