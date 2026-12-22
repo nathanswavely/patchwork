@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"strings"
 
@@ -22,7 +23,9 @@ func acceptsActivityPub(r *http.Request) bool {
 // writeAP encodes v as JSON with the AP content type.
 func writeAP(w http.ResponseWriter, v interface{}) {
 	w.Header().Set("Content-Type", "application/activity+json")
-	json.NewEncoder(w).Encode(v)
+	if err := json.NewEncoder(w).Encode(v); err != nil {
+		log.Printf("ap: encode response: %v", err)
+	}
 }
 
 // publicKeyObject builds the publicKey sub-object for an AP actor.
@@ -458,7 +461,9 @@ func APNodeFollowers(db *database.DB) http.HandlerFunc {
 
 		// Count remote AP followers.
 		var remoteCount int
-		db.QueryRow("SELECT COUNT(*) FROM ap_followers WHERE local_actor_type = 'node' AND local_actor_id = ? AND accepted = 1", nodeID).Scan(&remoteCount)
+		if err := db.QueryRow("SELECT COUNT(*) FROM ap_followers WHERE local_actor_type = 'node' AND local_actor_id = ? AND accepted = 1", nodeID).Scan(&remoteCount); err != nil {
+			log.Printf("ap: count node %s remote followers: %v", nodeID, err)
+		}
 
 		// Collect public remote follower actor IDs only.
 		var items []interface{}
@@ -539,7 +544,9 @@ func APUserFollowers(db *database.DB) http.HandlerFunc {
 
 		// Count remote AP followers.
 		var remoteCount int
-		db.QueryRow("SELECT COUNT(*) FROM ap_followers WHERE local_actor_type = 'user' AND local_actor_id = ? AND accepted = 1", userID).Scan(&remoteCount)
+		if err := db.QueryRow("SELECT COUNT(*) FROM ap_followers WHERE local_actor_type = 'user' AND local_actor_id = ? AND accepted = 1", userID).Scan(&remoteCount); err != nil {
+			log.Printf("ap: count user %s remote followers: %v", userID, err)
+		}
 
 		var items []interface{}
 		rows, err := db.Query("SELECT remote_actor_id FROM ap_followers WHERE local_actor_type = 'user' AND local_actor_id = ? AND accepted = 1", userID)

@@ -1,7 +1,7 @@
 package handler
 
 import (
-	"encoding/json"
+	"log"
 	"net/http"
 	"strconv"
 	"time"
@@ -136,14 +136,24 @@ func AdminUsage(db *database.DB) http.HandlerFunc {
 		// Activity: rows created on or after the window's first instant.
 		// Timestamps are ISO 8601 text, so a date prefix compares correctly.
 		sinceTS := since + "T00:00:00Z"
-		db.QueryRow(`SELECT COUNT(*) FROM users WHERE created_at >= ? AND deleted_at IS NULL`, sinceTS).Scan(&resp.Activity.Accounts)
-		db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE joined_at >= ? AND status = 'active' AND role IN ('member', 'admin')`, sinceTS).Scan(&resp.Activity.Joins)
-		db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE joined_at >= ? AND status = 'active' AND role = 'follower'`, sinceTS).Scan(&resp.Activity.Follows)
-		db.QueryRow(`SELECT COUNT(*) FROM events WHERE created_at >= ?`, sinceTS).Scan(&resp.Activity.Events)
-		db.QueryRow(`SELECT COUNT(*) FROM proposals WHERE created_at >= ?`, sinceTS).Scan(&resp.Activity.Proposals)
+		if err := db.QueryRow(`SELECT COUNT(*) FROM users WHERE created_at >= ? AND deleted_at IS NULL`, sinceTS).Scan(&resp.Activity.Accounts); err != nil {
+			log.Printf("usage: count accounts: %v", err)
+		}
+		if err := db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE joined_at >= ? AND status = 'active' AND role IN ('member', 'admin')`, sinceTS).Scan(&resp.Activity.Joins); err != nil {
+			log.Printf("usage: count joins: %v", err)
+		}
+		if err := db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE joined_at >= ? AND status = 'active' AND role = 'follower'`, sinceTS).Scan(&resp.Activity.Follows); err != nil {
+			log.Printf("usage: count follows: %v", err)
+		}
+		if err := db.QueryRow(`SELECT COUNT(*) FROM events WHERE created_at >= ?`, sinceTS).Scan(&resp.Activity.Events); err != nil {
+			log.Printf("usage: count events: %v", err)
+		}
+		if err := db.QueryRow(`SELECT COUNT(*) FROM proposals WHERE created_at >= ?`, sinceTS).Scan(&resp.Activity.Proposals); err != nil {
+			log.Printf("usage: count proposals: %v", err)
+		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(resp)
+		encodeJSON(w, resp)
 	}
 }
 

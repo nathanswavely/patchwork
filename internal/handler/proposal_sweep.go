@@ -141,7 +141,9 @@ func lapseProposal(db *database.DB, p model.Proposal, votes int) bool {
 	}
 
 	var slug, name string
-	db.QueryRow(`SELECT slug, name FROM nodes WHERE id = ?`, p.NodeID).Scan(&slug, &name)
+	if err := db.QueryRow(`SELECT slug, name FROM nodes WHERE id = ?`, p.NodeID).Scan(&slug, &name); err != nil {
+		log.Printf("proposal sweep: lookup node %s: %v", p.NodeID, err)
+	}
 
 	// No actor: the clock closed it, not a person.
 	auth.LogAuditEventJSON(db, "", "proposal.lapsed", "proposal", p.ID,

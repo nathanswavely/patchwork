@@ -3,6 +3,7 @@ package handler
 import (
 	"archive/zip"
 	"fmt"
+	"log"
 	"net/http"
 	"time"
 
@@ -44,7 +45,9 @@ func MemberSeamrip(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			w.Header().Set("Retry-After", "3600")
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusTooManyRequests)
-			w.Write([]byte(`{"error":"you have taken two copies of this quilt today, so the next one is tomorrow"}`))
+			if _, err := w.Write([]byte(`{"error":"you have taken two copies of this quilt today, so the next one is tomorrow"}`)); err != nil {
+				log.Printf("member seamrip: write rate limit response: %v", err)
+			}
 			return
 		}
 
@@ -54,7 +57,11 @@ func MemberSeamrip(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", filename))
 
 		zw := zip.NewWriter(w)
-		defer zw.Close()
+		defer func() {
+			if err := zw.Close(); err != nil {
+				log.Printf("member seamrip: close zip: %v", err)
+			}
+		}()
 
 		// instance.json is the file cmd/import reads for the "seamripped
 		// from" line, so it keeps its name and its shape. The kind and the
@@ -88,14 +95,18 @@ func MemberSeamrip(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			// downloaded it will meet it.
 			f, cerr := zw.Create("EXPORT_FAILED.txt")
 			if cerr == nil {
-				fmt.Fprintf(f, "member seamrip aborted: %v\n", err)
+				if _, werr := fmt.Fprintf(f, "member seamrip aborted: %v\n", err); werr != nil {
+					log.Printf("member seamrip: write error marker: %v", werr)
+				}
 			}
 			return
 		}
 
 		readme, err := zw.Create("README.txt")
 		if err == nil {
-			fmt.Fprint(readme, seamrip.MemberReadmeText)
+			if _, werr := fmt.Fprint(readme, seamrip.MemberReadmeText); werr != nil {
+				log.Printf("member seamrip: write readme: %v", werr)
+			}
 		}
 
 		auth.LogAuditEvent(db, user.ID, "user.seamrip", "user", user.ID, "{}", clientIP(r))

@@ -48,7 +48,7 @@ func AttestationKey(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		// traffic on somebody's Pi.
 		w.Header().Set("Cache-Control", "public, max-age=3600")
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{
+		encodeJSON(w, map[string]string{
 			"algorithm":  attest.Algorithm,
 			"domain":     cfg.Instance.Domain,
 			"public_key": publicKey,
@@ -125,7 +125,7 @@ func IssueAttestation(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		auth.LogAuditEvent(db, admin.ID, "admin.attestation_issued", "instance", cfg.Instance.Domain, string(meta), clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{
+		encodeJSON(w, map[string]any{
 			"attestation": blob,
 			"statement":   statement,
 			"algorithm":   attest.Algorithm,

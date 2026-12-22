@@ -1,7 +1,7 @@
 package handler
 
 import (
-	"encoding/json"
+	"log"
 	"net/http"
 
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
@@ -30,9 +30,11 @@ func restoreTarget(db *database.DB, nodeID, archivedFrom string) string {
 		return archivedFrom
 	}
 	var adminCount int
-	db.QueryRow(
+	if err := db.QueryRow(
 		"SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'admin' AND status = 'active'", nodeID,
-	).Scan(&adminCount)
+	).Scan(&adminCount); err != nil {
+		log.Printf("admin_archived: count admins for %s: %v", nodeID, err)
+	}
 	if adminCount > 0 {
 		return "active"
 	}
@@ -92,7 +94,7 @@ func AdminListNodes(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"nodes":       nodes,
 			"has_more":    hasMore,
 			"next_cursor": nextCursor,
@@ -138,6 +140,6 @@ func AdminRestoreNode(db *database.DB) http.HandlerFunc {
 			map[string]any{"restored_to": target}, clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": target})
+		encodeJSON(w, map[string]string{"status": target})
 	}
 }

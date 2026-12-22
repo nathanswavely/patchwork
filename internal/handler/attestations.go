@@ -129,7 +129,7 @@ func ListAttestations(db *database.DB) http.HandlerFunc {
 		// opposite copy.
 		if !canReadGovernanceRecord(db, r, nodeID) {
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]interface{}{
+			encodeJSON(w, map[string]interface{}{
 				"items":                    []interface{}{},
 				"public_governance_record": "nobody",
 			})
@@ -167,7 +167,7 @@ func ListAttestations(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"items": items})
+		encodeJSON(w, map[string]interface{}{"items": items})
 	}
 }
 
@@ -311,7 +311,7 @@ func CreateAttestation(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(map[string]string{"id": id})
+		encodeJSON(w, map[string]string{"id": id})
 	}
 }
 
@@ -487,7 +487,9 @@ func applyAttestation(db *database.DB, nodeID, slug, attestationID string) {
 	}
 
 	var nodeName string
-	db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&nodeName)
+	if err := db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&nodeName); err != nil {
+		log.Printf("attestations: lookup node %s name: %v", nodeID, err)
+	}
 
 	// Promote everyone named who isn't already an admin.
 	for uid := range named {
@@ -526,7 +528,10 @@ func applyAttestation(db *database.DB, nodeID, slug, attestationID string) {
 
 	for _, uid := range toDemote {
 		var adminCount int
-		db.QueryRow("SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'admin' AND status = 'active'", nodeID).Scan(&adminCount)
+		if err := db.QueryRow("SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role = 'admin' AND status = 'active'", nodeID).Scan(&adminCount); err != nil {
+			log.Printf("attestations: count admins for %s: %v", nodeID, err)
+			break
+		}
 		if adminCount <= 1 {
 			break
 		}
@@ -610,6 +615,6 @@ func LinkAttestationName(db *database.DB) http.HandlerFunc {
 			`{"name_id":"`+nameID+`","user_id":"`+req.UserID+`"}`, clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"user_id": req.UserID})
+		encodeJSON(w, map[string]string{"user_id": req.UserID})
 	}
 }

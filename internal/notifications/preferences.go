@@ -1,6 +1,8 @@
 package notifications
 
 import (
+	"log"
+
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 )
@@ -106,12 +108,14 @@ func SetUserPreference(db *database.DB, userID string, t NotificationType, chann
 		enabledInt = 1
 	}
 	id := auth.NewUUIDv7()
-	db.Exec(
+	if _, err := db.Exec(
 		`INSERT INTO notification_preferences (id, user_id, notification_type, channel, enabled)
 		 VALUES (?, ?, ?, ?, ?)
 		 ON CONFLICT(user_id, notification_type, channel) DO UPDATE SET enabled = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
 		id, userID, string(t), channel, enabledInt, enabledInt,
-	)
+	); err != nil {
+		log.Printf("notifications: set preference %s/%s for %s: %v", t, channel, userID, err)
+	}
 }
 
 // IsCategoryEnabled checks whether a notification category is enabled for a patch.
@@ -135,12 +139,14 @@ func SetCategoryEnabled(db *database.DB, nodeID string, cat Category, enabled bo
 		enabledInt = 1
 	}
 	id := auth.NewUUIDv7()
-	db.Exec(
+	if _, err := db.Exec(
 		`INSERT INTO patch_notification_config (id, node_id, category, enabled)
 		 VALUES (?, ?, ?, ?)
 		 ON CONFLICT(node_id, category) DO UPDATE SET enabled = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
 		id, nodeID, string(cat), enabledInt, enabledInt,
-	)
+	); err != nil {
+		log.Printf("notifications: set category %s for node %s: %v", cat, nodeID, err)
+	}
 }
 
 // GetPatchNotificationConfig returns all category toggles for a patch, merged with defaults.

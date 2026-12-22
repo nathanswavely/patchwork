@@ -184,7 +184,11 @@ func cmdPersonas(dbPath, dir, file string) error {
 	if err != nil {
 		return err
 	}
-	defer db.Close()
+	defer func() {
+		if err := db.Close(); err != nil {
+			log.Printf("sim: close database: %v", err)
+		}
+	}()
 
 	// The seed's rule, restated: refuse a database that holds people who are
 	// not ours. The system sentinel (migration 015) doesn't count.
@@ -226,7 +230,9 @@ func cmdPersonas(dbPath, dir, file string) error {
 
 		token := "sim-" + p.Username
 		hash := auth.HashToken(token)
-		db.Exec(`DELETE FROM sessions WHERE token = ?`, hash)
+		if _, err := db.Exec(`DELETE FROM sessions WHERE token = ?`, hash); err != nil {
+			return fmt.Errorf("persona %s clear session: %w", p.Username, err)
+		}
 		if _, err := db.Exec(`INSERT INTO sessions (id, user_id, token, expires_at, ip_address) VALUES (?, ?, ?, ?, ?)`,
 			auth.NewUUIDv7(), id, hash, expires, "127.0.0.1"); err != nil {
 			return fmt.Errorf("persona %s session: %w", p.Username, err)
@@ -315,7 +321,11 @@ func cmdAdvance(dbPath, dir, arg string) error {
 	if err != nil {
 		return err
 	}
-	defer db.Close()
+	defer func() {
+		if err := db.Close(); err != nil {
+			log.Printf("sim: close database: %v", err)
+		}
+	}()
 
 	ledger, err := readLedger(dir)
 	if err != nil {
@@ -388,7 +398,11 @@ func cmdSweep(dbPath, dir string) error {
 	if err != nil {
 		return err
 	}
-	defer db.Close()
+	defer func() {
+		if err := db.Close(); err != nil {
+			log.Printf("sim: close database: %v", err)
+		}
+	}()
 	before := snapshot(db)
 	runSweeps(db)
 	printDiff(before, snapshot(db))
@@ -434,9 +448,15 @@ func snapshot(db *database.DB) worldSnapshot {
 		}
 		rows.Close()
 	}
-	db.QueryRow(`SELECT COUNT(*) FROM seats`).Scan(&s.Seats)
-	db.QueryRow(`SELECT COUNT(*) FROM notifications`).Scan(&s.Notifications)
-	db.QueryRow(`SELECT COUNT(*) FROM audit_log`).Scan(&s.Audit)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM seats`).Scan(&s.Seats); err != nil {
+		log.Printf("sim: snapshot seats: %v", err)
+	}
+	if err := db.QueryRow(`SELECT COUNT(*) FROM notifications`).Scan(&s.Notifications); err != nil {
+		log.Printf("sim: snapshot notifications: %v", err)
+	}
+	if err := db.QueryRow(`SELECT COUNT(*) FROM audit_log`).Scan(&s.Audit); err != nil {
+		log.Printf("sim: snapshot audit_log: %v", err)
+	}
 	return s
 }
 
@@ -518,7 +538,11 @@ func cmdStatus(dbPath, dir string) error {
 	if err != nil {
 		return err
 	}
-	defer db.Close()
+	defer func() {
+		if err := db.Close(); err != nil {
+			log.Printf("sim: close database: %v", err)
+		}
+	}()
 	l, _ := readLedger(dir)
 	fmt.Printf("today %s; the world is %s\n\n",
 		simulatedNow(l).Format("Mon 2006-01-02 15:04 UTC"), worldAge(l))
@@ -544,7 +568,9 @@ func cmdStatus(dbPath, dir string) error {
 
 	for _, n := range nodes {
 		var gc model.GovernanceConfig
-		json.Unmarshal([]byte(n.gc), &gc)
+		if err := json.Unmarshal([]byte(n.gc), &gc); err != nil {
+			log.Printf("sim: parse governance_config for %s: %v", n.slug, err)
+		}
 		venue := func(v string) string {
 			if v == "" {
 				return "patchwork"
@@ -568,7 +594,9 @@ func cmdStatus(dbPath, dir string) error {
 			fmt.Printf("  seats:    %s\n", strings.Join(seats, ", "))
 		}
 		var members, pending int
-		db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role IN ('admin','member') AND status = 'active'`, n.id).Scan(&members)
+		if err := db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND role IN ('admin','member') AND status = 'active'`, n.id).Scan(&members); err != nil {
+			log.Printf("sim: count voting members for %s: %v", n.slug, err)
+		}
 		_ = db.QueryRow(`SELECT COUNT(*) FROM memberships WHERE node_id = ? AND (status = 'pending' OR (status = 'active' AND requested_at IS NOT NULL))`, n.id).Scan(&pending)
 		fmt.Printf("  people:   %d voting, %d waiting to be admitted\n", members, pending)
 

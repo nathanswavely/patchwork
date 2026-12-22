@@ -137,7 +137,7 @@ func ListPatchReports(db *database.DB) http.HandlerFunc {
 			items = items[:limit]
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"items": items, "next_cursor": next})
+		encodeJSON(w, map[string]interface{}{"items": items, "next_cursor": next})
 	}
 }
 
@@ -302,6 +302,6 @@ func UpdatePatchReport(db *database.DB) http.HandlerFunc {
 			map[string]any{"action": req.Action, "node_id": nodeID}, clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": newStatus})
+		encodeJSON(w, map[string]string{"status": newStatus})
 	}
 }

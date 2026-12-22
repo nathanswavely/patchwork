@@ -1,7 +1,10 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
+	"errors"
+	"log"
 	"net/http"
 	"strings"
 
@@ -86,7 +89,7 @@ func ListMyContactItems(db *database.DB) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"items": items})
+		encodeJSON(w, map[string]interface{}{"items": items})
 	}
 }
 
@@ -121,8 +124,11 @@ func CreateMyContactItem(db *database.DB) http.HandlerFunc {
 		}
 
 		var count, nextPos int
-		db.QueryRow(`SELECT COUNT(*), COALESCE(MAX(position) + 1, 0) FROM contact_items WHERE user_id = ?`,
-			user.ID).Scan(&count, &nextPos)
+		if err := db.QueryRow(`SELECT COUNT(*), COALESCE(MAX(position) + 1, 0) FROM contact_items WHERE user_id = ?`,
+			user.ID).Scan(&count, &nextPos); err != nil {
+			http.Error(w, `{"error":"failed to add contact item"}`, http.StatusInternalServerError)
+			return
+		}
 		if count >= maxContactItems {
 			http.Error(w, `{"error":"a contact card holds 12 items at most"}`, http.StatusBadRequest)
 			return
@@ -137,7 +143,7 @@ func CreateMyContactItem(db *database.DB) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(model.ContactItem{ID: id, Kind: req.Kind, Value: req.Value, Label: req.Label, Position: nextPos})
+		encodeJSON(w, model.ContactItem{ID: id, Kind: req.Kind, Value: req.Value, Label: req.Label, Position: nextPos})
 	}
 }
 
@@ -205,7 +211,7 @@ func UpdateMyContactItem(db *database.DB) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(cur)
+		encodeJSON(w, cur)
 	}
 }
 
@@ -256,7 +262,7 @@ func UnshareMyContactItemEverywhere(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEventJSON(db, user.ID, "contact.unshare_all", "contact_item", itemID,
 			map[string]any{"patches": n}, clientIP(r))
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"unshared_from": n})
+		encodeJSON(w, map[string]interface{}{"unshared_from": n})
 	}
 }
 
@@ -266,9 +272,11 @@ func UnshareMyContactItemEverywhere(db *database.DB) http.HandlerFunc {
 // chose (docs/adr/080 decision 4, carried into docs/adr/083).
 func contactRoomRole(db *database.DB, userID, nodeID string) string {
 	var role string
-	db.QueryRow(`SELECT role FROM memberships
+	if err := db.QueryRow(`SELECT role FROM memberships
 		WHERE user_id = ? AND node_id = ? AND status = 'active' AND role IN ('member','admin')`,
-		userID, nodeID).Scan(&role)
+		userID, nodeID).Scan(&role); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		log.Printf("contact_items: lookup room role for %s in %s: %v", userID, nodeID, err)
+	}
 	return role
 }
 
@@ -307,7 +315,7 @@ func GetMyContactSharesForNode(db *database.DB) http.HandlerFunc {
 			items = append(items, it)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"items": items,
 			// False for a follower and for someone with no standing at all:
 			// the control renders read-only rather than disappearing, so the
@@ -388,7 +396,7 @@ func PutMyContactSharesForNode(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEventJSON(db, user.ID, "contact.shares_set", "node", nodeID,
 			map[string]any{"items": len(req.ItemIDs)}, clientIP(r))
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"node_id":  nodeID,
 			"item_ids": req.ItemIDs,
 		})
@@ -407,9 +415,11 @@ func PutMyContactSharesForNode(db *database.DB) http.HandlerFunc {
 // membership, and the surfaces all require an active member/admin row, so a
 // failure here leaves rows that grant nothing until the next attempt.
 func DropContactSharesFor(db *database.DB, userID, nodeID string) {
-	db.Exec(`DELETE FROM contact_item_shares
+	if _, err := db.Exec(`DELETE FROM contact_item_shares
 		WHERE node_id = ? AND item_id IN (SELECT id FROM contact_items WHERE user_id = ?)`,
-		nodeID, userID)
+		nodeID, userID); err != nil {
+		log.Printf("contact_items: drop shares for %s in %s: %v", userID, nodeID, err)
+	}
 }
 
 // sharedContactItemsFor returns the items `ownerID` shares into any patch

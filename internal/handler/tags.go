@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"strings"
 	"unicode"
@@ -147,7 +148,7 @@ func ListTags(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(tags)
+		encodeJSON(w, tags)
 	}
 }
 
@@ -218,16 +219,18 @@ func CreateTag(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(tagResponse{ID: id, Name: name, Motif: req.Motif})
+		encodeJSON(w, tagResponse{ID: id, Name: name, Motif: req.Motif})
 	}
 }
 
 func writeTagByID(w http.ResponseWriter, db *database.DB, id string) {
 	var t tagResponse
-	db.QueryRow("SELECT id, name, COALESCE(motif,''), created_at FROM tags WHERE id = ?", id).
-		Scan(&t.ID, &t.Name, &t.Motif, &t.CreatedAt)
+	if err := db.QueryRow("SELECT id, name, COALESCE(motif,''), created_at FROM tags WHERE id = ?", id).
+		Scan(&t.ID, &t.Name, &t.Motif, &t.CreatedAt); err != nil {
+		log.Printf("tags: load tag %s: %v", id, err)
+	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(t)
+	encodeJSON(w, t)
 }
 
 // UpdateTag handles PATCH /api/v1/admin/tags/{id}.
@@ -282,7 +285,10 @@ func DeleteTag(db *database.DB) http.HandlerFunc {
 		}
 
 		// Delete associations first, then tag.
-		db.Exec("DELETE FROM node_tags WHERE tag_id = ?", tagID)
+		if _, err := db.Exec("DELETE FROM node_tags WHERE tag_id = ?", tagID); err != nil {
+			http.Error(w, `{"error":"failed to delete tag"}`, http.StatusInternalServerError)
+			return
+		}
 		result, err := db.Exec("DELETE FROM tags WHERE id = ?", tagID)
 		if err != nil {
 			http.Error(w, `{"error":"failed to delete tag"}`, http.StatusInternalServerError)
@@ -295,7 +301,7 @@ func DeleteTag(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -475,13 +481,15 @@ func WithdrawSuggestedTag(db *database.DB) http.HandlerFunc {
 		// A word nobody is asking for any more leaves the queue. The row is
 		// only removed when it was never decided: a rejected name keeps its
 		// row so it stays spent.
-		db.Exec(
+		if _, err := db.Exec(
 			`DELETE FROM tags WHERE name = ? COLLATE NOCASE AND status = 'pending'
 			   AND id NOT IN (SELECT tag_id FROM node_tags)`, name,
-		)
+		); err != nil {
+			log.Printf("tags: prune unused pending tag %q: %v", name, err)
+		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -527,7 +535,7 @@ func ListTagSuggestions(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(out)
+		encodeJSON(w, out)
 	}
 }
 
@@ -570,7 +578,10 @@ func DecideTagSuggestion(db *database.DB) http.HandlerFunc {
 			// word. The attachments go, because the word does not exist for
 			// patches — so the audience is read first.
 			wearers := tagWearers(db, id)
-			db.Exec("DELETE FROM node_tags WHERE tag_id = ?", id)
+			if _, err := db.Exec("DELETE FROM node_tags WHERE tag_id = ?", id); err != nil {
+				http.Error(w, `{"error":"failed to reject suggestion"}`, http.StatusInternalServerError)
+				return
+			}
 			if _, err := db.Exec(
 				"UPDATE tags SET status = 'rejected', decided_by = ?, decided_at = ? WHERE id = ?",
 				user.ID, now, id,
@@ -599,13 +610,22 @@ func DecideTagSuggestion(db *database.DB) http.HandlerFunc {
 					// Merge: re-point every attachment, skipping patches that
 					// already wear the target so the composite primary key
 					// holds and the existing position survives.
-					db.Exec(
+					if _, merr := db.Exec(
 						`INSERT OR IGNORE INTO node_tags (node_id, tag_id, position)
 						 SELECT node_id, ?, position FROM node_tags WHERE tag_id = ?`,
 						existingID, id,
-					)
-					db.Exec("DELETE FROM node_tags WHERE tag_id = ?", id)
-					db.Exec("DELETE FROM tags WHERE id = ?", id)
+					); merr != nil {
+						http.Error(w, `{"error":"failed to rename suggestion"}`, http.StatusInternalServerError)
+						return
+					}
+					if _, merr := db.Exec("DELETE FROM node_tags WHERE tag_id = ?", id); merr != nil {
+						http.Error(w, `{"error":"failed to rename suggestion"}`, http.StatusInternalServerError)
+						return
+					}
+					if _, merr := db.Exec("DELETE FROM tags WHERE id = ?", id); merr != nil {
+						http.Error(w, `{"error":"failed to rename suggestion"}`, http.StatusInternalServerError)
+						return
+					}
 					targetID = existingID
 					if existingStatus == tagApproved && req.Motif == "" {
 						// Already vocabulary; nothing to approve.
@@ -649,7 +669,7 @@ func DecideTagSuggestion(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 

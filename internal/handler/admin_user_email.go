@@ -86,7 +86,7 @@ func SetUserEmail(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			// Already there. Not worth an audit entry claiming a change, nor
 			// two emails announcing one.
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]string{"status": "ok", "email": email})
+			encodeJSON(w, map[string]string{"status": "ok", "email": email})
 			return
 		}
 
@@ -145,7 +145,7 @@ func SetUserEmail(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		notifyEmailChanged(db, cfg, displayName, oldEmail.String, email)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok", "email": email})
+		encodeJSON(w, map[string]string{"status": "ok", "email": email})
 	}
 }
 
