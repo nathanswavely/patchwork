@@ -89,7 +89,7 @@ describe('ProposalForm: a hidden notice quotes nothing', () => {
 
 describe('Patch settings: the record setting names the feed', () => {
   it('says opening the record also opens a feed that cannot be recalled', () => {
-    const src = source('pages/PatchSettingsMembers.svelte');
+    const src = source('components/PatchMembersVisibility.svelte');
     expect(src).toContain('follow the proposals in a feed; copies others have already fetched stay with them if you close it later');
   });
 });

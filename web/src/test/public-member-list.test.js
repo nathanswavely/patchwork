@@ -121,7 +121,7 @@ describe('the profile glimpse', () => {
 });
 
 describe('the setting is edited where the roster is managed', () => {
-  const src = source('pages/PatchSettingsMembers.svelte');
+  const src = source('components/PatchMembersVisibility.svelte');
 
   it('offers the three states', () => {
     for (const v of ['everyone', 'admins', 'nobody']) {

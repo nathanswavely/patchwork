@@ -121,7 +121,7 @@ describe('Share', () => {
 });
 
 describe('the link editor', () => {
-  const settings = shipped('pages/PatchSettingsInfo.svelte');
+  const settings = shipped('pages/PatchSettingsInfo.svelte') + '\n' + shipped('components/PatchLinksEditor.svelte');
   it('saves the whole list in its order on every change', () => {
     expect(settings).toContain("await api(`nodes/${slug}`, { method: 'PATCH', body: { links: updatedLinks } });");
     expect(settings).toContain("return saveLinks(next, 'Saved');");

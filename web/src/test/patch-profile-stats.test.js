@@ -76,6 +76,7 @@ describe('a follower count is called followers everywhere', () => {
     'components/QuiltCanvas.svelte',
     'pages/Discover.svelte',
     'pages/SocialHome.svelte',
+    'components/SocialHomeCardsPanel.svelte',
     'pages/PatchMembers.svelte',
     'pages/PatchForOwner.svelte',
   ];
@@ -88,7 +89,7 @@ describe('a follower count is called followers everywhere', () => {
   }
 
   it('the patch cards say "upcoming events", never "upcoming" alone', () => {
-    const src = source('pages/SocialHome.svelte');
+    const src = source('components/SocialHomeCardsPanel.svelte');
     expect(src).not.toMatch(/\{patch\.upcoming_event_count\} upcoming\{/);
     expect(src).toMatch(/\{patch\.upcoming_event_count\} upcoming event\{/);
   });

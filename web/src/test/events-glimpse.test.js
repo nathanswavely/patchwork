@@ -9,6 +9,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { socialHomeSource } from './socialHomeSource.js';
 import {
   formatEventDate,
   formatEventDateStamped,
@@ -174,7 +175,7 @@ describe('a count is a count, never the length of a capped page', () => {
   });
 
   it('SocialHome does not call an all-time count "upcoming"', () => {
-    const src = source('pages/SocialHome.svelte');
+    const src = socialHomeSource();
     // The cards print upcoming_event_count as "upcoming"; what must never
     // wear the word is the all-time event_count.
     expect(src).not.toMatch(/(?<!upcoming_)event_count[^}]*\}\s*-?\s*Upcoming/i);

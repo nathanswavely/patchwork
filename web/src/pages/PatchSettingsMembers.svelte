@@ -3,77 +3,19 @@
   import { api } from '../lib/api.js';
   import { allPages } from '../lib/pages.js';
   import { formatDay } from '../lib/datetime.js';
-  import { invitationNote, emailInviteNote, inviteLinkNote } from '../lib/invitations.js';
-  import InviteDialog from '../components/InviteDialog.svelte';
-  import { refreshUnread } from '../stores/notifications.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
   import { getUser } from '../stores/auth.svelte.js';
   import { navigate } from '../stores/router.svelte.js';
   import ConfirmAction from '../components/ConfirmAction.svelte';
   import Skeleton from '../components/Skeleton.svelte';
-  import SegmentedControl from '../components/SegmentedControl.svelte';
+  import PatchMembersVisibility from '../components/PatchMembersVisibility.svelte';
+  import PatchMembersPending from '../components/PatchMembersPending.svelte';
+  import PatchMembersInvites from '../components/PatchMembersInvites.svelte';
+  import PatchMembersBanned from '../components/PatchMembersBanned.svelte';
 
   const patch = getContext('patch');
   let slug = $derived(patch.value.slug);
   let node = $derived(patch.value.node);
-
-  // Who appears in the patch's public member list (docs/adr/095). A patch
-  // can be findable without being enumerable, and this is where the group
-  // says so once instead of asking every member to hide themselves one at
-  // a time. It only ever subtracts: a member who hid stays hidden at
-  // 'everyone' (docs/adr/006), and nothing here can put them back.
-  //
-  // Defaulted to the closed value here as well as on the server
-  // (docs/adr/2026-09-18-the-default-should-match-the-assumption.md): a
-  // fallback of 'everyone' would show a patch its roster was public during
-  // the moment before the node payload lands, which is the exact false
-  // reassurance this whole change exists to remove.
-  let publicList = $state('nobody');
-  // The sibling control, over the patch's deliberation rather than its
-  // roster. Two options, not three: a nomination names its subject in its
-  // own title, so there is nothing coherent between open and closed.
-  let publicRecord = $state('nobody');
-  let hydrated = false;
-  $effect(() => {
-    if (node && !hydrated) {
-      publicList = node.public_member_list || 'nobody';
-      publicRecord = node.public_governance_record || 'nobody';
-      hydrated = true;
-    }
-  });
-
-  async function setPublicRecord(v) {
-    const prev = publicRecord;
-    publicRecord = v;
-    try {
-      await api(`nodes/${slug}`, { method: 'PATCH', body: { public_governance_record: v } });
-      showToast({
-        everyone: 'Anyone can read the proposals and decisions here, and follow them in a feed',
-        nobody: 'Proposals and decisions are no longer public',
-      }[v], 'success');
-      patch.value.reload();
-    } catch (e) {
-      publicRecord = prev;
-      showToast(e.message || 'Failed to save', 'error');
-    }
-  }
-
-  async function setPublicList(v) {
-    const prev = publicList;
-    publicList = v;
-    try {
-      await api(`nodes/${slug}`, { method: 'PATCH', body: { public_member_list: v } });
-      showToast({
-        everyone: 'Anyone can see who is in this patch',
-        admins: 'Only admins are listed publicly now',
-        nobody: 'The member list is no longer public',
-      }[v], 'success');
-      patch.value.reload();
-    } catch (e) {
-      publicList = prev;
-      showToast(e.message || 'Failed to save', 'error');
-    }
-  }
 
   // Where the council is elected, this dropdown does not make an admin
   // (docs/adr/100). Two founders used it believing they were doing the
@@ -117,11 +59,8 @@
 
   let members = $state([]);
   let loadingMembers = $state(true);
-  let pendingMembers = $state([]);
-  let loadingPending = $state(true);
   let bannedMembers = $state([]);
   let loadingBanned = $state(true);
-  let showBanned = $state(false);
 
   // Track pending role changes per user (explicit save)
   let roleEdits = $state({});
@@ -129,7 +68,6 @@
   $effect(() => {
     if (slug) {
       loadMembers();
-      loadPendingMembers();
       loadBannedMembers();
       loadTrusted();
     }
@@ -209,54 +147,6 @@
     }
   }
 
-  // The other two ways in
-  // (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md): addresses the
-  // quilt has emailed and the patch's invite link. The Invite dialog makes
-  // them; this page lists them and takes them back.
-  let invitedEmails = $state([]);
-  let inviteLink = $state(null);
-  let inviteOpen = $state(false);
-
-  $effect(() => {
-    if (slug) loadInvites();
-  });
-
-  async function loadInvites() {
-    try {
-      const data = await api(`nodes/${slug}/invites`);
-      invitedEmails = data.emails || [];
-      inviteLink = data.link || null;
-    } catch {
-      invitedEmails = [];
-      inviteLink = null;
-    }
-  }
-
-  function invitesChanged() {
-    loadInvites();
-    loadMembers();
-  }
-
-  async function rescindEmail(id) {
-    try {
-      const data = await api(`nodes/${slug}/invite-emails/${id}`, { method: 'DELETE' });
-      invitedEmails = data.emails || [];
-      showToast('Invitation rescinded', 'success');
-    } catch (err) {
-      showToast(err.message || 'Could not rescind invitation', 'error');
-    }
-  }
-
-  async function endInviteLink() {
-    try {
-      const data = await api(`nodes/${slug}/invite-link`, { method: 'DELETE' });
-      inviteLink = data.link || null;
-      showToast('Link turned off', 'success');
-    } catch (err) {
-      showToast(err.message || 'Could not turn the link off', 'error');
-    }
-  }
-
   // A follower is invited, never promoted (docs/adr/117), so their row
   // carries the invitation itself. The invitation sits beside the follow
   // (docs/adr/2026-12-02-an-invitation-sits-beside-a-follow.md): they keep
@@ -274,27 +164,6 @@
       showToast(err.message || 'Could not invite', 'error');
     } finally {
       inviting = false;
-    }
-  }
-
-  async function rescindInvitation(userId) {
-    try {
-      await api(`nodes/${slug}/invitations/${userId}`, { method: 'DELETE' });
-      showToast('Invitation rescinded', 'success');
-      await loadMembers();
-    } catch (err) {
-      showToast(err.message || 'Could not rescind invitation', 'error');
-    }
-  }
-
-  async function loadPendingMembers() {
-    loadingPending = true;
-    try {
-      pendingMembers = await allPages(`nodes/${slug}/members`, { status: 'pending' });
-    } catch {
-      pendingMembers = [];
-    } finally {
-      loadingPending = false;
     }
   }
 
@@ -354,53 +223,12 @@
     navigate(`/patches/${slug}/governance/new?type=removal&user=${encodeURIComponent(userId)}`);
   }
 
-  async function liftBan(member) {
-    try {
-      await api(`nodes/${slug}/members/${member.user_id}`, {
-        method: 'PATCH',
-        body: { status: 'left' },
-      });
-      showToast('Ban lifted', 'success');
-      await Promise.all([loadMembers(), loadBannedMembers()]);
-    } catch (e) {
-      showToast(e.message || 'Failed to lift the ban', 'error');
-    }
-  }
-
   // Tomorrow where the admin is, the earliest end a ban can have.
   function localDay(d) {
     const pad = (n) => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   }
   let minBanDate = $derived(localDay(new Date(Date.now() + 86400000)));
-
-  async function approveMember(userId) {
-    try {
-      await api(`nodes/${slug}/members/${userId}`, {
-        method: 'PATCH',
-        body: { status: 'active' },
-      });
-      showToast('Member approved', 'success');
-      // The server took the request's line out of every admin's bell
-      // (F-045), so the badge is reconciled now rather than on the poll.
-      await Promise.all([loadMembers(), loadPendingMembers(), refreshUnread()]);
-    } catch (e) {
-      showToast(e.message || 'Failed to approve member', 'error');
-    }
-  }
-
-  async function rejectMember(userId) {
-    try {
-      await api(`nodes/${slug}/members/${userId}`, {
-        method: 'PATCH',
-        body: { status: 'left' },
-      });
-      showToast('Request rejected', 'success');
-      await Promise.all([loadMembers(), loadPendingMembers(), refreshUnread()]);
-    } catch (e) {
-      showToast(e.message || 'Failed to reject member', 'error');
-    }
-  }
 
   // Clearing the name a member goes by here, as moderation: an admin resets
   // a name and never gives one
@@ -469,180 +297,17 @@
 </script>
 
 <div class="settings-members">
-  <section class="members-section">
-    <h3 class="section-heading">Public member list</h3>
-    <div class="setting-row">
-      <div class="setting-info">
-        <!-- Two things the control cannot show on its face, and each of
-             them changes whether an admin's choice does what they think. The
-             count one matters most against the "Nobody" label, which would
-             otherwise read as hiding the number too (docs/adr/095). -->
-        <span class="setting-desc lt-muted">
-          Who a visitor sees listed. Admins and members always see everyone. The member count stays public either way.
-        </span>
-      </div>
-      <SegmentedControl
-        options={[
-          { value: 'everyone', label: 'Everyone' },
-          { value: 'admins', label: 'Admins only' },
-          { value: 'nobody', label: 'Nobody' },
-        ]}
-        value={publicList}
-        label="Who appears in the public member list"
-        onchange={setPublicList}
-      />
-    </div>
-  </section>
+  <PatchMembersVisibility />
 
-  <section class="members-section">
-    <h3 class="section-heading">Public governance record</h3>
-    <div class="setting-row">
-      <div class="setting-info">
-        <!-- Two sentences, matching the roster control beside it. A third
-             once named charters as out of scope; cut, because the control
-             sits under Members rather than Documents and the word
-             "proposals" is doing that work already. -->
-        <span class="setting-desc lt-muted">
-          Who can read the proposals here, the discussion under them, and decisions recorded from meetings. Admins and members always can. Everyone else can also follow the proposals in a feed; copies others have already fetched stay with them if you close it later.
-        </span>
-      </div>
-      <SegmentedControl
-        options={[
-          { value: 'everyone', label: 'Everyone' },
-          { value: 'nobody', label: 'Members only' },
-        ]}
-        value={publicRecord}
-        label="Who can read the governance record"
-        onchange={setPublicRecord}
-      />
-    </div>
-  </section>
+  <PatchMembersPending {slug} onChanged={loadMembers} />
 
-  <!-- Pending Requests -->
-  <section class="members-section">
-    <h3 class="section-heading">Pending Requests</h3>
-
-    {#if loadingPending}
-      <Skeleton lines={2} height="0.9rem" />
-    {:else if pendingMembers.length === 0}
-      <p class="lt-muted">No pending requests.</p>
-    {:else}
-      <ul class="member-list">
-        {#each pendingMembers as member (member.user_id)}
-          <li class="pending-row">
-            <div class="lt-item member-row-main">
-              <div class="lt-item-main member-info">
-                <span class="member-name">{member.display_name || member.username}</span>
-                <span class="lt-pill lt-tone-warning">pending</span>
-                <!-- A follower's request sits beside their follow
-                     (docs/adr/2026-12-02-a-request-sits-beside-a-follow.md).
-                     Rejecting it leaves them following, which is worth
-                     knowing before answering. -->
-                {#if member.role === 'follower'}
-                  <span class="lt-pill" title="Already follows this patch. Rejecting the request leaves them following.">follows</span>
-                {/if}
-              </div>
-              <div class="lt-item-actions member-actions">
-                <ConfirmAction
-                  label="Approve"
-                  confirmLabel="Approve"
-                  variant="default"
-                  onConfirm={() => approveMember(member.user_id)}
-                />
-                <ConfirmAction
-                  label="Reject"
-                  confirmLabel="Reject"
-                  variant="danger"
-                  onConfirm={() => rejectMember(member.user_id)}
-                />
-              </div>
-            </div>
-            {#if member.join_message}
-              <!-- The join sheet's optional intro note (docs/adr/040) — quoted, never editable here. -->
-              <p class="join-message">&ldquo;{member.join_message}&rdquo;</p>
-            {/if}
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </section>
-
-  <!-- Invitations (docs/adr/098). Above the roster because it is how the
-       roster grows on an invite-only patch; on any other it is one more
-       way in, and costs the same. -->
-  <section class="members-section">
-    <h3 class="section-heading">Invite a member</h3>
-    <!-- The three ways to ask are in one dialog, the same one the Members
-         page opens (docs/adr/2026-12-10-a-patch-can-be-joined-by-a-link.md). -->
-    <p class="setting-desc lt-muted">By username, by email, or with a link you share. Nobody joins until they accept.</p>
-    <div>
-      <button class="lt-btn lt-btn-primary lt-btn-sm" type="button" onclick={() => { inviteOpen = true; }}>Invite</button>
-    </div>
-    <InviteDialog
-      open={inviteOpen}
-      onClose={() => { inviteOpen = false; }}
-      onChanged={invitesChanged}
-      {slug}
-      patchName={node?.name || ''}
-    />
-
-    {#if !loadingMembers && (invited.length > 0 || invitedEmails.length > 0 || inviteLink)}
-      <h4 class="subheading">Invited</h4>
-      <ul class="member-list">
-        {#each invited as person (person.user_id)}
-          <li class="lt-item member-row">
-            <div class="lt-item-main member-info">
-              <span class="member-name">{person.display_name || person.username}</span>
-              <span class="lt-pill lt-tone-muted">invited</span>
-              <span class="lt-muted invited-note">{invitationNote(person)}</span>
-            </div>
-            <div class="lt-item-actions member-actions">
-              <ConfirmAction
-                label="Rescind"
-                confirmLabel="Rescind"
-                variant="danger"
-                onConfirm={() => rescindInvitation(person.user_id)}
-              />
-            </div>
-          </li>
-        {/each}
-        {#each invitedEmails as row (row.id)}
-          <li class="lt-item member-row">
-            <div class="lt-item-main member-info">
-              <span class="member-name">{row.email}</span>
-              <span class="lt-pill lt-tone-muted">invited</span>
-              <span class="lt-muted invited-note">{emailInviteNote(row)}</span>
-            </div>
-            <div class="lt-item-actions member-actions">
-              <ConfirmAction
-                label="Rescind"
-                confirmLabel="Rescind"
-                variant="danger"
-                onConfirm={() => rescindEmail(row.id)}
-              />
-            </div>
-          </li>
-        {/each}
-        {#if inviteLink}
-          <li class="lt-item member-row">
-            <div class="lt-item-main member-info">
-              <span class="member-name">Invite link</span>
-              <span class="lt-pill lt-tone-muted">on</span>
-              <span class="lt-muted invited-note">{inviteLinkNote(inviteLink)}</span>
-            </div>
-            <div class="lt-item-actions member-actions">
-              <ConfirmAction
-                label="Turn off"
-                confirmLabel="Turn off"
-                variant="danger"
-                onConfirm={endInviteLink}
-              />
-            </div>
-          </li>
-        {/if}
-      </ul>
-    {/if}
-  </section>
+  <PatchMembersInvites
+    {slug}
+    patchName={node?.name || ''}
+    {invited}
+    {loadingMembers}
+    onMembersChanged={loadMembers}
+  />
 
   <!-- Active Members -->
   <section class="members-section">
@@ -883,65 +548,15 @@
     {/if}
   </section>
 
-  <!-- Banned Members -->
-  {#if bannedMembers.length > 0 || showBanned}
-    <section class="members-section">
-      <button class="section-toggle" onclick={() => showBanned = !showBanned}>
-        <h3 class="section-heading">
-          Banned ({bannedMembers.length})
-          <span class="toggle-caret">{showBanned ? '\u25B2' : '\u25BC'}</span>
-        </h3>
-      </button>
-
-      {#if showBanned}
-        {#if loadingBanned}
-          <Skeleton lines={2} height="0.9rem" />
-        {:else if bannedMembers.length === 0}
-          <p class="lt-muted">Nobody is banned.</p>
-        {:else}
-          <ul class="member-list">
-            {#each bannedMembers as member (member.user_id)}
-              <li class="lt-item member-row">
-                <div class="lt-item-main member-info">
-                  <span class="member-name">{member.display_name || member.username}</span>
-                  <span class="lt-pill lt-tone-error">banned</span>
-                  {#if member.interim_proposal_id}
-                    <a
-                      class="lt-muted ban-note"
-                      href="/patches/{slug}/governance/{member.interim_proposal_id}"
-                      onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/${member.interim_proposal_id}`); }}
-                    >while the members vote</a>
-                  {:else if member.banned_until}
-                    <span class="lt-muted ban-note">until {formatDay(member.banned_until)}</span>
-                  {/if}
-                </div>
-                <div class="lt-item-actions member-actions">
-                  <ConfirmAction
-                    label="Lift ban"
-                    confirmLabel="Lift ban"
-                    variant="default"
-                    onConfirm={() => liftBan(member)}
-                  />
-                </div>
-              </li>
-            {/each}
-          </ul>
-        {/if}
-      {/if}
-    </section>
-  {/if}
+  <PatchMembersBanned
+    {slug}
+    {bannedMembers}
+    {loadingBanned}
+    onChanged={() => Promise.all([loadMembers(), loadBannedMembers()])}
+  />
 </div>
 
 <style>
-  /* The list control sits above the roster it governs: stacked, because the
-     sentence explaining it is longer than a row can hold beside a control. */
-  .setting-row {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.6rem;
-  }
-  .setting-info { display: flex; flex-direction: column; gap: 0.1rem; }
   .setting-desc { font-size: 0.8rem; max-width: 42rem; }
   .trusted-since { font-size: 0.8rem; }
 
@@ -966,20 +581,6 @@
     margin: 0;
   }
 
-  /* A row is Liquid Textile's .lt-item: the name keeps 14rem and the
-     actions wrap under it when they cannot sit beside it, by the row's own
-     width. A pending request is the row with its join note under it. */
-  .pending-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    padding: 0.6rem 0;
-  }
-
-  .pending-row + .pending-row {
-    border-top: 1px solid var(--color-border);
-  }
-
   .member-row-main {
     padding: 0;
   }
@@ -993,24 +594,12 @@
     padding: 0.6rem 0;
   }
 
-  .join-message {
-    font-size: 0.85rem;
-    font-style: italic;
-    color: var(--color-text-muted);
-    margin: 0;
-    padding-left: 0.1rem;
-  }
-
   .member-info {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 0.5rem;
     min-width: 0;
-  }
-
-  .invited-note {
-    font-size: 0.8rem;
   }
 
   .member-name {
@@ -1022,27 +611,6 @@
     font-size: 0.8rem;
     line-height: 1.5;
     margin: 0 0 0.75rem;
-  }
-
-  /* Invitations: the field and its button on one line, the list below. */
-
-
-  .subheading {
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--color-text-muted);
-    margin: 1rem 0 0.4rem;
-  }
-
-  /* Invited is a wait, not a standing: the muted overlay, not a colour. */
-
-  .section-toggle {
-    border: none;
-    background: none;
-    padding: 0;
-    cursor: pointer;
-    width: 100%;
-    text-align: left;
   }
 
   /* Fits "Follower". Chromium's styled select is as wide as the choice
@@ -1064,15 +632,8 @@
     max-width: 11rem;
   }
 
-  .ban-hint,
-  .ban-note {
+  .ban-hint {
     font-size: 0.8rem;
-  }
-
-  .toggle-caret {
-    font-size: 0.7rem;
-    color: var(--color-text-muted);
-    margin-left: 0.25rem;
   }
 
   .member-handle {

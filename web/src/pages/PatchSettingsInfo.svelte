@@ -1,139 +1,28 @@
 <script>
   import { getContext } from 'svelte';
   import { api } from '../lib/api.js';
-  import { navigate } from '../stores/router.svelte.js';
   import { showToast } from '../stores/toast.svelte.js';
   import InlineEdit from '../components/InlineEdit.svelte';
-  import ConfirmAction from '../components/ConfirmAction.svelte';
   import PatchSettingsTags from '../components/PatchSettingsTags.svelte';
-  import LocationsEditor from '../components/LocationsEditor.svelte';
-  import { isPlaceZone } from '../lib/datetime.js';
   import AIUseQuestion from '../components/AIUseQuestion.svelte';
   import AIWorkQuestion from '../components/AIWorkQuestion.svelte';
   import { aiField, aiAnswerMissing } from '../lib/aiUse.js';
   import { getAiDisclosure } from '../stores/quilt.svelte.js';
-  import { ArrowUp, ArrowDown, PencilSimple, Plus } from 'phosphor-svelte';
   import ShareLinkSettings from '../components/ShareLinkSettings.svelte';
   import EmbedSnippet from '../components/EmbedSnippet.svelte';
-  import { moved, linkHost, MAX_LINKS, MAX_LINK_LABEL } from '../lib/links.js';
+  import PatchLinksEditor from '../components/PatchLinksEditor.svelte';
+  import PatchLocationSection from '../components/PatchLocationSection.svelte';
+  import PatchVisibilityAndPolicy from '../components/PatchVisibilityAndPolicy.svelte';
 
   const patch = getContext('patch');
   let slug = $derived(patch.value.slug);
   let node = $derived(patch.value.node);
-
-  // The membership policy, stated here and changed elsewhere. It is governance — it
-  // lives in the patch's rules file and PATCH /nodes refuses it outright —
-  // so this page cannot hold the control without making the rules file and
-  // the row two sources for one fact. But an admin looking for it comes
-  // here first, and finding nothing reads as "there is no such setting":
-  // an open patch stayed open because its admin could not find the door.
-  // So the setting appears where it is looked for, says what it currently
-  // is, and hands over to the page that owns it.
-  const MEMBERSHIP_POLICY_LABEL = {
-    open: 'Open. Anyone can join without approval.',
-    approval_required: 'Approval required. Anyone can ask; an admin answers each request.',
-    invite_only: 'Invite only. Only people an admin invites can join.',
-  };
-  let membershipPolicyLabel = $derived(MEMBERSHIP_POLICY_LABEL[node?.membership_policy] || '');
+  let currentVisibility = $derived(node?.visibility || 'public');
   // The rules editor is a member's page, gated on a role in this patch
   // (RulesProposalEditor). An instance admin holding no role here reaches
   // Settings but not that, so they are told where it is rather than sent
   // to a refusal.
   let isPatchAdmin = $derived(patch.value.membershipRole === 'admin');
-
-  // Where the Location section's map picker starts, and the quilt's zone,
-  // so this patch's empty timezone field can say what leaving it empty
-  // means rather than just looking unset.
-  let mapCenter = $state(null);
-  let instanceTimezone = $state('');
-
-  // Center the empty picker on the instance's configured area, the same
-  // origin the discovery map uses.
-  $effect(() => {
-    if (mapCenter) return;
-    api('instance')
-      .then((inst) => {
-        if (inst?.geography) {
-          mapCenter = { lat: inst.geography.latitude, lng: inst.geography.longitude };
-          instanceTimezone = inst.geography.timezone || '';
-        }
-      })
-      .catch(() => {});
-  });
-
-  // Links state (managed separately since InlineEdit doesn't handle arrays)
-  let links = $state([]);
-  let addingLink = $state(false);
-  let editingLink = $state(-1);
-  // Reorder mode: the rows show arrows and nothing opens.
-  let reordering = $state(false);
-  let newLinkUrl = $state('');
-  let newLinkLabel = $state('');
-  let savingLinks = $state(false);
-
-  // Sync links from node data
-  $effect(() => {
-    if (node?.links) {
-      links = Array.isArray(node.links) ? node.links.map(l => ({ ...l })) : [];
-    } else {
-      links = [];
-    }
-  });
-
-  // Changing this patch's zone changes what time its events say
-  // (docs/adr/067: the stored instant and the wall clock it reads as are
-  // different things). The events that inherit the patch's zone do not
-  // move; their readings do — four rehearsals typed as 7pm start saying
-  // 2pm. The server refuses to guess which was meant and answers 409 with
-  // the count, and this is the question it asks.
-  let zoneChoice = $state(null);
-  let zoneSaving = $state('');
-
-  // Checked before the round trip so a typo is visible where it was typed.
-  // The server validates too and is the authority; a zone it cannot resolve
-  // would silently hand every event in this patch the quilt's clock instead.
-  // A fixed-offset name like EST is refused as well — it is not a place,
-  // and it is an hour wrong for half the year.
-  async function saveTimezone(newValue) {
-    const tz = (newValue || '').trim();
-    if (tz && !isPlaceZone(tz)) {
-      showToast('That is not a place this quilt keeps time in. Try America/New_York.', 'error');
-      return;
-    }
-    try {
-      await saveField('timezone', tz);
-    } catch (e) {
-      if (e?.status === 409 && e?.data?.code === 'timezone_events_undecided') {
-        zoneChoice = { ...e.data, timezone: tz };
-        return;
-      }
-      showToast(e.message || 'Failed to save the timezone', 'error');
-    }
-  }
-
-  async function resolveZoneChange(mode) {
-    zoneSaving = mode;
-    try {
-      const result = await api(`nodes/${slug}`, {
-        method: 'PATCH',
-        body: { timezone: zoneChoice.timezone, timezone_events: mode },
-      });
-      const moved = result?.timezone_change?.events_moved ?? 0;
-      const affected = result?.timezone_change?.events_affected ?? 0;
-      showToast(
-        mode === 'keep_clock'
-          ? `Timezone saved. ${moved} event${moved === 1 ? '' : 's'} kept ${moved === 1 ? 'its' : 'their'} listed time.`
-          : `Timezone saved. ${affected} event${affected === 1 ? '' : 's'} stayed put and now read in ${zoneChoice.to.replace(/_/g, ' ')}.`,
-        'success'
-      );
-      zoneChoice = null;
-      patch.value.reload();
-    } catch (e) {
-      showToast(e.message || 'Failed to save the timezone', 'error');
-    } finally {
-      zoneSaving = '';
-    }
-  }
 
   // The adder's credit (docs/adr/2026-12-05-credit-is-for-adding-never-for-
   // owning.md, decision 6). It is the only place added_by_hidden is sent: the
@@ -255,37 +144,6 @@
     }
   }
 
-  // Patch visibility. Each option carries the consequence, not just the word:
-  // "Private" alone reads like a promise the patch page can't keep.
-  const visibilityOptions = [
-    {
-      value: 'public',
-      label: 'Public',
-      description:
-        'On the quilt. Anyone can find this patch through the quilt, search, the map, and public event feeds, and other quilts can follow it.',
-    },
-    {
-      value: 'private',
-      label: 'Private',
-      description:
-        'Off the quilt. Kept out of the quilt, search, the map, and public feeds, and it does not federate.',
-    },
-  ];
-  let currentVisibility = $derived(node?.visibility || 'public');
-  let savingVisibility = $state(false);
-
-  async function saveVisibility(value) {
-    if (value === currentVisibility) return;
-    savingVisibility = true;
-    try {
-      await saveField('visibility', value);
-    } catch (e) {
-      showToast(e.message || 'Failed to save visibility', 'error');
-    } finally {
-      savingVisibility = false;
-    }
-  }
-
   // Event suggestions switch (docs/adr/026): whether non-members can
   // suggest events to this patch for admin review.
   let savingSuggestions = $state(false);
@@ -380,73 +238,6 @@
       savingFounded = false;
     }
   }
-
-  // Every change to the list is one PATCH of the whole list: the order of
-  // the array is the order of the buttons on the patch's page
-  // (docs/adr/2026-12-06-a-short-domain-is-a-way-in.md).
-  async function saveLinks(updatedLinks, done) {
-    savingLinks = true;
-    try {
-      await api(`nodes/${slug}`, { method: 'PATCH', body: { links: updatedLinks } });
-      links = updatedLinks;
-      showToast(done, 'success');
-      patch.value.reload();
-      return true;
-    } catch (e) {
-      showToast(e.message || 'Failed to save', 'error');
-      return false;
-    } finally {
-      savingLinks = false;
-    }
-  }
-
-  // Removing is offered inside the open form, so it closes the form.
-  async function removeLink(index) {
-    if (await saveLinks(links.filter((_, i) => i !== index), 'Link removed')) {
-      cancelLinkForm();
-      if (links.length < 2) reordering = false;
-    }
-  }
-
-  function moveLink(index, by) {
-    const next = moved(links, index, by);
-    if (next === links) return;
-    return saveLinks(next, 'Saved');
-  }
-
-  // The one form adds a link and edits one; editingLink is the index being
-  // edited, or -1 for a new link.
-  function startAddLink() {
-    reordering = false;
-    editingLink = -1;
-    newLinkUrl = '';
-    newLinkLabel = '';
-    addingLink = true;
-  }
-
-  function startEditLink(index) {
-    editingLink = index;
-    newLinkUrl = links[index].url;
-    newLinkLabel = links[index].label || '';
-    addingLink = true;
-  }
-
-  function cancelLinkForm() {
-    addingLink = false;
-    editingLink = -1;
-    newLinkUrl = '';
-    newLinkLabel = '';
-  }
-
-  async function addLink() {
-    if (!newLinkUrl.trim()) return;
-    const entry = { url: newLinkUrl.trim(), label: newLinkLabel.trim() };
-    const editing = editingLink >= 0;
-    const updatedLinks = editing
-      ? links.map((l, i) => (i === editingLink ? entry : l))
-      : [...links, entry];
-    if (await saveLinks(updatedLinks, editing ? 'Saved' : 'Link added')) cancelLinkForm();
-  }
 </script>
 
 <div class="settings-info">
@@ -471,94 +262,13 @@
     </div>
   {/if}
 
-  <!-- Location: the address, the clock it keeps, and the marker on the map,
-       together because they all say where this patch is — in three different
-       units. Each stays its own field: an address never implies a map
-       position, and a pin is a position where a zone is what its clock
-       reads (docs/adr/045). -->
-  <div class="links-section location-section">
-    <div class="links-header">
-      <span class="links-label">Location</span>
-    </div>
-    <!-- One list of equals
-         (docs/adr/2026-12-12-no-location-is-the-main-one.md). Only the
-         patch's own admins keep the list; anyone else who reaches this page
-         edits the one location an unclaimed patch has. -->
-    <LocationsEditor {slug} {node} whole={isPatchAdmin} {mapCenter} onChanged={() => patch.value.reload()} />
-
-    <!--
-      Where this patch keeps time (docs/adr/045). Next to the address because
-      it is the same claim in the units a clock uses, and separate from the
-      map marker for the same reason the address is: a pin is a position, a
-      zone is what its clock reads.
-
-      Every event this patch hosts inherits it, and a calendar feed the patch
-      attaches is read in it — so a blank here is not neutral, it means the
-      quilt's zone.
-    -->
-    <InlineEdit
-      label="Timezone"
-      value={node?.timezone || ''}
-      type="text"
-      onSave={(v) => saveTimezone(v)}
-      placeholder={instanceTimezone || 'e.g. America/New_York'}
-    />
-    <p class="lt-hint field-hint">
-      An IANA place name. Leave it empty to follow the quilt{instanceTimezone
-        ? `, which keeps time in ${instanceTimezone.replace(/_/g, ' ')}`
-        : ''}.
-    </p>
-
-    <!--
-      The question docs/adr/067 makes unavoidable. Two answers, both
-      defensible, neither a default: re-anchoring rewrites stored instants
-      and leaving them alone rewrites every reading. Whichever is chosen,
-      the toast says what happened and to how many.
-    -->
-    {#if zoneChoice}
-      <div class="zone-choice">
-        <p class="zone-choice-lead">
-          {zoneChoice.events_affected} event{zoneChoice.events_affected === 1 ? '' : 's'}
-          follow{zoneChoice.events_affected === 1 ? 's' : ''} this patch's timezone.
-          Moving from {zoneChoice.from.replace(/_/g, ' ')} to {zoneChoice.to.replace(/_/g, ' ')}
-          changes what time {zoneChoice.events_affected === 1 ? 'it reads' : 'they read'} as.
-        </p>
-        <div class="lt-actions zone-choice-actions">
-          <button
-            type="button"
-            class="lt-btn lt-btn-primary"
-            disabled={!!zoneSaving}
-            onclick={() => resolveZoneChange('keep_clock')}
-          >{zoneSaving === 'keep_clock'
-              ? 'Moving...'
-              : zoneChoice.events_affected === 1
-                ? 'Keep the listed time'
-                : 'Keep the listed times'}</button>
-          <button
-            type="button"
-            class="lt-btn lt-btn-secondary"
-            disabled={!!zoneSaving}
-            onclick={() => resolveZoneChange('keep_instant')}
-          >{zoneSaving === 'keep_instant'
-              ? 'Saving...'
-              : zoneChoice.events_affected === 1
-                ? 'Leave the event where it is'
-                : 'Leave the events where they are'}</button>
-          <button
-            type="button"
-            class="lt-btn lt-btn-secondary"
-            disabled={!!zoneSaving}
-            onclick={() => (zoneChoice = null)}
-          >Cancel</button>
-        </div>
-        <p class="lt-muted zone-choice-hint">
-          Keeping listed times moves each event to the new zone, so 7pm stays 7pm.
-          Leaving them where they are keeps the exact moment and changes the clock time shown.
-          Events with a timezone of their own, and events from a calendar feed, are not touched.
-        </p>
-      </div>
-    {/if}
-  </div>
+  <PatchLocationSection
+    {slug}
+    {node}
+    {isPatchAdmin}
+    onSaveField={saveField}
+    onChanged={() => patch.value.reload()}
+  />
 
   <InlineEdit
     label="Website"
@@ -657,113 +367,7 @@
     {/if}
   </div>
 
-  <!-- Links section. The editor shows the buttons the way the patch's
-       page draws them, so what an admin arranges is what a visitor gets
-       (docs/adr/2026-12-06-a-short-domain-is-a-way-in.md). Tapping a
-       button opens its two fields in place. Reordering is its own mode:
-       it is the rare act, and keeping its arrows out of the ordinary rows
-       leaves each row one button. -->
-  <div class="links-section">
-    <div class="links-header links-header-row">
-      <span class="links-label">Links</span>
-      {#if links.length > 1 && !addingLink}
-        <button
-          type="button"
-          class="lt-btn lt-btn-sm"
-          class:lt-btn-secondary={!reordering}
-          class:lt-btn-primary={reordering}
-          aria-pressed={reordering}
-          onclick={() => { reordering = !reordering; }}
-        >{reordering ? 'Done' : 'Reorder'}</button>
-      {/if}
-    </div>
-    {#snippet linkForm()}
-      <div class="link-form">
-        <label class="lt-label" for="link-label">Label</label>
-        <input
-          id="link-label"
-          type="text"
-          class="lt-field link-input"
-          maxlength={MAX_LINK_LABEL}
-          bind:value={newLinkLabel}
-        />
-        <label class="lt-label" for="link-url">Address</label>
-        <input
-          id="link-url"
-          type="url"
-          class="lt-field link-input"
-          placeholder="https://..."
-          bind:value={newLinkUrl}
-        />
-        <div class="link-form-actions">
-          <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" onclick={addLink} disabled={savingLinks || !newLinkUrl.trim()}>
-            {savingLinks ? 'Saving...' : 'Save'}
-          </button>
-          <button type="button" class="lt-btn lt-btn-secondary lt-btn-sm" onclick={cancelLinkForm} disabled={savingLinks}>
-            Cancel
-          </button>
-          {#if editingLink >= 0}
-            <span class="link-form-remove">
-              <ConfirmAction
-                label="Remove"
-                confirmLabel="Remove"
-                variant="danger"
-                disabled={savingLinks}
-                onConfirm={() => removeLink(editingLink)}
-              />
-            </span>
-          {/if}
-        </div>
-      </div>
-    {/snippet}
-
-    {#if links.length > 0}
-      <ul class="links-list">
-        {#each links as link, i}
-          <li class="links-item">
-            {#if addingLink && editingLink === i}
-              {@render linkForm()}
-            {:else if reordering}
-              <span class="lt-btn lt-btn-secondary link-preview link-preview-still">{link.label || linkHost(link.url)}</span>
-              <button
-                type="button"
-                class="lt-btn lt-btn-secondary link-move"
-                aria-label="Move {link.label || linkHost(link.url)} up"
-                disabled={savingLinks || i === 0}
-                onclick={() => moveLink(i, -1)}
-              ><ArrowUp size={16} /></button>
-              <button
-                type="button"
-                class="lt-btn lt-btn-secondary link-move"
-                aria-label="Move {link.label || linkHost(link.url)} down"
-                disabled={savingLinks || i === links.length - 1}
-                onclick={() => moveLink(i, 1)}
-              ><ArrowDown size={16} /></button>
-            {:else}
-              <button
-                type="button"
-                class="lt-btn lt-btn-secondary link-preview"
-                aria-label="Edit {link.label || linkHost(link.url)}"
-                disabled={savingLinks}
-                onclick={() => startEditLink(i)}
-              >
-                <span class="link-preview-text">{link.label || linkHost(link.url)}</span>
-                <PencilSimple size={16} class="link-preview-pencil" />
-              </button>
-            {/if}
-          </li>
-        {/each}
-      </ul>
-    {/if}
-
-    {#if addingLink && editingLink === -1}
-      {@render linkForm()}
-    {:else if !reordering && links.length < MAX_LINKS}
-      <button type="button" class="link-add" onclick={startAddLink} disabled={savingLinks}>
-        <Plus size={16} /> Add link
-      </button>
-    {/if}
-  </div>
+  <PatchLinksEditor {slug} {node} onChanged={() => patch.value.reload()} />
 
   <!-- The patch's own link, and the address it ends in, which can change. -->
   <ShareLinkSettings {slug} {node} />
@@ -781,69 +385,16 @@
 
   <!-- Tags: picked, reordered, suggested and saved in their own component. -->
   <PatchSettingsTags {slug} {node} reload={() => patch.value.reload()} />
-
-  <!-- Visibility. The old control was a bare Public/Private select, which
-       named a state without saying what it does — and said nothing about the
-       one thing admins asked: whether it covers the patch's documents too
-       (it doesn't; charters carry their own switch, docs/adr/036). -->
-  <div class="links-section">
-    <div class="links-header">
-      <span class="links-label">Visibility</span>
-    </div>
-    <p class="lt-muted tags-hint">
-      Patch specific configuration. Events, members, and documents carry their own visibility.
-    </p>
-    <div class="choice-list">
-      {#each visibilityOptions as opt}
-        <label class="choice" class:selected={currentVisibility === opt.value}>
-          <input
-            type="radio"
-            name="patch-visibility"
-            value={opt.value}
-            checked={currentVisibility === opt.value}
-            disabled={savingVisibility}
-            onchange={() => saveVisibility(opt.value)}
-          />
-          <span class="choice-text">
-            <span class="choice-label">{opt.label}</span>
-            <span class="lt-muted choice-desc">{opt.description}</span>
-          </span>
-        </label>
-      {/each}
-    </div>
-    <p class="lt-muted tags-hint caveat">
-      Either way, anyone holding a direct link can open this patch's page. Private
-      keeps it from being found, not from being visited.
-    </p>
-  </div>
-
-  <!-- Membership policy. Stated, not set — the control belongs to the rules
-       (see MEMBERSHIP_POLICY_LABEL above). Sits under Visibility because
-       the two are the questions admins ask together: who can see this, and
-       who can get in. -->
-  <div class="links-section">
-    <div class="links-header">
-      <span class="links-label">Membership policy</span>
-    </div>
-    {#if membershipPolicyLabel}
-      <p class="lt-muted tags-hint">{membershipPolicyLabel}</p>
-    {/if}
-    {#if isPatchAdmin}
-      <a
-        class="policy-link"
-        href="/patches/{slug}/governance/rules/propose"
-        onclick={(e) => { e.preventDefault(); navigate(`/patches/${slug}/governance/rules/propose`); }}
-      >Change membership policy</a>
-      <p class="lt-muted tags-hint caveat">
-        This is part of the patch's rules. Changing it applies immediately or
-        goes to a vote, depending on the patch's decision method.
-      </p>
-    {:else}
-      <p class="lt-muted tags-hint caveat">
-        Changed in Governance, by an admin of this patch.
-      </p>
     {/if}
   </div>
+
+  <PatchVisibilityAndPolicy
+    {slug}
+    {node}
+    {currentVisibility}
+    {isPatchAdmin}
+    onSaveField={saveField}
+  />
 
   <!-- Event suggestions section (docs/adr/026) -->
   <div class="links-section">
@@ -924,28 +475,6 @@
 </div>
 
 <style>
-  .field-hint {
-    margin: -0.5rem 0 1rem;
-  }
-
-  .zone-choice {
-    margin: -0.5rem 0 1.25rem;
-    padding: 0.85rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    background: var(--color-surface);
-  }
-
-  .zone-choice-lead {
-    margin: 0 0 0.75rem;
-    font-size: 0.95rem;
-  }
-
-  .zone-choice-hint {
-    margin: 0.75rem 0 0;
-    font-size: 0.85rem;
-  }
-
   .settings-info {
     max-width: var(--pw-measure-narrow);
   }
@@ -964,7 +493,6 @@
     color: var(--color-text-muted);
   }
 
-
   .image-hint {
     font-size: 0.78rem;
     line-height: 1.5;
@@ -980,7 +508,6 @@
   .image-section .lt-btn {
     align-self: flex-start;
   }
-
 
   .moved-input {
     width: 100%;
@@ -1007,192 +534,12 @@
     color: var(--color-text-muted);
   }
 
-  .links-header-row {
-    min-height: var(--lt-target);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .links-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .links-item {
-    display: flex;
-    align-items: stretch;
-    gap: 0.4rem;
-  }
-
-  /* The button as the patch's page draws it (PatchProfileGlimpses'
-     .link-button), with a pencil at its end saying it opens. The text is
-     centred in the whole button, so the pencil is placed, not flowed. */
-  .link-preview {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    justify-content: center;
-    text-align: center;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    padding-left: 2.25rem;
-    padding-right: 2.25rem;
-  }
-
-  .link-preview :global(.link-preview-pencil) {
-    position: absolute;
-    right: 0.75rem;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--color-text-muted);
-  }
-
-  /* In reorder mode the button is a picture of itself. */
-  .link-preview-still {
-    cursor: default;
-    padding-left: 0.75rem;
-    padding-right: 0.75rem;
-  }
-
-  .link-move {
-    flex: none;
-    padding-left: 0.7rem;
-    padding-right: 0.7rem;
-  }
-
-  .link-add {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    margin-top: 0.5rem;
-    min-height: var(--lt-target);
-    padding: 0.5rem 0.75rem;
-    font: inherit;
-    font-weight: 600;
-    color: var(--color-text-muted);
-    background: none;
-    border: 1.5px dashed var(--color-border);
-    border-radius: var(--radius);
-    cursor: pointer;
-  }
-
-  .link-add:hover:not(:disabled) {
-    color: var(--color-text);
-    border-color: var(--color-text-muted);
-  }
-
-  .link-form {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    padding: 0.75rem;
-    border: 1px solid var(--color-text-muted);
-    border-radius: var(--radius);
-  }
-
-  .links-list + .link-form {
-    margin-top: 0.5rem;
-  }
-
-  .link-form .lt-label {
-    margin: 0;
-  }
-
-  .link-form .lt-label:not(:first-child) {
-    margin-top: 0.35rem;
-  }
-
-  .link-form-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
-  }
-
-  .link-form-remove {
-    margin-left: auto;
-  }
-
-  .link-input {
-    width: 100%;
-  }
-
-
   .toggle-row {
     font-size: 0.88rem;
   }
 
   .toggle-row input {
     accent-color: var(--color-primary);
-  }
-
-  .choice-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    margin-top: 0.5rem;
-  }
-
-  .choice {
-    display: flex;
-    gap: 0.55rem;
-    align-items: flex-start;
-    padding: 0.55rem 0.65rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: border-color 150ms ease, background 150ms ease;
-  }
-
-  .choice:hover {
-    border-color: var(--color-primary);
-  }
-
-  .choice.selected {
-    border-color: var(--color-primary);
-    background: color-mix(in srgb, var(--color-primary) 6%, transparent);
-  }
-
-  .choice input {
-    margin-top: 0.2rem;
-    flex-shrink: 0;
-  }
-
-  .choice-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-  }
-
-  .choice-label {
-    font-size: 0.9rem;
-    font-weight: 500;
-  }
-
-  .choice-desc {
-    font-size: 0.8rem;
-    line-height: 1.45;
-  }
-
-  .caveat {
-    margin-top: 0.5rem;
-  }
-
-  .policy-link {
-    font-size: 0.85rem;
-    font-weight: 500;
   }
 
   .tags-hint {
@@ -1202,30 +549,5 @@
 
   .tags-actions {
     margin-top: 0.5rem;
-  }
-
-  /* The address, timezone and map marker are sub-fields of one Location
-     section, so their labels step down from the section's own. */
-  .location-section :global(.lt-inline-edit) {
-    padding: 0.4rem 0;
-    border-top: none;
-  }
-
-  .location-section :global(.lt-inline-edit-head > .lt-eyebrow) {
-    font-size: 0.82rem;
-    font-weight: 500;
-    text-transform: none;
-    letter-spacing: normal;
-    color: var(--color-text-muted);
-  }
-
-  /* The field after the section gets the same rule the fields draw between
-     themselves; without it the section just runs into Website. */
-  .location-section + :global(.lt-inline-edit) {
-    border-top: 1px solid var(--color-border);
-  }
-
-  .location-section .field-hint {
-    margin: -0.25rem 0 0.75rem;
   }
 </style>
