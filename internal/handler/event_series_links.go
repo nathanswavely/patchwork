@@ -181,13 +181,15 @@ func announceSeriesCoHost(db *database.DB, s *eventsource.Series, nodeID string)
 	go func() {
 		domain := ap.GetDomain()
 		eventAPID := ap.EventAPID(domain, eventID)
-		ap.BroadcastToFollowers(db, "node", nodeID, map[string]interface{}{
+		if err := ap.BroadcastToFollowers(db, "node", nodeID, map[string]interface{}{
 			"@context": ap.Context,
 			"type":     "Announce",
 			"id":       eventAPID + "/announce/" + nodeID,
 			"actor":    ap.NodeAPID(domain, nodeID),
 			"object":   eventAPID,
-		})
+		}); err != nil {
+			log.Printf("event series: announcing event %s for node %s: %v", eventID, nodeID, err)
+		}
 	}()
 }
 

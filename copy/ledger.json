@@ -13239,7 +13239,7 @@
         },
         {
           "file": "internal/handler/event_series_links.go",
-          "line": 264,
+          "line": 266,
           "kind": "go-error-body",
           "raw": "patch not found",
           "quote": null
@@ -13704,7 +13704,7 @@
         },
         {
           "file": "internal/handler/event_series_links.go",
-          "line": 251,
+          "line": 253,
           "kind": "go-error-body",
           "raw": "target is required",
           "quote": null
@@ -13783,7 +13783,7 @@
         },
         {
           "file": "internal/handler/event_series_links.go",
-          "line": 268,
+          "line": 270,
           "kind": "go-error-body",
           "raw": "an event is already on its own patch",
           "quote": null
@@ -14034,7 +14034,7 @@
         },
         {
           "file": "internal/handler/event_series_links.go",
-          "line": 407,
+          "line": 409,
           "kind": "go-error-body",
           "raw": "can_edit is required",
           "quote": null
@@ -14077,14 +14077,14 @@
         },
         {
           "file": "internal/handler/event_series_links.go",
-          "line": 416,
+          "line": 418,
           "kind": "go-error-body",
           "raw": "failed to change edit rights",
           "quote": null
         },
         {
           "file": "internal/handler/event_series_links.go",
-          "line": 428,
+          "line": 430,
           "kind": "go-error-body",
           "raw": "failed to change edit rights",
           "quote": null
@@ -14170,7 +14170,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_series_links.go",
-          "line": 222,
+          "line": 224,
           "kind": "go-error-body",
           "raw": "failed to load co-hosts",
           "quote": null
@@ -14188,14 +14188,14 @@
       "occurrences": [
         {
           "file": "internal/handler/event_series_links.go",
-          "line": 283,
+          "line": 285,
           "kind": "go-error-body",
           "raw": "failed to add co-host",
           "quote": null
         },
         {
           "file": "internal/handler/event_series_links.go",
-          "line": 309,
+          "line": 311,
           "kind": "go-error-body",
           "raw": "failed to add co-host",
           "quote": null
@@ -14213,7 +14213,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_series_links.go",
-          "line": 299,
+          "line": 301,
           "kind": "go-error-body",
           "raw": "that patch is already a co-host, or has been asked",
           "quote": null
@@ -14231,7 +14231,7 @@
       "occurrences": [
         {
           "file": "internal/handler/event_series_links.go",
-          "line": 355,
+          "line": 357,
           "kind": "go-error-body",
           "raw": "already confirmed",
           "quote": null
@@ -14249,14 +14249,14 @@
       "occurrences": [
         {
           "file": "internal/handler/event_series_links.go",
-          "line": 360,
+          "line": 362,
           "kind": "go-error-body",
           "raw": "failed to confirm",
           "quote": null
         },
         {
           "file": "internal/handler/event_series_links.go",
-          "line": 374,
+          "line": 376,
           "kind": "go-error-body",
           "raw": "failed to confirm",
           "quote": null
@@ -14274,14 +14274,14 @@
       "occurrences": [
         {
           "file": "internal/handler/event_series_links.go",
-          "line": 463,
+          "line": 465,
           "kind": "go-error-body",
           "raw": "failed to remove co-host",
           "quote": null
         },
         {
           "file": "internal/handler/event_series_links.go",
-          "line": 475,
+          "line": 477,
           "kind": "go-error-body",
           "raw": "failed to remove co-host",
           "quote": null
