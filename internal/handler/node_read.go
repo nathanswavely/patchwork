@@ -298,9 +298,35 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			"is_unclaimed": isUnclaimed,
 			// Always stated, so a client never has to read an absent key as
 			// "no". Set for real below when there is a viewer to ask about.
-			"viewer_trusted": false,
-			"locations":      locationsOf(db, n.ID),
+			"viewer_trusted":      false,
+			"viewer_muted_events": false,
+			"locations":           locationsOf(db, n.ID),
 		}
+		// Whether a person can ask to volunteer here: one kind of help that
+		// takes asks, by helpKindTakesAsksSQL
+		// (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
+		// decision 4). Stated to every reader, as the kinds themselves are on
+		// GET .../help/volunteering, so the page knows whether to offer
+		// "Lend a hand" without a second request.
+		var takesVolunteers bool
+		if err := db.QueryRow(
+			`SELECT EXISTS (SELECT 1 FROM help_kinds k WHERE k.node_id = ? AND `+helpKindTakesAsksSQL("k")+`)`, n.ID,
+		).Scan(&takesVolunteers); err != nil {
+			log.Printf("get node: does %s take volunteers: %v", n.ID, err)
+		}
+		resp["takes_volunteers"] = takesVolunteers
+		// Whether a member can ask this patch for a hand: one kind of help
+		// that takes requests, by helpKindTakesRequestsSQL
+		// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md).
+		// Stated to every reader, as takes_volunteers is, so the page knows
+		// whether to offer the door without a second request.
+		var takesRequests bool
+		if err := db.QueryRow(
+			`SELECT EXISTS (SELECT 1 FROM help_kinds k WHERE k.node_id = ? AND `+helpKindTakesRequestsSQL("k")+`)`, n.ID,
+		).Scan(&takesRequests); err != nil {
+			log.Printf("get node: does %s take requests for help: %v", n.ID, err)
+		}
+		resp["takes_requests"] = takesRequests
 		// Who added this patch, when they asked to be named for it
 		// (docs/adr/2026-12-05-credit-is-for-adding-never-for-owning.md).
 		// Every reader sees it on an unclaimed listing. Once the owner has
@@ -416,6 +442,7 @@ func GetNode(db *database.DB) http.HandlerFunc {
 			// folding the two together would make a UI that says "you are
 			// trusted here" to somebody who is not.
 			resp["viewer_trusted"] = viewerTrustedOn(db, user, n.ID, n.Status)
+			resp["viewer_muted_events"] = viewerMutedEvents(db, user.ID, n.ID)
 		}
 
 		w.Header().Set("Content-Type", "application/json")

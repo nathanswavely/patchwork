@@ -10,6 +10,10 @@
   import { getUnread } from '../stores/notifications.svelte.js';
   import { Bell, Compass, Info, MagnifyingGlass, CalendarBlank } from 'phosphor-svelte';
   import QuiltIcon from './QuiltIcon.svelte';
+  import { watchKeyboard } from '../lib/keyboard.js';
+
+  // On a phone the bar stands down while the keyboard is up; see the lib.
+  $effect(() => watchKeyboard());
 
   let {
     routeName = 'home',
@@ -352,6 +356,13 @@
       border-top: 1px solid var(--color-border);
       border-radius: 0;
       box-shadow: none;
+    }
+
+    /* iOS Safari carries a fixed bottom bar up the screen when the page
+       scrolls under an open keyboard, so the bar is not drawn while
+       somebody is typing (lib/keyboard.js). */
+    :global(html[data-keyboard='open']) .sidebar-rail {
+      display: none;
     }
 
     .rail-center {

@@ -2,6 +2,8 @@ package notifications
 
 import (
 	"errors"
+	"io"
+	"mime/quotedprintable"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -335,8 +337,24 @@ func TestEmailChannel_SanitizesHeadersEscapesLinksAndBoundsConcurrency(t *testin
 			t.Errorf("header injection succeeded: %q", line)
 		}
 	}
-	if strings.Contains(body, `"><script>`) || strings.Contains(body, `"><img`) {
-		t.Errorf("unescaped href attribute in email body: %s", body)
+	// The message carries a text part, where markup is only characters, and
+	// an HTML part, which is the one a client renders.
+	i := strings.Index(body, "Content-Type: text/html")
+	if i < 0 {
+		t.Fatalf("no HTML part in email body: %s", body)
+	}
+	raw := body[i:]
+	raw = raw[strings.Index(raw, "\r\n\r\n")+4:]
+	decoded, err := io.ReadAll(quotedprintable.NewReader(strings.NewReader(raw[:strings.Index(raw, "\r\n--pw-")])))
+	if err != nil {
+		t.Fatal(err)
+	}
+	htmlPart := string(decoded)
+	if !strings.Contains(htmlPart, "&lt;b&gt;body&lt;/b&gt;") {
+		t.Fatalf("the HTML part does not carry the escaped body: %s", htmlPart)
+	}
+	if strings.Contains(htmlPart, `"><script>`) || strings.Contains(htmlPart, `"><img src=x`) {
+		t.Errorf("unescaped href attribute in email body: %s", htmlPart)
 	}
 }
 
@@ -555,4 +573,17 @@ func TestBulletin_ErrorHandlingDoesNotAdvanceCursorOrSpam(t *testing.T) {
 			t.Errorf("notified subscriber despite cursor write failure: %v", got)
 		}
 	})
+}
+
+func TestEmailSubject_NamesThePatchOnce(t *testing.T) {
+	cases := []struct{ node, title, want string }{
+		{"The Selvage", "Your membership in The Selvage was approved", "Your membership in The Selvage was approved"},
+		{"The Selvage", "Your event was approved: Open mic", "[The Selvage] Your event was approved: Open mic"},
+		{"", "A report needs review", "A report needs review"},
+	}
+	for _, c := range cases {
+		if got := emailSubject(Event{NodeName: c.node, Title: c.title}); got != c.want {
+			t.Errorf("subject for %q on %q = %q, want %q", c.title, c.node, got, c.want)
+		}
+	}
 }

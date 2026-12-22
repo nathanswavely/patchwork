@@ -133,3 +133,30 @@ describe('quilt tile sizing', () => {
     }
   });
 });
+
+describe('a repeating event sizes a tile once', () => {
+  // docs/adr/2026-12-20-a-repeating-event-sizes-a-tile-once.md. The tree
+  // sends event_count (every date) and sizing_event_count (a series once).
+  const quiet = Array.from({ length: 30 }, (_, i) => ({
+    id: `q-${String(i).padStart(2, '0')}`, name: `Quiet ${i}`,
+    member_count: 0, event_count: 0, sizing_event_count: 0, follower_count: 0,
+  }));
+
+  it('does not grow a tile for the dates of one weekly night', () => {
+    const sizes = idealSizes([
+      { id: 'bar', name: 'Bar', member_count: 0, event_count: 30, sizing_event_count: 1, follower_count: 3 },
+      { id: 'hall', name: 'Hall', member_count: 0, event_count: 12, sizing_event_count: 12, follower_count: 0 },
+      ...quiet,
+    ]);
+    expect(sizes.get('hall')).toBe(3);
+    expect(sizes.get('bar')).toBe(1);
+  });
+
+  it('sizes by event_count where a quilt sends no sizing count', () => {
+    const sizes = idealSizes([
+      { id: 'old', name: 'Old', member_count: 0, event_count: 12, follower_count: 0 },
+      ...quiet,
+    ]);
+    expect(sizes.get('old')).toBe(3);
+  });
+});

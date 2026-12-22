@@ -30,6 +30,7 @@
    * own link one item over.
    */
   import { navigate, getPath } from '../stores/router.svelte.js';
+  import { replayWalkthrough } from '../lib/quiltWalkthrough.svelte.js';
   import { getInstanceName, getWhatsNew } from '../stores/quilt.svelte.js';
   import { getLabel, loadLabel } from '../stores/label.svelte.js';
 
@@ -62,6 +63,12 @@
     e.preventDefault();
     navigate(feedbackHref, { force: true });
   }
+  // The overlay strip sits on the quilt and the map; the walkthrough is
+  // the quilt's.
+  function showWalkthrough() {
+    replayWalkthrough();
+    if (getPath() !== '/' && getPath() !== '/my') navigate('/');
+  }
   function goTo(e, href) {
     e.preventDefault();
     navigate(href);
@@ -79,6 +86,8 @@
     {/if}
     <span class="strip-sep">&middot;</span>
     <a href="/about" onclick={(e) => goTo(e, '/about')}>About Patchwork</a>
+    <span class="strip-sep">&middot;</span>
+    <button class="strip-button" onclick={showWalkthrough}>How the quilt works</button>
     <span class="strip-sep">&middot;</span>
     {#if whatsNew}
       <a href="/whats-new" onclick={(e) => goTo(e, '/whats-new')}>What's new</a>
@@ -146,10 +155,18 @@
   .label-strip:hover {
     opacity: 1;
   }
-  .label-strip a {
+  .label-strip a,
+  .strip-button {
     color: var(--color-text);
     text-decoration: underline;
     text-underline-offset: 2px;
+  }
+  .strip-button {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    cursor: pointer;
   }
   .strip-name {
     font-weight: 600;
