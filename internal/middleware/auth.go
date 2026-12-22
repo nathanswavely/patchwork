@@ -3,6 +3,7 @@ package middleware
 import (
 	"context"
 	"encoding/json"
+	"log"
 	"net/http"
 
 	"github.com/patchwork-toolkit/patchwork/internal/auth"
@@ -192,5 +193,7 @@ func WriteSudoRequired(db *database.DB, w http.ResponseWriter, r *http.Request) 
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusForbidden)
-	json.NewEncoder(w).Encode(map[string]string{"error": message, "code": code})
+	if err := json.NewEncoder(w).Encode(map[string]string{"error": message, "code": code}); err != nil {
+		log.Printf("middleware: encode sudo required response: %v", err)
+	}
 }

@@ -7012,7 +7012,7 @@
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 365,
+          "line": 359,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7054,7 +7054,14 @@
         },
         {
           "file": "internal/handler/elections.go",
-          "line": 638,
+          "line": 429,
+          "kind": "go-error-body",
+          "raw": "invalid request body",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/elections.go",
+          "line": 660,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7152,7 +7159,7 @@
         },
         {
           "file": "internal/handler/invitations.go",
-          "line": 149,
+          "line": 150,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7341,7 +7348,14 @@
         },
         {
           "file": "internal/handler/proposal_decide.go",
-          "line": 116,
+          "line": 117,
+          "kind": "go-error-body",
+          "raw": "invalid request body",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/proposal_decide.go",
+          "line": 229,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7411,7 +7425,7 @@
         },
         {
           "file": "internal/handler/seats.go",
-          "line": 483,
+          "line": 495,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7467,14 +7481,14 @@
         },
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 262,
+          "line": 265,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
         },
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 498,
+          "line": 515,
           "kind": "go-error-body",
           "raw": "invalid request body",
           "quote": null
@@ -7828,7 +7842,7 @@
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 319,
+          "line": 313,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -7940,7 +7954,7 @@
         },
         {
           "file": "internal/handler/invitations.go",
-          "line": 337,
+          "line": 344,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -8094,7 +8108,7 @@
         },
         {
           "file": "internal/handler/seats.go",
-          "line": 281,
+          "line": 291,
           "kind": "go-error-body",
           "raw": "node not found",
           "quote": null
@@ -10490,7 +10504,7 @@
         },
         {
           "file": "internal/handler/proposal_decide.go",
-          "line": 51,
+          "line": 52,
           "kind": "go-error-body",
           "raw": "proposal not found",
           "quote": null
@@ -10705,14 +10719,14 @@
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 333,
+          "line": 327,
           "kind": "go-error-body",
           "raw": "database error",
           "quote": null
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 345,
+          "line": 339,
           "kind": "go-error-body",
           "raw": "database error",
           "quote": null
@@ -10999,28 +11013,28 @@
         },
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 533,
+          "line": 550,
           "kind": "go-error-body",
           "raw": "failed to record the decision",
           "quote": null
         },
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 591,
+          "line": 610,
           "kind": "go-error-body",
           "raw": "failed to record the decision",
           "quote": null
         },
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 602,
+          "line": 621,
           "kind": "go-error-body",
           "raw": "failed to record the decision",
           "quote": null
         },
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 631,
+          "line": 650,
           "kind": "go-error-body",
           "raw": "failed to record the decision",
           "quote": null
@@ -12248,7 +12262,7 @@
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 395,
+          "line": 389,
           "kind": "go-error-body",
           "raw": "failed to approve claim",
           "quote": null
@@ -12481,7 +12495,7 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 323,
+          "line": 317,
           "kind": "go-error-body",
           "raw": "this patch is not available for claiming",
           "quote": null
@@ -12499,7 +12513,7 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 337,
+          "line": 331,
           "kind": "go-error-body",
           "raw": "this patch has an approved claim awaiting setup",
           "quote": null
@@ -12517,21 +12531,21 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 349,
+          "line": 343,
           "kind": "go-error-body",
           "raw": "you already have an open claim for this patch",
           "quote": null
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 387,
+          "line": 381,
           "kind": "go-error-body",
           "raw": "you already have an open claim for this patch",
           "quote": null
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 469,
+          "line": 463,
           "kind": "go-error-body",
           "raw": "you already have an open claim for this patch",
           "quote": null
@@ -12549,7 +12563,7 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 376,
+          "line": 370,
           "kind": "go-error-body",
           "raw": "this intro link is invalid, expired, or already used. Claim the patch another way",
           "quote": null
@@ -12567,14 +12581,14 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 390,
+          "line": 384,
           "kind": "go-error-body",
           "raw": "failed to create claim",
           "quote": null
         },
         {
           "file": "internal/handler/claims.go",
-          "line": 472,
+          "line": 466,
           "kind": "go-error-body",
           "raw": "failed to create claim",
           "quote": null
@@ -12592,7 +12606,7 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 409,
+          "line": 403,
           "kind": "go-error-body",
           "raw": "method must be dns, meta_tag, did, email, or admin",
           "quote": null
@@ -12610,7 +12624,7 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 416,
+          "line": 410,
           "kind": "go-error-body",
           "raw": "this patch has no verified domain. Choose admin review",
           "quote": null
@@ -12632,7 +12646,7 @@
       "occurrences": [
         {
           "file": "internal/handler/claims.go",
-          "line": 432,
+          "line": 426,
           "kind": "go-error-body",
           "raw": "a valid email address is required for email verification",
           "quote": null
@@ -13403,21 +13417,21 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 390,
+          "line": 407,
           "kind": "go-error-body",
           "raw": "election not found",
           "quote": null
         },
         {
           "file": "internal/handler/elections.go",
-          "line": 479,
+          "line": 501,
           "kind": "go-error-body",
           "raw": "election not found",
           "quote": null
         },
         {
           "file": "internal/handler/elections.go",
-          "line": 600,
+          "line": 622,
           "kind": "go-error-body",
           "raw": "election not found",
           "quote": null
@@ -13435,7 +13449,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 394,
+          "line": 411,
           "kind": "go-error-body",
           "raw": "nominations have closed",
           "quote": null
@@ -13453,7 +13467,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 399,
+          "line": 416,
           "kind": "go-error-body",
           "raw": "must be a member of this patch to nominate",
           "quote": null
@@ -13471,7 +13485,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 429,
+          "line": 449,
           "kind": "go-error-body",
           "raw": "a candidate must be an active member of this patch",
           "quote": null
@@ -13489,7 +13503,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 437,
+          "line": 457,
           "kind": "go-error-body",
           "raw": "failed to add the candidate",
           "quote": null
@@ -13507,7 +13521,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 483,
+          "line": 505,
           "kind": "go-error-body",
           "raw": "nominations have closed: the slate is what people are voting on",
           "quote": null
@@ -13525,7 +13539,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 490,
+          "line": 512,
           "kind": "go-error-body",
           "raw": "failed to withdraw",
           "quote": null
@@ -13543,7 +13557,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 494,
+          "line": 516,
           "kind": "go-error-body",
           "raw": "you are not standing in this election",
           "quote": null
@@ -13561,14 +13575,14 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 604,
+          "line": 626,
           "kind": "go-error-body",
           "raw": "this election has closed",
           "quote": null
         },
         {
           "file": "internal/handler/elections.go",
-          "line": 613,
+          "line": 635,
           "kind": "go-error-body",
           "raw": "this election has closed",
           "quote": null
@@ -13586,7 +13600,7 @@
       "occurrences": [
         {
           "file": "internal/handler/elections.go",
-          "line": 608,
+          "line": 630,
           "kind": "go-error-body",
           "raw": "nominations are still open; voting has not started",
           "quote": null
@@ -15415,7 +15429,7 @@
         },
         {
           "file": "internal/handler/invitations.go",
-          "line": 123,
+          "line": 124,
           "kind": "go-error-body",
           "raw": "not found",
           "quote": null
@@ -15922,7 +15936,7 @@
       "occurrences": [
         {
           "file": "internal/handler/invitations.go",
-          "line": 155,
+          "line": 156,
           "kind": "go-error-body",
           "raw": "username is required",
           "quote": null
@@ -15940,7 +15954,7 @@
       "occurrences": [
         {
           "file": "internal/handler/invitations.go",
-          "line": 165,
+          "line": 166,
           "kind": "go-error-body",
           "raw": "no account with that username",
           "quote": null
@@ -15958,7 +15972,7 @@
       "occurrences": [
         {
           "file": "internal/handler/invitations.go",
-          "line": 189,
+          "line": 192,
           "kind": "go-error-body",
           "raw": "they have already asked to join: approve their request instead",
           "quote": null
@@ -15976,7 +15990,7 @@
       "occurrences": [
         {
           "file": "internal/handler/invitations.go",
-          "line": 192,
+          "line": 195,
           "kind": "go-error-body",
           "raw": "already invited",
           "quote": null
@@ -15994,7 +16008,7 @@
       "occurrences": [
         {
           "file": "internal/handler/invitations.go",
-          "line": 206,
+          "line": 209,
           "kind": "go-error-body",
           "raw": "already in this patch",
           "quote": null
@@ -16012,7 +16026,7 @@
       "occurrences": [
         {
           "file": "internal/handler/invitations.go",
-          "line": 211,
+          "line": 214,
           "kind": "go-error-body",
           "raw": "removed from this patch: reinstate them first",
           "quote": null
@@ -16030,7 +16044,7 @@
       "occurrences": [
         {
           "file": "internal/handler/invitations.go",
-          "line": 229,
+          "line": 232,
           "kind": "go-error-body",
           "raw": "failed to invite",
           "quote": null
@@ -16048,7 +16062,7 @@
       "occurrences": [
         {
           "file": "internal/handler/invitations.go",
-          "line": 345,
+          "line": 352,
           "kind": "go-error-body",
           "raw": "no invitation to answer",
           "quote": null
@@ -16066,7 +16080,7 @@
       "occurrences": [
         {
           "file": "internal/handler/invitations.go",
-          "line": 366,
+          "line": 373,
           "kind": "go-error-body",
           "raw": "failed to accept invitation",
           "quote": null
@@ -16105,7 +16119,7 @@
       "occurrences": [
         {
           "file": "internal/handler/invitations.go",
-          "line": 391,
+          "line": 400,
           "kind": "go-error-body",
           "raw": "failed to decline invitation",
           "quote": null
@@ -16123,7 +16137,7 @@
       "occurrences": [
         {
           "file": "internal/handler/invitations.go",
-          "line": 419,
+          "line": 430,
           "kind": "go-error-body",
           "raw": "no invitation to rescind",
           "quote": null
@@ -16141,7 +16155,7 @@
       "occurrences": [
         {
           "file": "internal/handler/invitations.go",
-          "line": 423,
+          "line": 434,
           "kind": "go-error-body",
           "raw": "failed to rescind invitation",
           "quote": null
@@ -16159,7 +16173,7 @@
       "occurrences": [
         {
           "file": "internal/handler/invitations.go",
-          "line": 452,
+          "line": 465,
           "kind": "go-error-body",
           "raw": "failed to list invitations",
           "quote": null
@@ -18971,7 +18985,7 @@
         },
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 278,
+          "line": 281,
           "kind": "go-error-body",
           "raw": "message must be 500 characters or fewer",
           "quote": null
@@ -22038,7 +22052,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposal_decide.go",
-          "line": 58,
+          "line": 59,
           "kind": "go-error-body",
           "raw": "only this patch's admins can decide its proposals",
           "quote": null
@@ -22056,7 +22070,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposal_decide.go",
-          "line": 65,
+          "line": 66,
           "kind": "go-error-body",
           "raw": "a sense check decides nothing, so there is nothing for an admin to decide",
           "quote": null
@@ -22074,7 +22088,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposal_decide.go",
-          "line": 70,
+          "line": 71,
           "kind": "go-error-body",
           "raw": "failed to update proposal",
           "quote": null
@@ -22120,7 +22134,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposal_decide.go",
-          "line": 74,
+          "line": 75,
           "kind": "go-error-body",
           "raw": "this patch decides proposals by vote, not by its admins",
           "quote": null
@@ -22138,7 +22152,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposal_decide.go",
-          "line": 81,
+          "line": 82,
           "kind": "go-error-body",
           "raw": "an election is closed by the electorate, not by an admin (docs/adr/051)",
           "quote": null
@@ -22163,21 +22177,21 @@
       "occurrences": [
         {
           "file": "internal/handler/proposal_decide.go",
-          "line": 85,
+          "line": 86,
           "kind": "go-error-body",
           "raw": "this proposal is not open for a decision",
           "quote": null
         },
         {
           "file": "internal/handler/proposal_decide.go",
-          "line": 152,
+          "line": 157,
           "kind": "go-error-body",
           "raw": "this proposal is not open for a decision",
           "quote": null
         },
         {
           "file": "internal/handler/proposal_decide.go",
-          "line": 183,
+          "line": 190,
           "kind": "go-error-body",
           "raw": "this proposal is not open for a decision",
           "quote": null
@@ -22195,7 +22209,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposal_decide.go",
-          "line": 120,
+          "line": 121,
           "kind": "go-error-body",
           "raw": "decision must be approve or decline",
           "quote": null
@@ -22213,7 +22227,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposal_decide.go",
-          "line": 179,
+          "line": 186,
           "kind": "go-error-body",
           "raw": "failed to decline proposal",
           "quote": null
@@ -22231,14 +22245,14 @@
       "occurrences": [
         {
           "file": "internal/handler/proposal_decide.go",
-          "line": 226,
+          "line": 238,
           "kind": "go-error-body",
           "raw": "a vote is already open on this proposal",
           "quote": null
         },
         {
           "file": "internal/handler/proposal_decide.go",
-          "line": 252,
+          "line": 264,
           "kind": "go-error-body",
           "raw": "a vote is already open on this proposal",
           "quote": null
@@ -22256,7 +22270,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposal_decide.go",
-          "line": 230,
+          "line": 242,
           "kind": "go-error-body",
           "raw": "the members have already been asked; the tally is on the proposal",
           "quote": null
@@ -22274,7 +22288,7 @@
       "occurrences": [
         {
           "file": "internal/handler/proposal_decide.go",
-          "line": 248,
+          "line": 260,
           "kind": "go-error-body",
           "raw": "failed to open vote",
           "quote": null
@@ -23466,7 +23480,7 @@
       "occurrences": [
         {
           "file": "internal/handler/seats.go",
-          "line": 285,
+          "line": 295,
           "kind": "go-error-body",
           "raw": "only this patch's admins can change its council seats",
           "quote": null
@@ -23484,7 +23498,7 @@
       "occurrences": [
         {
           "file": "internal/handler/seats.go",
-          "line": 293,
+          "line": 303,
           "kind": "go-error-body",
           "raw": "this patch chooses its council elsewhere: record that decision instead",
           "quote": null
@@ -23502,7 +23516,7 @@
       "occurrences": [
         {
           "file": "internal/handler/seats.go",
-          "line": 301,
+          "line": 311,
           "kind": "go-error-body",
           "raw": "seats belong to the elected model; this patch makes admins another way",
           "quote": null
@@ -23520,7 +23534,7 @@
       "occurrences": [
         {
           "file": "internal/handler/seats.go",
-          "line": 366,
+          "line": 376,
           "kind": "go-error-body",
           "raw": "failed to add a seat",
           "quote": null
@@ -23538,14 +23552,14 @@
       "occurrences": [
         {
           "file": "internal/handler/seats.go",
-          "line": 407,
+          "line": 419,
           "kind": "go-error-body",
           "raw": "seat not found",
           "quote": null
         },
         {
           "file": "internal/handler/seats.go",
-          "line": 505,
+          "line": 517,
           "kind": "go-error-body",
           "raw": "seat not found",
           "quote": null
@@ -23570,7 +23584,7 @@
       "occurrences": [
         {
           "file": "internal/handler/seats.go",
-          "line": 415,
+          "line": 427,
           "kind": "go-error-body",
           "raw": "this seat is in the election running now: it can be removed once that settles",
           "quote": null
@@ -23588,7 +23602,7 @@
       "occurrences": [
         {
           "file": "internal/handler/seats.go",
-          "line": 428,
+          "line": 440,
           "kind": "go-error-body",
           "raw": "failed to remove the seat",
           "quote": null
@@ -23606,7 +23620,7 @@
       "occurrences": [
         {
           "file": "internal/handler/seats.go",
-          "line": 488,
+          "line": 500,
           "kind": "go-error-body",
           "raw": "a term end is a date, as 2027-11-01",
           "quote": null
@@ -23624,7 +23638,7 @@
       "occurrences": [
         {
           "file": "internal/handler/seats.go",
-          "line": 493,
+          "line": 505,
           "kind": "go-error-body",
           "raw": "a term end must be today or later: a date in the past would say an election was already overdue when it was not",
           "quote": null
@@ -23642,7 +23656,7 @@
       "occurrences": [
         {
           "file": "internal/handler/seats.go",
-          "line": 510,
+          "line": 522,
           "kind": "go-error-body",
           "raw": "this seat is in the election running now: its term can move once that settles",
           "quote": null
@@ -23660,7 +23674,7 @@
       "occurrences": [
         {
           "file": "internal/handler/seats.go",
-          "line": 529,
+          "line": 541,
           "kind": "go-error-body",
           "raw": "failed to set the term end",
           "quote": null
@@ -25034,14 +25048,14 @@
         },
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 614,
+          "line": 633,
           "kind": "go-error-body",
           "raw": "failed to grant",
           "quote": null
         },
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 624,
+          "line": 643,
           "kind": "go-error-body",
           "raw": "failed to grant",
           "quote": null
@@ -25077,7 +25091,7 @@
       "occurrences": [
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 270,
+          "line": 273,
           "kind": "go-error-body",
           "raw": "you are already a trusted contributor",
           "quote": null
@@ -25095,16 +25109,55 @@
       "occurrences": [
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 274,
+          "line": 277,
           "kind": "go-error-body",
           "raw": "scope must be all or patches",
           "quote": null
         },
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 563,
+          "line": 582,
           "kind": "go-error-body",
           "raw": "scope must be all or patches",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "bc84537c2770",
+      "text": "failed to record the request",
+      "words": 5,
+      "tier": "label",
+      "status": "ai-fine",
+      "replacement": null,
+      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
+      "occurrences": [
+        {
+          "file": "internal/handler/trust_requests.go",
+          "line": 296,
+          "kind": "go-error-body",
+          "raw": "failed to record the request",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/trust_requests.go",
+          "line": 311,
+          "kind": "go-error-body",
+          "raw": "failed to record the request",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/trust_requests.go",
+          "line": 356,
+          "kind": "go-error-body",
+          "raw": "failed to record the request",
+          "quote": null
+        },
+        {
+          "file": "internal/handler/trust_requests.go",
+          "line": 363,
+          "kind": "go-error-body",
+          "raw": "failed to record the request",
           "quote": null
         }
       ]
@@ -25120,7 +25173,7 @@
       "occurrences": [
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 293,
+          "line": 300,
           "kind": "go-error-body",
           "raw": "you already have a request waiting",
           "quote": null
@@ -25138,14 +25191,14 @@
       "occurrences": [
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 316,
+          "line": 329,
           "kind": "go-error-body",
           "raw": "name at least one patch",
           "quote": null
         },
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 573,
+          "line": 592,
           "kind": "go-error-body",
           "raw": "name at least one patch",
           "quote": null
@@ -25163,34 +25216,9 @@
       "occurrences": [
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 322,
+          "line": 335,
           "kind": "go-error-body",
           "raw": "a trust request may only name unclaimed patches",
-          "quote": null
-        }
-      ]
-    },
-    {
-      "id": "bc84537c2770",
-      "text": "failed to record the request",
-      "words": 5,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": "Drafted with AI for the scoped-trust work (docs/adr/2026-09-18-trust-has-a-scope-and-a-suggestion-carries-its-calendar); reviewed and kept as-is.",
-      "occurrences": [
-        {
-          "file": "internal/handler/trust_requests.go",
-          "line": 343,
-          "kind": "go-error-body",
-          "raw": "failed to record the request",
-          "quote": null
-        },
-        {
-          "file": "internal/handler/trust_requests.go",
-          "line": 350,
-          "kind": "go-error-body",
-          "raw": "failed to record the request",
           "quote": null
         }
       ]
@@ -25206,7 +25234,7 @@
       "occurrences": [
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 447,
+          "line": 462,
           "kind": "go-error-body",
           "raw": "failed to list trust requests",
           "quote": null
@@ -25224,7 +25252,7 @@
       "occurrences": [
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 502,
+          "line": 519,
           "kind": "go-error-body",
           "raw": "action must be approve or decline",
           "quote": null
@@ -25242,21 +25270,21 @@
       "occurrences": [
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 510,
+          "line": 527,
           "kind": "go-error-body",
           "raw": "trust request not found",
           "quote": null
         },
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 537,
+          "line": 554,
           "kind": "go-error-body",
           "raw": "trust request not found",
           "quote": null
         },
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 606,
+          "line": 625,
           "kind": "go-error-body",
           "raw": "trust request not found",
           "quote": null
@@ -25274,7 +25302,7 @@
       "occurrences": [
         {
           "file": "internal/handler/trust_requests.go",
-          "line": 578,
+          "line": 597,
           "kind": "go-error-body",
           "raw": "a grant may only name unclaimed patches",
           "quote": null

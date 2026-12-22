@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"errors"
+	"io"
 	"log"
 	"net/http"
 	"time"
@@ -142,9 +143,13 @@ func DecideProposal(db *database.DB) http.HandlerFunc {
 		}
 
 		var nodeSlug, nodeName string
-		db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", p.NodeID).Scan(&nodeSlug, &nodeName)
+		if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", p.NodeID).Scan(&nodeSlug, &nodeName); err != nil {
+			log.Printf("proposal %s: read node %s: %v", proposalID, p.NodeID, err)
+		}
 		var title string
-		db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&title)
+		if err := db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&title); err != nil {
+			log.Printf("proposal %s: read title: %v", proposalID, err)
+		}
 
 		if req.Decision == "approve" {
 			if err := applyProposalChanges(db, p, p.State, user); err != nil {
@@ -160,7 +165,9 @@ func DecideProposal(db *database.DB) http.HandlerFunc {
 			auth.LogAuditEventJSON(db, user.ID, "proposal.decided", "proposal", proposalID, detail, clientIP(r))
 			notifyProposalApplied(db, p.NodeID, proposalID, user.ID)
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]string{"status": "approved", "state": "in_effect"})
+			if err := json.NewEncoder(w).Encode(map[string]string{"status": "approved", "state": "in_effect"}); err != nil {
+				log.Printf("proposal %s: encode approve response: %v", proposalID, err)
+			}
 			return
 		}
 
@@ -198,7 +205,9 @@ func DecideProposal(db *database.DB) http.HandlerFunc {
 		})
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "rejected", "state": "rejected"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "rejected", "state": "rejected"}); err != nil {
+			log.Printf("proposal %s: encode decline response: %v", proposalID, err)
+		}
 	}
 }
 
@@ -216,7 +225,10 @@ func OpenAdvisoryVote(db *database.DB) http.HandlerFunc {
 			DurationHours int `json:"duration_hours"`
 		}
 		// An empty body is fine: the patch's default window applies.
-		json.NewDecoder(r.Body).Decode(&req)
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
+			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
+			return
+		}
 
 		p, gc, ok := maintainerDecidable(db, w, user, proposalID)
 		if !ok {
@@ -260,8 +272,12 @@ func OpenAdvisoryVote(db *database.DB) http.HandlerFunc {
 		seedVoteAudienceNow(db, proposalID, p.NodeID)
 
 		var nodeSlug, nodeName, title string
-		db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", p.NodeID).Scan(&nodeSlug, &nodeName)
-		db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&title)
+		if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", p.NodeID).Scan(&nodeSlug, &nodeName); err != nil {
+			log.Printf("proposal %s: read node %s: %v", proposalID, p.NodeID, err)
+		}
+		if err := db.QueryRow("SELECT title FROM proposals WHERE id = ?", proposalID).Scan(&title); err != nil {
+			log.Printf("proposal %s: read title: %v", proposalID, err)
+		}
 		notify(notifications.Event{
 			Type:     notifications.ProposalVoting,
 			NodeID:   p.NodeID,
@@ -275,6 +291,8 @@ func OpenAdvisoryVote(db *database.DB) http.HandlerFunc {
 		})
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"status": "ok", "state": "voting", "voting_ends_at": endsAt})
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{"status": "ok", "state": "voting", "voting_ends_at": endsAt}); err != nil {
+			log.Printf("proposal %s: encode open-vote response: %v", proposalID, err)
+		}
 	}
 }
