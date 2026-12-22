@@ -322,11 +322,13 @@ func parseIconDesign(raw string) (iconDesign, bool) {
 
 // --- RENDERING ---
 
-// renderIconSVG draws a design as an SVG document. Fabrics are re-checked
-// here, not only on the way in: the renderer never interpolates a string
-// it has not just matched against hexColorRE.
-func renderIconSVG(d iconDesign, brandColor string) string {
-	block := d.Block
+// iconPiecing settles what an icon is cut from: the block, the fabric for
+// each bundle slot, and the ground. It is shared by the SVG below and the
+// PNG in tile_png.go so the two cannot disagree. Fabrics are re-checked
+// here, not only on the way in: no renderer interpolates a string it has
+// not just matched against hexColorRE.
+func iconPiecing(d iconDesign, brandColor string) (block *draftBlock, fabric func(slot int) string, ground string) {
+	block = d.Block
 	if block == nil || block.Grid < 1 || block.Grid > draftMaxGrid {
 		block = startersByKey[assignedStarter("")]
 	}
@@ -341,16 +343,18 @@ func renderIconSVG(d iconDesign, brandColor string) string {
 	}
 	// A slot past the end of a shrunk bundle wraps, so every piece still
 	// gets a fabric (the frontend renderer does the same).
-	fabric := func(slot int) string {
+	fabric = func(slot int) string {
 		if slot < 0 {
 			return fabrics[0]
 		}
-		if slot < len(fabrics) {
-			return fabrics[slot]
-		}
 		return fabrics[slot%len(fabrics)]
 	}
+	return block, fabric, fabrics[len(fabrics)-1]
+}
 
+// renderIconSVG draws a design as an SVG document.
+func renderIconSVG(d iconDesign, brandColor string) string {
+	block, fabric, ground := iconPiecing(d, brandColor)
 	scale := float64(iconCanvas) / float64(4*block.Grid)
 
 	// Cut every piece, gathered by the fabric it is cut from. Pieces are
@@ -362,7 +366,7 @@ func renderIconSVG(d iconDesign, brandColor string) string {
 	// rasterizes each region once, so its interior edges aren't edges.
 	// The frontend renderer does the same (web/src/lib/quiltBlocks.js).
 	cuts := map[string]*strings.Builder{}
-	order := make([]string, 0, len(fabrics))
+	var order []string
 	for r := 0; r < block.Grid; r++ {
 		for c := 0; c < block.Grid; c++ {
 			slots := block.Colors[fmt.Sprintf("%d,%d", r, c)]
@@ -397,7 +401,7 @@ func renderIconSVG(d iconDesign, brandColor string) string {
 	b.WriteString(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Quilt icon">`)
 	// Ground: the pieces tile the whole square, so this only shows if a
 	// future grid ever left a gap.
-	fmt.Fprintf(&b, `<rect width="96" height="96" fill="%s"/>`, fabric(len(fabrics)-1))
+	fmt.Fprintf(&b, `<rect width="96" height="96" fill="%s"/>`, ground)
 	// Each region is outlined in its own fabric so the ground can't show
 	// through where two *different* fabrics meet either: the outline grows
 	// a region by half a hairline, which closes the gap and costs the seam

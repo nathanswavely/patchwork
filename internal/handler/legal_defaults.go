@@ -28,6 +28,14 @@ package handler
 // (docs/adr/2026-12-09-a-patch-shows-its-events-on-its-own-site.md): no
 // script, no cookie, nothing stored, outside the visitor counter.
 //
+// The paragraph on requests for help is bound to
+// internal/handler/help_request_state.go and help_room.go
+// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
+// decisions 9 and 17): who may read a request is helpRequestViewSQL, and
+// its two numbers are helpEraseAfter and helpGivenConfirmAfter.
+// TestThePrivacyPolicySaysWhatHelpHolds fails when either constant moves
+// and the sentence does not.
+//
 // Formatting: one line per paragraph and per list item — the frontend
 // renders markdown with breaks:true (single newlines become <br>), so a
 // wrapped paragraph would render ragged.
@@ -49,6 +57,8 @@ This site, {quilt_name}, is not for profit and there is no monetization. There a
 **People you block.** If you block someone, the site keeps that list. It is private to you, no patch admin or site admin screen shows it and it writes nothing to the audit log, and the person who runs the database can read it, as they can everything else stored here.
 
 **Feedback.** The [feedback form](/feedback) keeps your message, your account or the address you gave, and when you sent it. A "something is broken" report also keeps the page, the site version and your browser or app. Only administrators can read it.
+
+**Requests for help.** A patch can take down a request for help for a person who has no account here, such as someone who phoned. For that person it keeps a name, one way to reach them, an address if they gave one, and what they asked for. Only the patch's coordinators for that kind of help and its admins can read it, and a volunteer can read it only once they accept the request. It is erased 30 days after the request closes. A request marked done closes after 14 days if nobody says otherwise.
 
 **Technical records.** Signing in stamps your session with an IP address. Administrative actions go into an audit log along with the acting account and IP address. The IP address is removed from each entry after 30 days. The audit log records that you voted on a proposal, never how. The web server as shipped keeps no log of visits. All of this exists for security and troubleshooting. None of it is used for profiling.
 
@@ -151,7 +161,7 @@ You must be at least 13 years old to have an account. Accounts are for people. B
 
 ## Your account
 
-Sign-in is by email links and passkeys, so there is no password to guard. The email account and devices you use to sign in are still your responsibility, and what happens through your account is yours to answer for. Don't share access to your account or use someone else's.
+Sign-in is by email links and passkeys, so there is no password to guard. The email account and devices you use to sign in are still your responsibility, and what happens through your account is yours to answer for.
 
 ## Your content
 
@@ -159,13 +169,11 @@ What you post is yours, and you keep every right you already had. So the site ca
 
 ## Conduct
 
-These rules apply everywhere on this site:
+These rules apply everywhere on this site, to every way you use it, member of a patch or not:
 
-- No harassment, and no content that attacks people for who they are. Racism, antisemitism, misogyny, homophobia, transphobia, ableism, and fascist organizing are not welcome here. 
+- [The lining](/lining), the community standards every patch starts from. No harassment, and nothing that attacks people for who they are.
 - No illegal content, no spam, no impersonation, and no attempts to break or abuse the platform or other people's accounts.
-- Every patch starts from [the lining](/lining), the shared community-standards baseline that ships with the software. A patch can amend its copy, but amendments are public and the patch is visibly marked as having changed them. Joining a patch means playing by its standards and published charters, whatever they currently say.
-
-These expectations don't wait for you to join anything. They cover every way you use the site, from following and reading to commenting and voting, member of a patch or not.
+- Joining a patch means playing by its standards and published charters, whatever they currently say.
 
 ## Moderation
 
@@ -173,7 +181,7 @@ The stewards can remove content, restrict accounts, or close accounts that viola
 
 ## If you don't like how this place is run
 
-Disagreement is not a violation. Patchwork keeps governance visible and makes leaving real: any member can export what they can already see, and a community can seamrip itself to new stewards. The [Label](/label) explains how this site is run, what it costs, and where the exit is.
+Disagreement is not a violation. The [Label](/label) explains how this site is run, what it costs, and how a community can leave with its data.
 
 ## No warranty
 
@@ -181,4 +189,4 @@ Volunteers run this site on real hardware, with no promise of uptime, availabili
 
 ## Changes and ending
 
-This agreement can change, and the current version is always this page. Using the site after a change means accepting it. You can stop using the site whenever you like, and you can delete your account yourself from Settings. The privacy policy sets out exactly what that erases and what stays in the community's record. Two things it will not let you do: walk out as the only admin of a patch, or as the last administrator of the site. Hand those over first. The stewards can end the agreement on their side by closing your account, as described under Moderation.`
+This agreement can change, and the current version is always this page. Using the site after a change means accepting it. You can stop using the site whenever you like, and you can delete your account yourself from Settings. The privacy policy sets out what that erases, what stays in the community's record, and the two cases where deleting is refused. The stewards can end the agreement on their side by closing your account, as described under Moderation.`

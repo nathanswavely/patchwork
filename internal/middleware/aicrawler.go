@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"log"
 	"net/http"
 	"strings"
 )
@@ -113,7 +114,9 @@ func RobotsTxt() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Header().Set("Cache-Control", "public, max-age=86400")
-		w.Write(body)
+		if _, err := w.Write(body); err != nil {
+			log.Printf("middleware: write robots.txt: %v", err)
+		}
 	}
 }
 

@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"net/netip"
 	"sort"
@@ -291,7 +292,9 @@ func tooManyRequests(w http.ResponseWriter) {
 	w.Header().Set("Retry-After", "60")
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusTooManyRequests)
-	w.Write([]byte(`{"error":"rate limit exceeded"}`))
+	if _, err := w.Write([]byte(`{"error":"rate limit exceeded"}`)); err != nil {
+		log.Printf("middleware: write rate limit response: %v", err)
+	}
 }
 
 // CheckRecoveryRedeemRate limits recovery-code redemption per source IP and
@@ -371,6 +374,43 @@ func ReportRateLimit(r *http.Request) bool {
 		return reportLimiter.Allow("user:" + user.ID)
 	}
 	return reportLimiter.Allow("ip:" + ClientIP(r))
+}
+
+// helpVolunteerLimiter throttles saving an ask to volunteer
+// (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
+// decision 4). An area newly named rings the coordinators who cover it, and
+// the handler rings each at most once a day for one person and area; this
+// is the brake on the saves themselves, so a script cannot rewrite an ask
+// all day. Ten up front and one back every six minutes, as for reports:
+// somebody correcting their answers a few times never meets it.
+var helpVolunteerLimiter = NewRateLimiterStore(rate.Every(6*time.Minute), 10)
+
+// HelpVolunteerRateLimit reports whether this caller may save another ask to
+// volunteer. Keyed on the account, like the report limiter.
+func HelpVolunteerRateLimit(r *http.Request) bool {
+	if user := UserFromContext(r.Context()); user != nil {
+		return helpVolunteerLimiter.Allow("user:" + user.ID)
+	}
+	return helpVolunteerLimiter.Allow("ip:" + ClientIP(r))
+}
+
+// helpRequestLimiter throttles a member asking a patch for help for
+// themselves
+// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md).
+// Each request rings the coordinators who cover it, and a request is
+// something a person asks for now and then, so it is rationed as a trust
+// request is: three up front and one back an hour. A meal train of three
+// dated asks goes through at once. A coordinator entering requests for
+// people who phoned is not rationed; that is their work.
+var helpRequestLimiter = NewRateLimiterStore(rate.Every(time.Hour), 3)
+
+// HelpRequestRateLimit reports whether this caller may ask for help again.
+// Keyed on the account, like the trust request limiter.
+func HelpRequestRateLimit(r *http.Request) bool {
+	if user := UserFromContext(r.Context()); user != nil {
+		return helpRequestLimiter.Allow("user:" + user.ID)
+	}
+	return helpRequestLimiter.Allow("ip:" + ClientIP(r))
 }
 
 // trustRequestLimiter throttles asking to be a trusted contributor

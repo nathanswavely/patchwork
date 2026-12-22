@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"database/sql"
 	"fmt"
+	"log"
 	"math/big"
 	"strings"
 
@@ -164,9 +165,13 @@ func StepUpWithRecoveryCode(db *database.DB, userID, rawSessionToken, rawCode st
 		// codes are simply too young what to do about it rather than
 		// leaving them retyping a code that will never work.
 		var usable, unused int
-		tx.QueryRow(`SELECT COUNT(*) FROM recovery_codes WHERE user_id = ? AND used = 0`, userID).Scan(&unused)
-		tx.QueryRow(`SELECT COUNT(*) FROM recovery_codes WHERE user_id = ? AND used = 0 AND created_at < ?`,
-			userID, sessionCreatedAt).Scan(&usable)
+		if err := tx.QueryRow(`SELECT COUNT(*) FROM recovery_codes WHERE user_id = ? AND used = 0`, userID).Scan(&unused); err != nil {
+			return 0, fmt.Errorf("count unused recovery codes: %w", err)
+		}
+		if err := tx.QueryRow(`SELECT COUNT(*) FROM recovery_codes WHERE user_id = ? AND used = 0 AND created_at < ?`,
+			userID, sessionCreatedAt).Scan(&usable); err != nil {
+			return 0, fmt.Errorf("count usable recovery codes: %w", err)
+		}
 		switch {
 		case unused == 0:
 			return 0, ErrNoRecoveryCodes
@@ -200,12 +205,15 @@ func StepUpWithRecoveryCode(db *database.DB, userID, rawSessionToken, rawCode st
 // and issued before it began.
 func UsableStepUpCodes(db *database.DB, userID, rawSessionToken string) int {
 	var n int
-	db.QueryRow(
+	if err := db.QueryRow(
 		`SELECT COUNT(*) FROM recovery_codes rc
 		 JOIN sessions s ON s.token = ?
 		 WHERE rc.user_id = ? AND rc.used = 0 AND rc.created_at < s.created_at`,
 		HashToken(rawSessionToken), userID,
-	).Scan(&n)
+	).Scan(&n); err != nil {
+		log.Printf("auth: count usable step-up recovery codes for user %s: %v", userID, err)
+		return 0
+	}
 	return n
 }
 

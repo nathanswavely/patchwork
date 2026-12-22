@@ -101,6 +101,10 @@ var openToAnySignedInUser = map[string]string{
 	"POST /api/v1/notifications/read-all":          "your own notifications",
 	"DELETE /api/v1/notifications":                 "same",
 
+	// Muting a patch's events in your own Events list.
+	"PUT /api/v1/users/me/muted-patches/{nodeId}":    "your own Events list: which patches' events you left out of it, scoped to the caller's own rows (docs/adr/2026-12-17-a-reader-can-mute-a-patchs-events-in-the-events-list.md)",
+	"DELETE /api/v1/users/me/muted-patches/{nodeId}": "same",
+
 	// The contributor ladder: the rungs a stranger has to be able to reach.
 	"POST /api/v1/nodes":                           "anyone signed in may start a patch",
 	"POST /api/v1/nodes/{slug}/join":               "joining or following is frictionless by design; approval_required patches queue the row",
@@ -113,6 +117,8 @@ var openToAnySignedInUser = map[string]string{
 	"POST /api/v1/reports":                         "reporting content, and a reader who holds nothing is the most likely reporter",
 	"POST /api/v1/nodes/{slug}/claim":              "claiming an unclaimed patch (docs/adr/030); the claimant holds nothing yet, that is the point",
 	"DELETE /api/v1/proposals/{id}/candidates/me":  "withdrawing your own candidacy (docs/adr/107); scoped to the caller's row",
+	"PUT /api/v1/nodes/{slug}/help/kinds/{id}/volunteer":    "asking to volunteer is a person who holds nothing reaching for a rung: a coordinator's yes carries membership, and the handler refuses a ban and a moved patch (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md, decision 4)",
+	"DELETE /api/v1/nodes/{slug}/help/kinds/{id}/volunteer": "stepping back from your own ask; scoped to the caller's own rows, same answer whether there was one",
 }
 
 // ---------------------------------------------------------------------------
@@ -259,6 +265,10 @@ var bodyFields = map[string]map[string]any{
 	"PATCH /api/v1/events/{id}/review":          {"action": "approve"},
 	"POST /api/v1/events/{id}/links":            {"target": "the-selvage"},
 	"PATCH /api/v1/events/{id}/links/{nodeId}":  {"can_edit": true},
+	"POST /api/v1/nodes/{slug}/help/volunteer-areas/{id}/answer": {"answer": "approve"},
+	"POST /api/v1/nodes/{slug}/help/kinds/{id}/volunteer/pause":  {"paused": true},
+	"POST /api/v1/help/requests/{id}/review":                    {"action": "open"},
+	"PUT /api/v1/help/requests/{id}/helpers":                     {"user_ids": []string{}},
 }
 
 // routeBody is a body plausible enough to get past a handler's own decoder.
@@ -483,6 +493,27 @@ func (f *routeFixture) seed(t *testing.T) {
 	f.exec(t, `INSERT INTO patch_invites (id, node_id, kind, token_hash, email, created_by, expires_at) VALUES (?, ?, 'email', ?, 'asked@example.com', ?, ?)`,
 		emailInvite, node, auth.HashToken(auth.NewUUIDv7()), owner, soon)
 	f.ids["/api/v1/nodes/{slug}/invite-emails/{id} {id}"] = emailInvite
+
+	// A kind of help on that patch, so the help routes that name one are
+	// asked about a real row. An {id} after "kinds" resolves to it
+	// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md).
+	f.exec(t, `INSERT INTO help_kinds (id, node_id, name, volunteers_ask, created_at, updated_at) VALUES (?, ?, 'Snow', 1, ?, ?)`,
+		id("kinds"), node, past, past)
+	// Somebody's ask to volunteer for it, so the answer route is asked about
+	// a real area row (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md).
+	volunteer := auth.NewUUIDv7()
+	f.exec(t, `INSERT INTO help_volunteers (id, kind_id, user_id) VALUES (?, ?, ?)`, volunteer, f.ids["kinds"], owner)
+	f.exec(t, `INSERT INTO help_volunteer_areas (id, volunteer_id, status, asked_at) VALUES (?, ?, 'pending', ?)`,
+		id("volunteer-areas"), volunteer, past)
+	// A request for help of that kind, asked by the patch's admin and open,
+	// so the request routes are asked about a real row and the walk asks who
+	// is acting rather than which request
+	// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md).
+	recipient := auth.NewUUIDv7()
+	f.exec(t, `INSERT INTO help_recipients (id, node_id, user_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`,
+		recipient, node, owner, past, past)
+	f.exec(t, `INSERT INTO help_requests (id, node_id, kind_id, recipient_id, state, created_at, updated_at) VALUES (?, ?, ?, ?, 'open', ?, ?)`,
+		id("requests"), node, f.ids["kinds"], recipient, past, past)
 
 	f.ids["/api/v1/proposals/{id}/candidates {id}"] = nominating
 	voting := auth.NewUUIDv7()

@@ -384,7 +384,9 @@ func LoadCredentials(db *database.DB, userID string) ([]webauthn.Credential, err
 		c.Flags.BackupEligible = backupEligible.Bool
 		c.Flags.BackupState = backupState.Bool
 		if transports.Valid && transports.String != "" {
-			json.Unmarshal([]byte(transports.String), &c.Transport)
+			if err := json.Unmarshal([]byte(transports.String), &c.Transport); err != nil {
+				log.Printf("auth: unmarshal webauthn transports for user %s: %v", userID, err)
+			}
 		}
 
 		creds = append(creds, c)

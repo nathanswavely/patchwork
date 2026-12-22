@@ -182,7 +182,9 @@ func RedeemInviteLink(db *database.DB, rawToken, username, displayName, email st
 	}
 
 	// Generate keypair for ActivityPub federation.
-	ap.EnsureUserKeypair(db, userID)
+	if _, _, err := ap.EnsureUserKeypair(db, userID); err != nil {
+		log.Printf("auth: ensure keypair for user %s: %v", userID, err)
+	}
 
 	return &model.User{
 		ID:          userID,

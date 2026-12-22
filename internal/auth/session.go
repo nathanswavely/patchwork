@@ -154,7 +154,9 @@ func ValidateSession(db *database.DB, rawToken string) (*model.User, error) {
 	now := time.Now()
 	if now.After(exp) {
 		// Absolute ceiling reached — clean up.
-		db.Exec("DELETE FROM sessions WHERE token = ?", tokenHash)
+		if _, err := db.Exec("DELETE FROM sessions WHERE token = ?", tokenHash); err != nil {
+			log.Printf("auth: delete expired session: %v", err)
+		}
 		return nil, nil
 	}
 
@@ -164,7 +166,9 @@ func ValidateSession(db *database.DB, rawToken string) (*model.User, error) {
 	// while failing closed would sign out every existing session on upgrade.
 	lastUsed, lastUsedOK := parseTimestamp(lastUsedAt)
 	if lastUsedOK && now.After(lastUsed.Add(sessionIdleTimeout)) {
-		db.Exec("DELETE FROM sessions WHERE token = ?", tokenHash)
+		if _, err := db.Exec("DELETE FROM sessions WHERE token = ?", tokenHash); err != nil {
+			log.Printf("auth: delete idle session: %v", err)
+		}
 		return nil, nil
 	}
 
@@ -378,7 +382,9 @@ func DestroyUserSession(db *database.DB, userID, sessionID string) (bool, error)
 // (which then behaves as logout).
 func SessionIDForToken(db *database.DB, rawToken string) string {
 	var id string
-	db.QueryRow("SELECT id FROM sessions WHERE token = ?", HashToken(rawToken)).Scan(&id)
+	if err := db.QueryRow("SELECT id FROM sessions WHERE token = ?", HashToken(rawToken)).Scan(&id); err != nil && err != sql.ErrNoRows {
+		log.Printf("auth: lookup session id: %v", err)
+	}
 	return id
 }
 

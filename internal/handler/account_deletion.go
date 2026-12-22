@@ -212,6 +212,15 @@ func DeleteMyAccount(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			}
 		}
 
+		// The requests for help the person asked for themselves end here,
+		// in the deletion's transaction, so the volunteers who had accepted
+		// can be told once it commits; eraseAccount then erases them.
+		helpWithdrawn, err := helpWithdrawRecipientTx(tx, "", user.ID)
+		if err != nil {
+			log.Printf("account deletion: help requests of %s: %v", user.ID, err)
+			http.Error(w, `{"error":"failed to delete your account"}`, http.StatusInternalServerError)
+			return
+		}
 		if err := eraseAccount(tx, user.ID); err != nil {
 			log.Printf("account deletion: erase %s: %v", user.ID, err)
 			http.Error(w, `{"error":"failed to delete your account"}`, http.StatusInternalServerError)
@@ -226,6 +235,7 @@ func DeleteMyAccount(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		for _, h := range completed {
 			recordSuccessionSideEffects(db, r, h.nodeID, h.slug, user.ID, h.successorID)
 		}
+		notifyHelpRequestsWithdrawn(db, helpWithdrawn)
 
 		// Send confirmation only after erasure has committed (using the
 		// address captured before erasure).
@@ -418,6 +428,14 @@ func eraseAccount(tx *sql.Tx, userID string) error {
 		if _, err := tx.Exec(q, userID); err != nil {
 			return fmt.Errorf("%s: %w", q, err)
 		}
+	}
+
+	// The requests the person asked for themselves: withdrawn if still
+	// open, erased, and the recipient row cut from the account
+	// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
+	// decision 17). The requests stay as records, as a vote does.
+	if err := eraseHelpRecipientOf(tx, userID); err != nil {
+		return fmt.Errorf("help requests: %w", err)
 	}
 
 	// The tombstone. `username` is deliberately left in place: it is the

@@ -61,6 +61,8 @@ describe('notification and feed link targets', () => {
     { built: 'Notice', path: '/patches/gallery-row/noticeboard/019f-n', route: 'patchNotice' },
     { built: 'PatchNoticeboardReports', path: '/patches/gallery-row/settings/noticeboard', route: 'patchSettingsNoticeboard' },
     { built: 'RemotePatch', path: '/quilts/other.example/patches/their-patch', route: 'remotePatch' },
+    { built: 'LendAHand', path: '/patches/gallery-row/lend-a-hand', route: 'patchHelpDesk' },
+    { built: 'LendAHandSection', path: '/patches/gallery-row/lend-a-hand/volunteers', route: 'patchHelpDeskSection' },
   ];
 
   for (const { built, path, route } of cases) {

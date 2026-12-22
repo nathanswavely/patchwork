@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net"
 	"net/http"
 	"net/url"
@@ -149,7 +150,11 @@ func httpFetchActor(ctx context.Context, actorID string) (*RemoteActor, error) {
 	if err != nil {
 		return nil, fmt.Errorf("fetch actor: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		if err := resp.Body.Close(); err != nil {
+			log.Printf("ap: close remote actor response body: %v", err)
+		}
+	}()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return nil, fmt.Errorf("fetch actor: http %d", resp.StatusCode)
