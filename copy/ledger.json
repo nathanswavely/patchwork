@@ -9717,8 +9717,8 @@
       }
     },
     {
-      "id": "02e809063f41",
-      "text": "The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of the rest, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. Patchwork contributers would love to have more of these vetted and/or rewritten by experts, so please reach out if you are interested in helping.",
+      "id": "df6cc3834365",
+      "text": "The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of the rest, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. Patchwork contributors would love to have more of these vetted and/or rewritten by experts, so please reach out if you are interested in helping.",
       "words": 90,
       "tier": "prose",
       "status": "human",
@@ -9729,7 +9729,7 @@
           "file": "internal/handler/ai_defaults.go",
           "line": 58,
           "kind": "go-doc-block",
-          "raw": "The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of the rest, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. Patchwork contributers would love to have more of these vetted and/or rewritten by experts, so please reach out if you are interested in helping.",
+          "raw": "The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of the rest, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. Patchwork contributors would love to have more of these vetted and/or rewritten by experts, so please reach out if you are interested in helping.",
           "quote": null
         }
       ],
@@ -64318,8 +64318,8 @@
       ]
     },
     {
-      "id": "efe1d0d39ae4",
-      "text": "Follow a patch to see its events in your own personal quilt. Anyone can follow and there's no obligations.",
+      "id": "caee58edfe22",
+      "text": "Follow a patch to see its events in your own personal quilt. Anyone can follow and there's no obligation.",
       "words": 19,
       "tier": "prose",
       "status": "human",
@@ -64330,7 +64330,7 @@
           "file": "web/src/pages/About.svelte",
           "line": 162,
           "kind": "markup",
-          "raw": "Follow a patch to see its events in your own personal quilt. Anyone can follow and there's no obligations.",
+          "raw": "Follow a patch to see its events in your own personal quilt. Anyone can follow and there's no obligation.",
           "quote": null
         }
       ],
@@ -105817,6 +105817,50 @@
           "quote": null
         }
       ]
+    },
+    {
+      "id": "02e809063f41",
+      "text": "The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of the rest, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. Patchwork contributers would love to have more of these vetted and/or rewritten by experts, so please reach out if you are interested in helping.",
+      "words": 90,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "internal/handler/ai_defaults.go",
+          "line": 58,
+          "kind": "go-doc-block",
+          "raw": "The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of the rest, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. Patchwork contributers would love to have more of these vetted and/or rewritten by experts, so please reach out if you are interested in helping.",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": "The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of the rest, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. If you can help examine or rewrite those, please reach out or, better yet, contribute to the project yourself.",
+      "authorship": {
+        "kind": "written"
+      }
+    },
+    {
+      "id": "efe1d0d39ae4",
+      "text": "Follow a patch to see its events in your own personal quilt. Anyone can follow and there's no obligations.",
+      "words": 19,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/About.svelte",
+          "line": 162,
+          "kind": "markup",
+          "raw": "Follow a patch to see its events in your own personal quilt. Anyone can follow and there's no obligations.",
+          "quote": null
+        }
+      ],
+      "previous_ai_text": "Follow a patch to see its events in your own personal quilt. Anyone can follow, and it asks nothing of you.",
+      "authorship": {
+        "kind": "edited"
+      }
     }
   ],
   "baseline": [

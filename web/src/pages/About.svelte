@@ -159,7 +159,7 @@
     <details class="lt-fold">
       <summary><h3>What is the difference between following and joining?</h3></summary>
       <p>
-        Follow a patch to see its events in your own personal quilt. Anyone can follow and there's no obligations.
+        Follow a patch to see its events in your own personal quilt. Anyone can follow and there's no obligation.
       </p>
       <p>
         Join a patch as a member to be involved in what is not public: its noticeboard, its members-only events, and patch votes and elections. You join from the patch's own page. Some patches let anyone in, some approve each request, and some are by invitation.

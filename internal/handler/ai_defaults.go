@@ -55,7 +55,7 @@ If you know of any others, or a better way of keeping them out, please reach out
 
 Patchwork's code was written with help from AI coding tools. All contributions are public and audited. Architecture, design, and governance are human orchestrated.
 
-The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of the rest, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. Patchwork contributers would love to have more of these vetted and/or rewritten by experts, so please reach out if you are interested in helping.
+The core of what visitors and newcomers read is written by a human: this page, the lining, the Label, and the pages that explain what Patchwork is and why it exists. A significant amount of the rest, including the charter templates, the guides to how governance works, the privacy policy, and the buttons and messages around them, was drafted with AI and reviewed by a human. Patchwork contributors would love to have more of these vetted and/or rewritten by experts, so please reach out if you are interested in helping.
 
 There is [a public record of who wrote each piece of text](https://github.com/nathanswavely/patchwork/blob/main/copy/REPORT.md).`
 
