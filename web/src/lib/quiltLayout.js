@@ -182,10 +182,20 @@ const SIZE_FLOORS = [
  */
 const FOLLOWERS_PER_MEMBER = 3;
 
+/**
+ * The events that size a tile: a repeating event counted once, however many
+ * dates it has (docs/adr/2026-12-20-a-repeating-event-sizes-a-tile-once.md).
+ * A quilt on an older release, and a snapshot taken from one, sends only
+ * event_count, which is what sized the tile before.
+ */
+export function sizingEvents(p) {
+  return p.sizing_event_count ?? p.event_count ?? 0;
+}
+
 /** Sizing activity for a patch, in member-equivalents. */
 function patchActivity(p) {
   return (p.member_count || 0)
-    + (p.event_count || 0)
+    + sizingEvents(p)
     + Math.floor((p.follower_count || 0) / FOLLOWERS_PER_MEMBER);
 }
 
@@ -343,7 +353,7 @@ function sewKey(patches, links) {
     linkKeys.set(links, lk);
   }
   return patches
-    .map(p => `${p.id}:${p.member_count || 0}:${p.event_count || 0}:${p.follower_count || 0}`)
+    .map(p => `${p.id}:${p.member_count || 0}:${sizingEvents(p)}:${p.follower_count || 0}`)
     .join('|') + '#' + lk;
 }
 

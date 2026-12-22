@@ -212,8 +212,9 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 						return
 					}
 				}
+				var helpWithdrawn []helpWithdrawal
 				if banning {
-					err = banMembershipTx(tx, nodeID, targetUserID, until)
+					helpWithdrawn, err = banMembershipTx(tx, nodeID, targetUserID, until)
 				} else {
 					err = removeMembershipTx(tx, nodeID, targetUserID)
 				}
@@ -233,6 +234,7 @@ func UpdateMember(db *database.DB) http.HandlerFunc {
 				DropContactSharesFor(db, targetUserID, nodeID)
 				if banning {
 					dropPatchTrust(db, targetUserID, nodeID)
+					notifyHelpRequestsWithdrawn(db, helpWithdrawn)
 				}
 				if wasAdmin {
 					reason := "removed"

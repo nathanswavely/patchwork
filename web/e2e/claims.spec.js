@@ -4,7 +4,7 @@
  * The regression that motivated the redesign: a user opened a claim, changed
  * their mind, reloaded — and was locked out ("a claim is already open").
  * This spec walks the fixed flow: open claim → reload survives → withdraw →
- * choose a different method → submit again.
+ * claim another way → submit again.
  *
  * DATA OWNERSHIP: this spec creates its own unclaimed patch (unique name)
  * via the admin API and claims it as `active` — no assertions on seed data.
@@ -34,34 +34,34 @@ test.describe('Claim flow', () => {
     expect(slug).toBeTruthy();
   });
 
-  test('claim page offers methods, none preselected, email disabled without SMTP', async ({ page }) => {
+  // The page opens on one form the system picks (web/src/lib/claimStart.js).
+  // This patch has a verified domain and the dev instance has no SMTP, so
+  // it opens on asking the quilt admins, with the website methods behind a
+  // link and email not offered at all.
+  test('claim page opens on asking the admins, website methods behind a link', async ({ page }) => {
     await loginAs(page, 'active');
     await goto(page, `/patches/${slug}/claim`);
 
-    await expect(page.getByText('DNS Verification')).toBeVisible();
-    await expect(page.getByText('Website Meta Tag')).toBeVisible();
-    await expect(page.getByText('Admin Review')).toBeVisible();
+    await expect(page.getByLabel('How are you connected?')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Send for review' })).toBeVisible();
+    await expect(page.getByLabel(/Your email at/)).toHaveCount(0);
+    await expect(page.getByText('DNS record')).toHaveCount(0);
 
-    // Nothing preselected — a silent default is how the original bug user
-    // ended up in a claim they didn't want.
-    expect(await page.locator('input[name="method"]:checked').count()).toBe(0);
-    await expect(page.getByRole('button', { name: 'Submit Claim' })).toBeDisabled();
-
-    // Dev instance has no SMTP: email is visibly inert, not a trap — and
-    // the reason names the actual missing prerequisite (this patch HAS a
-    // verified domain, so the text must blame mail, not the domain).
-    await expect(page.locator('input[name="method"][value="email"]')).toBeDisabled();
-    await expect(page.getByText("This quilt can't send email")).toBeVisible();
-    // DNS/meta are live because the admin's website derived a verified domain.
-    await expect(page.locator('input[name="method"][value="meta_tag"]')).toBeEnabled();
+    await page.getByRole('button', { name: 'Run the website? Verify with it.' }).click();
+    await expect(page.getByText('DNS record')).toBeVisible();
+    await expect(page.getByText('Meta tag')).toBeVisible();
+    // No technical method is preselected: nothing is sent until one is picked.
+    expect(await page.locator('input[name="claim-technical"]:checked').count()).toBe(0);
+    await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
   });
 
   test('open a meta-tag claim, reload, the claim survives', async ({ page }) => {
     await loginAs(page, 'active');
     await goto(page, `/patches/${slug}/claim`);
 
-    await page.locator('input[name="method"][value="meta_tag"]').check();
-    await page.getByRole('button', { name: 'Submit Claim' }).click();
+    await page.getByRole('button', { name: 'Run the website? Verify with it.' }).click();
+    await page.locator('input[name="claim-technical"][value="meta_tag"]').check();
+    await page.getByRole('button', { name: 'Continue' }).click();
     await expect(page.getByText('Your claim is open')).toBeVisible();
     await expect(page.getByText('patchwork-verify')).toBeVisible();
 
@@ -87,14 +87,12 @@ test.describe('Claim flow', () => {
     await goto(page, `/patches/${slug}/claim`);
 
     await page.getByRole('button', { name: 'Withdraw Claim' }).click();
-    // Back to the picker.
-    await expect(page.getByText('DNS Verification')).toBeVisible();
-    expect(await page.locator('input[name="method"]:checked').count()).toBe(0);
+    // Back to the form the page opens on.
+    await expect(page.getByLabel('How are you connected?')).toBeVisible();
 
     // The user's actual goal: a different kind of claim.
-    await page.locator('input[name="method"][value="admin"]').check();
-    await page.locator('#evidence').fill('I run this venue — call me.');
-    await page.getByRole('button', { name: 'Submit Claim' }).click();
+    await page.getByLabel('How are you connected?').fill('I run this venue. Call me.');
+    await page.getByRole('button', { name: 'Send for review' }).click();
     await expect(page.getByText('Your claim is open')).toBeVisible();
     await expect(page.getByText(/admin.*review/i).first()).toBeVisible();
   });

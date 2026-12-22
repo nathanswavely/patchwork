@@ -44,6 +44,7 @@
       membershipRole={loaded?.membershipRole ?? ''}
       followerPermissions={loaded?.followerPermissions ?? null}
       liningStatus={loaded?.liningStatus ?? ''}
+      takesRequests={loaded?.takesRequests ?? false}
     />
   </div>
 </div>

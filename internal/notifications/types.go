@@ -22,6 +22,11 @@ const (
 	// touching its events or proposals — the per-patch config and the
 	// per-user preferences both key on category.
 	CategoryNoticeboard Category = "noticeboard"
+	// Help requests (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md).
+	// Its own category, named for the surface as the noticeboard's is, so a
+	// patch's help alerts can be silenced without touching its events or
+	// proposals.
+	CategoryHelp Category = "help"
 )
 
 // AllCategories returns every category in display order.
@@ -36,6 +41,7 @@ func AllCategories() []CategoryInfo {
 		{CategoryEvents, "Events", "Submissions, links, and program offers", true},
 		{CategoryAdmin, "Admin", "Claim requests, submissions, suggested tags", true},
 		{CategoryNoticeboard, "Noticeboard", "A notice whose author chose to tell members, replies on notices you're in, and reports for admins", true},
+		{CategoryHelp, "Lend a hand", "Volunteer submissions, needs, and follow-ups", true},
 		{CategoryQuilt, "The quilt", "A monthly note naming the patches that joined. Off unless you ask for it, and the one notification here that is not about you.", false},
 	}
 }
@@ -105,6 +111,51 @@ const (
 	// existed. Specific-user rather than all-members, because the people who
 	// already heard must not hear again.
 	ProposalOpenToYou NotificationType = "proposal.open_to_you"
+	// HelpVolunteerAsked tells the coordinators who cover an area that
+	// somebody asked to volunteer there
+	// (docs/adr/2026-12-16-help-that-comes-round-again-is-matched-once.md,
+	// decision 4). It names the kind and the area and never the person's
+	// answers, which are read on the page. One per ask per coordinator,
+	// however many of their areas the ask names.
+	HelpVolunteerAsked NotificationType = "help.volunteer_asked"
+	// HelpVolunteerAnswered tells the person how their own ask was answered,
+	// for which kind and area, and that they are now a member where the yes
+	// made them one.
+	HelpVolunteerAnswered NotificationType = "help.volunteer_answered"
+	// The help requests of one kind of help
+	// (docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md,
+	// decisions 9, 10 and 13). None of them carries an address, a contact,
+	// the request's description or the name of the person it is for: each is
+	// a fixed sentence naming the kind, the area and the patch, read on the
+	// page where the gate decides what the reader may see.
+	//
+	// HelpRequestReceived tells the coordinators who cover a request's kind
+	// and area, or the patch's admins where nobody does, that it is waiting.
+	HelpRequestReceived NotificationType = "help.request_received"
+	// HelpRequestAssigned tells a volunteer a coordinator put them on a
+	// request. They signed up for the kind, so it is an obligation they took
+	// on (docs/adr/093).
+	HelpRequestAssigned NotificationType = "help.request_assigned"
+	// HelpRequestUnassigned tells a volunteer they are no longer needed on a
+	// request: taken off it, or the request was declined or withdrawn.
+	HelpRequestUnassigned NotificationType = "help.request_unassigned"
+	// HelpRequestAnswered tells the person a request is for, where they have
+	// an account, what happened to it: opened, declined with the patch's
+	// message, accepted by a volunteer, or marked given and waiting for them
+	// to confirm.
+	HelpRequestAnswered NotificationType = "help.request_answered"
+	// HelpRequestHelperDeclined tells the coordinators who cover a request
+	// that a volunteer on it turned it down or can no longer come.
+	HelpRequestHelperDeclined NotificationType = "help.request_helper_declined"
+	// HelpRequestGiven tells the coordinators who cover a request for
+	// somebody with no account that the help was marked given, so one of them
+	// can confirm it on that person's behalf.
+	HelpRequestGiven NotificationType = "help.request_given"
+	// HelpRequestNotDone tells the coordinators of a request, and the
+	// volunteers who had said they gave it, that the person it was for (or a
+	// coordinator, for somebody with no account) said it was not done, so it
+	// is open again.
+	HelpRequestNotDone NotificationType = "help.request_not_done"
 	// ProposalTurnout is the mid-window notice, sent once, only to someone
 	// who still owes a ballot and only while the vote is short of quorum —
 	// which is to say, only while turning up would change the outcome. The
@@ -518,6 +569,30 @@ var TypeRegistry = map[NotificationType]TypeMeta{
 
 	ClaimApproved: {CategoryAdmin, "Your claim was approved", AudienceSpecificUser, PriorityHigh},
 
+	// Normal: a queue's news, read on the page, not a thing to mail. The
+	// handler names its recipients (the coordinators who cover the area, or
+	// the patch's admins where nobody does) in Event.Recipients, so the
+	// audience here only says it is addressed to people one by one.
+	HelpVolunteerAsked: {CategoryHelp, "Somebody asked to volunteer in an area you cover", AudienceSpecificUser, PriorityNormal},
+	// High, for the reason an approved event submission is: it answers
+	// something the person asked, and a yes may have made them a member.
+	HelpVolunteerAnswered: {CategoryHelp, "Your request to volunteer was answered", AudienceSpecificUser, PriorityHigh},
+
+	// Help requests. The handler names every recipient in Event.Recipients
+	// or TargetID, so the audience only says they are addressed one by one.
+	// High where somebody is waiting on the reader, so it may be mailed:
+	// a request nobody has read, a volunteer put on one or taken off it, the
+	// person it is for hearing where it stands, and a volunteer dropping out
+	// of one. Normal for the one that waits on nobody's hour: help marked
+	// given, for a coordinator to confirm.
+	HelpRequestReceived:       {CategoryHelp, "A request for help in an area you cover", AudienceSpecificUser, PriorityHigh},
+	HelpRequestAssigned:       {CategoryHelp, "You were asked to lend a hand", AudienceSpecificUser, PriorityHigh},
+	HelpRequestUnassigned:     {CategoryHelp, "You're no longer needed on a request", AudienceSpecificUser, PriorityHigh},
+	HelpRequestAnswered:       {CategoryHelp, "News about your request for help", AudienceSpecificUser, PriorityHigh},
+	HelpRequestHelperDeclined: {CategoryHelp, "A volunteer can't help with a request", AudienceSpecificUser, PriorityHigh},
+	HelpRequestGiven:          {CategoryHelp, "Help was given and needs confirming", AudienceSpecificUser, PriorityNormal},
+	HelpRequestNotDone:        {CategoryHelp, "Help marked done was not done", AudienceSpecificUser, PriorityHigh},
+
 	// Priority is not what gates this one — DefaultEnabled refuses it on
 	// every channel until a person turns it on, so the priority here only
 	// says what it is once they have: a monthly note, not an interruption.
@@ -600,6 +675,9 @@ func TypesForCategory(cat Category) []NotificationType {
 		NoticePosted, NoticeReply, NoticeMention, NoticeReported,
 		CommentReported, AdminReport, AdminReportEscalated, AdminLabelMessage, LabelReply,
 		AdminUpdateAvailable,
+		HelpVolunteerAsked, HelpVolunteerAnswered,
+		HelpRequestReceived, HelpRequestAssigned, HelpRequestUnassigned, HelpRequestAnswered,
+		HelpRequestHelperDeclined, HelpRequestGiven, HelpRequestNotDone,
 	}
 	for _, t := range allTypes {
 		if TypeRegistry[t].Category == cat {

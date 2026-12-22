@@ -3,7 +3,10 @@
    * Tag picker — a patch admin picks tags from the instance-curated
    * vocabulary (docs/adr/021). Order matters: the list order is the stored
    * priority order, and the first motif-bearing tag derives the patch's
-   * motif when no explicit motif is chosen.
+   * motif when no explicit motif is chosen. Reorder (TagReorderLink, which
+   * the page puts in its Tags heading) swaps each picked
+   * chip's remove mark for two arrows, and each half of the chip is the
+   * target for its arrow, so a thumb never has to find the arrow itself.
    *
    * A word that is not in the vocabulary can be suggested (docs/adr/114).
    * Suggestions are kept in their own array rather than mixed into the
@@ -29,14 +32,21 @@
    * An instance admin curates the vocabulary, so for them the field creates
    * the tag outright and picks it, rather than asking themselves and then
    * approving their own request.
+   *
+   * The list is the quilt's own tag finder (TagFinder) in its picking mode:
+   * the most-worn tags and "N more", which opens the field and the whole
+   * list in place. Sixty chips on the page were a wall to scroll past on a
+   * phone. The same field takes the new word.
    */
   import { onMount } from 'svelte';
-  import { getTagVocabulary, loadTags } from '../stores/quilt.svelte.js';
+  import { getTagVocabulary, getRankedTags, loadTags } from '../stores/quilt.svelte.js';
   import { isAdmin } from '../stores/auth.svelte.js';
   import { api } from '../lib/api.js';
   import { colorForTag, textOnColor } from '../lib/quiltTheme.js';
   import { MOTIFS } from '../lib/patchIcons.js';
-  import { X, Plus } from 'phosphor-svelte';
+  import { X, Plus, ArrowLeft, ArrowRight } from 'phosphor-svelte';
+  import TagFinder from './TagFinder.svelte';
+  import { findTags } from '../lib/tagFind.js';
 
   let {
     selected = $bindable([]),
@@ -45,6 +55,7 @@
     onWithdraw = null,
     onSuggest = null,
     deferSuggestions = false,
+    reordering = $bindable(false),
     disabled = false,
   } = $props();
 
@@ -57,9 +68,16 @@
   });
 
   let vocabulary = $derived(getTagVocabulary());
-  let available = $derived(vocabulary.filter(t => !selected.includes(t.name)));
 
   let draft = $state('');
+  let typed = $derived(normalize(draft));
+  // In the quilt's usage order, as its filter row is.
+  let availableNames = $derived(getRankedTags().filter(t => !selected.includes(t)));
+  // A word the vocabulary does not have, so the field can add or suggest it.
+  let isNewWord = $derived(!!typed && !vocabulary.some(t => t.name === typed));
+  let noMatch = $derived(!!draft.trim() && findTags(availableNames, draft).length === 0);
+  // How many tags show before "N more".
+  const UP_FRONT = 8;
   let draftError = $state('');
   let sending = $state(false);
 
@@ -83,11 +101,29 @@
   function add(name) {
     if (disabled || selected.includes(name)) return;
     selected = [...selected, name];
+    draft = '';
+    draftError = '';
   }
 
   function remove(name) {
     if (disabled) return;
     selected = selected.filter(t => t !== name);
+  }
+
+  // The switch is TagReorderLink, in the page's Tags heading, bound to
+  // `reordering`. Order needs two tags, so the mode ends itself when fewer
+  // are left, and does not come back on its own when one is added.
+  let moving = $derived(reordering && selected.length > 1);
+  $effect(() => {
+    if (reordering && selected.length < 2) reordering = false;
+  });
+
+  function move(i, by) {
+    const to = i + by;
+    if (disabled || to < 0 || to >= selected.length) return;
+    const next = [...selected];
+    [next[i], next[to]] = [next[to], next[i]];
+    selected = next;
   }
 
   async function addNewWord() {
@@ -157,23 +193,44 @@
 <div class="tag-picker">
   {#if selected.length > 0}
     <div class="lt-chips selected-chips" role="list" aria-label="Selected tags, in priority order">
-      {#each selected as name (name)}
+      {#each selected as name, i (name)}
         {@const color = colorForTag(name)}
         {@const motif = motifFor(name)}
-        <span class="lt-chip" role="listitem" style="background: {color}; color: {textOnColor(color)};">
-          {#if motif}
-            {@const MotifIcon = motif.component}
-            <MotifIcon size={12} weight="fill" />
+        <span class="lt-chip" class:chip-moving={moving} role="listitem" style="background: {color}; color: {textOnColor(color)};">
+          {#if moving}
+            <button
+              type="button"
+              class="chip-half chip-half-earlier"
+              onclick={() => move(i, -1)}
+              disabled={disabled || i === 0}
+              aria-label="Move {name} earlier"
+            ><ArrowLeft size={14} weight="bold" /></button>
           {/if}
-          {name}
-          <button
-            type="button"
-            class="lt-chip-remove"
-            onclick={() => remove(name)}
-            {disabled}
-            title="Remove"
-            aria-label="Remove {name}"
-          ><X size={12} weight="bold" /></button>
+          <span class="chip-name">
+            {#if motif}
+              {@const MotifIcon = motif.component}
+              <MotifIcon size={12} weight="fill" />
+            {/if}
+            {name}
+          </span>
+          {#if moving}
+            <button
+              type="button"
+              class="chip-half chip-half-later"
+              onclick={() => move(i, 1)}
+              disabled={disabled || i === selected.length - 1}
+              aria-label="Move {name} later"
+            ><ArrowRight size={14} weight="bold" /></button>
+          {:else}
+            <button
+              type="button"
+              class="lt-chip-remove"
+              onclick={() => remove(name)}
+              {disabled}
+              title="Remove"
+              aria-label="Remove {name}"
+            ><X size={12} weight="bold" /></button>
+          {/if}
         </span>
       {/each}
     </div>
@@ -214,46 +271,38 @@
     </div>
   {/if}
 
-  {#if available.length > 0}
-    <div class="lt-chips" role="list" aria-label="Available tags">
-      {#each available as tag (tag.name)}
+  {#snippet newWord()}
+    {#if showNewWord}
+      {#if isNewWord}
         <button
           type="button"
-          class="lt-chip"
-          role="listitem"
-          onclick={() => add(tag.name)}
-          {disabled}
-        >
-          {tag.name}
-        </button>
-      {/each}
-    </div>
-  {:else if vocabulary.length === 0}
+          class="lt-btn lt-btn-secondary lt-btn-sm"
+          onclick={addNewWord}
+          disabled={disabled || sending}
+        ><Plus size={12} weight="bold" /> {creates ? 'Add tag' : 'Suggest'}</button>
+      {/if}
+    {/if}
+  {/snippet}
+
+  {#if vocabulary.length === 0}
     <p class="lt-muted empty-hint">No tags yet. The instance admin curates the list.</p>
   {/if}
+  {#if vocabulary.length > 0 || showNewWord}
+    <TagFinder
+      bind:find={draft}
+      tags={availableNames}
+      onPick={add}
+      limit={UP_FRONT}
+      disabled={disabled || sending}
+      beside={newWord}
+      onNoMatch={showNewWord ? addNewWord : null}
+    />
+  {/if}
 
-  {#if showNewWord}
-    <div class="suggest-row">
-      <input
-        class="lt-field"
-        type="text"
-        placeholder={creates ? 'New tag' : 'Suggest a tag'}
-        bind:value={draft}
-        disabled={disabled || sending}
-        maxlength="32"
-        aria-label={creates ? 'Add a new tag to the quilt' : 'Suggest a tag that is not on the list'}
-        onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addNewWord(); } }}
-      />
-      <button
-        type="button"
-        class="lt-btn lt-btn-secondary lt-btn-sm"
-        onclick={addNewWord}
-        disabled={disabled || sending || !draft.trim()}
-      ><Plus size={12} weight="bold" /> {creates ? 'Add tag' : 'Suggest'}</button>
-    </div>
-    {#if draftError}
-      <p class="lt-muted suggest-hint error-hint">{draftError}</p>
-    {:else if creates}
+  {#if draftError}
+    <p class="lt-muted suggest-hint error-hint">{draftError}</p>
+  {:else if showNewWord && isNewWord && noMatch}
+    {#if creates}
       <p class="lt-muted suggest-hint">A tag added here joins the quilt's tags right away.</p>
     {:else if onSuggest}
       <p class="lt-muted suggest-hint">
@@ -282,9 +331,65 @@
     font-weight: 500;
   }
 
-  .selected-chips {
-    padding-bottom: 0.35rem;
-    border-bottom: 1px dashed var(--color-border);
+  .chip-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  /* Each half of a chip being reordered is one button, with its arrow at
+     the outer edge. The name sits above them and lets the tap through. */
+  .chip-moving {
+    position: relative;
+    padding-inline: 2rem;
+  }
+
+  .chip-moving .chip-name {
+    position: relative;
+    pointer-events: none;
+  }
+
+  .chip-half {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    display: flex;
+    align-items: center;
+    padding: 0 0.6rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .chip-half-earlier {
+    left: 0;
+    justify-content: flex-start;
+    border-radius: 999px 0 0 999px;
+  }
+
+  .chip-half-later {
+    right: 0;
+    justify-content: flex-end;
+    border-radius: 0 999px 999px 0;
+  }
+
+  .chip-half:disabled {
+    cursor: default;
+  }
+
+  .chip-half:disabled :global(svg) {
+    opacity: 0.35;
+  }
+
+  .chip-half:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.12);
+  }
+
+  .chip-half:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
   }
 
   /* Dashed and unfilled, the same way an unconfirmed map marker is drawn:
@@ -298,17 +403,6 @@
 
   .empty-hint {
     font-size: 0.8rem;
-  }
-
-  .suggest-row {
-    display: flex;
-    gap: 0.4rem;
-    align-items: center;
-  }
-
-  .suggest-row input {
-    flex: 1;
-    min-width: 0;
   }
 
   .suggest-hint {

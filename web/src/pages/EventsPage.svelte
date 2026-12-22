@@ -22,6 +22,8 @@
   import { sortByDate } from '../lib/multiQuilt.js';
   import { textMatches } from '../lib/textMatch.js';
   import { eventDateRange } from '../lib/datetime.js';
+  import { isLoggedIn, getUser } from '../stores/auth.svelte.js';
+  import { getMutedPatches, loadMutedPatches, unmutePatch } from '../stores/mutedPatches.svelte.js';
 
   let { quiltScope = 'local' } = $props();
 
@@ -350,6 +352,20 @@
   // filter names tags, the whole quilt's otherwise. My Quilt has its own
   // private calendar in Account settings, so nothing is offered there.
   let showSubscribe = $state(false);
+
+  // Patches whose events this reader muted: the server leaves them out of
+  // the whole-quilt list, and the filter panel lists them with Unmute
+  // (docs/adr/2026-12-17-a-reader-can-mute-a-patchs-events-in-the-events-list.md).
+  let funnelOpen = $state(false);
+  let topEl = $state(null);
+  let muted = $derived(quiltScope !== 'my' && isLoggedIn() ? getMutedPatches() : []);
+  $effect(() => {
+    if (quiltScope !== 'my' && isLoggedIn()) loadMutedPatches(getUser()?.id);
+  });
+  async function onUnmute(p) {
+    await unmutePatch(p.node_id);
+    loadData();
+  }
   let feedTags = $derived(getSelectedTags());
 
   const presets = [
@@ -369,13 +385,13 @@
   <!-- The date button and the funnel share a line: under the heading on
        desktop, at its right on a phone. The filters in force follow them,
        on a line of their own on a phone. -->
-  <div class="events-top">
+  <div class="events-top" bind:this={topEl}>
   <div class="events-header">
     <h1>Events</h1>
   </div>
 
   <!-- The tag filter: the page's own top-of-flow home (docs/adr/033). -->
-  <FilterFunnel />
+  <FilterFunnel {muted} {onUnmute} bind:open={funnelOpen} />
 
   <!-- Date filter -->
   <div class="date-filter">
@@ -454,6 +470,13 @@
     {#if hasMore}
       <button class="load-more" onclick={loadMore}>Load more events</button>
     {/if}
+  {/if}
+
+  {#if !loading && muted.length > 0}
+    <button
+      class="lt-btn lt-btn-link lt-btn-sm muted-line"
+      onclick={(e) => { e.stopPropagation(); funnelOpen = true; topEl?.scrollIntoView({ block: 'start' }); }}
+    >{#if muted.length === 1}1 muted patch{:else}{muted.length} muted patches{/if}</button>
   {/if}
 
   {#if quiltScope !== 'my'}
@@ -748,6 +771,17 @@
 
   .feed-tag:first-child {
     margin-top: 0;
+  }
+
+  /* The muted-patches line scrolls the filter back into view, clear of
+     the sticky header. */
+  .events-top {
+    scroll-margin-top: 5rem;
+  }
+
+  .muted-line {
+    margin-top: 0.75rem;
+    color: var(--color-text-muted);
   }
 
   .load-more:hover {

@@ -104,7 +104,7 @@ describe('GovernanceList bounces unclaimed patches instead of showing an empty l
 });
 
 describe('PatchProfile treats unclaimed governance/lining as absent, not empty', () => {
-  const src = ['components/PatchProfileHead.svelte', 'components/PatchProfileGlimpses.svelte'].map(source).join('\n');
+  const src = ['components/PatchProfileHead.svelte', 'components/PatchProfileGlimpses.svelte', 'components/PatchGlimpseMembers.svelte'].map(source).join('\n');
 
   // The page became one glimpse per room (docs/adr/042); absence is now
   // expressed by the glimpse's visibility derivation rather than by an
