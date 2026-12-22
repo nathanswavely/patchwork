@@ -3,6 +3,7 @@ package handler
 import (
 	"database/sql"
 	"encoding/json"
+	"log"
 	"net/http"
 	"strings"
 
@@ -167,7 +168,9 @@ func InviteMember(db *database.DB) http.HandlerFunc {
 		}
 
 		var nodeSlug, nodeName string
-		db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName)
+		if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName); err != nil {
+			log.Printf("invitations: read node %s: %v", nodeID, err)
+		}
 
 		// One row per person per patch, so what an invitation does depends
 		// on what is already there. A 'left' row is re-invited and a
@@ -250,7 +253,9 @@ func InviteMember(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(map[string]string{"status": "invited", "membership_id": memID, "user_id": targetID})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "invited", "membership_id": memID, "user_id": targetID}); err != nil {
+			log.Printf("invitations: encode invite response: %v", err)
+		}
 	}
 }
 
@@ -293,7 +298,9 @@ func recordAcceptedInviteSideEffects(db *database.DB, r *http.Request, user *mod
 
 	// The admins hear what they hear for any other join: the person is in.
 	var nodeSlug, nodeName string
-	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName)
+	if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&nodeSlug, &nodeName); err != nil {
+		log.Printf("invitations: read node %s: %v", nodeID, err)
+	}
 	notify(notifications.Event{
 		Type:     notifications.MembershipJoined,
 		NodeID:   nodeID,
@@ -367,7 +374,9 @@ func AcceptInvitation(db *database.DB) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "active", "membership_id": memID})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "active", "membership_id": memID}); err != nil {
+			log.Printf("invitations: encode accept response: %v", err)
+		}
 	}
 }
 
@@ -393,7 +402,9 @@ func DeclineInvitation(db *database.DB) http.HandlerFunc {
 		}
 		auth.LogAuditEvent(db, user.ID, "membership.decline_invite", "membership", memID, "{}", clientIP(r))
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "declined"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "declined"}); err != nil {
+			log.Printf("invitations: encode decline response: %v", err)
+		}
 	}
 }
 
@@ -426,7 +437,9 @@ func RescindInvitation(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEventJSON(db, user.ID, "membership.rescind_invite", "membership", memID,
 			map[string]any{"target_user_id": targetID}, clientIP(r))
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "rescinded"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "rescinded"}); err != nil {
+			log.Printf("invitations: encode rescind response: %v", err)
+		}
 	}
 }
 
@@ -482,7 +495,9 @@ func ListMyInvitations(db *database.DB) http.HandlerFunc {
 			items = append(items, it)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"items": items})
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{"items": items}); err != nil {
+			log.Printf("invitations: encode list response: %v", err)
+		}
 	}
 }
 

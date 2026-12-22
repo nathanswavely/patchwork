@@ -1,6 +1,8 @@
 package handler
 
 import (
+	"log"
+
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/model"
 )
@@ -61,14 +63,14 @@ type electionTurnout struct {
 // voter the denominator had already dropped — a departed member pushing a
 // contest over quorum while contributing to nobody's approvals, and turnout
 // able to exceed the electorate. Two populations, one fraction.
-func ballotsCast(db *database.DB, proposalID string) int {
+func ballotsCast(db *database.DB, proposalID string) (int, error) {
 	var n int
 	// Approvals and abstentions together: turning up and approving nobody is
 	// taking part (F-092), which is what `votes.value = 'abstain'` has always
 	// meant on an ordinary proposal. DISTINCT over the union because the two
 	// are exclusive per voter by construction and a UNION of voter ids is
 	// cheaper to read than a pair of counts that must not double-count.
-	db.QueryRow(`
+	if err := db.QueryRow(`
 		SELECT COUNT(DISTINCT v.voter_id) FROM (
 			SELECT b.voter_id, p.node_id FROM election_ballots b
 			  JOIN proposals p ON p.id = b.proposal_id
@@ -79,8 +81,10 @@ func ballotsCast(db *database.DB, proposalID string) int {
 			 WHERE a.proposal_id = ?
 		) v
 		JOIN memberships m ON m.user_id = v.voter_id AND m.node_id = v.node_id
-		WHERE `+countedBallot, proposalID, proposalID).Scan(&n)
-	return n
+		WHERE `+countedBallot, proposalID, proposalID).Scan(&n); err != nil {
+		return 0, err
+	}
+	return n, nil
 }
 
 // abstained reports whether this viewer has taken part without approving
@@ -90,8 +94,11 @@ func abstained(db *database.DB, proposalID, viewerID string) bool {
 		return false
 	}
 	var n int
-	db.QueryRow(`SELECT COUNT(*) FROM election_abstentions WHERE proposal_id = ? AND voter_id = ?`,
-		proposalID, viewerID).Scan(&n)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM election_abstentions WHERE proposal_id = ? AND voter_id = ?`,
+		proposalID, viewerID).Scan(&n); err != nil {
+		log.Printf("election: check abstention for %s/%s: %v", proposalID, viewerID, err)
+		return false
+	}
 	return n > 0
 }
 
@@ -118,7 +125,10 @@ func electionTurnoutOf(db *database.DB, proposalID, nodeID string, gc model.Gove
 }
 
 func electionTurnoutOfE(db *database.DB, proposalID, nodeID string, gc model.GovernanceConfig) (electionTurnout, error) {
-	voted := ballotsCast(db, proposalID)
+	voted, err := ballotsCast(db, proposalID)
+	if err != nil {
+		return electionTurnout{}, err
+	}
 	eligible, _, err := eligibleVoters(db, nodeID, gc)
 	if err != nil {
 		return electionTurnout{}, err
@@ -282,7 +292,9 @@ func currentElection(db *database.DB, nodeID string) *liveElection {
 	if e.Phase == "" || e.Phase == "closed" {
 		return nil
 	}
-	db.QueryRow("SELECT COUNT(*) FROM election_candidates WHERE proposal_id = ?", e.ID).Scan(&e.Candidates)
+	if err := db.QueryRow("SELECT COUNT(*) FROM election_candidates WHERE proposal_id = ?", e.ID).Scan(&e.Candidates); err != nil {
+		log.Printf("election: count candidates for %s: %v", e.ID, err)
+	}
 	return &e
 }
 

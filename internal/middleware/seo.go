@@ -3,6 +3,7 @@ package middleware
 import (
 	"fmt"
 	"html"
+	"log"
 	"net/http"
 	"path"
 	"strings"
@@ -130,7 +131,9 @@ func SEO(db *database.DB, cfg *config.Config, spaHTML []byte) func(http.Handler)
 			modified := strings.Replace(template, "</head>", ogTags+"\n  </head>", 1)
 
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.Write([]byte(modified))
+			if _, err := w.Write([]byte(modified)); err != nil {
+				log.Printf("middleware: write seo response: %v", err)
+			}
 		})
 	}
 }

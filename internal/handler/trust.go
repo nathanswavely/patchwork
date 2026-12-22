@@ -1,6 +1,8 @@
 package handler
 
 import (
+	"log"
+
 	"github.com/patchwork-toolkit/patchwork/internal/database"
 	"github.com/patchwork-toolkit/patchwork/internal/model"
 )
@@ -40,11 +42,14 @@ func userTrustedOn(db *database.DB, user *model.User, nodeID string) bool {
 		return true
 	}
 	var count int
-	db.QueryRow(
+	if err := db.QueryRow(
 		`SELECT COUNT(*) FROM node_trusted_contributors
 		 WHERE user_id = ? AND node_id = ? AND source != 'patch'`,
 		user.ID, nodeID,
-	).Scan(&count)
+	).Scan(&count); err != nil {
+		log.Printf("trust: check per-patch grant for user %s on node %s: %v", user.ID, nodeID, err)
+		return false
+	}
 	return count > 0
 }
 

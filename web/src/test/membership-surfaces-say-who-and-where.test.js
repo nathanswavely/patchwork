@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { patchSettingsSections } from '../lib/patchWorkspace.js';
 import { invitationNote } from '../lib/invitations.js';
+import { quiltCanvasParts } from './quiltCanvasSource.js';
 
 // Comments stripped, so a sentence quoted in one cannot pass for markup.
 function shipped(rel) {
@@ -58,7 +59,7 @@ describe('F-028: My Patches says what is shared, not who can reach whom', () => 
 });
 
 describe('F-030: the role mark on a tile carries its name', () => {
-  const src = shipped('components/QuiltCanvas.svelte');
+  const src = quiltCanvasParts.map(shipped).join('\n');
   const marks = shipped('lib/quiltMarks.js');
   it('names admin, member and follow apart', () => {
     expect(marks).toContain(`if (role === 'admin') return "You're an admin here";`);

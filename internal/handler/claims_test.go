@@ -2076,3 +2076,71 @@ func TestClaimStateTransitions_GuardedAgainstNonPendingOverwrite(t *testing.T) {
 		t.Fatalf("claim status corrupted: got %q, want approved", s)
 	}
 }
+
+func TestSendClaimEmail_SanitizesHeadersAndEscapesHTML(t *testing.T) {
+	db := setupTestDB(t)
+	cfg := claimCfg(true)
+	cfg.SMTP.From = "quilt@test\r\nX-Injected: bad"
+	cfg.Instance.Name = `<b>"Patchwork" & Co</b>`
+	cfg.Instance.Domain = `example.test" onclick="alert(1)`
+
+	owner, _ := createTestUser(t, db, "owner", "member")
+	_, aliceToken := createTestUser(t, db, "alice", "member")
+
+	maliciousName := "Patch\r\nBcc: attacker@evil.test\n<script>\"&'</script>"
+	nodeID := createTestNode(t, db, owner.ID, maliciousName, "crlf-venue", "open")
+	makeClaimable(t, db, nodeID, "crlfvenue.example")
+
+	var rawMsg string
+	origSend := handler.ClaimSendMail
+	t.Cleanup(func() { handler.ClaimSendMail = origSend })
+	handler.ClaimSendMail = func(smtp config.SMTP, to []string, msg []byte) error {
+		rawMsg = string(msg)
+		return nil
+	}
+
+	if _, code := openClaim(t, db, cfg, aliceToken, "crlf-venue",
+		map[string]interface{}{"method": "email", "email": "admin@crlfvenue.example"}); code != http.StatusCreated {
+		t.Fatalf("open email claim: got %d, want 201", code)
+	}
+	if rawMsg == "" {
+		t.Fatal("expected ClaimSendMail to be called")
+	}
+
+	headerBlock, body, ok := strings.Cut(rawMsg, "\r\n\r\n")
+	if !ok {
+		t.Fatalf("message missing header/body separator: %q", rawMsg)
+	}
+	headerLines := strings.Split(headerBlock, "\r\n")
+	if len(headerLines) != 5 {
+		t.Fatalf("expected 5 header lines (no injected headers), got %d: %q", len(headerLines), headerLines)
+	}
+	for _, line := range headerLines {
+		if strings.ContainsAny(line, "\r\n") {
+			t.Errorf("header line contains CR/LF: %q", line)
+		}
+		lower := strings.ToLower(line)
+		if strings.HasPrefix(lower, "bcc:") || strings.HasPrefix(lower, "x-injected:") {
+			t.Errorf("injected header line present: %q", line)
+		}
+	}
+	if !strings.HasPrefix(headerLines[2], "Subject: Verify your claim of Patch Bcc: attacker@evil.test ") {
+		t.Errorf("unexpected Subject header: %q", headerLines[2])
+	}
+
+	// HTML body must escape nodeName, instance name, and href link.
+	for _, forbidden := range []string{`<script>`, `<b>`, `" onclick="`} {
+		if strings.Contains(body, forbidden) {
+			t.Errorf("HTML body contains unescaped %q: %s", forbidden, body)
+		}
+	}
+	if !strings.Contains(body, `&lt;script&gt;&#34;&amp;&#39;&lt;/script&gt;`) {
+		t.Errorf("HTML body missing escaped nodeName: %s", body)
+	}
+	if !strings.Contains(body, `&lt;b&gt;&#34;Patchwork&#34; &amp; Co&lt;/b&gt;`) {
+		t.Errorf("HTML body missing escaped instance name: %s", body)
+	}
+	if !strings.Contains(body, `href="https://example.test&#34; onclick=&#34;alert(1)/claims/verify-email?token=`) {
+		t.Errorf("HTML body missing escaped href link: %s", body)
+	}
+}
