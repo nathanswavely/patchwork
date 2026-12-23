@@ -55,9 +55,9 @@
       {#if l.status === 'confirmed'}
         <strong>{l.node_name}</strong> co-hosts every date
       {:else if l.viewer_side === 'owner'}
-        Waiting for <strong>{l.node_name}</strong> to confirm as a co-host of every date
+        Waiting for <strong>{l.node_name}</strong> to confirm
       {:else}
-        <strong>{event.node_name}</strong> asked <strong>{l.node_name}</strong> to co-host every date
+        <strong>{event.node_name}</strong> asked <strong>{l.node_name}</strong> to co-host
       {/if}
     </span>
     {#if l.status === 'pending' && l.viewer_side !== 'owner'}

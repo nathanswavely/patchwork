@@ -45,8 +45,7 @@
     <CoHostPicker bind:rows={coHosts} hostSlug={hostingPatch.slug} disabled={submitting} />
     {#if coHostsEveryDate}
       <p class="lt-hint image-hint">
-        Co-hosts are on every date. A patch you don't run confirms once.
-        Can edit lets that patch's admins change one date at a time.
+        Co-hosts appear on every date once confirmed.
       </p>
     {:else}
       <p class="lt-hint image-hint">

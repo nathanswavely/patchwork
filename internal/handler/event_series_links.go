@@ -322,7 +322,7 @@ func CreateEventSeriesLink(db *database.DB, cfg *config.Config) http.HandlerFunc
 			if nodeIsUnclaimed(db, targetNodeID) {
 				t = notifications.AdminEventLinkRequest
 			}
-			notifySeriesSide(db, t, targetNodeID, user.ID, s.ID, "Co-host request for every date: "+s.Title)
+			notifySeriesSide(db, t, targetNodeID, user.ID, s.ID, "Co-host request: "+s.Title)
 		}
 
 		w.Header().Set("Content-Type", "application/json")
@@ -378,7 +378,7 @@ func ConfirmEventSeriesLink(db *database.DB) http.HandlerFunc {
 		}
 		auth.LogAuditEventJSON(db, user.ID, "event_series.link_confirm", "event_series", s.ID,
 			reachDetail(map[string]any{"node_id": nodeID}, actingWithoutRoleOrGrant(db, user, nodeID)), clientIP(r))
-		notifySeriesSide(db, notifications.EventLinkConfirmed, s.NodeID, user.ID, s.ID, "Co-host confirmed for every date: "+s.Title)
+		notifySeriesSide(db, notifications.EventLinkConfirmed, s.NodeID, user.ID, s.ID, "Co-host confirmed: "+s.Title)
 		announceSeriesCoHost(db, s, nodeID)
 
 		w.Header().Set("Content-Type", "application/json")
@@ -486,7 +486,7 @@ func RemoveEventSeriesLink(db *database.DB) http.HandlerFunc {
 			if linkedSide {
 				other = s.NodeID
 			}
-			notifySeriesSide(db, notifications.EventSeriesLinkChanged, other, user.ID, s.ID, "Co-hosting ended for every date: "+s.Title)
+			notifySeriesSide(db, notifications.EventSeriesLinkChanged, other, user.ID, s.ID, "Co-hosting ended: "+s.Title)
 		}
 
 		w.Header().Set("Content-Type", "application/json")
