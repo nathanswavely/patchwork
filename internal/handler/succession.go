@@ -299,7 +299,9 @@ func ratifyNomination(db *database.DB, proposalID, nodeID, nomineeID, deciderID 
 		`{"node_id":"`+nodeID+`","proposal_id":"`+proposalID+`"}`, "")
 
 	var slug, nodeName string
-	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName)
+	if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName); err != nil {
+		log.Printf("succession: lookup node %s: %v", nodeID, err)
+	}
 	// Say who decided. "The community ratified" over a maintainer's approval
 	// would recite a vote that never ran, the failure docs/adr/041 names.
 	body := "The community ratified your nomination."
@@ -330,7 +332,9 @@ func ratifyNomination(db *database.DB, proposalID, nodeID, nomineeID, deciderID 
 // worse than the outcome.
 func reportUnseatableRatification(db *database.DB, proposalID, nodeID, nomineeID string) {
 	var slug, nodeName string
-	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName)
+	if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName); err != nil {
+		log.Printf("succession: lookup node %s: %v", nodeID, err)
+	}
 	var who string
 	who = nameInPatch(db, nomineeID, nodeID)
 	if who == "" {
@@ -421,7 +425,9 @@ func SetSuccessor(db *database.DB) http.HandlerFunc {
 		// point of naming a successor early is that they are not surprised by
 		// it later.
 		var nodeName string
-		db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&nodeName)
+		if err := db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&nodeName); err != nil {
+			log.Printf("succession: lookup node %s name: %v", nodeID, err)
+		}
 		notify(notifications.Event{
 			Type:     notifications.MembershipRoleChanged,
 			NodeID:   nodeID,
@@ -435,7 +441,7 @@ func SetSuccessor(db *database.DB) http.HandlerFunc {
 		})
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"successor_id": req.UserID})
+		encodeJSON(w, map[string]string{"successor_id": req.UserID})
 	}
 }
 
@@ -466,7 +472,7 @@ func ClearSuccessor(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEvent(db, user.ID, "node.successor_cleared", "node", nodeID, "{}", clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"successor_id": ""})
+		encodeJSON(w, map[string]string{"successor_id": ""})
 	}
 }
 
@@ -520,7 +526,9 @@ func recordSuccessionSideEffects(db *database.DB, r *http.Request, nodeID, slug,
 		`{"successor_id":"`+successorID+`"}`, ip)
 
 	var nodeName string
-	db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&nodeName)
+	if err := db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&nodeName); err != nil {
+		log.Printf("succession: lookup node %s name: %v", nodeID, err)
+	}
 	notify(notifications.Event{
 		Type:     notifications.MembershipRoleChanged,
 		NodeID:   nodeID,

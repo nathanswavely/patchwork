@@ -168,7 +168,9 @@ func open(path string) (io.ReadCloser, error) {
 	case strings.HasSuffix(path, ".gz"):
 		gz, err := gzip.NewReader(f)
 		if err != nil {
-			f.Close()
+			if cerr := f.Close(); cerr != nil {
+				log.Printf("close %s: %v", path, cerr)
+			}
 			return nil, err
 		}
 		return readCloser{gz, []io.Closer{gz, f}}, nil
@@ -215,7 +217,11 @@ func (b *builder) scan(path string, fn func(name string, el *osmElement)) error 
 	if err != nil {
 		return err
 	}
-	defer rc.Close()
+	defer func() {
+		if cerr := rc.Close(); cerr != nil {
+			log.Printf("close %s: %v", path, cerr)
+		}
+	}()
 
 	dec := xml.NewDecoder(rc)
 	for {

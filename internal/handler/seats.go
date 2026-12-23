@@ -1,7 +1,9 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
+	"log"
 	"net/http"
 	"strconv"
 	"time"
@@ -188,8 +190,10 @@ func seatsOf(db *database.DB, nodeID string, gc model.GovernanceConfig) []seatVi
 	notBefore := breatherUntil(db, nodeID, gc)
 	// Whether anybody is left to raise a nomination at all.
 	var admins int
-	db.QueryRow(`SELECT COUNT(*) FROM memberships
-	             WHERE node_id = ? AND role = 'admin' AND status = 'active'`, nodeID).Scan(&admins)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM memberships
+	             WHERE node_id = ? AND role = 'admin' AND status = 'active'`, nodeID).Scan(&admins); err != nil {
+		log.Printf("seats: count active admins for %s: %v", nodeID, err)
+	}
 	nextOpens := contestOpensFor(gc, nextTermEnd(db, nodeID), notBefore)
 	for i := range out {
 		out[i].Vacant = out[i].HolderID == ""
@@ -232,8 +236,10 @@ func seatsOf(db *database.DB, nodeID string, gc model.GovernanceConfig) []seatVi
 // ISO, so a string compare is a date compare.
 func openContestID(db *database.DB, nodeID string) string {
 	var id string
-	db.QueryRow(`SELECT id FROM proposals WHERE node_id = ? AND status = 'open' AND seats_contested > 0
-	             ORDER BY created_at DESC LIMIT 1`, nodeID).Scan(&id)
+	if err := db.QueryRow(`SELECT id FROM proposals WHERE node_id = ? AND status = 'open' AND seats_contested > 0
+	             ORDER BY created_at DESC LIMIT 1`, nodeID).Scan(&id); err != nil && err != sql.ErrNoRows {
+		log.Printf("seats: find open contest for %s: %v", nodeID, err)
+	}
 	return id
 }
 
@@ -248,17 +254,21 @@ func openContestID(db *database.DB, nodeID string) string {
 // closed, and the ballot would then unseat them.
 func vacantSeat(db *database.DB, nodeID string) string {
 	var id string
-	db.QueryRow(`SELECT id FROM seats WHERE node_id = ? AND holder_id IS NULL
+	if err := db.QueryRow(`SELECT id FROM seats WHERE node_id = ? AND holder_id IS NULL
 	             AND (contested_in IS NULL
 	                  OR contested_in NOT IN (SELECT id FROM proposals WHERE status = 'open'))
-	             ORDER BY created_at ASC LIMIT 1`, nodeID).Scan(&id)
+	             ORDER BY created_at ASC LIMIT 1`, nodeID).Scan(&id); err != nil && err != sql.ErrNoRows {
+		log.Printf("seats: find vacant seat for %s: %v", nodeID, err)
+	}
 	return id
 }
 
 // seatCount is how many chairs the council has.
 func seatCount(db *database.DB, nodeID string) int {
 	var n int
-	db.QueryRow("SELECT COUNT(*) FROM seats WHERE node_id = ?", nodeID).Scan(&n)
+	if err := db.QueryRow("SELECT COUNT(*) FROM seats WHERE node_id = ?", nodeID).Scan(&n); err != nil {
+		log.Printf("seats: count seats for %s: %v", nodeID, err)
+	}
 	return n
 }
 
@@ -378,7 +388,9 @@ func AddSeat(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(seatView{ID: id, TermEndsAt: termEnds})
+		if err := json.NewEncoder(w).Encode(seatView{ID: id, TermEndsAt: termEnds}); err != nil {
+			log.Printf("seats: encode add response: %v", err)
+		}
 	}
 }
 
@@ -544,7 +556,9 @@ func SetSeatTerm(db *database.DB) http.HandlerFunc {
 			"One seat's term now ends "+readableDay(termEnds)+". The election for that seat is scheduled from its term end.")
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(seatView{ID: seatID, HolderID: holderID, TermEndsAt: termEnds, Vacant: holderID == ""})
+		if err := json.NewEncoder(w).Encode(seatView{ID: seatID, HolderID: holderID, TermEndsAt: termEnds, Vacant: holderID == ""}); err != nil {
+			log.Printf("seats: encode term update response: %v", err)
+		}
 	}
 }
 
@@ -565,7 +579,9 @@ func SetSeatTerm(db *database.DB) http.HandlerFunc {
 // being one more switch to find.
 func announceCouncil(db *database.DB, nodeID, actorID, title, body string) {
 	var slug, nodeName string
-	db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName)
+	if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", nodeID).Scan(&slug, &nodeName); err != nil {
+		log.Printf("seats: read node %s: %v", nodeID, err)
+	}
 	notify(notifications.Event{
 		Type:     notifications.GovernanceRulesChanged,
 		NodeID:   nodeID,

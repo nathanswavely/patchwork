@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"strings"
 
@@ -172,10 +173,12 @@ func ListNotices(db *database.DB) http.HandlerFunc {
 
 		var posting string
 		var repliesDefault bool
-		db.QueryRow("SELECT notice_posting, notice_replies_default FROM nodes WHERE id = ?", nodeID).Scan(&posting, &repliesDefault)
+		if err := db.QueryRow("SELECT notice_posting, notice_replies_default FROM nodes WHERE id = ?", nodeID).Scan(&posting, &repliesDefault); err != nil {
+			log.Printf("notices: lookup notice settings for %s: %v", nodeID, err)
+		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"items":       items,
 			"next_cursor": next,
 			// What this caller may do, so the page never has to guess and
@@ -249,7 +252,9 @@ func CreateNotice(db *database.DB) http.HandlerFunc {
 		}
 
 		repliesOpen := true
-		db.QueryRow("SELECT notice_replies_default FROM nodes WHERE id = ?", nodeID).Scan(&repliesOpen)
+		if err := db.QueryRow("SELECT notice_replies_default FROM nodes WHERE id = ?", nodeID).Scan(&repliesOpen); err != nil {
+			log.Printf("notices: lookup replies default for %s: %v", nodeID, err)
+		}
 		if req.RepliesOpen != nil {
 			repliesOpen = *req.RepliesOpen
 		}
@@ -270,7 +275,9 @@ func CreateNotice(db *database.DB) http.HandlerFunc {
 			map[string]any{"node_id": nodeID, "members_told": req.TellMembers}, clientIP(r))
 
 		var nodeName string
-		db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&nodeName)
+		if err := db.QueryRow("SELECT name FROM nodes WHERE id = ?", nodeID).Scan(&nodeName); err != nil {
+			log.Printf("notices: lookup node %s name: %v", nodeID, err)
+		}
 		posted := notifications.Event{
 			Type:     notifications.NoticePosted,
 			NodeID:   nodeID,
@@ -300,7 +307,7 @@ func CreateNotice(db *database.DB) http.HandlerFunc {
 		n.readMentions(db)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(n)
+		encodeJSON(w, n)
 	}
 }
 
@@ -318,10 +325,12 @@ func GetNotice(db *database.DB) http.HandlerFunc {
 		}
 		n.readMentions(db)
 		var slug string
-		db.QueryRow("SELECT slug FROM nodes WHERE id = ?", n.NodeID).Scan(&slug)
+		if err := db.QueryRow("SELECT slug FROM nodes WHERE id = ?", n.NodeID).Scan(&slug); err != nil {
+			log.Printf("notices: lookup node %s slug: %v", n.NodeID, err)
+		}
 		isAdmin := userHasNodeRole(db, user.ID, n.NodeID, "admin")
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"notice":    n,
 			"node_slug": slug,
 			// The two things the page decides from: editing is the author's;
@@ -443,7 +452,7 @@ func UpdateNotice(db *database.DB) http.HandlerFunc {
 		}
 		out.readMentions(db)
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(out)
+		encodeJSON(w, out)
 	}
 }
 
@@ -467,7 +476,7 @@ func DeleteNotice(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEventJSON(db, user.ID, "notice.delete", "notice", n.ID,
 			map[string]any{"node_id": n.NodeID, "author_id": n.AuthorID}, clientIP(r))
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "deleted"})
+		encodeJSON(w, map[string]string{"status": "deleted"})
 	}
 }
 
@@ -543,7 +552,7 @@ func ListReplies(db *database.DB) http.HandlerFunc {
 		}
 		addReplyReactions(db, user.ID, items)
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{"items": items, "next_cursor": next})
+		encodeJSON(w, map[string]interface{}{"items": items, "next_cursor": next})
 	}
 }
 
@@ -587,7 +596,9 @@ func CreateReply(db *database.DB) http.HandlerFunc {
 		// which, now, includes this replier, and the actor filter removes
 		// them (docs/adr/081, decision 4).
 		var slug, nodeName string
-		db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", n.NodeID).Scan(&slug, &nodeName)
+		if err := db.QueryRow("SELECT slug, name FROM nodes WHERE id = ?", n.NodeID).Scan(&slug, &nodeName); err != nil {
+			log.Printf("notices: lookup node %s for reply: %v", n.NodeID, err)
+		}
 		replied := notifications.Event{
 			Type:     notifications.NoticeReply,
 			NodeID:   n.NodeID,
@@ -610,7 +621,7 @@ func CreateReply(db *database.DB) http.HandlerFunc {
 		x.readMentions(db, n.NodeID)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(x)
+		encodeJSON(w, x)
 	}
 }
 
@@ -670,7 +681,7 @@ func UpdateReply(db *database.DB) http.HandlerFunc {
 		out.Reactions = reactionsFor(db, onReply, user.ID, []string{out.ID})[out.ID]
 		out.readMentions(db, n.NodeID)
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(out)
+		encodeJSON(w, out)
 	}
 }
 
@@ -695,7 +706,7 @@ func DeleteReply(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEventJSON(db, user.ID, "notice.reply_delete", "notice_reply", x.ID,
 			map[string]any{"node_id": n.NodeID, "notice_id": n.ID, "author_id": x.AuthorID}, clientIP(r))
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "deleted"})
+		encodeJSON(w, map[string]string{"status": "deleted"})
 	}
 }
 

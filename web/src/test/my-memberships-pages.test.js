@@ -149,7 +149,11 @@ describe('no client reads one page of me/nodes', () => {
 // states membership_role, so no page boundary of me/nodes can reach them.
 describe('the quilt cards read the standing on the row', () => {
   const src = resolve(__dirname, '..');
-  const home = shipped(resolve(src, 'pages/SocialHome.svelte'));
+  const home = [
+    'pages/SocialHome.svelte',
+    'components/SocialHomeCardsPanel.svelte',
+    'components/SocialHomeCardCorner.svelte',
+  ].map((p) => shipped(resolve(src, p))).join('\n');
   const snippet = home.slice(home.indexOf('{#snippet relationship(patch)}'), home.indexOf('{/snippet}', home.indexOf('{#snippet relationship(patch)}')));
 
   it('every local chip reads patch.viewer_standing', () => {

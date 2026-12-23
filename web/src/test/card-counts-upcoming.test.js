@@ -12,7 +12,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const home = () => readFileSync(resolve(process.cwd(), 'src', 'pages/SocialHome.svelte'), 'utf8');
+const home = () => readFileSync(resolve(process.cwd(), 'src', 'components/SocialHomeCardsPanel.svelte'), 'utf8');
 
 function cardStats() {
   const m = home().match(/<p class="card-stats">[\s\S]*?<\/p>/);

@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { quiltLayout, quiltOrder, OPEN_SQUARE_ID } from '../lib/quiltLayout.js';
 import { composeGroupLayouts } from '../lib/quiltRegions.js';
 import { showsOpenSquare, OPEN_SQUARE_BELOW, OPEN_SQUARE_HREF } from '../lib/openSquare.js';
+import { quiltCanvasSource } from './quiltCanvasSource.js';
 
 // The open square (docs/adr/2026-12-04-a-signed-in-person-starts-on-their-own-quilt.md).
 
@@ -103,7 +104,7 @@ describe('placing the open square', () => {
 // Source-text checks: there is no render library here, so these hold the
 // canvas to the rules the layout cannot state on its own.
 describe('the canvas and the open square', () => {
-  const canvas = readFileSync(resolve(__dirname, '../components/QuiltCanvas.svelte'), 'utf8');
+  const canvas = quiltCanvasSource();
 
   it('takes no seam', () => {
     expect(canvas).toMatch(/layout\.tiles\.filter\(t => !t\.isOpen\)/);

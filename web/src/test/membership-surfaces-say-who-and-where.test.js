@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { patchSettingsSections } from '../lib/patchWorkspace.js';
 import { invitationNote } from '../lib/invitations.js';
+import { quiltCanvasParts } from './quiltCanvasSource.js';
 
 // Comments stripped, so a sentence quoted in one cannot pass for markup.
 function shipped(rel) {
@@ -58,7 +59,7 @@ describe('F-028: My Patches says what is shared, not who can reach whom', () => 
 });
 
 describe('F-030: the role mark on a tile carries its name', () => {
-  const src = shipped('components/QuiltCanvas.svelte');
+  const src = quiltCanvasParts.map(shipped).join('\n');
   const marks = shipped('lib/quiltMarks.js');
   it('names admin, member and follow apart', () => {
     expect(marks).toContain(`if (role === 'admin') return "You're an admin here";`);
@@ -101,7 +102,7 @@ describe('F-048 and F-044: an invitation shows where the people are, and says wh
   });
 
   it('shows the same line on Roles and requests', () => {
-    expect(shipped('pages/PatchSettingsMembers.svelte')).toContain('{invitationNote(person)}');
+    expect(shipped('components/PatchMembersInvites.svelte')).toContain('{invitationNote(person)}');
   });
 
   it('names the inviter and the day', () => {
@@ -114,7 +115,7 @@ describe('F-048 and F-044: an invitation shows where the people are, and says wh
 });
 
 describe('F-045: answering a request reconciles the bell at once', () => {
-  const src = shipped('pages/PatchSettingsMembers.svelte');
+  const src = shipped('components/PatchMembersPending.svelte');
   it('refreshes the unread count after approve and after reject', () => {
     expect(src).toContain("import { refreshUnread } from '../stores/notifications.svelte.js';");
     expect(src.match(/loadPendingMembers\(\), refreshUnread\(\)/g)).toHaveLength(2);

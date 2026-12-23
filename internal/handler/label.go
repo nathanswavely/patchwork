@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"net/url"
 	"strings"
@@ -168,7 +169,7 @@ func GetLabel(db *database.DB, cfg *config.Config) http.HandlerFunc {
 			// feedback_url is sent here too: the feedback page offers it as
 			// the public way to say something, and feedback does not wait
 			// for a Label (docs/adr/2026-12-09-feedback-belongs-to-the-quilt.md).
-			json.NewEncoder(w).Encode(map[string]any{
+			encodeJSON(w, map[string]any{
 				"published":    false,
 				"version":      Version,
 				"federation":   federation,
@@ -179,7 +180,7 @@ func GetLabel(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		}
 		items := loadCostItems(db)
 		total, oldest, stale := costSummary(items)
-		json.NewEncoder(w).Encode(map[string]any{
+		encodeJSON(w, map[string]any{
 			"published": true,
 			// The build this quilt is running. A version is materials, and
 			// the Label is where a quilt says what it is made of — it is
@@ -218,10 +219,15 @@ func validateHTTPURL(raw string) bool {
 // by nobody is the unaccountable posture the feature refuses.
 func enforceStewardFloor(db *database.DB) {
 	var listed int
-	db.QueryRow(`SELECT COUNT(*) FROM label_stewards WHERE listed = 1`).Scan(&listed)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM label_stewards WHERE listed = 1`).Scan(&listed); err != nil {
+		log.Printf("label: count listed stewards: %v", err)
+		return
+	}
 	if listed == 0 {
-		db.Exec(`UPDATE label SET published = 0,
-			updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = 1`)
+		if _, err := db.Exec(`UPDATE label SET published = 0,
+			updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = 1`); err != nil {
+			log.Printf("label: unpublish on steward floor: %v", err)
+		}
 	}
 }
 
@@ -256,7 +262,7 @@ func AdminGetLabel(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{
+		encodeJSON(w, map[string]any{
 			"published":            published,
 			"prose":                prose,
 			"support_url":          supportURL,
@@ -365,7 +371,10 @@ func AdminUpdateLabel(db *database.DB) http.HandlerFunc {
 				// The floor: a Label cannot publish with zero listed
 				// stewards. The buck stops somewhere.
 				var listed int
-				db.QueryRow(`SELECT COUNT(*) FROM label_stewards WHERE listed = 1`).Scan(&listed)
+				if err := db.QueryRow(`SELECT COUNT(*) FROM label_stewards WHERE listed = 1`).Scan(&listed); err != nil {
+					http.Error(w, `{"error":"failed to publish"}`, http.StatusInternalServerError)
+					return
+				}
 				if listed == 0 {
 					http.Error(w, `{"error":"the Label needs at least one listed steward before it can publish"}`, http.StatusBadRequest)
 					return
@@ -386,7 +395,7 @@ func AdminUpdateLabel(db *database.DB) http.HandlerFunc {
 
 		auth.LogAuditEvent(db, adminUser.ID, "admin.label_update", "instance", "", "{}", clientIP(r))
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -457,7 +466,7 @@ func AdminPutLabelCosts(db *database.DB) http.HandlerFunc {
 
 		auth.LogAuditEvent(db, adminUser.ID, "admin.label_costs_update", "instance", "", "{}", clientIP(r))
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -490,7 +499,9 @@ func AdminAddLabelSteward(db *database.DB) http.HandlerFunc {
 			listed = 1
 		}
 		var position int
-		db.QueryRow(`SELECT COALESCE(MAX(position)+1, 0) FROM label_stewards`).Scan(&position)
+		if err := db.QueryRow(`SELECT COALESCE(MAX(position)+1, 0) FROM label_stewards`).Scan(&position); err != nil {
+			log.Printf("label: next steward position: %v", err)
+		}
 		if _, err := db.Exec(`INSERT INTO label_stewards (id, user_id, listed, position)
 			VALUES (?, ?, ?, ?)`, auth.NewUUIDv7(), userID, listed, position); err != nil {
 			http.Error(w, `{"error":"that person is already on the stewards list"}`, http.StatusConflict)
@@ -499,7 +510,7 @@ func AdminAddLabelSteward(db *database.DB) http.HandlerFunc {
 
 		auth.LogAuditEvent(db, adminUser.ID, "admin.label_steward_add", "user", userID, "{}", clientIP(r))
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -520,7 +531,7 @@ func AdminRemoveLabelSteward(db *database.DB) http.HandlerFunc {
 		enforceStewardFloor(db)
 		auth.LogAuditEvent(db, adminUser.ID, "admin.label_steward_remove", "steward", id, "{}", clientIP(r))
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -536,10 +547,10 @@ func GetMyStewardListing(db *database.DB) http.HandlerFunc {
 			user.ID).Scan(&blurb, &listed)
 		w.Header().Set("Content-Type", "application/json")
 		if err != nil {
-			json.NewEncoder(w).Encode(map[string]any{"steward": false})
+			encodeJSON(w, map[string]any{"steward": false})
 			return
 		}
-		json.NewEncoder(w).Encode(map[string]any{
+		encodeJSON(w, map[string]any{
 			"steward": true,
 			"listed":  listed != 0,
 			"blurb":   blurb,
@@ -564,7 +575,7 @@ func UpdateMyStewardListing(db *database.DB) http.HandlerFunc {
 		}
 
 		var exists int
-		if db.QueryRow(`SELECT COUNT(*) FROM label_stewards WHERE user_id = ?`, user.ID).Scan(&exists); exists == 0 {
+		if err := db.QueryRow(`SELECT COUNT(*) FROM label_stewards WHERE user_id = ?`, user.ID).Scan(&exists); err != nil || exists == 0 {
 			http.Error(w, `{"error":"you are not on the stewards list"}`, http.StatusNotFound)
 			return
 		}
@@ -595,7 +606,7 @@ func UpdateMyStewardListing(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }
 
@@ -610,6 +621,6 @@ func DeleteMyStewardListing(db *database.DB) http.HandlerFunc {
 		}
 		enforceStewardFloor(db)
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }

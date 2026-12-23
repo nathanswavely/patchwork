@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"encoding/json"
 	"net/http"
 	"strings"
 
@@ -44,6 +43,6 @@ func SuggestPlace(g *gazetteer.Gazetteer) http.HandlerFunc {
 			resp["label"] = place.Label()
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(resp)
+		encodeJSON(w, resp)
 	}
 }

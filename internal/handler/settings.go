@@ -60,7 +60,7 @@ func AdminGetSettings(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		_, tzOverridden := settings.Get(db, settings.KeyTimezone)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"name":                   settings.EffectiveName(db, cfg),
 			"description":            settings.EffectiveDescription(db, cfg),
 			"domain":                 cfg.Instance.Domain,
@@ -260,7 +260,7 @@ func AdminUpdateSettings(db *database.DB, cfg *config.Config) http.HandlerFunc {
 						// whose admins are not in this room.
 						w.Header().Set("Content-Type", "application/json")
 						w.WriteHeader(http.StatusConflict)
-						json.NewEncoder(w).Encode(map[string]interface{}{
+						encodeJSON(w, map[string]interface{}{
 							"error": fmt.Sprintf(
 								"%d %s inherit this quilt's timezone and would read as a different time. Say whether to keep their clock times or leave them where they are.",
 								plan.EventsAffected, zoneChangeSubject(plan)),
@@ -432,7 +432,7 @@ func AdminUpdateSettings(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		if zonePlan != nil {
 			resp["timezone_change"] = zonePlan
 		}
-		json.NewEncoder(w).Encode(resp)
+		encodeJSON(w, resp)
 	}
 }
 
@@ -455,7 +455,9 @@ func InstanceIcon(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		w.Header().Set("Content-Security-Policy", "default-src 'none'")
 		w.Header().Set("Cache-Control", "public, max-age=300")
 		w.Header().Set("ETag", etag)
-		io.WriteString(w, svg)
+		if _, err := io.WriteString(w, svg); err != nil {
+			log.Printf("settings: write instance icon: %v", err)
+		}
 	}
 }
 
@@ -517,6 +519,6 @@ func AdminWipe(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		log.Printf("wipe complete: instance is back to first-run — the next account created becomes the instance admin")
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		encodeJSON(w, map[string]string{"status": "ok"})
 	}
 }

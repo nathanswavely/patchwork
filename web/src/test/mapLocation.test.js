@@ -75,7 +75,7 @@ describe('LocationsEditor map-location wiring', () => {
   it('saves latitude/longitude with an explicit save step', () => {
     expect(src).toContain('MapLocationPicker');
     expect(src).toMatch(/withDraft\(\{\s*latitude:\s*lat,\s*longitude:\s*lng\s*\}\)/);
-    expect(source('pages/PatchSettingsInfo.svelte')).toContain('<LocationsEditor');
+    expect(source('components/PatchLocationSection.svelte')).toContain('<LocationsEditor');
   });
 
   it('clears the position with null coordinates on remove', () => {

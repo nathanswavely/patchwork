@@ -1,7 +1,7 @@
 package handler
 
 import (
-	"encoding/json"
+	"log"
 	"net/http"
 
 	"github.com/patchwork-toolkit/patchwork/internal/config"
@@ -102,13 +102,19 @@ func Instance(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		// same set the quilt (tree handler) renders — live public patches
 		// and their live public events.
 		var stats InstanceStats
-		db.QueryRow("SELECT COUNT(*) FROM nodes WHERE status IN ('active','unclaimed') AND removed_at IS NULL AND visibility = 'public'").Scan(&stats.NodeCount)
-		db.QueryRow(
+		if err := db.QueryRow("SELECT COUNT(*) FROM nodes WHERE status IN ('active','unclaimed') AND removed_at IS NULL AND visibility = 'public'").Scan(&stats.NodeCount); err != nil {
+			log.Printf("instance: count nodes: %v", err)
+		}
+		if err := db.QueryRow(
 			`SELECT COUNT(*) FROM events e JOIN nodes n ON n.id = e.node_id
 			 WHERE e.status = 'active' AND e.removed_at IS NULL AND e.visibility = 'public'
 			   AND n.status IN ('active','unclaimed') AND n.removed_at IS NULL AND n.visibility = 'public'`,
-		).Scan(&stats.EventCount)
-		db.QueryRow("SELECT COUNT(*) FROM users").Scan(&stats.MemberCount)
+		).Scan(&stats.EventCount); err != nil {
+			log.Printf("instance: count events: %v", err)
+		}
+		if err := db.QueryRow("SELECT COUNT(*) FROM users").Scan(&stats.MemberCount); err != nil {
+			log.Printf("instance: count users: %v", err)
+		}
 
 		// Aggregate unique tags across live public nodes. Approved only: a pending
 		// word is one patch admin's request, not the quilt's (docs/adr/114), and a
@@ -186,6 +192,6 @@ func Instance(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(resp)
+		encodeJSON(w, resp)
 	}
 }

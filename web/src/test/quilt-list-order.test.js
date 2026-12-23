@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { socialHomeSource } from './socialHomeSource.js';
 import { quiltOrder } from '../lib/quiltLayout.js';
 import {
   getListOrder,
@@ -95,7 +96,7 @@ describe('list order and the in-view lens', () => {
 // A control belongs to the surface it changes (docs/adr/074).
 describe('discovery control placement', () => {
   it('keeps the Quilt/Map switch out of the list header', () => {
-    const src = source('pages/SocialHome.svelte');
+    const src = socialHomeSource();
     expect(src).not.toContain('view-toggle');
     expect(src).not.toContain('view-option');
   });
@@ -110,7 +111,7 @@ describe('discovery control placement', () => {
     // docs/adr/074's third order, unblocked by nodes.activated_at. It must
     // read the arrival date, never created_at — on a directory-seeded quilt
     // those differ by the whole backlog (docs/adr/076).
-    const src = source('pages/SocialHome.svelte');
+    const src = socialHomeSource();
     expect(src).toContain('Recently added');
     expect(src).toContain('activated_at');
     expect(src).not.toContain('b.created_at');
@@ -121,7 +122,7 @@ describe('discovery control placement', () => {
     // patches in an undated tail: an unclaimed listing has no arrival by
     // definition. The order asks the looser question — how new is this to
     // the quilt — which every patch can answer.
-    const src = source('pages/SocialHome.svelte');
+    const src = socialHomeSource();
     const block = src.slice(src.indexOf("getListOrder() === 'recent'"));
     expect(block.slice(0, 400)).toContain('p.activated_at || p.created_at');
   });
@@ -136,21 +137,21 @@ describe('discovery control placement', () => {
   });
 
   it('gives the list its own order and lens controls', () => {
-    const src = source('pages/SocialHome.svelte');
+    const src = socialHomeSource();
     expect(src).toContain('list-controls');
     expect(src).toContain('toggleInViewOnly');
     expect(src).toContain('Quilt order');
   });
 
   it('states the lens in the count rather than narrowing silently', () => {
-    const src = source('pages/SocialHome.svelte');
+    const src = socialHomeSource();
     expect(src).toContain('in view');
   });
 
   it('names the lens in the empty state and offers one step back', () => {
     // docs/adr/022: composed narrowing must explain itself where it produces
     // nothing.
-    const src = source('pages/SocialHome.svelte');
+    const src = socialHomeSource();
     expect(src).toContain('No patches in view');
     expect(src).toContain('elsewhere on the quilt');
     // The surface switch must invalidate the previous canvas's report.
@@ -160,7 +161,7 @@ describe('discovery control placement', () => {
   it('withholds the lens where only one pane is on screen', () => {
     // Below the breakpoint the panes toggle, so a lens set there would
     // narrow a list from a viewport nobody can see.
-    const src = source('pages/SocialHome.svelte');
+    const src = socialHomeSource();
     expect(src).toContain('lensAvailable');
     expect(src).toContain('winW > 768');
   });
@@ -169,7 +170,7 @@ describe('discovery control placement', () => {
     // The whole header used to be display:none below the breakpoint, which
     // took the one control a phone can use (the order) and the result count
     // away with the two it cannot.
-    const src = source('pages/SocialHome.svelte');
+    const src = socialHomeSource();
     const mobile = src.slice(src.lastIndexOf('@media (max-width: 768px)'));
     const header = mobile.slice(mobile.indexOf('.cards-header {'));
     expect(header.slice(0, header.indexOf('}'))).not.toContain('display: none');
@@ -178,7 +179,7 @@ describe('discovery control placement', () => {
   it('lets the header scroll away with the cards on a phone', () => {
     // Pinned, the title and chips took a fifth of a phone's screen for the
     // whole length of the list. The panel scrolls there, header included.
-    const src = source('pages/SocialHome.svelte');
+    const src = socialHomeSource();
     const mobile = src.slice(src.lastIndexOf('@media (max-width: 768px)'));
     expect(mobile).toMatch(/\.cards-panel \{\s*overflow-y: auto;/);
     expect(mobile).toMatch(/\.cards-scroll \{\s*flex: none;\s*overflow: visible;/);
@@ -188,7 +189,7 @@ describe('discovery control placement', () => {
     // A select is held at 16px on a touch screen (app.css), so a styled
     // select was taller than the lens chip. ChipSelect draws the chip and
     // lays the select over it.
-    const src = source('pages/SocialHome.svelte');
+    const src = socialHomeSource();
     expect(src).toContain('<ChipSelect label="Order patches"');
     expect(src).not.toContain('class="list-order"');
     const chip = source('components/ChipSelect.svelte');

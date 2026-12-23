@@ -37,7 +37,11 @@ func runHealthcheck(configPath string) {
 		fmt.Fprintf(os.Stderr, "healthcheck: %v\n", err)
 		os.Exit(1)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		if cerr := resp.Body.Close(); cerr != nil {
+			fmt.Fprintf(os.Stderr, "healthcheck: close body: %v\n", cerr)
+		}
+	}()
 
 	// The endpoint returns 503 when the database is unreachable, so the
 	// status line alone is enough. Read the body for the failure message.
@@ -47,6 +51,8 @@ func runHealthcheck(configPath string) {
 		os.Exit(1)
 	}
 
-	io.Copy(io.Discard, io.LimitReader(resp.Body, 512))
+	if _, err := io.Copy(io.Discard, io.LimitReader(resp.Body, 512)); err != nil {
+		fmt.Fprintf(os.Stderr, "healthcheck: drain body: %v\n", err)
+	}
 	os.Exit(0)
 }

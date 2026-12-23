@@ -3,6 +3,7 @@ package handler
 import (
 	"database/sql"
 	"encoding/json"
+	"log"
 	"net/http"
 	"time"
 
@@ -57,7 +58,7 @@ func GetTemplate() http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"template":  info,
 			"documents": docs,
 			"rules":     rules,
@@ -141,7 +142,11 @@ func countProposalsAwaitingVote(db *database.DB, nodeID, userID, nodeGCJSON stri
 			termsJSON = nodeGCJSON
 		}
 		var gc model.GovernanceConfig
-		json.Unmarshal([]byte(termsJSON), &gc)
+		if termsJSON != "" {
+			if err := json.Unmarshal([]byte(termsJSON), &gc); err != nil {
+				log.Printf("templates: parse voting terms for %s: %v", nodeID, err)
+			}
+		}
 		// The tenure in force is capped at the patch's age (docs/adr/098),
 		// read through the same helper the gate uses.
 		if days := effectiveTenureDays(db, nodeID, gc); days > 0 {
@@ -196,7 +201,11 @@ func GovernanceOverview(db *database.DB) http.HandlerFunc {
 			return
 		}
 		var overviewGC model.GovernanceConfig
-		json.Unmarshal([]byte(gcJSON), &overviewGC)
+		if gcJSON != "" {
+			if err := json.Unmarshal([]byte(gcJSON), &overviewGC); err != nil {
+				log.Printf("templates: parse governance_config for %s: %v", nodeID, err)
+			}
+		}
 
 		// Get admin list.
 		type adminInfo struct {
@@ -239,7 +248,10 @@ func GovernanceOverview(db *database.DB) http.HandlerFunc {
 			defer rows.Close()
 			for rows.Next() {
 				var a adminInfo
-				rows.Scan(&a.UserID, &a.Username, &a.DisplayName, &a.AvatarURL, &a.JoinedAt)
+				if err := rows.Scan(&a.UserID, &a.Username, &a.DisplayName, &a.AvatarURL, &a.JoinedAt); err != nil {
+					log.Printf("templates: scan admin for %s: %v", nodeID, err)
+					continue
+				}
 				admins = append(admins, a)
 			}
 		}
@@ -254,7 +266,9 @@ func GovernanceOverview(db *database.DB) http.HandlerFunc {
 			docQuery += " AND visibility = 'public'"
 		}
 		var docCount int
-		db.QueryRow(docQuery, nodeID).Scan(&docCount)
+		if err := db.QueryRow(docQuery, nodeID).Scan(&docCount); err != nil {
+			log.Printf("templates: count docs for %s: %v", nodeID, err)
+		}
 
 		// Count proposals by status — for a viewer the proposals list will
 		// actually open to.
@@ -310,7 +324,9 @@ func GovernanceOverview(db *database.DB) http.HandlerFunc {
 
 		// Member count.
 		var memberCount int
-		db.QueryRow("SELECT COUNT(*) FROM memberships WHERE node_id = ? AND status = 'active' AND role IN ('admin', 'member')", nodeID).Scan(&memberCount)
+		if err := db.QueryRow("SELECT COUNT(*) FROM memberships WHERE node_id = ? AND status = 'active' AND role IN ('admin', 'member')", nodeID).Scan(&memberCount); err != nil {
+			log.Printf("templates: count members for %s: %v", nodeID, err)
+		}
 
 		// The named successor, on maintainer patches only (docs/adr/051).
 		// Read through designatedSuccessor so a person who has since left the
@@ -388,6 +404,6 @@ func GovernanceOverview(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(resp)
+		encodeJSON(w, resp)
 	}
 }

@@ -49,8 +49,11 @@ baseline="errcheck.baseline"
 # line-by-line diff against the baseline does.
 raw="$(go run "github.com/kisielk/errcheck@${ERRCHECK_VERSION}" -ignoretests -exclude scripts/errcheck-exclude.txt ./... 2>&1 || true)"
 
+# grep exits 1 when nothing matches, which under pipefail ended this script
+# without a word on the day the tree had no discards left. No match is the
+# good answer, not a failure.
 normalize() {
-	grep -E '^[^:]+:[0-9]+:[0-9]+:' | sed -E 's/^([^:]+):[0-9]+:[0-9]+:/\1:/' | tr '\\' '/' | sort
+	{ grep -E '^[^:]+:[0-9]+:[0-9]+:' || true; } | sed -E 's/^([^:]+):[0-9]+:[0-9]+:/\1:/' | tr '\\' '/' | sort
 }
 
 current="$(printf '%s\n' "$raw" | normalize)"

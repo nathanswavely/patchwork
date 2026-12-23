@@ -1,8 +1,11 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"sort"
@@ -58,7 +61,12 @@ func electionNominating(nominationsCloseAt string) bool {
 // leadership: `elected`, and not decided elsewhere (docs/adr/052).
 func electedHere(db *database.DB, nodeID string) (model.GovernanceConfig, bool) {
 	var gcJSON string
-	db.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&gcJSON)
+	if err := db.QueryRow("SELECT COALESCE(governance_config,'{}') FROM nodes WHERE id = ?", nodeID).Scan(&gcJSON); err != nil {
+		if err != sql.ErrNoRows {
+			log.Printf("election: read governance_config for %s: %v", nodeID, err)
+		}
+		return model.GovernanceConfig{}, false
+	}
 	var gc model.GovernanceConfig
 	if json.Unmarshal([]byte(gcJSON), &gc) != nil {
 		return gc, false
@@ -89,7 +97,10 @@ func SeatFounder(db *database.DB, nodeID, founderID, ip string) {
 		return
 	}
 	var seats int
-	db.QueryRow(`SELECT COUNT(*) FROM seats WHERE node_id = ?`, nodeID).Scan(&seats)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM seats WHERE node_id = ?`, nodeID).Scan(&seats); err != nil {
+		log.Printf("election: count seats for %s: %v", nodeID, err)
+		return
+	}
 	if seats > 0 {
 		return
 	}
@@ -142,8 +153,11 @@ func StartElectionOnAdoption(db *database.DB, nodeID string) {
 	// for the same council would split the electorate's attention between two
 	// slates deciding one thing.
 	var open int
-	db.QueryRow(`SELECT COUNT(*) FROM proposals
-	             WHERE node_id = ? AND status = 'open' AND seats_contested > 0`, nodeID).Scan(&open)
+	if err := db.QueryRow(`SELECT COUNT(*) FROM proposals
+	             WHERE node_id = ? AND status = 'open' AND seats_contested > 0`, nodeID).Scan(&open); err != nil {
+		log.Printf("election: check open contest for %s: %v", nodeID, err)
+		return
+	}
 	if open > 0 {
 		return
 	}
@@ -265,7 +279,10 @@ func openElectionFor(db *database.DB, nodeID string, gc model.GovernanceConfig, 
 	created := clock.Format(now)
 
 	var nodeName, slug string
-	db.QueryRow("SELECT name, slug FROM nodes WHERE id = ?", nodeID).Scan(&nodeName, &slug)
+	if err := db.QueryRow("SELECT name, slug FROM nodes WHERE id = ?", nodeID).Scan(&nodeName, &slug); err != nil {
+		log.Printf("election: read node %s: %v", nodeID, err)
+		return ""
+	}
 
 	id := auth.NewUUIDv7()
 	// voting_ends_at stays NULL until nominations close: the window runs from
@@ -408,7 +425,10 @@ func AddCandidate(db *database.DB) http.HandlerFunc {
 			// knows everybody should not be made to write an essay.
 			Statement string `json:"statement"`
 		}
-		json.NewDecoder(r.Body).Decode(&req)
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
+			http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
+			return
+		}
 		nominee := req.UserID
 		if nominee == "" {
 			nominee = user.ID // standing yourself
@@ -442,7 +462,9 @@ func AddCandidate(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(map[string]string{"user_id": nominee})
+		if err := json.NewEncoder(w).Encode(map[string]string{"user_id": nominee}); err != nil {
+			log.Printf("election: encode candidate response: %v", err)
+		}
 	}
 }
 
@@ -658,10 +680,12 @@ func CastElectionBallot(db *database.DB) http.HandlerFunc {
 		auth.LogAuditEvent(db, user.ID, "election.ballot", "proposal", proposalID, "{}", clientIP(r))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"approved": len(req.CandidateIDs),
 			"abstain":  req.Abstain,
-		})
+		}); err != nil {
+			log.Printf("election: encode ballot response: %v", err)
+		}
 	}
 }
 

@@ -100,7 +100,9 @@ func BackfillGovernanceConfig(db *database.DB) (int, error) {
 			rules.MembershipPolicy = n.membershipPolicy
 		}
 		if n.fpJSON != "" && n.fpJSON != "{}" {
-			json.Unmarshal([]byte(n.fpJSON), &rules.FollowerPermissions)
+			if err := json.Unmarshal([]byte(n.fpJSON), &rules.FollowerPermissions); err != nil {
+				log.Printf("governance backfill: parse follower_permissions for node %s: %v", n.id, err)
+			}
 		}
 		if _, err := governance.WriteRules(dataDir, n.id, rules, "Backfill: absorb live membership settings"); err != nil {
 			return synced, fmt.Errorf("write rules for node %s: %w", n.id, err)

@@ -192,7 +192,7 @@ func AdminAddNativeApp(db *database.DB, wa *auth.WebAuthnService) http.HandlerFu
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(apps[0])
+		encodeJSON(w, apps[0])
 	}
 }
 
@@ -496,7 +496,7 @@ func AssetLinks(db *database.DB) http.HandlerFunc {
 
 		w.Header().Set("Cache-Control", associationCacheControl)
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(statements)
+		encodeJSON(w, statements)
 	}
 }
 

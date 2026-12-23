@@ -94,7 +94,7 @@ func ListRevisions(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		encodeJSON(w, map[string]interface{}{
 			"items": revisions,
 		})
 	}
@@ -202,7 +202,10 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 
 		// Get current max revision number.
 		var maxRevision int
-		db.QueryRow("SELECT COALESCE(MAX(revision_number), 0) FROM proposal_revisions WHERE proposal_id = ?", proposalID).Scan(&maxRevision)
+		if err := db.QueryRow("SELECT COALESCE(MAX(revision_number), 0) FROM proposal_revisions WHERE proposal_id = ?", proposalID).Scan(&maxRevision); err != nil {
+			http.Error(w, `{"error":"failed to create revision"}`, http.StatusInternalServerError)
+			return
+		}
 		nextRevision := maxRevision + 1
 
 		// A sense check's answers were given to the old words, so revising it
@@ -282,9 +285,13 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 
 		// If this is an amendment with a git branch, update the branch.
 		if req.ProposedBody != nil && targetDoc != "" && proposedBranch != "" {
-			governance.DeleteBranch(governance.GetDataDir(), nodeID, proposedBranch)
+			if err := governance.DeleteBranch(governance.GetDataDir(), nodeID, proposedBranch); err != nil {
+				log.Printf("revision %s: delete branch %s: %v", revID, proposedBranch, err)
+			}
 			revName, revEmail := commitIdentity(user)
-			governance.CreateBranch(governance.GetDataDir(), nodeID, proposedBranch, targetDoc, *req.ProposedBody, revName, revEmail, req.ChangeNote)
+			if _, err := governance.CreateBranch(governance.GetDataDir(), nodeID, proposedBranch, targetDoc, *req.ProposedBody, revName, revEmail, req.ChangeNote); err != nil {
+				log.Printf("revision %s: create branch %s: %v", revID, proposedBranch, err)
+			}
 		}
 
 		// Tell the people who already took part. The audience is the comment
@@ -325,9 +332,11 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 		// Return the updated proposal.
 		var p map[string]interface{}
 		var title, body, proposedBody, updatedAt string
-		db.QueryRow(
+		if err := db.QueryRow(
 			`SELECT title, body, COALESCE(proposed_body,''), updated_at FROM proposals WHERE id = ?`, proposalID,
-		).Scan(&title, &body, &proposedBody, &updatedAt)
+		).Scan(&title, &body, &proposedBody, &updatedAt); err != nil {
+			log.Printf("revision %s: reload proposal %s: %v", revID, proposalID, err)
+		}
 
 		p = map[string]interface{}{
 			"id":              proposalID,
@@ -339,7 +348,7 @@ func CreateRevision(db *database.DB) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(p)
+		encodeJSON(w, p)
 	}
 }
 

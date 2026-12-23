@@ -16,13 +16,14 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { governanceOverviewSource } from './governanceOverviewSource.js';
 
 function source(relPath) {
   return readFileSync(resolve(process.cwd(), 'src', relPath), 'utf8');
 }
 
 describe('GovernanceOverview — one sentence per chair', () => {
-  const src = source('components/GovernanceOverview.svelte');
+  const src = governanceOverviewSource();
 
   it('reads the route the server picked for each seat rather than guessing', () => {
     expect(src).toMatch(/function seatLine\(seat\)/);
@@ -85,7 +86,7 @@ describe('GovernanceOverview — one sentence per chair', () => {
 });
 
 describe('GovernanceOverview — what you can do about it today', () => {
-  const src = source('components/GovernanceOverview.svelte');
+  const src = governanceOverviewSource();
 
   it('answers the reader in the second person, by role', () => {
     expect(src).toMatch(/let councilAction = \$derived\.by\(\(\) => \{/);
@@ -108,7 +109,7 @@ describe('GovernanceOverview — what you can do about it today', () => {
 });
 
 describe('GovernanceOverview — the term-end box, next to the chairs', () => {
-  const src = source('components/GovernanceOverview.svelte');
+  const src = governanceOverviewSource();
 
   it('offers a date control per seat to this patch’s admin only', () => {
     expect(src).toMatch(/\{#if isPatchAdmin\}\s*\n\s*<div class="seat-controls">/);

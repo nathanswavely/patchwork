@@ -36,7 +36,11 @@ func main() {
 	if err != nil {
 		log.Fatalf("open database: %v", err)
 	}
-	defer db.Close()
+	defer func() {
+		if err := db.Close(); err != nil {
+			log.Printf("close database: %v", err)
+		}
+	}()
 
 	if err := ensureEmptyTargetDB(db); err != nil {
 		log.Fatalf("import: %v", err)

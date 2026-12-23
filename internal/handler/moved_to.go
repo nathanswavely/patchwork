@@ -1,7 +1,9 @@
 package handler
 
 import (
-	"encoding/json"
+	"database/sql"
+	"errors"
+	"log"
 	"net/http"
 	"net/url"
 	"strings"
@@ -57,7 +59,9 @@ func sameHost(host, domain string) bool {
 // nodeMovedTo returns where a patch says it has gone, or "".
 func nodeMovedTo(db *database.DB, nodeID string) string {
 	var moved string
-	db.QueryRow("SELECT COALESCE(moved_to,'') FROM nodes WHERE id = ?", nodeID).Scan(&moved)
+	if err := db.QueryRow("SELECT COALESCE(moved_to,'') FROM nodes WHERE id = ?", nodeID).Scan(&moved); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		log.Printf("moved_to: lookup node %s: %v", nodeID, err)
+	}
 	return moved
 }
 
@@ -79,5 +83,5 @@ func writeMovedAway(w http.ResponseWriter, movedTo string) {
 	msg := strings.TrimSuffix(strings.TrimPrefix(movedAwayBody, `{"error":"`), `"}`)
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusForbidden)
-	json.NewEncoder(w).Encode(map[string]string{"error": msg, "moved_to": movedTo})
+	encodeJSON(w, map[string]string{"error": msg, "moved_to": movedTo})
 }
