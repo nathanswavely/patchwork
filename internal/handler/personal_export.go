@@ -223,7 +223,7 @@ func personalExportSections() []personalExportSection {
 			Query: `SELECT e.id, e.node_id, n.slug AS node_slug, e.title, e.description,
 				e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, e.timezone,
 				e.recurrence, e.visibility, e.status, e.event_url, e.image_url, e.image_alt,
-				e.ai_use, e.image_ai, e.admission, e.source_id, e.source_uid, e.created_at, e.updated_at
+				e.ai_use, e.image_ai, e.admission, e.cancelled_at, e.source_id, e.source_uid, e.created_at, e.updated_at
 				FROM events e JOIN nodes n ON n.id = e.node_id
 				WHERE e.created_by = ? ORDER BY e.starts_at`,
 		},

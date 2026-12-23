@@ -218,6 +218,24 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 			return
 		}
 
+		// The cancelled mark. Whoever edits this event through the direct
+		// door or as a co-host with edit rights may make it or take it
+		// back; a suggester whose edit would re-enter review may not, and
+		// neither may anyone on an event still waiting in the queue.
+		cancelClause, cancelMarks, msg := patchedCancelled(req)
+		if msg != "" {
+			writeJSONError(w, http.StatusBadRequest, msg)
+			return
+		}
+		if cancelClause != "" && !direct && !coHost {
+			writeJSONError(w, http.StatusForbidden, "insufficient permissions")
+			return
+		}
+		if cancelClause != "" && eventStatus != "active" {
+			writeJSONError(w, http.StatusConflict, "only a published event can be marked cancelled")
+			return
+		}
+
 		// Unlike the image pair, this one is judged alone: it has no second
 		// half to be valid against. Sending "" clears it.
 		if raw, present := req["event_url"]; present {
@@ -238,6 +256,10 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 			}
 			setClauses = append(setClauses, field+" = ?")
 			args = append(args, val)
+		}
+
+		if cancelClause != "" {
+			setClauses = append(setClauses, cancelClause)
 		}
 
 		if len(setClauses) == 0 {
@@ -272,12 +294,20 @@ func UpdateEvent(db *database.DB) http.HandlerFunc {
 
 		auth.LogAuditEventJSON(db, user.ID, "event.update", "event", eventID,
 			reachDetail(nil, without), clientIP(r))
+		if cancelClause != "" {
+			action := "event.uncancel"
+			if cancelMarks {
+				action = "event.cancel"
+			}
+			auth.LogAuditEventJSON(db, user.ID, action, "event", eventID,
+				reachDetail(nil, without), clientIP(r))
+		}
 
 		var e model.Event
 		if err := db.QueryRow(
-			`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.admission, e.status, e.created_at, e.updated_at
+			`SELECT e.id, e.node_id, e.created_by, e.title, e.description, e.location, e.latitude, e.longitude, e.starts_at, e.ends_at, `+eventZoneSQL+` AS timezone, e.recurrence, e.visibility, COALESCE(e.image_url,''), COALESCE(e.image_alt,''), e.ai_use, e.image_ai, COALESCE(e.event_url,''), e.admission, e.cancelled_at, e.status, e.created_at, e.updated_at
 			 FROM events e JOIN nodes n ON e.node_id = n.id WHERE e.id = ?`, settings.EffectiveTimezone(db), eventID,
-		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Admission, &e.Status, &e.CreatedAt, &e.UpdatedAt); err != nil {
+		).Scan(&e.ID, &e.NodeID, &e.CreatedBy, &e.Title, &e.Description, &e.Location, &e.Latitude, &e.Longitude, &e.StartsAt, &e.EndsAt, &e.Timezone, &e.Recurrence, &e.Visibility, &e.ImageURL, &e.ImageAlt, &e.AIUse, &e.ImageAI, &e.EventURL, &e.Admission, &e.CancelledAt, &e.Status, &e.CreatedAt, &e.UpdatedAt); err != nil {
 			// The write landed; answering with an empty event would hand a form
 			// that spreads the response back a blank to save over it.
 			http.Error(w, `{"error":"failed to update event"}`, http.StatusInternalServerError)

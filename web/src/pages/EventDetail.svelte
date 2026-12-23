@@ -189,6 +189,21 @@
     }
   }
 
+  // The cancelled mark: the event stays listed and says so
+  // (docs/adr/2026-12-23-a-cancelled-event-stays-and-says-so.md). Anyone
+  // who may edit this one event may make it or take it back, a co-host
+  // with edit rights included.
+  let canCancel = $derived(canEdit && event?.status === 'active');
+  async function setCancelled(cancelled) {
+    try {
+      await api(`events/${event.id}`, { method: 'PATCH', body: { cancelled } });
+      showToast(cancelled ? 'Marked cancelled' : 'No longer cancelled');
+      await loadEvent(event.id);
+    } catch (e) {
+      showToast(e.message || 'Something went wrong. Please try again.', 'error');
+    }
+  }
+
   // Deleting mirrors the backend's DeleteEvent check: patch admins,
   // instance admins, and the event's own creator — removing your own
   // contribution is always free (docs/adr/026).
@@ -257,7 +272,10 @@
       </p>
     {/if}
 
-    <div class="lt-item detail-header">
+    {#if event.cancelled_at}
+      <p class="cancelled-line"><span class="lt-pill lt-tone-error">Cancelled</span></p>
+    {/if}
+    <div class="lt-item detail-header" class:called-off={!!event.cancelled_at}>
       <h1 class="lt-item-main">{event.title}</h1>
       {#if canEdit || (imported && canManage)}
         <div class="lt-item-actions header-actions">
@@ -285,6 +303,17 @@
               confirmLabel="Yes, remove the upcoming dates"
               variant="danger"
               onConfirm={endSeries}
+            />
+          {/if}
+          {#if canCancel && event.cancelled_at}
+            <button class="lt-btn lt-btn-sm lt-btn-secondary" onclick={() => setCancelled(false)}>
+              Undo cancelled
+            </button>
+          {:else if canCancel}
+            <ConfirmAction
+              label="Mark cancelled"
+              confirmLabel="Yes, mark it cancelled"
+              onConfirm={() => setCancelled(true)}
             />
           {/if}
           {#if imported && canManage}
@@ -453,6 +482,15 @@
 </div>
 
 <style>
+  .called-off h1 {
+    text-decoration: line-through;
+    color: var(--color-text-muted);
+  }
+
+  .cancelled-line {
+    margin: 0 0 0.4rem;
+  }
+
   .skip-review {
     margin: 0 0 0.75rem;
     font-size: 0.88rem;

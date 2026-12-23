@@ -42,7 +42,7 @@
   </div>
   <div class="event-info">
     <div class="event-title">
-      {event.title}
+      <span class:called-off={!!event.cancelled_at}>{event.title}</span>
       <EventTierChip visibility={event.visibility} />
       {#if event.viewer_going}
         <!-- The viewer's own mark, and why an event from a patch
@@ -75,6 +75,11 @@
 </a>
 
 <style>
+  .called-off {
+    text-decoration: line-through;
+    color: var(--color-text-muted);
+  }
+
   .event-source-chip {
     flex-shrink: 0;
     font-size: 0.68rem;
