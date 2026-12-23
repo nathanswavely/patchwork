@@ -464,6 +464,10 @@ type Event struct {
 	// price
 	// (docs/adr/2026-12-09-an-event-may-say-it-is-paid.md).
 	Admission *string `json:"admission"`
+	// CancelledAt is when the event was marked cancelled, or nil for an
+	// event that is on. A cancelled event stays listed and says so
+	// (docs/adr/2026-12-23-a-cancelled-event-stays-and-says-so.md).
+	CancelledAt *string `json:"cancelled_at"`
 	// Status is 'active' or 'pending_review' (docs/adr/026). Pending
 	// events are submissions awaiting whoever owns the calendar; they
 	// never appear in public listings and never federate.

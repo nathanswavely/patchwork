@@ -148,7 +148,7 @@ func eventTables() []Table {
 			Name: "events",
 			Query: `SELECT id, node_id, created_by, title, description, location,
 				latitude, longitude, starts_at, ends_at, timezone, recurrence, visibility,
-				image_url, image_alt, event_url, ai_use, image_ai, admission,
+				image_url, image_alt, event_url, ai_use, image_ai, admission, cancelled_at,
 				source_id, source_uid, source_occurrence,
 				series_id, series_occurrence,
 				created_at, updated_at FROM events
@@ -173,6 +173,9 @@ func eventTables() []Table {
 				// A fact about the event, so it travels with the row; an
 				// archive written before the column imports as unsaid.
 				def("admission", nil),
+				// The cancelled mark, a fact about the event like the one
+				// above; an archive written before the column imports as on.
+				def("cancelled_at", nil),
 				id("source_id"), c("source_uid"), def("source_occurrence", ""),
 				// Which series a date follows, and which of its dates it is.
 				// Both or neither: the pair is what stops the fork's first

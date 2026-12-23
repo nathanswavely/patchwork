@@ -209,7 +209,7 @@ func publicNodeEventsSince(db *database.DB, nodeID, since string, limit int) ([]
 	// gig belongs on the patch's public calendar. The owner patch must
 	// itself be public and alive for its events to blend here.
 	return scanFeedEvents(db,
-		`SELECT e.id, e.title, e.description, e.location, e.latitude, e.longitude,
+		`SELECT e.id, `+feedTitleSQL+`, e.description, e.location, e.latitude, e.longitude,
 		 e.starts_at, e.ends_at, COALESCE(e.event_url,''), n.slug, n.name, e.created_at, e.updated_at
 		 FROM events e JOIN nodes n ON e.node_id = n.id
 		 WHERE (e.node_id = ? OR EXISTS (
@@ -274,7 +274,7 @@ func EventICS(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		var fe feedEvent
 		var nodeID, visibility string
 		err := db.QueryRow(
-			`SELECT e.id, e.title, e.description, e.location, e.latitude, e.longitude,
+			`SELECT e.id, `+feedTitleSQL+`, e.description, e.location, e.latitude, e.longitude,
 			 e.starts_at, e.ends_at, COALESCE(e.event_url,''), n.slug, n.name,
 			 e.created_at, e.updated_at, e.node_id, e.visibility
 			 FROM events e JOIN nodes n ON e.node_id = n.id
@@ -465,7 +465,7 @@ func discoveryFeedEvents(db *database.DB, tagID string) ([]feedEvent, error) {
 
 	args = append(args, feedMaxEvents)
 	return scanFeedEvents(db,
-		`SELECT e.id, e.title, e.description, e.location, e.latitude, e.longitude,
+		`SELECT e.id, `+feedTitleSQL+`, e.description, e.location, e.latitude, e.longitude,
 		 e.starts_at, e.ends_at, COALESCE(e.event_url,''), n.slug, n.name, e.created_at, e.updated_at
 		 FROM events e JOIN nodes n ON e.node_id = n.id
 		 WHERE `+strings.Join(conditions, " AND ")+`
@@ -595,7 +595,7 @@ func PersonalICSFeed(db *database.DB, cfg *config.Config) http.HandlerFunc {
 		feedArgs := append([]any{userID}, goingArgs...)
 		feedArgs = append(feedArgs, since, feedMaxEvents)
 		events, err := scanFeedEvents(db,
-			`SELECT e.id, e.title, e.description, e.location, e.latitude, e.longitude,
+			`SELECT e.id, `+feedTitleSQL+`, e.description, e.location, e.latitude, e.longitude,
 			 e.starts_at, e.ends_at, COALESCE(e.event_url,''), n.slug, n.name, e.created_at, e.updated_at
 			 FROM events e
 			 JOIN nodes n ON e.node_id = n.id

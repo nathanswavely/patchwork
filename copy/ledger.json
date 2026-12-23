@@ -8552,7 +8552,7 @@
         },
         {
           "file": "internal/handler/event_update.go",
-          "line": 244,
+          "line": 266,
           "kind": "go-error-body",
           "raw": "no valid fields to update",
           "quote": null
@@ -9125,7 +9125,7 @@
         },
         {
           "file": "internal/handler/event_update.go",
-          "line": 370,
+          "line": 400,
           "kind": "go-error-body",
           "raw": "insufficient permissions",
           "quote": null
@@ -10345,7 +10345,7 @@
         },
         {
           "file": "internal/handler/event_update.go",
-          "line": 349,
+          "line": 379,
           "kind": "go-error-body",
           "raw": "event id required",
           "quote": null
@@ -10412,14 +10412,14 @@
         },
         {
           "file": "internal/handler/event_update.go",
-          "line": 362,
+          "line": 392,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
         },
         {
           "file": "internal/handler/event_update.go",
-          "line": 402,
+          "line": 432,
           "kind": "go-error-body",
           "raw": "event not found",
           "quote": null
@@ -14817,21 +14817,21 @@
         },
         {
           "file": "internal/handler/event_update.go",
-          "line": 259,
+          "line": 281,
           "kind": "go-error-body",
           "raw": "failed to update event",
           "quote": null
         },
         {
           "file": "internal/handler/event_update.go",
-          "line": 268,
+          "line": 290,
           "kind": "go-error-body",
           "raw": "failed to update event",
           "quote": null
         },
         {
           "file": "internal/handler/event_update.go",
-          "line": 283,
+          "line": 313,
           "kind": "go-error-body",
           "raw": "failed to update event",
           "quote": null
@@ -14849,21 +14849,21 @@
       "occurrences": [
         {
           "file": "internal/handler/event_update.go",
-          "line": 381,
+          "line": 411,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
         },
         {
           "file": "internal/handler/event_update.go",
-          "line": 390,
+          "line": 420,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
         },
         {
           "file": "internal/handler/event_update.go",
-          "line": 397,
+          "line": 427,
           "kind": "go-error-body",
           "raw": "failed to delete event",
           "quote": null
@@ -30906,6 +30906,14 @@
           "at": "method"
         },
         {
+          "file": "web/src/pages/EventDetail.svelte",
+          "line": 199,
+          "kind": "js-string",
+          "raw": "PATCH",
+          "quote": "'",
+          "at": "method"
+        },
+        {
           "file": "web/src/pages/EventForm.svelte",
           "line": 559,
           "kind": "js-string",
@@ -33941,7 +33949,7 @@
         },
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 197,
+          "line": 212,
           "kind": "js-string",
           "raw": "DELETE",
           "quote": "'",
@@ -37385,7 +37393,7 @@
         },
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 281,
+          "line": 299,
           "kind": "markup",
           "raw": "Edit every date",
           "quote": null
@@ -38803,6 +38811,31 @@
           "line": 10,
           "kind": "markup",
           "raw": "The {pendingReviewers} will look at it. Your event will appear on\n    the calendar once it's approved.",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "id": "d353a99eb455",
+      "text": "Cancelled",
+      "words": 1,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/EventRowFacts.svelte",
+          "line": 23,
+          "kind": "markup",
+          "raw": "Cancelled",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/EventDetail.svelte",
+          "line": 276,
+          "kind": "markup",
+          "raw": "Cancelled",
           "quote": null
         }
       ]
@@ -49546,7 +49579,7 @@
         },
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 327,
+          "line": 356,
           "kind": "markup",
           "raw": "Community-submitted",
           "quote": null
@@ -53615,6 +53648,13 @@
         {
           "file": "web/src/pages/AccountSettings.svelte",
           "line": 329,
+          "kind": "js-string",
+          "raw": "Something went wrong. Please try again.",
+          "quote": "'"
+        },
+        {
+          "file": "web/src/pages/EventDetail.svelte",
+          "line": 203,
           "kind": "js-string",
           "raw": "Something went wrong. Please try again.",
           "quote": "'"
@@ -69682,7 +69722,7 @@
         },
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 245,
+          "line": 260,
           "kind": "markup",
           "raw": "Awaiting review",
           "quote": null
@@ -77343,7 +77383,7 @@
         },
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 234,
+          "line": 249,
           "kind": "markup",
           "raw": "Event not found",
           "quote": null
@@ -77441,6 +77481,42 @@
       ]
     },
     {
+      "id": "27572e74a2c4",
+      "text": "Marked cancelled",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventDetail.svelte",
+          "line": 200,
+          "kind": "js-string",
+          "raw": "Marked cancelled",
+          "quote": "'"
+        }
+      ]
+    },
+    {
+      "id": "925356834642",
+      "text": "No longer cancelled",
+      "words": 3,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventDetail.svelte",
+          "line": 200,
+          "kind": "js-string",
+          "raw": "No longer cancelled",
+          "quote": "'"
+        }
+      ]
+    },
+    {
       "id": "d2d2a8a56b97",
       "text": "Submission withdrawn",
       "words": 2,
@@ -77451,7 +77527,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 198,
+          "line": 213,
           "kind": "js-string",
           "raw": "Submission withdrawn",
           "quote": "'"
@@ -77469,7 +77545,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 198,
+          "line": 213,
           "kind": "js-string",
           "raw": "Event deleted",
           "quote": "'"
@@ -77487,7 +77563,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 201,
+          "line": 216,
           "kind": "js-string",
           "raw": "Failed to delete event",
           "quote": "'"
@@ -77505,7 +77581,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 222,
+          "line": 237,
           "kind": "js-string",
           "raw": "The organizer says this repeats daily",
           "quote": "'"
@@ -77523,7 +77599,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 223,
+          "line": 238,
           "kind": "js-string",
           "raw": "The organizer says this repeats weekly",
           "quote": "'"
@@ -77541,7 +77617,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 224,
+          "line": 239,
           "kind": "js-string",
           "raw": "The organizer says this repeats every two weeks",
           "quote": "'"
@@ -77559,7 +77635,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 225,
+          "line": 240,
           "kind": "js-string",
           "raw": "The organizer says this repeats monthly",
           "quote": "'"
@@ -77577,7 +77653,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 231,
+          "line": 246,
           "kind": "markup",
           "raw": "Loading event...",
           "quote": null
@@ -77595,7 +77671,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 247,
+          "line": 262,
           "kind": "markup",
           "raw": "The {event.node_status === 'unclaimed' ? 'quilt admins' : 'patch admins'}\n          will look at this event before it appears on the calendar. Only you\n          and the reviewers can see it for now.",
           "quote": null
@@ -77613,7 +77689,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 255,
+          "line": 270,
           "kind": "markup",
           "raw": "Add events here often?",
           "quote": null
@@ -77638,9 +77714,27 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 284,
+          "line": 302,
           "kind": "attr:label",
           "raw": "Stop repeating",
+          "quote": "\""
+        }
+      ]
+    },
+    {
+      "id": "d08e8b8e08ec",
+      "text": "Mark cancelled",
+      "words": 2,
+      "tier": "label",
+      "status": "unreviewed",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/pages/EventDetail.svelte",
+          "line": 314,
+          "kind": "attr:label",
+          "raw": "Mark cancelled",
           "quote": "\""
         }
       ]
@@ -77656,7 +77750,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 292,
+          "line": 321,
           "kind": "attr:label",
           "raw": "Detach",
           "quote": "\""
@@ -77674,7 +77768,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 311,
+          "line": 340,
           "kind": "markup",
           "raw": "This event comes from one of",
           "quote": null
@@ -77692,7 +77786,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 316,
+          "line": 345,
           "kind": "markup",
           "raw": "this patch's event sources",
           "quote": null
@@ -77710,7 +77804,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 317,
+          "line": 346,
           "kind": "markup",
           "raw": "and updates with it. To change it, edit the source calendar, or\n        detach it to make it an ordinary event.",
           "quote": null
@@ -77728,7 +77822,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 374,
+          "line": 403,
           "kind": "markup",
           "raw": "Tickets &amp; details on {eventLinkHost}",
           "quote": null
@@ -77746,7 +77840,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 419,
+          "line": 448,
           "kind": "markup",
           "raw": "Add to calendar",
           "quote": null
@@ -77764,7 +77858,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 426,
+          "line": 455,
           "kind": "markup",
           "raw": "On your My Quilt events and calendar feed. Hosts see a count, never your name.",
           "quote": null
@@ -77782,7 +77876,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 428,
+          "line": 457,
           "kind": "markup",
           "raw": "Adds this to your My Quilt events and calendar feed. Hosts see a count, never your name.",
           "quote": null
@@ -77800,7 +77894,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 438,
+          "line": 467,
           "kind": "markup",
           "raw": "Nobody has said they are going yet.",
           "quote": null
@@ -77818,7 +77912,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 440,
+          "line": 469,
           "kind": "markup",
           "raw": "1 person says they are going.",
           "quote": null
@@ -77836,7 +77930,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 442,
+          "line": 471,
           "kind": "markup",
           "raw": "{event.going_count} people say they are going.",
           "quote": null
@@ -77854,7 +77948,7 @@
       "occurrences": [
         {
           "file": "web/src/pages/EventDetail.svelte",
-          "line": 444,
+          "line": 473,
           "kind": "markup",
           "raw": "Only hosts see this number. Nobody sees names.",
           "quote": null
