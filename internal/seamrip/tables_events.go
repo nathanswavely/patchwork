@@ -130,6 +130,20 @@ func eventTables() []Table {
 			Columns: cols(id("series_id"), c("occurrence"), c("created_at")),
 		},
 		{
+			// A repeating event's co-hosts (docs/adr/2026-12-22-a-repeating-
+			// event-keeps-its-co-hosts.md). It travels for the reason the
+			// series does: the dates already made carry their own event
+			// links, but the dates past the horizon get their co-hosts from
+			// this row, so a fork without it would co-host for ninety days
+			// and then stop. Only confirmed ones, as with event links.
+			File: "event_series_links.json",
+			Name: "event_series_links",
+			Query: `SELECT id, series_id, node_id, status, requested_by, can_edit,
+				created_at, confirmed_at FROM event_series_links WHERE status = 'confirmed'`,
+			Columns: cols(id("id"), id("series_id"), id("node_id"), c("status"),
+				id("requested_by"), c("can_edit"), c("created_at"), c("confirmed_at")),
+		},
+		{
 			File: "events.json",
 			Name: "events",
 			Query: `SELECT id, node_id, created_by, title, description, location,

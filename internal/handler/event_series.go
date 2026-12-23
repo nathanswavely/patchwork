@@ -642,6 +642,14 @@ func splitEventSeries(w http.ResponseWriter, r *http.Request, db *database.DB, t
 			return
 		}
 	}
+	// The co-hosts go with the later dates, on the same terms and without
+	// being asked again (docs/adr/2026-12-22-a-repeating-event-keeps-its-
+	// co-hosts.md). Copied before the reconcile, so a date the new rule adds
+	// wears them like the dates handed over.
+	if err := eventsource.CopySeriesLinks(tx, s.ID, newID); err != nil {
+		fail()
+		return
+	}
 	made, err := eventsource.LoadSeries(tx, newID, settings.EffectiveTimezone(db))
 	if err == nil {
 		err = made.Reconcile(tx, materializeNow())
@@ -664,6 +672,7 @@ func splitEventSeries(w http.ResponseWriter, r *http.Request, db *database.DB, t
 	}
 	auth.LogAuditEventJSON(db, user.ID, "event_series.split", "event_series", newID,
 		map[string]any{"from": fromKey, "continues": s.ID}, clientIP(r))
+	notifySeriesCoHostsOfChange(db, user.ID, newID, made.Title)
 
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(buildSeriesPayload(db, made))

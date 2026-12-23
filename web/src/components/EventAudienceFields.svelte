@@ -5,7 +5,7 @@
   let {
     visibility = $bindable(), coHosts = $bindable(),
     showTierControl, tierOptions, followersMayHaveEvents, canEditRules, hostingPatch,
-    submitting, coHostsOffered, canChooseCoHosts, onTierChange,
+    submitting, coHostsOffered, coHostsEveryDate = false, canChooseCoHosts, onTierChange,
   } = $props();
 
   const TIER_LABELS = {
@@ -43,11 +43,17 @@
   <div class="field">
     <label class="lt-label" for="co-hosts">Co-hosts</label>
     <CoHostPicker bind:rows={coHosts} hostSlug={hostingPatch.slug} disabled={submitting} />
-    <p class="lt-hint image-hint">
-      A patch you don't run confirms before the event shows on its
-      calendar. Can edit lets that patch's admins change everything
-      here except who can see it.
-    </p>
+    {#if coHostsEveryDate}
+      <p class="lt-hint image-hint">
+        Co-hosts appear on every date once confirmed.
+      </p>
+    {:else}
+      <p class="lt-hint image-hint">
+        A patch you don't run confirms before the event shows on its
+        calendar. Can edit lets that patch's admins change everything
+        here except who can see it.
+      </p>
+    {/if}
   </div>
 {:else if canChooseCoHosts}
   <div class="field">

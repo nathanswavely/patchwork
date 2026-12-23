@@ -265,6 +265,8 @@ var bodyFields = map[string]map[string]any{
 	"PATCH /api/v1/events/{id}/review":          {"action": "approve"},
 	"POST /api/v1/events/{id}/links":            {"target": "the-selvage"},
 	"PATCH /api/v1/events/{id}/links/{nodeId}":  {"can_edit": true},
+	"POST /api/v1/event-series/{id}/links":            {"target": "bad-hints"},
+	"PATCH /api/v1/event-series/{id}/links/{nodeId}":  {"can_edit": true},
 	"POST /api/v1/nodes/{slug}/help/volunteer-areas/{id}/answer": {"answer": "approve"},
 	"POST /api/v1/nodes/{slug}/help/kinds/{id}/volunteer/pause":  {"paused": true},
 	"POST /api/v1/help/requests/{id}/review":                    {"action": "open"},
@@ -555,8 +557,25 @@ func (f *routeFixture) seed(t *testing.T) {
 		event, node, owner, soon)
 	// A repeating event on the patch, so the three series routes find a
 	// rule and get as far as asking who is speaking.
+	series := id("event-series")
 	f.exec(t, `INSERT INTO event_series (id, node_id, created_by, rule, starts_at, title) VALUES (?, ?, ?, '{"freq":"weekly","interval":1,"weekdays":["mo","tu","we","th","fr","sa","su"]}', ?, 'A weekly thing')`,
-		id("event-series"), node, owner, soon)
+		series, node, owner, soon)
+	// A pending co-host request from the series to a second patch, so its
+	// link routes (confirm, edit rights, remove) find a row and get as far
+	// as asking who is speaking. The second patch has an admin of its own,
+	// not the unclaimed one the event link below uses: an instance admin
+	// holds an unclaimed patch's calendar in trust and would rightly answer
+	// for it, and the walk is asking about patches that are held
+	// (docs/adr/115).
+	coHost := auth.NewUUIDv7()
+	f.exec(t, `INSERT INTO nodes (id, owner_id, name, slug, node_type, visibility, membership_policy, status, follower_permissions)
+		VALUES (?, ?, 'Bad Hints', 'bad-hints', 'leaf', 'public', 'open', 'active', '{}')`, coHost, owner)
+	f.exec(t, `INSERT INTO memberships (id, user_id, node_id, role, status) VALUES (?, ?, ?, 'admin', 'active')`,
+		auth.NewUUIDv7(), owner, coHost)
+	f.exec(t, `INSERT INTO event_series_links (id, series_id, node_id, status, requested_by) VALUES (?, ?, ?, 'pending', ?)`,
+		auth.NewUUIDv7(), series, coHost, owner)
+	f.ids["/api/v1/event-series/{id}/links/{nodeId}/confirm {nodeId}"] = coHost
+	f.ids["/api/v1/event-series/{id}/links/{nodeId} {nodeId}"] = coHost
 	mention := auth.NewUUIDv7()
 	f.exec(t, `INSERT INTO event_mentions (id, event_id, host, slug, name) VALUES (?, ?, 'other.example', 'their-patch', 'Their Patch')`,
 		mention, event)

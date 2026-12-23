@@ -444,6 +444,9 @@ func (s *Series) Materialize(q querier, now time.Time) (int, error) {
 		}
 		if n, _ := res.RowsAffected(); n > 0 {
 			added++
+			if err := wearSeriesLinks(q, s.ID, id); err != nil {
+				return added, fmt.Errorf("co-hosts of occurrence %s: %w", o.Key, err)
+			}
 		}
 	}
 	return added, nil

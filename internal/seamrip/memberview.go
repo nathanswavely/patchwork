@@ -443,6 +443,10 @@ func memberViews() map[string]MemberView {
 			Rule:  "the skipped dates of a series that travelled.",
 			Where: "series_id IN (" + sqlVisibleSeries + ")",
 		},
+		"event_series_links": {
+			Rule:  "the co-hosts of a series that travelled, where the co-host patch travelled too; a series travels only with an admin of its own patch, who is one side of every one of these.",
+			Where: "series_id IN (" + sqlVisibleSeries + ") AND node_id IN (" + sqlVisibleNodes + ")",
+		},
 		"events": {
 			Rule:  "on a patch that travelled: public events, plus members-only ones where the viewer is a member or admin of the event's own patch, plus followers ones where they follow it and its Follower Permissions still grant events.",
 			Where: "id IN (" + sqlVisibleEvents + ")",
