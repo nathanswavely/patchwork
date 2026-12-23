@@ -1,6 +1,10 @@
 # A request is passed to another patch only with three yeses
 
-Date: 2026-12-16. Status: **proposed**, not built.
+Date: 2026-12-16. Status: **proposed**, not built. Amended 2026-12-22 in
+decisions 1, 3 and 5, to take two steps out of every pass once a time bank
+was designed on top of it
+(docs/adr/2026-12-22-a-patch-may-keep-hours-and-the-hours-decide-nothing.md);
+what each replaced is under Considered options.
 Designs the piece two records left open: "asking another patch" in
 docs/adr/2026-11-11-a-patch-takes-requests-for-help-and-tells-each-side-what-is-known.md
 and decision 10 of
@@ -30,11 +34,21 @@ patches at once, was refused in the second record and is not revisited.
 
 ## Decision
 
-**1. Two patches pass requests under an arrangement, per kind of help.** An
-arrangement says that one patch's kind of help and another's may pass
-requests to each other. It works both ways, is made by the admins of both
-patches, and either side may end it. It is per kind: a patch may take snow
-from another and nothing else.
+**1. Two patches pass requests under one arrangement, and each says what it
+will take.** An arrangement says that two patches may pass help requests to
+each other. It works both ways, is made by the admins of both patches, and
+either side may end it. There is one between any two patches. Each side's
+admins say what their own patch will take under it: any help, or the kinds
+of their own they name, so a patch may still take snow from another and
+nothing else. Either side may change its own answer later without asking
+the other, since it only ever says what that patch is willing to receive.
+
+- The two patches' kinds are never mapped to each other. A request that
+  arrives is filed by the coordinator who takes it under one of their own
+  patch's kinds, as a person does when a neighbor asks for something in
+  their own words.
+- A request can be offered to a patch only where that patch takes any help
+  or names a kind; which of its kinds is the receiving coordinator's call.
 
 **2. A coordinator picks from a list, and picking starts what is missing.**
 A coordinator with a request they cannot fill sees the patches it could go
@@ -55,9 +69,11 @@ admins of both patches, and the arrangement is made when each side has said
 yes, in either order. Where the coordinator is an admin of their own patch,
 their side is answered by the pick.
 
-- The other patch's admins are told which patch is asking, for which kind of
-  help, that it works both ways, and that a request is waiting, with its
-  kind and area and nothing about the person.
+- The other patch's admins are told which patch is asking, that it works
+  both ways, and that a request is waiting, with its kind and area and
+  nothing about the person. Their yes says what their patch will take: any
+  help, or kinds they pick from their own list. The asking side's admins
+  answer the same question for theirs.
 - A no ends it and tells nobody but the asking patch. The same patch is not
   asked again for a while, as a declined trust request is not.
 
@@ -69,16 +85,32 @@ dropped and the arrangement carries on without it. When the arrangement is
 made, the waiting request becomes an offer without anyone sending it again.
 It is not moved by the arrangement being made.
 
-**5. The second patch says yes before the recipient is asked.** An offer
-shows the second patch's coordinators what a volunteer sees before
-accepting: the kind, the time, the description and the area. Only when a
-coordinator there says they can take it is the recipient asked, once, about
-something real. Their name, contact and address move on their yes.
+**5. Nothing moves before the second patch says yes, and the recipient may
+give their yes when they ask.** An offer shows the second patch's
+coordinators what a volunteer sees before accepting: the kind, the time,
+the description and the area. The recipient's name, contact and address
+move only once a coordinator there has said they can take it and the
+recipient has agreed. There are two moments the recipient may agree.
 
-- The recipient answers on their private link, or a coordinator who asked
-  them records that they agreed, under the coordinator's own name and date.
+- **On the form, when asking.** Where the patch has arrangements, the form
+  carries one line naming those patches: "If nobody here can, may we ask
+  Gallery Row or the Southeast Neighbors?" It is unticked, it is for this
+  request only, and the person may change it on their request until it has
+  moved. With that yes given, the request moves when the second patch's
+  coordinator says they can take it, and the recipient is told where it
+  went and by whom, not asked again.
+- **Afterwards, as before.** Where the line was left unticked, or the patch
+  the coordinator picks was not named on the form (its arrangement was made
+  later), the recipient is asked once the second patch has said yes. They
+  answer on their private link, or a coordinator who asked them records
+  that they agreed, under the coordinator's own name and date.
+- A request a coordinator took down for somebody who phoned has no form:
+  the coordinator asks them and records the answer the same way.
 - A no, or no answer, leaves the request with the first patch. Nothing moves
   on silence.
+- The yes on the form is not a standing choice (docs/adr/083). Nothing is
+  remembered for the person's next request, and no setting anywhere says
+  "always".
 
 **6. After a pass the first patch keeps one line.** The kind of help, the
 dates, the patch it went to and who passed it. The recipient's name, contact
@@ -121,8 +153,21 @@ patch stands above another. These join CONTEXT.md with this record.
   coordinator speak for the whole patch.
 - **Own admins first, then the other patch.** Rejected for speed. The slower
   side would hold up both.
-- **The recipient asked before the second patch.** Rejected. They would
-  consent to their details going to a group that may then decline.
+- **The recipient asked before the second patch, as a separate step.**
+  Rejected. It is a second errand for a person who has only just asked, and
+  about a group that may then decline. The line on the form is not that
+  step: it is one more answer in the act of asking, it names the patches,
+  and the details still wait for the second patch's yes.
+- **An arrangement per kind of help.** The first version of decision 1,
+  replaced on 2026-12-22. Two patches that exchange many kinds of help
+  would have needed an arrangement for each, and each would have tied one
+  patch's kind to another's when the two lists never line up.
+- **The recipient asked only after the second patch's yes.** The first
+  version of decision 5, replaced on 2026-12-22. It made every pass a round
+  trip to the person, who had usually already said they did not mind who
+  came.
+- **A standing yes on the person's account.** Rejected (docs/adr/083). A
+  person's details would move to a patch arranged after they last looked.
 - **Listing every patch with help turned on.** Rejected. A patch that serves
   its members has not told the quilt it takes requests.
 - **Both patches keep the details for thirty days.** Rejected. The recipient
@@ -130,7 +175,8 @@ patch stands above another. These join CONTEXT.md with this record.
 
 ## Consequences
 
-- New rows: arrangements, their pending asks, and offers. The line a first
+- New rows: arrangements with what each side takes, their pending asks, and
+  offers. A request gains the patches its recipient agreed to on the form. The line a first
   patch keeps is its request row with the personal columns emptied and the
   destination named. Each needs a seamrip decision; an arrangement is the
   two patches' working agreement and travels only if both do.

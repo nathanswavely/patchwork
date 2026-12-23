@@ -1677,19 +1677,24 @@ _Avoid_: event or snow event (an event is on the calendar), turnout, call
 (on call is a volunteer's window), round, alert (sent for a single request)
 
 **Arrangement**:
-A standing agreement between two patches that one's kind of help and the
-other's may pass requests to each other. Made by the admins of both, per
-kind of help, working both ways, and ended by either. A coordinator starts
-one by picking a patch from the list of those a request could go to, and
-that pick asks both sets of admins at once.
+A standing agreement between two patches that they may pass help requests
+to each other. One between any two patches, made by the admins of both,
+working both ways, and ended by either. Each side says what its own patch
+will take under it: any help, or the kinds of its own it names. The two
+patches' kinds are never mapped to each other; the coordinator who takes a
+request files it under one of their own. A coordinator starts an
+arrangement by picking a patch from the list of those a request could go
+to, and that pick asks both sets of admins at once.
 _Avoid_: partnership, federation (that is between quilts), link (an event
 link is a co-host), alliance, agreement (alone)
 
 **Pass**:
 To move a help request from one patch to another under an arrangement. It
 takes three yeses: the arrangement, a coordinator of the second patch saying
-they can take it, and the recipient agreeing to their details moving, asked
-last. The first patch then keeps one line saying where it went. A referral
+they can take it, and the recipient agreeing to their details moving. The
+recipient may give theirs on the form when they ask, for that request and
+the patches the form names, or is asked once the second patch has said yes;
+either way nothing moves before the second patch's yes. The first patch then keeps one line saying where it went. A referral
 is the other thing: the written pointer on a declined request, which names
 another patch and moves nothing.
 _Avoid_: handoff, transfer, escalate (no patch stands above another),
@@ -1706,6 +1711,25 @@ unless the patch turns on a recorded agreement for that kind
 _Avoid_: expectations, terms (a vote's frozen terms, and the legal page),
 rules (governance's), policy (the membership policy), waiver or release (a
 patch may put one in its guidelines; the guidelines are not one), agreement
+
+**Hours**:
+How long help took, kept for a kind of help whose patch has turned it on:
+said by the
+volunteer when they mark help given, or entered by a coordinator for a group
+or for somebody who phoned. Designed and not built
+(docs/adr/2026-12-22-a-patch-may-keep-hours-and-the-hours-decide-nothing.md).
+A kind keeps no hours (help freely given, the default), hours given only,
+or hours given and received, which is how a time bank works. It is a
+setting on "Lend a hand" and not a feature beside it. They are added up when read and decide nothing: no request
+is refused or reordered by them, and an hour is an hour whatever the help. A
+person reads their own and the patch's coordinators read each person's;
+nothing ranks anybody. Hours are counted in the patch where the help was
+given, and a person's own figures add up every patch on the quilt. On a
+screen it is two figures, "given" and
+"received", and never one subtracted from the other.
+_Avoid_: balance, credit or time credit, debt, earn, spend, bank (a patch
+may call itself a time bank; the feature is not called one), points, score
+(the first help record refuses scores), time dollars
 
 **Clearance**:
 A statement a patch stands behind about one of its members: that it verified
