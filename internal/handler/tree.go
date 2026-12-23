@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"net/http"
+	"sort"
 
 	"github.com/patchwork-toolkit/patchwork/internal/clock"
 	"github.com/patchwork-toolkit/patchwork/internal/database"
@@ -458,9 +459,22 @@ func NodeTree(db *database.DB) http.HandlerFunc {
 					continue
 				}
 				seen[key] = true
-				links = append(links, AffinityLink{Source: a, Target: b, Strength: strength})
+				// The pair is undirected and the map above is walked in
+				// no order, so name the smaller id first and sort below:
+				// the same data is then the same bytes on every read.
+				src, dst := a, b
+				if src > dst {
+					src, dst = dst, src
+				}
+				links = append(links, AffinityLink{Source: src, Target: dst, Strength: strength})
 			}
 		}
+		sort.Slice(links, func(i, j int) bool {
+			if links[i].Source != links[j].Source {
+				return links[i].Source < links[j].Source
+			}
+			return links[i].Target < links[j].Target
+		})
 		if links == nil {
 			links = []AffinityLink{}
 		}
