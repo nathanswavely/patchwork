@@ -140,8 +140,8 @@
       onclick={(e) => e.stopPropagation()}
     >
       {#if step === 0}
-        <h2 id="walk-title">Welcome to Patchwork. This is a patch:</h2>
-        <p>Solo acts, groups, businesses, etc. all can have a patch. No need for a physical location.</p>
+        <h2 id="walk-title">What is a patch?</h2>
+        <p>People, places, and groups get their own piece of the quilt.</p>
       {:else if step === 1}
         <h2 id="walk-title">Closer means more in common.</h2>
         <p>Patches pull closer to each other when they share people, events, and tags.</p>

@@ -25274,7 +25274,7 @@
       "occurrences": [
         {
           "file": "internal/handler/tree.go",
-          "line": 155,
+          "line": 156,
           "kind": "go-error-body",
           "raw": "failed to query nodes",
           "quote": null
@@ -52591,11 +52591,11 @@
       ]
     },
     {
-      "id": "7743599ec091",
-      "text": "Welcome to Patchwork. This is a patch:",
-      "words": 7,
-      "tier": "helper",
-      "status": "human",
+      "id": "69ac0ec984d9",
+      "text": "What is a patch?",
+      "words": 4,
+      "tier": "label",
+      "status": "ai-fine",
       "replacement": null,
       "note": null,
       "occurrences": [
@@ -52603,19 +52603,23 @@
           "file": "web/src/components/QuiltWalkthrough.svelte",
           "line": 143,
           "kind": "markup",
-          "raw": "Welcome to Patchwork. This is a patch:",
+          "raw": "What is a patch?",
+          "quote": null
+        },
+        {
+          "file": "web/src/pages/About.svelte",
+          "line": 145,
+          "kind": "markup",
+          "raw": "What is a patch?",
           "quote": null
         }
-      ],
-      "authorship": {
-        "kind": "claimed"
-      }
+      ]
     },
     {
-      "id": "5ebecea3966a",
-      "text": "Solo acts, groups, businesses, etc. all can have a patch. No need for a physical location.",
-      "words": 16,
-      "tier": "prose",
+      "id": "7762f7bebf96",
+      "text": "People, places, and groups get their own piece of the quilt.",
+      "words": 11,
+      "tier": "helper",
       "status": "human",
       "replacement": null,
       "note": null,
@@ -52624,7 +52628,7 @@
           "file": "web/src/components/QuiltWalkthrough.svelte",
           "line": 144,
           "kind": "markup",
-          "raw": "Solo acts, groups, businesses, etc. all can have a patch. No need for a physical location.",
+          "raw": "People, places, and groups get their own piece of the quilt.",
           "quote": null
         }
       ],
@@ -66424,24 +66428,6 @@
       "authorship": {
         "kind": "written"
       }
-    },
-    {
-      "id": "69ac0ec984d9",
-      "text": "What is a patch?",
-      "words": 4,
-      "tier": "label",
-      "status": "ai-fine",
-      "replacement": null,
-      "note": null,
-      "occurrences": [
-        {
-          "file": "web/src/pages/About.svelte",
-          "line": 145,
-          "kind": "markup",
-          "raw": "What is a patch?",
-          "quote": null
-        }
-      ]
     },
     {
       "id": "0348cff99c8a",
@@ -106376,6 +106362,48 @@
       "previous_ai_text": "Follow a patch to see its events in your own personal quilt. Anyone can follow, and it asks nothing of you.",
       "authorship": {
         "kind": "edited"
+      }
+    },
+    {
+      "id": "7743599ec091",
+      "text": "Welcome to Patchwork. This is a patch:",
+      "words": 7,
+      "tier": "helper",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/QuiltWalkthrough.svelte",
+          "line": 143,
+          "kind": "markup",
+          "raw": "Welcome to Patchwork. This is a patch:",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
+      }
+    },
+    {
+      "id": "5ebecea3966a",
+      "text": "Solo acts, groups, businesses, etc. all can have a patch. No need for a physical location.",
+      "words": 16,
+      "tier": "prose",
+      "status": "human",
+      "replacement": null,
+      "note": null,
+      "occurrences": [
+        {
+          "file": "web/src/components/QuiltWalkthrough.svelte",
+          "line": 144,
+          "kind": "markup",
+          "raw": "Solo acts, groups, businesses, etc. all can have a patch. No need for a physical location.",
+          "quote": null
+        }
+      ],
+      "authorship": {
+        "kind": "claimed"
       }
     }
   ],
