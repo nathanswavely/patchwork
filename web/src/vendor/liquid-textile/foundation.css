@@ -1247,14 +1247,18 @@ html:has(.lt-dialog:modal, .lt-drawer:modal, .lt-sheet:modal) { overflow: hidden
    .lt-chip with aria-pressed is a toggle. .lt-chip-remove is the ×
    inside a chip. .lt-chip-pending (dashed) is a value proposed but not
    yet accepted. .lt-chips is the wrapping row; chip rows wrap, they do
-   not scroll (Patchwork ADR 033).
+   not scroll (Patchwork ADR 033). A chip is never narrower than 4rem,
+   so a short label ("All") is still a pill and not a circle at the
+   touch target's height; its label sits in the middle.
    ================================================================ */
 
 .lt-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .lt-chip {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.3rem;
+  min-width: 4rem;
   min-height: var(--lt-target);
   padding: 0.25rem 0.75rem;
   border: 1px solid var(--lt-color-border);
