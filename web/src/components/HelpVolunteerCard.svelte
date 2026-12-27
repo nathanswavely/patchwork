@@ -27,7 +27,9 @@
   import { untrack } from 'svelte';
   import { api } from '../lib/api.js';
   import { showToast } from '../stores/toast.svelte.js';
+  import { getUser } from '../stores/auth.svelte.js';
   import ConfirmAction from './ConfirmAction.svelte';
+  import HelpContactField from './HelpContactField.svelte';
   import {
     mineFromPayload, volunteerDraft, volunteerBody, volunteerProblem, sameAsk, standing,
     waitingToAskAgain, askAgainOffered, listingNote, MAX_ANSWER,
@@ -210,6 +212,16 @@
         ></textarea>
       </label>
     {/each}
+
+    <HelpContactField
+      label="How to reach you"
+      email={getUser()?.email || ''}
+      hint="Coordinators see it. A neighbor sees it once you accept their request."
+      disabled={saving}
+      bind:value={draft.contact}
+      bind:call={draft.contact_call}
+      bind:text={draft.contact_text}
+    />
 
     {#if !member}
       <label class="lt-check">

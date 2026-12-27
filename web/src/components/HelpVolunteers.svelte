@@ -24,6 +24,7 @@
   import ConfirmAction from './ConfirmAction.svelte';
   import SegmentedControl from './SegmentedControl.svelte';
   import { answerConfirm, countsAfter, asksByPerson, peopleCounts } from '../lib/helpVolunteer.js';
+  import { contactLine } from '../lib/helpContact.js';
 
   let { slug = '', volunteering = null } = $props();
 
@@ -165,6 +166,7 @@
           {#if card.kind_closed}<span class="lt-tag">Not taking new volunteers</span>{/if}
         </div>
         <p class="lt-muted where">{card.kind_name}</p>
+        {#if card.contact}<p class="reach">{contactLine(card)}</p>{/if}
 
         {#if card.answers.some((a) => a.answer)}
           <dl class="answers">
@@ -233,6 +235,8 @@
 {/if}
 
 <style>
+  .reach { margin: 0; font-size: 0.92rem; overflow-wrap: anywhere; }
+
   .lists { margin-bottom: 1rem; }
 
   .rows {

@@ -209,7 +209,7 @@ func helpErase(tx *sql.Tx, requestID string) error {
 		return nil
 	}
 	_, err := tx.Exec(
-		`UPDATE help_recipients SET name = '', contact = '', erased_at = COALESCE(erased_at, ?), updated_at = ?
+		`UPDATE help_recipients SET name = '', contact = '', contact_call = 0, contact_text = 0, erased_at = COALESCE(erased_at, ?), updated_at = ?
 		  WHERE id = ? AND NOT EXISTS (
 		        SELECT 1 FROM help_requests WHERE recipient_id = help_recipients.id AND erased_at IS NULL)`,
 		now, now, recipientID.String)
@@ -386,7 +386,7 @@ func eraseHelpRecipientOf(tx *sql.Tx, userID string) error {
 	}
 	now := time.Now().UTC().Format(time.RFC3339)
 	_, err = tx.Exec(
-		`UPDATE help_recipients SET name = '', contact = '', user_id = NULL,
+		`UPDATE help_recipients SET name = '', contact = '', contact_call = 0, contact_text = 0, user_id = NULL,
 		        erased_at = COALESCE(erased_at, ?), updated_at = ?
 		  WHERE user_id = ?`, now, now, userID)
 	return err

@@ -74,9 +74,16 @@ type helpRequestBody struct {
 	// Contact is how a member asking for themselves may be reached, if they
 	// want to say. Absent keeps what they said last time; "" clears it.
 	Contact *string `json:"contact"`
-	For     *struct {
-		Name    string `json:"name"`
-		Contact string `json:"contact"`
+	// ContactCall and ContactText are what the member ticked beside a phone
+	// number. They are stored with a contact that is sent, and cleared with
+	// one that is cleared.
+	ContactCall bool `json:"contact_call"`
+	ContactText bool `json:"contact_text"`
+	For         *struct {
+		Name        string `json:"name"`
+		Contact     string `json:"contact"`
+		ContactCall bool   `json:"contact_call"`
+		ContactText bool   `json:"contact_text"`
 	} `json:"for"`
 	// ForPatch is a request for nobody in particular, the patch's own: hands
 	// to staff an event, a clean-up of a shared lot. It is entered as one
@@ -177,7 +184,7 @@ func helpRequestFields(tx *sql.Tx, nodeID string, req helpRequestBody) (helpNewR
 // the patch, making it if there is none. One row per member per patch. A
 // contact, where given, is how they said to reach them, kept on that row and
 // erased with it (helpErase).
-func helpMemberRecipient(tx *sql.Tx, nodeID, userID string, contact *string) (string, error) {
+func helpMemberRecipient(tx *sql.Tx, nodeID, userID string, contact *string, call, text bool) (string, error) {
 	now := time.Now().UTC().Format(time.RFC3339)
 	if _, err := tx.Exec(
 		`INSERT INTO help_recipients (id, node_id, user_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?)
@@ -191,7 +198,11 @@ func helpMemberRecipient(tx *sql.Tx, nodeID, userID string, contact *string) (st
 		return "", err
 	}
 	if contact != nil {
-		if _, err := tx.Exec(`UPDATE help_recipients SET contact = ?, updated_at = ? WHERE id = ?`, *contact, now, id); err != nil {
+		if *contact == "" {
+			call, text = false, false
+		}
+		if _, err := tx.Exec(`UPDATE help_recipients SET contact = ?, contact_call = ?, contact_text = ?, updated_at = ? WHERE id = ?`,
+			*contact, call, text, now, id); err != nil {
 			return "", err
 		}
 	}
@@ -352,8 +363,9 @@ func CreateHelpRequest(db *database.DB) http.HandlerFunc {
 				n.RecipientID = auth.NewUUIDv7()
 				now := time.Now().UTC().Format(time.RFC3339)
 				if _, err := tx.Exec(
-					`INSERT INTO help_recipients (id, node_id, name, contact, entered_by, created_at, updated_at)
-					 VALUES (?, ?, ?, ?, ?, ?, ?)`, n.RecipientID, p.ID, name, contact, user.ID, now, now); err != nil {
+					`INSERT INTO help_recipients (id, node_id, name, contact, contact_call, contact_text, entered_by, created_at, updated_at)
+					 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+					n.RecipientID, p.ID, name, contact, req.For.ContactCall, req.For.ContactText, user.ID, now, now); err != nil {
 					return err
 				}
 			} else if !req.ForPatch {
@@ -365,7 +377,7 @@ func CreateHelpRequest(db *database.DB) http.HandlerFunc {
 					}
 					contact = &c
 				}
-				if n.RecipientID, err = helpMemberRecipient(tx, p.ID, user.ID, contact); err != nil {
+				if n.RecipientID, err = helpMemberRecipient(tx, p.ID, user.ID, contact, req.ContactCall, req.ContactText); err != nil {
 					return err
 				}
 			}

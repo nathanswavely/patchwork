@@ -5,6 +5,7 @@
 // The server decides how much of a request each reader holds and which acts
 // they may take (`view`, `can`). Nothing here widens that: a field a view
 // does not carry is absent, and these helpers say nothing for it.
+import { contactFields } from './helpContact.js';
 import { formatDay, formatEventDate, formatEventTime } from './datetime.js';
 
 export const MAX_REQUEST_DESCRIPTION = 2000;
@@ -91,6 +92,8 @@ export function emptyRequest(mode = 'enter') {
     for: mode === 'ask' ? 'self' : 'person',
     name: '',
     contact: '',
+    contact_call: false,
+    contact_text: false,
     kind_id: '',
     area_id: '',
     description: '',
@@ -139,8 +142,8 @@ export function requestBody(draft) {
   };
   if (draft.for === 'patch') body.for_patch = true;
   else if (draft.for === 'self') {
-    if (trimmed(draft.contact)) body.contact = trimmed(draft.contact);
-  } else body.for = { name: trimmed(draft.name), contact: trimmed(draft.contact) };
+    if (trimmed(draft.contact)) Object.assign(body, contactFields(draft.contact, draft.contact_call, draft.contact_text));
+  } else body.for = { name: trimmed(draft.name), ...contactFields(draft.contact, draft.contact_call, draft.contact_text) };
   const dates = datesOf(draft);
   if (dates.length > 1) body.dates = dates;
   else if (dates.length === 1) body.wanted_at = dates[0];

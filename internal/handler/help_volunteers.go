@@ -99,9 +99,14 @@ type helpMine struct {
 	Paused   bool   `json:"paused"`
 	// Visible is the listing choice the person made for the membership a
 	// yes would make, or null where they never stated one.
-	Visible *bool            `json:"visible"`
-	Areas   []helpMineArea   `json:"areas"`
-	Answers []helpMineAnswer `json:"answers"`
+	Visible *bool `json:"visible"`
+	// Contact is how the person said to reach them for this kind of help,
+	// "" where they gave none, with what they ticked beside a phone number.
+	Contact     string           `json:"contact"`
+	ContactCall bool             `json:"contact_call"`
+	ContactText bool             `json:"contact_text"`
+	Areas       []helpMineArea   `json:"areas"`
+	Answers     []helpMineAnswer `json:"answers"`
 }
 
 // helpPatch is what the volunteer routes need to know about the patch.
@@ -166,7 +171,8 @@ func helpVolunteeringKindsOf(q sqlExecutor, nodeID string) ([]helpVolunteeringKi
 // kindID narrows it to one kind.
 func helpMineOf(q sqlExecutor, userID, nodeID, kindID string) ([]helpMine, error) {
 	out := []helpMine{}
-	query := `SELECT v.id, v.kind_id, k.name, NOT ` + helpKindTakesAsksSQL("k") + `, v.paused_at IS NOT NULL, v.visible
+	query := `SELECT v.id, v.kind_id, k.name, NOT ` + helpKindTakesAsksSQL("k") + `, v.paused_at IS NOT NULL, v.visible,
+		v.contact, v.contact_call, v.contact_text
 		   FROM help_volunteers v JOIN help_kinds k ON k.id = v.kind_id
 		  WHERE v.user_id = ? AND k.node_id = ?`
 	args := []any{userID, nodeID}
@@ -183,7 +189,8 @@ func helpMineOf(q sqlExecutor, userID, nodeID, kindID string) ([]helpMine, error
 		var id string
 		m := helpMine{Areas: []helpMineArea{}, Answers: []helpMineAnswer{}}
 		var visible sql.NullBool
-		if err := rows.Scan(&id, &m.KindID, &m.KindName, &m.Closed, &m.Paused, &visible); err != nil {
+		if err := rows.Scan(&id, &m.KindID, &m.KindName, &m.Closed, &m.Paused, &visible,
+			&m.Contact, &m.ContactCall, &m.ContactText); err != nil {
 			_ = rows.Close()
 			return out, err
 		}
@@ -372,6 +379,12 @@ func helpAskRefused(db *database.DB, w http.ResponseWriter, userID string, p hel
 // given before the patch kept areas is kept through every save
 // (helpSetAskAreas).
 //
+// contact is how the person may be reached about this kind of help, with
+// contact_call and contact_text beside a phone number; absent keeps what the
+// ask holds and "" clears it. The patch's coordinators read it, and so does
+// the person a request is for once this volunteer has accepted it
+// (helpShape).
+//
 // visible is the listing choice a membership made by a yes will carry
 // (admitHelpVolunteerTx); absent keeps what the ask holds. Pausing is its
 // own request (PauseHelpVolunteer). A save that changes nothing writes
@@ -394,8 +407,11 @@ func SetHelpVolunteer(db *database.DB) http.HandlerFunc {
 				QuestionID string `json:"question_id"`
 				Answer     string `json:"answer"`
 			} `json:"answers"`
-			Visible  *bool `json:"visible"`
-			AskAgain bool  `json:"ask_again"`
+			Visible     *bool   `json:"visible"`
+			AskAgain    bool    `json:"ask_again"`
+			Contact     *string `json:"contact"`
+			ContactCall bool    `json:"contact_call"`
+			ContactText bool    `json:"contact_text"`
 		}
 		decodeErr := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&req)
 
@@ -450,10 +466,22 @@ func SetHelpVolunteer(db *database.DB) http.HandlerFunc {
 				cleaned[i] = s
 			}
 
+			var contact *string
+			if req.Contact != nil {
+				c, err := cleanHelpLine(*req.Contact, "A way to reach you", 0, maxHelpRecipientContact)
+				if err != nil {
+					return err
+				}
+				contact = &c
+			}
+
 			now := time.Now().UTC()
 			ask := helpAsk{KindID: kindID, UserID: user.ID, Keys: keys, Names: names, AskAgain: req.AskAgain}
-			var rowChanged, areasChanged, answersChanged bool
+			var rowChanged, areasChanged, answersChanged, contactChanged bool
 			if ask.VolunteerID, rowChanged, err = helpVolunteerRow(tx, kindID, user.ID, req.Visible); err != nil {
+				return err
+			}
+			if contactChanged, err = helpSetVolunteerContact(tx, ask.VolunteerID, contact, req.ContactCall, req.ContactText); err != nil {
 				return err
 			}
 			if newly, areasChanged, err = helpSetAskAreas(tx, ask, now); err != nil {
@@ -470,7 +498,7 @@ func SetHelpVolunteer(db *database.DB) http.HandlerFunc {
 			// Last, so only a save that would stand spends an allowance,
 			// as for a trust request: one refused above costs nothing, and
 			// one that changes nothing writes nothing to be rationed.
-			if (rowChanged || areasChanged || answersChanged) && !middleware.HelpVolunteerRateLimit(r) {
+			if (rowChanged || areasChanged || answersChanged || contactChanged) && !middleware.HelpVolunteerRateLimit(r) {
 				return errHelpRefused{http.StatusTooManyRequests, "You have saved this several times just now. Try again in a few minutes."}
 			}
 			if newly, err = helpRingsDue(tx, user.ID, p.ID, kindID, newly, now); err != nil {

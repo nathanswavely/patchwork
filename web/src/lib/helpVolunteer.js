@@ -8,6 +8,7 @@
 // server stays the authority; every limit here is one it enforces.
 
 import { formatDay } from './datetime.js';
+import { contactFields } from './helpContact.js';
 
 export const MAX_ANSWER = 1000;
 
@@ -56,6 +57,9 @@ export function mineFromPayload(entry) {
     closed: entry?.closed === true,
     paused: entry?.paused === true,
     visible: typeof entry?.visible === 'boolean' ? entry.visible : null,
+    contact: entry?.contact || '',
+    contact_call: entry?.contact_call === true,
+    contact_text: entry?.contact_text === true,
     areas: list(entry?.areas).map((a) => ({
       id: a?.id || '',
       area_id: a?.area_id ?? null,
@@ -78,7 +82,8 @@ export function withMine(data, kindId, entry) {
 }
 
 /**
- * What the card's form edits: the areas ticked and an answer per question.
+ * What the card's form edits: the areas ticked, an answer per question, and
+ * how to reach the person.
  *
  * A declined area starts unticked. The server keeps it declined whether it
  * is named or not, and naming it again once its wait is over puts it back
@@ -95,13 +100,17 @@ export function volunteerDraft(kind, mine) {
       .filter((a) => a.area_id && a.status !== 'declined')
       .map((a) => a.area_id),
     answers,
+    contact: mine?.contact || '',
+    contact_call: mine?.contact_call === true,
+    contact_text: mine?.contact_text === true,
   };
 }
 
 /**
  * PUT nodes/{slug}/help/kinds/{id}/volunteer: the whole ask, every time.
  * Every area ticked that the patch still keeps, in the patch's order; an
- * answer for every question the kind asks, empty included; `visible`, the
+ * answer for every question the kind asks, empty included; how to reach the
+ * person, empty to clear it (contactFields); `visible`, the
  * listing choice for the membership a yes would make, or null to keep what
  * is stored; and `ask_again`, which only a patch that keeps no areas reads:
  * every save there names the ask's one row, so a declined row waits again
@@ -116,6 +125,7 @@ export function volunteerBody(kind, draft, areas = [], visible = null, askAgain 
       question_id: q.id,
       answer: String(draft?.answers?.[q.id] ?? '').trim(),
     })),
+    ...contactFields(draft?.contact, draft?.contact_call, draft?.contact_text),
     visible: typeof visible === 'boolean' ? visible : null,
     ask_again: askAgain === true,
   };
@@ -164,7 +174,11 @@ export function volunteerProblem(kind, draft, areas = [], mine = null) {
 export function sameAsk(kind, draft, mine, areas = []) {
   const plain = (d) => {
     const body = volunteerBody(kind, d, areas);
-    return JSON.stringify({ area_ids: body.area_ids, answers: body.answers });
+    return JSON.stringify({
+      area_ids: body.area_ids,
+      answers: body.answers,
+      contact: [body.contact, body.contact_call, body.contact_text],
+    });
   };
   return plain(draft) === plain(volunteerDraft(kind, mine));
 }
@@ -287,6 +301,9 @@ export function asksByPerson(items, areas = []) {
         is_member: item.is_member === true,
         paused: item.paused === true,
         kind_closed: item.kind_closed === true,
+        contact: item.contact || '',
+        contact_call: item.contact_call === true,
+        contact_text: item.contact_text === true,
         answers: item.answers || [],
         rows: [],
       };

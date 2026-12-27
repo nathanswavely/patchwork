@@ -71,7 +71,7 @@ describe('a request a coordinator takes down', () => {
 
   it('sends a person or the patch, never both', () => {
     const person = requestBody({ ...ok, contact: ' 555 0100 ' });
-    expect(person.for).toEqual({ name: 'Ruth', contact: '555 0100' });
+    expect(person.for).toMatchObject({ name: 'Ruth', contact: '555 0100' });
     expect('for_patch' in person).toBe(false);
     const patch = requestBody({ ...ok, for: 'patch' });
     expect(patch.for_patch).toBe(true);
