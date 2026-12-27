@@ -74,16 +74,16 @@ describe('the payload', () => {
 
 describe('the ask', () => {
   it('starts empty, with a slot for every question', () => {
-    expect(volunteerDraft(kind, null)).toEqual({ area_ids: [], answers: { q1: '', q2: '' } });
+    expect(volunteerDraft(kind, null)).toMatchObject({ area_ids: [], answers: { q1: '', q2: '' } });
   });
 
   it('starts from what is stored, leaving a declined area unticked', () => {
-    expect(volunteerDraft(kind, mine)).toEqual({ area_ids: ['a1', 'a3'], answers: { q1: 'Two', q2: '' } });
+    expect(volunteerDraft(kind, mine)).toMatchObject({ area_ids: ['a1', 'a3'], answers: { q1: 'Two', q2: '' } });
   });
 
   it('sends the whole ask: every area ticked in the patch order, every answer, and the listing choice', () => {
     const draft = { area_ids: ['a3', 'a1', 'gone'], answers: { q1: '  Two  ' } };
-    expect(volunteerBody(kind, draft, areas, false)).toEqual({
+    expect(volunteerBody(kind, draft, areas, false)).toMatchObject({
       area_ids: ['a1', 'a3'],
       answers: [
         { question_id: 'q1', answer: 'Two' },

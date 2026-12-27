@@ -6,7 +6,9 @@
   // (`view`, `can`), and the page offers only those: the person it is for
   // confirms or withdraws, a coordinator reviews and chooses who helps, a
   // volunteer accepts and says it was given. A volunteer who has not
-  // accepted is sent no name, contact or address, so none is shown.
+  // accepted is sent no name, contact or address, so none is shown. How to
+  // reach a volunteer is shown where the server sent it: to a coordinator,
+  // and to the person it is for once that volunteer accepted.
   import { getContext } from 'svelte';
   import { api } from '../lib/api.js';
   import { getParams, navigate } from '../stores/router.svelte.js';
@@ -17,6 +19,7 @@
   import {
     MAX_DECLINE_MESSAGE, helperWord, peopleToChoose, placesTaken, sameIds, stateWord, whenWords, whoFor,
   } from '../lib/helpRequests.js';
+  import { contactLine } from '../lib/helpContact.js';
 
   const patch = getContext('patch');
   let slug = $derived(patch.value.slug);
@@ -125,7 +128,7 @@
             <dt>For</dt>
             <dd>
               {who}
-              {#if request.recipient?.contact}<span class="lt-muted">{' · '}{request.recipient.contact}</span>{/if}
+              {#if request.recipient?.contact}<span class="lt-muted">{' · '}{contactLine(request.recipient)}</span>{/if}
             </dd>
           {/if}
           {#if when}
@@ -169,7 +172,10 @@
                     disabled={busy}
                     onchange={(e) => toggle(person.user_id, e.currentTarget.checked)}
                   />
-                  <span class="name">{person.display_name}</span>
+                  <span class="who">
+                    <span class="name">{person.display_name}</span>
+                    {#if person.contact}<span class="lt-muted reach">{contactLine(person)}</span>{/if}
+                  </span>
                 </label>
                 <span class="tags">
                   {#if person.on}<span class="lt-tag">{helperWord(person)}</span>{/if}
@@ -194,7 +200,10 @@
         <ul class="people">
           {#each request.helpers as person (person.user_id)}
             <li class="person">
-              <span class="name">{person.display_name}</span>
+              <span class="who">
+                <span class="name">{person.display_name}</span>
+                {#if person.contact}<span class="lt-muted reach">{contactLine(person)}</span>{/if}
+              </span>
               <span class="lt-tag">{helperWord(person)}</span>
             </li>
           {/each}
@@ -219,7 +228,7 @@
         {/if}
         {#if can.confirm}
           <button type="button" class="lt-btn lt-btn-primary lt-btn-sm" disabled={busy} onclick={() => act('confirm')}>
-            It was done
+            Mark completed
           </button>
         {/if}
         {#if can.not_done}
@@ -321,6 +330,8 @@
 
   .pick { display: flex; align-items: center; gap: 0.5rem; }
   .name { font-weight: 500; overflow-wrap: anywhere; }
+  .who { display: flex; flex-direction: column; min-width: 0; }
+  .reach { font-size: 0.88rem; overflow-wrap: anywhere; }
   .tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 
   .acts:empty { display: none; }

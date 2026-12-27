@@ -20,11 +20,15 @@ import (
 // them, with the way to reach them they gave when asking, if any; a person
 // with no account is the name and contact a coordinator took down.
 type helpRecipientOut struct {
-	Name     string  `json:"name"`
-	Contact  string  `json:"contact"`
-	IsMember bool    `json:"is_member"`
-	UserID   *string `json:"user_id"`
-	Username *string `json:"username"`
+	Name    string `json:"name"`
+	Contact string `json:"contact"`
+	// ContactCall and ContactText are what the person ticked beside a phone
+	// number: a call, a text or both. Both false means they did not say.
+	ContactCall bool    `json:"contact_call"`
+	ContactText bool    `json:"contact_text"`
+	IsMember    bool    `json:"is_member"`
+	UserID      *string `json:"user_id"`
+	Username    *string `json:"username"`
 }
 
 // helpRecipientSlot is the recipient field of a request as one view reads
@@ -50,6 +54,30 @@ type helpHelperOut struct {
 	// "nothing", so being put on a request or taken off it does not ring
 	// them (PatchLevelQuiets). The coordinator reaches them another way.
 	Quieted bool `json:"quieted,omitempty"`
+	// Contact is how the volunteer said to reach them for this kind of help
+	// (help_volunteers.contact), with what they ticked beside a phone number.
+	// Sent to a coordinator, and to the person the request is for about a
+	// volunteer who accepted, until the request closes (helpShape). Absent
+	// from every other read, and "" where the volunteer gave none.
+	Contact     *string `json:"contact,omitempty"`
+	ContactCall *bool   `json:"contact_call,omitempty"`
+	ContactText *bool   `json:"contact_text,omitempty"`
+
+	contact      string
+	call, texted bool
+}
+
+// helpWithContact returns the volunteers with the way each said to reach
+// them. helpHelpersOf and helpCandidatesOf read it for every row and send it
+// to nobody; the view that may have it asks here.
+func helpWithContact(people []helpHelperOut) []helpHelperOut {
+	out := make([]helpHelperOut, len(people))
+	for i, p := range people {
+		c, call, text := p.contact, p.call, p.texted
+		p.Contact, p.ContactCall, p.ContactText = &c, &call, &text
+		out[i] = p
+	}
+	return out
 }
 
 // helpMyHelp is the viewer's own place on a request they were put on.
@@ -115,6 +143,7 @@ type helpRequestRow struct {
 	nodeID                             string
 	address, declined, reviewedAt      string
 	recipName, recipContact            string
+	recipCall, recipText               bool
 	recipUserID, recipUsername         sql.NullString
 	recipShown                         string
 	recipMember                        bool
@@ -131,7 +160,7 @@ func helpRequestSelect() string {
 		r.description, r.address, r.wanted_at, r.wanted_until, r.hands_wanted, r.group_id,
 		r.created_at, r.updated_at, r.closed_at, r.erased_at IS NOT NULL, r.recipient_id IS NULL,
 		r.declined_message, COALESCE(r.reviewed_at, ''),
-		COALESCE(hr.name, ''), COALESCE(hr.contact, ''), hr.user_id, CASE WHEN ru.id IS NULL THEN NULL ELSE ` + usernameExpr("ru") + ` END,
+		COALESCE(hr.name, ''), COALESCE(hr.contact, ''), COALESCE(hr.contact_call, 0), COALESCE(hr.contact_text, 0), hr.user_id, CASE WHEN ru.id IS NULL THEN NULL ELSE ` + usernameExpr("ru") + ` END,
 		CASE WHEN ru.id IS NULL THEN '' ELSE ` + patchNameExpr("ru", "r.node_id") + ` END,
 		EXISTS (SELECT 1 FROM memberships rm WHERE rm.user_id = hr.user_id AND rm.node_id = r.node_id
 		         AND rm.status = 'active' AND rm.role IN ('member','admin')),
@@ -164,7 +193,7 @@ func scanHelpRequests(q sqlExecutor, query string, args ...any) ([]helpRequestRo
 		if err := rows.Scan(&r.out.View, &r.out.ID, &r.nodeID, &r.out.KindID, &r.out.KindName, &areaID, &areaName,
 			&r.out.State, &r.out.Description, &r.address, &wantedAt, &wantedUntil, &r.out.HandsWanted, &groupID,
 			&r.out.CreatedAt, &r.out.UpdatedAt, &closedAt, &r.out.Erased, &r.out.ForPatch, &r.declined, &r.reviewedAt,
-			&r.recipName, &r.recipContact, &r.recipUserID, &r.recipUsername, &r.recipShown, &r.recipMember,
+			&r.recipName, &r.recipContact, &r.recipCall, &r.recipText, &r.recipUserID, &r.recipUsername, &r.recipShown, &r.recipMember,
 			&r.enteredBy, &r.reviewedBy, &r.confirmedBy,
 			&r.assigned, &r.accepted, &r.given, &r.recipient); err != nil {
 			return out, err
@@ -200,8 +229,11 @@ func nullStringPtr(s sql.NullString) *string {
 func helpHelpersOf(q sqlExecutor, requestID, nodeID string, acceptedOnly bool) ([]helpHelperOut, error) {
 	out := []helpHelperOut{}
 	query := `SELECT h.user_id, ` + usernameExpr("u") + `, ` + patchNameExpr("u", "?") + `,
-		h.accepted_at IS NOT NULL, h.given_at IS NOT NULL
+		h.accepted_at IS NOT NULL, h.given_at IS NOT NULL,
+		COALESCE(hv.contact, ''), COALESCE(hv.contact_call, 0), COALESCE(hv.contact_text, 0)
 		   FROM help_request_helpers h JOIN users u ON u.id = h.user_id
+		   JOIN help_requests hq ON hq.id = h.request_id
+		   LEFT JOIN help_volunteers hv ON hv.kind_id = hq.kind_id AND hv.user_id = h.user_id
 		  WHERE h.request_id = ? AND ` + helpActiveIn("h.user_id", "?")
 	if acceptedOnly {
 		query += ` AND h.accepted_at IS NOT NULL`
@@ -213,7 +245,7 @@ func helpHelpersOf(q sqlExecutor, requestID, nodeID string, acceptedOnly bool) (
 	defer rows.Close()
 	for rows.Next() {
 		var h helpHelperOut
-		if err := rows.Scan(&h.UserID, &h.Username, &h.DisplayName, &h.Accepted, &h.Given); err != nil {
+		if err := rows.Scan(&h.UserID, &h.Username, &h.DisplayName, &h.Accepted, &h.Given, &h.contact, &h.call, &h.texted); err != nil {
 			return out, err
 		}
 		out = append(out, h)
@@ -231,7 +263,8 @@ func helpHelpersOf(q sqlExecutor, requestID, nodeID string, acceptedOnly bool) (
 func helpCandidatesOf(q sqlExecutor, requestID string) ([]helpHelperOut, error) {
 	out := []helpHelperOut{}
 	rows, err := q.Query(
-		`SELECT u.id, `+usernameExpr("u")+`, `+patchNameExpr("u", "r.node_id")+`
+		`SELECT u.id, `+usernameExpr("u")+`, `+patchNameExpr("u", "r.node_id")+`,
+		        hv.contact, hv.contact_call, hv.contact_text
 		   FROM help_requests r LEFT JOIN help_recipients hr ON hr.id = r.recipient_id
 		   JOIN help_volunteers hv ON hv.kind_id = r.kind_id
 		   JOIN users u ON u.id = hv.user_id
@@ -246,7 +279,7 @@ func helpCandidatesOf(q sqlExecutor, requestID string) ([]helpHelperOut, error) 
 	defer rows.Close()
 	for rows.Next() {
 		var h helpHelperOut
-		if err := rows.Scan(&h.UserID, &h.Username, &h.DisplayName); err != nil {
+		if err := rows.Scan(&h.UserID, &h.Username, &h.DisplayName, &h.contact, &h.call, &h.texted); err != nil {
 			return out, err
 		}
 		out = append(out, h)
@@ -276,13 +309,20 @@ func helpShape(q sqlExecutor, r helpRequestRow, asView string, candidates bool) 
 		o.Address = str(r.address)
 		o.DeclinedMessage = str(r.declined)
 		o.Helpers = &accepted
+		// The person it is for reads how to reach a volunteer who accepted
+		// while the help is still to come or to be confirmed, the mirror of
+		// the address a volunteer holds only while they need it.
+		if o.State == "open" || o.State == "given" {
+			with := helpWithContact(accepted)
+			o.Helpers = &with
+		}
 	case helpViewOffered, helpViewHelped:
 		o.MyHelp = &helpMyHelp{Accepted: r.accepted, Given: r.given}
 	case helpViewHelping, helpViewCoordinating:
 		o.Address = str(r.address)
 		o.Recipient.sent = true
 		if !o.ForPatch {
-			rec := &helpRecipientOut{Name: r.recipName, Contact: r.recipContact, IsMember: r.recipMember}
+			rec := &helpRecipientOut{Name: r.recipName, Contact: r.recipContact, ContactCall: r.recipCall, ContactText: r.recipText, IsMember: r.recipMember}
 			if r.recipUserID.Valid {
 				rec.Name = r.recipShown
 				rec.UserID = &r.recipUserID.String
@@ -300,6 +340,7 @@ func helpShape(q sqlExecutor, r helpRequestRow, asView string, candidates bool) 
 			return o, err
 		}
 		helpMarkQuieted(q, r.nodeID, all)
+		all = helpWithContact(all)
 		o.Helpers = &all
 		o.DeclinedMessage = str(r.declined)
 		o.EnteredByName = nullStringPtr(r.enteredBy)
@@ -317,6 +358,7 @@ func helpShape(q sqlExecutor, r helpRequestRow, asView string, candidates bool) 
 				return o, err
 			}
 			helpMarkQuieted(q, r.nodeID, c)
+			c = helpWithContact(c)
 			o.Candidates = &c
 		}
 	}

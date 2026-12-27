@@ -7,8 +7,9 @@
   // patch itself. Several dates make a request each.
   import { Plus, X } from 'phosphor-svelte';
   import SegmentedControl from './SegmentedControl.svelte';
+  import HelpContactField from './HelpContactField.svelte';
   import {
-    MAX_DATES, MAX_HANDS, MAX_RECIPIENT_CONTACT, MAX_RECIPIENT_NAME, MAX_REQUEST_ADDRESS, MAX_REQUEST_DESCRIPTION,
+    MAX_DATES, MAX_HANDS, MAX_RECIPIENT_NAME, MAX_REQUEST_ADDRESS, MAX_REQUEST_DESCRIPTION,
     emptyRequest, requestProblem,
   } from '../lib/helpRequests.js';
 
@@ -50,10 +51,7 @@
         Name
         <input type="text" class="lt-field" maxlength={MAX_RECIPIENT_NAME} bind:value={draft.name} />
       </label>
-      <label class="lt-label">
-        Contact
-        <input type="text" class="lt-field" maxlength={MAX_RECIPIENT_CONTACT} placeholder="Phone or email" bind:value={draft.contact} />
-      </label>
+      <HelpContactField label="Contact" bind:value={draft.contact} bind:call={draft.contact_call} bind:text={draft.contact_text} />
     {/if}
   {/if}
 
@@ -105,10 +103,7 @@
   </label>
 
   {#if asking}
-    <label class="lt-label">
-      How to reach you
-      <input type="text" class="lt-field" maxlength={MAX_RECIPIENT_CONTACT} placeholder="Phone or email" bind:value={draft.contact} />
-    </label>
+    <HelpContactField label="How to reach you" bind:value={draft.contact} bind:call={draft.contact_call} bind:text={draft.contact_text} />
   {/if}
 
   <fieldset class="dates">

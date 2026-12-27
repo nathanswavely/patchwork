@@ -371,7 +371,7 @@ func personalExportSections() []personalExportSection {
 			// if never stated.
 			Key: "help_volunteering", Args: 1,
 			Query: `SELECT v.kind_id, k.name AS kind_name, k.node_id, n.slug AS node_slug, n.name AS node_name,
-				v.paused_at, v.visible
+				v.paused_at, v.visible, v.contact, v.contact_call, v.contact_text
 				FROM help_volunteers v
 				JOIN help_kinds k ON k.id = v.kind_id JOIN nodes n ON n.id = k.node_id
 				WHERE v.user_id = ? ORDER BY n.name, k.position, v.kind_id`,

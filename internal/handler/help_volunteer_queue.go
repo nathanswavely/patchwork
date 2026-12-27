@@ -47,6 +47,11 @@ type helpVolunteerItem struct {
 	DisplayName string  `json:"display_name"`
 	IsMember    bool    `json:"is_member"`
 	Paused      bool    `json:"paused"`
+	// Contact is how the person said to reach them for this kind of help,
+	// "" where they gave none, with what they ticked beside a phone number.
+	Contact     string `json:"contact"`
+	ContactCall bool   `json:"contact_call"`
+	ContactText bool   `json:"contact_text"`
 	// KindClosed is a kind that no longer takes asks. Its approved
 	// volunteers are still volunteers and are listed, and may be ended;
 	// nobody may say yes to anything of it.
@@ -78,6 +83,7 @@ func helpVolunteerSelect() string {
 		va.status = 'pending' AND EXISTS (
 			SELECT 1 FROM help_volunteer_declines hd
 			 WHERE hd.kind_id = v.kind_id AND hd.user_id = v.user_id AND hd.area_key = COALESCE(va.area_id, '')),
+		v.contact, v.contact_call, v.contact_text,
 		v.id` + helpVolunteerFrom
 }
 
@@ -91,7 +97,8 @@ func scanHelpVolunteerItems(q sqlExecutor, query string, args ...any) ([]helpVol
 		it := helpVolunteerItem{Answers: []helpVolunteerAnswerOut{}}
 		var areaID, areaName sql.NullString
 		if err := rows.Scan(&it.ID, &it.KindID, &it.KindName, &areaID, &areaName, &it.Status, &it.AskedAt,
-			&it.UserID, &it.Username, &it.DisplayName, &it.IsMember, &it.Paused, &it.KindClosed, &it.DeclinedBefore, &it.volunteerID); err != nil {
+			&it.UserID, &it.Username, &it.DisplayName, &it.IsMember, &it.Paused, &it.KindClosed, &it.DeclinedBefore,
+			&it.Contact, &it.ContactCall, &it.ContactText, &it.volunteerID); err != nil {
 			_ = rows.Close()
 			return out, err
 		}

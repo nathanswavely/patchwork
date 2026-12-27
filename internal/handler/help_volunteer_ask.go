@@ -127,6 +127,27 @@ func helpVolunteerRow(tx *sql.Tx, kindID, userID string, visible *bool) (string,
 	return id, true, err
 }
 
+// helpSetVolunteerContact stores how the person said to reach them for this
+// kind of help, and reports whether that changed anything. A nil contact
+// keeps what the ask holds; "" clears it and what was ticked beside it.
+func helpSetVolunteerContact(tx *sql.Tx, volunteerID string, contact *string, call, text bool) (bool, error) {
+	if contact == nil {
+		return false, nil
+	}
+	if *contact == "" {
+		call, text = false, false
+	}
+	res, err := tx.Exec(
+		`UPDATE help_volunteers SET contact = ?, contact_call = ?, contact_text = ?
+		  WHERE id = ? AND (contact <> ? OR contact_call <> ? OR contact_text <> ?)`,
+		*contact, call, text, volunteerID, *contact, call, text)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n > 0, err
+}
+
 // helpSetAskAreas makes the ask's area rows the ones named, and returns the
 // areas that are newly waiting and whether it wrote anything.
 //
