@@ -4,8 +4,8 @@ go 1.26.12
 
 require (
 	github.com/emersion/go-ical v0.0.0-20250609112844-439c63cef608
-	github.com/fxamacker/cbor/v2 v2.9.4
-	github.com/go-git/go-git/v5 v5.19.4
+	github.com/fxamacker/cbor/v2 v2.10.0
+	github.com/go-git/go-git/v5 v5.19.5
 	github.com/go-webauthn/webauthn v0.18.2
 	github.com/mattn/go-sqlite3 v1.14.55
 	github.com/sergi/go-diff v1.4.5
